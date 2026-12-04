@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Measure the cell</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Semi+Condensed:wght@600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: the one form where the team types in every number the code needs
+   COLOUR FANUC yellow fields, near-black ink, white ground, light in every theme
+   TYPE Barlow Semi Condensed for titles, Barlow for text */
+:root{color-scheme:light;--bg:#fff;--ink:#141414;--soft:#5b5b57;--line:#d9d7cf;--y:#ffc600;--panel:#f6f5f0;--red:#c8102e}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Barlow Semi Condensed",Barlow,sans-serif;line-height:1.05;letter-spacing:-.01em;text-wrap:balance;margin:0}
+h1{font-size:clamp(34px,5vw,52px)}
+h2{font-size:clamp(26px,3.4vw,34px);margin-bottom:6px}
+h3{font-size:20px;margin-bottom:8px}
+p{margin:0 0 12px;max-width:70ch}
+a{color:inherit;text-decoration-color:var(--y);text-decoration-thickness:3px;text-underline-offset:3px}
+code{font:14px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace}
+.band{padding:clamp(24px,4vw,48px) max(5vw,16px)}
+.alt{background:var(--panel)}
+.plate{background:var(--y)}
+.wrap{max-width:1000px;margin:0 auto}
+.lead{font-size:18px;margin-top:14px}
+.who{font-size:14px;color:var(--soft);margin-bottom:12px}
+.status{display:grid;grid-template-columns:repeat(auto-fit,minmax(13em,1fr));gap:10px;margin:18px 0 0;padding:0;list-style:none}
+.status li{border-top:2px solid var(--ink);padding-top:6px;font-size:15px;background:none}
+.status b{display:block;font:700 20px "Barlow Semi Condensed",sans-serif}
+.status .done b::after{content:" ✓"}
+.me{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:18px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(13em,1fr));gap:12px 16px;margin:12px 0}
+.row{border-top:1px solid var(--line);padding-top:10px;margin-top:10px}
+label{display:block;font-weight:500;font-size:15px}
+label small{display:block;font-weight:400;color:var(--soft);font-size:13px;line-height:1.35;margin-bottom:3px}
+input,select,textarea{width:100%;font:inherit;padding:7px 9px;border:1.5px solid var(--ink);border-radius:4px;background:#fff;color:var(--ink)}
+textarea{min-height:4.5em}
+.miss input,.miss select,.miss textarea{background:#fff8d6}
+button{font:600 16px Barlow,sans-serif;background:var(--y);color:var(--ink);border:2px solid var(--ink);border-radius:4px;padding:8px 18px;cursor:pointer}
+button:disabled{opacity:.5;cursor:wait}
+.save{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-top:8px}
+.msg{font-size:14px;color:var(--soft)}
+.thumb{display:block;max-width:12em;max-height:8em;margin-top:6px;border-radius:4px}
+svg{display:block;width:100%;max-width:520px;height:auto;margin:8px 0}
+svg text{font:12px Barlow,sans-serif;fill:#141414}
+</style>
+</head>
+<body>
+
+<section class="band plate">
+<div class="wrap">
+<h1>Measure the cell</h1>
+<p class="lead">Every number the code needs about the arm, the sheet, the cameras and the blocks goes in this form. Fill in the sections you own, save each one as you go, and leave a field empty if you have not measured it yet. Empty fields are shaded.</p>
+<div class="me"><label for="by" style="max-width:20em">Your name<input id="by" autocomplete="name"></label></div>
+<ul class="status" id="status"></ul>
+</div>
+</section>
+
+<main id="form"></main>
+
+<section class="band plate"><div class="wrap"><a href="index.html">Back to the team process</a></div></section>
+
+<script>
+const N = "n", T = "t", Y = ["yes", "no"], TA = "ta", P = "photo";
+const f = (key, label, help, type = N, unit = "") => ({ key, label: unit ? `${label} (${unit})` : label, help, type });
+const xyz = (p, what, help, unit = "mm") => ["x", "y", "z"].map((a) => f(`${p}${a}`, `${what} ${a.toUpperCase()}`, help, N, unit));
+
+const SECTIONS = [
+  { id: "controller", title: "Controller", owner: "Alastair", intro: "Read these from the teach pendant.",
+    fields: [
+      ...["x", "y", "height"].flatMap((a) => ["min", "max"].map((m) => f(`touch_${a}_${m}`, `TOUCH ${a} ${m}`, "The limit box in the TOUCH program.", N, "mm"))),
+      f("touch_angle_min", "TOUCH angle min", "The angle range in the TOUCH program.", N, "deg"),
+      f("touch_angle_max", "TOUCH angle max", "The angle range in the TOUCH program.", N, "deg"),
+      ...["x", "y", "z"].map((a) => f(`pr21_${a}`, `PR[21] ${a}`, "The taught point's position register.", N, "mm")),
+      ...["w", "p", "r"].map((a) => f(`pr21_${a}`, `PR[21] ${a}`, "The taught point's orientation.", N, "deg")),
+      f("pr21_block", "Block PR[21] was taught on", "The name of the block the cup was touched to.", T),
+      f("plate_top_z", "Plate top z in WORLD", "Touch the cup to the plate and read z.", N, "mm"),
+      f("cup_diameter", "Cup diameter", "Measure the outside of the cup lip with the ruler.", N, "mm"),
+      f("plunger_travel", "Plunger travel", "Push the plunger in by hand and measure how far it moves.", N, "mm"),
+    ] },
+  { id: "sheet", title: "Sheet position", owner: "Alastair", intro: "Jog the cup tip to the centre of each marker below and record the WORLD x and y.",
+    sheet: true,
+    rows: { key: "points", count: 3, required: 3, fixed: [{ marker: 0 }, { marker: 5 }, { marker: 18 }],
+      fields: [f("marker", "Marker id", "", N), f("x", "WORLD x", "Read from the pendant at the marker centre.", N, "mm"), f("y", "WORLD y", "Read from the pendant at the marker centre.", N, "mm")] } },
+  { id: "stack", title: "Stack spot", owner: "Alastair", intro: "Where the stack is built, and at least four free spots for loose blocks.",
+    fields: [f("x", "Stack x", "WORLD x of the stack's centre.", N, "mm"), f("y", "Stack y", "WORLD y of the stack's centre.", N, "mm"), f("angle", "Stack angle", "The angle the first block is placed at.", N, "deg")],
+    rows: { key: "free_spots", count: 6, required: 4, label: "Free spot",
+      fields: [f("x", "x", "WORLD x of a spot a loose block can be put.", N, "mm"), f("y", "y", "WORLD y of the spot.", N, "mm"), f("angle", "angle", "The angle blocks are put down at.", N, "deg")] } },
+  { id: "cameras", title: "Cameras", owner: "Anyone", intro: "Two cameras are the minimum. Leave cam_c empty if there is no third.",
+    rows: { key: "cameras", count: 3, required: 2, fixed: [{ name: "cam_a" }, { name: "cam_b" }, { name: "cam_c" }],
+      fields: [f("name", "Name", "", T), f("usb_index", "USB index", "The index OpenCV opens it at.", N),
+        f("model", "Model", "Read it off the camera or its box.", T), f("width_px", "Width", "The resolution the code will use.", N, "px"), f("height_px", "Height", "", N, "px"),
+        f("autofocus_locked", "Autofocus locked", "Is autofocus turned off?", Y), f("exposure_locked", "Auto exposure locked", "Is auto exposure turned off?", Y),
+        ...xyz("pos_", "Position", "A tape measure or an estimate within 50 mm is enough."), f("photo", "Photo", "Take one photo of the camera on its upright.", P)] } },
+  { id: "blocks", title: "Blocks", owner: "Anyone", intro: "Two off-white and two khaki blocks. Use the ruler, and measure the block, not the CAD.",
+    rows: { key: "blocks", count: 4, required: 4, label: "Block",
+      fields: [f("name", "Name", "Short and unique, such as white_large.", T), f("colour", "Colour", "", ["off_white", "khaki"]), f("cad_file", "CAD file name", "The file in cell_model/blocks, such as white_large.step.", T),
+        f("footprint_long_mm", "Footprint long side", "The base, studs excluded.", N, "mm"), f("footprint_short_mm", "Footprint short side", "The base, studs excluded.", N, "mm"),
+        f("height_mm", "Height", "From the plate to the flat top, studs excluded.", N, "mm"), f("stud_height_mm", "Stud height", "How far a stud stands above the flat top.", N, "mm"), f("stud_diameter_mm", "Stud diameter", "Across one stud.", N, "mm"),
+        f("mass_g", "Mass", "Weigh it on the scale.", N, "g"),
+        f("lifts_centre", "Lifts from the centre of the top", "Does the cup lift it?", Y), f("lifts_stud", "Lifts from one stud", "Does the cup lift it?", Y), f("lifts_side", "Lifts from a smooth side", "Does the cup lift it?", Y),
+        f("cup_room_mm", "Cup room", "How far the cup can sit off the block's centre and still hold.", N, "mm")] } },
+  { id: "rules", title: "Challenge rules", owner: "Cooper", intro: "From the organisers.",
+    fields: [f("start", "Blocks start", "How the organisers place the blocks.", ["upright only", "can lie on their side"]),
+      f("order", "Stack order and orientation", "Which block goes at the bottom, and which way each faces.", TA), f("location", "Where the stack must be built", "As the organisers state it.", TA),
+      f("time_limit", "Time limit", "As the organisers state it.", T), f("scoring", "How a stack is scored", "As the organisers state it.", TA)] },
+  { id: "lighting", title: "Lighting", owner: "Anyone", intro: "",
+    fields: [f("fixed", "The light is fixed in place", "Is it clamped or mounted so it cannot move?", Y), f("on_for_good", "The light is switched on for good", "Will it stay on for every run?", Y)] },
+];
+
+// The sheet's 6 x 4 grid of markers, in millimetres from the bottom-left corner.
+const sheetSvg = () => {
+  const dots = Array.from({ length: 24 }, (_, i) => {
+    const x = 47.5 + 65 * (i % 6), y = 297 - 51 - 65 * Math.floor(i / 6), pick = [0, 5, 18].includes(i);
+    return `<rect x="${x - 12.5}" y="${297 - y - 12.5}" width="25" height="25" fill="${pick ? "#ffc600" : "#fff"}" stroke="#141414" stroke-width="${pick ? 3 : 1}"/><text x="${x}" y="${297 - y + 4}" text-anchor="middle">${i}</text>`;
+  }).join("");
+  return `<svg viewBox="-10 -10 440 317" role="img" aria-label="The A3 sheet with its 24 markers. Markers 0, 5 and 18 are highlighted."><rect x="0" y="0" width="420" height="297" fill="#fff" stroke="#141414" stroke-width="2"/>${dots}</svg>`;
+};
+
+const $ = (s, r = document) => r.querySelector(s);
+const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+
+function control(fd, name) {
+  const attrs = `data-k="${fd.key}" name="${name}"`;
+  const help = fd.help ? `<small>${esc(fd.help)}</small>` : "";
+  let input;
+  if (fd.type === P) input = `<input type="file" accept="image/*" ${attrs}><img class="thumb" alt="" hidden>`;
+  else if (fd.type === TA) input = `<textarea ${attrs}></textarea>`;
+  else if (Array.isArray(fd.type)) input = `<select ${attrs}><option value=""></option>${fd.type.map((o) => `<option>${o}</option>`).join("")}</select>`;
+  else input = `<input ${attrs} ${fd.type === N ? 'type="number" step="any"' : ""}>`;
+  return `<label>${esc(fd.label)}${help}${input}</label>`;
+}
+
+function build(s) {
+  const fields = (s.fields || []).map((fd) => control(fd, fd.key)).join("");
+  const r = s.rows;
+  const rows = r ? Array.from({ length: r.count }, (_, i) => `<div class="row" data-row="${i}"><h3>${r.fixed ? esc(Object.values(r.fixed[i])[0]).replace(/^(\d+)$/, "Marker $1") : `${r.label} ${i + 1}${i >= r.required ? " (optional)" : ""}`}</h3><div class="grid">${r.fields.map((fd) => control(fd, `${r.key}.${i}.${fd.key}`)).join("")}</div></div>`).join("") : "";
+  return `<section class="band ${SECTIONS.indexOf(s) % 2 ? "alt" : ""}" id="${s.id}"><div class="wrap"><h2>${s.title}</h2><p class="who">Owner: ${s.owner}</p>${s.intro ? `<p>${s.intro}</p>` : ""}${s.sheet ? sheetSvg() : ""}<div class="grid">${fields}</div>${rows}<div class="save"><button type="button">Save ${s.title.toLowerCase()}</button><span class="msg"></span></div></div></section>`;
+}
+
+const inputs = (root) => [...root.querySelectorAll("[data-k]")];
+const valueOf = (el) => (el.type === "file" ? el.dataset.value || "" : el.type === "number" && el.value !== "" ? Number(el.value) : el.value.trim());
+
+const prefilled = (s, el) => {
+  const i = el.name.split(".")[1];
+  return i !== undefined && s.rows.fixed?.[Number(i)]?.[el.dataset.k] !== undefined;
+};
+
+function collect(s) {
+  const root = $(`#${s.id}`), out = {};
+  const used = new Set(inputs(root).filter((el) => !prefilled(s, el) && valueOf(el) !== "").map((el) => el.name.split(".")[1]));
+  for (const el of inputs(root)) {
+    const [, i] = el.name.split("."), v = valueOf(el);
+    if (v === "" || (i !== undefined && s.rows.fixed && !used.has(i))) continue;
+    if (i === undefined) out[el.name] = v;
+    else (out[s.rows.key] ??= [])[Number(i)] = { ...(out[s.rows.key][Number(i)] || {}), [el.dataset.k]: v };
+  }
+  if (s.rows && out[s.rows.key]) out[s.rows.key] = Array.from(out[s.rows.key], (x) => x || {});
+  return out;
+}
+
+function fill(s, values) {
+  const root = $(`#${s.id}`);
+  for (const el of inputs(root)) {
+    const [, i] = el.name.split(".");
+    const v = i === undefined ? values?.[el.name] : values?.[s.rows.key]?.[Number(i)]?.[el.dataset.k];
+    const fixed = i !== undefined && s.rows.fixed?.[Number(i)]?.[el.dataset.k];
+    show(el, v ?? fixed ?? "");
+  }
+  mark(s);
+}
+
+function show(el, v) {
+  if (el.type === "file") {
+    el.dataset.value = v;
+    const img = el.nextElementSibling;
+    img.hidden = !v;
+    if (v) img.src = `/api/photos/${v}`;
+  } else el.value = v;
+}
+
+// A section counts as done when every required field has a value.
+function missing(s) {
+  const root = $(`#${s.id}`), required = (el) => {
+    const [, i] = el.name.split(".");
+    return i === undefined || Number(i) < s.rows.required;
+  };
+  return inputs(root).filter((el) => required(el) && valueOf(el) === "" && !prefilled(s, el)).length;
+}
+
+function mark(s) {
+  for (const el of inputs($(`#${s.id}`))) {
+    const [, i] = el.name.split(".");
+    el.closest("label").classList.toggle("miss", valueOf(el) === "" && (i === undefined || Number(i) < s.rows.required));
+  }
+}
+
+let saved = {};
+function renderStatus() {
+  $("#status").innerHTML = SECTIONS.map((s) => {
+    const rec = saved[s.id], gap = missing(s);
+    const note = rec ? `Saved by ${esc(rec.by)}, ${new Date(rec.at).toLocaleString()}` : "Not entered yet";
+    return `<li class="${rec && !gap ? "done" : "todo"}"><b><a href="#${s.id}">${s.title}</a></b>${note}${rec && gap ? `<br>${gap} empty` : ""}</li>`;
+  }).join("");
+}
+
+async function save(s, button) {
+  const by = $("#by").value.trim(), msg = $(".msg", $(`#${s.id}`));
+  if (!by) { msg.textContent = "Type your name at the top first."; $("#by").focus(); return; }
+  localStorage.setItem("measure-by", by);
+  button.disabled = true;
+  msg.textContent = "Saving…";
+  try {
+    const res = await fetch("/api/measurements", { method: "POST", body: JSON.stringify({ section: s.id, by, values: collect(s) }) });
+    if (!res.ok) throw new Error((await res.json()).error);
+    saved[s.id] = await res.json();
+    msg.textContent = "Saved.";
+    renderStatus();
+  } catch (e) {
+    msg.textContent = `Not saved: ${e.message}`;
+  }
+  button.disabled = false;
+}
+
+async function upload(el) {
+  const file = el.files[0];
+  if (!file) return;
+  const res = await fetch("/api/photos", { method: "POST", headers: { "content-type": file.type }, body: file });
+  const body = await res.json();
+  if (!res.ok) { alert(body.error); el.value = ""; return; }
+  show(el, body.photo);
+}
+
+$("#form").innerHTML = SECTIONS.map(build).join("");
+$("#by").value = localStorage.getItem("measure-by") || "";
+for (const s of SECTIONS) {
+  const root = $(`#${s.id}`);
+  $("button", root).onclick = (e) => save(s, e.target);
+  root.addEventListener("input", () => { mark(s); renderStatus(); });
+  root.addEventListener("change", (e) => e.target.type === "file" && upload(e.target).then(() => { mark(s); renderStatus(); }));
+  fill(s, null);
+}
+renderStatus();
+fetch("/api/measurements").then((r) => r.json()).then((all) => {
+  saved = all;
+  for (const s of SECTIONS) fill(s, all[s.id]?.values);
+  renderStatus();
+});
+</script>
+</body>
+</html>
