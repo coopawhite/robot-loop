@@ -1,0 +1,63 @@
+# Episode log
+
+One attempt is one episode, and one episode is one JSON line in `runs/robot/<date>.jsonl` or `runs/sim/<run-id>.jsonl`. Pictures sit beside it under `images/`.
+
+| Field | Type | Meaning |
+|---|---|---|
+| `id` | string | Unique id for the attempt |
+| `source` | `"robot"`, `"sim"` or `"fake"` | Which body ran it |
+| `policy_version` | int | The policy file in use |
+| `time` | ISO 8601 | When the attempt started |
+| `block` | object | `colour`, `kind`, `x`, `y`, `angle`, `top` as the cameras reported them |
+| `target` | object | `x`, `y`, `angle` where the block should end up |
+| `correction` | object | `dx`, `dy`, `angle` the policy applied |
+| `moves` | list | Each move sent, its answer, its `sent_at` and `done_at` times, and the `state` the arm reported after it |
+| `outcome` | string | `placed`, `not_lifted`, `dropped`, `not_seated` or `move_failed` |
+| `before_image`, `after_image` | string | Paths of the pictures |
+| `truth` | object | Simulation only: the block's true pose, for measuring camera error |
+| `cause` | string | Why it failed, from the cause list below. Empty for `placed` |
+| `labelled_by` | string | `judge`, `operator` or `triage-agent`: who set the first label |
+| `batch_id` | string | The batch the attempt belongs to: `robot-<time>`, `sim-<antioch run id>` or `fake-<time>-v<n>-<eval or learn>` |
+| `ended_at` | ISO 8601 | When the attempt finished |
+| `note` | string | Free text from the operator |
+| `seen` | list | The blocks the cameras saw after the moves, which the judge used |
+
+`outcome` is the reward: `placed` is 1 and everything else is 0.
+
+## Recording
+
+Every bundle holds `episode.mcap`, the attempt's recording in the open [MCAP](https://mcap.dev) format. It opens in Foxglove and any MCAP reader. Pictures, poses and joints use open schemas; the attempt's own topics use `robot_loop` JSON schemas.
+
+| Topic | Schema | Encoding | One message per |
+|---|---|---|---|
+| `/episode` | `robot_loop.Episode` | JSON | attempt, at its start |
+| `/moves` | `robot_loop.Move` | JSON | move, when it ends |
+| `/arm/tool_pose` | `foxglove.PoseInFrame`, in metres in the `world` frame | JSON | move, when the arm reports its tool pose |
+| `/arm/joints` | `sensor_msgs/msg/JointState`, in radians | CDR (ROS 2) | move, when the arm reports its joints |
+| `/seen` | `robot_loop.Seen` | JSON | attempt, at its end |
+| `/label` | `robot_loop.Label` | JSON | attempt: its first label |
+| `/camera/<camera>` | `foxglove.CompressedImage` | JSON | picture, before and after |
+
+Each body fills `state` through `Body.state()`: the real arm reports its tool pose from the controller, the simulated arm its tool pose, joints and whether it holds a block, and the pretend arm whether it holds a block. The file's metadata record `robot-loop` carries the attempt id, batch id, source and policy version.
+
+## Causes
+
+| Cause | Typical outcome | What it points at |
+|---|---|---|
+| `vision_miss` | `not_lifted` | The cameras put the block somewhere it is not |
+| `cup_offset` | `not_lifted` | The cup landed off centre although vision was right |
+| `seal_fail` | `not_lifted` | The cup was centred but the printed surface did not seal |
+| `drop_in_carry` | `dropped` | The block lifted, then fell while moving |
+| `place_offset` | `not_seated` | The block landed off its target or tilted |
+| `move_rejected` | `move_failed` | A target was outside the limit box |
+| `out_of_reach` | `move_failed` | The robot raised MOTN-018 |
+| `operator_stop` | `move_failed` | Alastair stopped the attempt |
+| `unknown` | any | Nobody can tell yet |
+
+The judge sets `outcome` from the cameras, and the operator can correct it before the attempt is published; that is the attempt's first label. Later labels are appended as label bundles and rows in `robot.labels`, never edits, and the newest per attempt is true. The triage agent can add labels but never overrides an operator's.
+
+## Checks
+
+- Every row written by any body parses with `robot_loop.domain.log.read` and round-trips unchanged.
+- A row with an unknown `outcome` is rejected.
+- Every published bundle has an `episode.mcap` with the topics above, and `/arm/joints` decodes with the standard ROS 2 decoder.

@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Robot loop plan</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a team briefing for the night before, plain and exact
+   IDEA a metro map of the day: every attempt rides the same line back into training
+   PICTURE the full loop with a simulation lane on top and a robot lane underneath
+   COLOUR white, black ink, metro red for the robot, blue for simulation, amber for people, green for data
+   TYPE Figtree 800 for headings, Figtree 400 for text
+   LAYOUT title across the top, loop full width beneath; every later diagram sits beside or under its text */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1116);--ink:light-dark(#111418,#e9ecf1);--mute:light-dark(#596070,#9aa3b2);--rule:light-dark(#e2e5ea,#262c36);--panel:light-dark(#f5f6f8,#161b23);--red:#e6261f;--blue:light-dark(#0a5cff,#4d8bff);--amber:#e0a000;--green:light-dark(#00a05a,#2fcf86)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:24px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Figtree,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,56px);padding-inline:max(5vw,16px)}
+.alt{background:var(--panel)}
+.wrap{max-width:1040px;margin:0 auto}
+h1{font-weight:800;font-size:clamp(32px,5vw,48px);line-height:1.05;letter-spacing:-.02em;margin:0 0 14px;max-width:22ch;text-wrap:balance}
+h2{font-weight:800;font-size:clamp(24px,3vw,30px);line-height:1.15;margin:0 0 12px;text-wrap:balance}
+h3{font-weight:800;font-size:18px;margin:0 0 6px}
+p,li{max-width:68ch}
+p{margin:0 0 14px}
+.lede{font-size:18px}
+a{color:var(--blue)}
+code{font-size:.92em;overflow-wrap:anywhere}
+.nav{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:18px;font-weight:600}
+figure{margin:22px 0 0}
+figcaption{color:var(--mute);font-size:14px;margin-top:10px;max-width:68ch}
+.diag{overflow-x:auto}
+.diag svg{display:block;width:100%;height:auto}
+.wide svg{min-width:760px}
+svg text{font-family:Figtree,system-ui,sans-serif;fill:var(--ink);font-size:14px;paint-order:stroke;stroke:var(--bg);stroke-width:4px}
+svg .sub{font-size:12px;fill:var(--mute)}
+svg .b{font-weight:800}
+.box{fill:var(--bg);stroke:var(--ink);stroke-width:2}
+.box.sim{stroke:var(--blue);stroke-width:3}
+.box.real{stroke:var(--red);stroke-width:3}
+.box.people{stroke:var(--amber);stroke-width:3}
+.box.data{stroke:var(--green);stroke-width:3}
+.e{fill:none;stroke:var(--ink);stroke-width:2}
+.e.sim{stroke:var(--blue);stroke-width:3}
+.e.real{stroke:var(--red);stroke-width:3}
+.e.people{stroke:var(--amber);stroke-width:3;stroke-dasharray:7 5}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:24px 48px;align-items:start}
+.tree,.tree ul{list-style:none;margin:0;padding:0}
+.tree ul{margin-left:12px;padding-left:18px;border-left:2px solid var(--rule)}
+.tree li{position:relative;padding:3px 0;max-width:none}
+.tree ul>li::before{content:"";position:absolute;left:-18px;top:15px;width:12px;border-top:2px solid var(--rule)}
+.tree b{font-family:ui-monospace,Menlo,monospace;font-size:14.5px}
+.tree span{color:var(--mute);font-size:14.5px;margin-left:8px}
+.line{list-style:none;margin:16px 0 0;padding:0}
+.line li{position:relative;margin:0 0 0 11px;padding:0 0 18px 30px;border-left:6px solid var(--c,var(--blue))}
+.line li:last-child{border-left-color:transparent}
+.line li::before{content:"";position:absolute;left:-17px;top:2px;width:20px;height:20px;border-radius:50%;background:var(--bg);border:4px solid var(--ink)}
+.line.red{--c:var(--red)}
+.line.green{--c:var(--green)}
+.line b{display:block}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th{text-align:left;font-weight:800;border-bottom:2px solid var(--ink);padding:8px 10px}
+td{border-bottom:1px solid var(--rule);padding:9px 10px;vertical-align:top}
+td:first-child{font-weight:600}
+.day{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:0 22px;margin-top:10px}
+.day dt{font-weight:800;font-size:22px;font-variant-numeric:tabular-nums;white-space:nowrap;padding:10px 0;border-top:2px solid var(--ink)}
+.day dd{margin:0;padding:12px 0;border-top:2px solid var(--ink)}
+.status{display:inline-block;font-size:13px;font-weight:700;padding:1px 8px;border-radius:3px;white-space:nowrap}
+.ok{background:color-mix(in srgb,var(--green) 18%,transparent);color:var(--green)}
+.todo{background:color-mix(in srgb,var(--amber) 22%,transparent);color:light-dark(#8a6200,#f0c040)}
+.quiz{display:grid;gap:22px;margin-top:10px}
+.q p{font-weight:600}
+.q button{display:block;width:100%;max-width:560px;text-align:left;font:inherit;font-size:16px;min-height:44px;padding:10px 14px;margin:0 0 8px;border:2px solid var(--rule);border-radius:6px;background:var(--bg);color:var(--ink);cursor:pointer}
+.q button:hover{border-color:var(--ink)}
+.q button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.q button.right{border-color:var(--green);background:color-mix(in srgb,var(--green) 12%,transparent)}
+.q button.wrong{border-color:var(--red)}
+.q .why{color:var(--mute);font-size:15px;min-height:1.5em}
+footer{color:var(--mute);font-size:14px}
+.life{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
+.life svg .node rect{fill:var(--bg);stroke:var(--rule);stroke-width:2;transition:stroke .3s,stroke-width .3s}
+.life svg .node.on rect{stroke:var(--ink);stroke-width:4}
+.life svg .node.done rect{stroke:var(--mute)}
+.life svg .path{fill:none;stroke:var(--rule);stroke-width:3}
+.life svg .path.fix{stroke-dasharray:8 6}
+.life .tok{fill:var(--red)}
+.life .tok.sim{fill:var(--blue)}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.ctl button{font:inherit;font-size:15px;font-weight:600;min-height:44px;min-width:44px;padding:8px 16px;border:2px solid var(--ink);border-radius:6px;background:var(--bg);color:var(--ink);cursor:pointer}
+.ctl button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.ctl label{display:flex;gap:6px;align-items:center;font-size:15px;margin-left:8px}
+.dots{display:flex;gap:6px;margin-left:auto}
+.dots span{width:12px;height:12px;border-radius:50%;background:var(--rule)}
+.dots span.on{background:var(--ink)}
+.stage{min-height:96px;border-left:6px solid var(--ink);padding:4px 0 4px 16px}
+.stage b{display:block;font-size:19px}
+.stage p{margin:4px 0 0}
+
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--rule)}.stack td{border:0;padding:3px 0}.stack td::before{content:attr(data-l);display:block;font-size:13px;color:var(--mute);font-weight:400}.day dt{font-size:18px}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<header class="band">
+<div class="wrap">
+<h1>One loop, three arms, and every attempt makes the next version better</h1>
+<p class="lede">Tomorrow the Fanuc picks up coloured blocks and puts them where we ask. Every attempt, on the real arm or in Antioch's simulator, is written down the same way. A trainer reads all of them and writes the next policy, and a version only reaches the real arm once it has beaten the last one in simulation.</p>
+<figure id="loop">
+<div class="diag wide">
+<svg viewBox="0 0 960 430" role="img" aria-label="The day's loop from simulation to the real arm and back">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker></defs>
+<path class="e sim" d="M220 70H258" marker-end="url(#ah)"/>
+<path class="e sim" d="M440 70H478" marker-end="url(#ah)"/>
+<path class="e" d="M660 70H698" marker-end="url(#ah)"/>
+<path class="e sim" d="M790 100V168" marker-end="url(#ah)"/>
+<path class="e real" d="M790 230V318" marker-end="url(#ah)"/>
+<path class="e real" d="M700 350H662" marker-end="url(#ah)"/>
+<path class="e real" d="M480 350H442" marker-end="url(#ah)"/>
+<path class="e real" d="M260 350H222" marker-end="url(#ah)"/>
+<path class="e real" d="M570 320V102" marker-end="url(#ah)"/>
+<path class="e people" d="M130 320V102" marker-end="url(#ah)"/>
+<text x="239" y="58" text-anchor="middle">rows</text>
+<text x="459" y="58" text-anchor="middle">all rows</text>
+<text x="800" y="140">candidate</text>
+<text x="800" y="280">beats the last version</text>
+<text x="578" y="215">real rows</text>
+<text x="138" y="215">approved fixes</text>
+<g><rect class="box sim" x="40" y="40" width="180" height="60" rx="6"/><text class="b" x="130" y="65" text-anchor="middle">Antioch batch</text><text class="sub" x="130" y="85" text-anchor="middle">many attempts per run</text></g>
+<g><rect class="box data" x="260" y="40" width="180" height="60" rx="6"/><text class="b" x="350" y="65" text-anchor="middle">Cloudflare tables</text><text class="sub" x="350" y="85" text-anchor="middle">one row per attempt</text></g>
+<g><rect class="box" x="480" y="40" width="180" height="60" rx="6"/><text class="b" x="570" y="65" text-anchor="middle">train</text><text class="sub" x="570" y="85" text-anchor="middle">robot_loop/cmd/train.py</text></g>
+<g><rect class="box data" x="700" y="40" width="180" height="60" rx="6"/><text class="b" x="790" y="65" text-anchor="middle">policies/vN</text><text class="sub" x="790" y="85" text-anchor="middle">a small JSON file</text></g>
+<g><rect class="box sim" x="700" y="170" width="180" height="60" rx="6"/><text class="b" x="790" y="195" text-anchor="middle">Test set in sim</text><text class="sub" x="790" y="215" text-anchor="middle">same five setups</text></g>
+<g><rect class="box real" x="700" y="320" width="180" height="60" rx="6"/><text class="b" x="790" y="345" text-anchor="middle">Alastair runs vN</text><text class="sub" x="790" y="365" text-anchor="middle">on the real arm</text></g>
+<g><rect class="box data" x="480" y="320" width="180" height="60" rx="6"/><text class="b" x="570" y="345" text-anchor="middle">R2 raw/robot</text><text class="sub" x="570" y="365" text-anchor="middle">rows and pictures</text></g>
+<g><rect class="box people" x="260" y="320" width="180" height="60" rx="6"/><text class="b" x="350" y="345" text-anchor="middle">robot-triage</text><text class="sub" x="350" y="365" text-anchor="middle">reads the AI reviews</text></g>
+<g><rect class="box people" x="40" y="320" width="180" height="60" rx="6"/><text class="b" x="130" y="345" text-anchor="middle">Draft pull request</text><text class="sub" x="130" y="365" text-anchor="middle">a person approves</text></g>
+</svg>
+</div>
+<figcaption>Simulated and real attempts land in the same Cloudflare tables, the trainer reads both, and fixes found on the real arm flow back through a reviewed pull request.</figcaption>
+</figure>
+<nav class="nav" aria-label="Sections">
+<a href="#episode">Life of an episode</a><a href="#bodies">Three arms, one loop</a><a href="#repo">The repo</a><a href="#policy">What the policy is</a><a href="#data">Where data goes</a><a href="#agents">The agents</a><a href="#day">Tomorrow</a><a href="#check">Check yourself</a>
+</nav>
+</div>
+</header>
+
+<section class="band alt" id="episode">
+<div class="wrap">
+<h2>The life of one episode, from a pick to a fix</h2>
+<p>Each attempt travels the same path whether the real arm or the simulator made it. Step through it below, or press Play.</p>
+<figure id="life" class="life" data-frames="run publish worker review table alloy agent fix" data-frame="run">
+<div class="diag wide">
+<svg viewBox="0 0 960 360" role="img" aria-label="An episode travels from the arm to R2, the Worker, the tables and an agent, and a fix returns to the arm">
+<path class="path" d="M190 190H230"/>
+<path class="path" d="M370 190H410"/>
+<path class="path" d="M480 160V118"/>
+<path class="path" d="M550 190H590"/>
+<path class="path" d="M730 190H770"/>
+<path class="path fix" d="M840 220V320H100V242"/>
+<path class="path" d="M300 230V272H410"/>
+<path class="path" d="M550 272H800V230"/>
+<text x="572" y="314" class="sub">a reviewed fix changes the code, the simulator or the policy</text>
+<g class="node" data-n="run"><rect x="20" y="138" width="170" height="104" rx="8"/><text class="b" x="105" y="166" text-anchor="middle">Attempt</text><text class="sub" x="105" y="188" text-anchor="middle">real arm or Antioch</text><text class="sub" x="105" y="206" text-anchor="middle">runs unattended,</text><text class="sub" x="105" y="224" text-anchor="middle">resets itself</text></g>
+<g class="node" data-n="publish"><rect x="230" y="150" width="140" height="80" rx="8"/><text class="b" x="300" y="182" text-anchor="middle">R2 raw/</text><text class="sub" x="300" y="204" text-anchor="middle">row, pictures, manifest</text></g>
+<g class="node" data-n="worker"><rect x="410" y="160" width="140" height="70" rx="8"/><text class="b" x="480" y="190" text-anchor="middle">Worker</text><text class="sub" x="480" y="210" text-anchor="middle">wakes on the manifest</text></g>
+<g class="node" data-n="review"><rect x="400" y="30" width="160" height="88" rx="8"/><text class="b" x="480" y="60" text-anchor="middle">Workers AI</text><text class="sub" x="480" y="82" text-anchor="middle">suggests a cause</text><text class="sub" x="480" y="100" text-anchor="middle">for each failure</text></g>
+<g class="node" data-n="table"><rect x="590" y="150" width="140" height="80" rx="8"/><text class="b" x="660" y="182" text-anchor="middle">Tables</text><text class="sub" x="660" y="204" text-anchor="middle">episodes, reviews</text></g>
+<g class="node" data-n="alloy"><rect x="410" y="248" width="140" height="48" rx="8"/><text class="b" x="480" y="270" text-anchor="middle">Alloy</text><text class="sub" x="480" y="288" text-anchor="middle">explains why</text></g>
+<g class="node" data-n="agent"><rect x="770" y="150" width="170" height="80" rx="8"/><text class="b" x="855" y="182" text-anchor="middle">Improvement agent</text><text class="sub" x="855" y="204" text-anchor="middle">counts failure modes</text></g>
+<circle class="tok" id="tok" r="11" cx="105" cy="122"/>
+</svg>
+</div>
+<div class="stage" aria-live="polite"><b id="stage-t"></b><p id="stage-p"></p></div>
+<div class="ctl">
+<button type="button" id="life-back" aria-label="Previous step">Back</button>
+<button type="button" id="life-play">Play</button>
+<button type="button" id="life-next" aria-label="Next step">Next</button>
+<label><input type="checkbox" id="life-sim"> Simulated attempt</label>
+<div class="dots" id="life-dots" aria-hidden="true"></div>
+</div>
+<figcaption>Every attempt ends as rows in the same tables, and the agent that reads them proposes the fix that shapes the next attempts.</figcaption>
+</figure>
+</div>
+</section>
+
+<section class="band" id="bodies">
+<div class="wrap cols">
+<div>
+<h2>The loop never knows which arm it is driving</h2>
+<p>The code that decides what to do lives in <code>robot_loop/domain/</code> and <code>robot_loop/application/</code>. It talks to an arm through one small interface, called a port, with three main calls: <code>look()</code> returns the blocks the cameras see, <code>move(x, y, height, cup, angle)</code> sends one straight-line move, and <code>snapshot()</code> saves a picture.</p>
+<p>Each arm is an adapter in <code>robot_loop/adapters/</code> that answers those calls its own way. The real arm writes Alastair's registers over the controller's web server. The pretend arm talks to his pretend controller on your laptop. The simulated arm moves a physics model on Antioch. Because the loop is shared, a fix to the loop reaches all three at once.</p>
+<p>The five numbers in <code>move</code> are exactly what the robot's TOUCH program reads: X and Y in millimetres, height above the taught point, the cup (off, grip or let go) and the wrist angle. The arm cannot do anything finer, so neither can the policy.</p>
+</div>
+<figure id="ports">
+<div class="diag">
+<svg viewBox="0 0 460 340" role="img" aria-label="The loop with three arm adapters">
+<path class="e real" d="M230 128V70"/>
+<path class="e" d="M150 170H95"/>
+<path class="e sim" d="M310 170H365"/>
+<g><rect class="box" x="150" y="128" width="160" height="84" rx="6"/><text class="b" x="230" y="160" text-anchor="middle">domain + application</text><text class="sub" x="230" y="180" text-anchor="middle">loop, policy, judge,</text><text class="sub" x="230" y="196" text-anchor="middle">learner, bundles</text></g>
+<g><rect class="box real" x="140" y="16" width="180" height="54" rx="6"/><text class="b" x="230" y="39" text-anchor="middle">Real arm</text><text class="sub" x="230" y="57" text-anchor="middle">adapters/robot</text></g>
+<g><rect class="box" x="0" y="232" width="190" height="54" rx="6"/><text class="b" x="95" y="255" text-anchor="middle">Pretend arm</text><text class="sub" x="95" y="273" text-anchor="middle">adapters/fake, your laptop</text></g>
+<g><rect class="box sim" x="270" y="232" width="190" height="54" rx="6"/><text class="b" x="365" y="255" text-anchor="middle">Simulated arm</text><text class="sub" x="365" y="273" text-anchor="middle">Isaac Sim on Antioch</text></g>
+<path class="e" d="M95 170V230"/>
+<path class="e sim" d="M365 170V230"/>
+<text x="230" y="102" text-anchor="middle" class="sub">look, move, snapshot</text>
+</svg>
+</div>
+<figcaption>All three arms plug into the same three calls, so the loop is written and tested once.</figcaption>
+</figure>
+</div>
+</section>
+
+<section class="band alt" id="repo">
+<div class="wrap cols">
+<div>
+<h2>The repo is the meeting point for code, data and policies</h2>
+<p>Code lives in <a href="https://github.com/coopawhite/robot-loop">coopawhite/robot-loop</a>, and every change is a pull request merged to <code>main</code>. Data never goes through git: every attempt is published to Cloudflare, described below.</p>
+<p>Set up with <code>uv sync</code>, copy <code>.env.example</code> to <code>.env</code> and fill in the R2 keys Cooper shares, then <code>uv run python scripts/setup_project.py</code> and <code>uv run antioch auth login</code>. The README has the full list, and <code>AGENTS.md</code> tells your Claude or Codex the rules, starting with the one that matters most: only Alastair moves the real arm.</p>
+<table>
+<thead><tr><th>Piece</th><th>State tonight</th></tr></thead>
+<tbody>
+<tr><td>Attempt loop, policy, judge, learner</td><td><span class="status ok">Working</span> with 87 tests; real attempts count five times as much as simulated ones</td></tr>
+<tr><td>Pretend arm</td><td><span class="status ok">Working</span> and learns a hidden 6 mm camera error, from 70% to 100% in three versions</td></tr>
+<tr><td>Fanuc in Antioch</td><td><span class="status ok">Passing</span> the model check, straight-line moves, single pick and place, and two batches of simulated attempts</td></tr>
+<tr><td>Real arm adapter</td><td><span class="status ok">Built</span> with webcams, block vision from the marker sheet, and <code>run_robot</code>, which runs unattended and resets itself, or waits for Alastair's yes on each attempt; needs calibrating on the day</td></tr>
+<tr><td>Cloudflare pipeline</td><td><span class="status ok">Deployed</span> and processing every attempt</td></tr>
+<tr><td>Alloy</td><td><span class="status todo">To connect</span> at kick-off: a read-only import of R2 and its MCP in each agent</td></tr>
+<tr><td>Cloudflare tables</td><td><span class="status ok">Filling</span> with every attempt in R2, readable with <code>query</code> and <code>report</code></td></tr>
+</tbody>
+</table>
+</div>
+<figure id="tree">
+<ul class="tree">
+<li><b>robot-loop/</b>
+<ul>
+<li><b>robot_loop/</b>
+<ul><li><b>domain/</b><span>the rules: moves, judge, policy, learner, labels</span></li><li><b>application/</b><span>the loops: an attempt, a batch, a run on the arm</span></li><li><b>ports.py</b><span>what the loops need from outside</span></li><li><b>adapters/</b><span>robot/, isaac/, fake/, r2, local, bundles, basin</span></li><li><b>cmd/</b><span>run_robot, run_fake, train, report, relabel</span></li></ul></li>
+<li><b>sim/</b><span>Antioch scenarios</span></li>
+<li><b>pipeline/</b><span>the Cloudflare Worker and table schemas</span></li>
+<li><b>policies/</b><span>v0.json, v1.json …</span></li>
+<li><b>calibration/</b><span>sheet-to-arm offsets and limits</span></li>
+<li><b>docs/specs/</b><span>the contracts and their checks</span></li>
+<li><b>.agents/skills/</b><span>Antioch skills, sim-keeper, robot-triage</span></li>
+<li><b>vendor/lr_mate_starter/</b><span>Alastair's pack and URDF</span></li>
+</ul></li>
+</ul>
+<figcaption>The core sits apart from the arms and from Cloudflare, which each plug in as adapters, and policies are the only data kept in git.</figcaption>
+</figure>
+</div>
+</section>
+
+<section class="band" id="policy">
+<div class="wrap">
+<h2>The policy is a correction the robot learns from its own misses</h2>
+<p>The cameras say where a block is, but they are never exactly right. The cup length is only known to within about 10 mm, and the smallest brick only seals if the cup lands within 5 mm of its centre. So the arm misses in a consistent direction, and that consistent error is what it can learn.</p>
+<p>A policy is a small file that says, for each kind of block, how far to shift the cup from where the cameras say. Version 0 shifts nothing. In learning runs the robot tries small random shifts around its current best. The trainer then averages the shifts that worked, and that average is the next version. This is reinforcement learning in its simplest form: try, get a reward of placed or not, and keep what worked.</p>
+<p>Later versions can be a small neural network trained on thousands of simulated attempts. The loop calls <code>policy.correction(block)</code> either way, so swapping the policy changes one file.</p>
+</div>
+</section>
+
+<section class="band alt" id="data">
+<div class="wrap cols">
+<div>
+<h2>Every attempt is published once, and Cloudflare turns it into tables</h2>
+<p>When an attempt ends, the arm's code calls <code>publish_telemetry</code>. It uploads one bundle to the <code>robot-loop</code> R2 bucket under <code>raw/</code>: the attempt's row, its before and after pictures, and a manifest uploaded last. The manifest's arrival starts the pipeline.</p>
+<p>A Cloudflare Worker picks up each new bundle from a queue and writes three Iceberg tables. <code>robot.episodes</code> holds one row per attempt. <code>robot.frames</code> holds one row per move, in LeRobot's column shape. <code>robot.reviews</code> holds an AI review of every failure: a Workers AI vision model looks at the after picture and the moves, picks one cause from the fixed list below, and writes anything else it notices in free text.</p>
+<p>Alloy, the event's host, imports the same bundles from R2 beside the Worker. The tables answer how often something happens, and Alloy answers why, joined on the attempt's id. The trainer and the agents query the tables with SQL. Rows are only ever added: a corrected label is a new bundle with the same id and a later time, and readers take the newest. R2 keeps every raw bundle, so the tables can be rebuilt at any time.</p>
+</div>
+<figure id="capture">
+<ol class="line red">
+<li><b>Alastair starts a batch</b>He resets the table and starts <code>robot_loop/cmd/run_robot.py --auto</code> once. Each attempt places the block on a free target, where the next attempt picks it up, and the run pauses only when he needs to reset the table.</li>
+<li><b>Each attempt is judged</b>The cameras judge the outcome. Anyone can add a later label with <code>robot_loop/cmd/relabel.py</code>, and the newest label is true.</li>
+<li><b>The attempt is published</b>Its bundle goes to R2 straight away. If the wifi drops, it is saved on the laptop and uploaded later with <code>robot_loop.cmd.upload_bundles</code>.</li>
+<li><b>The Worker fills the tables</b>About a minute later the attempt is in the tables, with an AI review if it failed.</li>
+<li><b>Triage reads it</b>The robot-triage agent counts the new failures in the tables, asks Alloy why the biggest one happens, and recommends one change.</li>
+</ol>
+<figcaption>A real attempt reaches the tables about a minute after Alastair confirms it, without anyone committing anything.</figcaption>
+</figure>
+</div>
+<div class="wrap" style="margin-top:28px">
+<table class="stack">
+<thead><tr><th>Cause</th><th>What it points at</th></tr></thead>
+<tbody>
+<tr><td>vision_miss</td><td>The cameras put the block somewhere it was not.</td></tr>
+<tr><td>cup_offset</td><td>Vision was right, but the cup landed off centre.</td></tr>
+<tr><td>seal_fail</td><td>The cup was centred, but the printed surface did not seal.</td></tr>
+<tr><td>drop_in_carry</td><td>The block lifted, then fell while moving.</td></tr>
+<tr><td>place_offset</td><td>The block landed off its target or tilted.</td></tr>
+<tr><td>move_rejected, out_of_reach</td><td>The robot refused a target or raised an out-of-reach alarm.</td></tr>
+<tr><td>operator_stop, unknown</td><td>Alastair stopped it, or nobody can tell yet.</td></tr>
+</tbody>
+</table>
+</div>
+</section>
+
+<section class="band" id="agents">
+<div class="wrap">
+<h2>Two agents keep the loop turning, and people approve what they change</h2>
+<p>Each agent is a skill in <code>.agents/skills/</code> that any teammate's Claude or Codex can run on a loop. Neither moves the arm or promotes a policy to it. Each one proposes its change as a pull request, and a person decides whether it reaches the arm.</p>
+<figure id="agents-fig">
+<div class="cols">
+<div>
+<h3>sim-keeper</h3>
+<ol class="line">
+<li><b>Runs batches the team asks for</b>It submits a simulated batch on Antioch when the team decides one is worth the GPU time, one session at a time, and releases the session when it ends.</li>
+<li><b>Fixes or reports failures</b>It reads the log of a failed run and fixes small causes, or posts the run link to the team.</li>
+<li><b>Turns runs into a candidate</b>It uploads the batch to R2, trains the next version from the tables and opens a pull request with the report.</li>
+</ol>
+</div>
+<div>
+<h3>robot-triage</h3>
+<ol class="line green">
+<li><b>Waits for real attempts</b>It queries the tables for new attempts from the arm.</li>
+<li><b>Checks every failure</b>It reads the AI review, the pictures, the moves and Alastair's note, and relabels a cause only when the evidence disagrees, never over Alastair's label.</li>
+<li><b>Recommends one change</b>It writes a triage report with the pattern it sees and one change, and opens a draft pull request.</li>
+</ol>
+</div>
+</div>
+<figcaption>The simulation keeper produces candidate policies, and the triage agent turns real failures into fixes, with a person approving both.</figcaption>
+</figure>
+</div>
+</section>
+
+<section class="band alt" id="day">
+<div class="wrap">
+<h2>Tomorrow runs on two tracks that meet every hour</h2>
+<p>The robot track proves each version on the real arm. The simulation track feeds it versions worth trying. Kick-off is at 10:00 and submissions close at 18:30.</p>
+<dl class="day">
+<dt>10:00</dt><dd><b>Robot:</b> set up the arm, cameras and marker sheet, write <code>calibration/robot.json</code>, then do air picks 50 mm above a block and a first real pick at 10% speed. <b>Data:</b> publish a pretend-arm batch and confirm it reaches the Cloudflare tables.</dd>
+<dt>11:30</dt><dd><b>Robot:</b> run v0 on the five test setups for the baseline, with every attempt published. <b>Simulation:</b> run one Antioch batch, upload it to R2 and train v1 from the tables.</dd>
+<dt>13:00</dt><dd><b>Both:</b> the robot runs each candidate that beats the last one in simulation, robot-triage reports after each real batch, and the team picks the next change from its recommendations.</dd>
+<dt>16:30</dt><dd><b>Both:</b> freeze the code and pick the best version. Run it on the test set against v0 and build the chart of success per version from the tables.</dd>
+<dt>17:30</dt><dd><b>Everyone:</b> write the pitch, export the Antioch runs and rehearse the demo.</dd>
+</dl>
+<h3 style="margin-top:28px">Alastair's first hour</h3>
+<ul>
+<li>Write <code>calibration/robot.json</code> from the example: the marker sheet's offset and rotation from the arm, the real limit box, and the drop spots.</li>
+<li>Check that a positive wrist angle in the run script turns the same way as R[15] on the arm.</li>
+<li>Tune the block colour ranges in <code>robot_loop/adapters/robot/vision.py</code> on real webcam frames, or swap in his own vision function in its one place.</li>
+<li>Start <code>uv run --env-file .env python -m robot_loop.cmd.run_robot --address 192.168.1.10 --auto</code> himself once the table is reset, with the e-stop in reach. Creating <code>runs/robot/STOP</code> ends the run after the current attempt.</li>
+</ul>
+</div>
+</section>
+
+<section class="band" id="check">
+<div class="wrap">
+<h2>Check yourself before tomorrow</h2>
+<div class="quiz" id="quiz"></div>
+</div>
+</section>
+
+<footer class="band">
+<div class="wrap">
+<p>The specs in <code>docs/specs/</code> are the source of truth for every contract on this page. Alastair's <code>PROJECT_HANDOVER.md</code> and <code>HANDOVER_FOR_YOUR_CLAUDE.md</code> in <code>vendor/lr_mate_starter/</code> are the source of truth for the arm. Ask Cooper or your own agent anything that is unclear.</p>
+</div>
+</footer>
+
+<script>
+{
+const qs=[
+{q:"A new policy version comes out of training. What has to happen before Alastair runs it on the arm?",a:["It must beat the last version in simulation","It must pass unit tests on a laptop","It must be reviewed by the triage agent","It must run once on the pretend controller"],r:0,w:"The simulated test set is the gate, using the same five setups every time, so a version only reaches the arm if it scores better than the one before."},
+{q:"Alastair relabels a failed attempt as a seal failure. What happens to the original row?",a:["It is deleted and the file is rewritten","It is edited in place to show seal_fail","It stays, and the newer row takes over","It moves into an archive folder under runs"],r:2,w:"Rows are only ever added, and readers take the newest row for each id, so every judgement stays in the history."},
+{q:"Why does the policy only ever choose where to put the cup, and not how to move the joints?",a:["The policy file format cannot hold joints","The arm only accepts one straight-line move","Antioch GPUs are too slow for joints","The cameras cannot see the joint angles"],r:1,w:"The real arm takes five numbers per move through its TOUCH program, so a finer policy could never run on it."}
+];
+const box=document.getElementById('quiz');
+box.innerHTML=qs.map((x,i)=>`<div class="q"><p>${i+1}. ${x.q}</p>${x.a.map((t,j)=>`<button type="button" id="q${i}a${j}" data-q="${i}" data-a="${j}">${t}</button>`).join('')}<div class="why" id="why${i}" aria-live="polite"></div></div>`).join('');
+box.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const i=+b.dataset.q,j=+b.dataset.a,x=qs[i];
+b.classList.add(j===x.r?'right':'wrong');document.getElementById('why'+i).textContent=(j===x.r?'Right. ':'Not quite. ')+x.w;
+if(j===x.r)document.getElementById(`q${i}a${x.r}`).classList.add('right');});
+}
+
+{
+const fig=document.getElementById('life'),tok=document.getElementById('tok');
+const P={run:[105,122],publish:[300,134],worker:[530,144],review:[480,16],table:[660,134],alloy:[386,272],agent:[855,134],fix:[200,320]};
+const real=[
+["The arm makes one attempt","The real arm runs a policy version unattended. It picks the block and places it on a free target, where the next attempt starts, and the cameras judge each result. Anyone can correct a label later, and the newest label is true."],
+["Its telemetry goes to R2","publish_telemetry uploads one bundle to the raw/ folder in R2: the attempt's row, its before and after pictures, and a manifest uploaded last."],
+["A Worker wakes up","The manifest's arrival puts a message on a Cloudflare Queue. The Worker reads the bundle and shapes it into one row for the attempt and one row for each move."],
+["Workers AI suggests what went wrong","For a failure, a vision model looks at the after picture and the moves, picks one cause from the fixed list, such as seal_fail or vision_miss, and notes anything else it sees. Alastair's own label always wins."],
+["The rows land in the tables","The episodes, frames and reviews tables in Cloudflare gain the new rows about a minute after the attempt ended, ready to count with SQL."],
+["Alloy reads the same attempt","Alloy imports the same bundle from R2, beside the Worker. When asked, it investigates why a failure mode keeps happening across runs, and its Scenarios flag known patterns on every new attempt."],
+["An agent looks for patterns","The improvement agent counts which failures keep happening in the tables, for example seal_fail on the 2x3 brick, then asks Alloy why the biggest one happens, giving it the episode ids."],
+["It proposes a fix","The agent changes the code, the simulator or the policy to target that failure and opens a pull request. Once a person approves it, the next attempts run with the fix, and their episodes show whether it worked."]];
+const sim=real.map((x,i)=>i?x:["The simulator makes one attempt","An Antioch batch runs hundreds of simulated picks with randomised blocks and a hidden camera error. Each attempt is judged automatically, with no operator."]);
+const names=fig.dataset.frames.split(' ');
+const dots=document.getElementById('life-dots');dots.innerHTML=names.map(()=>'<span></span>').join('');
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let i=0,timer=null,anim=null;
+function move(to){const [x1,y1]=[+tok.getAttribute('cx'),+tok.getAttribute('cy')],[x2,y2]=to;
+ cancelAnimationFrame(anim);if(reduce){tok.setAttribute('cx',x2);tok.setAttribute('cy',y2);return}
+ const t0=performance.now();const step=t=>{const k=Math.min(1,(t-t0)/700),e=k<.5?2*k*k:1-((-2*k+2)**2)/2;
+ tok.setAttribute('cx',x1+(x2-x1)*e);tok.setAttribute('cy',y1+(y2-y1)*e);if(k<1)anim=requestAnimationFrame(step)};anim=requestAnimationFrame(step)}
+function show(n){i=(n+names.length)%names.length;const name=names[i];fig.dataset.frame=name;
+ const text=(document.getElementById('life-sim').checked?sim:real)[i];
+ document.getElementById('stage-t').textContent=`${i+1}. ${text[0]}`;document.getElementById('stage-p').textContent=text[1];
+ fig.querySelectorAll('.node').forEach(g=>{const k=names.indexOf(g.dataset.n);g.classList.toggle('on',k===i);g.classList.toggle('done',k>-1&&k<i)});
+ dots.querySelectorAll('span').forEach((d,k)=>d.classList.toggle('on',k===i));
+ tok.classList.toggle('sim',document.getElementById('life-sim').checked);move(P[name])}
+function play(on){clearInterval(timer);timer=null;document.getElementById('life-play').textContent=on?'Pause':'Play';if(on)timer=setInterval(()=>show(i+1),3200)}
+document.getElementById('life-next').addEventListener('click',()=>{play(false);show(i+1)});
+document.getElementById('life-back').addEventListener('click',()=>{play(false);show(i-1)});
+document.getElementById('life-play').addEventListener('click',()=>play(!timer));
+document.getElementById('life-sim').addEventListener('change',()=>show(i));
+show(0);if(!reduce)play(true);
+}
+</script>
+</body>
+</html>

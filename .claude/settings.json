@@ -1,0 +1,3 @@
+{
+  "enabledMcpjsonServers": ["antioch-research", "antioch-jupyter", "alloy"]
+}

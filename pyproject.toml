@@ -1,0 +1,25 @@
+[project]
+name = "robot-loop"
+version = "0.1.0"
+description = "Pick-and-place learning loop for the FANUC LR Mate, on the real arm and in Antioch"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "antioch-sim[isaac-sim]==0.5.748",
+    "boto3>=1.35",
+    "mcap>=1.2",
+    "mcap-ros2-support>=0.6.0",
+    "opencv-python-headless>=4.8",
+]
+
+[dependency-groups]
+dev = ["pytest>=8,<10", "ruff>=0.12,<1", "yourdfpy>=0.0.56", "numpy"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
+
+[tool.uv]
+exclude-newer-package = { antioch-sim = "2026-11-30T00:00:00Z" }
+
+[tool.ruff]
+extend-exclude = ["vendor"]

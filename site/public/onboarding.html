@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Robot-loop onboarding</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Semi+Condensed:wght@600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a calm reference a new teammate reads once, then keeps open
+   IDEA the yellow plate bolted to a FANUC arm, and the controller's labelled wiring panel
+   PICTURE the loop one attempt travels, from command to arm to tables and back to a new policy
+   COLOUR FANUC yellow fields, near-black ink, white ground, light in every theme
+   TYPE Barlow Semi Condensed for titles, Barlow for text
+   LAYOUT title and setup across the top, the loop full width beneath; stacked on a phone */
+:root{color-scheme:light;--bg:#ffffff;--ink:#141414;--soft:#5b5b57;--line:#d9d7cf;--y:#ffc600;--yink:#141414;--panel:#f6f5f0;--red:#c8102e}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Barlow Semi Condensed",Barlow,sans-serif;line-height:1.05;letter-spacing:-.01em;text-wrap:balance;margin:0}
+h1{font-size:clamp(34px,5vw,52px)}
+h2{font-size:clamp(26px,3.4vw,34px);margin-bottom:14px}
+h3{font-size:20px;margin-bottom:6px}
+p{margin:0 0 12px;max-width:68ch}
+a{color:inherit;text-decoration-color:var(--y);text-decoration-thickness:3px;text-underline-offset:3px}
+code{font:14px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace;overflow-wrap:anywhere}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.plate{background:var(--y);color:var(--yink)}
+.plate p{max-width:60ch;font-size:18px}
+.top{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(20px,4vw,48px);align-items:start}
+.lead{margin-top:14px}
+.term{background:#141414;color:#f1efe8;border-radius:6px;padding:44px 16px 14px;position:relative}
+.term pre{margin:0;font:14px/1.6 ui-monospace,Menlo,monospace;overflow-x:auto}
+.term .c{color:#a8a59b}
+.copy{position:absolute;top:8px;right:8px;font:600 13px Barlow,sans-serif;background:var(--y);color:#141414;border:0;border-radius:4px;padding:6px 10px;min-height:32px;cursor:pointer}
+.copy:focus-visible,button:focus-visible{outline:3px solid var(--y);outline-offset:2px}
+.note{font-size:14px;margin-top:10px}
+.scroll{overflow-x:auto}
+figure{margin:0}
+figcaption{font-size:15px;color:var(--soft);margin-top:10px;max-width:70ch}
+#loop svg{display:block;width:100%;min-width:720px;height:auto}
+#loop text{font-family:Barlow,sans-serif;fill:currentColor}
+#loop .st{fill:var(--panel);stroke:var(--ink);stroke-width:1.5}
+#loop .hot{fill:var(--y);stroke:var(--yink)}
+#loop .hot+text,#loop .hot~text{fill:var(--yink)}
+#loop .e{fill:none;stroke:var(--ink);stroke-width:2}
+#loop .lab{font-size:13px;fill:var(--soft)}
+#loop .t{font-size:15px;font-weight:600}
+#loop .f{font-size:13px}
+.layers{display:grid;gap:8px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+.L{border:1.5px solid var(--ink);border-radius:6px;padding:12px 14px;background:var(--panel)}
+.L.core{background:var(--y);color:var(--yink);border-color:var(--yink)}
+.L h3{font-size:19px}
+.L p{font-size:15px;margin:0}
+.L .im{font-size:14px;margin-top:6px;opacity:.8}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,48px);align-items:start}
+ol.walk{margin:0;padding:0;list-style:none;counter-reset:w}
+ol.walk li{counter-increment:w;position:relative;padding:0 0 16px 46px;border-left:2px solid var(--line);margin-left:15px}
+ol.walk li:last-child{border-left-color:transparent}
+ol.walk li::before{content:counter(w);position:absolute;left:-16px;top:-2px;width:30px;height:30px;border-radius:50%;background:var(--y);color:#141414;font:700 15px "Barlow Semi Condensed",sans-serif;display:grid;place-items:center}
+.q{border:1.5px solid var(--ink);border-radius:6px;padding:12px 14px;background:var(--panel)}
+.ans{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;align-items:center;margin:8px 0 10px 18px}
+.ans b{background:var(--y);color:#141414;border-radius:4px;padding:2px 8px;font-size:14px}
+.no{margin-left:18px;color:var(--soft);font-size:14px;padding:4px 0 8px;border-left:2px dashed var(--line);padding-left:12px}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600}
+td:first-child{white-space:nowrap}
+.rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(15em,1fr));gap:16px}
+.rule{border-top:4px solid var(--ink);padding-top:10px}
+.rule.stop{border-top-color:var(--red)}
+.next{display:flex;flex-wrap:wrap;gap:10px 22px}
+@media(max-width:820px){.top,.two{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.row{grid-template-columns:minmax(0,1fr)}table{font-size:13px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:block;border:0;padding:2px 0;white-space:normal}}
+</style>
+</head>
+<body>
+
+<section class="band plate">
+<div class="wrap top">
+<div>
+<h1>Getting into robot-loop</h1>
+<p class="lead">A FANUC LR Mate picks up coloured blocks with a suction cup and gets better from its own attempts. One loop runs on three arms: the real one, a pretend one on your laptop, and a simulated one on Antioch. Set up in five commands, run the pretend arm, then read one attempt from the bottom of the code up.</p>
+<p>Code is at <a href="https://github.com/coopawhite/robot-loop">github.com/coopawhite/robot-loop</a>. Ask Cooper for repo access and the R2 keys.</p>
+</div>
+<div class="term">
+<button class="copy" data-copy="setup" type="button">Copy</button>
+<pre id="setup">git clone git@github.com:coopawhite/robot-loop.git
+cd robot-loop
+uv sync
+cp .env.example .env        <span class="c"># paste the keys Cooper shares</span>
+uv run pytest -q</pre>
+</div>
+</div>
+</section>
+
+<section class="band">
+<div class="wrap">
+<h2>One attempt travels a loop, and the loop is the whole project</h2>
+<p>A command picks a policy and an arm. The application plans six moves, the arm makes them, and the judge decides what happened. The attempt is published to R2, a Cloudflare Worker turns it into table rows, and training reads the tables to write the next policy, which the next attempt uses.</p>
+<figure id="loop">
+<div class="scroll">
+<svg viewBox="0 0 1000 330" role="img" aria-label="An attempt runs from a command through the arm and judge, is published to R2 and the tables, and trains the next policy that the next attempt uses.">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
+<g>
+<rect class="st" x="10" y="30" width="170" height="74" rx="6"/><text class="t" x="24" y="60">Command</text><text class="f" x="24" y="84">cmd/run_robot.py</text>
+<rect class="st hot" x="260" y="30" width="200" height="74" rx="6"/><text class="t" x="274" y="60" fill="#141414">Attempt</text><text class="f" x="274" y="84" fill="#141414">application/attempt.py</text>
+<rect class="st" x="540" y="30" width="190" height="74" rx="6"/><text class="t" x="554" y="60">Arm</text><text class="f" x="554" y="84">adapters/robot, isaac, fake</text>
+<rect class="st hot" x="810" y="30" width="180" height="74" rx="6"/><text class="t" x="824" y="60" fill="#141414">Judge</text><text class="f" x="824" y="84" fill="#141414">domain/judge.py</text>
+<rect class="st" x="810" y="226" width="180" height="74" rx="6"/><text class="t" x="824" y="256">Bundle to R2</text><text class="f" x="824" y="280">domain/bundle.py</text>
+<rect class="st" x="540" y="226" width="190" height="74" rx="6"/><text class="t" x="554" y="256">Worker and tables</text><text class="f" x="554" y="280">pipeline/, robot.episodes</text>
+<rect class="st hot" x="260" y="226" width="200" height="74" rx="6"/><text class="t" x="274" y="256" fill="#141414">Train</text><text class="f" x="274" y="280" fill="#141414">domain/learn.py</text>
+<rect class="st" x="10" y="226" width="170" height="74" rx="6"/><text class="t" x="24" y="256">Next policy</text><text class="f" x="24" y="280">policies/v1.json</text>
+</g>
+<path class="e" d="M180 67H256" marker-end="url(#ah)"/><text class="lab" x="190" y="58">loads policy</text>
+<path class="e" d="M460 67H536" marker-end="url(#ah)"/><text class="lab" x="468" y="58">six moves</text>
+<path class="e" d="M730 67H806" marker-end="url(#ah)"/><text class="lab" x="740" y="58">what it sees</text>
+<path class="e" d="M900 104V222" marker-end="url(#ah)"/><text class="lab" x="910" y="168">publish</text>
+<path class="e" d="M810 263H734" marker-end="url(#ah)"/><text class="lab" x="744" y="254">queue</text>
+<path class="e" d="M540 263H464" marker-end="url(#ah)"/><text class="lab" x="470" y="254">read rows</text>
+<path class="e" d="M260 263H184" marker-end="url(#ah)"/><text class="lab" x="194" y="254">writes</text>
+<path class="e" d="M95 226V108" marker-end="url(#ah)"/><text class="lab" x="105" y="168">next run uses it</text>
+</svg>
+</div>
+<figcaption>Every attempt on every arm runs the same loop, so a fix to the yellow stations reaches the real, pretend and simulated arms at once.</figcaption>
+</figure>
+</div>
+</section>
+
+<section class="band" style="background:var(--panel)">
+<div class="wrap two">
+<div>
+<h2>The code sits in five layers, and each imports only those beneath it</h2>
+<p>The layers follow the Go services in Airtasker's monorepo. The domain holds the rules, the application runs the loops, the ports say what the loops need from outside, adapters provide those ports, and commands wire everything together.</p>
+<p><code>tests/test_architecture.py</code> checks every import, so a file in the wrong layer fails the tests before review. Each layer folder has its own <code>AGENTS.md</code> with the details.</p>
+</div>
+<figure id="layers">
+<div class="layers">
+<div class="L"><h3>cmd/ and sim/</h3><p>Entry points: <code>run_robot</code>, <code>run_fake</code>, <code>train</code>, <code>report</code>, <code>query</code>, and the Antioch scenarios.</p><p class="im">Imports anything.</p></div>
+<div class="row">
+<div class="L"><h3>application/</h3><p>The loops: <code>attempt</code>, <code>batch</code>, <code>robot_run</code>, <code>publish</code>.</p><p class="im">Imports ports and domain.</p></div>
+<div class="L"><h3>adapters/</h3><p>The outside world: the three arms, R2, local files, Basin, Antioch.</p><p class="im">Imports ports, domain and libraries.</p></div>
+</div>
+<div class="L"><h3>ports.py</h3><p><code>Body</code>, <code>Scene</code>, <code>TelemetrySink</code>, <code>EpisodeReader</code>.</p><p class="im">Imports domain.</p></div>
+<div class="L core"><h3>domain/</h3><p>Blocks, the six-move plan, the judge, the policy and learner, labels, bundle layouts. Pure functions on frozen data.</p><p class="im">Imports nothing else in the repo.</p></div>
+</div>
+<figcaption>Layers higher up depend on the ones below, and the domain at the bottom depends on nothing.</figcaption>
+</figure>
+</div>
+</section>
+
+<section class="band">
+<div class="wrap two">
+<div>
+<h2>Read one attempt from the bottom up</h2>
+<ol class="walk">
+<li><h3>The data</h3><p><code>domain/model.py</code> defines a <code>Block</code> the cameras see, the <code>Target</code> to place it on, the <code>Correction</code> the policy adds, and the <code>Episode</code> that records one attempt.</p></li>
+<li><h3>The plan</h3><p><code>domain/moves.py</code> turns a block, a target and a correction into six moves: hover, press, lift, carry, place and leave. Each move is the five numbers the arm's TOUCH program reads: x, y, height, cup and angle.</p></li>
+<li><h3>The port</h3><p><code>ports.py</code> defines the <code>Body</code> every arm provides: <code>look</code>, <code>move</code>, <code>snapshot</code>, <code>state</code> and <code>images</code>. The arm's state after every move goes into the attempt's MCAP recording on the open Foxglove and ROS 2 schemas.</p></li>
+<li><h3>The attempt</h3><p><code>application/attempt.py</code> sends the six moves through a <code>Body</code> and asks <code>domain/judge.py</code> whether the block was placed, not lifted, dropped or not seated.</p></li>
+<li><h3>The learning</h3><p><code>domain/policy.py</code> keeps one correction per block kind. <code>domain/learn.py</code> averages the corrections of attempts that worked, and counts a real attempt five times as much as a simulated one.</p></li>
+</ol>
+<p>Then read <code>application/batch.py</code> and <code>application/robot_run.py</code>, which repeat the attempt many times, and only the one adapter you are working on.</p>
+</div>
+<div>
+<h2>Where does my change go?</h2>
+<figure id="where">
+<div class="q"><h3>Does it open a socket, a camera, a file, a bucket or a simulator?</h3></div>
+<div class="ans"><b>Yes</b><span>An adapter in <code>adapters/</code>, behind a port in <code>ports.py</code>.</span></div>
+<div class="no">No, so ask the next question.</div>
+<div class="q"><h3>Does it drive an arm, or publish or read attempts?</h3></div>
+<div class="ans"><b>Yes</b><span>A loop in <code>application/</code>, taking the port as an argument.</span></div>
+<div class="no">No, so it is a rule.</div>
+<div class="q"><h3>It is about blocks, moves, labels, tasks or the policy</h3></div>
+<div class="ans"><b>Then</b><span>A function in <code>domain/</code>, with one test in <code>tests/test_domain.py</code>.</span></div>
+<figcaption>Two questions about the outside world decide the layer, and anything left over is a domain rule.</figcaption>
+</figure>
+</div>
+</div>
+</section>
+
+<section class="band" style="background:var(--panel)">
+<div class="wrap two">
+<div>
+<h2>Run the pretend arm first</h2>
+<p>Alastair's pretend controller speaks the real robot's web protocol on your laptop. Its camera is secretly 6 mm off, and the loop learns the error over a few policy versions.</p>
+<div class="term">
+<button class="copy" data-copy="fake" type="button">Copy</button>
+<pre id="fake"><span class="c"># terminal one</span>
+python3 vendor/lr_mate_starter/python/fake_robot.py --speed 50
+<span class="c"># terminal two</span>
+uv run python -m robot_loop.cmd.run_fake --rounds 4</pre>
+</div>
+<p class="note">Then read every attempt the team has made, from the Cloudflare tables:</p>
+<div class="term">
+<button class="copy" data-copy="data" type="button">Copy</button>
+<pre id="data">uv run --env-file .env python -m robot_loop.cmd.report
+uv run --env-file .env python -m robot_loop.cmd.query \
+  "SELECT outcome, count(*) AS n FROM robot.episodes GROUP BY outcome"</pre>
+</div>
+</div>
+<div class="scroll">
+<h2>The commands</h2>
+<table class="stack">
+<thead><tr><th>Command</th><th>What it does</th></tr></thead>
+<tbody>
+<tr><td><code>run_fake</code></td><td>Runs evaluate, learn and train rounds on the pretend arm.</td></tr>
+<tr><td><code>run_robot</code></td><td>Runs a policy on an arm, attended or unattended with <code>--auto</code>. Only Alastair points it at the real controller.</td></tr>
+<tr><td><code>train</code></td><td>Writes the next policy file from the attempts in the tables.</td></tr>
+<tr><td><code>report</code></td><td>Prints success per source and policy version, and the commonest causes.</td></tr>
+<tr><td><code>query</code></td><td>Runs read-only SQL on <code>robot.episodes</code>, <code>frames</code>, <code>labels</code> and <code>reviews</code>.</td></tr>
+<tr><td><code>relabel</code></td><td>Publishes a new label for an attempt; the newest label wins.</td></tr>
+<tr><td><code>sync_sim</code></td><td>Brings a simulated batch's attempts from Antioch into R2.</td></tr>
+<tr><td><code>replay_raw</code></td><td>Sends attempts in R2 through the pipeline again.</td></tr>
+</tbody>
+</table>
+<p class="note">Run each as <code>uv run python -m robot_loop.cmd.NAME</code>, adding <code>--env-file .env</code> when it touches R2 or the tables.</p>
+</div>
+</div>
+</section>
+
+<section class="band">
+<div class="wrap">
+<h2>Four rules everyone keeps</h2>
+<div class="rules">
+<div class="rule stop"><h3>Only Alastair moves the arm</h3><p>Write and test against the pretend controller, then hand working code to him. No agent ever talks to the real controller.</p></div>
+<div class="rule stop"><h3>Ask Cooper before Antioch</h3><p>The simulator runs under his login, one session at a time, and the organisers watch it. Release a session as soon as you finish.</p></div>
+<div class="rule"><h3>Keys stay in .env</h3><p>Never commit or print <code>.env</code>, <code>antioch.yaml</code> or any key, and never put R2 keys in Antioch's shared secrets.</p></div>
+<div class="rule"><h3>Changes land as pull requests</h3><p>Branch from <code>main</code>, keep <code>uv run pytest -q</code> and <code>uv run ruff check .</code> green, then open, approve and squash-merge a pull request with a Conventional Commit title.</p></div>
+</div>
+</div>
+</section>
+
+<section class="band plate">
+<div class="wrap">
+<h2>Where to go next</h2>
+<p>On the day, start from <code>docs/orchestration.md</code> for what works, what is blocked and who owns what. Pick a brief from <code>docs/workstreams/</code> and hand it to your agent, which reads <code>AGENTS.md</code> and the skills in <code>.agents/skills/</code> on its own.</p>
+<div class="next">
+<a href="https://github.com/coopawhite/robot-loop/blob/main/README.md">README</a>
+<a href="https://github.com/coopawhite/robot-loop/blob/main/docs/orchestration.md">Orchestration guide</a>
+<a href="https://github.com/coopawhite/robot-loop/blob/main/docs/decisions.md">Decisions and reasons</a>
+<a href="https://github.com/coopawhite/robot-loop/tree/main/docs/specs">Specs</a>
+<a href="https://robot-loop-plan.cooperjwhite0.workers.dev">The plan</a>
+</div>
+</div>
+</section>
+
+<script>
+{
+  for (const b of document.querySelectorAll('.copy')) {
+    b.addEventListener('click', async () => {
+      const text = document.getElementById(b.dataset.copy).textContent;
+      try { await navigator.clipboard.writeText(text); b.textContent = 'Copied'; }
+      catch { b.textContent = 'Select and copy'; }
+      setTimeout(() => { b.textContent = 'Copy'; }, 1600);
+    });
+  }
+}
+</script>
+</body>
+</html>

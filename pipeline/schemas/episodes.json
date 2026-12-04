@@ -1,0 +1,122 @@
+{
+  "fields": [
+    {
+      "name": "episode_id",
+      "type": "string",
+      "required": true
+    },
+    {
+      "name": "batch_id",
+      "type": "string",
+      "required": false
+    },
+    {
+      "name": "source",
+      "type": "string",
+      "required": true
+    },
+    {
+      "name": "policy_version",
+      "type": "int64",
+      "required": true
+    },
+    {
+      "name": "started_at",
+      "type": "timestamp",
+      "required": true
+    },
+    {
+      "name": "ended_at",
+      "type": "timestamp",
+      "required": false
+    },
+    {
+      "name": "block_colour",
+      "type": "string",
+      "required": true
+    },
+    {
+      "name": "block_kind",
+      "type": "string",
+      "required": true
+    },
+    {
+      "name": "block_x",
+      "type": "float64",
+      "required": true
+    },
+    {
+      "name": "block_y",
+      "type": "float64",
+      "required": true
+    },
+    {
+      "name": "block_angle",
+      "type": "float64",
+      "required": true
+    },
+    {
+      "name": "block_top",
+      "type": "float64",
+      "required": true
+    },
+    {
+      "name": "target_x",
+      "type": "float64",
+      "required": true
+    },
+    {
+      "name": "target_y",
+      "type": "float64",
+      "required": true
+    },
+    {
+      "name": "target_angle",
+      "type": "float64",
+      "required": true
+    },
+    {
+      "name": "correction_dx",
+      "type": "float64",
+      "required": true
+    },
+    {
+      "name": "correction_dy",
+      "type": "float64",
+      "required": true
+    },
+    {
+      "name": "correction_angle",
+      "type": "float64",
+      "required": true
+    },
+    {
+      "name": "moves",
+      "type": "int64",
+      "required": true
+    },
+    {
+      "name": "truth",
+      "type": "json",
+      "required": false
+    },
+    {
+      "name": "images",
+      "type": "list",
+      "required": false,
+      "items": {
+        "type": "string"
+      }
+    },
+    {
+      "name": "mcap",
+      "type": "string",
+      "required": false
+    },
+    {
+      "name": "raw_prefix",
+      "type": "string",
+      "required": true
+    }
+  ]
+}

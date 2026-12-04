@@ -1,0 +1,230 @@
+"""Runs a policy version on an arm, attended or unattended, publishing every attempt.
+
+`body` is a Body that also has `limits` (a box with `allows(x, y, height, angle)`) and `ready()`.
+"""
+
+import random
+from dataclasses import replace
+
+from robot_loop.application.attempt import attempt
+from robot_loop.application.publish import publish_or_keep
+from robot_loop.domain.bundle import with_images
+from robot_loop.domain.model import CAUSES, OUTCOMES, Block, Correction, Episode, Target
+from robot_loop.domain.moves import explore, plan
+from robot_loop.domain.policy import Policy
+
+CUPS = {0: "off", 1: "grip", 2: "let go"}
+
+
+def planned(
+    policy: Policy, block: Block, target: Target, explore_mm: float, rng: random.Random
+):
+    """The correction and moves `attempt` will use, found by replaying its random draw on a copy of the generator."""
+    probe = random.Random()
+    probe.setstate(rng.getstate())
+    c = explore(policy.correction(block), explore_mm, probe)
+    return c, plan(block, target, c, policy.hover_mm)
+
+
+def outside_limits(moves: list[tuple], limits) -> list[int]:
+    return [
+        i + 1
+        for i, (x, y, h, _, a) in enumerate(moves)
+        if not limits.allows(x, y, h, a)
+    ]
+
+
+def describe_plan(
+    block: Block, target: Target, c: Correction, moves: list[tuple]
+) -> str:
+    lines = [
+        (
+            f"  {block.colour} {block.kind} seen at X {block.x:.1f} Y {block.y:.1f} angle {block.angle:.1f}"
+            f" -> place at X {target.x:.1f} Y {target.y:.1f} angle {target.angle:.1f}"
+        ),
+        f"  correction dx {c.dx:.1f} dy {c.dy:.1f} angle {c.angle:.1f}",
+        "  step        X        Y   height   cup      angle",
+    ]
+    for i, (x, y, h, cup, a) in enumerate(moves, 1):
+        lines.append(
+            f"  {i:>4} {x:>8.1f} {y:>8.1f} {h:>8.1f}   {CUPS[cup]:<7} {a:>6.1f}"
+        )
+    return "\n".join(lines)
+
+
+def cause_for(moves: list[dict]) -> str:
+    answers = [m["answer"] for m in moves]
+    if "rejected" in answers:
+        return "move_rejected"
+    if "timeout" in answers:
+        return "out_of_reach"
+    return ""
+
+
+def parse_verdict(text: str, judged: Episode) -> Episode | None:
+    """The episode as the operator labels it, or None when the text is not an outcome. Empty text accepts the judge's."""
+    words = text.split()
+    if not words:
+        return judged
+    if words[0] not in OUTCOMES:
+        return None
+    rest = words[1:]
+    cause = rest.pop(0) if rest and rest[0] in CAUSES else ""
+    return replace(
+        judged,
+        outcome=words[0],
+        cause=cause,
+        labelled_by="operator",
+        note=" ".join(rest),
+    )
+
+
+def wait_until_ready(body, ask) -> bool:
+    problem = body.ready()
+    while problem:
+        reply = ask(
+            f"  {problem}. Fix it at the robot, then press Enter to check again, or q to stop: "
+        )
+        if reply.strip().lower() == "q":
+            return False
+        problem = body.ready()
+    return True
+
+
+def choose_block(body, ask, say) -> Block | None:
+    while True:
+        blocks = sorted(body.look(), key=lambda b: (b.colour, b.x))
+        if not blocks:
+            if (
+                ask(
+                    "  No block seen. Place one in view and press Enter to look again, or q to stop: "
+                )
+                .strip()
+                .lower()
+                == "q"
+            ):
+                return None
+            continue
+        if len(blocks) == 1:
+            return blocks[0]
+        for i, b in enumerate(blocks, 1):
+            say(f"  {i}  {b.colour} {b.kind} at X {b.x:.1f} Y {b.y:.1f}")
+        pick = ask("  Which block? Number, or q to stop [1]: ").strip().lower()
+        if pick == "q":
+            return None
+        if pick in ("", *(str(i) for i in range(1, len(blocks) + 1))):
+            return blocks[int(pick or 1) - 1]
+
+
+def run(
+    body,
+    policy,
+    targets,
+    n,
+    explore_mm,
+    source,
+    rng,
+    keep,
+    remote,
+    local,
+    ask=input,
+    say=print,
+    batch_id="",
+) -> list[Episode]:
+    done = []
+    for i in range(n):
+        say(f"\nAttempt {i + 1} of {n}")
+        if not wait_until_ready(body, ask):
+            break
+        block = choose_block(body, ask, say)
+        if block is None:
+            break
+        target = targets[i % len(targets)]
+        c, moves = planned(policy, block, target, explore_mm, rng)
+        say(describe_plan(block, target, c, moves))
+        bad = outside_limits(moves, body.limits)
+        if bad:
+            say(f"  Skipped: step {bad[0]} is outside the limit box.")
+            continue
+        answer = ask("  Type yes to move, s to skip, q to stop: ").strip().lower()
+        if answer == "q":
+            break
+        if answer != "yes":
+            continue
+        ep = attempt(body, policy, block, target, source, explore_mm, rng, batch_id=batch_id)
+        ep = replace(ep, cause=cause_for(ep.moves))
+        say(f"  Judged: {ep.outcome}" + (f" ({ep.cause})" if ep.cause else ""))
+        labelled = None
+        while labelled is None:
+            reply = ask("  Press Enter to accept, or type an outcome [cause] [note]: ")
+            labelled = parse_verdict(reply, ep)
+            if labelled is None:
+                say(f"  Outcome must be one of: {', '.join(OUTCOMES)}")
+        t = with_images(labelled, body.images())
+        keep(t.episode)
+        say(f"  Published {publish_or_keep(t, remote, local, say)}")
+        done.append(t.episode)
+    return done
+
+
+def next_target(block: Block, targets, rng: random.Random, clear_mm: float = 60.0) -> Target:
+    """A random target at least clear_mm from where the block sits, so each attempt moves it somewhere new."""
+    free = [t for t in targets if ((t.x - block.x) ** 2 + (t.y - block.y) ** 2) ** 0.5 >= clear_mm]
+    return rng.choice(free or list(targets))
+
+
+def pause_for_reset(reason: str, ask, say) -> bool:
+    say(f"  Paused: {reason}.")
+    return ask("  Reset the table, then press Enter to continue, or q to stop: ").strip().lower() != "q"
+
+
+def run_auto(
+    body,
+    policy,
+    targets,
+    n,
+    explore_mm,
+    source,
+    rng,
+    keep,
+    remote,
+    local,
+    ask=input,
+    say=print,
+    batch_id="",
+    max_failures=3,
+    stopped=lambda: False,
+) -> list[Episode]:
+    if ask("Reset the table with one block in view and the arm clear, then press Enter to start, or q: ").strip().lower() == "q":
+        return []
+    done, failures = [], 0
+    while len(done) < n and not stopped():
+        problem = body.ready()
+        if problem and not pause_for_reset(problem, ask, say):
+            break
+        if problem:
+            continue
+        blocks = body.look()
+        if not blocks:
+            if not pause_for_reset("no block is in view", ask, say):
+                break
+            continue
+        block = blocks[0]
+        target = next_target(block, targets, rng)
+        _, moves = planned(policy, block, target, explore_mm, rng)
+        if outside_limits(moves, body.limits):
+            failures += 1
+            say(f"  Skipped: a move to X {target.x:.0f} Y {target.y:.0f} would leave the limit box.")
+        else:
+            ep = attempt(body, policy, block, target, source, explore_mm, rng, batch_id=batch_id)
+            ep = replace(ep, cause=cause_for(ep.moves))
+            t = with_images(ep, body.images())
+            keep(t.episode)
+            say(f"  {len(done) + 1}/{n} {ep.outcome}" + (f" ({ep.cause})" if ep.cause else "") + f", published {publish_or_keep(t, remote, local, say)}")
+            done.append(t.episode)
+            failures = failures + 1 if ep.outcome == "move_failed" else 0
+        if failures >= max_failures:
+            if not pause_for_reset(f"{failures} attempts in a row could not move", ask, say):
+                break
+            failures = 0
+    return done

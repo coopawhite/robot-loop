@@ -1,0 +1,67 @@
+"""The calibration file: where the A3 sheet sits in robot WORLD, the laptop's limit box and the drop spots."""
+
+import json
+import math
+from dataclasses import dataclass
+from pathlib import Path
+
+from robot_loop.domain.model import Target
+
+
+@dataclass(frozen=True)
+class Limits:
+    x: tuple[float, float]
+    y: tuple[float, float]
+    height: tuple[float, float]
+    angle: tuple[float, float] = (-90.0, 90.0)
+
+    def allows(self, x: float, y: float, height: float, angle: float) -> bool:
+        return (
+            self.x[0] <= x <= self.x[1]
+            and self.y[0] <= y <= self.y[1]
+            and self.height[0] <= height <= self.height[1]
+            and self.angle[0] <= angle <= self.angle[1]
+        )
+
+
+@dataclass(frozen=True)
+class Calibration:
+    """The sheet's frame has its origin at the sheet's bottom-left corner, x to the right and y up, in millimetres.
+
+    A sheet point maps to WORLD by turning rotation_deg counter-clockwise and then adding the offset.
+    """
+
+    offset: tuple[float, float]
+    rotation_deg: float
+    limits: Limits
+    targets: tuple[Target, ...]
+    square_kind: str = "cube"
+
+    def to_world(self, x: float, y: float) -> tuple[float, float]:
+        c, s = (
+            math.cos(math.radians(self.rotation_deg)),
+            math.sin(math.radians(self.rotation_deg)),
+        )
+        return (c * x - s * y + self.offset[0], s * x + c * y + self.offset[1])
+
+
+def from_dict(d: dict) -> Calibration:
+    w, lim = d["sheet_to_world"], d["limits"]
+    return Calibration(
+        offset=(w["x"], w["y"]),
+        rotation_deg=w.get("rotation_deg", 0.0),
+        limits=Limits(
+            x=tuple(lim["x"]),
+            y=tuple(lim["y"]),
+            height=tuple(lim["height"]),
+            angle=tuple(lim.get("angle", (-90.0, 90.0))),
+        ),
+        targets=tuple(
+            Target(t["x"], t["y"], t.get("angle", 0.0)) for t in d["targets"]
+        ),
+        square_kind=d.get("square_kind", "cube"),
+    )
+
+
+def load(path) -> Calibration:
+    return from_dict(json.loads(Path(path).read_text()))

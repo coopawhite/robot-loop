@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Robot-loop team process</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Semi+Condensed:wght@600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: the one page the team checks before each hand-off
+   IDEA the yellow plate on a FANUC arm, and the controller's labelled wiring panel
+   PICTURE the loop a change and a policy travel, with who owns each station
+   COLOUR FANUC yellow fields, near-black ink, white ground, light in every theme
+   TYPE Barlow Semi Condensed for titles, Barlow for text
+   LAYOUT title and the day's times across the top, the loop full width beneath; stacked on a phone */
+:root{color-scheme:light;--bg:#fff;--ink:#141414;--soft:#5b5b57;--line:#d9d7cf;--y:#ffc600;--panel:#f6f5f0;--red:#c8102e}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Barlow Semi Condensed",Barlow,sans-serif;line-height:1.05;letter-spacing:-.01em;text-wrap:balance;margin:0}
+h1{font-size:clamp(34px,5vw,52px)}
+h2{font-size:clamp(26px,3.4vw,34px);margin-bottom:14px}
+h3{font-size:20px;margin-bottom:6px}
+p{margin:0 0 12px;max-width:70ch}
+a{color:inherit;text-decoration-color:var(--y);text-decoration-thickness:3px;text-underline-offset:3px}
+code{font:14px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace;overflow-wrap:anywhere}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+.alt{background:var(--panel)}
+.plate{background:var(--y)}
+.wrap{max-width:1240px;margin:0 auto}
+.top{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:clamp(20px,4vw,48px);align-items:start}
+.lead{font-size:18px;margin-top:14px}
+.times{display:grid;gap:6px;margin:0;padding:0;list-style:none}
+.times li{display:grid;grid-template-columns:5.5em minmax(0,1fr);align-items:baseline;border-top:2px solid var(--ink);padding-top:6px}
+.times b{font:700 26px "Barlow Semi Condensed",sans-serif;white-space:nowrap}
+.scroll{overflow-x:auto}
+figure{margin:0}
+figcaption{font-size:15px;color:var(--soft);margin-top:10px;max-width:70ch}
+#process svg{display:block;width:100%;min-width:760px;height:auto}
+#process text{font-family:Barlow,sans-serif;fill:#141414}
+#process .st{fill:var(--panel);stroke:#141414;stroke-width:1.5}
+#process .arm{fill:var(--y)}
+#process .e{fill:none;stroke:#141414;stroke-width:2}
+#process .lab{font-size:13px;fill:var(--soft)}
+#process .t{font-size:15px;font-weight:600}
+#process .f{font-size:13px}
+.steps{display:grid;gap:14px}
+.step{display:grid;grid-template-columns:3rem minmax(0,1fr);gap:14px;border-top:1px solid var(--line);padding-top:14px}
+.n{width:2.4rem;height:2.4rem;border-radius:50%;background:var(--y);display:grid;place-items:center;font:700 18px "Barlow Semi Condensed",sans-serif}
+.who{font-size:14px;color:var(--soft);margin-bottom:4px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,48px);align-items:start}
+.msg{background:#141414;color:#f1efe8;border-radius:6px;padding:14px 16px;margin-bottom:14px}
+.msg h3{color:var(--y);font-size:17px}
+.msg pre{margin:0;font:14px/1.6 ui-monospace,Menlo,monospace;white-space:pre-wrap}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600}
+.rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(15em,1fr));gap:16px}
+.rule{border-top:4px solid var(--ink);padding-top:10px}
+.rule.stop{border-top-color:var(--red)}
+.next{display:flex;flex-wrap:wrap;gap:10px 22px}
+@media(max-width:820px){.top,.two{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{border:0;padding:2px 0}}
+</style>
+</head>
+<body>
+
+<section class="band plate">
+<div class="wrap top">
+<div>
+<h1>How the robot-loop team works today</h1>
+<p class="lead">Builders change the code on branches and merge it to <code>main</code>. Alastair pulls <code>main</code> onto the arm laptop, tests each version by hand, then lets the arm loop. Every attempt lands in the tables within two minutes, and the learning owner trains the next version from them. A version only runs in loops after it beats the one before.</p>
+<p>New to the code? Start with the <a href="onboarding.html">onboarding guide</a>.</p>
+</div>
+<ul class="times">
+<li><b>10:00</b><span>Kick-off. Claim a workstream.</span></li>
+<li><b>18:30</b><span>Submissions close.</span></li>
+<li><b>19:00</b><span>Finalists announced.</span></li>
+<li><b>19:15</b><span>Pitches start.</span></li>
+</ul>
+</div>
+</section>
+
+<section class="band">
+<div class="wrap">
+<h2>Every change and every policy goes round one loop</h2>
+<figure id="process">
+<div class="scroll">
+<svg viewBox="0 0 1000 340" role="img" aria-label="A change is built on a branch and merged, Alastair pulls it and tests it by hand, then the arm loops, the attempts land in the tables, and the learning owner trains the next policy, which goes back to a hand test.">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#141414"/></marker></defs>
+<rect class="st" x="10" y="30" width="190" height="80" rx="6"/><text class="t" x="24" y="62">1 Build</text><text class="f" x="24" y="86">builders and their agents</text>
+<rect class="st" x="270" y="30" width="190" height="80" rx="6"/><text class="t" x="284" y="62">2 Merge to main</text><text class="f" x="284" y="86">tests green, one PR each</text>
+<rect class="st arm" x="530" y="30" width="190" height="80" rx="6"/><text class="t" x="544" y="62">3 Pull to the arm</text><text class="f" x="544" y="86">Alastair: arm-update</text>
+<rect class="st arm" x="790" y="30" width="200" height="80" rx="6"/><text class="t" x="804" y="62">4 Hand test</text><text class="f" x="804" y="86">Alastair: arm-manual-test</text>
+<rect class="st arm" x="790" y="230" width="200" height="80" rx="6"/><text class="t" x="804" y="262">5 Loop run</text><text class="f" x="804" y="286">Alastair: arm-loop-test</text>
+<rect class="st" x="530" y="230" width="190" height="80" rx="6"/><text class="t" x="544" y="262">6 Tables fill</text><text class="f" x="544" y="286">automatic, about 2 minutes</text>
+<rect class="st" x="270" y="230" width="190" height="80" rx="6"/><text class="t" x="284" y="262">7 Triage and train</text><text class="f" x="284" y="286">learning owner</text>
+<rect class="st" x="10" y="230" width="190" height="80" rx="6"/><text class="t" x="24" y="262">8 Next version</text><text class="f" x="24" y="286">policies/vN.json on main</text>
+<path class="e" d="M200 70H266" marker-end="url(#ah)"/><text class="lab" x="208" y="60">PR</text>
+<path class="e" d="M460 70H526" marker-end="url(#ah)"/><text class="lab" x="468" y="60">ready msg</text>
+<path class="e" d="M720 70H786" marker-end="url(#ah)"/><text class="lab" x="728" y="60">git pull</text>
+<path class="e" d="M890 110V226" marker-end="url(#ah)"/><text class="lab" x="900" y="174">it beats the last</text>
+<path class="e" d="M790 270H724" marker-end="url(#ah)"/><text class="lab" x="732" y="260">R2</text>
+<path class="e" d="M530 270H464" marker-end="url(#ah)"/><text class="lab" x="470" y="260">query</text>
+<path class="e" d="M270 270H204" marker-end="url(#ah)"/><text class="lab" x="210" y="260">train</text>
+<path class="e" d="M105 230V170Q105 150 125 150H820Q840 150 840 130V114" marker-end="url(#ah)"/><text class="lab" x="420" y="142">the new version goes back to a hand test</text>
+</svg>
+</div>
+<figcaption>Only the yellow stations touch the arm, and Alastair runs all of them.</figcaption>
+</figure>
+</div>
+</section>
+
+<section class="band alt">
+<div class="wrap two">
+<div>
+<h2>Each step has an owner and a finish line</h2>
+<div class="steps">
+<div class="step"><div class="n">1</div><div><p class="who">Builders</p><h3>Build on a branch</h3><p>Claim a workstream in the team chat, then hand its brief in <code>docs/workstreams/</code> to your agent. Two people never edit the same files. Test against the pretend arm, never the real one.</p></div></div>
+<div class="step"><div class="n">2</div><div><p class="who">Builders</p><h3>Merge to main</h3><p>Keep <code>uv run pytest -q</code> and <code>uv run ruff check .</code> green, open a pull request with a Conventional Commit title, then squash-merge it. If it changes what the arm does, post a ready message.</p></div></div>
+<div class="step"><div class="n">3</div><div><p class="who">Alastair</p><h3>Pull to the arm</h3><p>His Claude runs the <code>arm-update</code> skill: it pulls <code>main</code>, syncs and runs the tests, and tells him what changed.</p></div></div>
+<div class="step"><div class="n">4</div><div><p class="who">Alastair</p><h3>Hand test</h3><p>The <code>arm-manual-test</code> skill prepares an attended run of 10 attempts. He approves each attempt and corrects any outcome the judge got wrong, then posts the result.</p></div></div>
+<div class="step"><div class="n">5</div><div><p class="who">Alastair</p><h3>Loop run</h3><p>Once a version has beaten the one before in a hand test, the <code>arm-loop-test</code> skill starts an unattended run that resets itself. He stays near the e-stop, and a <code>STOP</code> file ends it after the current attempt.</p></div></div>
+<div class="step"><div class="n">6</div><div><p class="who">Automatic</p><h3>Tables fill</h3><p>Each attempt goes to R2, and the Cloudflare Worker writes its rows and a model review within about two minutes. Check with <code>robot_loop.cmd.report</code>.</p></div></div>
+<div class="step"><div class="n">7</div><div><p class="who">Learning owner</p><h3>Triage and train</h3><p>Run the <code>robot-triage</code> skill on the new batch, then <code>robot_loop.cmd.train</code> to write the next policy file, and merge both.</p></div></div>
+<div class="step"><div class="n">8</div><div><p class="who">Learning owner</p><h3>Name the next version</h3><p>Post a ready message naming the new policy file. It goes back to step 4 and replaces the current version only if more of its attempts are placed.</p></div></div>
+</div>
+</div>
+<div>
+<h2>Hand-offs are two messages</h2>
+<p>Post them in the team chat, in this shape, so Alastair's Claude can act on them without questions.</p>
+<div class="msg"><h3>Ready for the arm</h3><pre>Ready for the arm: PR link
+Policy: policies/v2.json
+What changed: one sentence
+Watch for: what the arm should do differently</pre></div>
+<div class="msg"><h3>Run done</h3><pre>Run done: hand test | loop run
+Policy: policies/v2.json, suite test
+Placed 7 of 10 (v1 was 5 of 10)
+Main causes: cup_offset 2, seal_fail 1
+Surprises: anything the code didn't expect</pre></div>
+<h2>Who owns what</h2>
+<div class="scroll">
+<table class="stack">
+<thead><tr><th>Workstream</th><th>Owner</th><th>Brief</th></tr></thead>
+<tbody>
+<tr><td>Arm bring-up and runs</td><td>Alastair, with his Claude</td><td><code>arm.md</code></td></tr>
+<tr><td>Data pipeline and Alloy</td><td>Micah</td><td><code>data.md</code></td></tr>
+<tr><td>Task layer</td><td>Claimed at kick-off</td><td><code>tasks.md</code></td></tr>
+<tr><td>Learning and triage</td><td>Claimed at kick-off</td><td><code>learning.md</code></td></tr>
+<tr><td>Simulation, with Cooper's go-ahead</td><td>Claimed at kick-off</td><td><code>sim.md</code></td></tr>
+<tr><td>Pitch and demo</td><td>Cooper and Paul</td><td><code>pitch.md</code></td></tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+</section>
+
+<section class="band">
+<div class="wrap two">
+<div>
+<h2>Alastair's Claude works from the repo</h2>
+<p>Three skills in the repo let Alastair's Claude pull the code, prepare hand tests and prepare loop runs. Claude never starts the arm: it prepares the command, and Alastair runs it in his own terminal.</p>
+<p>The first time, ask Claude to clone <code>https://github.com/coopawhite/robot-loop</code> into <code>~/robot-loop</code> and to work in that folder. From then on Claude loads <code>arm-update</code>, <code>arm-manual-test</code> and <code>arm-loop-test</code> from <code>.claude/skills/</code> by itself, along with the Antioch and Alloy MCP servers from <code>.mcp.json</code>.</p>
+<p>Everyone else gets the same skills and servers by working in their own clone. Sign in to Alloy once with <code>/mcp</code> in Claude Code or <code>codex mcp login alloy</code> in Codex.</p>
+</div>
+<div>
+<h2>Four rules everyone keeps</h2>
+<div class="rules">
+<div class="rule stop"><h3>Only Alastair moves the arm</h3><p>No person or agent but Alastair starts anything that talks to the controller at 192.168.1.10.</p></div>
+<div class="rule stop"><h3>Ask Cooper before Antioch</h3><p>The simulator runs under his login, one session at a time, and the organisers watch it.</p></div>
+<div class="rule"><h3>Keys stay in .env</h3><p>Never commit or print <code>.env</code>, and never put R2 keys in Antioch's shared secrets.</p></div>
+<div class="rule"><h3>Data is never edited</h3><p>Attempts, labels and reviews are append-only. A correction is a new label from <code>robot_loop.cmd.relabel</code>.</p></div>
+</div>
+</div>
+</div>
+</section>
+
+<section class="band plate">
+<div class="wrap">
+<h2>Everything else</h2>
+<div class="next">
+<a href="onboarding.html">Onboarding guide</a>
+<a href="plan.html">The plan</a>
+<a href="https://github.com/coopawhite/robot-loop">The repo</a>
+<a href="https://github.com/coopawhite/robot-loop/blob/main/docs/orchestration.md">Orchestration guide</a>
+<a href="https://github.com/coopawhite/robot-loop/tree/main/docs/workstreams">Workstream briefs</a>
+</div>
+</div>
+</section>
+</body>
+</html>

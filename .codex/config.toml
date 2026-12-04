@@ -1,0 +1,11 @@
+[mcp_servers.antioch-research]
+command = "uv"
+args = ["run", "antioch-research-mcp"]
+
+[mcp_servers.antioch-jupyter]
+command = "uv"
+args = ["run", "antioch-jupyter-mcp"]
+tool_timeout_sec = 960
+
+[mcp_servers.alloy]
+url = "https://aus.usealloy.ai/mcp"

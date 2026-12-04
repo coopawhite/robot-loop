@@ -1,0 +1,21 @@
+schema_version: 6
+id: robot-loop-REPLACE-WITH-UNIQUE-ID
+name: robot-loop
+organization_id: org_HnzN6KJUhcYpReO2
+scenario_paths: [sim]
+services:
+  sim:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    resources:
+      gpu: rtx-pro-6000
+    sync:
+      - source: sim
+        target: /workspace/project/sim
+      - source: robot_loop
+        target: /workspace/project/robot_loop
+      - source: policies
+        target: /workspace/project/policies
+      - source: vendor/lr_mate_starter/cell_model
+        target: /workspace/project/cell_model

@@ -1,0 +1,66 @@
+# Telemetry pipeline
+
+Every finished attempt is published once, as a bundle in R2, and Cloudflare turns it into tables and an AI review. The domain only calls `publish_telemetry`; everything after the upload runs in Cloudflare.
+
+```text
+body finishes an attempt
+  -> robot_loop.domain.bundle.publish_telemetry(sink, Telemetry(episode, images))
+  -> R2 raw/<source>/<date>/<episode_id>/{episode.json, images/*.jpg, manifest.json}
+  -> R2 event notification on manifest.json -> Queue robot-loop-episodes
+  -> Worker robot-loop-pipeline (pipeline/)
+       episode row  -> stream episodes -> Iceberg table robot.episodes
+       one row per move -> stream frames -> Iceberg table robot.frames
+       failures only: Workers AI review -> stream reviews -> Iceberg table robot.reviews
+  -> agents and the trainer query with Basin SQL
+```
+
+Alloy reads the same `raw/` bundles through its own bucket import, beside the Worker. [query.md](query.md) covers both readers.
+
+## The bundle
+
+An attempt's bundle sits under `raw/<source>/<date>/<episode_id>/`:
+
+- `episode.json` is the attempt's row as `robot_loop.domain.log.to_line` writes it, including `batch_id`, `started_at`, `ended_at` and every move with its `sent_at` and `done_at`.
+- `episode.mcap` is the same attempt as one MCAP recording, with the topics `/episode`, `/moves`, `/label` and `/camera/<name>`, and `episode_id` and `batch_id` in its metadata. Alloy reads one recording per attempt.
+- `images/` holds before and after pictures named `<before|after>-<camera>.jpg`, 640 px wide.
+- `manifest.json` has `kind: "episode"`, lists the bundle's files, and is uploaded last. Its arrival is the signal that the bundle is complete.
+
+A later label is its own small bundle under `<episode_id>/labels/<labelled_at>/`, holding `label.json` and a manifest with `kind: "label"`. It never touches the attempt's files.
+
+The sink is a port. `robot_loop/adapters/r2.py` uploads to R2 through its S3-compatible API, and `robot_loop/adapters/local.py` writes the same layout to a folder for tests and offline work.
+
+## The tables
+
+| Table | One row per | Holds |
+|---|---|---|
+| `robot.episodes` | attempt | the attempt's facts: batch, source, policy version, start and end times, block, target, correction, move count, pictures, MCAP and raw prefix |
+| `robot.frames` | move | `frame_index`, `timestamp` in seconds from the start, `sent_at`, `done_at`, `observation_state`, `action`, `answer` and `next_done`, following LeRobot's column names |
+| `robot.labels` | label | `outcome`, `reward`, `cause`, `labelled_by`, `labelled_at` and `note`; appended only, with the newest per attempt taken as true |
+| `robot.reviews` | failed attempt | `suggested_cause`, `confidence`, `observations`, `other_issues`, `model` and `used_image` |
+
+The attempt's own bundle writes its first label, which is the judge's or the operator's. Every later label adds a row, and nothing is ever updated. Readers take the newest label per attempt by `labelled_at`. The schemas are `pipeline/schemas/*.json`. A retried message can write a row twice, so readers also take one row per `episode_id` from `robot.episodes`.
+
+## The review
+
+The Worker sends a failed attempt's prompt and its after picture to the vision model (`VISION_MODEL`), or the prompt alone to the text model (`TEXT_MODEL`) when there is no picture. The model must pick `suggested_cause` from the cause list in `episode-log.md`, which keeps causes countable, and writes anything else it notices in free text in `observations` and `other_issues`. An answer outside the list becomes `unknown`. The review is a suggestion: the operator's label in `robot.episodes` always wins.
+
+## Credentials
+
+| Who | Needs | Where it lives |
+|---|---|---|
+| Laptops and Alastair's robot laptop | R2 access key for the bucket | `.env`, never committed; see `.env.example` |
+| Antioch scenarios | nothing; a batch saves its bundles as the run's artifact and `robot_loop/cmd/sync_sim.py` uploads them from a laptop | the laptop's `.env` |
+| The Worker | nothing; it uses its R2, AI and stream bindings | `pipeline/wrangler.jsonc` |
+| Agents querying tables | a token with Basin SQL read, Basin Catalog read and R2 read | `WRANGLER_BASIN_SQL_AUTH_TOKEN` in `.env` |
+
+## Operating it
+
+- `scripts/cloudflare/setup.sh all` builds everything in the signed-in Wrangler account. `scripts/cloudflare/setup.sh sinks` recreates the sinks and pipelines, which pipeline SQL and catalog tokens require because neither can be changed in place.
+- `uv run --env-file .env python -m robot_loop.cmd.upload_bundles FOLDER` uploads bundles saved locally while the network was down.
+- `uv run --env-file .env python -m robot_loop.cmd.replay_raw` sends every raw bundle through the pipeline again, by rewriting each manifest in place. R2 `raw/` is the source of truth, so the tables can always be rebuilt from it.
+- `pnpm --dir pipeline exec wrangler tail robot-loop-pipeline` shows the Worker processing each batch.
+
+## Checks
+
+- `pnpm test` in `pipeline/` covers the manifest filter, the row shapes and review parsing.
+- A fake attempt published with `--publish r2` appears in `robot.episodes` within two roll intervals, and a failed one has a row in `robot.reviews`.

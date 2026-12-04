@@ -1,0 +1,59 @@
+<?xml version="1.0"?>
+<robot name="lrmate200ic5l">
+  <material name="yellow"><color rgba="0.96 0.76 0.13 1"/></material>
+  <material name="gray"><color rgba="0.24 0.24 0.24 1"/></material>
+  <material name="black"><color rgba="0.15 0.15 0.15 1"/></material>
+  <material name="alu"><color rgba="0.75 0.76 0.78 1"/></material>
+  <material name="orange"><color rgba="0.93 0.42 0.10 1"/></material>
+  <material name="white"><color rgba="0.97 0.97 0.95 1"/></material>
+  <material name="blue"><color rgba="0.15 0.35 0.75 1"/></material>
+  <material name="dark"><color rgba="0.10 0.10 0.10 1"/></material>
+  <material name="print"><color rgba="0.20 0.20 0.22 1"/></material>
+  <link name="base_link">
+    <visual><geometry><mesh filename="../meshes/hd/visual/base_link.obj"/></geometry><material name="gray"/></visual>
+    <collision><geometry><mesh filename="../meshes/lrmate200ic/collision/base_link.stl"/></geometry></collision>
+    <inertial><origin xyz="-0.0240048 4.98636e-05 0.0727361"/><mass value="6.5"/><inertia ixx="0.0296787" ixy="-4.46308e-07" ixz="-0.000638728" iyy="0.0405094" iyz="5.05737e-06" izz="0.045242"/></inertial>
+  </link>
+  <link name="link_1">
+    <visual><geometry><mesh filename="../meshes/hd/visual/link_1.obj"/></geometry><material name="yellow"/></visual>
+    <collision><geometry><mesh filename="../meshes/lrmate200ic/collision/link_1.stl"/></geometry></collision>
+    <inertial><origin xyz="0.0374553 0.00163097 -0.0623895"/><mass value="7"/><inertia ixx="0.0582847" ixy="6.86137e-05" ixz="-0.0106438" iyy="0.045785" iyz="4.49136e-05" izz="0.0501395"/></inertial>
+  </link>
+  <link name="link_2">
+    <visual><geometry><mesh filename="../meshes/hd/visual/link_2.obj"/></geometry><material name="yellow"/></visual>
+    <collision><geometry><mesh filename="../meshes/lrmate200ic5l/collision/link_2.stl"/></geometry></collision>
+    <inertial><origin xyz="4.89595e-05 0.0077658 0.197233"/><mass value="6"/><inertia ixx="0.133604" ixy="4.19389e-06" ixz="3.24621e-06" iyy="0.119897" iyz="-0.00066865" izz="0.0263557"/></inertial>
+  </link>
+  <link name="link_3">
+    <visual><geometry><mesh filename="../meshes/hd/visual/link_3.obj"/></geometry><material name="yellow"/></visual>
+    <collision><geometry><mesh filename="../meshes/lrmate200ic/collision/link_3.stl"/></geometry></collision>
+    <inertial><origin xyz="0.00249719 0.00161217 0.0376541"/><mass value="4"/><inertia ixx="0.0128993" ixy="-0.000118879" ixz="-0.0023974" iyy="0.0152875" iyz="-2.36016e-05" izz="0.0129775"/></inertial>
+  </link>
+  <link name="link_4">
+    <visual><geometry><mesh filename="../meshes/hd/visual/link_4.obj"/></geometry><material name="yellow"/></visual>
+    <collision><geometry><mesh filename="../meshes/lrmate200ic5l/collision/link_4.stl"/></geometry></collision>
+    <inertial><origin xyz="0.251872 0.0039119 0.00134709"/><mass value="4"/><inertia ixx="0.00688042" ixy="-5.09784e-05" ixz="-2.51222e-05" iyy="0.0453623" iyz="2.15832e-05" izz="0.0458863"/></inertial>
+  </link>
+  <link name="link_5">
+    <visual><geometry><mesh filename="../meshes/hd/visual/link_5.obj"/></geometry><material name="yellow"/></visual>
+    <collision><geometry><mesh filename="../meshes/lrmate200ic/collision/link_5.stl"/></geometry></collision>
+    <inertial><origin xyz="0.0173843 0.00148123 1.41017e-06"/><mass value="1.2"/><inertia ixx="0.000900196" ixy="3.46472e-05" ixz="-2.91141e-08" iyy="0.00165615" iyz="1.29658e-08" izz="0.00150356"/></inertial>
+  </link>
+  <link name="link_6">
+    <visual><geometry><mesh filename="../meshes/hd/visual/link_6.obj"/></geometry><material name="black"/></visual>
+    <collision><geometry><mesh filename="../meshes/lrmate200ic/collision/link_6.stl"/></geometry></collision>
+    <inertial><origin xyz="-0.00400611 -6.63093e-06 1.56431e-07"/><mass value="0.3"/><inertia ixx="5.986e-05" ixy="-5.68065e-15" ixz="-1.39895e-10" iyy="3.3523e-05" iyz="-1.20488e-14" izz="3.3522e-05"/></inertial>
+  </link>
+  <joint name="joint_1" type="revolute"><origin xyz="0 0 0.33"/><parent link="base_link"/><child link="link_1"/><axis xyz="0 0 1"/><limit effort="120" lower="-2.9671" upper="2.9671" velocity="4.7124"/><dynamics damping="1.0" friction="0.5"/></joint>
+  <joint name="joint_2" type="revolute"><origin xyz="0.075 0 0"/><parent link="link_1"/><child link="link_2"/><axis xyz="0 1 0"/><limit effort="120" lower="-1.5708" upper="2.4435" velocity="4.7124"/><dynamics damping="1.0" friction="0.5"/></joint>
+  <joint name="joint_3" type="revolute"><origin xyz="0 0 0.4"/><parent link="link_2"/><child link="link_3"/><axis xyz="0 -1 0"/><limit effort="60" lower="-2.5831" upper="4.0143" velocity="4.7124"/><dynamics damping="1.0" friction="0.5"/></joint>
+  <joint name="joint_4" type="revolute"><origin xyz="0 0 0.075"/><parent link="link_3"/><child link="link_4"/><axis xyz="-1 0 0"/><limit effort="20" lower="-3.3161" upper="3.3161" velocity="7.854"/><dynamics damping="1.0" friction="0.5"/></joint>
+  <joint name="joint_5" type="revolute"><origin xyz="0.41 0 0"/><parent link="link_4"/><child link="link_5"/><axis xyz="0 -1 0"/><limit effort="20" lower="-2.0944" upper="2.0944" velocity="7.854"/><dynamics damping="1.0" friction="0.5"/></joint>
+  <joint name="joint_6" type="revolute"><origin xyz="0.08 0 0"/><parent link="link_5"/><child link="link_6"/><axis xyz="-1 0 0"/><limit effort="10" lower="-6.2832" upper="6.2832" velocity="12.5664"/><dynamics damping="1.0" friction="0.5"/></joint>
+  <link name="fanuc_world"/>
+  <joint name="base_link-fanuc_world" type="fixed"><origin xyz="0 0 0.33" rpy="0 0 0"/><parent link="base_link"/><child link="fanuc_world"/></joint>
+  <link name="flange"/>
+  <joint name="link_6-flange" type="fixed"><origin xyz="0 0 0" rpy="0 0 0"/><parent link="link_6"/><child link="flange"/></joint>
+  <link name="tool0"/>
+  <joint name="flange-tool0" type="fixed"><origin xyz="0 0 0" rpy="3.14159 -1.5708 0"/><parent link="flange"/><child link="tool0"/></joint>
+</robot>

@@ -1,0 +1,94 @@
+
+import pytest
+
+from robot_loop.adapters.basin import episode_from_row, episodes_sql
+from robot_loop.adapters.bundles import BundleReader
+from robot_loop.adapters.local import Folder
+from robot_loop.application.publish import publish_label, publish_telemetry
+from robot_loop.domain.bundle import Telemetry
+from robot_loop.domain.labels import first_label, relabel
+from robot_loop.domain.learn import train
+from robot_loop.domain.model import Block, Correction, Episode, Label, Target
+from robot_loop.domain.policy import Policy
+
+CUBE = Block("red", "cube", -200.0, 300.0, 0.0, 60.0)
+
+
+def episode(id="a", source="robot", outcome="placed", time="2026-12-05T00:00:00+00:00", dx=0.0):
+    return Episode(id, source, 0, time, CUBE, Target(-200.0, 600.0), Correction(dx, 0.0), outcome)
+
+
+def publish(root, *eps):
+    for ep in eps:
+        publish_telemetry(Folder(root), Telemetry(ep))
+
+
+def test_few_real_attempts_outweigh_many_simulated_ones():
+    real = [episode(f"r{i}", "robot", dx=10.0) for i in range(3)]
+    sim = [episode(f"s{i}", "sim", dx=0.0) for i in range(30)]
+    dx = train(real + sim, Policy(version=0)).correction(CUBE).dx
+    assert dx == pytest.approx(10 * 3 / (3 + 30 * 0.2))
+    assert dx > 3.0
+
+
+def test_weights_are_configurable():
+    eps = [episode(f"r{i}", "robot", dx=10.0) for i in range(3)] + [
+        episode(f"s{i}", "sim", dx=0.0) for i in range(3)
+    ]
+    even = train(eps, Policy(version=0), weights={"sim": 1.0}).correction(CUBE).dx
+    assert even == pytest.approx(5.0)
+
+
+def test_bundle_reader_applies_the_newest_label_and_filters(tmp_path):
+    first = episode("a", outcome="not_lifted")
+    other = episode("b", "sim", time="2026-12-04T00:00:00+00:00")
+    publish(tmp_path, first, other)
+    publish_label(Folder(tmp_path), first, Label("a", "not_lifted", "seal_fail", "operator", "2026-12-05T01:00:00+00:00"))
+    reader = BundleReader(Folder(tmp_path))
+    assert {e.id: e.cause for e in reader.episodes()} == {"a": "seal_fail", "b": ""}
+    assert [e.id for e in reader.episodes(sources=("sim",))] == ["b"]
+    assert [e.id for e in reader.episodes(since="2026-12-05T00:00:00+00:00")] == ["a"]
+    assert [e.id for e in reader.episodes(episode_id="b")] == ["b"]
+    assert reader.reviews() == []
+
+
+def test_a_label_bundle_never_touches_the_attempts_files(tmp_path):
+    judged = episode("a", outcome="not_lifted")
+    publish(tmp_path, judged)
+    before = {p: p.read_bytes() for p in tmp_path.rglob("*") if p.is_file()}
+    new = relabel(first_label(judged), "triage-agent", "2026-12-05T02:00:00+00:00", cause="seal_fail", note="dirty cup")
+    publish_label(Folder(tmp_path), judged, new)
+    assert all(p.read_bytes() == body for p, body in before.items())
+    [row] = BundleReader(Folder(tmp_path)).episodes()
+    assert (row.cause, row.labelled_by, row.note) == ("seal_fail", "triage-agent", "dirty cup")
+
+
+def test_the_newest_of_several_labels_wins(tmp_path):
+    judged = episode("a", outcome="not_lifted")
+    publish(tmp_path, judged)
+    for at, cause in (("2026-12-05T03:00:00+00:00", "cup_offset"), ("2026-12-05T02:00:00+00:00", "seal_fail")):
+        publish_label(Folder(tmp_path), judged, Label("a", "not_lifted", cause, "operator", at))
+    [row] = BundleReader(Folder(tmp_path)).episodes()
+    assert row.cause == "cup_offset"
+
+
+def test_triage_agent_cannot_override_the_operator():
+    current = Label("a", "not_lifted", "vision_miss", "operator", "2026-12-05T01:00:00+00:00")
+    with pytest.raises(ValueError):
+        relabel(current, "triage-agent", "2026-12-06T00:00:00+00:00", cause="seal_fail")
+
+
+def test_table_row_becomes_an_episode():
+    row = {
+        "episode_id": "a", "source": "robot", "policy_version": 2, "started_at": "2026-12-05 00:00:00",
+        "block_colour": "red", "block_kind": "cube", "block_x": 1, "block_y": 2, "block_angle": 0, "block_top": 60,
+        "target_x": 3, "target_y": 4, "target_angle": 0, "correction_dx": 1.5, "correction_dy": 0, "correction_angle": 0,
+        "outcome": "placed", "cause": None, "labelled_by": "judge", "note": None, "truth": '{"x": 1}',
+    }
+    ep = episode_from_row(row)
+    assert (ep.reward, ep.correction.dx, ep.cause, ep.truth) == (1, 1.5, "", {"x": 1})
+
+
+def test_basin_sql_quotes_values():
+    sql = episodes_sql("2026-12-05T00:00:00+00:00", ("sim",), "x'y")
+    assert "source IN ('sim')" in sql and "episode_id = 'x''y'" in sql and "2026-12-05 00:00:00" in sql

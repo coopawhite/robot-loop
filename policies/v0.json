@@ -1,0 +1,11 @@
+{
+  "version": 0,
+  "trained_on": [],
+  "hover_mm": 50.0,
+  "default": {
+    "dx": 0.0,
+    "dy": 0.0,
+    "angle": 0.0
+  },
+  "corrections": {}
+}

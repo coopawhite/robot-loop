@@ -1,0 +1,39 @@
+{
+  "fields": [
+    {
+      "name": "episode_id",
+      "type": "string",
+      "required": true
+    },
+    {
+      "name": "outcome",
+      "type": "string",
+      "required": true
+    },
+    {
+      "name": "reward",
+      "type": "int64",
+      "required": true
+    },
+    {
+      "name": "cause",
+      "type": "string",
+      "required": false
+    },
+    {
+      "name": "labelled_by",
+      "type": "string",
+      "required": true
+    },
+    {
+      "name": "labelled_at",
+      "type": "timestamp",
+      "required": true
+    },
+    {
+      "name": "note",
+      "type": "string",
+      "required": false
+    }
+  ]
+}

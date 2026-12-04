@@ -1,0 +1,425 @@
+import json
+import math
+import random
+import socket
+import subprocess
+import sys
+import time
+import urllib.request
+from pathlib import Path
+
+import cv2
+import numpy as np
+import pytest
+
+from robot_loop.adapters import local
+from robot_loop.adapters.local import Folder
+from robot_loop.adapters.robot import calibration, vision
+from robot_loop.adapters.robot.body import Camera, RobotBody, to_jpeg
+from robot_loop.adapters.robot.calibration import Calibration, Limits
+from robot_loop.application import robot_run
+from robot_loop.application.publish import publish_or_keep
+from robot_loop.cmd.run_robot import source_for
+from robot_loop.domain.bundle import Telemetry
+from robot_loop.domain.model import Block, Correction, Episode, Target
+from robot_loop.domain.policy import Policy
+
+ROOT = Path(__file__).resolve().parents[1]
+SHEET_PNG = ROOT / "vendor/lr_mate_starter/markers/target_sheet_A3_420x297mm.png"
+FAKE = ROOT / "vendor/lr_mate_starter/python/fake_robot.py"
+CAL = calibration.load(ROOT / "calibration/fake.json")
+
+PX_PER_MM = 4
+TABLE_MM = (800, 500)
+SHEET_AT_MM = (140, 100)  # where the sheet's top-left corner sits on the table image
+COLOURS = {
+    "red": (0, 0, 255),
+    "orange": (0, 140, 255),
+    "green": (0, 200, 0),
+    "blue": (255, 0, 0),
+    "purple": (170, 40, 130),
+}
+
+
+def table_px(x: float, y: float) -> tuple[float, float]:
+    """A sheet-frame point (x right, y up, mm) as a pixel of the table image."""
+    return ((SHEET_AT_MM[0] + x) * PX_PER_MM, (SHEET_AT_MM[1] + 297 - y) * PX_PER_MM)
+
+
+def table_image(
+    blocks: list[tuple[str, float, float, float, float, float]],
+) -> np.ndarray:
+    """The sheet on a white table with coloured rectangles (colour, x, y, long, short, angle) drawn flat on it."""
+    img = np.full((TABLE_MM[1] * PX_PER_MM, TABLE_MM[0] * PX_PER_MM, 3), 255, np.uint8)
+    sheet = cv2.resize(
+        cv2.imread(str(SHEET_PNG)),
+        None,
+        fx=PX_PER_MM / 10,
+        fy=PX_PER_MM / 10,
+        interpolation=cv2.INTER_AREA,
+    )
+    x0, y0 = (round(v * PX_PER_MM) for v in SHEET_AT_MM)
+    img[y0 : y0 + sheet.shape[0], x0 : x0 + sheet.shape[1]] = sheet
+    for colour, x, y, long, short, angle in blocks:
+        a = math.radians(angle)
+        corners = []
+        for u, v in ((-1, -1), (1, -1), (1, 1), (-1, 1)):
+            du, dv = u * long / 2, v * short / 2
+            corners.append(
+                table_px(
+                    x + du * math.cos(a) - dv * math.sin(a),
+                    y + du * math.sin(a) + dv * math.cos(a),
+                )
+            )
+        cv2.fillPoly(img, [np.round(corners).astype(np.int32)], COLOURS[colour])
+    return img
+
+
+def camera_view(table: np.ndarray, corners) -> np.ndarray:
+    w, h = table.shape[1], table.shape[0]
+    h_cam = cv2.getPerspectiveTransform(
+        np.float32([[0, 0], [w, 0], [w, h], [0, h]]), np.float32(corners)
+    )
+    return cv2.warpPerspective(table, h_cam, (1920, 1080), borderValue=(255, 255, 255))
+
+
+VIEW_A = [(100, 60), (1800, 100), (1880, 1030), (40, 980)]
+VIEW_B = [(60, 120), (1850, 40), (1790, 1040), (130, 940)]
+SCENE = [
+    ("red", 470, 40, 60, 60, 10),
+    ("blue", 520, 170, 128, 64, 30),
+    ("orange", 470, 260, 96, 64, -20),
+]
+
+
+def test_sheet_layout_matches_the_marker_image():
+    found = vision.detect_markers(cv2.imread(str(SHEET_PNG)))
+    assert sorted(found) == list(range(24))
+    for i, px in found.items():
+        mm = np.column_stack([px[:, 0] / 10, 297 - px[:, 1] / 10])
+        assert np.abs(mm - vision.marker_corners(i)).max() < 0.3
+
+
+def test_sheet_points_map_to_world_by_rotation_then_offset():
+    cal = Calibration((100.0, 200.0), 90.0, CAL.limits, ())
+    x, y = cal.to_world(10.0, 0.0)
+    assert (round(x, 6), round(y, 6)) == (100.0, 210.0)
+
+
+def test_vision_finds_each_block_in_millimetres():
+    seen = vision.blocks_in_frame(camera_view(table_image(SCENE), VIEW_A), CAL)
+    assert {b.colour for b in seen} == {"red", "blue", "orange"}
+    for colour, x, y, long, short, angle in SCENE:
+        b = next(b for b in seen if b.colour == colour)
+        wx, wy = CAL.to_world(x, y)
+        assert math.dist((b.x, b.y), (wx, wy)) < 2.0
+        assert abs(b.angle - angle) < 3.0
+    assert {b.colour: b.kind for b in seen} == {
+        "red": "cube",
+        "blue": "brick_2x4",
+        "orange": "brick_2x3",
+    }
+    assert next(b for b in seen if b.kind == "brick_2x4").top == 38.4
+
+
+def test_two_cameras_report_each_block_once():
+    table = table_image(SCENE)
+    seen = vision.make_vision(CAL)(
+        [camera_view(table, VIEW_A), camera_view(table, VIEW_B)]
+    )
+    assert len(seen) == 3
+
+
+def test_a_frame_without_the_sheet_sees_nothing():
+    blank = np.full((720, 1280, 3), 255, np.uint8)
+    cv2.rectangle(blank, (500, 300), (600, 400), COLOURS["red"], -1)
+    assert vision.blocks_in_frame(blank, CAL) == []
+
+
+def test_square_footprints_take_the_calibrated_kind():
+    assert vision.classify(61.0, 60.0, "cap_2x2")[0] == "cap_2x2"
+    assert vision.classify(84.0, 84.0, "cap_2x2")[0] == "tower_block"
+    assert vision.classify(300.0, 20.0, "cube") is None
+
+
+def test_limits_box_is_inclusive():
+    box = Limits((0, 10), (0, 10), (0, 10), (-90, 90))
+    assert box.allows(0, 10, 5, 90)
+    assert not box.allows(10.1, 5, 5, 0)
+    assert not box.allows(5, 5, 5, 91)
+
+
+def test_snapshots_are_640_pixels_wide_jpegs():
+    jpeg = to_jpeg(np.zeros((1080, 1920, 3), np.uint8))
+    assert cv2.imdecode(np.frombuffer(jpeg, np.uint8), cv2.IMREAD_COLOR).shape[:2] == (
+        360,
+        640,
+    )
+
+
+def free_port() -> int:
+    with socket.socket() as s:
+        s.bind(("127.0.0.1", 0))
+        return s.getsockname()[1]
+
+
+@pytest.fixture
+def controller():
+    port = free_port()
+    proc = subprocess.Popen(
+        [sys.executable, str(FAKE), "--port", str(port), "--speed", "200"],
+        stdout=subprocess.DEVNULL,
+    )
+    for _ in range(100):
+        try:
+            urllib.request.urlopen(f"http://127.0.0.1:{port}/MD/NUMREG.VA", timeout=1)
+            break
+        except OSError:
+            time.sleep(0.05)
+    yield f"127.0.0.1:{port}"
+    proc.terminate()
+    proc.wait()
+
+
+@pytest.fixture
+def scene_png(tmp_path):
+    path = tmp_path / "scene.png"
+    cv2.imwrite(str(path), camera_view(table_image(SCENE[:1]), VIEW_A))
+    return str(path)
+
+
+def test_a_move_outside_the_box_is_refused_before_any_request(tmp_path):
+    body = RobotBody("127.0.0.1:9", CAL, [], tmp_path)  # nothing listens on port 9
+    assert body.move(999, 300, 50, 0, 0) == "rejected"
+    assert body.move(-175, 300, 400, 0, 0) == "rejected"
+
+
+def test_the_body_moves_the_pretend_arm_and_saves_pictures(
+    controller, scene_png, tmp_path
+):
+    body = RobotBody(controller, CAL, [Camera(scene_png), Camera(scene_png)], tmp_path)
+    assert body.ready() == ""
+    assert body.move(-175, 300, 100, 0, 0) == "arrived"
+    assert body.ready() == ""
+    assert body.look()[0].colour == "red"
+    first = body.snapshot()
+    assert Path(first).name.endswith("-cam_a.jpg")
+    assert {p.name.split("-")[-1] for p in body.shots[0].values()} == {
+        "cam_a.jpg",
+        "cam_b.jpg",
+    }
+
+
+def test_an_unreachable_target_times_out_and_the_body_reports_what_to_fix(
+    controller, tmp_path
+):
+    wide = Calibration(
+        CAL.offset, 0.0, Limits((-500, 500), (0, 800), (0, 250)), CAL.targets
+    )
+    body = RobotBody(controller, wide, [], tmp_path, timeout_s=1.0)
+    assert body.move(-470, 760, 250, 0, 0) == "timeout"
+    assert "TOUCH is not running" in body.ready()
+
+
+def scripted(answers):
+    queue = list(answers)
+    return lambda prompt: queue.pop(0)
+
+
+def test_planned_moves_are_the_moves_attempted(controller, scene_png, tmp_path):
+    rng = random.Random(3)
+    body = RobotBody(controller, CAL, [Camera(scene_png)], tmp_path / "pictures")
+    block = body.look()[0]
+    target = CAL.targets[0]
+    policy = Policy(version=0)
+    c, moves = robot_run.planned(policy, block, target, 10.0, rng)
+    ep = robot_run.attempt(body, policy, block, target, "fake", 10.0, rng)
+    assert ep.correction == c
+    assert {"x", "y", "z"} <= set(ep.moves[0]["state"]["tool"])
+    assert ep.seen and ep.seen[0]["colour"] == "red"
+    assert [tuple(m["to"]) for m in ep.moves] == [
+        tuple(round(v, 2) for v in m) for m in moves
+    ]
+
+
+def test_an_approved_attempt_is_confirmed_and_published(
+    controller, scene_png, tmp_path
+):
+    out = tmp_path / "runs"
+    body = RobotBody(controller, CAL, [Camera(scene_png)], out / "images")
+    sink = Folder(out / "telemetry")
+    said = []
+    answers = ["yes", "placed cup_offset the cup slipped", "s", "q"]
+    done = robot_run.run(
+        body,
+        Policy(version=0),
+        CAL.targets,
+        3,
+        0.0,
+        "fake",
+        random.Random(1),
+        lambda ep: local.append_rows(out / "rows.jsonl", [ep]),
+        None,
+        sink,
+        ask=scripted(answers),
+        say=said.append,
+    )
+    assert len(done) == 1
+    ep = done[0]
+    assert (ep.outcome, ep.cause, ep.labelled_by, ep.note) == (
+        "placed",
+        "cup_offset",
+        "operator",
+        "the cup slipped",
+    )
+    assert ep.source == "fake"
+    assert ep.before_image == "images/before-cam_a.jpg" and ep.after_image == "images/after-cam_a.jpg"
+    manifests = list((out / "telemetry").rglob("manifest.json"))
+    assert len(manifests) == 1
+    manifest = json.loads(manifests[0].read_text())
+    assert [Path(p).name for p in manifest["images"]] == [
+        "after-cam_a.jpg",
+        "before-cam_a.jpg",
+    ]
+    assert local.read_rows(out)[0].id == ep.id
+    assert any("Judged" in line for line in said)
+
+
+def test_without_yes_the_arm_does_not_move(controller, scene_png, tmp_path):
+    body = RobotBody(controller, CAL, [Camera(scene_png)], tmp_path / "pictures")
+    before = body.bot.read_regs()
+    done = robot_run.run(
+        body,
+        Policy(version=0),
+        CAL.targets,
+        2,
+        0.0,
+        "fake",
+        random.Random(1),
+        lambda ep: None,
+        None,
+        Folder(tmp_path / "t"),
+        ask=scripted(["no", "s"]),
+        say=lambda s: None,
+    )
+    assert done == [] and body.bot.read_regs() == before
+
+
+def test_a_plan_outside_the_box_is_skipped_without_asking(
+    controller, scene_png, tmp_path
+):
+    tight = Calibration(CAL.offset, 0.0, Limits((0, 1), (0, 1), (0, 1)), CAL.targets)
+    body = RobotBody(controller, tight, [Camera(scene_png)], tmp_path / "pictures")
+    said = []
+    done = robot_run.run(
+        body,
+        Policy(version=0),
+        CAL.targets,
+        1,
+        0.0,
+        "fake",
+        random.Random(1),
+        lambda ep: None,
+        None,
+        Folder(tmp_path / "t"),
+        ask=scripted([]),
+        say=said.append,
+    )
+    assert done == [] and any("outside the limit box" in s for s in said)
+
+
+class FailingSink:
+    def put(self, key, body, content_type):
+        raise OSError("network down")
+
+
+def test_a_failed_upload_falls_back_to_the_local_sink(tmp_path):
+    ep = Episode(
+        "e1",
+        "robot",
+        0,
+        "2026-12-05T01:00:00+00:00",
+        Block("red", "cube", 0, 0, 0, 60),
+        Target(1, 1),
+        Correction(),
+        "placed",
+    )
+    local = Folder(tmp_path)
+    prefix = publish_or_keep(Telemetry(ep), FailingSink(), local, lambda s: None)
+    assert (tmp_path / prefix / "manifest.json").exists()
+
+
+def test_the_operator_can_relabel_or_accept():
+    ep = Episode(
+        "e1",
+        "robot",
+        0,
+        "t",
+        Block("red", "cube", 0, 0, 0, 60),
+        Target(1, 1),
+        Correction(),
+        "not_lifted",
+        labelled_by="judge",
+    )
+    assert robot_run.parse_verdict("", ep) is ep
+    assert robot_run.parse_verdict("exploded", ep) is None
+    relabelled = robot_run.parse_verdict(
+        "dropped drop_in_carry fell near the target", ep
+    )
+    assert (relabelled.outcome, relabelled.cause, relabelled.note) == (
+        "dropped",
+        "drop_in_carry",
+        "fell near the target",
+    )
+
+
+def test_fake_controller_attempts_are_never_published_as_robot():
+    assert source_for("127.0.0.1:8080") == "fake"
+    assert source_for("localhost:8080") == "fake"
+    assert source_for("10.0.0.5") == "robot"
+
+
+def test_the_next_target_is_clear_of_the_block():
+    block = Block("red", "cube", CAL.targets[0].x, CAL.targets[0].y, 0.0, 60.0)
+    for seed in range(20):
+        t = robot_run.next_target(block, CAL.targets, random.Random(seed))
+        assert ((t.x - block.x) ** 2 + (t.y - block.y) ** 2) ** 0.5 >= 60
+
+
+def test_an_unattended_run_needs_one_start_and_publishes_every_attempt(controller, scene_png, tmp_path):
+    out = tmp_path / "runs"
+    body = RobotBody(controller, CAL, [Camera(scene_png)], out / "images")
+    done = robot_run.run_auto(
+        body, Policy(version=0), CAL.targets, 3, 0.0, "fake", random.Random(1), lambda ep: None, None,
+        Folder(out / "telemetry"), ask=scripted([""]), say=lambda s: None, batch_id="b1",
+    )
+    assert len(done) == 3
+    assert {(ep.labelled_by, ep.batch_id) for ep in done} == {("judge", "b1")}
+    assert len(list((out / "telemetry").rglob("manifest.json"))) == 3
+
+
+class EmptyTable:
+    limits = CAL.limits
+
+    def ready(self):
+        return ""
+
+    def look(self):
+        return []
+
+
+def test_an_unattended_run_pauses_for_a_reset_when_no_block_is_seen(tmp_path):
+    said = []
+    done = robot_run.run_auto(
+        EmptyTable(), Policy(version=0), CAL.targets, 3, 0.0, "fake", random.Random(1), lambda ep: None, None,
+        Folder(tmp_path), ask=scripted(["", "q"]), say=said.append,
+    )
+    assert done == [] and any("no block is in view" in line for line in said)
+
+
+def test_a_stop_ends_an_unattended_run(tmp_path):
+    done = robot_run.run_auto(
+        EmptyTable(), Policy(version=0), CAL.targets, 3, 0.0, "fake", random.Random(1), lambda ep: None, None,
+        Folder(tmp_path), ask=scripted([""]), say=lambda s: None, stopped=lambda: True,
+    )
+    assert done == []

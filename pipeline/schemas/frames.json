@@ -1,0 +1,60 @@
+{
+  "fields": [
+    {
+      "name": "episode_id",
+      "type": "string",
+      "required": true
+    },
+    {
+      "name": "batch_id",
+      "type": "string",
+      "required": false
+    },
+    {
+      "name": "frame_index",
+      "type": "int64",
+      "required": true
+    },
+    {
+      "name": "timestamp",
+      "type": "float64",
+      "required": true
+    },
+    {
+      "name": "sent_at",
+      "type": "timestamp",
+      "required": false
+    },
+    {
+      "name": "done_at",
+      "type": "timestamp",
+      "required": false
+    },
+    {
+      "name": "observation_state",
+      "type": "list",
+      "required": false,
+      "items": {
+        "type": "float64"
+      }
+    },
+    {
+      "name": "action",
+      "type": "list",
+      "required": true,
+      "items": {
+        "type": "float64"
+      }
+    },
+    {
+      "name": "answer",
+      "type": "string",
+      "required": true
+    },
+    {
+      "name": "next_done",
+      "type": "bool",
+      "required": true
+    }
+  ]
+}

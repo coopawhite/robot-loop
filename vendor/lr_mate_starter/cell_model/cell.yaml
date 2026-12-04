@@ -1,0 +1,111 @@
+# LR Mate 200iC/5L hackathon cell. Edit, then run:  python build_cell.py
+#
+# All positions are in the FANUC WORLD frame, in millimetres:
+#   origin on the J1 axis at J2 height (330 mm above the plate),
+#   X = forward when J1 is 0, Y = to the robot's left, Z = up.
+# These are the same X and Y the pendant shows, so pendant readings can be typed straight in.
+#
+# status:  MEASURED  = from Alastair's tape or the robot itself
+#          INFERRED  = worked out from one photo, needs a check
+#          GUESS     = placeholder, replace with a real measurement
+#          STATED    = told to us by Alastair, not measured
+#          FROM PHOTOS = scaled from photos, good to about 10 mm
+
+robot_visuals: smooth        # smooth = rebuilt, smooth-shaded display shapes (OBJ). plain = ROS-Industrial's original STL files.
+                             # If the simulator shows the robot wrongly, switch to plain and rebuild.
+
+plate:                       # aluminium plate the robot is bolted to, 810 x 550 mm (MEASURED)
+  thickness_mm: 10           # GUESS
+  front_of_axis_mm: 100      # plate edge in +X.  INFERRED (front faces off the near long edge)
+  behind_axis_mm: 450        # plate edge in -X.  550 - 100
+  left_of_axis_mm: 690       # plate edge in +Y.  INFERRED (long run is to the robot's left). 810 - 120
+  right_of_axis_mm: 120      # plate edge in -Y.  MEASURED 120 from the short edge
+  # If the photo was misread and the long run is to the robot's RIGHT,
+  # swap left_of_axis_mm and right_of_axis_mm and flip the sign of every Y below.
+
+cart:                        # orange wheeled cart, controller underneath
+  plate_top_above_floor_mm: 800   # GUESS
+  castor_height_mm: 100           # GUESS
+
+extension_board:             # optional plywood board on top of the plate
+  fitted: false
+  thickness_mm: 12
+  front_of_axis_mm: 300
+  behind_axis_mm: 450
+  left_of_axis_mm: 900
+  right_of_axis_mm: 120
+
+sheet:                       # A3 target sheet with 24 markers, flat on the plate
+  centre_xy_mm: [-175, 450]  # GUESS (first guess: 300 to 600 mm out along the plate's long run)
+  size_along_x_mm: 420       # long side across the plate
+  size_along_y_mm: 297       # short side along the plate's long edge
+  yaw_deg: 0
+
+camera_model:                # Logitech C920 (figures from memory of the spec sheet: confirm with the kit's camera calibration)
+  resolution: [1920, 1080]
+  horizontal_fov_deg: 70.4
+  vertical_fov_deg: 43.3
+
+cameras:
+  - name: cam_a              # far corner of the cart, on a T-slot mast
+    xy_mm: [80, 670]         # GUESS (20 mm in from the corner)
+    height_above_plate_mm: 900   # planned, not yet built
+    aim_xy_mm: [-175, 450]   # sheet centre
+  - name: cam_b              # other far corner
+    xy_mm: [-430, 670]       # GUESS
+    height_above_plate_mm: 900
+    aim_xy_mm: [-175, 450]
+
+flange:                      # robot wrist flange, from FANUC's LR Mate 200iC series data sheet drawing
+  bolt_circle_mm: 31.5       # 4 x M5 tapped holes, 8 deep, equally spaced
+  dowel: "one 5 mm dowel hole, 7 deep, on the same 31.5 circle"
+
+gripper:                     # one suction cup on a sprung plunger, hung off a flat bar. Scaled FROM PHOTOS using the 42 mm cup as the ruler
+                             # (good to about 10 mm) unless marked MEASURED or STATED. Simple boxes and cylinders stand in for the real parts.
+                             # Positions are in the tool0 frame: X along the bar (+X = the right-hand end, where the ejector hangs),
+                             # Y across it (+Y = front), Z out of the flange face.
+  fitted: true
+  bracket:                         # flat aluminium bar across the wrist axis. Its angled-up ends, the two printed legs
+                                   # (23 x 22 x 70, centres 29 either side of the axis) and the printed round base (71 dia, 14 thick) are not drawn
+    size_mm: [150, 26, 12]         # FROM PHOTOS
+    centre_offset_mm: [0, 0]       # FROM PHOTOS  bar is centred on the flange axis
+    distance_from_flange_mm: 60    # FROM PHOTOS  flange face to the near face of the bar (bar spans 60 to 72)
+    mass_kg: 0.13                  # FROM PHOTOS  bar size at aluminium density, bar only
+  ejector:                         # Schmalz SEAC 10 RP, 180 g (MEASURED mass from data sheet), under the bar's right-hand raised end
+    size_mm: [64, 20, 40]          # FROM PHOTOS
+    offset_from_bracket_centre_mm: [128, 16, 8]   # FROM PHOTOS  = 128 along the bar, 16 to the front, 74 from the flange (bar centre is at 66)
+    mass_kg: 0.18
+  cup:
+    lip_diameter_mm: 42            # MEASURED (Alastair)
+    bellows_height_mm: 29          # FROM PHOTOS
+    stem_diameter_mm: 8            # FROM PHOTOS  spring plunger, about 35 mm travel (travel not modelled). Stands in for the legs and round base too
+    offset_from_flange_axis_mm: [0, 0]      # STATED (Alastair)  cup is exactly on the wrist axis
+    lip_distance_from_flange_mm: 245        # FROM PHOTOS  spring fully out
+  marker_plate:                    # tool marker (ArUco id 49). NOT FITTED YET on the real gripper: position below is an ASSUMPTION
+    fitted: true
+    diameter_mm: 40                # FROM PHOTOS  plate is 35 to 40 mm; drawn as a 40 mm disc
+    thickness_mm: 5
+    offset_from_flange_axis_mm: [-128, 0]   # ASSUMPTION  free left-hand end of the bar. Replace once the marker is fitted
+    face_distance_from_flange_mm: 24        # ASSUMPTION  facing up, towards the robot
+  wrist_camera:                    # Logitech C920 clipped under the ejector, looking down past the cup
+    fitted: true
+    offset_from_flange_mm: [158, 22, 150]   # FROM PHOTOS  158 along the bar, 22 to the front, 150 from the flange
+
+props:                       # not in the URDF: spawn these in the simulator
+  - {name: block_red,   size_mm: [60, 60, 30], colour: red,   note: "cup needs a flat top of about 46 mm or more"}
+  - {name: block_green, size_mm: [60, 60, 30], colour: green}
+  - {name: block_blue,  size_mm: [60, 60, 30], colour: blue}
+  - {name: cube_small,  size_mm: [30, 30, 30], colour: red,   note: "too small for the cup: use as a 'cannot pick' test"}
+
+robot_notes:
+  model: FANUC LR Mate 200iC/5L (mechanical unit A05B-1139-B211 family), 892 mm reach, 29 kg, 5 kg payload, repeatability 0.03 mm
+  taught_point_PR21: {x: 494.6, y: 3.6, z: 434.2, w: -179.6, p: 5.7, r: 4.3, frames: "user 0, tool 1", date: "1 Dec test spot only"}
+  touch_limits_mm: {x: [250, 850], y: [-450, 450], height_above_PR21: [0, 150], note: "placeholders, to be replaced by locate"}
+  reach_test_1_dec: "tool 1 pointing down at Z 434: X 695 / Y 4 reachable, X 695 / Y 204 refused (MOTN-018)"
+  air:                       # from FANUC's LR Mate 200iC operator's manual
+    inlet_ports: "Rc 1/4 on the J1 connector panel (shipped with plugs fitted)"
+    regulator_setting_MPa: 0.49
+    built_in_valve: "SMC double-solenoid manifold where fitted; effective area 1.98 mm2 (Cv 0.11); driven by RO1 upwards"
+  end_effector_connector: "Hirose RM15WTPZ-12P (straight) or RM15WTLP-12P (elbow); carries RI1-6, RO1-6, 24 V, 0 V"
+  wrist_load: "5 kg. The manual's table shows 11.9 N.m and 6.7 N.m allowable moments; which axes these belong to was not readable"
+  tool_1_offsets: unknown    # read UTOOL 1 off the pendant (MENU > SETUP > Frames) and add here

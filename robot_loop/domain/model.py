@@ -1,0 +1,99 @@
+"""Blocks, targets, attempts, labels and reviews, as plain frozen data."""
+
+from dataclasses import dataclass, field
+
+OUTCOMES = ("placed", "not_lifted", "dropped", "not_seated", "move_failed")
+CAUSES = (
+    "",
+    "vision_miss",
+    "cup_offset",
+    "seal_fail",
+    "drop_in_carry",
+    "place_offset",
+    "move_rejected",
+    "out_of_reach",
+    "operator_stop",
+    "unknown",
+)
+
+
+@dataclass(frozen=True)
+class Block:
+    colour: str
+    kind: str
+    x: float  # mm, robot WORLD
+    y: float
+    angle: float  # degrees about the vertical
+    top: float  # mm above the plate
+
+
+@dataclass(frozen=True)
+class Target:
+    x: float
+    y: float
+    angle: float = 0.0
+
+
+@dataclass(frozen=True)
+class Correction:
+    dx: float = 0.0
+    dy: float = 0.0
+    angle: float = 0.0
+
+
+@dataclass(frozen=True)
+class Episode:
+    id: str
+    source: str
+    policy_version: int
+    time: str
+    block: Block
+    target: Target
+    correction: Correction
+    outcome: str
+    moves: list = field(default_factory=list)
+    before_image: str = ""
+    after_image: str = ""
+    truth: dict | None = None
+    cause: str = ""
+    labelled_by: str = "judge"
+    note: str = ""
+    batch_id: str = ""
+    ended_at: str = ""
+    seen: list = field(default_factory=list)  # blocks the cameras saw after the moves, as dicts
+
+    def __post_init__(self):
+        if self.outcome not in OUTCOMES:
+            raise ValueError(f"unknown outcome {self.outcome!r}")
+        if self.cause not in CAUSES:
+            raise ValueError(f"unknown cause {self.cause!r}")
+
+    @property
+    def reward(self) -> int:
+        return 1 if self.outcome == "placed" else 0
+
+
+@dataclass(frozen=True)
+class Label:
+    """One judgement of an attempt; labels are only appended, and the newest one per attempt is true."""
+
+    episode_id: str
+    outcome: str
+    cause: str
+    labelled_by: str
+    labelled_at: str
+    note: str = ""
+
+    def __post_init__(self):
+        if self.outcome not in OUTCOMES:
+            raise ValueError(f"unknown outcome {self.outcome!r}")
+        if self.cause not in CAUSES:
+            raise ValueError(f"unknown cause {self.cause!r}")
+
+
+@dataclass(frozen=True)
+class Review:
+    episode_id: str
+    suggested_cause: str
+    confidence: float = 0.0
+    observations: str = ""

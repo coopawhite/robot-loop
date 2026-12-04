@@ -1,0 +1,21 @@
+"""Uploads telemetry bundles saved in a local folder to R2, each bundle's manifest last.
+
+uv run --env-file .env python -m robot_loop.cmd.upload_bundles runs/robot/telemetry
+"""
+
+import argparse
+from pathlib import Path
+
+from robot_loop.adapters.local import upload
+from robot_loop.cmd import wiring
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("root", help="folder holding raw/<source>/<date>/<id>/ bundles")
+    root = Path(ap.parse_args().root)
+    print(f"uploaded {upload(root, wiring.r2())} bundles from {root}")
+
+
+if __name__ == "__main__":
+    main()

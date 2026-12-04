@@ -1,0 +1,12 @@
+{
+  "fields": [
+    {"name": "episode_id", "type": "string", "required": true},
+    {"name": "model", "type": "string", "required": true},
+    {"name": "reviewed_at", "type": "timestamp", "required": true},
+    {"name": "suggested_cause", "type": "string", "required": true},
+    {"name": "confidence", "type": "float64", "required": true},
+    {"name": "observations", "type": "string", "required": false},
+    {"name": "other_issues", "type": "list", "required": false, "items": {"type": "string"}},
+    {"name": "used_image", "type": "string", "required": false}
+  ]
+}

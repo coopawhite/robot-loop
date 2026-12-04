@@ -1,0 +1,317 @@
+"""LR Mate 200iC/5L cell scenarios on Antioch, driving the simulated arm in robot_loop/adapters/isaac."""
+
+import antioch
+
+CONFIG = antioch.SimulationConfig(
+    physics_dt=1 / 120,
+    render_dt=1 / 120,
+    viewport_updates=True,
+    extensions=["isaacsim.asset.importer.urdf"],
+)
+
+
+def build(out, speed=1.0, seed=0):
+    import random
+
+    import omni.log
+
+    from robot_loop.adapters.isaac.body import SimBody, SimCell
+
+    omni.log.get_log().set_channel_level(
+        "omni.physx.plugin", omni.log.Level.ERROR, omni.log.SettingBehavior.OVERRIDE
+    )
+    return SimBody(SimCell(), out=out, speed=speed, rng=random.Random(seed))
+
+
+@antioch.scenario(tags=["lrmate", "validation"], capture=False, config=CONFIG)
+def lrmate_model_check(run: antioch.ScenarioRun) -> None:
+    import json
+    from pathlib import Path
+
+    import numpy as np
+    from PIL import Image
+
+    from robot_loop.adapters.isaac import cell
+    from robot_loop.adapters.isaac.kinematics import JOINTS
+
+    body = build("outputs/model-check")
+    sim = body.sim
+    names = list(sim.robot.dof_names)
+    run.add_results({"dof_names": names})
+    run.check("six named arm joints", names == JOINTS)
+
+    frames = {
+        n: cell.find_prim(sim.stage, n)
+        for n in ("fanuc_world", "flange", "cup_tip", "plate", "cam_a_optical")
+    }
+    missing = [n for n, p in frames.items() if p is None]
+    run.check("named frames present", not missing)
+    if missing:
+        run.add_results({"missing_frames": missing})
+        return
+
+    report = []
+    for pose in json.loads(Path("sim/expected_poses.json").read_text())["poses"]:
+        run.raise_if_cancelled()
+        target = np.array(pose["joints"], dtype=float)
+        sim.robot.set_dof_position_targets([target])
+        for _ in range(360):
+            sim.world.step(render=False)
+        measured = sim.robot.get_dof_positions().numpy()[0]
+        flange = cell.position_in(frames["flange"], frames["fanuc_world"])
+        cup = cell.position_in(frames["cup_tip"], frames["fanuc_world"])
+        report.append(
+            {
+                "joints": pose["joints"],
+                "joint_error_rad": float(np.abs(measured - target).max()),
+                "flange_error_mm": float(
+                    np.linalg.norm(np.subtract(flange, pose["flange"])) * 1000
+                ),
+                "cup_error_mm": float(
+                    np.linalg.norm(np.subtract(cup, pose["cup_tip"])) * 1000
+                ),
+            }
+        )
+    run.add_results({"poses": report})
+    run.check(
+        "joints track targets within 0.01 rad",
+        all(r["joint_error_rad"] < 0.01 for r in report),
+    )
+    run.check(
+        "flange matches the URDF within 1 mm",
+        all(r["flange_error_mm"] < 1 for r in report),
+    )
+    run.check(
+        "cup tip matches the URDF within 1 mm",
+        all(r["cup_error_mm"] < 1 for r in report),
+    )
+
+    plate_top_mm = (
+        cell.position_in(frames["plate"], frames["fanuc_world"])[2] + 0.005
+    ) * 1000
+    run.add_results({"plate_top_world_z_mm": plate_top_mm})
+    run.check("plate top at WORLD Z -330 mm", abs(plate_top_mm + 330) < 1)
+
+    sim.robot.set_dof_position_targets([np.zeros(6)])
+    for _ in range(360):
+        sim.world.step(render=False)
+    path = body.snapshot()
+    frame = np.asarray(Image.open(path))
+    run.add_results(
+        {"camera_frame": list(frame.shape), "camera_std": float(frame.std())}
+    )
+    run.check(
+        "camera view captured",
+        frame.shape[:2] == (1080, 1920) and float(frame.std()) > 5,
+    )
+    run.add_artifact(path, description="The arm at zero pose from camera A")
+
+
+@antioch.scenario(tags=["lrmate", "touch"], capture=False, config=CONFIG)
+def lrmate_touch_moves(run: antioch.ScenarioRun) -> None:
+    import numpy as np
+
+    body = build("outputs/touch-moves")
+    start = (-175.0, 300.0, 100.0)
+    corners = [
+        start,
+        (-75.0, 300.0, 100.0),
+        (-75.0, 400.0, 100.0),
+        (-175.0, 400.0, 100.0),
+        start,
+    ]
+    answers = [body.move(*start, 0, 0)]
+    before = body.cup_tip_mm()
+    expected = np.array([start[0], start[1], -300.0 + start[2]])
+    square = [body.move(*c, 0, 0) for c in corners[1:]]
+    after = body.cup_tip_mm()
+    drift = float(np.linalg.norm(after - before))
+    error = float(np.linalg.norm(after - expected))
+    run.add_results(
+        {
+            "square_answers": answers + square,
+            "return_drift_mm": drift,
+            "start_error_mm": error,
+        }
+    )
+    run.check(
+        "square moves arrive",
+        all(a == "arrived" for a in answers + square),
+        detail=str(answers + square),
+    )
+    run.check(
+        "square returns to its start within 1 mm",
+        drift < 1 and error < 1,
+        detail=f"{drift:.3f} mm drift, {error:.3f} mm from target",
+    )
+
+    outside = body.move(200.0, 300.0, 100.0, 0, 0)
+    run.add_result("outside_box_answer", outside)
+    run.check(
+        "target outside the limit box answers rejected",
+        outside == "rejected",
+        detail=outside,
+    )
+
+    unreachable = body.move(-470.0, 760.0, 250.0, 0, 0)
+    run.add_result("out_of_reach_answer", unreachable)
+    run.check(
+        "target inside the box but out of reach answers timeout",
+        unreachable == "timeout",
+        detail=unreachable,
+    )
+
+
+@antioch.scenario(tags=["lrmate", "pick"], capture=False, config=CONFIG)
+def lrmate_pick_place(run: antioch.ScenarioRun) -> None:
+    from dataclasses import asdict, replace
+
+    from PIL import Image
+
+    from robot_loop.application.attempt import attempt
+    from robot_loop.domain.model import Target
+    from robot_loop.domain.policy import Policy
+
+    body = build("outputs/pick-place")
+    policy = Policy(version=0)
+
+    body.set_block("cube", "red", -200.0, 300.0, 10.0)
+    centred = attempt(
+        body,
+        policy,
+        body.look()[0],
+        Target(-200.0, 600.0),
+        "sim",
+        truth=asdict(body.truth()),
+    )
+    run.add_results(
+        {
+            "centred": {
+                "outcome": centred.outcome,
+                "moves": centred.moves,
+                "after": asdict(body.truth()),
+            }
+        }
+    )
+    run.check(
+        "a cube under the cup is placed",
+        centred.outcome == "placed",
+        detail=centred.outcome,
+    )
+    shots = body.shots[-1]
+    sizes = {name: Image.open(path).size for name, path in shots.items()}
+    run.add_result("camera_sizes", {k: list(v) for k, v in sizes.items()})
+    run.check(
+        "both fixed cameras render at 1920 x 1080",
+        sorted(sizes) == ["cam_a", "cam_b"]
+        and all(s == (1920, 1080) for s in sizes.values()),
+    )
+    for name, path in shots.items():
+        run.add_artifact(
+            path, name=f"placed-{name}.jpg", description=f"The placed cube from {name}"
+        )
+
+    body.set_block("cube", "blue", -150.0, 350.0, 0.0)
+    truth = body.truth()
+    off = attempt(
+        body,
+        policy,
+        replace(truth, x=truth.x + 12.0),
+        Target(-200.0, 600.0),
+        "sim",
+        truth=asdict(truth),
+    )
+    run.add_results(
+        {
+            "off_centre": {
+                "outcome": off.outcome,
+                "cup_offset_mm": 12.0,
+                "after": asdict(body.truth()),
+            }
+        }
+    )
+    run.check(
+        "a cup landing outside the cup room gives not_lifted",
+        off.outcome == "not_lifted",
+        detail=off.outcome,
+    )
+
+
+@antioch.scenario(tags=["lrmate", "batch"], capture=False, config=CONFIG)
+def lrmate_batch(
+    run: antioch.ScenarioRun,
+    attempts: int = antioch.param(
+        200, ge=1, le=2000, description="Attempts in the batch"
+    ),
+    seed: int = 1,
+    explore_mm: float = antioch.param(
+        10.0, ge=0.0, description="Random correction added before each pick, in mm"
+    ),
+    speed: float = antioch.param(
+        5.0, ge=0.5, le=10.0, description="Move speed as a multiple of 100 mm/s"
+    ),
+) -> None:
+    import random
+    import tarfile
+    import time
+    from collections import Counter
+    from pathlib import Path
+
+    from robot_loop.adapters import local
+    from robot_loop.application.batch import run_batch
+    from robot_loop.domain import log
+    from robot_loop.domain.policy import Policy
+
+    out = Path("outputs/batch") / run.scenario_run_id
+    body = build(out / "shots", speed=speed, seed=seed)
+    rng = random.Random(seed)
+    try:
+        policy = local.load_policy(local.latest_policy("policies"))
+    except FileNotFoundError:
+        policy = Policy(version=0)
+    body.camera_error = (round(rng.uniform(-8, 8), 2), round(rng.uniform(-8, 8), 2))
+    rows = out / "runs" / "sim" / f"{run.scenario_run_id}.jsonl"
+
+    started = time.time()
+    episodes = run_batch(
+        body,
+        policy,
+        attempts,
+        rng,
+        explore_mm,
+        local.Folder(out / "telemetry"),
+        "sim",
+        keep=lambda ep: local.append_rows(rows, [ep]),
+        cancelled=run.raise_if_cancelled,
+        batch_id=f"sim-{run.scenario_run_id}",
+    )
+    wall = time.time() - started
+
+    read_back = local.read_rows(rows.parent)
+    round_trips = all(log.from_line(log.to_line(ep)) == ep for ep in read_back)
+    outcomes = Counter(ep.outcome for ep in episodes)
+    run.add_results(
+        {
+            "attempts": len(episodes),
+            "policy_version": policy.version,
+            "camera_error_mm": list(body.camera_error),
+            "outcomes": dict(outcomes),
+            "success_rate": outcomes["placed"] / max(1, len(episodes)),
+            "seconds_per_attempt": wall / max(1, len(episodes)),
+        }
+    )
+    run.check(
+        f"{attempts} attempts complete in one run",
+        len(episodes) == attempts and len(read_back) == attempts,
+    )
+    run.check("every row passes the episode-log checks", round_trips)
+
+    archive = out / "bundles.tar.gz"
+    with tarfile.open(archive, "w:gz") as tar:
+        tar.add(out / "telemetry", arcname="telemetry")
+        tar.add(out / "runs", arcname="runs")
+    run.add_artifact(
+        archive,
+        name="bundles.tar.gz",
+        description="Every attempt's telemetry bundle and the episode rows",
+    )
