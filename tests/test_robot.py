@@ -823,4 +823,42 @@ def test_each_look_and_snapshot_prints_its_camera_and_vision_times(controller, s
     body.snapshot()
     lines = capsys.readouterr().err.splitlines()
     assert any(re.fullmatch(r"look: cam_a \d+\.\d\d s, cam_b \d+\.\d\d s, vision \d+\.\d\d s, total \d+\.\d\d s", ln) for ln in lines)
+    assert any(re.fullmatch(r"snapshot: the last look's frames, total \d+\.\d\d s", ln) for ln in lines)
+    body.move(-200.0, 400.0, 100.0, 0, 0.0)
+    body.snapshot()
+    lines = capsys.readouterr().err.splitlines()
     assert any(re.fullmatch(r"snapshot: cam_a \d+\.\d\d s, cam_b \d+\.\d\d s, total \d+\.\d\d s", ln) for ln in lines)
+
+
+class SlowCamera:
+    """A camera whose every read takes `delay` seconds, counting its reads."""
+
+    def __init__(self, image, delay=0.0):
+        self.image, self.delay, self.reads = cv2.imread(str(image)), delay, 0
+
+    def read(self, after=None):
+        self.reads += 1
+        time.sleep(self.delay)
+        return self.image
+
+    def close(self):
+        pass
+
+
+def test_the_cameras_are_read_at_the_same_time(controller, scene_png, tmp_path):
+    body = RobotBody(controller, CAL, [SlowCamera(scene_png, 0.3), SlowCamera(scene_png, 0.3)], tmp_path, vision=sees_one_cube)
+    started = time.monotonic()
+    frames, took = body.frames()
+    assert time.monotonic() - started < 0.5
+    assert all(f is not None for f in frames) and min(took) >= 0.3
+
+
+def test_a_snapshot_reuses_the_last_looks_frames_until_a_move_arrives(controller, scene_png, tmp_path):
+    cams = [SlowCamera(scene_png), SlowCamera(scene_png)]
+    body = RobotBody(controller, CAL, cams, tmp_path, vision=sees_one_cube)
+    body.look()
+    body.snapshot()
+    assert [c.reads for c in cams] == [1, 1]
+    assert body.move(-200.0, 400.0, 100.0, 0, 0.0) == "arrived"
+    body.snapshot()
+    assert [c.reads for c in cams] == [2, 2]

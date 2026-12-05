@@ -205,6 +205,7 @@ class RobotBody:
         )
         self.vision = vision or make_vision(calibration, list(self.setups), block_file.load())
         self.arrived: float | None = None
+        self.looked: tuple[list[np.ndarray | None] | None, float] = (None, 0.0)  # the last look's frames and when they came
         self.picture_dir = Path(picture_dir)
         self.shots: list[dict[str, Path]] = []
 
@@ -213,12 +214,20 @@ class RobotBody:
             c.close()
 
     def frames(self, after: float | None = None) -> tuple[list[np.ndarray | None], list[float]]:
-        """Each camera's frame, and how long each read took in seconds."""
-        frames, took = [], []
-        for c in self.cameras:
+        """Each camera's frame, read from all cameras at once, and how long each read took in seconds."""
+        frames: list[np.ndarray | None] = [None] * len(self.cameras)
+        took = [0.0] * len(self.cameras)
+
+        def read(i: int, camera) -> None:
             started = time.monotonic()
-            frames.append(c.read(after))
-            took.append(time.monotonic() - started)
+            frames[i] = camera.read(after)
+            took[i] = time.monotonic() - started
+
+        readers = [threading.Thread(target=read, args=(i, c)) for i, c in enumerate(self.cameras)]
+        for r in readers:
+            r.start()
+        for r in readers:
+            r.join()
         return frames, took
 
     def look(self) -> list[Block]:
@@ -226,7 +235,9 @@ class RobotBody:
         frames, took = self.frames(None if self.arrived is None else self.arrived + SETTLE_S)
         fetched = time.monotonic()
         try:
-            return self.vision(frames)
+            seen = self.vision(frames)
+            self.looked = (frames, fetched)
+            return seen
         finally:
             done = time.monotonic()
             print(f"look: {timings(took)}, vision {done - fetched:.2f} s, total {done - started:.2f} s", file=sys.stderr)
@@ -272,7 +283,10 @@ class RobotBody:
         self.picture_dir.mkdir(parents=True, exist_ok=True)
         stamp = datetime.now().strftime("%Y%m%dT%H%M%S%f")
         saved = {}
-        frames, took = self.frames()
+        frames, at = self.looked
+        took = []
+        if frames is None or (self.arrived is not None and at < self.arrived):
+            frames, took = self.frames()
         for name, frame in zip(CAMERA_NAMES, frames):
             if frame is None:
                 continue
@@ -280,7 +294,8 @@ class RobotBody:
             path.write_bytes(to_jpeg(frame))
             saved[name] = path
         self.shots.append(saved)
-        print(f"snapshot: {timings(took)}, total {time.monotonic() - started:.2f} s", file=sys.stderr)
+        frames_from = timings(took) if took else "the last look's frames"
+        print(f"snapshot: {frames_from}, total {time.monotonic() - started:.2f} s", file=sys.stderr)
         return str(next(iter(saved.values()), ""))
 
     def camera_setups(self):
