@@ -68,7 +68,7 @@ def test_a_square_is_reachable_and_an_outside_target_is_not(arm, home):
         assert path is not None
         q = path[-1]
     assert np.allclose(arm.fk(q)[:3, 3] * 1000, corners[0], atol=0.01)
-    assert straight_line(arm, corners[0], 0, lip_world(-470, 760, 250), 0, q) is None
+    assert straight_line(arm, corners[0], 0, lip_world(-505, 695, 300), 0, q) is None
 
 
 def test_limit_box_matches_the_pretend_controller():
@@ -120,15 +120,19 @@ def test_sync_uploads_each_bundle_with_its_manifest_last(tmp_path):
 
 @pytest.mark.parametrize("name, key", [("cam_a", "A"), ("cam_b", "B")])
 def test_sim_camera_points_where_the_measured_cell_points_it(name, key):
+    import xml.etree.ElementTree as ET
+
     from scipy.spatial.transform import Rotation
 
-    from robot_loop.adapters.isaac.body import usd_orientation
-    from robot_loop.adapters.robot import cameras
-
+    joints = {j.find("child").get("link"): j for j in ET.parse(CELL).getroot().iter("joint")}
+    turn, link = Rotation.identity(), f"{name}_usd"
+    while link != "fanuc_world":
+        joint = joints[link]
+        turn = Rotation.from_euler("xyz", [float(v) for v in joint.find("origin").get("rpy").split()]) * turn
+        link = joint.find("parent").get("link")
     measured = json.loads((ROOT / "vendor/lr_mate_starter/event_2026-12-05/cell/cell_measured.json").read_text())
-    ew, ex, ey, ez = measured["cameras"][key]["extrinsics"]["usd_camera"]["quat_wxyz_world_from_cam_usd"]
-    w, x, y, z = usd_orientation(cameras.load(ROOT / "calibration/cameras" / f"{name}.json").pose)
-    assert (Rotation.from_quat([x, y, z, w]).inv() * Rotation.from_quat([ex, ey, ez, ew])).magnitude() < 1e-3
+    w, x, y, z = measured["cameras"][key]["extrinsics"]["usd_camera"]["quat_wxyz_world_from_cam_usd"]
+    assert (turn.inv() * Rotation.from_quat([x, y, z, w])).magnitude() < 1e-3
 
 
 def test_sim_camera_error_is_as_large_as_the_measured_marker_to_cup_bias():

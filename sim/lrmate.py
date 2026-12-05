@@ -112,7 +112,7 @@ def lrmate_cell_check(run: antioch.ScenarioRun) -> None:
 
     import numpy as np
 
-    from robot_loop.adapters.isaac.touch import BLOCKS
+    from robot_loop.adapters.isaac.touch import SHEET_Z
 
     body = build("outputs/cell-check")
     sim = body.sim
@@ -131,40 +131,39 @@ def lrmate_cell_check(run: antioch.ScenarioRun) -> None:
         detail=f"{np.linalg.norm(cup - pr21):.3f} mm",
     )
 
-    sheet_z = -325.0
-    height = {k: size[2] for k, (size, _) in BLOCKS.items()}
-    laid = {
-        "brick_2x4": (-200.0, 450.0, sheet_z),
-        "brick_2x3": (-320.0, 350.0, sheet_z),
-        "cube": (-80.0, 350.0, sheet_z),
-        # Seats over the 2x4's +X end studs: offset 32 mm along X, on the stud grid.
-        "cap_2x2": (-168.0, 450.0, sheet_z + height["brick_2x4"]),
+    tall = body.sim.kinds["khaki_tall_2x4_1"].height
+    laid = {  # bottom face centre, WORLD mm
+        "khaki_tall_2x4_1": (-200.0, 440.0, SHEET_Z),
+        "off_white_2x4_1": (-200.0, 440.0, SHEET_Z + tall),
+        "khaki_tall_2x4_2": (-320.0, 350.0, SHEET_Z),
+        "off_white_2x4_2": (-80.0, 350.0, SHEET_Z),
     }
-    for kind, (x, y, z) in laid.items():
-        body.place(kind, x, y, z + 1.0, 0.0)
+    body.on_table = tuple(sorted(laid))
+    for name, (x, y, z) in laid.items():
+        body.place(name, x, y, z + 1.0, 0.0)
     body.settle(240)
 
     report = {}
-    for kind, (x, y, z) in laid.items():
-        bottom, _, tilt = body.pose(kind)
-        report[kind] = {
+    for name, (x, y, z) in laid.items():
+        bottom, _, tilt = body.pose(name)
+        report[name] = {
             "bottom_mm": [round(float(v), 2) for v in bottom],
             "drift_mm": round(float(np.linalg.norm(bottom[:2] - (x, y))), 2),
             "height_error_mm": round(float(bottom[2] - z), 2),
             "tilt_deg": round(tilt, 2),
         }
-    run.add_results({"blocks": report})
+    run.add_results({"bricks": report})
     run.check(
-        "each block rests upright within 1 mm of where it was set",
+        "each brick rests upright within 1 mm of where it was set",
         all(
             r["drift_mm"] < 1 and abs(r["height_error_mm"]) < 1 and r["tilt_deg"] < 2
             for r in report.values()
         ),
     )
     run.check(
-        "the cap seats on the brick's studs instead of resting on them",
-        abs(report["cap_2x2"]["height_error_mm"]) < 1,
-        detail=f"{report['cap_2x2']['height_error_mm']} mm above seated",
+        "the off-white brick seats on the khaki brick's studs instead of resting on them",
+        abs(report["off_white_2x4_1"]["height_error_mm"]) < 1,
+        detail=f"{report['off_white_2x4_1']['height_error_mm']} mm above seated",
     )
 
     body.snapshot()
@@ -172,7 +171,7 @@ def lrmate_cell_check(run: antioch.ScenarioRun) -> None:
         run.add_artifact(
             path,
             name=f"cell-{name}.jpg",
-            description=f"The four blocks from {name}; compare with cell/validation/overlay_{name[-1].upper()}.png",
+            description=f"The four bricks from {name}; compare with cell/validation/overlay_{name[-1].upper()}.png",
         )
 
 
@@ -180,18 +179,20 @@ def lrmate_cell_check(run: antioch.ScenarioRun) -> None:
 def lrmate_touch_moves(run: antioch.ScenarioRun) -> None:
     import numpy as np
 
+    from robot_loop.adapters.isaac.touch import lip_world
+
     body = build("outputs/touch-moves")
-    start = (-175.0, 300.0, 100.0)
+    start = (-240.0, 420.0, 100.0)
     corners = [
         start,
-        (-75.0, 300.0, 100.0),
-        (-75.0, 400.0, 100.0),
-        (-175.0, 400.0, 100.0),
+        (-140.0, 420.0, 100.0),
+        (-140.0, 520.0, 100.0),
+        (-240.0, 520.0, 100.0),
         start,
     ]
     answers = [body.move(*start, 0, 0)]
     before = body.cup_tip_mm()
-    expected = np.array([start[0], start[1], -300.0 + start[2]])
+    expected = np.array(lip_world(*start))
     square = [body.move(*c, 0, 0) for c in corners[1:]]
     after = body.cup_tip_mm()
     drift = float(np.linalg.norm(after - before))
@@ -222,7 +223,7 @@ def lrmate_touch_moves(run: antioch.ScenarioRun) -> None:
         detail=outside,
     )
 
-    unreachable = body.move(-470.0, 760.0, 250.0, 0, 0)
+    unreachable = body.move(-505.0, 695.0, 300.0, 0, 0)
     run.add_result("out_of_reach_answer", unreachable)
     run.check(
         "target inside the box but out of reach answers timeout",
@@ -310,7 +311,7 @@ def lrmate_batch(
     if task not in ("place", "stack"):
         raise ValueError(f"task must be place or stack, not {task!r}")
     out = Path("outputs/batch") / run.scenario_run_id
-    body = build(out / "shots", speed=speed, seed=seed)
+    body = build(out / "shots", speed=speed, seed=seed + 1)
     rng = random.Random(seed)
     try:
         policy = local.load_policy(local.latest_policy("policies"))
@@ -327,17 +328,20 @@ def lrmate_batch(
         tower = stack.Tower(stack.ORDER, cal.stack, cal.targets, block_file.load())
 
         def publish(t):
-            run.raise_if_cancelled()
             publish_telemetry(sink, t)
             local.append_rows(rows, [t.episode])
 
         def reset(why: str) -> bool:
+            print(f"  reset: {why}", flush=True)
             body.scatter(tower.free, rng)
+            body.vary(rng)
             return True
 
         body.scatter(tower.free, rng)
+        body.vary(rng)
         episodes = run_cycles(
-            body, policy, tower, attempts, "sim", publish, rng, reset, explore_mm, batch_id, say=print
+            body, policy, tower, attempts, "sim", publish, rng, reset, explore_mm, batch_id,
+            say=lambda line: print(line, flush=True), cancelled=run.raise_if_cancelled, truth=body.truth,
         )
     else:
         episodes = run_batch(

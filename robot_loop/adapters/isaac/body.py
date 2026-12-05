@@ -16,8 +16,8 @@ from robot_loop.adapters import block_file
 from robot_loop.adapters.isaac import cell
 from robot_loop.adapters.isaac.kinematics import JOINTS, ik, load_arm, tool_down
 from robot_loop.adapters.isaac.touch import (
-    PLATE_Z,
     PR21,
+    SHEET_Z,
     grips,
     inside_limits,
     lip_world,
@@ -29,7 +29,9 @@ from robot_loop.domain.moves import CUP_GRIP
 from robot_loop.domain.stack import ON_SPOT_MM, kind_of
 
 NOISE_MODEL = Path("vendor/lr_mate_starter/event_2026-12-05/cell/noise_model.json")
-DROP_MM = 6.0  # blocks are set down this far above the plate, clearing the 5 mm sheet
+COLOURS = {"off_white": (0.95, 0.94, 0.9), "khaki": (0.627, 0.494, 0.306)}
+DROP_MM = 1.0  # bricks are set down this far above the sheet
+SHEET_X, SHEET_Y = (-327.0, -52.0), (352.0, 528.0)  # brick centres that keep a brick turned up to 30 degrees on the sheet
 CAMERAS = ("cam_a", "cam_b")
 CAMERA_FILES = Path("calibration/cameras")
 APERTURE_M = 0.036
@@ -88,7 +90,7 @@ class SimCell:
     def __init__(self, urdf=cell.URDF):
         import antioch
         from isaacsim.core.experimental.prims import Articulation, RigidPrim
-        from pxr import UsdLux
+        from pxr import Gf, UsdLux, UsdShade
 
         self.world = antioch.world()
         self.world.scene.add_ground_plane()
@@ -102,6 +104,10 @@ class SimCell:
             name: cell.add_block(self.stage, f"/World/blocks/{name}", Path(k.mesh).stem, parking(i))
             for i, (name, k) in enumerate(sorted(self.kinds.items()))
         }
+        for name, prim in self.block_prims.items():
+            shader = UsdShade.Shader(prim.GetChild("Looks").GetChild("visual").GetChild("shader"))
+            if shader:
+                shader.GetInput("diffuseColor").Set(Gf.Vec3f(*COLOURS[self.kinds[name].colour]))
         self.origin = np.array(
             cell.world_matrix(
                 cell.find_prim(self.stage, "fanuc_world")
@@ -278,10 +284,10 @@ class SimBody:
 
     def randomise(self, rng: random.Random) -> tuple[Target, dict]:
         """Sets one random brick, light and camera pose, and returns a random target and the true poses."""
-        self.set_scene([(rng.choice(sorted(self.sim.blocks)), rng.uniform(-330, -80), rng.uniform(220, 400),
-                         rng.uniform(-30, 30))])
+        x, y = SHEET_X, SHEET_Y
+        self.set_scene([(rng.choice(sorted(self.sim.blocks)), rng.uniform(*x), rng.uniform(*y), rng.uniform(-30, 30))])
         self.vary(rng)
-        return Target(round(rng.uniform(-330, -80), 1), round(rng.uniform(540, 640), 1)), self.truth()
+        return Target(round(rng.uniform(*x), 1), round(rng.uniform(*y), 1)), self.truth()
 
     def scatter(self, spots: tuple[Target, ...], rng: random.Random) -> None:
         """Stands every brick on its own free spot, in a random order."""
@@ -302,7 +308,7 @@ class SimBody:
         for i, name in enumerate(sorted(self.sim.blocks)):
             if name in at:
                 x, y, angle = at[name]
-                self.place(name, x, y, PLATE_Z + DROP_MM, angle)
+                self.place(name, x, y, SHEET_Z + DROP_MM, angle)
             else:
                 self._put(name, parking(i), [1, 0, 0, 0])
         self.on_table = tuple(sorted(at))
@@ -343,7 +349,7 @@ class SimBody:
         """A brick's true pose, in the same terms the cameras report."""
         k = self.sim.kinds[name]
         bottom, yaw, tilt = self.pose(name)
-        top = bottom[2] + k.height * math.cos(math.radians(tilt)) - PLATE_Z
+        top = bottom[2] + k.height * math.cos(math.radians(tilt)) - SHEET_Z
         return Block(
             k.colour,
             kind_of(name),
@@ -418,7 +424,8 @@ class SimBody:
         turn = math.radians(angle - h.angle)
         c, s = math.cos(turn), math.sin(turn)
         dx, dy = h.offset[0] * c - h.offset[1] * s, h.offset[0] * s + h.offset[1] * c
-        bottom = (lip[0] + dx, lip[1] + dy, lip[2] + h.press_mm - self.sim.kinds[h.name].height)
+        x, y = lip[0] + dx, lip[1] + dy
+        bottom = (x, y, max(lip[2] + h.press_mm - self.sim.kinds[h.name].height, self._floor(h.name, x, y)))
         prim = self.sim.blocks[h.name]
         prim.set_world_poses(
             positions=[self.sim.stage_point(bottom).tolist()],
@@ -443,8 +450,27 @@ class SimBody:
         self.held = Held(name, centre[:2] - lip[:2], min(top - lip[2], 35.0), angle, yaw)
         self._kinematic(name, True)
 
+    def _floor(self, name, x, y) -> float:
+        """The lowest WORLD z the held brick's bottom may reach at x, y: the sheet, or the stud tops of a brick under it."""
+        held = self.sim.kinds[name]
+        tops = [
+            b.top + self.sim.kinds[other].stud_height
+            for other in self.on_table
+            if other != name
+            for b in [self.truth_of(other)]
+            if math.dist((x, y), (b.x, b.y)) < (held.footprint[0] + self.sim.kinds[other].footprint[0]) / 2
+        ]
+        return SHEET_Z + max([0.0, *tops])
+
     def _release(self):
+        """Lets the brick go 0.5 mm above whatever it would rest on, so gravity decides whether it seats."""
         name, self.held = self.held.name, None
+        positions, orientations = self.sim.blocks[name].get_world_poses()
+        x, y, z = self.sim.world_mm(positions.numpy()[0])
+        bottom = (x, y, max(z, self._floor(name, x, y) + 0.5))
+        self.sim.blocks[name].set_world_poses(
+            positions=[self.sim.stage_point(bottom).tolist()], orientations=[orientations.numpy()[0].tolist()]
+        )
         self._kinematic(name, False)
         self.sim.blocks[name].set_velocities(linear_velocities=[[0, 0, 0]], angular_velocities=[[0, 0, 0]])
         self.settle(90)
