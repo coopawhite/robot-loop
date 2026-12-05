@@ -28,7 +28,7 @@ class Folder:
 
     def keys(self, prefix: str, name: str) -> list[str]:
         base = self.root / prefix
-        return sorted(str(p.relative_to(self.root)) for p in base.rglob(name)) if base.exists() else []
+        return sorted(p.relative_to(self.root).as_posix() for p in base.rglob(name)) if base.exists() else []
 
 
 def append_rows(path, episodes: list[Episode]) -> None:
