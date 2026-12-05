@@ -1,6 +1,6 @@
 """Checks the measured cell in MuJoCo: the URDF poses, then a square of TOUCH moves.
 
-uv run python -m robot_loop.cmd.run_mujoco [--view] [--stack] [--seed 7] [--attempts 1] [--anywhere]
+uv run python -m robot_loop.cmd.run_mujoco [--view] [--stack] [--seed 7] [--attempts 1] [--layout anywhere]
 """
 
 import argparse
@@ -74,20 +74,47 @@ def _sight(body: MuJoCoBody, seed: int):
     """The batch's random stream, with the real arm's camera and its look noise on the body."""
     import random
 
-    from robot_loop.adapters.isaac.body import real_camera
+    from robot_loop.adapters.isaac.body import landing_scatter, real_camera
 
     body.rng = random.Random(seed + 1)
     rng = random.Random(seed)
     body.camera_error, body.noise_mm = real_camera(rng)
+    body.land_bias_mm, body.land_sigma_mm = landing_scatter()
     return rng
 
 
-def _lay(body: MuJoCoBody, tower, rng, anywhere: bool) -> None:
-    if anywhere:
-        body.scatter_sheet(rng)
+def _scene(body: MuJoCoBody, tower, rng, layout: str, areas):
+    """One cycle's brick poses, light and camera nudge. The same rng draws the same cycle for every policy."""
+    from robot_loop.domain import cell
+
+    if layout == "fixed":
+        names = sorted(body.cell.kinds)
+        chosen = rng.sample(list(tower.free), len(names))
+        bricks = [
+            (name, spot.x, spot.y, spot.angle) for name, spot in zip(names, chosen)
+        ]
     else:
-        body.scatter(tower.free, rng)
-    body.vary(rng)
+        sizes = {
+            name: body.cell.kinds[name].footprint for name in sorted(body.cell.kinds)
+        }
+        bricks = cell.layout(layout, sizes, tower.free, tower.spot, areas, rng)
+    light = rng.uniform(400, 2000)
+    shift = tuple(rng.uniform(-10, 10) for _ in range(3))
+    turn = tuple(rng.uniform(-1, 1) for _ in range(3))
+    return bricks, light, shift, turn
+
+
+def _show(body: MuJoCoBody, scene, look_seed: int) -> None:
+    """Stands that cycle. Its looks and landings use their own stream, so an earlier miss does not move the next one."""
+    import random
+
+    bricks, light, shift, turn = scene
+    body.rng = random.Random(look_seed)
+    body.set_scene(bricks)
+    body.light = light
+    body.camera_shift = shift
+    body.camera_turn = turn
+    body._apply_scene()
 
 
 def _policy(path: str):
@@ -103,7 +130,7 @@ def _stacks(
     body: MuJoCoBody,
     seed: int,
     attempts: int,
-    anywhere: bool,
+    layout: str,
     policy=None,
     explore_mm: float = 0.0,
     episodes: list | None = None,
@@ -128,10 +155,18 @@ def _stacks(
     )
     rng = _sight(body, seed)
     ex, ey = body.camera_error
-    print(f"camera error  {ex:.2f} {ey:.2f} mm  seed {seed}  policy v{policy.version}")
+    sheet = tuple(
+        cal.to_world(x, y) for x, y in ((0, 0), (420, 0), (420, 297), (0, 297))
+    )
+    (x0, x1), (y0, y1) = cal.limits.x, cal.limits.y
+    areas = (sheet, ((x0, y0), (x1, y0), (x1, y1), (x0, y1)))
+    scenes = [_scene(body, tower, rng, layout, areas) for _ in range(attempts)]
+    print(
+        f"camera error  {ex:.2f} {ey:.2f} mm  seed {seed}  policy v{policy.version}  layout {layout}"
+    )
     try:
-        _lay(body, tower, rng, anywhere)
         if attempts == 1:
+            _show(body, scenes[0], seed + 1)
             _steps, placed, why = stack_run(
                 body,
                 policy,
@@ -147,23 +182,28 @@ def _stacks(
             print("tower built" if placed == stack.ORDER else f"stopped: {why}")
             return 0 if placed == stack.ORDER else 1
 
-        def reset(why: str) -> bool:
-            print(f"  reset: {why}", flush=True)
-            _lay(body, tower, rng, anywhere)
-            return True
+        ran = []
+        for i, scene in enumerate(scenes):
+            look_seed = seed + 1 + i
 
-        ran = run_cycles(
-            body,
-            policy,
-            tower,
-            attempts,
-            "mujoco",
-            publish,
-            rng,
-            reset,
-            explore_mm,
-            truth=body.truth,
-        )
+            def reset(why: str, scene=scene, look_seed=look_seed) -> bool:
+                print(f"  reset: {why}", flush=True)
+                _show(body, scene, look_seed)
+                return True
+
+            _show(body, scene, look_seed)
+            ran += run_cycles(
+                body,
+                policy,
+                tower,
+                1,
+                "mujoco",
+                publish,
+                rng,
+                reset,
+                explore_mm,
+                truth=body.truth,
+            )
         by_level = {level: [0, 0] for level in range(len(stack.ORDER))}
         towers = {}
         for ep in ran:
@@ -220,7 +260,7 @@ def stack_attempt(
     view: bool = False,
     seed: int = 7,
     attempts: int = 1,
-    anywhere: bool = False,
+    layout: str = "anywhere",
     policy: str = "",
     explore_mm: float = 0.0,
 ) -> int:
@@ -228,13 +268,13 @@ def stack_attempt(
     body = MuJoCoBody(speed=speed)
     chosen = _policy(policy)
     if not view:
-        return _stacks(body, seed, attempts, anywhere, chosen, explore_mm)
+        return _stacks(body, seed, attempts, layout, chosen, explore_mm)
     import mujoco.viewer
 
     with mujoco.viewer.launch_passive(body.cell.model, body.cell.data) as viewer:
         _aim(viewer, body)
         body.watch(viewer)
-        code = _stacks(body, seed, attempts, anywhere, chosen, explore_mm)
+        code = _stacks(body, seed, attempts, layout, chosen, explore_mm)
         while viewer.is_running():
             viewer.sync()
             time.sleep(1 / 30)
@@ -252,16 +292,17 @@ def main():
     ap.add_argument(
         "--stack",
         action="store_true",
-        help="build towers from the free spots in calibration/robot.json with policy v0",
+        help="build towers from a new spot on the sheet each cycle, with policy v0",
     )
     ap.add_argument("--seed", type=int, default=7)
     ap.add_argument("--attempts", type=int, default=1)
     ap.add_argument("--policy", default="", help="a policy file; omit it for version 0")
     ap.add_argument("--explore", type=float, default=0.0, help="random pick poke in mm")
     ap.add_argument(
-        "--anywhere",
-        action="store_true",
-        help="stand the bricks at random spots on the sheet instead of the free spots",
+        "--layout",
+        choices=("fixed", "jittered", "anywhere"),
+        default="anywhere",
+        help="where each cycle's bricks start: anywhere on the sheet, within 20 mm of the free spots, or on them",
     )
     a = ap.parse_args()
     if a.stack:
@@ -269,7 +310,13 @@ def main():
             _playable()
         raise SystemExit(
             stack_attempt(
-                a.speed, a.view, a.seed, a.attempts, a.anywhere, a.policy, a.explore
+                a.speed,
+                a.view,
+                a.seed,
+                a.attempts,
+                a.layout,
+                a.policy,
+                a.explore,
             )
         )
 

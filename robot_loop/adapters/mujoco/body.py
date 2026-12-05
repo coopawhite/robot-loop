@@ -95,6 +95,8 @@ class MuJoCoBody:
         self.rng = random.Random(0)
         self.noise_mm = (0.0, 0.0)
         self.camera_error = (0.0, 0.0)
+        self.land_bias_mm = (0.0, 0.0)
+        self.land_sigma_mm = (0.0, 0.0)
         self.light = 1000.0
         self.camera_shift = (0.0, 0.0, 0.0)
         self.camera_turn = (0.0, 0.0, 0.0)
@@ -182,6 +184,17 @@ class MuJoCoBody:
         """Refreshes this window on every physics step, in time with the model."""
         self._viewer = viewer
         self._shown = time.perf_counter()
+
+    def set_scene(self, bricks) -> None:
+        """Puts each named brick on the sheet at WORLD x, y (mm), turned by angle."""
+        if self.held is not None:
+            self._collide(self.held.name, True)
+            self.held = None
+        self.on_table = ()
+        for name, x, y, angle in bricks:
+            self._collide(name, True)
+            self.place(name, x, y, SHEET_Z + 1.0, angle)
+        self.settle(60)
 
     def scatter(self, spots: tuple, rng: random.Random) -> None:
         """Stands every brick on its own free spot, in a random order."""
@@ -370,15 +383,17 @@ class MuJoCoBody:
         """Lets the brick go. Within the stud capture it seats, centred, on the brick below; further across that brick it rests on the studs."""
         name, self.held = self.held.name, None
         centre, yaw, _ = self.pose(name)
-        support = self._support(name, centre[0], centre[1])
+        x = centre[0] + self.land_bias_mm[0] + self._nudge(self.land_sigma_mm[0])
+        y = centre[1] + self.land_bias_mm[1] + self._nudge(self.land_sigma_mm[1])
+        support = self._support(name, x, y)
         if support is not None and seats(support[0]):
             _, sx, sy, top = support
             bottom = (sx, sy, SHEET_Z + top)
         else:
             bottom = (
-                centre[0],
-                centre[1],
-                max(centre[2], self._floor(name, centre[0], centre[1]) + RELEASE_ABOVE_MM),
+                x,
+                y,
+                max(centre[2], self._floor(name, x, y) + RELEASE_ABOVE_MM),
             )
         self._collide(name, True)
         self.cell.set_brick(

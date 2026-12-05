@@ -57,13 +57,63 @@ def test_a_square_returns_and_bad_targets_are_refused(body):
     assert body.move(-505.0, 695.0, 300.0, 0, 0) == "timeout"
 
 
+def test_a_seed_repeats_its_layouts_and_each_cycle_moves_the_bricks():
+    from robot_loop.adapters.isaac.body import real_camera
+    from robot_loop.cmd.run_mujoco import _scene
+    from robot_loop.domain import stack
+
+    body = MuJoCoBody(speed=5)
+    cal = calibration.load("calibration/robot.json")
+    tower = stack.Tower(
+        stack.ORDER, cal.stack, cal.targets, block_file.load(), cal.park
+    )
+    sheet = tuple(
+        cal.to_world(x, y) for x, y in ((0, 0), (420, 0), (420, 297), (0, 297))
+    )
+    (x0, x1), (y0, y1) = cal.limits.x, cal.limits.y
+    areas = (sheet, ((x0, y0), (x1, y0), (x1, y1), (x0, y1)))
+
+    def draw():
+        rng = random.Random(4)
+        real_camera(rng)
+        return [_scene(body, tower, rng, "anywhere", areas) for _ in range(3)]
+
+    first = draw()
+    assert first == draw()
+    places = [
+        frozenset((name, round(x, 1), round(y, 1)) for name, x, y, _ in scene[0])
+        for scene in first
+    ]
+    assert len(places) == len(set(places))
+
+
+def test_a_landing_past_the_stud_capture_rests_on_the_studs():
+    body = MuJoCoBody(speed=5)
+    body.land_bias_mm = (8.0, 0.0)
+    body.place("khaki_tall_2x4_1", -240.0, 420.0, SHEET_Z + 1.0, 0.0)
+    body.place("yellow_2x4_1", -80.0, 420.0, SHEET_Z + 1.0, 0.0)
+    body.settle(30)
+    yellow = body.truth_of("yellow_2x4_1")
+    assert (
+        body.move(yellow.x, yellow.y, grip_height(yellow), CUP_GRIP, 0.0) == "arrived"
+    )
+    under = body.truth_of("khaki_tall_2x4_1")
+    lip = under.top + yellow.top
+    assert body.move(under.x, under.y, lip, CUP_OFF, 0.0) == "arrived"
+    landed = body.truth_of("yellow_2x4_1")
+    assert math.dist((landed.x, landed.y), (under.x, under.y)) > 4
+    assert landed.top > under.top + yellow.top + 4
+
+
 def test_a_brick_within_the_stud_capture_seats_on_the_brick_below():
     body = MuJoCoBody(speed=5)
     body.place("khaki_tall_2x4_1", -240.0, 420.0, SHEET_Z + 1.0, 0.0)
     body.place("yellow_2x4_1", -80.0, 420.0, SHEET_Z + 1.0, 0.0)
     body.settle(30)
     yellow = body.truth_of("yellow_2x4_1")
-    assert body.move(yellow.x, yellow.y, grip_height(yellow), CUP_GRIP, 0.0) == "arrived"
+    assert (
+        body.move(yellow.x, yellow.y, grip_height(yellow), CUP_GRIP, 0.0) == "arrived"
+    )
     under = body.truth_of("khaki_tall_2x4_1")
     lip = under.top + yellow.top
     assert body.move(under.x + 3.0, under.y, lip, CUP_OFF, 0.0) == "arrived"

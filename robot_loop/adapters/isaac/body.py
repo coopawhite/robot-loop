@@ -117,6 +117,13 @@ def real_camera(rng: random.Random, path=NOISE_MODEL) -> tuple[tuple[float, floa
     return error, (look["x"], look["y"])
 
 
+def landing_scatter(path=NOISE_MODEL) -> tuple[tuple[float, float], tuple[float, float]]:
+    """The real placed steps' mean miss and its spread, in x and y, in mm."""
+    block = json.loads(Path(path).read_text())["real_arm"]["placed_steps"]["all"]
+    mean, sigma = block["mean"], block["sigma"]
+    return (mean[0], mean[1]), (sigma[0], sigma[1])
+
+
 class SimCell:
     """The stage: cell, table, light, one prim per brick in blocks.json, both cameras and the arm's kinematics."""
 
