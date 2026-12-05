@@ -1,12 +1,12 @@
 {
   "health": "ok",
-  "last_attempt": "2026-12-05T04:35:20Z",
-  "last_success": "2026-12-05T04:35:36Z",
+  "last_attempt": "2026-12-05T04:35:57Z",
+  "last_success": "2026-12-05T04:36:14Z",
   "error": null,
   "data": {
     "repo": "coopawhite/robot-loop",
     "main_sha": "e097a4e0cec7e6e2e8743252b0d105f4aa6f6da8",
-    "collected_at": "2026-12-05T04:35:36Z",
+    "collected_at": "2026-12-05T04:36:14Z",
     "issues": [
       {
         "number": 43,
@@ -22,7 +22,7 @@
         ],
         "state": "open",
         "created_at": "2026-12-05T01:36:11Z",
-        "updated_at": "2026-12-05T04:34:37Z",
+        "updated_at": "2026-12-05T04:35:49Z",
         "closed_at": null,
         "merged_at": null,
         "summary": "@Hommus, this is the plan for getting stack batches running on Antioch and training v1. Main now has the cell and the stack batch (#23). **Status** - The one-cycle smoke run 17926dd1f0dc423cb1f307134f5b4766 ran clean. Version 0 picked a khaki brick and set it down seated, but the judge called it `dropped`, 13.2 mm from the stack spot. The hidden camera error is about 8 mm, so the cup grips off centre, and the 90° tur…",
@@ -981,8 +981,8 @@
           "tests/test_sim.py"
         ],
         "files_complete": true,
-        "mergeability": "unknown",
-        "mergeable_state": "unknown",
+        "mergeability": "conflicting",
+        "mergeable_state": "dirty",
         "draft": true,
         "head": "perf/sim-steps",
         "base": "main",
@@ -1029,8 +1029,8 @@
           "tests/test_wiring.py"
         ],
         "files_complete": true,
-        "mergeability": "unknown",
-        "mergeable_state": "unknown",
+        "mergeability": "conflicting",
+        "mergeable_state": "dirty",
         "draft": true,
         "head": "feat/vla-planner",
         "base": "main",
@@ -1124,8 +1124,8 @@
           "tests/test_sync_sim.py"
         ],
         "files_complete": true,
-        "mergeability": "unknown",
-        "mergeable_state": "unknown",
+        "mergeability": "mergeable",
+        "mergeable_state": "clean",
         "draft": false,
         "head": "feat/alloy-delivery-audit",
         "base": "main",
@@ -1153,8 +1153,8 @@
           "tests/test_stack.py"
         ],
         "files_complete": true,
-        "mergeability": "unknown",
-        "mergeable_state": "unknown",
+        "mergeability": "mergeable",
+        "mergeable_state": "clean",
         "draft": true,
         "head": "fix/aim-at-brick-below",
         "base": "main",
@@ -1203,8 +1203,8 @@
           "tests/test_stack.py"
         ],
         "files_complete": true,
-        "mergeability": "unknown",
-        "mergeable_state": "unknown",
+        "mergeability": "conflicting",
+        "mergeable_state": "dirty",
         "draft": false,
         "head": "feat/collision-guard",
         "base": "main",
@@ -1258,8 +1258,8 @@
           "tests/test_sim.py"
         ],
         "files_complete": true,
-        "mergeability": "unknown",
-        "mergeable_state": "unknown",
+        "mergeability": "mergeable",
+        "mergeable_state": "clean",
         "draft": false,
         "head": "feat/sim-seen-error",
         "base": "main",
@@ -1602,8 +1602,8 @@
           "vendor/lr_mate_starter/event_2026-12-05/arm_log_midday/realarm_runs/README.md"
         ],
         "files_complete": true,
-        "mergeability": "unknown",
-        "mergeable_state": "unknown",
+        "mergeability": "conflicting",
+        "mergeable_state": "dirty",
         "draft": true,
         "head": "data/arm-log-2026-12-05",
         "base": "main",
@@ -1669,8 +1669,8 @@
           "vendor/lr_mate_starter/event_2026-12-05/buildloop/tests/test_buildloop_perception.py"
         ],
         "files_complete": true,
-        "mergeability": "unknown",
-        "mergeable_state": "unknown",
+        "mergeability": "mergeable",
+        "mergeable_state": "clean",
         "draft": true,
         "head": "feat/buildloop-kit",
         "base": "main",
@@ -1712,8 +1712,8 @@
           "tests/test_reliability.py"
         ],
         "files_complete": true,
-        "mergeability": "unknown",
-        "mergeable_state": "unknown",
+        "mergeability": "conflicting",
+        "mergeable_state": "dirty",
         "draft": true,
         "head": "micah/issue-42-reliability-dashboard",
         "base": "main",
@@ -1756,8 +1756,8 @@
           "tests/test_stack.py"
         ],
         "files_complete": true,
-        "mergeability": "unknown",
-        "mergeable_state": "unknown",
+        "mergeability": "conflicting",
+        "mergeable_state": "dirty",
         "draft": true,
         "head": "fix/stack-aim-park",
         "base": "main",
@@ -1816,8 +1816,8 @@
           "tests/test_stack.py"
         ],
         "files_complete": true,
-        "mergeability": "unknown",
-        "mergeable_state": "unknown",
+        "mergeability": "conflicting",
+        "mergeable_state": "dirty",
         "draft": true,
         "head": "feat/camera-correction-loop",
         "base": "main",
@@ -5244,6 +5244,15 @@
     "comments": [
       {
         "kind": "Issue/PR comment",
+        "number": 43,
+        "author": "SamualAllan",
+        "url": "https://github.com/coopawhite/robot-loop/issues/43#issuecomment-7431956957",
+        "summary": "Evidence-design caution on combining the 60- and 30-cycle v9 evaluations into a “firmer” n=90: if both use seed 7, the same policy/revision and settings, they are repeated seeded scenarios, not 90 independently sampled conditions. Static check at `60d7f24`: `sim/lrmate.py:lrmate_batch` initializes `Random(seed)` and the body with `seed+1`; `run_cycles` changes only the loop bound with `attempts`. The 30-cycle run the…",
+        "created_at": "2026-12-05T04:35:49Z",
+        "updated_at": "2026-12-05T04:35:49Z"
+      },
+      {
+        "kind": "Issue/PR comment",
         "number": 131,
         "author": "Hommus",
         "url": "https://github.com/coopawhite/robot-loop/pull/131#issuecomment-7431946671",
@@ -5334,19 +5343,19 @@
       },
       {
         "kind": "Issue/PR comment",
-        "number": 163,
-        "author": "coopawhite",
-        "url": "https://github.com/coopawhite/robot-loop/pull/163#issuecomment-7431867409",
-        "summary": "**Review: approved. Merge now.** The vision tests pass, 43 of 43, and the test diff only adds a test. None is loosened, so the three failures on main are fixed in the code. Giving each pixel one colour and each place one kind closes the khaki and yellow overlap (#68), and the new test covers it. Post the laptop update lines on #83 once it's merged.",
+        "number": 164,
+        "author": "SamualAllan",
+        "url": "https://github.com/coopawhite/robot-loop/issues/164#issuecomment-7431867483",
+        "summary": "Implementation underway on feat/live-robot-panel in an isolated worktree. Reusing the measured cell URDF and STL meshes, with a same-origin telemetry endpoint and explicit stale/offline states. I will post browser verification and the PR here; physical-controller connectivity remains an arm-laptop handoff.",
         "created_at": "2026-12-05T04:28:55Z",
         "updated_at": "2026-12-05T04:28:55Z"
       },
       {
         "kind": "Issue/PR comment",
-        "number": 164,
-        "author": "SamualAllan",
-        "url": "https://github.com/coopawhite/robot-loop/issues/164#issuecomment-7431867483",
-        "summary": "Implementation underway on feat/live-robot-panel in an isolated worktree. Reusing the measured cell URDF and STL meshes, with a same-origin telemetry endpoint and explicit stale/offline states. I will post browser verification and the PR here; physical-controller connectivity remains an arm-laptop handoff.",
+        "number": 163,
+        "author": "coopawhite",
+        "url": "https://github.com/coopawhite/robot-loop/pull/163#issuecomment-7431867409",
+        "summary": "**Review: approved. Merge now.** The vision tests pass, 43 of 43, and the test diff only adds a test. None is loosened, so the three failures on main are fixed in the code. Giving each pixel one colour and each place one kind closes the khaki and yellow overlap (#68), and the new test covers it. Post the laptop update lines on #83 once it's merged.",
         "created_at": "2026-12-05T04:28:55Z",
         "updated_at": "2026-12-05T04:28:55Z"
       },
@@ -6132,19 +6141,17 @@
         "summary": "Fixed in eaaa462: `SimBody.camera_setups()` now returns `tuple(self.sim.setups.values())`. `tests/test_sim.py::test_a_sim_attempt_publishes_both_cameras_calibration_and_frames` calls the real method on a stub `SimCell` and checks that both cameras' calibration and `/tf` reach the published `episode.mcap`. It fails on the old `self.setups`. The branch is rebased on #110 and the competing `alloy_backfill` is gone. The …",
         "created_at": "2026-12-05T03:29:38Z",
         "updated_at": "2026-12-05T03:29:38Z"
-      },
-      {
-        "kind": "Issue/PR comment",
-        "number": 115,
-        "author": "coopawhite",
-        "url": "https://github.com/coopawhite/robot-loop/pull/115#issuecomment-7431100686",
-        "summary": "**Review: approved. Merge now.** - The grip press reaches only `RobotBody`, through `grip_press_of`. `Steady` passes the attribute through, and the sim, `stack_run` with `IsaacBody`, and the fake arm all keep 5 mm. - `RobotBody.move` checks the limits on the flange it actually sends. - `place_height` doesn't depend on the grip press, which is right while the plunger brings the brick's top back to the cup lip after th…",
-        "created_at": "2026-12-05T03:29:32Z",
-        "updated_at": "2026-12-05T03:29:32Z"
       }
     ],
-    "comment_count": 410,
+    "comment_count": 411,
     "activity": [
+      {
+        "kind": "Issue/PR comment",
+        "author": "SamualAllan",
+        "timestamp": "2026-12-05T04:35:49Z",
+        "summary": "Evidence-design caution on combining the 60- and 30-cycle v9 evaluations into a “firmer” n=90: if both use seed 7, the same policy/revision and settings, they are repeated seeded scenarios, not 90 independently sampled conditions. Static check at `60d7f24`: `sim/lrmate.py:lrmate_batch` initializes `Random(seed)` and the body with `seed+1`; `run_cycles` changes only the loop bound with `attempts`. The 30-cycle run the…",
+        "url": "https://github.com/coopawhite/robot-loop/issues/43#issuecomment-7431956957"
+      },
       {
         "kind": "Issue/PR comment",
         "author": "Hommus",
@@ -6245,17 +6252,17 @@
       },
       {
         "kind": "Issue/PR comment",
-        "author": "coopawhite",
-        "timestamp": "2026-12-05T04:28:55Z",
-        "summary": "**Review: approved. Merge now.** The vision tests pass, 43 of 43, and the test diff only adds a test. None is loosened, so the three failures on main are fixed in the code. Giving each pixel one colour and each place one kind closes the khaki and yellow overlap (#68), and the new test covers it. Post the laptop update lines on #83 once it's merged.",
-        "url": "https://github.com/coopawhite/robot-loop/pull/163#issuecomment-7431867409"
-      },
-      {
-        "kind": "Issue/PR comment",
         "author": "SamualAllan",
         "timestamp": "2026-12-05T04:28:55Z",
         "summary": "Implementation underway on feat/live-robot-panel in an isolated worktree. Reusing the measured cell URDF and STL meshes, with a same-origin telemetry endpoint and explicit stale/offline states. I will post browser verification and the PR here; physical-controller connectivity remains an arm-laptop handoff.",
         "url": "https://github.com/coopawhite/robot-loop/issues/164#issuecomment-7431867483"
+      },
+      {
+        "kind": "Issue/PR comment",
+        "author": "coopawhite",
+        "timestamp": "2026-12-05T04:28:55Z",
+        "summary": "**Review: approved. Merge now.** The vision tests pass, 43 of 43, and the test diff only adds a test. None is loosened, so the three failures on main are fixed in the code. Giving each pixel one colour and each place one kind closes the khaki and yellow overlap (#68), and the new test covers it. Post the laptop update lines on #83 once it's merged.",
+        "url": "https://github.com/coopawhite/robot-loop/pull/163#issuecomment-7431867409"
       },
       {
         "kind": "Issue opened",
@@ -6837,13 +6844,6 @@
         "timestamp": "2026-12-05T03:51:19Z",
         "summary": "Orchestration review with an independent reviewer: approved, no actionable findings. Write-token pull_request_target jobs check out only explicit main; there is no PR-head execution or event-text shell interpolation. Snapshot-branch pushes cannot recurse, and serialized full-snapshot collection safely coalesces bursts of events. Documentation matches the actual coverage. Final checks: 418 tests passed, ruff passed an…",
         "url": "https://github.com/coopawhite/robot-loop/pull/134#issuecomment-7431390996"
-      },
-      {
-        "kind": "PR opened",
-        "author": "coopawhite",
-        "timestamp": "2026-12-05T03:51:05Z",
-        "summary": "#135 chore: restore uv.lock",
-        "url": "https://github.com/coopawhite/robot-loop/pull/135"
       }
     ],
     "overlaps": [
@@ -7561,6 +7561,15 @@
       },
       {
         "kind": "Reported dependency / integration note",
+        "summary": "Please retain both runs as repeatability evidence, but identify the shared seed/configuration and avoid an independent-binomial confidence claim from simply summing them. For broader reliability evidence (#152), use held-out seeds or explicitly non-overlapping recorded scenario schedules, with matched v0/v9 trials within each schedule. Confirm Micah's exact seed before pooling; no simulator execution or artifact access was performed in this review.",
+        "url": "https://github.com/coopawhite/robot-loop/issues/43#issuecomment-7431956957",
+        "source": "Issue/PR comment by SamualAllan",
+        "references": [
+          152
+        ]
+      },
+      {
+        "kind": "Reported dependency / integration note",
         "summary": "Scoped independent verification: **14 selected synthetic-image checks passed** at `0af388e`; merged `a79cb7f` has identical `vision.py`. These cover single bricks, towers, nearby same-colour pairs, four-brick scatter and the overlap-colour counterexample from #68. Replacing only vision.py with `ba8c146` makes both end-to-end pair cases and the overlap case fail (three failures).",
         "url": "https://github.com/coopawhite/robot-loop/pull/163#issuecomment-7431896315",
         "source": "Issue/PR comment by SamualAllan",
@@ -8159,18 +8168,9 @@
         "references": [
           56
         ]
-      },
-      {
-        "kind": "Reported dependency / integration note",
-        "summary": "Please reconcile the simulated sheet transform with the calibration (or explicitly document and track why the sim remains in its old sheet frame), and add a consistency regression checking the sheet/camera relative transform after this shift. This check did not execute Isaac/Antioch or the vision tests; it is not hardware confirmation of the fitted offset, and #73's real-arm hold remains.",
-        "url": "https://github.com/coopawhite/robot-loop/pull/84#issuecomment-7430504229",
-        "source": "Issue/PR comment by SamualAllan",
-        "references": [
-          73
-        ]
       }
     ],
-    "dependency_count": 164,
+    "dependency_count": 165,
     "roadmap": [
       {
         "id": "arm",
