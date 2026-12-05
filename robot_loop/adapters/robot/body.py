@@ -248,9 +248,9 @@ class RobotBody:
         took = [0.0] * len(self.cameras)
 
         def read(i: int, camera) -> None:
-            started = time.monotonic()
+            started = time.perf_counter()
             frames[i] = camera.read(after)
-            took[i] = time.monotonic() - started
+            took[i] = time.perf_counter() - started
 
         readers = [threading.Thread(target=read, args=(i, c)) for i, c in enumerate(self.cameras)]
         for r in readers:
