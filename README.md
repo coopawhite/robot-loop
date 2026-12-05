@@ -18,6 +18,15 @@ uv run antioch auth switch --org org_HnzN6KJUhcYpReO2
 uv run pytest -q
 ```
 
+## Secrets
+
+`fnox.toml` encrypts secrets with age to the GitHub SSH keys named in that file. Install [fnox](https://fnox.jdx.dev/guide/installation.html) 1.51 or newer, and point it at the matching private key. The private key must have no passphrase.
+
+```bash
+mise use -g fnox
+export FNOX_AGE_KEY_FILE=~/.ssh/id_ed25519
+```
+
 ## Run the loop on your laptop
 
 ```bash
