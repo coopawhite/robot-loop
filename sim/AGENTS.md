@@ -91,7 +91,7 @@ Whoever holds a free Antioch login runs these from the repo root, on one warm se
    uv run antioch scenario download RUN_ID --artifact v1.pt --artifact v1.json --artifact curve.json -o outputs/rl
    ```
 
-3. Evaluate on the full arm. `rl_stack_eval` takes `cycles` (default 10), `seed` (default 1), `policy` (a policy file such as `policies/v1.json`, or `untrained` for a smoke run) and `speed` (default 5). Each cycle takes about a minute per version. The policy file must be in your local `policies/` folder, which every run syncs.
+3. Evaluate on the full arm. `rl_stack_eval` takes `cycles` (default 10), `seed` (default 1), `policy` (a policy file such as `policies/v1.json`, or `untrained` for a smoke run), `tables` (comma-separated table policy files to compare in the same run, such as `policies/v3.json`) and `speed` (default 5). To set it beside the table policy evals, use `--set seed=7 --set cycles=30`. Each cycle takes about a minute per version. The policy file must be in your local `policies/` folder, which every run syncs.
 
    ```bash
    uv run antioch scenario run rl_stack_eval --set cycles=10 --set policy=policies/v1.json --timeout 45m --no-stream --session SESSION_ID
