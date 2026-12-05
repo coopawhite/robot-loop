@@ -1,0 +1,71 @@
+{
+  "_notes": "realarm settings (mm, FANUC WORLD frame, cup tip). Values marked ESTIMATE must be checked on the pendant on Saturday morning. Changing a value here changes the proof hash, so every plan needs a fresh dry run afterwards (that is deliberate).",
+  "cube_set": "large",
+  "profile": "touch",
+  "layout": "legacy_photo",
+  "touch_v2": true,
+  "real_host": "192.168.1.10",
+  "laptop_ip": "192.168.1.20",
+  "speed": {
+    "t1_limit_mm_s": 250.0,
+    "max_speed_pct": 40.0,
+    "contact_speed_pct": 10.0,
+    "default_speed_pct": 20.0,
+    "status": "speed_pct is a percentage of the T1 limit (250 mm/s). Plans are capped at max_speed_pct; the last 'descend' leg of a pick or place at contact_speed_pct. On the real arm TOUCH's own programmed speed and the pendant override decide the real speed: keep the override at 10 to 25 %."
+  },
+  "pick": {
+    "approach_mm": 40.0,
+    "retreat_mm": 60.0,
+    "dwell_s": 0.1,
+    "release_dwell_s": 0.1,
+    "status": "hover above the contact point by approach_mm before descending; rise by retreat_mm afterwards (both cut to the TOUCH height cap)",
+    "status_5dec": "5 Dec 02:15: dwells cut to 0.1 s (TOUCH2 already waits 0.3 s after switching the valves)"
+  },
+  "wrist": {
+    "problem_deg": 8.0,
+    "warn_deg": 15.0,
+    "status": "|J5| below problem_deg anywhere on a move = MOTN-023 (wrist singularity) risk: refused. Fixes: raise the board 200 mm, move the target nearer the base, or add a Wjnt move on the pendant."
+  },
+  "clearance": {
+    "cup_below_plate_mm": 2.0,
+    "flange_above_plate_mm": 40.0,
+    "wrist_above_plate_mm": 60.0,
+    "joint_limit_warn_deg": 5.0,
+    "config_flip_deg": 90.0
+  },
+  "touch": {
+    "pr21_wpr": [
+      -180.0,
+      0.0,
+      39.125
+    ],
+    "pr21_z_check_mm": 5.0,
+    "pr21_wpr_check_deg": 2.0,
+    "reply_timeout_s": 60.0,
+    "pretend_speed_mm_s": 100,
+    "status": "ESTIMATE: PR[21] orientation (TOUCH keeps it for every move, so plan yaw is ignored on the real arm unless the drafted R[15] wrist-angle line is on the robot). PR[21] XY comes from config/hackathon_cell.json pr21_mm. The real run reads PR[21] and refuses if it differs by more than the check values: then fix the file and re-run the dry run.",
+    "program": "TOUCH",
+    "v2_program": "TOUCH2",
+    "v2_angle_max_deg": 90.0,
+    "pretend_ro": {
+      "S": 3,
+      "B": 2
+    },
+    "status_5dec": "5 Dec 01:45: PR[21] re-taught on the robot at (-189.485, 473.568, -74.717, W -180, P 0, R 39.125), tool 1, frame 0, cup tip touching the sheet centre. TOUCH2 typed and read back (40/40 lines): suction RO[3], blow-off RO[2], box R[11] -505..105, R[12] 185..695."
+  },
+  "readback": {
+    "tolerance_mm": 2.0,
+    "status": "after every TOUCH move the laptop reads the position back (/KCL/show curpos) and stops the run if it is more than tolerance_mm from the target. 1 Dec: 0.00 mm on 7 small moves."
+  },
+  "proof": {
+    "max_age_h": 12.0,
+    "status": "a real run needs a passing dry run of the SAME plan file with the SAME settings on the pretend controller within max_age_h hours"
+  },
+  "collide": {
+    "static_check": true,
+    "enabled": true,
+    "auto_mode": true,
+    "_note": "collision guard (collide/guard.py, docs/COLLISION.md). static_check: every plan's moves are checked against the static model (camera poles, robot base, trolley handrail, the arm itself, the held brick, wrist turns over 90 deg below 200 mm) in validation, i.e. every dry run, real run, AUTO attempt and practice plan. enabled (ON since 5 Dec 13:45, all real runs are T1): the live guard checks every move from the live pose just before it is sent (static model + held brick; the pole/wrist cameras and live watch only with collide/config.json cameras true); --no-guard turns it off for one run. auto_mode: the live guard is on by default in AUTO. Any other key here overrides collide/config.json 'guard' (e.g. \"cameras\": false). Not part of the proof hash."
+  },
+  "_touch_v2_status": "touch_v2 false (default): TOUCH as read back on 2 Dec: no cup output, no wrist angle -> vacuum is manual (Alastair switches RO[1]) and yaw is ignored. --touch-v2 plans for the 3 Dec draft (R[14] cup 0 off / 1 grip / 2 let go, R[15] wrist angle) for dry runs; a REAL --touch-v2 run is refused until controller_limits.touch.has_vacuum and has_wrist_angle are true in config/hackathon_cell.json (lines typed on the pendant and read back)."
+}

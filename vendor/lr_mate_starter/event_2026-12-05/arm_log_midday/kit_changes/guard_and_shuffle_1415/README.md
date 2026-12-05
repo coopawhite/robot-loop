@@ -1,0 +1,8 @@
+# Arm laptop kit: collision guard + safe brick shuffle (deployed to C:\hack\robot_lab at 14:15, 5 Dec)
+
+Same layout as the kit. After the 13:17 near miss (#73):
+- `collide/`: the collision model (arm, suction tool and wrist camera, held brick), with the measured handrail, the clamp, the camera poles and the base (`collide/config.json`). `guard.py` checks every move: in `realarm/validate.py`, so every dry run and real run; again from the live pose before approval; and live between moves. It is ON in T1 and AUTO; `--no-guard` turns it off. Any move that turns the wrist more than 90° below 200 mm is refused. `python -m collide check|look|watch|selftest`. `docs/COLLISION.md` explains it.
+- `realarm/*`: guard hooks; `touch.py` records the cup state of the last move that ARRIVED (`cup_arrived`); after a stop with the valve still on it prints "Suction is still ON ... CUP_OFF.bat".
+- `tools/brick_shuffle.py` + `scripts/SHUFFLE_T1.bat` / `SHUFFLE_ONE` / `SHUFFLE_LOOK` / `SHUFFLE_STATUS`. The wrist turns and sideways moves happen at 300, 350 or 400 mm, whichever is the lowest the guard passes. Refused steps are skipped with the reason. `--look` / `--at` set where the brick is, with CUPFIT's bias and cup offset. A capture session records the wrist camera and the polled pose. `--brick khaki_tall_2x4` and `--stack-on` give the khaki_1 / tower_2 shots.
+- `cup_off.py` / `CUP_OFF.bat` (0 mm move with R[14] = 0), `place_here.py` / `PLACE_HERE_T1.bat`, and `air_off.py` / `AIR_OFF.bat` (RO[2]/RO[3] off through KCL, no motion).
+- Tests: tests_collide 93 and tests_shuffle 23 pass (116 together). The kit's older run-loop tests give the same results as before.

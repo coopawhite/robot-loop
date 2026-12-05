@@ -1,0 +1,72 @@
+{
+ "_notes": "collide/: the camera collision guard's settings (collide/guard.py).  Switching it on and off lives in realarm/settings.json 'collide' (that block overrides any key of 'guard' below).  Not part of the realarm proof hash.  Australian English, mm, robot X/Y, h = mm above the sheet.",
+ "guard": {
+  "static_check": true,
+  "clearance_mm": 15.0,
+  "step_mm": 10.0,
+  "unseen_policy": "refuse",
+  "unseen_safe_h": 150.0,
+  "wrist_turn": {
+   "max_deg": 90.0,
+   "below_h": 200.0,
+   "policy": "refuse",
+   "_note": "5 Dec 13:17 near miss: a 155 deg wrist turn in one move at 78 mm took the wrist camera to the handrail. A move whose wrist turns more than max_deg with any part of it below below_h is refused (policy warn = log only). Turn the wrist high up first."
+  },
+  "bar_yaw_world_deg": -174.2,
+  "check_both_bar_ends": false,
+  "_bar_yaw_note": "Direction (deg from robot +X at wrist angle 0) of the tool bar's camera/ejector end (marker 48 end), measured by RAIL 5 Dec from markers 49->48. check_both_bar_ends true also checks the opposite end (+180); null = not measured: both ends.",
+  "tool": {
+   "camera": {"u": 210.0, "d": 160.0, "width": 94.0, "r": 42.0},
+   "held_yaw_world_deg": 139.1,
+   "_held_note": "AUTODATA + CUPFIT 5 Dec: the held brick's LONG axis is at world 139.1 + R[15] deg (mod 180; 8 shots, rms 1.3 deg); the model adds R[15]. The cup sits off the flange axis by Rot(39.125 + R[15]) * (-2.2, -3.6) mm: the model has no tool XY offset, so the held brick is grown by held_grow_mm on every side instead (held_grow_mm below).",
+   "_note": "Overrides of collide/model.py TOOL_GEOM used by the guard (model.py's defaults are not changed). RAIL 5 Dec: the C920 sits about 210 mm out along the bar (+u, +-20) and 160 mm below the flange (+-20); r 42 = its 22 mm radius grown by 20 mm for that uncertainty. NOT modelled: the camera's mount between the bar end and the camera (shape not measured)."
+  },
+  "rails": [
+   {
+    "enabled": true,
+    "placeholder": false,
+    "label": "trolley handrail",
+    "axis": [[-304.0, 711.2, 342.4], [-44.0, 713.2, 347.7]],
+    "x_range": [-560.0, 210.0],
+    "dia": 31.1,
+    "unc_h_mm": 6.0,
+    "unc_y_mm": 5.0,
+    "extra_below_mm": 40.0,
+    "seg_mm": 100.0,
+    "uprights": [],
+    "_note": "Measured by RAIL (5 Dec 13:4x, pole cameras A/B): one straight orange tube along X, dia 31.1, axis points [X, Y, h above the sheet] at X -304 and -44 (seen only there); extended straight to the whole trolley X -560..210 (its ends and supports are outside the pictures). Grown +-6 mm in height and +-5 mm in Y (measurement), and 40 mm further down below its underside for a dark flat bar seen just under it (not measured). Modelled as boxes seg_mm long, each from its own lowest underside to its highest top. uprights: vertical boxes [{x, y, size: [sx, sy], h: [h0, h1], yaw_deg}] when they are known (none seen)."
+   },
+   {
+    "enabled": true,
+    "placeholder": false,
+    "label": "handrail clamp",
+    "box": {"x": [-350.0, -170.0], "y": [665.0, 725.0], "h": [281.0, 365.0]},
+    "_note": "A black clamp near X -260 +-40, Y about 695, at rail height (RAIL, not measured): 100 x 60 mm, here grown by the +-40 in X, from 40 mm below the rail's underside (minus 6) to its top (plus 6)."
+   }
+  ],
+  "_shapes": "rails entries: an axis-aligned 'box' {x, y, h ranges} (h = mm above the sheet), or a bar given by 'axis' (two [x, y, h] points on its centre line) + x_range + dia (+ unc_h_mm, unc_y_mm, extra_below_mm, seg_mm), or by p0/p1 [x, y] + top_h / under_h (or top_h0/top_h1, under_h0/under_h1) + dia; optional 'uprights' (vertical boxes).",
+  "model": {
+   "place_allow_mm": 20.0,
+   "_note": "overrides of collide/model.py CELL used only by the guard. place: the held brick may press this far into the surface (the bellows takes up about 15-20 mm, like press_allow_mm for a pick)"
+  },
+  "held_sizes": {"khaki": [128.0, 64.0, 76.8], "tall": [128.0, 64.0, 76.8], "yellow": [128.0, 64.0, 38.4], "cube": [60.0, 60.0, 60.0]},
+  "held_default": [128.0, 64.0, 60.0],
+  "held_grow_mm": 5.0,
+  "press_guess_mm": 10.0,
+  "target_tol_mm": 30.0,
+  "cameras": false,
+  "auto_cameras": false,
+  "_cameras_note": "5 Dec 13:45: cameras false by default: the camera World, wrist check and live watch have not been tried on the real cell yet, and the live watch stops on people moving beside the trolley. cameras true: a guard (--guard or collide.enabled) opens pole cameras A, B and the wrist camera, and refuses to start if A or B will not open (no_cameras refuse). auto_cameras: the guard that is on by default in AUTO uses the cameras only if this is true (in AUTO realcam record usually holds the pole cameras for the vision status file); otherwise it checks every move against the static model only.",
+  "no_cameras": "refuse",
+  "fresh_timeout_s": 1.5,
+  "settle_s": 0.15,
+  "refresh_s": 20.0,
+  "max_world_age_s": 60.0,
+  "carry_unseen_s": 120.0,
+  "wrist": true,
+  "wrist_policy": "refuse",
+  "live_watch": true,
+  "check_start": [120.0, 440.0, 300.0, 0.0],
+  "log_name": "collide_guard.jsonl"
+ }
+}
