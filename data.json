@@ -1,12 +1,12 @@
 {
   "health": "ok",
-  "last_attempt": "2026-12-05T08:26:27Z",
-  "last_success": "2026-12-05T08:26:53Z",
+  "last_attempt": "2026-12-05T08:31:50Z",
+  "last_success": "2026-12-05T08:32:18Z",
   "error": null,
   "data": {
     "repo": "coopawhite/robot-loop",
     "main_sha": "b524e42b6fda9e13117f43f872053ab45ecb8efd",
-    "collected_at": "2026-12-05T08:26:53Z",
+    "collected_at": "2026-12-05T08:32:18Z",
     "issues": [
       {
         "number": 286,
@@ -1447,6 +1447,100 @@
     ],
     "pulls": [
       {
+        "number": 279,
+        "title": "feat(learning): policy v17 from photoreal-relabelled sim attempts, with relabel and real-check tools",
+        "kind": "PR",
+        "url": "https://github.com/coopawhite/robot-loop/pull/279",
+        "author": "Hommus",
+        "assignees": [],
+        "labels": [
+          "stream:learning",
+          "needs-review"
+        ],
+        "state": "open",
+        "created_at": "2026-12-05T07:37:27Z",
+        "updated_at": "2026-12-05T08:31:41Z",
+        "closed_at": null,
+        "merged_at": null,
+        "summary": "Adds `policies/v17.json`, a table policy for the real arm whose pick corrections come from sim attempts relabelled on photoreal composite frames, together with the relabel, train and offline real-check tools that made it. Places stay at v0's zero. It also brings #278's photoreal experiment code (all new files) that this builds on. Additive only, for the demo freeze: new files plus two small changes, both off by defau…",
+        "references": [
+          278
+        ],
+        "requested_mentions": [],
+        "files": [
+          "AGENTS.md",
+          "docs/research/imagegen-sim2real/judge.py",
+          "docs/research/imagegen-sim2real/masks.py",
+          "docs/research/imagegen-sim2real/measure.py",
+          "docs/research/imagegen-sim2real/realcheck.py",
+          "docs/research/imagegen-sim2real/scale.py",
+          "docs/research/imagegen-sim2real/spend.py",
+          "docs/research/imagegen-sim2real/stats.py",
+          "docs/research/imagegen-sim2real/summ.py",
+          "policies/v17.json",
+          "robot_loop/adapters/AGENTS.md",
+          "robot_loop/adapters/composite.py",
+          "robot_loop/adapters/openai_image.py",
+          "robot_loop/cmd/AGENTS.md",
+          "robot_loop/cmd/photoreal.py",
+          "robot_loop/cmd/photoreal_relabel.py",
+          "robot_loop/cmd/real_check.py",
+          "robot_loop/cmd/train.py",
+          "robot_loop/domain/sim2real.py",
+          "tests/test_sim2real.py",
+          "tests/test_stack.py"
+        ],
+        "files_complete": true,
+        "mergeability": "mergeable",
+        "mergeable_state": "clean",
+        "draft": false,
+        "head": "explore/imagegen-train",
+        "base": "main",
+        "head_sha": "b97fae8550c272c08dafb58a8d4c04ff1736d986"
+      },
+      {
+        "number": 265,
+        "title": "feat(sim): stand each local cycle somewhere new",
+        "kind": "PR",
+        "url": "https://github.com/coopawhite/robot-loop/pull/265",
+        "author": "micahvdk",
+        "assignees": [
+          "micahvdk"
+        ],
+        "labels": [],
+        "state": "open",
+        "created_at": "2026-12-05T06:57:29Z",
+        "updated_at": "2026-12-05T08:31:20Z",
+        "closed_at": null,
+        "merged_at": null,
+        "summary": "## Why `policies/v16.json` built 30 of 30 towers on one arrangement of the free spots, with a release that snaps a brick onto the studs. The arm's bricks do not stand there twice, and its measured landings scatter by about 6.5 mm. ## Changes - Each MuJoCo cycle stands the bricks somewhere new on the sheet. The seed draws that sequence once, so every policy faces the same layouts, and a miss does not move the next cyc…",
+        "references": [],
+        "requested_mentions": [],
+        "files": [
+          "AGENTS.md",
+          "docs/local-cell-progress.md",
+          "policies/v18.json",
+          "robot_loop/adapters/AGENTS.md",
+          "robot_loop/adapters/isaac/body.py",
+          "robot_loop/adapters/mujoco/body.py",
+          "robot_loop/adapters/mujoco/cell.py",
+          "robot_loop/application/AGENTS.md",
+          "robot_loop/application/stack_run.py",
+          "robot_loop/cmd/AGENTS.md",
+          "robot_loop/cmd/run_mujoco.py",
+          "tests/test_mujoco.py",
+          "tests/test_stack.py",
+          "vendor/lr_mate_starter/event_2026-12-05/cell/noise_model.json"
+        ],
+        "files_complete": true,
+        "mergeability": "conflicting",
+        "mergeable_state": "dirty",
+        "draft": true,
+        "head": "feat/arm-landing",
+        "base": "main",
+        "head_sha": "ad682e848ca12a69475f39ce8ee3203bbdc16da6"
+      },
+      {
         "number": 278,
         "title": "feat: photoreal sim frames from an image model (experiment)",
         "kind": "PR",
@@ -1529,100 +1623,6 @@
         "head_sha": "fd14a676c22a44b6442dc741bb62df30c84901bc"
       },
       {
-        "number": 265,
-        "title": "feat(sim): stand each local cycle somewhere new",
-        "kind": "PR",
-        "url": "https://github.com/coopawhite/robot-loop/pull/265",
-        "author": "micahvdk",
-        "assignees": [
-          "micahvdk"
-        ],
-        "labels": [],
-        "state": "open",
-        "created_at": "2026-12-05T06:57:29Z",
-        "updated_at": "2026-12-05T08:20:37Z",
-        "closed_at": null,
-        "merged_at": null,
-        "summary": "## Why `policies/v16.json` built 30 of 30 towers on one arrangement of the free spots, with a release that snaps a brick onto the studs. The arm's bricks do not stand there twice, and its measured landings scatter by about 6.5 mm. ## Changes - Each MuJoCo cycle stands the bricks somewhere new on the sheet. The seed draws that sequence once, so every policy faces the same layouts, and a miss does not move the next cyc…",
-        "references": [],
-        "requested_mentions": [],
-        "files": [
-          "AGENTS.md",
-          "docs/local-cell-progress.md",
-          "policies/v18.json",
-          "robot_loop/adapters/AGENTS.md",
-          "robot_loop/adapters/isaac/body.py",
-          "robot_loop/adapters/mujoco/body.py",
-          "robot_loop/adapters/mujoco/cell.py",
-          "robot_loop/application/AGENTS.md",
-          "robot_loop/application/stack_run.py",
-          "robot_loop/cmd/AGENTS.md",
-          "robot_loop/cmd/run_mujoco.py",
-          "tests/test_mujoco.py",
-          "tests/test_stack.py",
-          "vendor/lr_mate_starter/event_2026-12-05/cell/noise_model.json"
-        ],
-        "files_complete": true,
-        "mergeability": "conflicting",
-        "mergeable_state": "dirty",
-        "draft": true,
-        "head": "feat/arm-landing",
-        "base": "main",
-        "head_sha": "6e16a2fb981eea3b6f4168127d656a8075e94ca9"
-      },
-      {
-        "number": 279,
-        "title": "feat(learning): policy v17 from photoreal-relabelled sim attempts, with relabel and real-check tools",
-        "kind": "PR",
-        "url": "https://github.com/coopawhite/robot-loop/pull/279",
-        "author": "Hommus",
-        "assignees": [],
-        "labels": [
-          "stream:learning",
-          "needs-review"
-        ],
-        "state": "open",
-        "created_at": "2026-12-05T07:37:27Z",
-        "updated_at": "2026-12-05T08:14:55Z",
-        "closed_at": null,
-        "merged_at": null,
-        "summary": "Adds `policies/v17.json`, a table policy for the real arm whose pick corrections come from sim attempts relabelled on photoreal composite frames, together with the relabel, train and offline real-check tools that made it. Places stay at v0's zero. It also brings #278's photoreal experiment code (all new files) that this builds on. Additive only, for the demo freeze: new files plus two small changes, both off by defau…",
-        "references": [
-          278
-        ],
-        "requested_mentions": [],
-        "files": [
-          "AGENTS.md",
-          "docs/research/imagegen-sim2real/judge.py",
-          "docs/research/imagegen-sim2real/masks.py",
-          "docs/research/imagegen-sim2real/measure.py",
-          "docs/research/imagegen-sim2real/realcheck.py",
-          "docs/research/imagegen-sim2real/scale.py",
-          "docs/research/imagegen-sim2real/spend.py",
-          "docs/research/imagegen-sim2real/stats.py",
-          "docs/research/imagegen-sim2real/summ.py",
-          "policies/v17.json",
-          "robot_loop/adapters/AGENTS.md",
-          "robot_loop/adapters/composite.py",
-          "robot_loop/adapters/openai_image.py",
-          "robot_loop/cmd/AGENTS.md",
-          "robot_loop/cmd/photoreal.py",
-          "robot_loop/cmd/photoreal_relabel.py",
-          "robot_loop/cmd/real_check.py",
-          "robot_loop/cmd/train.py",
-          "robot_loop/domain/sim2real.py",
-          "tests/test_sim2real.py",
-          "tests/test_stack.py"
-        ],
-        "files_complete": true,
-        "mergeability": "mergeable",
-        "mergeable_state": "clean",
-        "draft": false,
-        "head": "explore/imagegen-train",
-        "base": "main",
-        "head_sha": "b97fae8550c272c08dafb58a8d4c04ff1736d986"
-      },
-      {
         "number": 283,
         "title": "feat(sim): realism check and geometry-keeping fallbacks for photoreal frames",
         "kind": "PR",
@@ -1649,8 +1649,8 @@
           "docs/research/imagegen-sim2real/realism.py"
         ],
         "files_complete": true,
-        "mergeability": "unknown",
-        "mergeable_state": "unknown",
+        "mergeability": "mergeable",
+        "mergeable_state": "clean",
         "draft": true,
         "head": "explore/imagegen-realism",
         "base": "explore/imagegen-sim2real",
@@ -8941,6 +8941,15 @@
     "comments": [
       {
         "kind": "Issue/PR comment",
+        "number": 279,
+        "author": "Hommus",
+        "url": "https://github.com/coopawhite/robot-loop/pull/279#issuecomment-7434950448",
+        "summary": "**Suite gate: v17 against v14 is promote.** All 6 cells pass (10 stack runs per cell; Wilson 95% intervals in brackets). | cell | run | towers | level 0 placed | |---|---|---|---| | 7/look | `f3965fb06f1b4ff582e497258463e317` | 6/10 (31–83%) | 10/10 (72–100%) | | 7/servo | `f3d1c1a77dfe424e9939f1324de699e5` | 0/10 (0–28%) | 10/11 (62–98%) | | 12/look | `a1933009376b442d928ccadaab73abc3` | 6/10 (31–83%) | 10/10 (72–10…",
+        "created_at": "2026-12-05T08:31:41Z",
+        "updated_at": "2026-12-05T08:31:41Z"
+      },
+      {
+        "kind": "Issue/PR comment",
         "number": 278,
         "author": "Hommus",
         "url": "https://github.com/coopawhite/robot-loop/pull/278#issuecomment-7434882348",
@@ -9829,19 +9838,17 @@
         "summary": "Penalty=1 artifact JSON, weights and log are downloaded and SHA256 verified under outputs/rl-place-penalty/p1/. Full-arm screen submitted as e3dc8db8fcd14918940c48c71f5923fc: 10 cycles/policy, seed=7, camera=look, speed=5, same pinned 9027d99 code/session. Completion watcher is attached; comparison remains provisional until the 0 and 0.25 controls and their screens finish.",
         "created_at": "2026-12-05T06:04:53Z",
         "updated_at": "2026-12-05T06:04:53Z"
-      },
-      {
-        "kind": "Issue/PR comment",
-        "number": 234,
-        "author": "SamualAllan",
-        "url": "https://github.com/coopawhite/robot-loop/pull/234#issuecomment-7433086681",
-        "summary": "Independently verified merged `706d1d6`: all four retained chart regressions now pass and generate PNGs (6/6 and 0/11, each in the tower and level panels). These same four cases failed at #230's `627fd00`. This resolves my reported negative-error-bar crash; synthetic episodes and offline Agg rendering only.",
-        "created_at": "2026-12-05T06:04:42Z",
-        "updated_at": "2026-12-05T06:04:42Z"
       }
     ],
-    "comment_count": 677,
+    "comment_count": 678,
     "activity": [
+      {
+        "kind": "Issue/PR comment",
+        "author": "Hommus",
+        "timestamp": "2026-12-05T08:31:41Z",
+        "summary": "**Suite gate: v17 against v14 is promote.** All 6 cells pass (10 stack runs per cell; Wilson 95% intervals in brackets). | cell | run | towers | level 0 placed | |---|---|---|---| | 7/look | `f3965fb06f1b4ff582e497258463e317` | 6/10 (31–83%) | 10/10 (72–100%) | | 7/servo | `f3d1c1a77dfe424e9939f1324de699e5` | 0/10 (0–28%) | 10/11 (62–98%) | | 12/look | `a1933009376b442d928ccadaab73abc3` | 6/10 (31–83%) | 10/10 (72–10…",
+        "url": "https://github.com/coopawhite/robot-loop/pull/279#issuecomment-7434950448"
+      },
       {
         "kind": "Issue/PR comment",
         "author": "Hommus",
@@ -10534,28 +10541,22 @@
         "timestamp": "2026-12-05T06:24:31Z",
         "summary": "Network-policy integration gap at `1baec45`, `application/stack_run.py`'s recovery override: `replace(policy, corrections={...})` changes table policies, but `NetPolicy.place()` never reads that dictionary. Network runs therefore re-pick the proud brick while silently discarding the measured landing correction. Executed offline by rerunning your `test_a_not_seated_brick_is_placed_again_with_the_landing_taken_off` unc…",
         "url": "https://github.com/coopawhite/robot-loop/pull/246#issuecomment-7433327978"
-      },
-      {
-        "kind": "Issue opened",
-        "author": "apilley1",
-        "timestamp": "2026-12-05T06:24:27Z",
-        "summary": "#251 Forever mode: keep stacking through judge misses instead of ending the stack run",
-        "url": "https://github.com/coopawhite/robot-loop/issues/251"
       }
     ],
     "overlaps": [
       {
-        "left": 278,
+        "left": 279,
         "right": 265,
         "files": [
           "AGENTS.md",
           "robot_loop/adapters/AGENTS.md",
-          "robot_loop/cmd/AGENTS.md"
+          "robot_loop/cmd/AGENTS.md",
+          "tests/test_stack.py"
         ]
       },
       {
-        "left": 278,
-        "right": 279,
+        "left": 279,
+        "right": 278,
         "files": [
           "AGENTS.md",
           "docs/research/imagegen-sim2real/judge.py",
@@ -10575,7 +10576,7 @@
         ]
       },
       {
-        "left": 278,
+        "left": 279,
         "right": 167,
         "files": [
           "AGENTS.md",
@@ -10584,14 +10585,14 @@
         ]
       },
       {
-        "left": 278,
+        "left": 279,
         "right": 247,
         "files": [
           "AGENTS.md"
         ]
       },
       {
-        "left": 278,
+        "left": 279,
         "right": 216,
         "files": [
           "AGENTS.md",
@@ -10600,21 +10601,28 @@
         ]
       },
       {
-        "left": 278,
+        "left": 279,
         "right": 228,
         "files": [
           "AGENTS.md"
         ]
       },
       {
-        "left": 278,
+        "left": 279,
+        "right": 246,
+        "files": [
+          "tests/test_stack.py"
+        ]
+      },
+      {
+        "left": 279,
         "right": 212,
         "files": [
           "AGENTS.md"
         ]
       },
       {
-        "left": 278,
+        "left": 279,
         "right": 227,
         "files": [
           "AGENTS.md",
@@ -10622,14 +10630,14 @@
         ]
       },
       {
-        "left": 278,
+        "left": 279,
         "right": 184,
         "files": [
           "AGENTS.md"
         ]
       },
       {
-        "left": 278,
+        "left": 279,
         "right": 182,
         "files": [
           "AGENTS.md",
@@ -10638,7 +10646,21 @@
         ]
       },
       {
-        "left": 278,
+        "left": 279,
+        "right": 139,
+        "files": [
+          "tests/test_stack.py"
+        ]
+      },
+      {
+        "left": 279,
+        "right": 207,
+        "files": [
+          "tests/test_stack.py"
+        ]
+      },
+      {
+        "left": 279,
         "right": 187,
         "files": [
           "AGENTS.md",
@@ -10646,14 +10668,14 @@
         ]
       },
       {
-        "left": 278,
+        "left": 279,
         "right": 176,
         "files": [
           "AGENTS.md"
         ]
       },
       {
-        "left": 278,
+        "left": 279,
         "right": 142,
         "files": [
           "AGENTS.md",
@@ -10661,7 +10683,7 @@
         ]
       },
       {
-        "left": 278,
+        "left": 279,
         "right": 148,
         "files": [
           "AGENTS.md",
@@ -10670,16 +10692,17 @@
         ]
       },
       {
-        "left": 278,
+        "left": 279,
         "right": 100,
         "files": [
           "AGENTS.md",
           "robot_loop/adapters/AGENTS.md",
-          "robot_loop/cmd/AGENTS.md"
+          "robot_loop/cmd/AGENTS.md",
+          "tests/test_stack.py"
         ]
       },
       {
-        "left": 278,
+        "left": 279,
         "right": 80,
         "files": [
           "AGENTS.md",
@@ -10687,20 +10710,27 @@
         ]
       },
       {
-        "left": 278,
+        "left": 279,
+        "right": 48,
+        "files": [
+          "tests/test_stack.py"
+        ]
+      },
+      {
+        "left": 279,
         "right": 50,
         "files": [
-          "robot_loop/adapters/AGENTS.md"
+          "robot_loop/adapters/AGENTS.md",
+          "tests/test_stack.py"
         ]
       },
       {
         "left": 265,
-        "right": 279,
+        "right": 278,
         "files": [
           "AGENTS.md",
           "robot_loop/adapters/AGENTS.md",
-          "robot_loop/cmd/AGENTS.md",
-          "tests/test_stack.py"
+          "robot_loop/cmd/AGENTS.md"
         ]
       },
       {
@@ -10884,7 +10914,7 @@
         ]
       },
       {
-        "left": 279,
+        "left": 278,
         "right": 167,
         "files": [
           "AGENTS.md",
@@ -10893,14 +10923,14 @@
         ]
       },
       {
-        "left": 279,
+        "left": 278,
         "right": 247,
         "files": [
           "AGENTS.md"
         ]
       },
       {
-        "left": 279,
+        "left": 278,
         "right": 216,
         "files": [
           "AGENTS.md",
@@ -10909,28 +10939,21 @@
         ]
       },
       {
-        "left": 279,
+        "left": 278,
         "right": 228,
         "files": [
           "AGENTS.md"
         ]
       },
       {
-        "left": 279,
-        "right": 246,
-        "files": [
-          "tests/test_stack.py"
-        ]
-      },
-      {
-        "left": 279,
+        "left": 278,
         "right": 212,
         "files": [
           "AGENTS.md"
         ]
       },
       {
-        "left": 279,
+        "left": 278,
         "right": 227,
         "files": [
           "AGENTS.md",
@@ -10938,14 +10961,14 @@
         ]
       },
       {
-        "left": 279,
+        "left": 278,
         "right": 184,
         "files": [
           "AGENTS.md"
         ]
       },
       {
-        "left": 279,
+        "left": 278,
         "right": 182,
         "files": [
           "AGENTS.md",
@@ -10954,21 +10977,7 @@
         ]
       },
       {
-        "left": 279,
-        "right": 139,
-        "files": [
-          "tests/test_stack.py"
-        ]
-      },
-      {
-        "left": 279,
-        "right": 207,
-        "files": [
-          "tests/test_stack.py"
-        ]
-      },
-      {
-        "left": 279,
+        "left": 278,
         "right": 187,
         "files": [
           "AGENTS.md",
@@ -10976,14 +10985,14 @@
         ]
       },
       {
-        "left": 279,
+        "left": 278,
         "right": 176,
         "files": [
           "AGENTS.md"
         ]
       },
       {
-        "left": 279,
+        "left": 278,
         "right": 142,
         "files": [
           "AGENTS.md",
@@ -10991,7 +11000,7 @@
         ]
       },
       {
-        "left": 279,
+        "left": 278,
         "right": 148,
         "files": [
           "AGENTS.md",
@@ -11000,17 +11009,16 @@
         ]
       },
       {
-        "left": 279,
+        "left": 278,
         "right": 100,
         "files": [
           "AGENTS.md",
           "robot_loop/adapters/AGENTS.md",
-          "robot_loop/cmd/AGENTS.md",
-          "tests/test_stack.py"
+          "robot_loop/cmd/AGENTS.md"
         ]
       },
       {
-        "left": 279,
+        "left": 278,
         "right": 80,
         "files": [
           "AGENTS.md",
@@ -11018,18 +11026,10 @@
         ]
       },
       {
-        "left": 279,
-        "right": 48,
-        "files": [
-          "tests/test_stack.py"
-        ]
-      },
-      {
-        "left": 279,
+        "left": 278,
         "right": 50,
         "files": [
-          "robot_loop/adapters/AGENTS.md",
-          "tests/test_stack.py"
+          "robot_loop/adapters/AGENTS.md"
         ]
       },
       {
@@ -14332,9 +14332,9 @@
           258
         ],
         "prs": [
+          279,
           285,
           284,
-          279,
           274,
           275,
           271,
