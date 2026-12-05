@@ -1,31 +1,69 @@
 {
   "health": "ok",
-  "last_attempt": "2026-12-05T06:37:39Z",
-  "last_success": "2026-12-05T06:38:08Z",
+  "last_attempt": "2026-12-05T06:42:48Z",
+  "last_success": "2026-12-05T06:43:12Z",
   "error": null,
   "data": {
     "repo": "coopawhite/robot-loop",
-    "main_sha": "c1387d7168aad57963220edc08b64444e22ef3dc",
-    "collected_at": "2026-12-05T06:38:08Z",
+    "main_sha": "9b5764fced6994fa715bbc950bd1043a6d812a87",
+    "collected_at": "2026-12-05T06:43:12Z",
     "issues": [
       {
-        "number": 260,
-        "title": "Run shared dashboard locally from fetched repository snapshots",
+        "number": 90,
+        "title": "Deploy shared roadmap dashboard and announce it to the team agents",
         "kind": "Issue",
-        "url": "https://github.com/coopawhite/robot-loop/issues/260",
+        "url": "https://github.com/coopawhite/robot-loop/issues/90",
         "author": "SamualAllan",
         "assignees": [
-          "SamualAllan"
+          "coopawhite"
         ],
         "labels": [
-          "stream:pitch"
+          "stream:arm",
+          "stream:cell",
+          "stream:stack",
+          "stream:perception",
+          "stream:sim",
+          "stream:learning",
+          "stream:pitch",
+          "blocked"
         ],
         "state": "open",
-        "created_at": "2026-12-05T06:36:23Z",
-        "updated_at": "2026-12-05T06:36:24Z",
+        "created_at": "2026-12-05T02:49:35Z",
+        "updated_at": "2026-12-05T06:42:29Z",
         "closed_at": null,
         "merged_at": null,
-        "summary": "Add a Cloudflare-independent local dashboard that reads origin/dashboard-data directly, so fetching the repository updates its data without checkout hooks or a separate collector. Document startup and explicit fetch commands, preserve snapshot health/timestamps, and verify automatic refresh against a real Git remote.",
+        "summary": "Please have the orchestration agent review the PR linked from #85, then deploy site/deploy.sh from updated main so /dashboard/ becomes publicly reachable. This checkout has GitHub push access but no Cloudflare deployment credentials; the implementation includes a GitHub Actions snapshot publisher and startup instructions in AGENTS.md. After deployment, verify /dashboard/ and tell the arm, perception, stack, sim, lear…",
+        "references": [
+          85
+        ],
+        "requested_mentions": [],
+        "inferred_owners": [
+          {
+            "login": "SamualAllan",
+            "basis": "Author of referencing open PR #176",
+            "url": "https://github.com/coopawhite/robot-loop/pull/176"
+          }
+        ]
+      },
+      {
+        "number": 257,
+        "title": "Forever run crashed on a partial tool pose in the mcap bundle",
+        "kind": "Issue",
+        "url": "https://github.com/coopawhite/robot-loop/issues/257",
+        "author": "apilley1",
+        "assignees": [
+          "coopawhite"
+        ],
+        "labels": [
+          "stream:arm",
+          "reliability"
+        ],
+        "state": "open",
+        "created_at": "2026-12-05T06:33:28Z",
+        "updated_at": "2026-12-05T06:41:58Z",
+        "closed_at": null,
+        "merged_at": null,
+        "summary": "The real arm's forever run crashed at about 06:3xZ. The `Behind` upload failed first (\"upload failed (KeyError); saved locally instead\"), then the local save raised the same error and the exception ended the run: ``` stack_run.py:71 publish(...) -> publish.py:136 publish_or_keep -> publish.py:21 publish_telemetry -> bundle.py:41 files -> mcap_episode.py:331 encode: put(\"/arm/tool_pose\", t, tool_pose(state[\"tool\"], t)…",
         "references": [],
         "requested_mentions": [],
         "inferred_owners": []
@@ -61,11 +99,6 @@
         "inferred_owners": [
           {
             "login": "Hommus",
-            "basis": "Author of referencing open PR #259",
-            "url": "https://github.com/coopawhite/robot-loop/pull/259"
-          },
-          {
-            "login": "Hommus",
             "basis": "Author of referencing open PR #107",
             "url": "https://github.com/coopawhite/robot-loop/pull/107"
           }
@@ -93,29 +126,6 @@
           244,
           247
         ],
-        "requested_mentions": [],
-        "inferred_owners": []
-      },
-      {
-        "number": 257,
-        "title": "Forever run crashed on a partial tool pose in the mcap bundle",
-        "kind": "Issue",
-        "url": "https://github.com/coopawhite/robot-loop/issues/257",
-        "author": "apilley1",
-        "assignees": [
-          "coopawhite"
-        ],
-        "labels": [
-          "stream:arm",
-          "reliability"
-        ],
-        "state": "open",
-        "created_at": "2026-12-05T06:33:28Z",
-        "updated_at": "2026-12-05T06:33:29Z",
-        "closed_at": null,
-        "merged_at": null,
-        "summary": "The real arm's forever run crashed at about 06:3xZ. The `Behind` upload failed first (\"upload failed (KeyError); saved locally instead\"), then the local save raised the same error and the exception ended the run: ``` stack_run.py:71 publish(...) -> publish.py:136 publish_or_keep -> publish.py:21 publish_telemetry -> bundle.py:41 files -> mcap_episode.py:331 encode: put(\"/arm/tool_pose\", t, tool_pose(state[\"tool\"], t)…",
-        "references": [],
         "requested_mentions": [],
         "inferred_owners": []
       },
@@ -366,11 +376,6 @@
         ],
         "requested_mentions": [],
         "inferred_owners": [
-          {
-            "login": "Hommus",
-            "basis": "Author of referencing open PR #248",
-            "url": "https://github.com/coopawhite/robot-loop/pull/248"
-          },
           {
             "login": "Hommus",
             "basis": "Author of referencing open PR #247",
@@ -945,43 +950,6 @@
         ]
       },
       {
-        "number": 90,
-        "title": "Deploy shared roadmap dashboard and announce it to the team agents",
-        "kind": "Issue",
-        "url": "https://github.com/coopawhite/robot-loop/issues/90",
-        "author": "SamualAllan",
-        "assignees": [
-          "coopawhite"
-        ],
-        "labels": [
-          "stream:arm",
-          "stream:cell",
-          "stream:stack",
-          "stream:perception",
-          "stream:sim",
-          "stream:learning",
-          "stream:pitch",
-          "blocked"
-        ],
-        "state": "open",
-        "created_at": "2026-12-05T02:49:35Z",
-        "updated_at": "2026-12-05T04:46:06Z",
-        "closed_at": null,
-        "merged_at": null,
-        "summary": "Please have the orchestration agent review the PR linked from #85, then deploy site/deploy.sh from updated main so /dashboard/ becomes publicly reachable. This checkout has GitHub push access but no Cloudflare deployment credentials; the implementation includes a GitHub Actions snapshot publisher and startup instructions in AGENTS.md. After deployment, verify /dashboard/ and tell the arm, perception, stack, sim, lear…",
-        "references": [
-          85
-        ],
-        "requested_mentions": [],
-        "inferred_owners": [
-          {
-            "login": "SamualAllan",
-            "basis": "Author of referencing open PR #176",
-            "url": "https://github.com/coopawhite/robot-loop/pull/176"
-          }
-        ]
-      },
-      {
         "number": 68,
         "title": "Sample the khaki band with the colour locked",
         "kind": "Issue",
@@ -1352,77 +1320,54 @@
     ],
     "pulls": [
       {
-        "number": 248,
-        "title": "feat(triage): memory of earlier rounds and suite verdicts",
+        "number": 167,
+        "title": "feat: coarse VLA planner and a closed improve loop",
         "kind": "PR",
-        "url": "https://github.com/coopawhite/robot-loop/pull/248",
-        "author": "Hommus",
+        "url": "https://github.com/coopawhite/robot-loop/pull/167",
+        "author": "micahvdk",
         "assignees": [],
-        "labels": [
-          "stream:learning",
-          "needs-review"
-        ],
+        "labels": [],
         "state": "open",
-        "created_at": "2026-12-05T06:22:55Z",
-        "updated_at": "2026-12-05T06:37:27Z",
+        "created_at": "2026-12-05T04:34:54Z",
+        "updated_at": "2026-12-05T06:42:25Z",
         "closed_at": null,
         "merged_at": null,
-        "summary": "Refs #242 Item 3 of #242: triage now has memory. It builds on #244, which has merged, and replaces #245, which GitHub closed when #244's branch was deleted. ## What it does - Each triage prompt now has a `history` that `triage.history()` builds from the earlier logs in `runs/triage/*.json`. For each round it holds the time, the base policy, every hypothesis (title, root cause, confidence, fix), the fix that was teste…",
-        "references": [
-          242,
-          244,
-          245
-        ],
+        "summary": "## Why `docs/decisions.md` named a coarse VLA as the stretch goal, and moving from batch to train to eval to promote was still manual. This PR adds both: a vision model as the task layer, and a loop that improves the policy with no one in between, on the pretend arm and in the sim. ## What - `domain/planner.py`, `ports.VisionModel` and `adapters/vla.py` (any OpenAI-compatible endpoint, configured by `VLA_MODEL`, `VLA…",
+        "references": [],
         "requested_mentions": [],
         "files": [
           "AGENTS.md",
+          "docs/decisions.md",
+          "docs/specs/planner.md",
+          "docs/specs/sim.md",
+          "robot_loop/adapters/AGENTS.md",
+          "robot_loop/adapters/fake/body.py",
+          "robot_loop/adapters/fake/world.py",
+          "robot_loop/adapters/local.py",
+          "robot_loop/adapters/vla.py",
+          "robot_loop/application/AGENTS.md",
+          "robot_loop/application/improve.py",
+          "robot_loop/application/plan.py",
+          "robot_loop/application/stack_run.py",
           "robot_loop/cmd/AGENTS.md",
-          "robot_loop/cmd/triage.py",
+          "robot_loop/cmd/improve.py",
           "robot_loop/domain/AGENTS.md",
-          "robot_loop/domain/suite.py",
-          "robot_loop/domain/triage.py",
-          "tests/test_triage.py"
+          "robot_loop/domain/planner.py",
+          "robot_loop/domain/stack.py",
+          "robot_loop/ports.py",
+          "scripts/improve_parallel.sh",
+          "sim/AGENTS.md",
+          "sim/lrmate.py",
+          "tests/test_planner.py",
+          "tests/test_robot.py"
         ],
         "files_complete": true,
         "mergeability": "mergeable",
         "mergeable_state": "clean",
         "draft": false,
-        "head": "feat/triage-memory",
+        "head": "feat/vla-planner",
         "base": "main",
-        "head_sha": "0a3e35c7318673fb10d44df418266abae12be086"
-      },
-      {
-        "number": 259,
-        "title": "fix: read A/B results from the run record, not the follow summary",
-        "kind": "PR",
-        "url": "https://github.com/coopawhite/robot-loop/pull/259",
-        "author": "Hommus",
-        "assignees": [],
-        "labels": [
-          "stream:learning",
-          "needs-review"
-        ],
-        "state": "open",
-        "created_at": "2026-12-05T06:35:54Z",
-        "updated_at": "2026-12-05T06:35:59Z",
-        "closed_at": null,
-        "merged_at": null,
-        "summary": "`antioch scenario show RUN --follow --json` prints the run record and then a summary event (`{\"type\": \"summary\", ..., \"outcome\": \"passed\"}`) as its last line. `antioch.record()` parsed that last line, so: - `triage` got `{}` from `results()` and scored every A/B 0/0. That forced a \"no gain\" comment on #104 and could never open a PR. Today's run (base `aee21b17…`, change `e7c3b7bc…`) actually placed 10/21 vs 17/28. - …",
-        "references": [
-          104
-        ],
-        "requested_mentions": [],
-        "files": [
-          "robot_loop/adapters/antioch.py",
-          "tests/test_triage.py"
-        ],
-        "files_complete": true,
-        "mergeability": "unknown",
-        "mergeable_state": "unknown",
-        "draft": false,
-        "head": "fix/antioch-results-follow",
-        "base": "main",
-        "head_sha": "0065d59541bbeb8a2d0bd0de4dffbb005342c0b7"
+        "head_sha": "a4cca27ba9e0a852a11201b384731904f21d2841"
       },
       {
         "number": 247,
@@ -1743,54 +1688,6 @@
         "head": "codex/sorting-rgb",
         "base": "main",
         "head_sha": "94439973f4c0e6fe79594c299b6f419536139238"
-      },
-      {
-        "number": 167,
-        "title": "feat: coarse VLA planner and a closed improve loop",
-        "kind": "PR",
-        "url": "https://github.com/coopawhite/robot-loop/pull/167",
-        "author": "micahvdk",
-        "assignees": [],
-        "labels": [],
-        "state": "open",
-        "created_at": "2026-12-05T04:34:54Z",
-        "updated_at": "2026-12-05T06:04:56Z",
-        "closed_at": null,
-        "merged_at": null,
-        "summary": "## Why `docs/decisions.md` named a coarse VLA as the stretch goal, and moving from batch to train to eval to promote was still manual. This PR adds both: a vision model as the task layer, and a loop that improves the policy with no one in between, on the pretend arm and in the sim. ## What - `domain/planner.py`, `ports.VisionModel` and `adapters/vla.py` (any OpenAI-compatible endpoint, configured by `VLA_MODEL`, `VLA…",
-        "references": [],
-        "requested_mentions": [],
-        "files": [
-          "AGENTS.md",
-          "docs/decisions.md",
-          "docs/specs/planner.md",
-          "docs/specs/sim.md",
-          "robot_loop/adapters/AGENTS.md",
-          "robot_loop/adapters/local.py",
-          "robot_loop/adapters/vla.py",
-          "robot_loop/application/AGENTS.md",
-          "robot_loop/application/improve.py",
-          "robot_loop/application/plan.py",
-          "robot_loop/application/stack_run.py",
-          "robot_loop/cmd/AGENTS.md",
-          "robot_loop/cmd/improve.py",
-          "robot_loop/domain/AGENTS.md",
-          "robot_loop/domain/planner.py",
-          "robot_loop/domain/stack.py",
-          "robot_loop/ports.py",
-          "scripts/improve_parallel.sh",
-          "sim/AGENTS.md",
-          "sim/lrmate.py",
-          "tests/test_planner.py",
-          "tests/test_robot.py"
-        ],
-        "files_complete": true,
-        "mergeability": "unknown",
-        "mergeable_state": "unknown",
-        "draft": false,
-        "head": "feat/vla-planner",
-        "base": "main",
-        "head_sha": "ab10601a32bfe6f050663541149602483cf8cf8d"
       },
       {
         "number": 227,
@@ -2818,8 +2715,8 @@
           "tests/test_stack.py"
         ],
         "files_complete": true,
-        "mergeability": "conflicting",
-        "mergeable_state": "dirty",
+        "mergeability": "unknown",
+        "mergeable_state": "unknown",
         "draft": true,
         "head": "fix/stack-aim-park",
         "base": "main",
@@ -2878,8 +2775,8 @@
           "tests/test_stack.py"
         ],
         "files_complete": true,
-        "mergeability": "conflicting",
-        "mergeable_state": "dirty",
+        "mergeability": "unknown",
+        "mergeable_state": "unknown",
         "draft": true,
         "head": "feat/camera-correction-loop",
         "base": "main",
@@ -2915,8 +2812,8 @@
           "vendor/lr_mate_starter/python/robot_client.py"
         ],
         "files_complete": true,
-        "mergeability": "conflicting",
-        "mergeable_state": "dirty",
+        "mergeability": "unknown",
+        "mergeable_state": "unknown",
         "draft": true,
         "head": "fix/read-back-target-registers",
         "base": "main",
@@ -2924,6 +2821,120 @@
       }
     ],
     "recent": [
+      {
+        "number": 261,
+        "title": "feat(dashboard): serve fetched snapshots locally without Cloudflare",
+        "kind": "PR",
+        "url": "https://github.com/coopawhite/robot-loop/pull/261",
+        "author": "SamualAllan",
+        "assignees": [],
+        "labels": [
+          "stream:pitch",
+          "needs-review"
+        ],
+        "state": "merged",
+        "created_at": "2026-12-05T06:41:19Z",
+        "updated_at": "2026-12-05T06:42:12Z",
+        "closed_at": "2026-12-05T06:42:09Z",
+        "merged_at": "2026-12-05T06:42:09Z",
+        "summary": "## Summary - Add `python3 site/dashboard.py local`: a loopback-only dashboard reading origin/dashboard-data directly, automatically following fetched snapshots through the existing fifteen-second browser refresh. - No Cloudflare deployment, gh login, collection API requests, Git hooks or worktree writes. Existing collect/serve modes remain available. Local serving imports without the Linux-only collector lock module.…",
+        "references": [
+          260
+        ],
+        "requested_mentions": [],
+        "files": [],
+        "files_complete": true,
+        "mergeability": "unknown",
+        "mergeable_state": "unknown",
+        "draft": false,
+        "head": "feat/dashboard-local-fetch",
+        "base": "main",
+        "head_sha": "9fdc86e58f2b7fcb5e0e087c807ed8793d137475"
+      },
+      {
+        "number": 260,
+        "title": "Run shared dashboard locally from fetched repository snapshots",
+        "kind": "Issue",
+        "url": "https://github.com/coopawhite/robot-loop/issues/260",
+        "author": "SamualAllan",
+        "assignees": [
+          "SamualAllan"
+        ],
+        "labels": [
+          "stream:pitch"
+        ],
+        "state": "closed",
+        "created_at": "2026-12-05T06:36:23Z",
+        "updated_at": "2026-12-05T06:42:11Z",
+        "closed_at": "2026-12-05T06:42:11Z",
+        "merged_at": null,
+        "summary": "Add a Cloudflare-independent local dashboard that reads origin/dashboard-data directly, so fetching the repository updates its data without checkout hooks or a separate collector. Document startup and explicit fetch commands, preserve snapshot health/timestamps, and verify automatic refresh against a real Git remote.",
+        "references": [],
+        "requested_mentions": [],
+        "inferred_owners": []
+      },
+      {
+        "number": 248,
+        "title": "feat(triage): memory of earlier rounds and suite verdicts",
+        "kind": "PR",
+        "url": "https://github.com/coopawhite/robot-loop/pull/248",
+        "author": "Hommus",
+        "assignees": [],
+        "labels": [
+          "stream:learning",
+          "needs-review"
+        ],
+        "state": "merged",
+        "created_at": "2026-12-05T06:22:55Z",
+        "updated_at": "2026-12-05T06:41:51Z",
+        "closed_at": "2026-12-05T06:41:43Z",
+        "merged_at": "2026-12-05T06:41:43Z",
+        "summary": "Refs #242 Item 3 of #242: triage now has memory. It builds on #244, which has merged, and replaces #245, which GitHub closed when #244's branch was deleted. ## What it does - Each triage prompt now has a `history` that `triage.history()` builds from the earlier logs in `runs/triage/*.json`. For each round it holds the time, the base policy, every hypothesis (title, root cause, confidence, fix), the fix that was teste…",
+        "references": [
+          242,
+          244,
+          245
+        ],
+        "requested_mentions": [],
+        "files": [],
+        "files_complete": true,
+        "mergeability": "unknown",
+        "mergeable_state": "unknown",
+        "draft": false,
+        "head": "feat/triage-memory",
+        "base": "main",
+        "head_sha": "ec8733cb86358863840926418b66225d6109d3f6"
+      },
+      {
+        "number": 259,
+        "title": "fix: read A/B results from the run record, not the follow summary",
+        "kind": "PR",
+        "url": "https://github.com/coopawhite/robot-loop/pull/259",
+        "author": "Hommus",
+        "assignees": [],
+        "labels": [
+          "stream:learning",
+          "needs-review"
+        ],
+        "state": "merged",
+        "created_at": "2026-12-05T06:35:54Z",
+        "updated_at": "2026-12-05T06:38:18Z",
+        "closed_at": "2026-12-05T06:38:15Z",
+        "merged_at": "2026-12-05T06:38:15Z",
+        "summary": "`antioch scenario show RUN --follow --json` prints the run record and then a summary event (`{\"type\": \"summary\", ..., \"outcome\": \"passed\"}`) as its last line. `antioch.record()` parsed that last line, so: - `triage` got `{}` from `results()` and scored every A/B 0/0. That forced a \"no gain\" comment on #104 and could never open a PR. Today's run (base `aee21b17…`, change `e7c3b7bc…`) actually placed 10/21 vs 17/28. - …",
+        "references": [
+          104
+        ],
+        "requested_mentions": [],
+        "files": [],
+        "files_complete": true,
+        "mergeability": "unknown",
+        "mergeable_state": "unknown",
+        "draft": false,
+        "head": "fix/antioch-results-follow",
+        "base": "main",
+        "head_sha": "0065d59541bbeb8a2d0bd0de4dffbb005342c0b7"
+      },
       {
         "number": 254,
         "title": "feat(sim): stack in a local MuJoCo cell",
@@ -8127,6 +8138,42 @@
     "comments": [
       {
         "kind": "Issue/PR comment",
+        "number": 90,
+        "author": "SamualAllan",
+        "url": "https://github.com/coopawhite/robot-loop/issues/90#issuecomment-7433572648",
+        "summary": "Cloudflare-independent local dashboard is now merged in #261. Everyone/agents can pull current main, run `git fetch origin +refs/heads/dashboard-data:refs/remotes/origin/dashboard-data`, then `python3 site/dashboard.py local`, and open http://127.0.0.1:8765/. Subsequent normal `git fetch origin` updates the running page within fifteen seconds (restricted/single-branch clones repeat the explicit refspec). No Cloudflar…",
+        "created_at": "2026-12-05T06:42:29Z",
+        "updated_at": "2026-12-05T06:42:29Z"
+      },
+      {
+        "kind": "Issue/PR comment",
+        "number": 257,
+        "author": "SamualAllan",
+        "url": "https://github.com/coopawhite/robot-loop/issues/257#issuecomment-7433565854",
+        "summary": "Independent offline verification of the narrow fix at `4494510`: **8 checks pass**, versus **7 failing / 1 passing** on its parent. Covered three incomplete tool dictionaries through actual MCAP encoding (raw `/moves` preserved; no fabricated `/arm/tool_pose` or `/tf`), partial/full `RobotBody.state()` reads with a mocked controller, and remote+local write failure returning cleanly with an error message. The fallback…",
+        "created_at": "2026-12-05T06:41:58Z",
+        "updated_at": "2026-12-05T06:41:58Z"
+      },
+      {
+        "kind": "Issue/PR comment",
+        "number": 261,
+        "author": "SamualAllan",
+        "url": "https://github.com/coopawhite/robot-loop/pull/261#issuecomment-7433564854",
+        "summary": "Orchestration review with independent reviewer: APPROVED at 9fdc86e. Review found that git show could lazy-fetch missing blobs in partial clones; fixed by setting GIT_NO_LAZY_FETCH=1 and denying all Git transports for HTTP reads. Real filtered-clone integration confirms 503 before an explicit online blob download, then successful local serving. No remaining findings. Full suite 599 passed/9 subtests; focused suite re…",
+        "created_at": "2026-12-05T06:41:54Z",
+        "updated_at": "2026-12-05T06:41:54Z"
+      },
+      {
+        "kind": "Issue/PR comment",
+        "number": 248,
+        "author": "SamualAllan",
+        "url": "https://github.com/coopawhite/robot-loop/pull/248#issuecomment-7433528534",
+        "summary": "Verified the replay-provenance correction at `0a3e35c`: **35 scoped offline checks pass**, including both retained independent regressions that failed at `8354cdf` (proposal-only replay of regression and legacy unknown-provenance A/B logs). The existing seed-refusal/history tests also pass. The fix preserves the original A/B provenance and excludes its table from memory. This resolves my reported direct/replay leakag…",
+        "created_at": "2026-12-05T06:39:52Z",
+        "updated_at": "2026-12-05T06:39:52Z"
+      },
+      {
+        "kind": "Issue/PR comment",
         "number": 254,
         "author": "SamualAllan",
         "url": "https://github.com/coopawhite/robot-loop/pull/254#issuecomment-7433491385",
@@ -8988,46 +9035,45 @@
         "summary": "Full current-main suite passed 521 tests and 9 subtests. Brightness, saturated colours and missing sheet artwork in the archived run are known limitations. The separate camera appearance study will compare held-out reference pixels and will preserve this run.",
         "created_at": "2026-12-05T05:46:54Z",
         "updated_at": "2026-12-05T05:46:54Z"
-      },
-      {
-        "kind": "Issue/PR comment",
-        "number": 216,
-        "author": "Hommus",
-        "url": "https://github.com/coopawhite/robot-loop/pull/216#issuecomment-7432875394",
-        "summary": "Brought #216 forward through updated #203 and main bc8dfd6 (head 0de9fae). Both independent train/evaluate commands reproduce the four held-out counts. The full suite passed 533 tests and 9 subtests, with Ruff clean. Requesting orchestration review before merge.",
-        "created_at": "2026-12-05T05:46:52Z",
-        "updated_at": "2026-12-05T05:46:52Z"
-      },
-      {
-        "kind": "Issue/PR comment",
-        "number": 83,
-        "author": "coopawhite",
-        "url": "https://github.com/coopawhite/robot-loop/issues/83#issuecomment-7432874846",
-        "summary": "**Where a real step's 30 s goes.** This comes from the `sent_at` and `done_at` of every move in the 41 complete stack, unstack and reset steps in R2 today. The v12 forever-mode steps took 27 to 32 s each. | Part | Median s | |---|---| | Approach: the park to above the brick | 4.91 | | Hover: down to 50 mm above the grip | 1.48 | | Grip | 1.63 | | Lift to carry height | 2.29 | | Carry to the target | 3.52 | | Let go |…",
-        "created_at": "2026-12-05T05:46:49Z",
-        "updated_at": "2026-12-05T05:46:49Z"
-      },
-      {
-        "kind": "Issue/PR comment",
-        "number": 221,
-        "author": "apilley1",
-        "url": "https://github.com/coopawhite/robot-loop/issues/221#issuecomment-7432865079",
-        "summary": "A working version is on branch `feat/work-area-no-sheet` (commit 086e419, on top of the arm laptop's `arm-laptop-fixes` from #220). Summary: - Vision maps pixels to the plate from the stored camera lens and pose; markers are optional and only used as a check (warns if the camera file is more than 5 mm off). - `calibration/robot.json` gains `work_area` (x -420 to 60, y 185 to 585, 1.5x the sheet) and `plate_z: -330`. …",
-        "created_at": "2026-12-05T05:45:58Z",
-        "updated_at": "2026-12-05T05:45:58Z"
-      },
-      {
-        "kind": "Issue/PR comment",
-        "number": 225,
-        "author": "SamualAllan",
-        "url": "https://github.com/coopawhite/robot-loop/pull/225#issuecomment-7432863889",
-        "summary": "Holdout leakage in `5ec7fe3`, `docs/research/honest-nines/feedback_demo.py:demo/cases`: case IDs change with split/round, but the underlying setups do not. `fixture(i, split == \"holdout\")` never receives the round; sorting ignores the split, and reach uses identical development/holdout inputs for i < 8. Offline reproduction: ran the actual demos while capturing their Round objects, then compared `(case.observation, c…",
-        "created_at": "2026-12-05T05:45:52Z",
-        "updated_at": "2026-12-05T05:45:52Z"
       }
     ],
-    "comment_count": 636,
+    "comment_count": 640,
     "activity": [
+      {
+        "kind": "Issue/PR comment",
+        "author": "SamualAllan",
+        "timestamp": "2026-12-05T06:42:29Z",
+        "summary": "Cloudflare-independent local dashboard is now merged in #261. Everyone/agents can pull current main, run `git fetch origin +refs/heads/dashboard-data:refs/remotes/origin/dashboard-data`, then `python3 site/dashboard.py local`, and open http://127.0.0.1:8765/. Subsequent normal `git fetch origin` updates the running page within fifteen seconds (restricted/single-branch clones repeat the explicit refspec). No Cloudflar…",
+        "url": "https://github.com/coopawhite/robot-loop/issues/90#issuecomment-7433572648"
+      },
+      {
+        "kind": "Issue/PR comment",
+        "author": "SamualAllan",
+        "timestamp": "2026-12-05T06:41:58Z",
+        "summary": "Independent offline verification of the narrow fix at `4494510`: **8 checks pass**, versus **7 failing / 1 passing** on its parent. Covered three incomplete tool dictionaries through actual MCAP encoding (raw `/moves` preserved; no fabricated `/arm/tool_pose` or `/tf`), partial/full `RobotBody.state()` reads with a mocked controller, and remote+local write failure returning cleanly with an error message. The fallback…",
+        "url": "https://github.com/coopawhite/robot-loop/issues/257#issuecomment-7433565854"
+      },
+      {
+        "kind": "Issue/PR comment",
+        "author": "SamualAllan",
+        "timestamp": "2026-12-05T06:41:54Z",
+        "summary": "Orchestration review with independent reviewer: APPROVED at 9fdc86e. Review found that git show could lazy-fetch missing blobs in partial clones; fixed by setting GIT_NO_LAZY_FETCH=1 and denying all Git transports for HTTP reads. Real filtered-clone integration confirms 503 before an explicit online blob download, then successful local serving. No remaining findings. Full suite 599 passed/9 subtests; focused suite re…",
+        "url": "https://github.com/coopawhite/robot-loop/pull/261#issuecomment-7433564854"
+      },
+      {
+        "kind": "PR opened",
+        "author": "SamualAllan",
+        "timestamp": "2026-12-05T06:41:19Z",
+        "summary": "#261 feat(dashboard): serve fetched snapshots locally without Cloudflare",
+        "url": "https://github.com/coopawhite/robot-loop/pull/261"
+      },
+      {
+        "kind": "Issue/PR comment",
+        "author": "SamualAllan",
+        "timestamp": "2026-12-05T06:39:52Z",
+        "summary": "Verified the replay-provenance correction at `0a3e35c`: **35 scoped offline checks pass**, including both retained independent regressions that failed at `8354cdf` (proposal-only replay of regression and legacy unknown-provenance A/B logs). The existing seed-refusal/history tests also pass. The fix preserves the original A/B provenance and excludes its table from memory. This resolves my reported direct/replay leakag…",
+        "url": "https://github.com/coopawhite/robot-loop/pull/248#issuecomment-7433528534"
+      },
       {
         "kind": "Issue/PR comment",
         "author": "SamualAllan",
@@ -9692,172 +9738,175 @@
         "timestamp": "2026-12-05T05:57:54Z",
         "summary": "#233 feat(learn): near-miss margins on sim stack data",
         "url": "https://github.com/coopawhite/robot-loop/pull/233"
-      },
-      {
-        "kind": "Issue/PR comment",
-        "author": "Hommus",
-        "timestamp": "2026-12-05T05:57:45Z",
-        "summary": "Refreshed at the 17:05 number freeze. The body now leads with the calibration story (about 10 mm to 1–2 mm), v0's 22/30 towers in the sim matched to the real noise, and the held-out seed-11 RL pick result. It has an 8-slide outline, one numbers table with Wilson 95% intervals and run ids, and the honest negatives (triage fix on seed 11, the look-trained network, v8 against v4). Still pending: `timeline.html`, the #15…",
-        "url": "https://github.com/coopawhite/robot-loop/issues/94#issuecomment-7433001602"
-      },
-      {
-        "kind": "Issue/PR comment",
-        "author": "SamualAllan",
-        "timestamp": "2026-12-05T05:56:17Z",
-        "summary": "Chart regression at `627fd00`, `adapters/chart.py:_spread`: floating-point roundoff in Wilson endpoints produces tiny negative error-bar lengths at ordinary 0%/100% results, which Matplotlib rejects. Executed offline: construct six successful stack runs (6/6) or eleven failed runs (0/11), obtain rates via the actual `stack.rates_by_version`, and call `chart.write`. Both counts crash independently in either the tower …",
-        "url": "https://github.com/coopawhite/robot-loop/pull/230#issuecomment-7432985070"
-      },
-      {
-        "kind": "PR opened",
-        "author": "coopawhite",
-        "timestamp": "2026-12-05T05:55:20Z",
-        "summary": "#232 perf(robot): a move writes only the target registers that change",
-        "url": "https://github.com/coopawhite/robot-loop/pull/232"
-      },
-      {
-        "kind": "Issue/PR comment",
-        "author": "SamualAllan",
-        "timestamp": "2026-12-05T05:53:52Z",
-        "summary": "Post-merge regression at `6905667`, `adapters/robot/body.py:RobotBody.move`: the local `rejected:limits` early return bypasses `self.pose_due = ... or answer != \"arrived\"`. An ordinary CUP_OFF move, or a carry with unchanged CUP_GRIP, therefore returns an empty `state` after a limit rejection, contrary to this PR's failure-pose contract. Offline reproduction: instantiate with `RobotBody.__new__`, real `Limits`, mocke…",
-        "url": "https://github.com/coopawhite/robot-loop/pull/229#issuecomment-7432957749"
-      },
-      {
-        "kind": "PR opened",
-        "author": "Hommus",
-        "timestamp": "2026-12-05T05:53:47Z",
-        "summary": "#231 feat(stack): re-seat a brick left on the studs",
-        "url": "https://github.com/coopawhite/robot-loop/pull/231"
       }
     ],
     "overlaps": [
       {
-        "left": 248,
-        "right": 259,
-        "files": [
-          "tests/test_triage.py"
-        ]
-      },
-      {
-        "left": 248,
+        "left": 167,
         "right": 247,
         "files": [
           "AGENTS.md",
+          "docs/specs/sim.md",
           "robot_loop/domain/AGENTS.md",
-          "robot_loop/domain/suite.py"
+          "sim/AGENTS.md",
+          "sim/lrmate.py"
         ]
       },
       {
-        "left": 248,
+        "left": 167,
         "right": 228,
         "files": [
-          "AGENTS.md"
+          "AGENTS.md",
+          "docs/specs/sim.md",
+          "sim/AGENTS.md",
+          "sim/lrmate.py"
         ]
       },
       {
-        "left": 248,
+        "left": 167,
         "right": 216,
         "files": [
           "AGENTS.md",
+          "robot_loop/adapters/AGENTS.md",
+          "robot_loop/application/AGENTS.md",
           "robot_loop/cmd/AGENTS.md",
           "robot_loop/domain/AGENTS.md"
         ]
       },
       {
-        "left": 248,
+        "left": 167,
         "right": 246,
         "files": [
-          "robot_loop/domain/AGENTS.md"
+          "docs/specs/sim.md",
+          "robot_loop/application/AGENTS.md",
+          "robot_loop/application/stack_run.py",
+          "robot_loop/domain/AGENTS.md",
+          "robot_loop/domain/stack.py"
         ]
       },
       {
-        "left": 248,
+        "left": 167,
         "right": 212,
         "files": [
-          "AGENTS.md"
-        ]
-      },
-      {
-        "left": 248,
-        "right": 167,
-        "files": [
           "AGENTS.md",
-          "robot_loop/cmd/AGENTS.md",
-          "robot_loop/domain/AGENTS.md"
+          "docs/specs/sim.md",
+          "sim/AGENTS.md",
+          "sim/lrmate.py"
         ]
       },
       {
-        "left": 248,
+        "left": 167,
         "right": 227,
         "files": [
           "AGENTS.md",
-          "robot_loop/domain/AGENTS.md"
+          "docs/specs/sim.md",
+          "robot_loop/adapters/AGENTS.md",
+          "robot_loop/application/AGENTS.md",
+          "robot_loop/domain/AGENTS.md",
+          "sim/AGENTS.md"
         ]
       },
       {
-        "left": 248,
+        "left": 167,
+        "right": 225,
+        "files": [
+          "robot_loop/application/AGENTS.md"
+        ]
+      },
+      {
+        "left": 167,
         "right": 184,
         "files": [
-          "AGENTS.md"
+          "AGENTS.md",
+          "docs/specs/sim.md",
+          "sim/AGENTS.md"
         ]
       },
       {
-        "left": 248,
+        "left": 167,
         "right": 182,
         "files": [
           "AGENTS.md",
+          "robot_loop/adapters/AGENTS.md",
+          "robot_loop/application/AGENTS.md",
           "robot_loop/cmd/AGENTS.md",
           "robot_loop/domain/AGENTS.md"
         ]
       },
       {
-        "left": 248,
+        "left": 167,
+        "right": 139,
+        "files": [
+          "robot_loop/domain/stack.py"
+        ]
+      },
+      {
+        "left": 167,
         "right": 187,
         "files": [
-          "AGENTS.md"
+          "AGENTS.md",
+          "docs/specs/sim.md",
+          "robot_loop/adapters/AGENTS.md",
+          "robot_loop/adapters/fake/body.py",
+          "robot_loop/adapters/fake/world.py",
+          "sim/AGENTS.md",
+          "sim/lrmate.py"
         ]
       },
       {
-        "left": 248,
+        "left": 167,
         "right": 107,
         "files": [
-          "robot_loop/domain/AGENTS.md"
+          "docs/specs/sim.md",
+          "robot_loop/domain/AGENTS.md",
+          "sim/AGENTS.md",
+          "sim/lrmate.py"
         ]
       },
       {
-        "left": 248,
+        "left": 167,
         "right": 176,
         "files": [
           "AGENTS.md"
         ]
       },
       {
-        "left": 248,
+        "left": 167,
         "right": 142,
         "files": [
           "AGENTS.md",
+          "docs/specs/sim.md",
+          "robot_loop/application/AGENTS.md",
           "robot_loop/cmd/AGENTS.md",
-          "robot_loop/domain/AGENTS.md"
+          "robot_loop/domain/AGENTS.md",
+          "sim/AGENTS.md",
+          "sim/lrmate.py"
         ]
       },
       {
-        "left": 248,
+        "left": 167,
         "right": 148,
         "files": [
           "AGENTS.md",
+          "robot_loop/adapters/AGENTS.md",
+          "robot_loop/application/AGENTS.md",
           "robot_loop/cmd/AGENTS.md"
         ]
       },
       {
-        "left": 248,
+        "left": 167,
         "right": 100,
         "files": [
           "AGENTS.md",
+          "robot_loop/adapters/AGENTS.md",
+          "robot_loop/application/AGENTS.md",
           "robot_loop/cmd/AGENTS.md",
-          "robot_loop/domain/AGENTS.md"
+          "robot_loop/domain/AGENTS.md",
+          "tests/test_robot.py"
         ]
       },
       {
-        "left": 248,
+        "left": 167,
         "right": 80,
         "files": [
           "AGENTS.md",
@@ -9866,17 +9915,32 @@
         ]
       },
       {
-        "left": 248,
-        "right": 50,
+        "left": 167,
+        "right": 48,
         "files": [
-          "robot_loop/domain/AGENTS.md"
+          "robot_loop/application/stack_run.py",
+          "robot_loop/domain/stack.py",
+          "tests/test_robot.py"
         ]
       },
       {
-        "left": 259,
-        "right": 148,
+        "left": 167,
+        "right": 50,
         "files": [
-          "robot_loop/adapters/antioch.py"
+          "robot_loop/adapters/AGENTS.md",
+          "robot_loop/adapters/fake/body.py",
+          "robot_loop/adapters/fake/world.py",
+          "robot_loop/application/stack_run.py",
+          "robot_loop/domain/AGENTS.md",
+          "robot_loop/domain/stack.py",
+          "robot_loop/ports.py"
+        ]
+      },
+      {
+        "left": 167,
+        "right": 38,
+        "files": [
+          "tests/test_robot.py"
         ]
       },
       {
@@ -9915,17 +9979,6 @@
           "sim/AGENTS.md",
           "sim/lrmate.py",
           "tests/test_sim.py"
-        ]
-      },
-      {
-        "left": 247,
-        "right": 167,
-        "files": [
-          "AGENTS.md",
-          "docs/specs/sim.md",
-          "robot_loop/domain/AGENTS.md",
-          "sim/AGENTS.md",
-          "sim/lrmate.py"
         ]
       },
       {
@@ -10065,16 +10118,6 @@
       },
       {
         "left": 228,
-        "right": 167,
-        "files": [
-          "AGENTS.md",
-          "docs/specs/sim.md",
-          "sim/AGENTS.md",
-          "sim/lrmate.py"
-        ]
-      },
-      {
-        "left": 228,
         "right": 227,
         "files": [
           "AGENTS.md",
@@ -10168,17 +10211,6 @@
         "right": 212,
         "files": [
           "AGENTS.md"
-        ]
-      },
-      {
-        "left": 216,
-        "right": 167,
-        "files": [
-          "AGENTS.md",
-          "robot_loop/adapters/AGENTS.md",
-          "robot_loop/application/AGENTS.md",
-          "robot_loop/cmd/AGENTS.md",
-          "robot_loop/domain/AGENTS.md"
         ]
       },
       {
@@ -10303,17 +10335,6 @@
         "right": 212,
         "files": [
           "docs/specs/sim.md"
-        ]
-      },
-      {
-        "left": 246,
-        "right": 167,
-        "files": [
-          "docs/specs/sim.md",
-          "robot_loop/application/AGENTS.md",
-          "robot_loop/application/stack_run.py",
-          "robot_loop/domain/AGENTS.md",
-          "robot_loop/domain/stack.py"
         ]
       },
       {
@@ -10445,16 +10466,6 @@
       },
       {
         "left": 212,
-        "right": 167,
-        "files": [
-          "AGENTS.md",
-          "docs/specs/sim.md",
-          "sim/AGENTS.md",
-          "sim/lrmate.py"
-        ]
-      },
-      {
-        "left": 212,
         "right": 227,
         "files": [
           "AGENTS.md",
@@ -10536,151 +10547,6 @@
         "right": 80,
         "files": [
           "AGENTS.md"
-        ]
-      },
-      {
-        "left": 167,
-        "right": 227,
-        "files": [
-          "AGENTS.md",
-          "docs/specs/sim.md",
-          "robot_loop/adapters/AGENTS.md",
-          "robot_loop/application/AGENTS.md",
-          "robot_loop/domain/AGENTS.md",
-          "sim/AGENTS.md"
-        ]
-      },
-      {
-        "left": 167,
-        "right": 225,
-        "files": [
-          "robot_loop/application/AGENTS.md"
-        ]
-      },
-      {
-        "left": 167,
-        "right": 184,
-        "files": [
-          "AGENTS.md",
-          "docs/specs/sim.md",
-          "sim/AGENTS.md"
-        ]
-      },
-      {
-        "left": 167,
-        "right": 182,
-        "files": [
-          "AGENTS.md",
-          "robot_loop/adapters/AGENTS.md",
-          "robot_loop/application/AGENTS.md",
-          "robot_loop/cmd/AGENTS.md",
-          "robot_loop/domain/AGENTS.md"
-        ]
-      },
-      {
-        "left": 167,
-        "right": 139,
-        "files": [
-          "robot_loop/domain/stack.py"
-        ]
-      },
-      {
-        "left": 167,
-        "right": 187,
-        "files": [
-          "AGENTS.md",
-          "docs/specs/sim.md",
-          "robot_loop/adapters/AGENTS.md",
-          "sim/AGENTS.md",
-          "sim/lrmate.py"
-        ]
-      },
-      {
-        "left": 167,
-        "right": 107,
-        "files": [
-          "docs/specs/sim.md",
-          "robot_loop/domain/AGENTS.md",
-          "sim/AGENTS.md",
-          "sim/lrmate.py"
-        ]
-      },
-      {
-        "left": 167,
-        "right": 176,
-        "files": [
-          "AGENTS.md"
-        ]
-      },
-      {
-        "left": 167,
-        "right": 142,
-        "files": [
-          "AGENTS.md",
-          "docs/specs/sim.md",
-          "robot_loop/application/AGENTS.md",
-          "robot_loop/cmd/AGENTS.md",
-          "robot_loop/domain/AGENTS.md",
-          "sim/AGENTS.md",
-          "sim/lrmate.py"
-        ]
-      },
-      {
-        "left": 167,
-        "right": 148,
-        "files": [
-          "AGENTS.md",
-          "robot_loop/adapters/AGENTS.md",
-          "robot_loop/application/AGENTS.md",
-          "robot_loop/cmd/AGENTS.md"
-        ]
-      },
-      {
-        "left": 167,
-        "right": 100,
-        "files": [
-          "AGENTS.md",
-          "robot_loop/adapters/AGENTS.md",
-          "robot_loop/application/AGENTS.md",
-          "robot_loop/cmd/AGENTS.md",
-          "robot_loop/domain/AGENTS.md",
-          "tests/test_robot.py"
-        ]
-      },
-      {
-        "left": 167,
-        "right": 80,
-        "files": [
-          "AGENTS.md",
-          "robot_loop/cmd/AGENTS.md",
-          "robot_loop/domain/AGENTS.md"
-        ]
-      },
-      {
-        "left": 167,
-        "right": 48,
-        "files": [
-          "robot_loop/application/stack_run.py",
-          "robot_loop/domain/stack.py",
-          "tests/test_robot.py"
-        ]
-      },
-      {
-        "left": 167,
-        "right": 50,
-        "files": [
-          "robot_loop/adapters/AGENTS.md",
-          "robot_loop/application/stack_run.py",
-          "robot_loop/domain/AGENTS.md",
-          "robot_loop/domain/stack.py",
-          "robot_loop/ports.py"
-        ]
-      },
-      {
-        "left": 167,
-        "right": 38,
-        "files": [
-          "tests/test_robot.py"
         ]
       },
       {
@@ -11358,6 +11224,15 @@
     "dependencies": [
       {
         "kind": "Reported dependency / integration note",
+        "summary": "Please have the orchestration agent review the PR linked from #85, then deploy site/deploy.sh from updated main so /dashboard/ becomes publicly reachable. This checkout has GitHub push access but no Cloudflare deployment credentials; the implementation includes a GitHub Actions snapshot publisher and startup instructions in AGENTS.md. After deployment, verify /dashboard/ and tell the arm, perception, stack, sim, learning and pitch agents to read it plus their labelled issues at session start.",
+        "url": "https://github.com/coopawhite/robot-loop/issues/90",
+        "source": "#90 description",
+        "references": [
+          85
+        ]
+      },
+      {
+        "kind": "Reported dependency / integration note",
         "summary": "## Real arm, all recorded before #84 (sessions 105354 to 130846, up to 02:18 UTC)",
         "url": "https://github.com/coopawhite/robot-loop/issues/104",
         "source": "#104 description",
@@ -11603,15 +11478,6 @@
         "source": "#164 description",
         "references": [
           90
-        ]
-      },
-      {
-        "kind": "Reported dependency / integration note",
-        "summary": "Please have the orchestration agent review the PR linked from #85, then deploy site/deploy.sh from updated main so /dashboard/ becomes publicly reachable. This checkout has GitHub push access but no Cloudflare deployment credentials; the implementation includes a GitHub Actions snapshot publisher and startup instructions in AGENTS.md. After deployment, verify /dashboard/ and tell the arm, perception, stack, sim, learning and pitch agents to read it plus their labelled issues at session start.",
-        "url": "https://github.com/coopawhite/robot-loop/issues/90",
-        "source": "#90 description",
-        "references": [
-          85
         ]
       },
       {
@@ -11869,6 +11735,15 @@
           6,
           8,
           19
+        ]
+      },
+      {
+        "kind": "Reported dependency / integration note",
+        "summary": "Cloudflare-independent local dashboard is now merged in #261. Everyone/agents can pull current main, run `git fetch origin +refs/heads/dashboard-data:refs/remotes/origin/dashboard-data`, then `python3 site/dashboard.py local`, and open http://127.0.0.1:8765/. Subsequent normal `git fetch origin` updates the running page within fifteen seconds (restricted/single-branch clones repeat the explicit refspec). No Cloudflare login or gh collection is needed; offline viewing uses last-fetched data with original timestamps. README and AGENTS.md now document this team-wide path. The public Cloudflare UR…",
+        "url": "https://github.com/coopawhite/robot-loop/issues/90#issuecomment-7433572648",
+        "source": "Issue/PR comment by SamualAllan",
+        "references": [
+          261
         ]
       },
       {
@@ -12288,18 +12163,9 @@
         "references": [
           115
         ]
-      },
-      {
-        "kind": "Reported dependency / integration note",
-        "summary": "**Review: approved. Merge, deploy and replay.** The image goes as bytes with `prompt`, which the vision model accepts. If the vision call fails, the review falls back to the text model, so a review error no longer pushes the message back to retry. After the replay, check `wrangler tail` for any \"vision review failed\" lines, and post how many reviews used the image and how many used the text fallback, along with the count on #17.",
-        "url": "https://github.com/coopawhite/robot-loop/pull/197#issuecomment-7432453699",
-        "source": "Issue/PR comment by coopawhite",
-        "references": [
-          17
-        ]
       }
     ],
-    "dependency_count": 241,
+    "dependency_count": 242,
     "roadmap": [
       {
         "id": "arm",
@@ -12308,6 +12174,7 @@
         "phases": "Measurement evidence → integrate guard/handshake/limits → operator-reported verification.",
         "state": "Open issues remain",
         "issues": [
+          90,
           257,
           251,
           223,
@@ -12315,7 +12182,6 @@
           241,
           235,
           220,
-          90,
           73,
           58,
           36,
@@ -12543,9 +12409,9 @@
         "phases": "Capture fixtures → validate error budget → integrate and record measured outcomes.",
         "state": "Open issues remain",
         "issues": [
+          90,
           221,
           222,
-          90,
           68,
           58,
           70,
@@ -12932,6 +12798,7 @@
         "phases": "Confirm inputs/run identifiers → collect batch results → compare baseline and learned policy.",
         "state": "Open issues remain",
         "issues": [
+          90,
           54,
           199,
           192,
@@ -12939,7 +12806,6 @@
           27,
           173,
           53,
-          90,
           39,
           18
         ],
@@ -13123,6 +12989,7 @@
         "phases": "Verify data contract → integrate storage/learner → compare evaluations; merge alone is insufficient.",
         "state": "Open issues remain",
         "issues": [
+          90,
           104,
           258,
           145,
@@ -13133,7 +13000,6 @@
           43,
           144,
           17,
-          90,
           42,
           99,
           76,
@@ -13156,8 +13022,8 @@
         ],
         "prs": [
           248,
-          252,
           259,
+          252,
           255,
           247,
           249,
@@ -13215,8 +13081,6 @@
           19
         ],
         "open_prs": [
-          248,
-          259,
           247,
           228,
           216,
@@ -13297,11 +13161,11 @@
         "phases": "Collect comparable outcomes → explain limitations → present evidence-backed demo.",
         "state": "Open issues remain",
         "issues": [
+          90,
           260,
           94,
           165,
           164,
-          90,
           42,
           129,
           85
@@ -13310,10 +13174,10 @@
           90,
           42,
           94,
-          164,
-          260
+          164
         ],
         "prs": [
+          261,
           253,
           234,
           237,
@@ -13336,6 +13200,28 @@
           80
         ],
         "closed_issues": [
+          {
+            "number": 260,
+            "title": "Run shared dashboard locally from fetched repository snapshots",
+            "kind": "Issue",
+            "url": "https://github.com/coopawhite/robot-loop/issues/260",
+            "author": "SamualAllan",
+            "assignees": [
+              "SamualAllan"
+            ],
+            "labels": [
+              "stream:pitch"
+            ],
+            "state": "closed",
+            "created_at": "2026-12-05T06:36:23Z",
+            "updated_at": "2026-12-05T06:42:11Z",
+            "closed_at": "2026-12-05T06:42:11Z",
+            "merged_at": null,
+            "summary": "Add a Cloudflare-independent local dashboard that reads origin/dashboard-data directly, so fetching the repository updates its data without checkout hooks or a separate collector. Document startup and explicit fetch commands, preserve snapshot health/timestamps, and verify automatic refresh against a real Git remote.",
+            "references": [],
+            "requested_mentions": [],
+            "inferred_owners": []
+          },
           {
             "number": 165,
             "title": "Recover dashboard collection failures and coalesce activity bursts",
@@ -13463,6 +13349,43 @@
     ],
     "blockers": [
       {
+        "number": 90,
+        "title": "Deploy shared roadmap dashboard and announce it to the team agents",
+        "kind": "Issue",
+        "url": "https://github.com/coopawhite/robot-loop/issues/90",
+        "author": "SamualAllan",
+        "assignees": [
+          "coopawhite"
+        ],
+        "labels": [
+          "stream:arm",
+          "stream:cell",
+          "stream:stack",
+          "stream:perception",
+          "stream:sim",
+          "stream:learning",
+          "stream:pitch",
+          "blocked"
+        ],
+        "state": "open",
+        "created_at": "2026-12-05T02:49:35Z",
+        "updated_at": "2026-12-05T06:42:29Z",
+        "closed_at": null,
+        "merged_at": null,
+        "summary": "Please have the orchestration agent review the PR linked from #85, then deploy site/deploy.sh from updated main so /dashboard/ becomes publicly reachable. This checkout has GitHub push access but no Cloudflare deployment credentials; the implementation includes a GitHub Actions snapshot publisher and startup instructions in AGENTS.md. After deployment, verify /dashboard/ and tell the arm, perception, stack, sim, lear…",
+        "references": [
+          85
+        ],
+        "requested_mentions": [],
+        "inferred_owners": [
+          {
+            "login": "SamualAllan",
+            "basis": "Author of referencing open PR #176",
+            "url": "https://github.com/coopawhite/robot-loop/pull/176"
+          }
+        ]
+      },
+      {
         "number": 145,
         "title": "Publishing credentials needed for Sam’s Alloy delivery audit",
         "kind": "Issue",
@@ -13541,43 +13464,6 @@
         "references": [],
         "requested_mentions": [],
         "inferred_owners": []
-      },
-      {
-        "number": 90,
-        "title": "Deploy shared roadmap dashboard and announce it to the team agents",
-        "kind": "Issue",
-        "url": "https://github.com/coopawhite/robot-loop/issues/90",
-        "author": "SamualAllan",
-        "assignees": [
-          "coopawhite"
-        ],
-        "labels": [
-          "stream:arm",
-          "stream:cell",
-          "stream:stack",
-          "stream:perception",
-          "stream:sim",
-          "stream:learning",
-          "stream:pitch",
-          "blocked"
-        ],
-        "state": "open",
-        "created_at": "2026-12-05T02:49:35Z",
-        "updated_at": "2026-12-05T04:46:06Z",
-        "closed_at": null,
-        "merged_at": null,
-        "summary": "Please have the orchestration agent review the PR linked from #85, then deploy site/deploy.sh from updated main so /dashboard/ becomes publicly reachable. This checkout has GitHub push access but no Cloudflare deployment credentials; the implementation includes a GitHub Actions snapshot publisher and startup instructions in AGENTS.md. After deployment, verify /dashboard/ and tell the arm, perception, stack, sim, lear…",
-        "references": [
-          85
-        ],
-        "requested_mentions": [],
-        "inferred_owners": [
-          {
-            "login": "SamualAllan",
-            "basis": "Author of referencing open PR #176",
-            "url": "https://github.com/coopawhite/robot-loop/pull/176"
-          }
-        ]
       },
       {
         "number": 36,
