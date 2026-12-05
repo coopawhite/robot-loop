@@ -1,13 +1,71 @@
 {
   "health": "ok",
-  "last_attempt": "2026-12-05T04:29:20Z",
-  "last_success": "2026-12-05T04:29:37Z",
+  "last_attempt": "2026-12-05T04:29:47Z",
+  "last_success": "2026-12-05T04:30:06Z",
   "error": null,
   "data": {
     "repo": "coopawhite/robot-loop",
     "main_sha": "a79cb7f48457131205150f2a19a508a29fff07e2",
-    "collected_at": "2026-12-05T04:29:37Z",
+    "collected_at": "2026-12-05T04:30:06Z",
     "issues": [
+      {
+        "number": 68,
+        "title": "Sample the khaki band with the colour locked",
+        "kind": "Issue",
+        "url": "https://github.com/coopawhite/robot-loop/issues/68",
+        "author": "coopawhite",
+        "assignees": [
+          "coopawhite"
+        ],
+        "labels": [
+          "stream:perception"
+        ],
+        "state": "open",
+        "created_at": "2026-12-05T02:21:21Z",
+        "updated_at": "2026-12-05T04:29:29Z",
+        "closed_at": null,
+        "merged_at": null,
+        "summary": "The khaki band in `robot_loop/adapters/robot/vision.py` comes from `tests/fixtures/arm/scatter`, which was shot with auto white balance. It needs a khaki shot taken at the locked white balance and exposure, and the band set from it, with a test. The shot is asked for on #21. Perception PR: #47.",
+        "references": [
+          21,
+          47
+        ],
+        "requested_mentions": [],
+        "inferred_owners": []
+      },
+      {
+        "number": 83,
+        "title": "Arm: first attended stack with policy v0",
+        "kind": "Issue",
+        "url": "https://github.com/coopawhite/robot-loop/issues/83",
+        "author": "coopawhite",
+        "assignees": [
+          "apilley1"
+        ],
+        "labels": [
+          "stream:arm"
+        ],
+        "state": "open",
+        "created_at": "2026-12-05T02:38:38Z",
+        "updated_at": "2026-12-05T04:29:28Z",
+        "closed_at": null,
+        "merged_at": null,
+        "summary": "@apilley1 This is the first attended stack on the real arm, with policy v0. It builds the tower at the stack spot: the two khaki tall bricks first, then the two yellow bricks. Your Claude runs it with the `arm-manual-test` skill, which asks before every move. ## When to start Start only after the collision guard from #73 is merged to main and Alastair is happy with it. Until then, the steps below that don't move the …",
+        "references": [
+          37,
+          73
+        ],
+        "requested_mentions": [
+          "apilley1"
+        ],
+        "inferred_owners": [
+          {
+            "login": "Hommus",
+            "basis": "Author of referencing open PR #142",
+            "url": "https://github.com/coopawhite/robot-loop/pull/142"
+          }
+        ]
+      },
       {
         "number": 164,
         "title": "Dashboard: live Three.js robot pose panel",
@@ -87,39 +145,6 @@
             "login": "micahvdk",
             "basis": "Author of referencing open PR #80",
             "url": "https://github.com/coopawhite/robot-loop/pull/80"
-          }
-        ]
-      },
-      {
-        "number": 83,
-        "title": "Arm: first attended stack with policy v0",
-        "kind": "Issue",
-        "url": "https://github.com/coopawhite/robot-loop/issues/83",
-        "author": "coopawhite",
-        "assignees": [
-          "apilley1"
-        ],
-        "labels": [
-          "stream:arm"
-        ],
-        "state": "open",
-        "created_at": "2026-12-05T02:38:38Z",
-        "updated_at": "2026-12-05T04:24:54Z",
-        "closed_at": null,
-        "merged_at": null,
-        "summary": "@apilley1 This is the first attended stack on the real arm, with policy v0. It builds the tower at the stack spot: the two khaki tall bricks first, then the two yellow bricks. Your Claude runs it with the `arm-manual-test` skill, which asks before every move. ## When to start Start only after the collision guard from #73 is merged to main and Alastair is happy with it. Until then, the steps below that don't move the …",
-        "references": [
-          37,
-          73
-        ],
-        "requested_mentions": [
-          "apilley1"
-        ],
-        "inferred_owners": [
-          {
-            "login": "Hommus",
-            "basis": "Author of referencing open PR #142",
-            "url": "https://github.com/coopawhite/robot-loop/pull/142"
           }
         ]
       },
@@ -443,31 +468,6 @@
             "url": "https://github.com/coopawhite/robot-loop/pull/148"
           }
         ]
-      },
-      {
-        "number": 68,
-        "title": "Sample the khaki band with the colour locked",
-        "kind": "Issue",
-        "url": "https://github.com/coopawhite/robot-loop/issues/68",
-        "author": "coopawhite",
-        "assignees": [
-          "coopawhite"
-        ],
-        "labels": [
-          "stream:perception"
-        ],
-        "state": "open",
-        "created_at": "2026-12-05T02:21:21Z",
-        "updated_at": "2026-12-05T04:14:03Z",
-        "closed_at": null,
-        "merged_at": null,
-        "summary": "The khaki band in `robot_loop/adapters/robot/vision.py` comes from `tests/fixtures/arm/scatter`, which was shot with auto white balance. It needs a khaki shot taken at the locked white balance and exposure, and the band set from it, with a test. The shot is asked for on #21. Perception PR: #47.",
-        "references": [
-          21,
-          47
-        ],
-        "requested_mentions": [],
-        "inferred_owners": []
       },
       {
         "number": 53,
@@ -1016,8 +1016,8 @@
           "tests/test_sync_sim.py"
         ],
         "files_complete": true,
-        "mergeability": "unknown",
-        "mergeable_state": "unknown",
+        "mergeability": "mergeable",
+        "mergeable_state": "clean",
         "draft": false,
         "head": "feat/alloy-delivery-audit",
         "base": "main",
@@ -1045,8 +1045,8 @@
           "tests/test_stack.py"
         ],
         "files_complete": true,
-        "mergeability": "unknown",
-        "mergeable_state": "unknown",
+        "mergeability": "mergeable",
+        "mergeable_state": "clean",
         "draft": true,
         "head": "fix/aim-at-brick-below",
         "base": "main",
@@ -1531,8 +1531,8 @@
           "vendor/lr_mate_starter/event_2026-12-05/arm_log_midday/realarm_runs/README.md"
         ],
         "files_complete": true,
-        "mergeability": "unknown",
-        "mergeable_state": "unknown",
+        "mergeability": "conflicting",
+        "mergeable_state": "dirty",
         "draft": true,
         "head": "data/arm-log-2026-12-05",
         "base": "main",
@@ -1598,8 +1598,8 @@
           "vendor/lr_mate_starter/event_2026-12-05/buildloop/tests/test_buildloop_perception.py"
         ],
         "files_complete": true,
-        "mergeability": "unknown",
-        "mergeable_state": "unknown",
+        "mergeability": "mergeable",
+        "mergeable_state": "clean",
         "draft": true,
         "head": "feat/buildloop-kit",
         "base": "main",
@@ -1641,8 +1641,8 @@
           "tests/test_reliability.py"
         ],
         "files_complete": true,
-        "mergeability": "unknown",
-        "mergeable_state": "unknown",
+        "mergeability": "conflicting",
+        "mergeable_state": "dirty",
         "draft": true,
         "head": "micah/issue-42-reliability-dashboard",
         "base": "main",
@@ -1685,8 +1685,8 @@
           "tests/test_stack.py"
         ],
         "files_complete": true,
-        "mergeability": "unknown",
-        "mergeable_state": "unknown",
+        "mergeability": "conflicting",
+        "mergeable_state": "dirty",
         "draft": true,
         "head": "fix/stack-aim-park",
         "base": "main",
@@ -1745,8 +1745,8 @@
           "tests/test_stack.py"
         ],
         "files_complete": true,
-        "mergeability": "unknown",
-        "mergeable_state": "unknown",
+        "mergeability": "conflicting",
+        "mergeable_state": "dirty",
         "draft": true,
         "head": "feat/camera-correction-loop",
         "base": "main",
@@ -1782,8 +1782,8 @@
           "vendor/lr_mate_starter/python/robot_client.py"
         ],
         "files_complete": true,
-        "mergeability": "unknown",
-        "mergeable_state": "unknown",
+        "mergeability": "conflicting",
+        "mergeable_state": "dirty",
         "draft": true,
         "head": "fix/read-back-target-registers",
         "base": "main",
@@ -5119,6 +5119,24 @@
     "comments": [
       {
         "kind": "Issue/PR comment",
+        "number": 68,
+        "author": "coopawhite",
+        "url": "https://github.com/coopawhite/robot-loop/issues/68#issuecomment-7431874132",
+        "summary": "#163 fixes the overlap reported here. A pixel in both bands goes to the colour more common around it, and `find_bricks` keeps one kind at each place. A test renders a khaki top at HSV (18, 110, 160) and checks that `look` returns one khaki brick and no yellow. This issue stays open for what it asks first: setting the khaki band from a khaki shot taken with the colour locked. The `khaki_1` shot on #21 will provide tha…",
+        "created_at": "2026-12-05T04:29:29Z",
+        "updated_at": "2026-12-05T04:29:29Z"
+      },
+      {
+        "kind": "Issue/PR comment",
+        "number": 83,
+        "author": "coopawhite",
+        "url": "https://github.com/coopawhite/robot-loop/issues/83#issuecomment-7431873856",
+        "summary": "@apilley1 Main has the vision fix (#163, `a79cb7f`). `look` keeps the wider khaki band that sees khaki under the laptop's light. It reads one colour for each pixel and one kind for each place, so one brick never comes back as both khaki and yellow. Two bricks touching end to end come back as two, and a khaki brick reads its own level. Each line is one PowerShell command. Run them in order from your home folder, in th…",
+        "created_at": "2026-12-05T04:29:27Z",
+        "updated_at": "2026-12-05T04:29:27Z"
+      },
+      {
+        "kind": "Issue/PR comment",
         "number": 164,
         "author": "SamualAllan",
         "url": "https://github.com/coopawhite/robot-loop/issues/164#issuecomment-7431867483",
@@ -5998,28 +6016,24 @@
         "summary": "Seed-7 four-policy evaluation started: 3fa694ee3a11422498e2e5517f4b1c95, main 44e3908, 30 cycles, network v4 plus JSON v2/v3 and v0, timeout 75m, same warm session. CLI correction: scenario collect showed --set tables=policies/v2.json,policies/v3.json expands into TWO separate runs, not one four-policy comparison. I submitted one exact row instead: --rows '[{\"seed\":7,\"cycles\":30,\"policy\":\"policies/v4.json\",\"tables\":\"…",
         "created_at": "2026-12-05T03:26:01Z",
         "updated_at": "2026-12-05T03:26:01Z"
-      },
-      {
-        "kind": "Issue/PR comment",
-        "number": 90,
-        "author": "SamualAllan",
-        "url": "https://github.com/coopawhite/robot-loop/issues/90#issuecomment-7431050240",
-        "summary": "Independent review of #98 is complete with no code findings (review posted on the PR); #99 is fixed upstream and closed. Full integrated tests are finishing before merge. The reviewer also verified the shared JSON in Firefox under the production CSP, but confirmed the live dashboard page/assets still return 404. @coopawhite please prepare the site/deploy.sh publish from main after #98 lands and report its revision he…",
-        "created_at": "2026-12-05T03:25:43Z",
-        "updated_at": "2026-12-05T03:25:43Z"
-      },
-      {
-        "kind": "Issue/PR comment",
-        "number": 98,
-        "author": "SamualAllan",
-        "url": "https://github.com/coopawhite/robot-loop/pull/98#issuecomment-7431047189",
-        "summary": "Orchestration review at bdc02f4, with an independent review agent: no actionable code findings. The reviewer verified 15 collector tests, the exact workflow bootstrap/update commands against an isolated Git remote (only data.json published), 18 Firefox desktop checks plus mobile layout, and an actual Firefox fetch of public raw-GitHub JSON under the production CSP (CORS succeeds and stale status is shown). Text/link …",
-        "created_at": "2026-12-05T03:25:29Z",
-        "updated_at": "2026-12-05T03:25:29Z"
       }
     ],
-    "comment_count": 400,
+    "comment_count": 402,
     "activity": [
+      {
+        "kind": "Issue/PR comment",
+        "author": "coopawhite",
+        "timestamp": "2026-12-05T04:29:29Z",
+        "summary": "#163 fixes the overlap reported here. A pixel in both bands goes to the colour more common around it, and `find_bricks` keeps one kind at each place. A test renders a khaki top at HSV (18, 110, 160) and checks that `look` returns one khaki brick and no yellow. This issue stays open for what it asks first: setting the khaki band from a khaki shot taken with the colour locked. The `khaki_1` shot on #21 will provide tha…",
+        "url": "https://github.com/coopawhite/robot-loop/issues/68#issuecomment-7431874132"
+      },
+      {
+        "kind": "Issue/PR comment",
+        "author": "coopawhite",
+        "timestamp": "2026-12-05T04:29:27Z",
+        "summary": "@apilley1 Main has the vision fix (#163, `a79cb7f`). `look` keeps the wider khaki band that sees khaki under the laptop's light. It reads one colour for each pixel and one kind for each place, so one brick never comes back as both khaki and yellow. Two bricks touching end to end come back as two, and a khaki brick reads its own level. Each line is one PowerShell command. Run them in order from your home folder, in th…",
+        "url": "https://github.com/coopawhite/robot-loop/issues/83#issuecomment-7431873856"
+      },
       {
         "kind": "Issue/PR comment",
         "author": "SamualAllan",
@@ -6705,20 +6719,6 @@
         "timestamp": "2026-12-05T03:44:20Z",
         "summary": "**Review at a0739424: fix first.** SamualAllan's findings are cleared. The three in https://github.com/coopawhite/robot-loop/issues/73#issuecomment-7430984031 are still open at this head: 1. **The plan points the camera into the rail.** `TURN_HEIGHT_MM = 200` puts the camera centre at about 305 mm, inside the rail band. `wrist(90)` returns -90, which points the camera toward +Y. On the real `calibration/robot.json`, …",
         "url": "https://github.com/coopawhite/robot-loop/pull/100#issuecomment-7431299985"
-      },
-      {
-        "kind": "Issue/PR comment",
-        "author": "SamualAllan",
-        "timestamp": "2026-12-05T03:43:55Z",
-        "summary": "Scoped independent recheck at `38ed259`: the new opt-in design clears my #116 integration finding for the default RL path. Static inspection confirms `SimBody` restores `camera_error` / `noise_mm`, and `FastStack` preserves main's `landing` / `tower_act` implementation rather than mixing the two observation contracts. Executed six selected offline checks against isolated source: default look equivalence, #116's landi…",
-        "url": "https://github.com/coopawhite/robot-loop/pull/107#issuecomment-7431294931"
-      },
-      {
-        "kind": "PR opened",
-        "author": "coopawhite",
-        "timestamp": "2026-12-05T03:43:42Z",
-        "summary": "#128 docs: pitch results page with the numbers and run ids so far",
-        "url": "https://github.com/coopawhite/robot-loop/pull/128"
       }
     ],
     "overlaps": [
@@ -7008,11 +7008,12 @@
     "dependencies": [
       {
         "kind": "Reported dependency / integration note",
-        "summary": "Adding a Three.js panel to the shared dashboard using the measured cell model, actual FANUC joint-angle input, and explicit waiting/stale/replay states. The panel will consume a documented read-only telemetry feed; development and verification use offline fixtures only. Real-controller feed activation belongs to the arm laptop, and public deployment depends on #90.",
-        "url": "https://github.com/coopawhite/robot-loop/issues/164",
-        "source": "#164 description",
+        "summary": "The khaki band in `robot_loop/adapters/robot/vision.py` comes from `tests/fixtures/arm/scatter`, which was shot with auto white balance. It needs a khaki shot taken at the locked white balance and exposure, and the band set from it, with a test. The shot is asked for on #21. Perception PR: #47.",
+        "url": "https://github.com/coopawhite/robot-loop/issues/68",
+        "source": "#68 description",
         "references": [
-          90
+          21,
+          47
         ]
       },
       {
@@ -7022,6 +7023,15 @@
         "source": "#83 description",
         "references": [
           73
+        ]
+      },
+      {
+        "kind": "Reported dependency / integration note",
+        "summary": "Adding a Three.js panel to the shared dashboard using the measured cell model, actual FANUC joint-angle input, and explicit waiting/stale/replay states. The panel will consume a documented read-only telemetry feed; development and verification use offline fixtures only. Real-controller feed activation belongs to the arm laptop, and public deployment depends on #90.",
+        "url": "https://github.com/coopawhite/robot-loop/issues/164",
+        "source": "#164 description",
+        "references": [
+          90
         ]
       },
       {
@@ -7106,16 +7116,6 @@
         "source": "#90 description",
         "references": [
           85
-        ]
-      },
-      {
-        "kind": "Reported dependency / integration note",
-        "summary": "The khaki band in `robot_loop/adapters/robot/vision.py` comes from `tests/fixtures/arm/scatter`, which was shot with auto white balance. It needs a khaki shot taken at the locked white balance and exposure, and the band set from it, with a test. The shot is asked for on #21. Perception PR: #47.",
-        "url": "https://github.com/coopawhite/robot-loop/issues/68",
-        "source": "#68 description",
-        "references": [
-          21,
-          47
         ]
       },
       {
@@ -7334,6 +7334,16 @@
           6,
           8,
           19
+        ]
+      },
+      {
+        "kind": "Reported dependency / integration note",
+        "summary": "#163 fixes the overlap reported here. A pixel in both bands goes to the colour more common around it, and `find_bricks` keeps one kind at each place. A test renders a khaki top at HSV (18, 110, 160) and checks that `look` returns one khaki brick and no yellow. This issue stays open for what it asks first: setting the khaki band from a khaki shot taken with the colour locked. The `khaki_1` shot on #21 will provide that, and its pictures will show whether the band's floor at hue 10 is needed.",
+        "url": "https://github.com/coopawhite/robot-loop/issues/68#issuecomment-7431874132",
+        "source": "Issue/PR comment by coopawhite",
+        "references": [
+          21,
+          163
         ]
       },
       {
@@ -7936,18 +7946,9 @@
           73,
           84
         ]
-      },
-      {
-        "kind": "Reported dependency / integration note",
-        "summary": "Please retain an append-only local interrupted-attempt/audit record with the completed move responses, timestamps, pre-image and camera error, while leaving the outcome explicitly unjudged and excluded from training/success statistics. The regression should assert no further movement, no fabricated success/failure label, and durable retention after a post-move camera loss. A pre-move dropout can still produce no attempt. This is static code/test-path review, not an executed hardware or fake-controller check; #73's real-arm hold remains.",
-        "url": "https://github.com/coopawhite/robot-loop/pull/81#issuecomment-7430428693",
-        "source": "Issue/PR comment by SamualAllan",
-        "references": [
-          73
-        ]
       }
     ],
-    "dependency_count": 162,
+    "dependency_count": 163,
     "roadmap": [
       {
         "id": "arm",
@@ -8166,8 +8167,8 @@
         "phases": "Capture fixtures → validate error budget → integrate and record measured outcomes.",
         "state": "Open issues remain",
         "issues": [
-          90,
           68,
+          90,
           58,
           70,
           69,
