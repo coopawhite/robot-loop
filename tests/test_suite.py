@@ -67,6 +67,19 @@ def test_a_cell_round_trips_through_its_lrmate_batch_row():
     assert suite.cell_from_params({"seed": 7, "camera": "real"}).layout == "fixed"
 
 
+@pytest.mark.parametrize(("params", "physics"), [({}, "nominal"), ({"physics": "random"}, "random")])
+def test_a_cells_physics_is_lrmate_batchs_and_runs_without_one_ran_nominal(params, physics):
+    import inspect
+
+    import sim.lrmate
+
+    assert inspect.signature(sim.lrmate.lrmate_batch).parameters["physics"].default == suite.PHYSICS[0]
+    assert {c.physics for c in suite.cells()} == {suite.PHYSICS[0]}
+    assert suite.cell_from_params({"seed": 7} | params).physics == physics
+    with pytest.raises(ValueError, match="physics"):
+        suite.Cell(7, "servo", physics="wild")
+
+
 def episode(id, batch_id="", dx=0.0):
     return Episode(id, "sim", 0, "2026-12-05T00:00:00+00:00", CUBE, Target(-200.0, 600.0), Correction(dx, 0.0), "placed",
                    batch_id=batch_id)

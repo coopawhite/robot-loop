@@ -107,6 +107,16 @@ def add_block(stage, path, mesh, at):
     return prim
 
 
+def set_brick_physics(prim, mass_kg, static_friction, dynamic_friction):
+    """Overrides a CAD part's mass through its MassAPI and its PLA_physics material's friction, on the stage that references it."""
+    from pxr import UsdPhysics
+
+    UsdPhysics.MassAPI(prim).GetMassAttr().Set(float(mass_kg))
+    material = UsdPhysics.MaterialAPI(prim.GetChild("Looks").GetChild("PLA_physics"))
+    material.GetStaticFrictionAttr().Set(float(static_friction))
+    material.GetDynamicFrictionAttr().Set(float(dynamic_friction))
+
+
 def tune_physics(device="", fabric=False, threads=-1) -> dict:
     """Sets the physics device (cpu or cuda), Fabric and PhysX's CPU threads before the cell is built, and returns what is in effect.
 

@@ -35,6 +35,7 @@ class BlockKind:
     cup_room_across: float  # the same, across it
     model: str  # STEP file, from the repo root
     mesh: str  # USD file, from the repo root
+    min_press: float = 0.0  # how far below the top the lip must press to lift the block, when above 0
 
 
 @dataclass(frozen=True)

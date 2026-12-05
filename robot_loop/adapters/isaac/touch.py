@@ -75,10 +75,12 @@ def stud_under_lip(along, across, kind: BlockKind) -> bool:
 
 
 def grips(lip_mm, block_centre_mm, yaw_deg, block_top_mm, kind: BlockKind, tilt_deg) -> bool:
-    """The suction rule: the lip lands within the block's cup room, on its flat top, inside the plunger's travel."""
+    """The suction rule: the lip lands within the block's cup room, on its flat top, inside the plunger's travel,
+    and at least the kind's min_press below the top when that is above 0."""
     offset = (lip_mm[0] - block_centre_mm[0], lip_mm[1] - block_centre_mm[1])
+    highest = block_top_mm + 2.0 if kind.min_press == 0 else block_top_mm - kind.min_press
     return (
         in_cup_room(offset, yaw_deg, kind)
         and tilt_deg <= 5.0
-        and block_top_mm - PLUNGER_MM <= lip_mm[2] <= block_top_mm + 2.0
+        and block_top_mm - PLUNGER_MM <= lip_mm[2] <= highest
     )

@@ -10,7 +10,7 @@ CONFIG = antioch.SimulationConfig(
 )
 
 
-def build(out, speed=1.0, seed=0, full_size=True):
+def build(out, speed=1.0, seed=0, full_size=True, physics=None):
     import random
 
     import omni.log
@@ -20,7 +20,7 @@ def build(out, speed=1.0, seed=0, full_size=True):
     omni.log.get_log().set_channel_level(
         "omni.physx.plugin", omni.log.Level.ERROR, omni.log.SettingBehavior.OVERRIDE
     )
-    return SimBody(SimCell(), out=out, speed=speed, rng=random.Random(seed), full_size=full_size)
+    return SimBody(SimCell(physics=physics), out=out, speed=speed, rng=random.Random(seed), full_size=full_size)
 
 
 @antioch.scenario(tags=["lrmate", "rl"], capture=False, config=CONFIG)
@@ -150,11 +150,13 @@ def rl_stack_eval(
     tables: str = antioch.param("", description="Comma-separated table policy files to compare as well, such as policies/v3.json"),
     speed: float = antioch.param(5.0, ge=0.5, le=10.0, description="Move speed as a multiple of 100 mm/s"),
     camera: str = antioch.param("servo", description="The camera error: servo for the 8 to 12 mm marker bias, look for the look pipeline's 1.3 mm noise"),
+    physics: str = antioch.param("random", description="random draws brick mass, friction, cup room and each grip's press from the seed; nominal keeps the CAD values"),
 ) -> None:
     """The full arm builds towers with version 0, any table policies and the network policy, each cycle from the same layout and camera error."""
     import random
     import tarfile
     from collections import defaultdict
+    from dataclasses import asdict, replace
     from pathlib import Path
 
     from robot_loop.adapters import block_file, local, net_policy
@@ -163,11 +165,13 @@ def rl_stack_eval(
     from robot_loop.application.publish import publish_telemetry
     from robot_loop.application.stack_run import run_cycles
     from robot_loop.domain import stack
+    from robot_loop.domain.physics import draw
     from robot_loop.domain.policy import Policy
 
+    drawn = draw(physics, seed, block_file.load())
     out = Path("outputs/rl-eval") / run.scenario_run_id
     bias, noise = camera_model(camera)
-    body = build(out / "shots", speed=speed, seed=seed, full_size=False)
+    body = build(out / "shots", speed=speed, seed=seed, full_size=False, physics=drawn)
     cal = calibration.load("calibration/robot.json")
     tower = stack.Tower(stack.ORDER, cal.stack, cal.targets, block_file.load())
     net = (
@@ -187,6 +191,8 @@ def rl_stack_eval(
             body.rng = random.Random(seed * 1000 + cycle + 500)
             body.camera_error = bias(rng)
             body.noise_mm = noise
+            if drawn is not None:
+                body.sim.physics, body.presses = replace(drawn, seed=seed * 1000 + cycle), []
             body.scatter(tower.free, rng)
             rows = out / name / "runs" / "sim" / f"{run.scenario_run_id}.jsonl"
             sink = local.Folder(out / name / "telemetry")
@@ -212,6 +218,8 @@ def rl_stack_eval(
             "placed_by_level": {k: f"{sum(r)}/{len(r)}" for k, r in sorted(by_level.items())},
         }
     run.add_results(results)
+    if drawn is not None:
+        run.add_result("drawn_physics", asdict(drawn))
     zero, trained = results["version_0"], results[f"net_v{net.version}"]
     run.check("every version runs every cycle", all(r["stack_runs"] == cycles for r in results.values()))
     run.check(

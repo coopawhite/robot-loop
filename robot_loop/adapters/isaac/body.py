@@ -34,6 +34,7 @@ from robot_loop.adapters.robot.vision import (
 from robot_loop.domain import camera
 from robot_loop.domain.model import Block, BlockKind, Target
 from robot_loop.domain.moves import CUP_GRIP, seats
+from robot_loop.domain.physics import Physics, min_press, with_physics
 from robot_loop.domain.stack import ON_SPOT_MM, kind_of
 
 NOISE_MODEL = Path("vendor/lr_mate_starter/event_2026-12-05/cell/noise_model.json")
@@ -120,7 +121,8 @@ def real_camera(rng: random.Random, path=NOISE_MODEL) -> tuple[tuple[float, floa
 class SimCell:
     """The stage: cell, table, light, one prim per brick in blocks.json, both cameras and the arm's kinematics."""
 
-    def __init__(self, urdf=cell.URDF):
+    def __init__(self, urdf=cell.URDF, physics: Physics | None = None):
+        """physics, when given, sets each brick's mass, friction and cup room before the first step, and a minimum press per grip."""
         import antioch
         from isaacsim.core.experimental.prims import Articulation, RigidPrim
         from pxr import Gf, UsdLux, UsdShade
@@ -141,6 +143,7 @@ class SimCell:
             shader = UsdShade.Shader(prim.GetChild("Looks").GetChild("visual").GetChild("shader"))
             if shader:
                 shader.GetInput("diffuseColor").Set(Gf.Vec3f(*COLOURS[self.kinds[name].colour]))
+        self.set_physics(physics)
         self.origin = np.array(
             cell.world_matrix(
                 cell.find_prim(self.stage, "fanuc_world")
@@ -174,6 +177,15 @@ class SimCell:
         )
         self.blocks = {name: RigidPrim(f"/World/blocks/{name}") for name in self.block_prims}
         self.arm = load_arm(urdf)
+
+    def set_physics(self, physics: Physics | None) -> None:
+        """Applies a physics draw to the bricks' prims and to the kinds the suction rule reads; None leaves both as built."""
+        self.physics = physics
+        if physics is None:
+            return
+        self.kinds = with_physics(self.kinds, physics)
+        for name, prim in self.block_prims.items():
+            cell.set_brick_physics(prim, physics.mass_g[name] / 1000.0, physics.static_friction, physics.dynamic_friction)
 
     def _camera(self, name):
         from isaacsim.sensors.experimental.rtx import CameraSensor, RtxCamera
@@ -253,6 +265,7 @@ class SimBody:
         self.full_size = full_size
         self.shots: list[dict[str, Path]] = []
         self.frames: list[dict[str, np.ndarray]] = []  # the last two snapshots
+        self.presses: list[float] = []  # the minimum press drawn for each grip, under random physics
         self.lip = np.array(lip_world(PR21["x"], PR21["y"], 100.0))
         self.angle = 0.0
         j1 = math.atan2(PR21["y"], PR21["x"])
@@ -293,6 +306,7 @@ class SimBody:
         if self.held is not None and cup != CUP_GRIP:
             self._release()
         elif self.held is None and cup == CUP_GRIP:
+            self._draw_press()
             self._try_grip()
         return "arrived"
 
@@ -338,6 +352,13 @@ class SimBody:
     def see(self) -> None:
         """Makes look find the bricks with the real vision in both cameras' rendered frames, read through the camera files."""
         self.vision = make_vision(calibration.load(CALIBRATION), [self.sim.setups[c] for c in CAMERAS], self.sim.kinds)
+
+    def _draw_press(self) -> None:
+        """Sets the next grip's minimum press from the physics draw; nominal physics leaves the kinds alone."""
+        if self.sim.physics is None:
+            return
+        self.presses.append(min_press(self.sim.physics, len(self.presses)))
+        self.sim.kinds = with_physics(self.sim.kinds, self.sim.physics, self.presses[-1])
 
     def visible(self) -> list[Block]:
         """The true pose of every brick on the table that no other brick or the cup hides."""

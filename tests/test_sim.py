@@ -142,6 +142,46 @@ def test_suction_needs_a_flat_top_inside_the_plungers_travel(lip_z, tilt):
 
 
 @pytest.mark.parametrize(
+    ("min_press", "press", "lifts"), [(0.0, -1.0, True), (0.0, 5.0, True), (6.0, 5.0, False), (6.0, 6.0, True), (3.0, 5.0, True)]
+)
+def test_suction_needs_the_lip_pressed_at_least_the_kinds_minimum_below_the_top(min_press, press, lifts):
+    k = replace(YELLOW, min_press=min_press)
+    assert grips((-200, 300, TOP - press), (-200, 300, 30), 0, TOP, k, 0.0) is lifts
+
+
+@pytest.mark.parametrize(("mode", "writes"), [("nominal", 0), ("random", 4)])
+def test_physics_is_random_by_default_and_nominal_leaves_the_stage_and_grips_as_built(monkeypatch, mode, writes):
+    import inspect
+    from types import SimpleNamespace
+
+    import sim.lrmate
+    import sim.rl
+    from robot_loop.adapters.isaac import body as isaac_body
+    from robot_loop.domain.physics import draw, min_press
+
+    for scenario in (sim.lrmate.lrmate_batch, sim.rl.rl_stack_eval):
+        assert inspect.signature(scenario).parameters["physics"].default == "random"
+    calls = []
+    monkeypatch.setattr(isaac_body.cell, "set_brick_physics", lambda *a: calls.append(a))
+    cell = SimpleNamespace(kinds=KINDS, block_prims={n: n for n in KINDS})
+    drawn = draw(mode, 7, KINDS)
+    isaac_body.SimCell.set_physics(cell, drawn)
+    body = isaac_body.SimBody.__new__(isaac_body.SimBody)
+    body.sim, body.presses = cell, []
+    body._draw_press()
+    body._draw_press()
+    assert len(calls) == writes
+    if drawn is None:
+        assert cell.kinds is KINDS and body.presses == []
+    else:
+        assert {c[0]: c[1:] for c in calls} == {
+            n: (drawn.mass_g[n] / 1000, drawn.static_friction, drawn.dynamic_friction) for n in KINDS
+        }
+        assert body.presses == [min_press(drawn, 0), min_press(drawn, 1)]
+        assert {k.min_press for k in cell.kinds.values()} == {body.presses[-1]}
+
+
+@pytest.mark.parametrize(
     ("extra", "room"), [({}, (10.2, 10.2)), ({"cup_room_along_mm": 20.0, "cup_room_across_mm": 9.0}, (20.0, 9.0))]
 )
 def test_the_cup_room_along_and_across_comes_from_blocks_json(extra, room):

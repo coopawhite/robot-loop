@@ -12,7 +12,7 @@ CONFIG = antioch.SimulationConfig(
 KIT_CACHE = "/opt/kit-cache"
 
 
-def build(out, speed=1.0, seed=0, full_size=True):
+def build(out, speed=1.0, seed=0, full_size=True, physics=None):
     import random
 
     import omni.log
@@ -22,7 +22,7 @@ def build(out, speed=1.0, seed=0, full_size=True):
     omni.log.get_log().set_channel_level(
         "omni.physx.plugin", omni.log.Level.ERROR, omni.log.SettingBehavior.OVERRIDE
     )
-    return SimBody(SimCell(), out=out, speed=speed, rng=random.Random(seed), full_size=full_size)
+    return SimBody(SimCell(physics=physics), out=out, speed=speed, rng=random.Random(seed), full_size=full_size)
 
 
 @antioch.scenario(tags=["lrmate", "validation"], capture=False, config=CONFIG, kit_cache=KIT_CACHE)
@@ -381,6 +381,7 @@ def lrmate_batch(
     layout: str = antioch.param(
         "jittered", description="Stack runs start near the free spots (jittered), on them (fixed) or anywhere on the sheet"
     ),
+    physics: str = antioch.param("random", description="random draws brick mass, friction, cup room and each grip's press from the seed; nominal keeps the CAD values"),
 ) -> None:
     """A batch of single-brick attempts (task place), or of stack runs each followed by an unstack run (task stack).
 
@@ -389,6 +390,7 @@ def lrmate_batch(
     import tarfile
     import time
     from collections import Counter, defaultdict
+    from dataclasses import asdict
     from pathlib import Path
 
     from robot_loop.adapters import block_file, local
@@ -399,6 +401,7 @@ def lrmate_batch(
     from robot_loop.application.publish import publish_telemetry
     from robot_loop.application.stack_run import run_cycles
     from robot_loop.domain import cell, log, stack, suite
+    from robot_loop.domain.physics import draw
     from robot_loop.domain.policy import Policy, from_json
 
     if task not in ("place", "stack"):
@@ -407,10 +410,11 @@ def lrmate_batch(
         raise ValueError(f"layout must be one of {cell.LAYOUTS}, not {layout!r}")
     if camera not in ("seeded", "real"):
         raise ValueError(f"camera must be seeded or real, not {camera!r}")
+    drawn = draw(physics, seed, block_file.load())
     out = Path("outputs/batch") / run.scenario_run_id
-    physics = tune_physics(device, fabric, threads)
-    print(f"physics: {physics}", flush=True)
-    body = build(out / "shots", speed=speed, seed=seed + 1, full_size=False)
+    engine = tune_physics(device, fabric, threads)
+    print(f"physics: {engine}", flush=True)
+    body = build(out / "shots", speed=speed, seed=seed + 1, full_size=False, physics=drawn)
     rng = random.Random(seed)
     if policy.startswith("{"):
         policy = from_json(policy)
@@ -488,8 +492,10 @@ def lrmate_batch(
         "outcomes": dict(outcomes),
         "success_rate": outcomes["placed"] / max(1, len(episodes)),
         "seconds_per_step": wall / max(1, len(episodes)),
-        "physics": physics,
+        "physics": engine,
     }
+    if drawn is not None:
+        results["drawn_physics"] = asdict(drawn) | {"min_press_mm": body.presses}
     if task == "stack":
         by_level = defaultdict(list)
         for ep in episodes:

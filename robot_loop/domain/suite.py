@@ -4,6 +4,7 @@ promotion gate."""
 import re
 from dataclasses import dataclass
 
+from robot_loop.domain.physics import MODES
 from robot_loop.domain.triage import arm, rate, wilson
 
 TRAINING_SEEDS = tuple(range(1, 12))
@@ -11,7 +12,7 @@ REGRESSION_SEEDS = tuple(range(12, 22))
 SEEDS = (7, 12, 13)
 CAMERAS = {"look": "real", "servo": "seeded"}  # the suite's name for each lrmate_batch camera
 LAYOUTS = ("jittered",)
-PHYSICS = ("nominal",)
+PHYSICS = MODES  # lrmate_batch's physics values, its default first
 N = 10
 REGRESSION = "regression-"
 HEADER = "| Version | Cell | Run | Towers | Level 0 placed |\n|---|---|---|---|---|"
@@ -23,6 +24,10 @@ class Cell:
     camera: str
     layout: str = LAYOUTS[0]
     physics: str = PHYSICS[0]
+
+    def __post_init__(self):
+        if self.physics not in PHYSICS:
+            raise ValueError(f"physics must be one of {PHYSICS}, not {self.physics!r}")
 
     @property
     def name(self) -> str:
@@ -44,7 +49,7 @@ class Result:
     level0: tuple[int, int]
 
 
-def cells(seeds=SEEDS, cameras=tuple(CAMERAS), layouts=LAYOUTS, physics=PHYSICS) -> list[Cell]:
+def cells(seeds=SEEDS, cameras=tuple(CAMERAS), layouts=LAYOUTS, physics=PHYSICS[:1]) -> list[Cell]:
     return [Cell(s, c, lay, p) for s in seeds for c in cameras for lay in layouts for p in physics]
 
 
@@ -57,13 +62,13 @@ def row(cell: Cell, policy: str, n: int) -> dict:
     """The lrmate_batch row that runs one cell: n stack runs with no exploration."""
     out = {"task": "stack", "attempts": n, "seed": cell.seed, "explore_mm": 0, "policy": policy,
            "camera": CAMERAS[cell.camera]}
-    return out | {"layout": cell.layout} | ({"physics": cell.physics} if cell.physics != PHYSICS[0] else {})
+    return out | {"layout": cell.layout, "physics": cell.physics}
 
 
 def cell_from_params(params: dict) -> Cell:
     cameras = {v: k for k, v in CAMERAS.items()}
     return Cell(int(params["seed"]), cameras[params.get("camera", "seeded")], params.get("layout", "fixed"),
-                params.get("physics", PHYSICS[0]))
+                params.get("physics", "nominal"))  # runs from before these parameters ran fixed and nominal
 
 
 def batch_id(seed: int, run_id: str, camera: str) -> str:
