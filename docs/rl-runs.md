@@ -22,7 +22,7 @@ These policies are sim results and never run on the real arm. The fast episodes 
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | `3c6cfe09` | 02:42 | `333407a` | Sam | 1 | 1 | untrained | 0/3 at level 0 | 0.00 | none | 0/3 at level 0 | 0.00 |
 | `088aea44` | 03:23 | `1e39eaa` | Sam | 10 | 1 | `v4` | 2/16, 0/2 | 0/10 | none | 9/10, 5/10, 1/5, 0/1 | 0/10 |
-| `3fa694ee` | 03:40 | `44e3908` | Sam | 30 | 7 | `v4` | 10/49, 3/16, 1/3, 0/1 | 0/30 | `v2` and `v3`: 0/90 at level 0 each, 0/30 | 28/30, 11/36, 4/11, 1/4 | 1/30 |
+| `3fa694ee` | 03:26 | `44e3908` | Sam | 30 | 7 | `v4` | 10/49, 3/16, 1/3, 0/1 | 0/30 | `v2` and `v3`: 0/90 at level 0 each, 0/30 | 28/30, 11/36, 4/11, 1/4 | 1/30 |
 
 ## What differs between runs
 
@@ -32,3 +32,27 @@ These policies are sim results and never run on the real arm. The fast episodes 
 - `33dcddb5` is the same training with seed 2, and it reproduces the gain of `d23a3c34`. Its lift failures fall from 145 to 1, while 76 of its steps end `not_seated`.
 - `088aea44` and `3fa694ee` evaluate `v4` on the full arm. It places level 0 far more often than version 0, but most of its upper steps end `not_seated`, because training seated the lower bricks at a fixed spot while on the arm they sit where the policy placed the base. #116 trains on the policy's own base.
 - In `3fa694ee` the JSON policies `v2` and `v3` miss every pick. They were fitted to `lrmate_batch`'s seed-7 camera error, which points in a random direction, while `rl_stack_eval` draws the camera error along the measured marker-to-cup bias, so their corrections move the cup away from the brick. That run does not measure the JSON policies fairly.
+
+## Sam's run records and artifacts
+
+All five runs passed their scenario checks. The full-stack check accepts a network stack rate equal to version 0; a passing check alone does not establish an improvement.
+
+| Run | Antioch record |
+|---|---|
+| Training smoke | [39f2f6aa63d64896b991dde67efb235d](https://console.antioch.com/scenarios/39f2f6aa63d64896b991dde67efb235d?org_id=org_HnzN6KJUhcYpReO2) |
+| Untrained stack smoke | [3c6cfe09b80146b7880e938c051fe244](https://console.antioch.com/scenarios/3c6cfe09b80146b7880e938c051fe244?org_id=org_HnzN6KJUhcYpReO2) |
+| Full training | [d23a3c341da34e83800757463a1740b9](https://console.antioch.com/scenarios/d23a3c341da34e83800757463a1740b9?org_id=org_HnzN6KJUhcYpReO2) |
+| Ten-cycle evaluation | [088aea44aec2469eadcf5585aff966b5](https://console.antioch.com/scenarios/088aea44aec2469eadcf5585aff966b5?org_id=org_HnzN6KJUhcYpReO2) |
+| Four-policy evaluation | [3fa694ee3a11422498e2e5517f4b1c95](https://console.antioch.com/scenarios/3fa694ee3a11422498e2e5517f4b1c95?org_id=org_HnzN6KJUhcYpReO2) |
+
+The full training record holds `v1.pt`, `v1.json`, `curve.json` and `episodes.jsonl`; its network landed as `policies/v4.pt` and `policies/v4.json` in #113. The test placed 207/300 steps against version 0's 47/300. The 47-batch reward curve starts at 0.0755 after 64 episodes and ends at 0.8626 after 3000. The weights occupy 42,845 bytes.
+
+The four-policy evaluation ran for 10m22s with seed 7, 30 cycles per policy and speed 5. Its submitted command used one exact parameter row:
+
+```bash
+uv run antioch scenario run rl_stack_eval --rows '[{"seed":7,"cycles":30,"policy":"policies/v4.json","tables":"policies/v2.json,policies/v3.json"}]' --timeout 75m --no-stream --session SESSION_ID
+```
+
+`--set tables=policies/v2.json,policies/v3.json` expands into two runs in SDK 0.5.748; `--rows` preserves the two paths as one string. The source was `44e3908`, and the warm session used simulator image digest `sha256:b5cbde97c4007cef10bc2a932c5582af0fd1813cc1c91f84863e64c7bb387ccf`.
+
+One complete tower in 30 cycles is an observed result, not evidence of reliable stacking. Network v4 also placed 1/2 attempted `unstack@3` steps. All runs used Sam's session `ses-71T875YVB7P42NX6DT7D5E81Y4`, released after the final evaluation. Follow-up training and the camera-error model decision are coordinated in #54.
