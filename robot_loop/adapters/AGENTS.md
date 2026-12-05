@@ -9,12 +9,12 @@ One module or folder per outside thing. Each adapter provides a port from `robot
 | `isaac/` | The simulated arm in Isaac Sim on Antioch: `body.py` is the `Body`, `cell.py` builds the stage, `kinematics.py` solves the arm, `fast.py` runs one-step stack episodes for `rl_train` and `touch.py` holds the TOUCH program's limits and cup rule | `Scene` |
 | `fake/` | Alastair's pretend controller for moves (`body.py`) plus a pretend table of blocks and suction (`world.py`), for laptop runs and tests | `Scene` |
 | `r2.py` | The `robot-loop` bucket in R2 | `TelemetrySink`, and a store for `bundles.py` |
-| `alloy.py` | Alloy Storage, one recording per attempt or session, beside a `metadata.json` of mission filters. Pictures reach Alloy inside the mcap. Calls time out after 10 s with at most 2 attempts, and a half-finished upload gets only its missing `episode.mcap` | `TelemetrySink` |
+| `alloy.py` | Alloy Storage, one recording per attempt or session, beside a `metadata.json` of mission filters. Pictures reach Alloy inside the mcap. Calls time out after 10 s with at most 2 attempts; retries repair either missing file without replacing existing data | `TelemetrySink` |
 | `kit.py` | Alastair's kit folders on disk: run logs, capture sessions with their video, robot read-outs and #37 step folders | none; `import_kit` calls it |
 | `local.py` | A folder laid out like the bucket, JSON-lines rows, policy files and saved bundles | `TelemetrySink`, and a store for `bundles.py` |
 | `bundles.py` | Attempts and labels read back from raw bundles | `EpisodeReader` |
 | `basin.py` | The Iceberg tables through Basin SQL | `EpisodeReader` |
-| `antioch.py` | Downloading a batch run's archive and unpacking its bundles and rows | none; `sync_sim` calls it |
+| `antioch.py` | Downloading batch or multi-policy RL archives, uploading each telemetry root with bucket-relative keys, and keeping rows under their policy folder | none; `sync_sim` calls it |
 | `chart.py` | The pitch chart as a PNG: the stack rate per version for each source, and step success per level | none; `report --chart` calls it |
 | `net_policy.py` | The network policy in PyTorch, its training step, and loading `policies/v<N>.pt` | none; `local.load_policy` and `sim/rl.py` call it |
 
@@ -37,6 +37,7 @@ One module or folder per outside thing. Each adapter provides a port from `robot
 - If an adapter starts deciding things about blocks, moves or labels, move that logic into `robot_loop/domain/` with a test.
 - `robot/` is the only code that may address `192.168.1.10`. Against the real arm only Alastair runs it, or his own Claude at the arm laptop when he asks it to, in T1 with him at the pendant holding the deadman and the e-stop in reach.
 - A sink that is not R2 is best-effort: `Fanout` logs its failure and never raises it, and `run_robot` hands Alloy's uploads to `Later`, which runs them off the attempt loop and which `run_robot` closes before the cameras.
+- `sync_sim --require-alloy` requires synchronous delivery to both stores. A missing recording or an Alloy upload failure fails that bundle; `ALLOY_API_KEY` must be available before any download.
 - A new adapter or port adds its row here and, if it has a command, to the root's "Running the loops".
 - Test adapters against their stand-ins: `fake_robot.py` on a free port, recorded images, or a temporary folder. Tests never reach R2, Basin or Antioch.
 

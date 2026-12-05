@@ -9,6 +9,7 @@ The use cases: the loops that drive a body and publish what happened. They reach
 - `cell_check.py` looks at the cell before a stack or unstack run's first move, printing each problem until the cell is set up or the operator stops.
 - `train_bandit.py` trains a policy on one-step episodes, one batch at a time.
 - `publish.py` sends a bundle or a label to a sink, with its manifest last.
+- `Fanout(require_all=True)` raises any sink failure for offline delivery checks; the default keeps secondary sinks best-effort.
 
 ## Rules
 

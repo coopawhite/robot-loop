@@ -124,6 +124,7 @@ class _Page(list):
     [
         (("episode.mcap", "metadata.json"), []),
         (("metadata.json",), ["episode.mcap"]),
+        (("episode.mcap",), ["metadata.json"]),
     ],
 )
 def test_a_repeated_upload_sends_only_what_is_missing(monkeypatch, names, resent):
@@ -148,9 +149,10 @@ def test_a_repeated_upload_sends_only_what_is_missing(monkeypatch, names, resent
     monkeypatch.setitem(sys.modules, "alloy.storage", storage)
     monkeypatch.delenv("ALLOY_DATA_URL", raising=False)
 
-    upload_recording({"metadata.json": b"{}", "episode.mcap": b"mcap"}, "abc")
+    payload = {"metadata.json": b"{}", "episode.mcap": b"mcap"}
+    upload_recording(payload, "abc")
 
-    assert [(name, body) for name, body, _ in sent] == [(n, b"mcap") for n in resent]
+    assert [(name, body) for name, body, _ in sent] == [(n, payload[n]) for n in resent]
     for *_, kwargs in sent:
         assert kwargs["path"] == "robot-loop/abc"
         assert kwargs["timeout"] == TIMEOUT
@@ -260,6 +262,34 @@ def test_alloy_failing_stops_neither_r2_nor_the_backfill(tmp_path):
 
     assert upload(saved, Fanout((r2, _Boom()))) == (3, 0)
     assert len(r2.keys("raw", "manifest.json")) == 3
+
+
+def test_required_alloy_failure_counts_failed_bundles_and_keeps_going(tmp_path):
+    saved = tmp_path / "saved"
+    for episode_id in ("e1", "e2"):
+        publish_or_keep(Telemetry(_episode(episode_id)), None, Folder(saved), lambda s: None)
+    r2 = Folder(tmp_path / "r2")
+    assert upload(saved, Fanout((r2, _Boom()), require_all=True)) == (0, 2)
+    assert len(r2.keys("raw", "manifest.json")) == 2
+
+
+def test_required_alloy_rejects_a_missing_recording_but_accepts_a_retry():
+    sent = []
+    sink = Alloy(lambda files, name: sent.append(name), required=True)
+    with pytest.raises(ValueError, match="episode.mcap"):
+        sink.put(MANIFEST, b"{}", "application/json")
+    for key, body in FILES.items():
+        sink.put(key, body, "application/octet-stream")
+    sink.put("raw/fake/2026-12-05/abc/labels/t/manifest.json", b"{}", "application/json")
+    assert sent == ["abc"]
+
+
+def test_required_alloy_needs_credentials_before_opening_r2(monkeypatch):
+    monkeypatch.setattr(wiring, "load_env", lambda: None)
+    monkeypatch.delenv("ALLOY_API_KEY", raising=False)
+    monkeypatch.setattr(wiring, "r2", lambda: pytest.fail("R2 opened before preflight"))
+    with pytest.raises(ValueError, match="ALLOY_API_KEY"):
+        wiring.remote(require_alloy=True)
 
 
 def test_the_backfill_carries_on_past_a_bundle_r2_rejects(tmp_path):
