@@ -19,6 +19,13 @@ KP = 400_000.0  # the cup then settles within about 0.05 mm
 KV = 2000.0
 SURFACES = ("plate", "sheet")  # the only cell links blocks collide with
 CAMERA_FOVY = 42.185
+FRAME = (1080, 1920)  # the camera files are 1920x1080; the default framebuffer is 640
+# Paint that stays inside the vision bands while the dome runs from 900 to 1300.
+BRICK_RGB = {
+    "yellow": (0.42, 0.20, 0.0, 1.0),
+    "khaki": (0.26, 0.22, 0.18, 1.0),
+}
+LIGHT = (900.0, 1300.0)
 # Measured poses in the MuJoCo world, USD camera convention, from the cell notes.
 CAMERAS = {
     "cam_a": ([0.0447, 0.7264, 0.7880], [0.14871, 0.02655, 0.25003, 0.95638]),
@@ -53,13 +60,67 @@ def _add_bricks(spec, kinds):
         body.inertia = [inertia[0][0], inertia[1][1], inertia[2][2]]
         # A margin here stacks at every joint. With none, the studs seat on the faces.
         friction = fact["friction"]["on_PLA"]["static"]
+        rgba = BRICK_RGB.get(kind.colour, (0.5, 0.5, 0.5, 1.0))
         for mesh in meshes[part]:
             geom = body.add_geom(type=mujoco.mjtGeom.mjGEOM_MESH, meshname=mesh)
+            geom.rgba[:] = rgba
             geom.condim = 3
             geom.friction = [friction, 0.005, 0.0001]
             geom.density = 0
             geom.margin = 0
             geom.solref = [0.01, 1]
+
+
+def _marker_sheet(spec) -> None:
+    """The A3 marker picture on the sheet, so the cameras can find the plate."""
+    import cv2
+
+    from robot_loop.adapters.robot.vision import sheet_picture
+
+    path = ROOT / "outputs" / "marker_sheet.png"
+    path.parent.mkdir(exist_ok=True)
+    if not path.exists():
+        cv2.imwrite(str(path), sheet_picture())
+    spec.add_texture(
+        name="markers",
+        type=mujoco.mjtTexture.mjTEXTURE_2D,
+        file=str(path.resolve()),
+    )
+    paper = spec.add_material(name="paper", texuniform=False)
+    paper.texrepeat[:] = [1.0, 1.0]
+    paper.textures[int(mujoco.mjtTextureRole.mjTEXROLE_RGB)] = "markers"
+    # The sheet body's +Z points into the board, so the picture faces the other way.
+    quad = spec.add_mesh(name="sheet_picture")
+    quad.uservert = [
+        -0.21,
+        -0.1485,
+        0.0,
+        0.21,
+        -0.1485,
+        0.0,
+        0.21,
+        0.1485,
+        0.0,
+        -0.21,
+        0.1485,
+        0.0,
+    ]
+    quad.userface = [0, 1, 2, 0, 2, 3]
+    quad.usertexcoord = [0.0, 1.0, 1.0, 1.0, 1.0, 0.0, 0.0, 0.0]
+    quad.inertia = mujoco.mjtMeshInertia.mjMESH_INERTIA_SHELL
+    sheet = spec.body("sheet")
+    for geom in sheet.geoms:
+        geom.rgba[3] = 0.0
+    picture = sheet.add_geom(
+        name="marker_sheet",
+        type=mujoco.mjtGeom.mjGEOM_MESH,
+        meshname="sheet_picture",
+        pos=[0.21, 0.1485, -0.0005],
+        quat=[0.0, 1.0, 0.0, 0.0],
+        material="paper",
+    )
+    picture.contype = 0
+    picture.conaffinity = 0
 
 
 def load(urdf=URDF):
@@ -83,6 +144,9 @@ def load(urdf=URDF):
         act.biasprm[1] = -KP
         act.biasprm[2] = -KV
     _add_bricks(spec, kinds)
+    _marker_sheet(spec)
+    spec.visual.global_.offwidth = FRAME[1]
+    spec.visual.global_.offheight = FRAME[0]
     for name, (pos, quat) in CAMERAS.items():
         spec.worldbody.add_camera(name=name, pos=pos, quat=quat, fovy=CAMERA_FOVY)
     spec.worldbody.add_light(
@@ -127,7 +191,18 @@ class Cell:
                 self.model.cam_quat[cid].copy(),
             )
         self.light = mujoco.mj_name2id(self.model, mujoco.mjtObj.mjOBJ_LIGHT, "dome")
+        self._renderer = None
         self.park()
+
+    def pictures(self) -> dict[str, np.ndarray]:
+        """One RGB frame from each measured camera, at the camera files' size."""
+        if self._renderer is None:
+            self._renderer = mujoco.Renderer(self.model, *FRAME)
+        frames = {}
+        for name in CAMERAS:
+            self._renderer.update_scene(self.data, camera=name)
+            frames[name] = self._renderer.render().copy()
+        return frames
 
     def frame_m(self, name) -> np.ndarray:
         bid = mujoco.mj_name2id(self.model, mujoco.mjtObj.mjOBJ_BODY, name)

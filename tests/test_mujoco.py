@@ -10,7 +10,7 @@ from robot_loop.adapters import block_file
 from robot_loop.adapters.isaac.body import camera_error, look_noise_mm
 from robot_loop.adapters.isaac.touch import SHEET_Z, lip_world
 from robot_loop.adapters.mujoco.body import MuJoCoBody, ViewerClosed
-from robot_loop.adapters.mujoco.cell import Cell
+from robot_loop.adapters.mujoco.cell import LIGHT, Cell
 from robot_loop.adapters.robot import calibration
 from robot_loop.application.stack_run import stack_run
 from robot_loop.cmd.run_mujoco import SQUARE, pose_report, tower_errors
@@ -233,7 +233,7 @@ def test_bricks_stand_apart_and_the_cameras_take_the_batch_nudge():
         for b, _, _ in bricks[i + 1 :]:
             assert math.dist(a[:2], b[:2]) >= 140
     body.vary(random.Random(2))
-    assert 400 <= body.light <= 2000
+    assert LIGHT[0] <= body.light <= LIGHT[1]
     cid, base, _ = body.cell.cameras["cam_a"]
     assert np.allclose(base, [0.0447, 0.7264, 0.788], atol=1e-4)
     assert np.allclose(
@@ -242,3 +242,23 @@ def test_bricks_stand_apart_and_the_cameras_take_the_batch_nudge():
     assert np.allclose(
         body.cell.model.light_diffuse[body.cell.light], body.light / 1000.0
     )
+
+
+def test_a_dimmer_light_changes_what_the_cameras_see():
+    body = MuJoCoBody(speed=30)
+    assert body.move(120, 440, 300, CUP_OFF, 0) == "arrived"
+    body.place("yellow_2x4_1", -40.0, 480.0, SHEET_Z + 1.0, 0.0)
+    body.on_table = ("yellow_2x4_1",)
+    body.settle(5)
+    body.see()
+    body.light = 1100
+    body._apply_scene()
+    seen = body.look()
+    assert len(seen) == 1
+    assert seen[0].colour == "yellow"
+    assert math.dist((seen[0].x, seen[0].y), (-40.0, 480.0)) < 5
+    bright = float(body.cell.pictures()["cam_a"].mean())
+    body.light = 200
+    body._apply_scene()
+    assert float(body.cell.pictures()["cam_a"].mean()) < bright / 2
+    assert body.look() == []

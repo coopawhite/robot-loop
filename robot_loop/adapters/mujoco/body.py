@@ -18,7 +18,7 @@ from robot_loop.adapters.isaac.touch import (
     lip_world,
     straight_line,
 )
-from robot_loop.adapters.mujoco.cell import DT, URDF, Cell
+from robot_loop.adapters.mujoco.cell import DT, LIGHT, URDF, Cell
 from robot_loop.domain.model import Block
 from robot_loop.domain.moves import CUP_GRIP, seats
 from robot_loop.domain.stack import ON_SPOT_MM, kind_of
@@ -97,6 +97,7 @@ class MuJoCoBody:
         self.camera_error = (0.0, 0.0)
         self.land_bias_mm = (0.0, 0.0)
         self.land_sigma_mm = (0.0, 0.0)
+        self.vision = None
         self.light = 1000.0
         self.camera_shift = (0.0, 0.0, 0.0)
         self.camera_turn = (0.0, 0.0, 0.0)
@@ -109,8 +110,32 @@ class MuJoCoBody:
         )
         self.cell.set_pose(self.q)
 
+    def see(
+        self,
+        calibration_path="calibration/robot.json",
+        camera_dir="calibration/cameras",
+    ):
+        """Reads the measured cameras with the arm's vision, instead of the true pose."""
+        from robot_loop.adapters.robot import calibration, cameras
+        from robot_loop.adapters.robot.vision import make_vision
+
+        setups = [
+            cameras.load(f"{camera_dir}/{name}.json") for name in ("cam_a", "cam_b")
+        ]
+        self.vision = make_vision(
+            calibration.load(calibration_path), setups, self.cell.kinds
+        )
+
     def look(self) -> list[Block]:
-        """Every brick on the table that no other brick hides, with the hidden camera error and noise."""
+        """Every brick the cameras see. With no vision, that is the true pose plus the hidden error."""
+        if self.vision is not None:
+            frames = self.cell.pictures()
+            return self.vision(
+                [
+                    np.ascontiguousarray(frames[name][..., ::-1])
+                    for name in ("cam_a", "cam_b")
+                ]
+            )
         held = self.held.name if self.held else None
         bricks = {n: self.truth_of(n) for n in self.on_table if n != held}
         ex, ey = self.camera_error
@@ -233,7 +258,7 @@ class MuJoCoBody:
 
     def vary(self, rng: random.Random) -> None:
         """Draws the light and the camera nudge the Isaac batch draws, and applies them."""
-        self.light = rng.uniform(400, 2000)
+        self.light = rng.uniform(*LIGHT)
         self.camera_shift = tuple(rng.uniform(-10, 10) for _ in range(3))
         self.camera_turn = tuple(rng.uniform(-1, 1) for _ in range(3))
         self._apply_scene()

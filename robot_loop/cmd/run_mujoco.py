@@ -76,6 +76,7 @@ def _sight(body: MuJoCoBody, seed: int):
 
     from robot_loop.adapters.isaac.body import landing_scatter, real_camera
 
+    body.see()
     body.rng = random.Random(seed + 1)
     rng = random.Random(seed)
     body.camera_error, body.noise_mm = real_camera(rng)
@@ -98,7 +99,9 @@ def _scene(body: MuJoCoBody, tower, rng, layout: str, areas):
             name: body.cell.kinds[name].footprint for name in sorted(body.cell.kinds)
         }
         bricks = cell.layout(layout, sizes, tower.free, tower.spot, areas, rng)
-    light = rng.uniform(400, 2000)
+    from robot_loop.adapters.mujoco.cell import LIGHT
+
+    light = rng.uniform(*LIGHT)
     shift = tuple(rng.uniform(-10, 10) for _ in range(3))
     turn = tuple(rng.uniform(-1, 1) for _ in range(3))
     return bricks, light, shift, turn
@@ -154,16 +157,13 @@ def _stacks(
         stack.ORDER, cal.stack, cal.targets, block_file.load(), cal.park
     )
     rng = _sight(body, seed)
-    ex, ey = body.camera_error
     sheet = tuple(
         cal.to_world(x, y) for x, y in ((0, 0), (420, 0), (420, 297), (0, 297))
     )
     (x0, x1), (y0, y1) = cal.limits.x, cal.limits.y
     areas = (sheet, ((x0, y0), (x1, y0), (x1, y1), (x0, y1)))
     scenes = [_scene(body, tower, rng, layout, areas) for _ in range(attempts)]
-    print(
-        f"camera error  {ex:.2f} {ey:.2f} mm  seed {seed}  policy v{policy.version}  layout {layout}"
-    )
+    print(f"cameras rendered  seed {seed}  policy v{policy.version}  layout {layout}")
     try:
         if attempts == 1:
             _show(body, scenes[0], seed + 1)
