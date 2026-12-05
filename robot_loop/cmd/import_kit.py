@@ -58,20 +58,29 @@ def main():
         upload(key, data, meta | {"topics": json.dumps(counts)})
 
 
-def upload(key: str, data: bytes, meta: dict) -> None:
+def upload(key: str, data: bytes, meta: dict, store=None, alloy=None) -> None:
+    """Puts the recording and its metadata.json in the store, then in Alloy, writing only what is missing.
+
+    An existing session.mcap must hold the same bytes, so a failed upload can run again; nothing is overwritten."""
     from robot_loop.cmd import wiring
 
-    r2 = wiring.r2()
-    if r2.keys(key.rsplit("/", 1)[0] + "/", "session.mcap"):
-        raise SystemExit(f"r2://{r2.bucket}/{key} already exists; it is never overwritten")
-    sidecar = json.dumps(meta, indent=1).encode()
-    r2.put(key, data, "application/octet-stream")
-    r2.put(key.replace("session.mcap", "metadata.json"), sidecar, "application/json")
-    print(f"uploaded r2://{r2.bucket}/{key}")
-    if os.environ.get("ALLOY_API_KEY"):
-        from robot_loop.adapters.alloy import upload_recording
-
-        upload_recording({"session.mcap": data, "metadata.json": sidecar}, meta["session_id"])
+    store = store or wiring.r2()
+    folder = key.rsplit("/", 1)[0] + "/"
+    if store.keys(folder, "session.mcap"):
+        if store.get(key) != data:
+            raise SystemExit(f"{key} already holds a different recording; it is never overwritten")
+    else:
+        store.put(key, data, "application/octet-stream")
+    if store.keys(folder, "metadata.json"):
+        sidecar = store.get(folder + "metadata.json")
+    else:
+        sidecar = json.dumps(meta, indent=1).encode()
+        store.put(folder + "metadata.json", sidecar, "application/json")
+    print(f"uploaded {key}")
+    if alloy is None and os.environ.get("ALLOY_API_KEY"):
+        from robot_loop.adapters.alloy import upload_recording as alloy
+    if alloy is not None:
+        alloy({"session.mcap": data, "metadata.json": sidecar}, meta["session_id"])
         print(f"uploaded to Alloy at robot-loop/{meta['session_id']}")
 
 

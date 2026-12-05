@@ -5,10 +5,13 @@ from pathlib import Path
 
 import cv2
 import numpy as np
+import pytest
 from mcap.reader import make_reader
 from mcap_ros2.decoder import DecoderFactory
 
 from robot_loop.adapters import kit as kit_files
+from robot_loop.adapters.local import Folder
+from robot_loop.cmd.import_kit import upload
 from robot_loop.domain.kit import calibration
 from robot_loop.domain.mcap_episode import encode_session
 
@@ -69,3 +72,54 @@ def test_kit_folders_become_one_session_recording_with_the_61_topics(tmp_path):
     assert len(joints) == 1 and len(joints[0]) == 6
     names = {a.name for a in make_reader(io.BytesIO(out.getvalue())).iter_attachments()}
     assert {"run/log.jsonl", "run/plan.json", "shuffle_02/positions.json", "s/NOTES.txt"} <= names
+
+
+KEY = "raw/robot/2026-12-05/session-130846/session.mcap"
+SIDECAR = KEY.replace("session.mcap", "metadata.json")
+META = {"session_id": "2026-12-05-session-130846"}
+
+
+class Flaky(Folder):
+    """A local store whose put fails once for keys ending in one name."""
+
+    def __init__(self, root, fail):
+        super().__init__(root)
+        self.fail = fail
+
+    def put(self, key, body, content_type):
+        if self.fail and key.endswith(self.fail):
+            self.fail = None
+            raise OSError("network down")
+        super().put(key, body, content_type)
+
+
+def test_an_upload_that_failed_at_the_metadata_resumes_and_keeps_the_recording(tmp_path):
+    store, sent = Flaky(tmp_path, "metadata.json"), []
+    with pytest.raises(OSError):
+        upload(KEY, b"mcap", META, store, lambda files, name: sent.append(files))
+    assert not sent
+    upload(KEY, b"mcap", META, store, lambda files, name: sent.append(files))
+    assert store.get(KEY) == b"mcap" and json.loads(store.get(SIDECAR)) == META
+    assert sent == [{"session.mcap": b"mcap", "metadata.json": store.get(SIDECAR)}]
+
+
+def test_an_upload_that_failed_at_alloy_sends_to_alloy_again(tmp_path):
+    sent = []
+
+    def alloy(files, name):
+        sent.append(name)
+        if len(sent) == 1:
+            raise OSError("alloy down")
+
+    with pytest.raises(OSError):
+        upload(KEY, b"mcap", META, Folder(tmp_path), alloy)
+    upload(KEY, b"mcap", META, Folder(tmp_path), alloy)
+    assert sent == [META["session_id"]] * 2
+
+
+def test_an_upload_never_overwrites_a_different_recording(tmp_path):
+    store, sent = Folder(tmp_path), []
+    upload(KEY, b"mcap", META, store, lambda files, name: None)
+    with pytest.raises(SystemExit):
+        upload(KEY, b"other", META, store, lambda files, name: sent.append(name))
+    assert store.get(KEY) == b"mcap" and not sent
