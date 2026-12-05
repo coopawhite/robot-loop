@@ -31,6 +31,11 @@ def _residual(rows, dx: float, dy: float, slope) -> tuple[float, float]:
     )
 
 
+def _retarget(kept: Correction, old_star: Correction, dx: float, dy: float) -> Correction:
+    """The kind's offset from the shared correction, expressed at the new centre."""
+    return Correction(dx + kept.dx - old_star.dx, dy + kept.dy - old_star.dy, kept.angle, kept.press)
+
+
 def train_foundation(
     episodes: list[Episode],
     old: Policy,
@@ -58,9 +63,11 @@ def train_foundation(
     corrections = dict(old.corrections)
     slopes = {kind: s for kind, s in old.slopes.items() if kind != SHARED}
     shared: list[str] = []
+    refit: set[str] = set()
     for kind, rows in samples.items():
         if len(rows) < MIN_SUCCESSES:
             continue
+        refit.add(kind)
         dx, dy, own = fit(rows)
         ang = angles[kind]
         angle = weighted_mean(ang) if len(ang) >= MIN_SUCCESSES else old.corrections.get(kind, old.default).angle
@@ -73,6 +80,17 @@ def train_foundation(
         slopes.pop(kind, None)
         if slope is not None:
             shared.append(kind)
+    old_star = old.corrections.get(SHARED)
+    old_slope = old.slopes.get(SHARED)
+    for kind in old.shared:
+        if kind in refit or kind not in corrections:
+            continue
+        if slope is not None and old_star is not None:
+            corrections[kind] = _retarget(corrections[kind], old_star, sdx, sdy)
+            slopes.pop(kind, None)
+            shared.append(kind)
+        elif old_slope is not None:
+            slopes[kind] = old_slope
     corrections[SHARED] = Correction(sdx, sdy)
     if slope is not None:
         slopes[SHARED] = slope

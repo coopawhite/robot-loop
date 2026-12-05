@@ -184,6 +184,27 @@ def test_a_kind_with_too_few_points_follows_the_slope_the_others_taught():
         assert (got.dx, got.dy) == pytest.approx(want)
 
 
+def camera_line(x, y):
+    return (-(5.0 + 0.1 * x + 0.02 * y), 0.0)
+
+
+@pytest.mark.parametrize("kept", [0, 1, 2])
+def test_a_second_foundation_fit_keeps_a_residual_kind_across_a_shifted_centre(kept):
+    near = [(x, y) for x in (0.0, 40.0, 80.0, 120.0) for y in (0.0, 50.0, 100.0)]
+    far = [(x, y) for x in (200.0, 240.0, 280.0, 320.0) for y in (200.0, 250.0, 300.0)]
+    khaki = [(10.0, 10.0), (20.0, 30.0), (30.0, 20.0)]
+    first = [labelled("yellow", x, y, camera_line) for x, y in near]
+    first += [labelled("khaki", x, y, camera_line) for x, y in khaki]
+    shared = train_foundation(first, Policy(version=0))
+    spot = Block("khaki", "khaki", 100.0, 100.0, 0.0, 60.0)
+    assert shared.correction(spot).dx == pytest.approx(17.0)
+    second = [labelled("yellow", x, y, camera_line) for x, y in far]
+    second += [labelled("khaki", x, y, camera_line) for x, y in khaki[:kept]]
+    again = train_foundation(second, shared)
+    assert again.correction(spot).dx == pytest.approx(17.0)
+    assert again.correction(spot).dy == pytest.approx(0.0)
+
+
 def test_a_later_fit_keeps_the_shared_slope_on_a_kind_it_does_not_see():
     error = lambda x, y: (0.05 * x, -0.03 * y)
     yellow = [labelled("yellow", x, y, error) for x, y in GRID]
