@@ -18,7 +18,14 @@ import pytest
 from robot_loop.adapters import block_file, local
 from robot_loop.adapters.local import Folder
 from robot_loop.adapters.robot import calibration, cameras, vision
-from robot_loop.adapters.robot.body import FORMAT, Camera, RobotBody, Shot, to_jpeg
+from robot_loop.adapters.robot.body import (
+    FORMAT,
+    Camera,
+    RobotBody,
+    Shot,
+    held_still,
+    to_jpeg,
+)
 from robot_loop.adapters.robot.calibration import Calibration, Limits
 from robot_loop.application import robot_run
 from robot_loop.application.attempt import CameraLost
@@ -27,6 +34,7 @@ from robot_loop.cmd.run_robot import source_for
 from robot_loop.domain import camera, stack
 from robot_loop.domain.bundle import Telemetry
 from robot_loop.domain.model import Block, Correction, Episode, Target
+from robot_loop.domain.moves import Cup
 from robot_loop.domain.policy import Policy
 from robot_loop.ports import NoSheet
 
@@ -982,10 +990,13 @@ def test_the_robot_body_checks_the_limits_on_the_flange_it_sends(controller, tmp
     assert body.move(CAL.limits.x[1], 400.0, 100.0, 0, 0.0) == "rejected:limits"
 
 
-@pytest.mark.parametrize(("extra", "press"), [({}, 5.0), ({"grip_press_mm": 12.0}, 12.0)])
-def test_the_calibration_gives_the_grip_press_or_the_default(extra, press):
+@pytest.mark.parametrize(
+    ("extra", "cup"),
+    [({}, Cup()), ({"grip_press_mm": 12.0}, Cup(grip_press=12.0)), ({"grip_press_mm": 12.0, "cup_hold_mm": 5.0, "push_mm": 3.0}, Cup(12.0, 5.0, 3.0))],
+)
+def test_the_calibration_gives_the_cup_or_the_default(extra, cup):
     d = json.loads((ROOT / "calibration/fake.json").read_text())
-    assert calibration.from_dict({**d, **extra}).grip_press == press
+    assert calibration.from_dict({**d, **extra}).cup == cup
 
 
 def test_each_look_and_snapshot_prints_its_camera_and_vision_times(controller, scene_png, tmp_path, capsys):
@@ -1193,3 +1204,25 @@ def test_a_reset_takes_an_unseen_tower_down_blind_from_the_stack_runs_record(con
         (1, "placed", "reset seed 5 blind"), (0, "placed", "reset seed 5 blind"),
     ]
     assert cells.problems(seen, cell, "stack") == []
+
+
+@pytest.mark.parametrize(
+    ("previous", "move", "full"),
+    [
+        ((0.0, 280.0, 88.4), (0.0, 280.0, 38.4, 1), True),  # the grip
+        ((-200.0, 440.0, 255.4), (-200.0, 440.0, 197.8, 1), True),  # the held brick at its let-go height
+        ((-200.0, 440.0, 197.8), (-200.0, 440.0, 197.8, 1), True),  # a reseat already at its let-go height
+        ((0.0, 280.0, 38.4), (0.0, 280.0, 255.4, 1), False),  # the rise with the brick
+        ((0.0, 280.0, 255.4), (-200.0, 440.0, 255.4, 1), False),  # the carry
+        ((-200.0, 440.0, 197.8), (-200.0, 440.0, 197.8, 2), False),  # the let-go
+        ((0.0, 280.0, 88.4), (0.0, 280.0, 38.4, 0), False),
+        (None, (0.0, 280.0, 38.4, 1), False),
+    ],
+)
+def test_the_body_photographs_the_grip_and_the_held_brick_before_it_is_let_go(previous, move, full):
+    assert held_still(previous, *move) is full
+
+
+def test_a_full_size_photo_keeps_the_frame_size():
+    frame = np.zeros((1080, 1920, 3), np.uint8)
+    assert cv2.imdecode(np.frombuffer(to_jpeg(frame, None), np.uint8), cv2.IMREAD_COLOR).shape == frame.shape

@@ -6,7 +6,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from robot_loop.domain.model import Target
-from robot_loop.domain.moves import GRIP_PRESS_MM
+from robot_loop.domain.moves import DEFAULT_CUP, Cup
 
 
 @dataclass(frozen=True)
@@ -41,7 +41,7 @@ class Calibration:
     stack: Target | None = None
     park: tuple[float, float, float] | None = None  # x, y and cup height clear of every camera
     cup_offset: tuple[float, float] = (0.0, 0.0)  # the cup tip from the flange axis in WORLD mm at angle 0
-    grip_press: float = GRIP_PRESS_MM  # how far the cup presses into a block's top to seal on it
+    cup: Cup = DEFAULT_CUP  # how far the cup presses to grip, how high a held brick rides on it, and how far it pushes
 
     def to_world(self, x: float, y: float) -> tuple[float, float]:
         c, s = (
@@ -72,7 +72,11 @@ def from_dict(d: dict) -> Calibration:
         stack=target(d["stack"]) if "stack" in d else None,
         park=(d["park"]["x"], d["park"]["y"], d["park"]["height"]) if "park" in d else None,
         cup_offset=(d["cup_offset_mm"]["x"], d["cup_offset_mm"]["y"]) if "cup_offset_mm" in d else (0.0, 0.0),
-        grip_press=d.get("grip_press_mm", GRIP_PRESS_MM),
+        cup=Cup(
+            d.get("grip_press_mm", Cup.grip_press),
+            d.get("cup_hold_mm", Cup.hold),
+            d.get("push_mm", Cup.push),
+        ),
     )
 
 
