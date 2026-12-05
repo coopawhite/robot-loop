@@ -87,6 +87,7 @@ class Episode:
     level: int = 0  # blocks under the placed block, or under the picked block when unstacking
     stack_id: str = ""
     place: Correction = field(default_factory=Correction)  # the place correction for the block's kind and level
+    cup: dict = field(default_factory=dict)  # the cup the moves were planned for: grip_press, hold and push in mm
 
     def __post_init__(self):
         if self.outcome not in OUTCOMES:

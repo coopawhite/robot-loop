@@ -9,7 +9,7 @@ from dataclasses import replace
 from robot_loop.application.attempt import (
     CameraLost,
     attempt,
-    grip_press_of,
+    cup_of,
     now,
     planned,
 )
@@ -198,7 +198,7 @@ def run(
             break
         block, others = chosen
         target = targets[i % len(targets)]
-        c, moves = planned(policy, block, target, explore_mm, rng, others=others, grip_press=grip_press_of(body))
+        c, moves = planned(policy, block, target, explore_mm, rng, others=others, cup=cup_of(body))
         say(describe_plan(block, target, c, moves))
         bad = outside_limits(moves, body.limits)
         if bad:
@@ -263,7 +263,7 @@ def run_auto(
             continue
         block, others = blocks[0], tuple(blocks[1:])
         target = next_target(block, targets, rng)
-        _, moves = planned(policy, block, target, explore_mm, rng, others=others, grip_press=grip_press_of(body))
+        _, moves = planned(policy, block, target, explore_mm, rng, others=others, cup=cup_of(body))
         if outside_limits(moves, body.limits):
             failures += 1
             say(f"  Skipped: a move to X {target.x:.0f} Y {target.y:.0f} would leave the limit box.")

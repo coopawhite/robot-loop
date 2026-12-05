@@ -8,7 +8,7 @@ from dataclasses import replace
 
 from robot_loop.application.attempt import (
     attempt,
-    grip_press_of,
+    cup_of,
     planned,
     reseat_moves,
     reseated,
@@ -59,13 +59,16 @@ def stack_run(
         if step is None:
             return steps, placed, "the tower or the next block isn't where the step needs it"
         height, others = stack.body_height(step.block.kind, tower.kinds), tuple(b for b in seen if b != step.block)
-        stop = check(step, *planned(policy, step.block, step.target, explore_mm, rng, height, step.level, others, task, tower.park, grip_press_of(body)))
+        clear = stack.clear_of(tower.order, tower.kinds, step.block.kind)
+        stop = check(step, *planned(
+            policy, step.block, step.target, explore_mm, rng, height, step.level, others, task, tower.park, cup_of(body), clear
+        ))
         if stop:
             return steps, placed, stop
         under = stack.below(seen, step, task, steps, tower.kinds) if reseats else None
         ep = attempt(
             body, policy, step.block, step.target, source, explore_mm, rng, truth=truth(), batch_id=batch_id,
-            height=height, others=others, level=step.level, task=task, stack_id=stack_id, park=tower.park,
+            height=height, others=others, level=step.level, task=task, stack_id=stack_id, park=tower.park, clear=clear,
         )
         ep = label(stack.on_studs(ep, under) if under else ep)
         publish(with_images(ep, body.images(), body.camera_setups()))
@@ -75,7 +78,7 @@ def stack_run(
             if ep.outcome != "not_seated" or stack.let_go(ep.moves) is None:
                 break
             block, place = stack.reseat_step(ep, under, height)
-            moves = reseat_moves(policy, block, step.target, place, height, list(others), tower.park, grip_press_of(body))
+            moves = reseat_moves(policy, block, step.target, place, height, list(others), tower.park, cup_of(body), clear)
             say(f"  reseat {n + 1} of {reseats}: the {block.kind} goes onto the brick under it at X {under.x:.1f} Y {under.y:.1f}")
             stop = check(stack.Step(block, step.target, step.level), Correction(), moves)
             if stop:
@@ -183,7 +186,10 @@ def reset_run(
             block = step.block
         height = stack.body_height(step.block.kind, tower.kinds)
         others = tuple(b for b in seen if b != step.block) + tuple(s.block for s in pending)
-        _, moves = planned(policy, block, step.target, 0.0, rng, height, step.level, others, "reset", tower.park, grip_press_of(body))
+        clear = stack.clear_of(tower.order, tower.kinds, step.block.kind)
+        _, moves = planned(
+            policy, block, step.target, 0.0, rng, height, step.level, others, "reset", tower.park, cup_of(body), clear
+        )
         stop = check(step, Correction(), moves)
         if stop:
             say(f"  reset leaves the {step.block.kind} at X {step.block.x:.0f} Y {step.block.y:.0f}: {stop}")
@@ -191,7 +197,7 @@ def reset_run(
             continue
         ep = attempt(
             body, policy, block, step.target, source, rng=rng, truth=truth(), batch_id=batch_id,
-            height=height, others=others, level=step.level, task="reset", park=tower.park,
+            height=height, others=others, level=step.level, task="reset", park=tower.park, clear=clear,
         )
         ep = label(replace(ep, note=f"{note} blind" if hidden else note))
         publish(with_images(ep, body.images(), body.camera_setups()))

@@ -20,7 +20,7 @@ from robot_loop.adapters.robot import cameras as camera_files
 from robot_loop.adapters.robot.calibration import Calibration
 from robot_loop.adapters.robot.vision import Vision, make_vision
 from robot_loop.domain.model import Block
-from robot_loop.domain.moves import CUP_OFF
+from robot_loop.domain.moves import CUP_GRIP, CUP_OFF
 from robot_loop.domain.tool import flange_for
 
 sys.path.insert(
@@ -192,13 +192,25 @@ def lock_settings(cap, source: str, name: str | None) -> None:
         )
 
 
+def held_still(previous: tuple[float, float, float] | None, x: float, y: float, height: float, cup: int) -> bool:
+    """Whether a move lowers the gripping cup straight down, or holds it, where the last move left it: the grip and
+    the held brick at its let-go height, whose photos are taken at full size before the next move."""
+    return (
+        cup == CUP_GRIP
+        and previous is not None
+        and math.dist(previous[:2], (x, y)) < 0.01
+        and height <= previous[2]
+    )
+
+
 def timings(took: list[float]) -> str:
     return ", ".join(f"{name} {t:.2f} s" for name, t in zip(CAMERA_NAMES, took))
 
 
-def to_jpeg(frame: np.ndarray, width: int = SNAPSHOT_WIDTH) -> bytes:
+def to_jpeg(frame: np.ndarray, width: int | None = SNAPSHOT_WIDTH) -> bytes:
+    """The frame as a JPEG `width` pixels wide, or at full size when width is None."""
     h, w = frame.shape[:2]
-    small = cv2.resize(
+    small = frame if width is None else cv2.resize(
         frame, (width, round(h * width / w)), interpolation=cv2.INTER_AREA
     )
     ok, buf = cv2.imencode(".jpg", small, [cv2.IMWRITE_JPEG_QUALITY, 85])
@@ -219,7 +231,7 @@ class RobotBody:
     ):
         self.bot = Robot(address, timeout_s=timeout_s)
         self.limits = calibration.limits
-        self.cup_offset, self.grip_press_mm = calibration.cup_offset, calibration.grip_press
+        self.cup_offset, self.cup = calibration.cup_offset, calibration.cup
         self.cameras = list(cameras)
         self.setups = tuple(
             camera_files.load(camera_files.path_for(n))
@@ -227,8 +239,9 @@ class RobotBody:
         )
         self.vision = vision or make_vision(calibration, list(self.setups), block_file.load())
         self.arrived: float | None = None
-        self.cup, self.pose_due = CUP_OFF, True
+        self.suction, self.pose_due = CUP_OFF, True  # the cup command of the last move sent
         self.reached: tuple[float, float, float, float] | None = None  # the flange pose of the last move that arrived
+        self.last: tuple[float, float, float] | None = None  # the cup's x, y and height after the last move sent
         self.looked: tuple[list[np.ndarray | None] | None, float] = (None, 0.0)  # the last look's frames and when they came
         self.picture_dir = Path(picture_dir)
         self.shots: list[dict[str, Path]] = []
@@ -241,11 +254,17 @@ class RobotBody:
         for c in self.cameras:
             c.close()
 
-    def photograph(self, after: float) -> None:
-        """Asks every camera for a frame taken after `after` and encodes it off the caller's thread."""
+    def photograph(self, after: float, full: bool = False) -> None:
+        """Asks every camera for a frame taken after `after` and encodes it off the caller's thread.
+
+        A full photo is full size, and the call waits for its frames, so the arm holds still until they are taken."""
         shots = [(name, c.request(after)) for name, c in zip(CAMERA_NAMES, self.cameras)]
+        width = None if full else SNAPSHOT_WIDTH
+        if full:
+            for _, shot in shots:
+                shot.wait()
         self.moved.append(self.encoder.submit(
-            lambda: {name: to_jpeg(frame) for name, shot in shots if (frame := shot.wait()) is not None}
+            lambda: {name: to_jpeg(frame, width) for name, shot in shots if (frame := shot.wait()) is not None}
         ))
 
     def frames(self, after: float | None = None) -> tuple[list[np.ndarray | None], list[float]]:
@@ -279,7 +298,8 @@ class RobotBody:
 
     def move(self, x, y, height, cup, angle) -> str:
         """Sends the flange where the cup tip lands on x and y."""
-        self.pose_due, self.cup = cup not in (self.cup, CUP_OFF), cup
+        self.pose_due, self.suction = cup not in (self.suction, CUP_OFF), cup
+        full, self.last = held_still(self.last, x, y, height, cup), (x, y, height)
         x, y = flange_for(x, y, angle, self.cup_offset)
         if not self.limits.allows(x, y, height, angle):
             return "rejected:limits"
@@ -291,7 +311,7 @@ class RobotBody:
                 self.reached = (x, y, height, angle)
             self.arrived = time.monotonic()
             self.pose_due = self.pose_due or answer != "arrived"
-            self.photograph(self.arrived + SETTLE_S)
+            self.photograph(self.arrived + SETTLE_S, full)
             return answer
         except RobotLinkError:
             self.photograph(time.monotonic())

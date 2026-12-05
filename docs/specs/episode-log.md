@@ -21,6 +21,7 @@ One attempt is one episode, and one episode is one JSON line in `runs/robot/<dat
 | `ended_at` | ISO 8601 | When the attempt finished |
 | `note` | string | Free text from the operator. A reseat attempt's note starts `reseat of <id>`, naming the attempt it sets down again, and an operator's note is added after it |
 | `seen` | list | The blocks the cameras saw after the moves, which the judge used |
+| `cup` | object | The cup the moves were planned for, in mm: `grip_press`, `hold` (how far above the cup height a held brick's top rides) and `push`. Empty in rows written before it existed. It is in the bundle's `episode.json` and the rows files, not yet in `robot.episodes` |
 
 `outcome` is the reward: `placed` is 1 and everything else is 0.
 

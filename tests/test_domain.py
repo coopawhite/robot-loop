@@ -13,7 +13,7 @@ from robot_loop.domain.foundation import train_foundation
 from robot_loop.domain.judge import judge, near_miss, pick_margin, place_margins
 from robot_loop.domain.learn import train
 from robot_loop.domain.model import Block, Correction, Episode, Target
-from robot_loop.domain.moves import CUP_LET_GO, plan
+from robot_loop.domain.moves import CUP_GRIP, CUP_LET_GO, Cup, plan
 from robot_loop.domain.policy import Policy, Slope, from_json, to_json
 from robot_loop.domain.tool import flange_for
 
@@ -623,11 +623,16 @@ def test_lift_puts_a_point_seen_on_the_plate_back_at_its_height(height):
     assert math.dist(camera.lift(seen, eye, plate_z, height), top) < 1e-9
 
 
-@pytest.mark.parametrize(("surface", "let_go"), [(0.0, 36.4), (153.6, 190.0 + 6.8 + 1.0)])
-def test_the_cup_lets_a_brick_go_1_mm_above_the_studs_it_lands_on(surface, let_go):
+@pytest.mark.parametrize(
+    ("surface", "hold", "let_go"),
+    [(0.0, 0.0, 36.4 + 1.0), (0.0, 5.0, 36.4 + 1.0 - 5.0), (153.6, 0.0, 190.0 + 6.8 + 1.0), (153.6, 5.0, 190.0 + 6.8 + 1.0 - 5.0)],
+)
+def test_the_cup_lets_a_held_brick_go_1_mm_above_the_plate_or_the_studs_it_lands_on(surface, hold, let_go):
     brick = Block("yellow", "yellow_2x4", 0, 280, 0.0, 38.4)
-    moves = plan(brick, Target(-200, 440, surface=surface), 38.4, Correction(), Correction(press=2.0), 50, 240)
-    assert next(m[2] for m in moves if m[3] == CUP_LET_GO) == pytest.approx(let_go)
+    moves = plan(brick, Target(-200, 440, surface=surface), 38.4, Correction(), Correction(press=2.0), 50, 240, cup=Cup(hold=hold))
+    at = [m[3] for m in moves].index(CUP_LET_GO)
+    assert moves[at][2] == pytest.approx(let_go)
+    assert moves[at - 1] == (*moves[at][:3], CUP_GRIP, moves[at][4])
 
 
 @pytest.mark.parametrize(("seen", "target"), [(-38.5, 0.0), (-38.5, 90.0), (89.0, -89.0), (170.0, 10.0), (0.0, 0.0)])
