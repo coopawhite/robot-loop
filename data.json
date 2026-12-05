@@ -1,12 +1,12 @@
 {
   "health": "ok",
-  "last_attempt": "2026-12-05T09:51:41Z",
-  "last_success": "2026-12-05T09:52:07Z",
+  "last_attempt": "2026-12-05T10:37:37Z",
+  "last_success": "2026-12-05T10:38:01Z",
   "error": null,
   "data": {
     "repo": "coopawhite/robot-loop",
-    "main_sha": "b524e42b6fda9e13117f43f872053ab45ecb8efd",
-    "collected_at": "2026-12-05T09:52:07Z",
+    "main_sha": "65284bc2a2b089e83733321005807c7097aee659",
+    "collected_at": "2026-12-05T10:38:01Z",
     "issues": [
       {
         "number": 286,
@@ -1447,37 +1447,62 @@
     ],
     "pulls": [
       {
-        "number": 288,
-        "title": "data: policy v20, pick corrections from image-model sim frames and real attempts",
+        "number": 278,
+        "title": "feat: photoreal sim frames from an image model (experiment)",
         "kind": "PR",
-        "url": "https://github.com/coopawhite/robot-loop/pull/288",
+        "url": "https://github.com/coopawhite/robot-loop/pull/278",
         "author": "Hommus",
         "assignees": [],
         "labels": [
-          "stream:learning"
+          "stream:sim"
         ],
         "state": "open",
-        "created_at": "2026-12-05T09:51:19Z",
-        "updated_at": "2026-12-05T09:51:31Z",
+        "created_at": "2026-12-05T07:34:35Z",
+        "updated_at": "2026-12-05T09:51:56Z",
         "closed_at": null,
         "merged_at": null,
-        "summary": "## Why This is the AI-frame route from #278 run end to end. Sim attempts are relabelled by `look` on photoreal frames from an image model, and the pick corrections are trained on them plus the real attempts, the same way v18 was trained from the b0 composites. ## What - One file, `policies/v20.json`: pick corrections only. Places, slopes aside, come from v0. - Trained with `train --from local --base policies/v0.json …",
+        "summary": "## Why Paul's idea: instead of making Antioch render realistic photos, repaint the sim's camera frames with an OpenAI image model, using real cell photos as references, and train on what `look` sees in the repainted frames. That only helps if the model keeps the bricks exactly where they are, so this PR measures that. ## What - `robot_loop/adapters/openai_image.py` picks the newest GPT image model the key lists (`gpt…",
         "references": [
-          278,
-          279,
-          287
+          273
         ],
         "requested_mentions": [],
         "files": [
-          "policies/v20.json"
+          "AGENTS.md",
+          "docs/research/imagegen-sim2real/README.md",
+          "docs/research/imagegen-sim2real/bias.py",
+          "docs/research/imagegen-sim2real/cvai.py",
+          "docs/research/imagegen-sim2real/edges.py",
+          "docs/research/imagegen-sim2real/fix.py",
+          "docs/research/imagegen-sim2real/gen5.py",
+          "docs/research/imagegen-sim2real/grid.py",
+          "docs/research/imagegen-sim2real/judge.py",
+          "docs/research/imagegen-sim2real/masks.py",
+          "docs/research/imagegen-sim2real/measure.py",
+          "docs/research/imagegen-sim2real/null.py",
+          "docs/research/imagegen-sim2real/par.py",
+          "docs/research/imagegen-sim2real/pipe.py",
+          "docs/research/imagegen-sim2real/post.py",
+          "docs/research/imagegen-sim2real/realcheck.py",
+          "docs/research/imagegen-sim2real/reg.py",
+          "docs/research/imagegen-sim2real/relab.py",
+          "docs/research/imagegen-sim2real/scale.py",
+          "docs/research/imagegen-sim2real/spend.py",
+          "docs/research/imagegen-sim2real/stats.py",
+          "docs/research/imagegen-sim2real/summ.py",
+          "robot_loop/adapters/AGENTS.md",
+          "robot_loop/adapters/openai_image.py",
+          "robot_loop/cmd/AGENTS.md",
+          "robot_loop/cmd/photoreal.py",
+          "robot_loop/domain/sim2real.py",
+          "tests/test_sim2real.py"
         ],
         "files_complete": true,
-        "mergeability": "mergeable",
-        "mergeable_state": "clean",
-        "draft": false,
-        "head": "data/policy-v20",
+        "mergeability": "unknown",
+        "mergeable_state": "unknown",
+        "draft": true,
+        "head": "explore/imagegen-sim2real",
         "base": "main",
-        "head_sha": "8359881ec770ac592788e07ca0ba62eaf8b3f622"
+        "head_sha": "f761a1ef7372001233d184e8e2ae602cf2d0c550"
       },
       {
         "number": 282,
@@ -1501,8 +1526,8 @@
           "site/public/pitch.html"
         ],
         "files_complete": true,
-        "mergeability": "mergeable",
-        "mergeable_state": "clean",
+        "mergeability": "unknown",
+        "mergeable_state": "unknown",
         "draft": true,
         "head": "docs/site-loop-pitch",
         "base": "main",
@@ -1541,8 +1566,8 @@
           "vendor/lr_mate_starter/python/robot_client.py"
         ],
         "files_complete": true,
-        "mergeability": "mergeable",
-        "mergeable_state": "clean",
+        "mergeability": "unknown",
+        "mergeable_state": "unknown",
         "draft": true,
         "head": "data/policy-v19",
         "base": "main",
@@ -1593,8 +1618,8 @@
           "tests/test_stack.py"
         ],
         "files_complete": true,
-        "mergeability": "mergeable",
-        "mergeable_state": "clean",
+        "mergeability": "unknown",
+        "mergeable_state": "unknown",
         "draft": false,
         "head": "explore/imagegen-train",
         "base": "main",
@@ -1635,66 +1660,12 @@
           "vendor/lr_mate_starter/event_2026-12-05/cell/noise_model.json"
         ],
         "files_complete": true,
-        "mergeability": "conflicting",
-        "mergeable_state": "dirty",
+        "mergeability": "unknown",
+        "mergeable_state": "unknown",
         "draft": true,
         "head": "feat/arm-landing",
         "base": "main",
         "head_sha": "ad682e848ca12a69475f39ce8ee3203bbdc16da6"
-      },
-      {
-        "number": 278,
-        "title": "feat: photoreal sim frames from an image model (experiment)",
-        "kind": "PR",
-        "url": "https://github.com/coopawhite/robot-loop/pull/278",
-        "author": "Hommus",
-        "assignees": [],
-        "labels": [
-          "stream:sim"
-        ],
-        "state": "open",
-        "created_at": "2026-12-05T07:34:35Z",
-        "updated_at": "2026-12-05T08:26:06Z",
-        "closed_at": null,
-        "merged_at": null,
-        "summary": "## Why Paul's idea: instead of making Antioch render realistic photos, repaint the sim's camera frames with an OpenAI image model, using real cell photos as references, and train on what `look` sees in the repainted frames. That only helps if the model keeps the bricks exactly where they are, so this PR measures that. ## What - `robot_loop/adapters/openai_image.py` picks the newest GPT image model the key lists (`gpt…",
-        "references": [
-          273
-        ],
-        "requested_mentions": [],
-        "files": [
-          "AGENTS.md",
-          "docs/research/imagegen-sim2real/README.md",
-          "docs/research/imagegen-sim2real/bias.py",
-          "docs/research/imagegen-sim2real/edges.py",
-          "docs/research/imagegen-sim2real/gen5.py",
-          "docs/research/imagegen-sim2real/grid.py",
-          "docs/research/imagegen-sim2real/judge.py",
-          "docs/research/imagegen-sim2real/masks.py",
-          "docs/research/imagegen-sim2real/measure.py",
-          "docs/research/imagegen-sim2real/null.py",
-          "docs/research/imagegen-sim2real/par.py",
-          "docs/research/imagegen-sim2real/post.py",
-          "docs/research/imagegen-sim2real/realcheck.py",
-          "docs/research/imagegen-sim2real/reg.py",
-          "docs/research/imagegen-sim2real/scale.py",
-          "docs/research/imagegen-sim2real/spend.py",
-          "docs/research/imagegen-sim2real/stats.py",
-          "docs/research/imagegen-sim2real/summ.py",
-          "robot_loop/adapters/AGENTS.md",
-          "robot_loop/adapters/openai_image.py",
-          "robot_loop/cmd/AGENTS.md",
-          "robot_loop/cmd/photoreal.py",
-          "robot_loop/domain/sim2real.py",
-          "tests/test_sim2real.py"
-        ],
-        "files_complete": true,
-        "mergeability": "mergeable",
-        "mergeable_state": "clean",
-        "draft": true,
-        "head": "explore/imagegen-sim2real",
-        "base": "main",
-        "head_sha": "f99c94c535f6089ebec761467506c5343f2795cc"
       },
       {
         "number": 283,
@@ -1723,8 +1694,8 @@
           "docs/research/imagegen-sim2real/realism.py"
         ],
         "files_complete": true,
-        "mergeability": "mergeable",
-        "mergeable_state": "clean",
+        "mergeability": "unknown",
+        "mergeable_state": "unknown",
         "draft": true,
         "head": "explore/imagegen-realism",
         "base": "explore/imagegen-sim2real",
@@ -1773,8 +1744,8 @@
           "tests/test_robot.py"
         ],
         "files_complete": true,
-        "mergeability": "conflicting",
-        "mergeable_state": "dirty",
+        "mergeability": "unknown",
+        "mergeable_state": "unknown",
         "draft": false,
         "head": "feat/vla-planner",
         "base": "main",
@@ -1826,8 +1797,8 @@
           "tests/test_suite.py"
         ],
         "files_complete": true,
-        "mergeability": "conflicting",
-        "mergeable_state": "dirty",
+        "mergeability": "unknown",
+        "mergeable_state": "unknown",
         "draft": false,
         "head": "feat/sim-physics-randomisation",
         "base": "main",
@@ -1878,8 +1849,8 @@
           "tests/test_teaching_candidates.py"
         ],
         "files_complete": true,
-        "mergeability": "conflicting",
-        "mergeable_state": "dirty",
+        "mergeability": "unknown",
+        "mergeable_state": "unknown",
         "draft": false,
         "head": "codex/teaching-candidates",
         "base": "main",
@@ -1913,8 +1884,8 @@
           "site/public/timeline.json"
         ],
         "files_complete": true,
-        "mergeability": "mergeable",
-        "mergeable_state": "clean",
+        "mergeability": "unknown",
+        "mergeable_state": "unknown",
         "draft": true,
         "head": "feat/timeline-readable",
         "base": "main",
@@ -2017,8 +1988,8 @@
           "tests/test_stack.py"
         ],
         "files_complete": true,
-        "mergeability": "conflicting",
-        "mergeable_state": "dirty",
+        "mergeability": "unknown",
+        "mergeable_state": "unknown",
         "draft": true,
         "head": "reseat-parallel",
         "base": "main",
@@ -2046,8 +2017,8 @@
           "calibration/robot.json"
         ],
         "files_complete": true,
-        "mergeability": "mergeable",
-        "mergeable_state": "clean",
+        "mergeability": "unknown",
+        "mergeable_state": "unknown",
         "draft": true,
         "head": "data/spots-follow-sheet",
         "base": "main",
@@ -2098,8 +2069,8 @@
           "tests/test_sim.py"
         ],
         "files_complete": true,
-        "mergeability": "mergeable",
-        "mergeable_state": "clean",
+        "mergeability": "unknown",
+        "mergeable_state": "unknown",
         "draft": false,
         "head": "codex/sorting-rgb",
         "base": "main",
@@ -2141,8 +2112,8 @@
           "tests/test_bandit.py"
         ],
         "files_complete": true,
-        "mergeability": "conflicting",
-        "mergeable_state": "dirty",
+        "mergeability": "unknown",
+        "mergeable_state": "unknown",
         "draft": false,
         "head": "feat/rl-place-penalty",
         "base": "main",
@@ -2215,8 +2186,8 @@
           "sim/rl.py"
         ],
         "files_complete": true,
-        "mergeability": "mergeable",
-        "mergeable_state": "clean",
+        "mergeability": "unknown",
+        "mergeable_state": "unknown",
         "draft": true,
         "head": "explore/153-near-miss-margins",
         "base": "main",
@@ -2262,8 +2233,8 @@
           "tests/test_reliability.py"
         ],
         "files_complete": true,
-        "mergeability": "conflicting",
-        "mergeable_state": "dirty",
+        "mergeability": "unknown",
+        "mergeable_state": "unknown",
         "draft": false,
         "head": "explore/152-honest-nines",
         "base": "main",
@@ -2291,8 +2262,8 @@
           "tests/test_stack.py"
         ],
         "files_complete": true,
-        "mergeability": "conflicting",
-        "mergeable_state": "dirty",
+        "mergeability": "unknown",
+        "mergeable_state": "unknown",
         "draft": true,
         "head": "fix/aim-at-brick-below",
         "base": "main",
@@ -2331,8 +2302,8 @@
           "tests/test_stack.py"
         ],
         "files_complete": true,
-        "mergeability": "conflicting",
-        "mergeable_state": "dirty",
+        "mergeability": "unknown",
+        "mergeable_state": "unknown",
         "draft": false,
         "head": "fix/place-turns-with-grip",
         "base": "main",
@@ -2373,8 +2344,8 @@
           "tests/test_fault_study.py"
         ],
         "files_complete": true,
-        "mergeability": "conflicting",
-        "mergeable_state": "dirty",
+        "mergeability": "unknown",
+        "mergeable_state": "unknown",
         "draft": true,
         "head": "explore/154-fault-injection",
         "base": "main",
@@ -2428,8 +2399,8 @@
           "tests/test_sim.py"
         ],
         "files_complete": true,
-        "mergeability": "conflicting",
-        "mergeable_state": "dirty",
+        "mergeability": "unknown",
+        "mergeable_state": "unknown",
         "draft": false,
         "head": "feat/sim-seen-error",
         "base": "main",
@@ -2488,8 +2459,8 @@
           "tests/test_dashboard.py"
         ],
         "files_complete": true,
-        "mergeability": "mergeable",
-        "mergeable_state": "clean",
+        "mergeability": "unknown",
+        "mergeable_state": "unknown",
         "draft": false,
         "head": "feat/live-robot-panel",
         "base": "main",
@@ -2583,8 +2554,8 @@
           "tests/test_sync_sim.py"
         ],
         "files_complete": true,
-        "mergeability": "conflicting",
-        "mergeable_state": "dirty",
+        "mergeability": "unknown",
+        "mergeable_state": "unknown",
         "draft": false,
         "head": "feat/alloy-delivery-audit",
         "base": "main",
@@ -2633,8 +2604,8 @@
           "tests/test_stack.py"
         ],
         "files_complete": true,
-        "mergeability": "conflicting",
-        "mergeable_state": "dirty",
+        "mergeability": "unknown",
+        "mergeable_state": "unknown",
         "draft": false,
         "head": "feat/collision-guard",
         "base": "main",
@@ -2977,8 +2948,8 @@
           "vendor/lr_mate_starter/event_2026-12-05/arm_log_midday/realarm_runs/README.md"
         ],
         "files_complete": true,
-        "mergeability": "conflicting",
-        "mergeable_state": "dirty",
+        "mergeability": "unknown",
+        "mergeable_state": "unknown",
         "draft": true,
         "head": "data/arm-log-2026-12-05",
         "base": "main",
@@ -3044,8 +3015,8 @@
           "vendor/lr_mate_starter/event_2026-12-05/buildloop/tests/test_buildloop_perception.py"
         ],
         "files_complete": true,
-        "mergeability": "mergeable",
-        "mergeable_state": "clean",
+        "mergeability": "unknown",
+        "mergeable_state": "unknown",
         "draft": true,
         "head": "feat/buildloop-kit",
         "base": "main",
@@ -3087,8 +3058,8 @@
           "tests/test_reliability.py"
         ],
         "files_complete": true,
-        "mergeability": "conflicting",
-        "mergeable_state": "dirty",
+        "mergeability": "unknown",
+        "mergeable_state": "unknown",
         "draft": true,
         "head": "micah/issue-42-reliability-dashboard",
         "base": "main",
@@ -3131,8 +3102,8 @@
           "tests/test_stack.py"
         ],
         "files_complete": true,
-        "mergeability": "conflicting",
-        "mergeable_state": "dirty",
+        "mergeability": "unknown",
+        "mergeable_state": "unknown",
         "draft": true,
         "head": "fix/stack-aim-park",
         "base": "main",
@@ -3191,8 +3162,8 @@
           "tests/test_stack.py"
         ],
         "files_complete": true,
-        "mergeability": "conflicting",
-        "mergeable_state": "dirty",
+        "mergeability": "unknown",
+        "mergeable_state": "unknown",
         "draft": true,
         "head": "feat/camera-correction-loop",
         "base": "main",
@@ -3228,8 +3199,8 @@
           "vendor/lr_mate_starter/python/robot_client.py"
         ],
         "files_complete": true,
-        "mergeability": "conflicting",
-        "mergeable_state": "dirty",
+        "mergeability": "unknown",
+        "mergeable_state": "unknown",
         "draft": true,
         "head": "fix/read-back-target-registers",
         "base": "main",
@@ -3237,6 +3208,37 @@
       }
     ],
     "recent": [
+      {
+        "number": 288,
+        "title": "data: policy v20, pick corrections from image-model sim frames and real attempts",
+        "kind": "PR",
+        "url": "https://github.com/coopawhite/robot-loop/pull/288",
+        "author": "Hommus",
+        "assignees": [],
+        "labels": [
+          "stream:learning"
+        ],
+        "state": "merged",
+        "created_at": "2026-12-05T09:51:19Z",
+        "updated_at": "2026-12-05T10:37:27Z",
+        "closed_at": "2026-12-05T10:37:24Z",
+        "merged_at": "2026-12-05T10:37:24Z",
+        "summary": "## Why This is the AI-frame route from #278 run end to end. Sim attempts are relabelled by `look` on photoreal frames from an image model, and the pick corrections are trained on them plus the real attempts, the same way v18 was trained from the b0 composites. ## What - One file, `policies/v20.json`: pick corrections only. Places, slopes aside, come from v0. - Trained with `train --from local --base policies/v0.json …",
+        "references": [
+          278,
+          279,
+          287
+        ],
+        "requested_mentions": [],
+        "files": [],
+        "files_complete": true,
+        "mergeability": "unknown",
+        "mergeable_state": "unknown",
+        "draft": false,
+        "head": "data/policy-v20",
+        "base": "main",
+        "head_sha": "8359881ec770ac592788e07ca0ba62eaf8b3f622"
+      },
       {
         "number": 285,
         "title": "data: policy v18, pick corrections from photoreal sim and real attempts",
@@ -9015,6 +9017,15 @@
     "comments": [
       {
         "kind": "Issue/PR comment",
+        "number": 278,
+        "author": "Hommus",
+        "url": "https://github.com/coopawhite/robot-loop/pull/278#issuecomment-7436001702",
+        "summary": "Round 3 (f761a1e). The AI-frame route now gives a policy: v20, #288. - **Frame fixes:** each brick is registered back onto the render, then recoloured inside the render's brick masks into `vision.BANDS`. Bricks that the render's own `look` contradicts are dropped; that rule uses no truth. - **Data:** before frames for all 638 marker-era attempts (1,276 frames). 552 relabelled. - **5-fold held-out `real_check`:** - kh…",
+        "created_at": "2026-12-05T09:51:56Z",
+        "updated_at": "2026-12-05T09:51:56Z"
+      },
+      {
+        "kind": "Issue/PR comment",
         "number": 285,
         "author": "Hommus",
         "url": "https://github.com/coopawhite/robot-loop/pull/285#issuecomment-7435128999",
@@ -9903,19 +9914,17 @@
         "summary": "Real arm, 06:02 to 06:05 Z, v12, build 052d8d2 (arm-laptop-fixes): forever mode built the full 4-brick tower (6 of 6 steps placed, stack rate 100%). The self-reset then moved both yellows off the top (`placed`). But the cameras saw neither khaki of the 2-khaki tower left on the stack spot (-325, 333) (\"Missing: khaki_tall_2x4 (saw 0 of 2)\"), and the blind takedown (`reset.unseen`/`blind`) didn't fire, so 5 resets in …",
         "created_at": "2026-12-05T06:05:25Z",
         "updated_at": "2026-12-05T06:05:25Z"
-      },
-      {
-        "kind": "Issue/PR comment",
-        "number": 235,
-        "author": "SamualAllan",
-        "url": "https://github.com/coopawhite/robot-loop/issues/235#issuecomment-7433091793",
-        "summary": "Please preserve the observed `not_lifted`/`dropped` outcomes and append an operator cause/note with the attempt IDs and Alastair's observation, rather than converting arrived moves to `move_failed` or silently removing these attempts. Static contract check at `4a5149f`: `domain/stack.py:towers` and `level_success` count these attempts regardless of failure cause; relabelling to `move_failed` does not implement an exc…",
-        "created_at": "2026-12-05T06:05:08Z",
-        "updated_at": "2026-12-05T06:05:08Z"
       }
     ],
-    "comment_count": 679,
+    "comment_count": 680,
     "activity": [
+      {
+        "kind": "Issue/PR comment",
+        "author": "Hommus",
+        "timestamp": "2026-12-05T09:51:56Z",
+        "summary": "Round 3 (f761a1e). The AI-frame route now gives a policy: v20, #288. - **Frame fixes:** each brick is registered back onto the render, then recoloured inside the render's brick masks into `vision.BANDS`. Bricks that the render's own `look` contradicts are dropped; that rule uses no truth. - **Data:** before frames for all 638 marker-era attempts (1,276 frames). 552 relabelled. - **5-fold held-out `real_check`:** - kh…",
+        "url": "https://github.com/coopawhite/robot-loop/pull/278#issuecomment-7436001702"
+      },
       {
         "kind": "PR opened",
         "author": "Hommus",
@@ -10608,16 +10617,158 @@
         "timestamp": "2026-12-05T06:25:51Z",
         "summary": "Penalty=0.25 full-stack screen effcd34c449f4a50a63f38261d3efb12 completed: network 2/10 towers vs v0 7/10, matching penalty=1 on aggregate tower counts. Improvement check failed. Downloading episode evidence now. Zero-penalty full-stack screen 734c62ddf6df4eb4b6088540eb9a5b7d remains watched; no candidate selected for longer training yet.",
         "url": "https://github.com/coopawhite/robot-loop/issues/54#issuecomment-7433344050"
-      },
-      {
-        "kind": "Issue/PR comment",
-        "author": "Hommus",
-        "timestamp": "2026-12-05T06:24:54Z",
-        "summary": "Both measured iterations, the 12 final full-resolution camera frames and the independent final sorting verdicts are archived in docs/research/camera-match/results.md. The full suite on c7cdd69 passes 584 tests and 9 subtests, and repository-wide Ruff passes. Ready for orchestration review.",
-        "url": "https://github.com/coopawhite/robot-loop/pull/228#issuecomment-7433332532"
       }
     ],
     "overlaps": [
+      {
+        "left": 278,
+        "right": 279,
+        "files": [
+          "AGENTS.md",
+          "docs/research/imagegen-sim2real/judge.py",
+          "docs/research/imagegen-sim2real/masks.py",
+          "docs/research/imagegen-sim2real/measure.py",
+          "docs/research/imagegen-sim2real/realcheck.py",
+          "docs/research/imagegen-sim2real/scale.py",
+          "docs/research/imagegen-sim2real/spend.py",
+          "docs/research/imagegen-sim2real/stats.py",
+          "docs/research/imagegen-sim2real/summ.py",
+          "robot_loop/adapters/AGENTS.md",
+          "robot_loop/adapters/openai_image.py",
+          "robot_loop/cmd/AGENTS.md",
+          "robot_loop/cmd/photoreal.py",
+          "robot_loop/domain/sim2real.py",
+          "tests/test_sim2real.py"
+        ]
+      },
+      {
+        "left": 278,
+        "right": 265,
+        "files": [
+          "AGENTS.md",
+          "robot_loop/adapters/AGENTS.md",
+          "robot_loop/cmd/AGENTS.md"
+        ]
+      },
+      {
+        "left": 278,
+        "right": 167,
+        "files": [
+          "AGENTS.md",
+          "robot_loop/adapters/AGENTS.md",
+          "robot_loop/cmd/AGENTS.md"
+        ]
+      },
+      {
+        "left": 278,
+        "right": 247,
+        "files": [
+          "AGENTS.md"
+        ]
+      },
+      {
+        "left": 278,
+        "right": 216,
+        "files": [
+          "AGENTS.md",
+          "robot_loop/adapters/AGENTS.md",
+          "robot_loop/cmd/AGENTS.md"
+        ]
+      },
+      {
+        "left": 278,
+        "right": 228,
+        "files": [
+          "AGENTS.md"
+        ]
+      },
+      {
+        "left": 278,
+        "right": 212,
+        "files": [
+          "AGENTS.md"
+        ]
+      },
+      {
+        "left": 278,
+        "right": 227,
+        "files": [
+          "AGENTS.md",
+          "robot_loop/adapters/AGENTS.md"
+        ]
+      },
+      {
+        "left": 278,
+        "right": 184,
+        "files": [
+          "AGENTS.md"
+        ]
+      },
+      {
+        "left": 278,
+        "right": 182,
+        "files": [
+          "AGENTS.md",
+          "robot_loop/adapters/AGENTS.md",
+          "robot_loop/cmd/AGENTS.md"
+        ]
+      },
+      {
+        "left": 278,
+        "right": 187,
+        "files": [
+          "AGENTS.md",
+          "robot_loop/adapters/AGENTS.md"
+        ]
+      },
+      {
+        "left": 278,
+        "right": 176,
+        "files": [
+          "AGENTS.md"
+        ]
+      },
+      {
+        "left": 278,
+        "right": 142,
+        "files": [
+          "AGENTS.md",
+          "robot_loop/cmd/AGENTS.md"
+        ]
+      },
+      {
+        "left": 278,
+        "right": 148,
+        "files": [
+          "AGENTS.md",
+          "robot_loop/adapters/AGENTS.md",
+          "robot_loop/cmd/AGENTS.md"
+        ]
+      },
+      {
+        "left": 278,
+        "right": 100,
+        "files": [
+          "AGENTS.md",
+          "robot_loop/adapters/AGENTS.md",
+          "robot_loop/cmd/AGENTS.md"
+        ]
+      },
+      {
+        "left": 278,
+        "right": 80,
+        "files": [
+          "AGENTS.md",
+          "robot_loop/cmd/AGENTS.md"
+        ]
+      },
+      {
+        "left": 278,
+        "right": 50,
+        "files": [
+          "robot_loop/adapters/AGENTS.md"
+        ]
+      },
       {
         "left": 287,
         "right": 279,
@@ -10734,27 +10885,6 @@
           "robot_loop/adapters/AGENTS.md",
           "robot_loop/cmd/AGENTS.md",
           "tests/test_stack.py"
-        ]
-      },
-      {
-        "left": 279,
-        "right": 278,
-        "files": [
-          "AGENTS.md",
-          "docs/research/imagegen-sim2real/judge.py",
-          "docs/research/imagegen-sim2real/masks.py",
-          "docs/research/imagegen-sim2real/measure.py",
-          "docs/research/imagegen-sim2real/realcheck.py",
-          "docs/research/imagegen-sim2real/scale.py",
-          "docs/research/imagegen-sim2real/spend.py",
-          "docs/research/imagegen-sim2real/stats.py",
-          "docs/research/imagegen-sim2real/summ.py",
-          "robot_loop/adapters/AGENTS.md",
-          "robot_loop/adapters/openai_image.py",
-          "robot_loop/cmd/AGENTS.md",
-          "robot_loop/cmd/photoreal.py",
-          "robot_loop/domain/sim2real.py",
-          "tests/test_sim2real.py"
         ]
       },
       {
@@ -10904,15 +11034,6 @@
         "files": [
           "robot_loop/adapters/AGENTS.md",
           "tests/test_stack.py"
-        ]
-      },
-      {
-        "left": 265,
-        "right": 278,
-        "files": [
-          "AGENTS.md",
-          "robot_loop/adapters/AGENTS.md",
-          "robot_loop/cmd/AGENTS.md"
         ]
       },
       {
@@ -11093,125 +11214,6 @@
           "robot_loop/adapters/isaac/body.py",
           "robot_loop/application/stack_run.py",
           "tests/test_stack.py"
-        ]
-      },
-      {
-        "left": 278,
-        "right": 167,
-        "files": [
-          "AGENTS.md",
-          "robot_loop/adapters/AGENTS.md",
-          "robot_loop/cmd/AGENTS.md"
-        ]
-      },
-      {
-        "left": 278,
-        "right": 247,
-        "files": [
-          "AGENTS.md"
-        ]
-      },
-      {
-        "left": 278,
-        "right": 216,
-        "files": [
-          "AGENTS.md",
-          "robot_loop/adapters/AGENTS.md",
-          "robot_loop/cmd/AGENTS.md"
-        ]
-      },
-      {
-        "left": 278,
-        "right": 228,
-        "files": [
-          "AGENTS.md"
-        ]
-      },
-      {
-        "left": 278,
-        "right": 212,
-        "files": [
-          "AGENTS.md"
-        ]
-      },
-      {
-        "left": 278,
-        "right": 227,
-        "files": [
-          "AGENTS.md",
-          "robot_loop/adapters/AGENTS.md"
-        ]
-      },
-      {
-        "left": 278,
-        "right": 184,
-        "files": [
-          "AGENTS.md"
-        ]
-      },
-      {
-        "left": 278,
-        "right": 182,
-        "files": [
-          "AGENTS.md",
-          "robot_loop/adapters/AGENTS.md",
-          "robot_loop/cmd/AGENTS.md"
-        ]
-      },
-      {
-        "left": 278,
-        "right": 187,
-        "files": [
-          "AGENTS.md",
-          "robot_loop/adapters/AGENTS.md"
-        ]
-      },
-      {
-        "left": 278,
-        "right": 176,
-        "files": [
-          "AGENTS.md"
-        ]
-      },
-      {
-        "left": 278,
-        "right": 142,
-        "files": [
-          "AGENTS.md",
-          "robot_loop/cmd/AGENTS.md"
-        ]
-      },
-      {
-        "left": 278,
-        "right": 148,
-        "files": [
-          "AGENTS.md",
-          "robot_loop/adapters/AGENTS.md",
-          "robot_loop/cmd/AGENTS.md"
-        ]
-      },
-      {
-        "left": 278,
-        "right": 100,
-        "files": [
-          "AGENTS.md",
-          "robot_loop/adapters/AGENTS.md",
-          "robot_loop/cmd/AGENTS.md"
-        ]
-      },
-      {
-        "left": 278,
-        "right": 80,
-        "files": [
-          "AGENTS.md",
-          "robot_loop/cmd/AGENTS.md"
-        ]
-      },
-      {
-        "left": 278,
-        "right": 50,
-        "files": [
-          "robot_loop/adapters/AGENTS.md"
         ]
       },
       {
@@ -14584,7 +14586,6 @@
           19
         ],
         "open_prs": [
-          288,
           279,
           247,
           216,
