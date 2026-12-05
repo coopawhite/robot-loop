@@ -8,6 +8,7 @@ from robot_loop.domain.model import Block, BlockKind, Episode, Target
 
 ON_SPOT_MM = 32.0  # half a brick's short side
 CLEAR_MM = 80.0  # a free spot this far from every block has room for a brick
+STUDDED_EXPLORE_MM = 2.0  # the studs catch a brick released about 4.75 mm off, less 0.88 mm per degree of twist
 SQUARE_WITHIN = 0.15  # vision gives a block whose sides differ by less than this share of the long side a 90 degree period
 ORDER = ("khaki_tall_2x4", "khaki_tall_2x4", "yellow_2x4", "yellow_2x4")
 
@@ -88,6 +89,11 @@ def next_unstack(seen: list[Block], placed: tuple[str, ...], spot: Target, free:
     if not tops or not spots:
         return None
     return Step(max(tops, key=lambda b: b.top), replace(spots[0], surface=0.0), len(placed) - 1)
+
+
+def exploration(task: str, level: int, mm: float) -> float:
+    """How far a step's pick may explore: at most STUDDED_EXPLORE_MM when the block goes onto another block's studs."""
+    return min(mm, STUDDED_EXPLORE_MM) if task == "stack" and level > 0 else mm
 
 
 def done(task: str, placed: tuple[str, ...], order: tuple[str, ...]) -> bool:

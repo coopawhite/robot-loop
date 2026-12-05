@@ -45,11 +45,12 @@ def stack_run(
         if step is None:
             return steps, placed, "the tower or the next block isn't where the step needs it"
         height, others = stack.body_height(step.block.kind, tower.kinds), tuple(b for b in seen if b != step.block)
-        stop = check(step, *planned(policy, step.block, step.target, explore_mm, rng, height, step.level, others))
+        mm = stack.exploration(task, step.level, explore_mm)
+        stop = check(step, *planned(policy, step.block, step.target, mm, rng, height, step.level, others))
         if stop:
             return steps, placed, stop
         ep = label(attempt(
-            body, policy, step.block, step.target, source, explore_mm, rng, truth=truth(), batch_id=batch_id,
+            body, policy, step.block, step.target, source, mm, rng, truth=truth(), batch_id=batch_id,
             height=height, others=others, level=step.level, task=task, stack_id=stack_id,
         ))
         publish(with_images(ep, body.images()))
