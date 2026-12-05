@@ -1,13 +1,42 @@
 {
   "health": "ok",
-  "last_attempt": "2026-12-05T04:37:45Z",
-  "last_success": "2026-12-05T04:38:01Z",
+  "last_attempt": "2026-12-05T04:38:11Z",
+  "last_success": "2026-12-05T04:38:28Z",
   "error": null,
   "data": {
     "repo": "coopawhite/robot-loop",
-    "main_sha": "e097a4e0cec7e6e2e8743252b0d105f4aa6f6da8",
-    "collected_at": "2026-12-05T04:38:01Z",
+    "main_sha": "1c211cf3ac6dc46b24ec34e019d462dd13f669f5",
+    "collected_at": "2026-12-05T04:38:28Z",
     "issues": [
+      {
+        "number": 165,
+        "title": "Recover dashboard collection failures and coalesce activity bursts",
+        "kind": "Issue",
+        "url": "https://github.com/coopawhite/robot-loop/issues/165",
+        "author": "SamualAllan",
+        "assignees": [
+          "SamualAllan"
+        ],
+        "labels": [
+          "bug",
+          "stream:pitch"
+        ],
+        "state": "open",
+        "created_at": "2026-12-05T04:30:19Z",
+        "updated_at": "2026-12-05T04:37:43Z",
+        "closed_at": null,
+        "merged_at": null,
+        "summary": "The shared collector has repeatedly failed since 04:14Z while preserving its last-good snapshot. A live diagnostic reports the Actions token still has its full 5,000-request allowance, and collection succeeds using the local authenticated CLI; I am isolating the runner-side API failure with sanitized diagnostics and will add bounded event coalescing so bursts do not launch redundant full collections. Recovery will be…",
+        "references": [],
+        "requested_mentions": [],
+        "inferred_owners": [
+          {
+            "login": "SamualAllan",
+            "basis": "Author of referencing open PR #170",
+            "url": "https://github.com/coopawhite/robot-loop/pull/170"
+          }
+        ]
+      },
       {
         "number": 54,
         "title": "Sam: run the RL policy training under your Antioch login",
@@ -136,35 +165,6 @@
         ],
         "requested_mentions": [],
         "inferred_owners": []
-      },
-      {
-        "number": 165,
-        "title": "Recover dashboard collection failures and coalesce activity bursts",
-        "kind": "Issue",
-        "url": "https://github.com/coopawhite/robot-loop/issues/165",
-        "author": "SamualAllan",
-        "assignees": [
-          "SamualAllan"
-        ],
-        "labels": [
-          "bug",
-          "stream:pitch"
-        ],
-        "state": "open",
-        "created_at": "2026-12-05T04:30:19Z",
-        "updated_at": "2026-12-05T04:37:43Z",
-        "closed_at": null,
-        "merged_at": null,
-        "summary": "The shared collector has repeatedly failed since 04:14Z while preserving its last-good snapshot. A live diagnostic reports the Actions token still has its full 5,000-request allowance, and collection succeeds using the local authenticated CLI; I am isolating the runner-side API failure with sanitized diagnostics and will add bounded event coalescing so bursts do not launch redundant full collections. Recovery will be…",
-        "references": [],
-        "requested_mentions": [],
-        "inferred_owners": [
-          {
-            "login": "SamualAllan",
-            "basis": "Author of referencing open PR #170",
-            "url": "https://github.com/coopawhite/robot-loop/pull/170"
-          }
-        ]
       },
       {
         "number": 68,
@@ -964,6 +964,54 @@
     ],
     "pulls": [
       {
+        "number": 167,
+        "title": "feat: coarse VLA planner and a closed improve loop",
+        "kind": "PR",
+        "url": "https://github.com/coopawhite/robot-loop/pull/167",
+        "author": "micahvdk",
+        "assignees": [],
+        "labels": [],
+        "state": "open",
+        "created_at": "2026-12-05T04:34:54Z",
+        "updated_at": "2026-12-05T04:38:00Z",
+        "closed_at": null,
+        "merged_at": null,
+        "summary": "## Why `docs/decisions.md` named a coarse VLA as the stretch goal, and moving from batch to train to eval to promote was still manual. This PR adds both: a vision model as the task layer, and a loop that improves the policy with no one in between, on the pretend arm and in the sim. ## What - `domain/planner.py`, `ports.VisionModel` and `adapters/vla.py` (any OpenAI-compatible endpoint, configured by `VLA_MODEL`, `VLA…",
+        "references": [],
+        "requested_mentions": [],
+        "files": [
+          "AGENTS.md",
+          "docs/decisions.md",
+          "docs/specs/planner.md",
+          "docs/specs/sim.md",
+          "robot_loop/adapters/AGENTS.md",
+          "robot_loop/adapters/vla.py",
+          "robot_loop/application/AGENTS.md",
+          "robot_loop/application/improve.py",
+          "robot_loop/application/plan.py",
+          "robot_loop/application/stack_run.py",
+          "robot_loop/cmd/AGENTS.md",
+          "robot_loop/cmd/improve.py",
+          "robot_loop/cmd/wiring.py",
+          "robot_loop/domain/AGENTS.md",
+          "robot_loop/domain/planner.py",
+          "robot_loop/domain/stack.py",
+          "robot_loop/ports.py",
+          "sim/AGENTS.md",
+          "sim/lrmate.py",
+          "tests/test_planner.py",
+          "tests/test_robot.py",
+          "tests/test_wiring.py"
+        ],
+        "files_complete": true,
+        "mergeability": "unknown",
+        "mergeable_state": "unknown",
+        "draft": true,
+        "head": "feat/vla-planner",
+        "base": "main",
+        "head_sha": "7dc1e9f2f8de8c1afa3e2991231b83200cce0f90"
+      },
+      {
         "number": 170,
         "title": "fix(dashboard): coalesce collection bursts and report sanitized failures",
         "kind": "PR",
@@ -994,8 +1042,8 @@
           "tests/test_dashboard.py"
         ],
         "files_complete": true,
-        "mergeability": "mergeable",
-        "mergeable_state": "unstable",
+        "mergeability": "unknown",
+        "mergeable_state": "unknown",
         "draft": true,
         "head": "fix/dashboard-collection-budget",
         "base": "main",
@@ -1035,8 +1083,8 @@
           "tests/test_vision.py"
         ],
         "files_complete": true,
-        "mergeability": "conflicting",
-        "mergeable_state": "dirty",
+        "mergeability": "unknown",
+        "mergeable_state": "unknown",
         "draft": true,
         "head": "feat/sim-sees-bricks",
         "base": "main",
@@ -1072,60 +1120,12 @@
           "tests/test_sim.py"
         ],
         "files_complete": true,
-        "mergeability": "conflicting",
-        "mergeable_state": "dirty",
+        "mergeability": "unknown",
+        "mergeable_state": "unknown",
         "draft": true,
         "head": "perf/sim-steps",
         "base": "main",
         "head_sha": "793d4385090a617150d7f166ce10d0bb6c85d349"
-      },
-      {
-        "number": 167,
-        "title": "feat: coarse VLA planner and a closed improve loop",
-        "kind": "PR",
-        "url": "https://github.com/coopawhite/robot-loop/pull/167",
-        "author": "micahvdk",
-        "assignees": [],
-        "labels": [],
-        "state": "open",
-        "created_at": "2026-12-05T04:34:54Z",
-        "updated_at": "2026-12-05T04:34:54Z",
-        "closed_at": null,
-        "merged_at": null,
-        "summary": "## Why `docs/decisions.md` named a coarse VLA as the stretch goal, and moving from batch to train to eval to promote was still manual. This PR adds both: a vision model as the task layer, and a loop that improves the policy with no one in between, on the pretend arm and in the sim. ## What - `domain/planner.py`, `ports.VisionModel` and `adapters/vla.py` (any OpenAI-compatible endpoint, configured by `VLA_MODEL`, `VLA…",
-        "references": [],
-        "requested_mentions": [],
-        "files": [
-          "AGENTS.md",
-          "docs/decisions.md",
-          "docs/specs/planner.md",
-          "docs/specs/sim.md",
-          "robot_loop/adapters/AGENTS.md",
-          "robot_loop/adapters/vla.py",
-          "robot_loop/application/AGENTS.md",
-          "robot_loop/application/improve.py",
-          "robot_loop/application/plan.py",
-          "robot_loop/application/stack_run.py",
-          "robot_loop/cmd/AGENTS.md",
-          "robot_loop/cmd/improve.py",
-          "robot_loop/cmd/wiring.py",
-          "robot_loop/domain/AGENTS.md",
-          "robot_loop/domain/planner.py",
-          "robot_loop/domain/stack.py",
-          "robot_loop/ports.py",
-          "sim/AGENTS.md",
-          "sim/lrmate.py",
-          "tests/test_planner.py",
-          "tests/test_robot.py",
-          "tests/test_wiring.py"
-        ],
-        "files_complete": true,
-        "mergeability": "conflicting",
-        "mergeable_state": "dirty",
-        "draft": true,
-        "head": "feat/vla-planner",
-        "base": "main",
-        "head_sha": "7dc1e9f2f8de8c1afa3e2991231b83200cce0f90"
       },
       {
         "number": 142,
@@ -1215,8 +1215,8 @@
           "tests/test_sync_sim.py"
         ],
         "files_complete": true,
-        "mergeability": "mergeable",
-        "mergeable_state": "clean",
+        "mergeability": "unknown",
+        "mergeable_state": "unknown",
         "draft": false,
         "head": "feat/alloy-delivery-audit",
         "base": "main",
@@ -1294,8 +1294,8 @@
           "tests/test_stack.py"
         ],
         "files_complete": true,
-        "mergeability": "conflicting",
-        "mergeable_state": "dirty",
+        "mergeability": "unknown",
+        "mergeable_state": "unknown",
         "draft": false,
         "head": "feat/collision-guard",
         "base": "main",
@@ -1349,8 +1349,8 @@
           "tests/test_sim.py"
         ],
         "files_complete": true,
-        "mergeability": "mergeable",
-        "mergeable_state": "clean",
+        "mergeability": "unknown",
+        "mergeable_state": "unknown",
         "draft": false,
         "head": "feat/sim-seen-error",
         "base": "main",
@@ -1693,8 +1693,8 @@
           "vendor/lr_mate_starter/event_2026-12-05/arm_log_midday/realarm_runs/README.md"
         ],
         "files_complete": true,
-        "mergeability": "conflicting",
-        "mergeable_state": "dirty",
+        "mergeability": "unknown",
+        "mergeable_state": "unknown",
         "draft": true,
         "head": "data/arm-log-2026-12-05",
         "base": "main",
@@ -1847,8 +1847,8 @@
           "tests/test_stack.py"
         ],
         "files_complete": true,
-        "mergeability": "conflicting",
-        "mergeable_state": "dirty",
+        "mergeability": "unknown",
+        "mergeable_state": "unknown",
         "draft": true,
         "head": "fix/stack-aim-park",
         "base": "main",
@@ -1907,8 +1907,8 @@
           "tests/test_stack.py"
         ],
         "files_complete": true,
-        "mergeability": "conflicting",
-        "mergeable_state": "dirty",
+        "mergeability": "unknown",
+        "mergeable_state": "unknown",
         "draft": true,
         "head": "feat/camera-correction-loop",
         "base": "main",
@@ -1944,8 +1944,8 @@
           "vendor/lr_mate_starter/python/robot_client.py"
         ],
         "files_complete": true,
-        "mergeability": "conflicting",
-        "mergeable_state": "dirty",
+        "mergeability": "unknown",
+        "mergeable_state": "unknown",
         "draft": true,
         "head": "fix/read-back-target-registers",
         "base": "main",
@@ -1953,6 +1953,31 @@
       }
     ],
     "recent": [
+      {
+        "number": 171,
+        "title": "docs: RL run a02f5989 with the look camera",
+        "kind": "PR",
+        "url": "https://github.com/coopawhite/robot-loop/pull/171",
+        "author": "coopawhite",
+        "assignees": [],
+        "labels": [],
+        "state": "merged",
+        "created_at": "2026-12-05T04:37:56Z",
+        "updated_at": "2026-12-05T04:38:08Z",
+        "closed_at": "2026-12-05T04:38:05Z",
+        "merged_at": "2026-12-05T04:38:05Z",
+        "summary": "`docs/rl-runs.md` gains Sam's look-camera training run, in which the policy places fewer test steps than version 0, and why. 🤖 Generated with [Claude Code](https://claude.com/claude-code)",
+        "references": [],
+        "requested_mentions": [],
+        "files": [],
+        "files_complete": true,
+        "mergeability": "unknown",
+        "mergeable_state": "unknown",
+        "draft": false,
+        "head": "docs/rl-runs-look",
+        "base": "main",
+        "head_sha": "53eb3f3993fabd1077ba7627facd739a5dfde8cf"
+      },
       {
         "number": 168,
         "title": "docs: v8 on the full arm and the real v0 steps on the results page",
@@ -5335,6 +5360,15 @@
     "comments": [
       {
         "kind": "Issue/PR comment",
+        "number": 167,
+        "author": "SamualAllan",
+        "url": "https://github.com/coopawhite/robot-loop/pull/167#issuecomment-7431987299",
+        "summary": "Two closed-loop contract problems at `7dc1e9f`: 1. **Rejected candidates reuse a policy version.** `cmd/improve.py:learn` calls `local.next_version(policies)`, but only promoted candidates are saved. Executed the actual command entry point/learner against temporary storage with motion and round execution stubbed: two rejected rounds produce `(version=1, dx=1.0)` then `(version=1, dx=1.5)`. The real evaluation rows wo…",
+        "created_at": "2026-12-05T04:38:00Z",
+        "updated_at": "2026-12-05T04:38:00Z"
+      },
+      {
+        "kind": "Issue/PR comment",
         "number": 54,
         "author": "SamualAllan",
         "url": "https://github.com/coopawhite/robot-loop/issues/54#issuecomment-7431980266",
@@ -6109,19 +6143,19 @@
       },
       {
         "kind": "Issue/PR comment",
-        "number": 54,
-        "author": "coopawhite",
-        "url": "https://github.com/coopawhite/robot-loop/issues/54#issuecomment-7431279927",
-        "summary": "@SamualAllan Paul runs the seed-3 retrain now with the servo bias (my comment above). Your next run is the look camera, once #125 merges. It trains on the real arm's 1.3 mm look noise with no marker bias. I'll post here when #125 is on main. Then: ```bash git checkout main && git pull && uv sync && git log -1 --oneline uv run antioch scenario run rl_train --set episodes=3000 --set seed=4 --set camera=look --timeout 1…",
+        "number": 107,
+        "author": "Hommus",
+        "url": "https://github.com/coopawhite/robot-loop/pull/107#issuecomment-7431280064",
+        "summary": "@coopawhite, this takes your opt-in route, rebased on main with #115 and #116. It's at 38ed259 and labelled `needs-review`. - **Opt-in, off by default.** `lrmate_batch --set camera_model=calibrated` turns the new model on through `SimBody.calibrate(rng)`. The default, `constant`, leaves `SimBody` as main has it: - `camera_error` and `noise_mm` stay, so seed 7 still draws (5.32, 7.41) mm. - `look` uses main's formula …",
         "created_at": "2026-12-05T03:42:44Z",
         "updated_at": "2026-12-05T03:42:44Z"
       },
       {
         "kind": "Issue/PR comment",
-        "number": 107,
-        "author": "Hommus",
-        "url": "https://github.com/coopawhite/robot-loop/pull/107#issuecomment-7431280064",
-        "summary": "@coopawhite, this takes your opt-in route, rebased on main with #115 and #116. It's at 38ed259 and labelled `needs-review`. - **Opt-in, off by default.** `lrmate_batch --set camera_model=calibrated` turns the new model on through `SimBody.calibrate(rng)`. The default, `constant`, leaves `SimBody` as main has it: - `camera_error` and `noise_mm` stay, so seed 7 still draws (5.32, 7.41) mm. - `look` uses main's formula …",
+        "number": 54,
+        "author": "coopawhite",
+        "url": "https://github.com/coopawhite/robot-loop/issues/54#issuecomment-7431279927",
+        "summary": "@SamualAllan Paul runs the seed-3 retrain now with the servo bias (my comment above). Your next run is the look camera, once #125 merges. It trains on the real arm's 1.3 mm look noise with no marker bias. I'll post here when #125 is on main. Then: ```bash git checkout main && git pull && uv sync && git log -1 --oneline uv run antioch scenario run rl_train --set episodes=3000 --set seed=4 --set camera=look --timeout 1…",
         "created_at": "2026-12-05T03:42:44Z",
         "updated_at": "2026-12-05T03:42:44Z"
       },
@@ -6223,19 +6257,24 @@
         "summary": "**v5 is on main** (#118, a9eb9d6). It's the next JSON policy, continuing from v3, because v4 is the RL network. It was trained from the four seed-7 exploration batches. @micahvdk, after v3's eval, please run v5's: the same command with `--set policy=policies/v5.json`. The v5 exploration batch is running on my login from a9eb9d6. `docs/sim-runs.md` has the v3 exploration batch c5ed80f1: L0 48/76, L1 7/68, L2 0/13, and…",
         "created_at": "2026-12-05T03:34:56Z",
         "updated_at": "2026-12-05T03:34:56Z"
-      },
-      {
-        "kind": "Issue/PR comment",
-        "number": 107,
-        "author": "SamualAllan",
-        "url": "https://github.com/coopawhite/robot-loop/pull/107#issuecomment-7431157757",
-        "summary": "New integration blocker with merged #116 (`420b87f`, now main `9608362`): `FastStack.landing` reads `self.body.noise_mm`, while this PR at `b35dea9` removes that attribute from `SimBody` in favour of `body.sight`. Retaining #116's new landing method unchanged during the rebase will raise `AttributeError` on an upper-level training episode, before the policy call. Offline reproduction: executed the exact extracted `la…",
-        "created_at": "2026-12-05T03:33:30Z",
-        "updated_at": "2026-12-05T03:33:30Z"
       }
     ],
-    "comment_count": 417,
+    "comment_count": 418,
     "activity": [
+      {
+        "kind": "Issue/PR comment",
+        "author": "SamualAllan",
+        "timestamp": "2026-12-05T04:38:00Z",
+        "summary": "Two closed-loop contract problems at `7dc1e9f`: 1. **Rejected candidates reuse a policy version.** `cmd/improve.py:learn` calls `local.next_version(policies)`, but only promoted candidates are saved. Executed the actual command entry point/learner against temporary storage with motion and round execution stubbed: two rejected rounds produce `(version=1, dx=1.0)` then `(version=1, dx=1.5)`. The real evaluation rows wo…",
+        "url": "https://github.com/coopawhite/robot-loop/pull/167#issuecomment-7431987299"
+      },
+      {
+        "kind": "PR opened",
+        "author": "coopawhite",
+        "timestamp": "2026-12-05T04:37:56Z",
+        "summary": "#171 docs: RL run a02f5989 with the look camera",
+        "url": "https://github.com/coopawhite/robot-loop/pull/171"
+      },
       {
         "kind": "PR opened",
         "author": "SamualAllan",
@@ -6921,71 +6960,20 @@
         "timestamp": "2026-12-05T03:57:14Z",
         "summary": "Orchestration review with independent reviewer: approved, no actionable findings. The notifier has no repository permissions, no checkout/artifacts and only literal true. The privileged workflow_run publisher checks out explicit main and consumes no notifier code, artifacts or event text. Workflow names match, there is no publishing recursion, and existing concurrency serializes writes. Both files pass actionlint and…",
         "url": "https://github.com/coopawhite/robot-loop/pull/138#issuecomment-7431465143"
-      },
-      {
-        "kind": "PR opened",
-        "author": "micahvdk",
-        "timestamp": "2026-12-05T03:56:15Z",
-        "summary": "#139 fix(stack): aim each level above 0 at the brick below as seen",
-        "url": "https://github.com/coopawhite/robot-loop/pull/139"
-      },
-      {
-        "kind": "PR opened",
-        "author": "SamualAllan",
-        "timestamp": "2026-12-05T03:56:01Z",
-        "summary": "#138 fix(dashboard): relay PR activity through a read-only workflow",
-        "url": "https://github.com/coopawhite/robot-loop/pull/138"
       }
     ],
     "overlaps": [
       {
-        "left": 170,
+        "left": 167,
+        "right": 170,
+        "files": [
+          "AGENTS.md"
+        ]
+      },
+      {
+        "left": 167,
         "right": 169,
         "files": [
-          "AGENTS.md"
-        ]
-      },
-      {
-        "left": 170,
-        "right": 167,
-        "files": [
-          "AGENTS.md"
-        ]
-      },
-      {
-        "left": 170,
-        "right": 142,
-        "files": [
-          "AGENTS.md"
-        ]
-      },
-      {
-        "left": 170,
-        "right": 148,
-        "files": [
-          "AGENTS.md"
-        ]
-      },
-      {
-        "left": 170,
-        "right": 100,
-        "files": [
-          "AGENTS.md"
-        ]
-      },
-      {
-        "left": 170,
-        "right": 80,
-        "files": [
-          "AGENTS.md",
-          "site/AGENTS.md",
-          "site/public/index.html"
-        ]
-      },
-      {
-        "left": 169,
-        "right": 167,
-        "files": [
           "AGENTS.md",
           "robot_loop/adapters/AGENTS.md",
           "robot_loop/cmd/AGENTS.md",
@@ -6993,113 +6981,12 @@
         ]
       },
       {
-        "left": 169,
-        "right": 142,
-        "files": [
-          "AGENTS.md",
-          "robot_loop/cmd/AGENTS.md",
-          "robot_loop/domain/AGENTS.md",
-          "tests/test_domain.py"
-        ]
-      },
-      {
-        "left": 169,
-        "right": 148,
-        "files": [
-          "AGENTS.md",
-          "robot_loop/adapters/AGENTS.md",
-          "robot_loop/cmd/AGENTS.md"
-        ]
-      },
-      {
-        "left": 169,
-        "right": 100,
-        "files": [
-          "AGENTS.md",
-          "robot_loop/adapters/AGENTS.md",
-          "robot_loop/cmd/AGENTS.md",
-          "robot_loop/domain/AGENTS.md",
-          "tests/test_domain.py"
-        ]
-      },
-      {
-        "left": 169,
-        "right": 107,
-        "files": [
-          "robot_loop/domain/AGENTS.md",
-          "tests/test_domain.py"
-        ]
-      },
-      {
-        "left": 169,
-        "right": 80,
-        "files": [
-          "AGENTS.md",
-          "robot_loop/cmd/AGENTS.md",
-          "robot_loop/domain/AGENTS.md"
-        ]
-      },
-      {
-        "left": 169,
-        "right": 48,
-        "files": [
-          "robot_loop/cmd/run_fake.py"
-        ]
-      },
-      {
-        "left": 169,
-        "right": 50,
-        "files": [
-          "robot_loop/adapters/AGENTS.md",
-          "robot_loop/adapters/fake/world.py",
-          "robot_loop/cmd/run_fake.py",
-          "robot_loop/domain/AGENTS.md",
-          "tests/test_domain.py"
-        ]
-      },
-      {
-        "left": 131,
-        "right": 167,
+        "left": 167,
+        "right": 131,
         "files": [
           "docs/specs/sim.md",
           "sim/AGENTS.md",
           "sim/lrmate.py"
-        ]
-      },
-      {
-        "left": 131,
-        "right": 142,
-        "files": [
-          "docs/specs/sim.md",
-          "robot_loop/adapters/isaac/body.py",
-          "sim/AGENTS.md",
-          "sim/lrmate.py",
-          "tests/test_sim.py"
-        ]
-      },
-      {
-        "left": 131,
-        "right": 148,
-        "files": [
-          "tests/test_sim.py"
-        ]
-      },
-      {
-        "left": 131,
-        "right": 107,
-        "files": [
-          "docs/specs/sim.md",
-          "robot_loop/adapters/isaac/body.py",
-          "sim/AGENTS.md",
-          "sim/lrmate.py",
-          "tests/test_sim.py"
-        ]
-      },
-      {
-        "left": 131,
-        "right": 50,
-        "files": [
-          "robot_loop/adapters/isaac/body.py"
         ]
       },
       {
@@ -7189,6 +7076,144 @@
         "right": 38,
         "files": [
           "tests/test_robot.py"
+        ]
+      },
+      {
+        "left": 170,
+        "right": 169,
+        "files": [
+          "AGENTS.md"
+        ]
+      },
+      {
+        "left": 170,
+        "right": 142,
+        "files": [
+          "AGENTS.md"
+        ]
+      },
+      {
+        "left": 170,
+        "right": 148,
+        "files": [
+          "AGENTS.md"
+        ]
+      },
+      {
+        "left": 170,
+        "right": 100,
+        "files": [
+          "AGENTS.md"
+        ]
+      },
+      {
+        "left": 170,
+        "right": 80,
+        "files": [
+          "AGENTS.md",
+          "site/AGENTS.md",
+          "site/public/index.html"
+        ]
+      },
+      {
+        "left": 169,
+        "right": 142,
+        "files": [
+          "AGENTS.md",
+          "robot_loop/cmd/AGENTS.md",
+          "robot_loop/domain/AGENTS.md",
+          "tests/test_domain.py"
+        ]
+      },
+      {
+        "left": 169,
+        "right": 148,
+        "files": [
+          "AGENTS.md",
+          "robot_loop/adapters/AGENTS.md",
+          "robot_loop/cmd/AGENTS.md"
+        ]
+      },
+      {
+        "left": 169,
+        "right": 100,
+        "files": [
+          "AGENTS.md",
+          "robot_loop/adapters/AGENTS.md",
+          "robot_loop/cmd/AGENTS.md",
+          "robot_loop/domain/AGENTS.md",
+          "tests/test_domain.py"
+        ]
+      },
+      {
+        "left": 169,
+        "right": 107,
+        "files": [
+          "robot_loop/domain/AGENTS.md",
+          "tests/test_domain.py"
+        ]
+      },
+      {
+        "left": 169,
+        "right": 80,
+        "files": [
+          "AGENTS.md",
+          "robot_loop/cmd/AGENTS.md",
+          "robot_loop/domain/AGENTS.md"
+        ]
+      },
+      {
+        "left": 169,
+        "right": 48,
+        "files": [
+          "robot_loop/cmd/run_fake.py"
+        ]
+      },
+      {
+        "left": 169,
+        "right": 50,
+        "files": [
+          "robot_loop/adapters/AGENTS.md",
+          "robot_loop/adapters/fake/world.py",
+          "robot_loop/cmd/run_fake.py",
+          "robot_loop/domain/AGENTS.md",
+          "tests/test_domain.py"
+        ]
+      },
+      {
+        "left": 131,
+        "right": 142,
+        "files": [
+          "docs/specs/sim.md",
+          "robot_loop/adapters/isaac/body.py",
+          "sim/AGENTS.md",
+          "sim/lrmate.py",
+          "tests/test_sim.py"
+        ]
+      },
+      {
+        "left": 131,
+        "right": 148,
+        "files": [
+          "tests/test_sim.py"
+        ]
+      },
+      {
+        "left": 131,
+        "right": 107,
+        "files": [
+          "docs/specs/sim.md",
+          "robot_loop/adapters/isaac/body.py",
+          "sim/AGENTS.md",
+          "sim/lrmate.py",
+          "tests/test_sim.py"
+        ]
+      },
+      {
+        "left": 131,
+        "right": 50,
+        "files": [
+          "robot_loop/adapters/isaac/body.py"
         ]
       },
       {
