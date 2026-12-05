@@ -1,5 +1,5 @@
 """Watches the team's finished Antioch runs and the real arm's new bundles, and after each publishes the runs and runs a
-triage round: the diagnosis, the top fix's A/B on the loop's own session, the suite gate, then a draft PR or #104 comment.
+triage round: the diagnosis, the top fix's A/B on a session, the suite gate, then a draft PR or #104 comment.
 
 uv run python -m robot_loop.cmd.triage_loop [--every 60] [--since TIME] [--once] [--dry-run]
 """
@@ -8,6 +8,7 @@ import argparse
 import json
 import os
 import signal
+import subprocess
 import sys
 from datetime import UTC, datetime
 from pathlib import Path
@@ -46,8 +47,22 @@ def look(state: dict) -> tuple[dict[str, str | None], bool, set[str], list[str]]
     return found, robot, pending, keys
 
 
-def round_(a, sims: list[str], session: str | None) -> str | None:
-    """Publishes the runs, asks for a proposal, and A/B tests its fix on the loop's session; returns the session."""
+def acquire(idle_timeout: str) -> tuple[str, bool]:
+    """A session for the A/Bs and whether the loop started it: a new one, or the login's ready one when it is full."""
+    try:
+        session = antioch.new_session(idle_timeout)
+    except subprocess.CalledProcessError:
+        session = triage_loop.ready_session(antioch.sessions())
+        if session is None:
+            raise
+        print(f"no session free to start; queueing on {session}")
+        return session, False
+    print(f"started session {session}")
+    return session, True
+
+
+def round_(a, sims: list[str], session: tuple[str, bool] | None) -> tuple[str, bool] | None:
+    """Publishes the runs, asks for a proposal, and A/B tests its fix on a session; returns it and whether it is ours."""
     if sims:
         sync_all(sims)
         sleep(SETTLE_S)
@@ -57,14 +72,13 @@ def round_(a, sims: list[str], session: str | None) -> str | None:
     new = sorted(set(logs.glob("*T*Z.json")) - before)
     if not new or "candidate" not in json.loads(new[-1].read_text()):
         return session
-    if session is None or not antioch.alive(session):
-        session = antioch.new_session(a.idle_timeout)
-        print(f"started session {session}")
-    triage_cmd.main(["--proposal", str(new[-1]), "--antioch-session", session, "--out", a.out, "--gate"])
+    if session is None or not antioch.alive(session[0]):
+        session = acquire(a.idle_timeout)
+    triage_cmd.main(["--proposal", str(new[-1]), "--antioch-session", session[0], "--out", a.out, "--gate"])
     return session
 
 
-def step(a, state: dict, session: str | None) -> str | None:
+def step(a, state: dict, session: tuple[str, bool] | None) -> tuple[str, bool] | None:
     found, robot, pending, keys = look(state)
     sims = [run_id for run_id, why in found.items() if why is None]
     old = [run_id for run_id, why in found.items() if why == triage_loop.BEFORE]
@@ -118,9 +132,9 @@ def main():
                 return 0
             sleep(a.every)
     finally:
-        if session:
-            antioch.release(session)
-            print(f"released session {session}")
+        if session and session[1]:
+            antioch.release(session[0])
+            print(f"released session {session[0]}")
 
 
 if __name__ == "__main__":

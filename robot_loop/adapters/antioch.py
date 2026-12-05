@@ -97,6 +97,14 @@ def new_session(idle_timeout: str) -> str:
     return re.search(r"\bses-[0-9A-Z]+\b", out)[0]
 
 
+def sessions() -> list[dict]:
+    """The current login's active sessions in this project."""
+    out = subprocess.run(
+        ["uv", "run", "antioch", "session", "list", "--json"], check=True, capture_output=True, text=True
+    ).stdout
+    return json.loads(out)
+
+
 def alive(session: str) -> bool:
     """Whether a session still runs; one that idled out or was released does not."""
     done = subprocess.run(

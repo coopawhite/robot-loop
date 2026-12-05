@@ -32,3 +32,9 @@ def settled(keys, seen, pending) -> tuple[bool, set[str]]:
     """Whether the real arm's new bundles are done arriving, because none came since the last look, and the new ones."""
     new = set(keys) - set(seen)
     return bool(new) and new == set(pending), new
+
+
+def ready_session(sessions: list[dict]) -> str | None:
+    """The first of the login's sessions that is running and ready to queue runs on."""
+    return next((s["session_id"] for s in sessions if s.get("state") == "running" and s.get("access_phase") == "ready"),
+                None)

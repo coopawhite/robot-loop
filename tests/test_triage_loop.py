@@ -1,4 +1,5 @@
 import json
+import subprocess
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -74,6 +75,7 @@ def loop(tmp_path, monkeypatch):
     monkeypatch.setattr(loop_cmd, "sync_all", lambda ids: calls["synced"].append(list(ids)) or [])
     monkeypatch.setattr(antioch, "new_session", lambda idle: calls["sessions"].append(idle) or f"ses-{len(calls['sessions'])}")
     monkeypatch.setattr(antioch, "alive", lambda s: True)
+    monkeypatch.setattr(antioch, "sessions", list)
     monkeypatch.setattr(antioch, "release", calls["released"].append)
 
     def triage_main(argv):
@@ -128,3 +130,31 @@ def test_the_arms_new_bundles_start_one_round_once_they_settle(loop):
     calls = loop(between=[lambda: loop.keys.append("raw/robot/new/manifest.json"), lambda: None, lambda: None])
     assert calls["synced"] == []
     assert len([argv for argv in calls["triage"] if "--proposal" not in argv]) == 1
+
+
+@pytest.mark.parametrize(
+    ("listed", "ready"),
+    [
+        ([{"session_id": "ses-A", "state": "running", "access_phase": "ready"}], "ses-A"),
+        ([{"session_id": "ses-A", "state": "running", "access_phase": "starting"},
+          {"session_id": "ses-B", "state": "running", "access_phase": "ready"}], "ses-B"),
+        ([{"session_id": "ses-A", "state": "stopping", "access_phase": "ready"}], None),
+        ([], None),
+    ],
+)
+def test_the_ready_session_is_a_running_one_that_takes_runs(listed, ready):
+    assert triage_loop.ready_session(listed) == ready
+
+
+def test_with_the_logins_sessions_full_the_ab_queues_on_its_ready_session_and_never_releases_it(loop, monkeypatch):
+    def full(idle):
+        raise subprocess.CalledProcessError(1, "antioch session new")
+
+    monkeypatch.setattr(antioch, "new_session", full)
+    monkeypatch.setattr(antioch, "sessions", lambda: [{"session_id": "ses-theirs", "state": "running",
+                                                       "access_phase": "ready"}])
+    loop.calls["runs"]["lrmate_batch"].append(rec("a"))
+    calls = loop(between=[lambda: None])
+    ab = [argv for argv in calls["triage"] if "--proposal" in argv]
+    assert [argv[argv.index("--antioch-session") + 1] for argv in ab] == ["ses-theirs"]
+    assert calls["released"] == []

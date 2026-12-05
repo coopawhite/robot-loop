@@ -168,7 +168,7 @@ OPENAI_API_KEY=$(security find-generic-password -s robot-loop-openai -w) uv run 
 uv run python -m robot_loop.cmd.triage --proposal runs/triage/TIME.json --antioch-session SESSION_ID
 ```
 
-`triage_loop` runs that loop after every finished run. Each minute it looks for the team's finished `lrmate_batch` and `rl_stack_eval` runs and the real arm's new bundles, publishes the training-bank runs, and runs one round: the diagnosis, the A/B on a session it starts for itself and releases on exit, the regression suite gate, then a draft pull request or a comment on #104. Runs that triage and the suite launch (`origin` set) and regression-bank seeds start no round, and runs that finish during a round join the next. Start it once, on one machine, and stop it with Ctrl-C:
+`triage_loop` runs that loop after every finished run. Each minute it looks for the team's finished `lrmate_batch` and `rl_stack_eval` runs and the real arm's new bundles, publishes the training-bank runs, and runs one round: the diagnosis, the A/B on a session it starts for itself and releases on exit (or, when the login has no session free, queued on its ready session, which it leaves running), the regression suite gate, then a draft pull request or a comment on #104. Runs that triage and the suite launch (`origin` set) and regression-bank seeds start no round, and runs that finish during a round join the next. Start it once, on one machine, and stop it with Ctrl-C:
 
 ```bash
 OPENAI_API_KEY=$(security find-generic-password -s robot-loop-openai -w) fnox exec -- uv run python -m robot_loop.cmd.triage_loop
