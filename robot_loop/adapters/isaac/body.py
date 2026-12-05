@@ -286,7 +286,7 @@ class SimBody:
         }
 
     def camera_setups(self):
-        return tuple(self.setups.values())
+        return tuple(self.sim.setups.values())
 
     def images(self) -> dict[str, bytes]:
         return {

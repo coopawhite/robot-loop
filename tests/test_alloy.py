@@ -29,6 +29,7 @@ from robot_loop.application.publish import (
 from robot_loop.cmd import run_robot, wiring
 from robot_loop.cmd.backfill_alloy import backfill
 from robot_loop.domain.bundle import Telemetry, files
+from robot_loop.domain.mcap_episode import mission_metadata
 from robot_loop.domain.model import Block, Correction, Episode, Label, Target
 
 pytestmark = pytest.mark.filterwarnings("ignore::pytest.PytestUnhandledThreadExceptionWarning")
@@ -383,4 +384,5 @@ def test_the_alloy_backfill_sends_each_attempt_and_makes_a_missing_mcap(tmp_path
     assert sorted(sent) == ["made", "stored"]
     assert sent["stored"]["episode.mcap"] == (root / "stored/episode.mcap").read_bytes()
     assert sent["made"]["episode.mcap"] == written
-    assert sent["made"]["metadata.json"] == (root / "made/episode.json").read_bytes()
+    row = json.loads((root / "made/episode.json").read_bytes())
+    assert json.loads(sent["made"]["metadata.json"]) == mission_metadata(row)
