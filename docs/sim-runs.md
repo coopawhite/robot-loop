@@ -29,3 +29,4 @@ One row per `lrmate_batch` stack run on Antioch, in the order the runs started. 
 - #72 (02:24) runs a sitting's sim runs on one warm session.
 - #22 renames the 2x4 brick `yellow_2x4`. eb372's rows name it `off_white_2x4`.
 - #84 (e9f2d4b, 03:02) moves the sheet, the cameras and the URDF's sheet and camera joints by (+11.28, -2.82) mm, so `sheet_to_world` is x 32.26, y 585.33. The stack spot and the free spots don't move, and the sim's camera error comes from the seed, so runs before and after it compare directly.
+- #107 ends the seed-7 chain. `look` sees bricks through cameras, a sheet registration and a cup drawn per batch after #84 and #106, so seed 7 no longer draws the (5.32, 7.41) mm camera error, and v1 to v3's corrections don't fit it. The runs above stay as the record that the loop learns. Runs after it restart the chain from v0 and don't compare with them.
