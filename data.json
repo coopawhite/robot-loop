@@ -1,12 +1,12 @@
 {
   "health": "ok",
-  "last_attempt": "2026-12-05T04:38:11Z",
-  "last_success": "2026-12-05T04:38:28Z",
+  "last_attempt": "2026-12-05T04:38:38Z",
+  "last_success": "2026-12-05T04:38:56Z",
   "error": null,
   "data": {
     "repo": "coopawhite/robot-loop",
     "main_sha": "1c211cf3ac6dc46b24ec34e019d462dd13f669f5",
-    "collected_at": "2026-12-05T04:38:28Z",
+    "collected_at": "2026-12-05T04:38:56Z",
     "issues": [
       {
         "number": 165,
@@ -23,7 +23,7 @@
         ],
         "state": "open",
         "created_at": "2026-12-05T04:30:19Z",
-        "updated_at": "2026-12-05T04:37:43Z",
+        "updated_at": "2026-12-05T04:38:28Z",
         "closed_at": null,
         "merged_at": null,
         "summary": "The shared collector has repeatedly failed since 04:14Z while preserving its last-good snapshot. A live diagnostic reports the Actions token still has its full 5,000-request allowance, and collection succeeds using the local authenticated CLI; I am isolating the runner-side API failure with sanitized diagnostics and will add bounded event coalescing so bursts do not launch redundant full collections. Recovery will be…",
@@ -964,6 +964,44 @@
     ],
     "pulls": [
       {
+        "number": 170,
+        "title": "fix(dashboard): coalesce collection bursts and report sanitized failures",
+        "kind": "PR",
+        "url": "https://github.com/coopawhite/robot-loop/pull/170",
+        "author": "SamualAllan",
+        "assignees": [],
+        "labels": [],
+        "state": "open",
+        "created_at": "2026-12-05T04:37:42Z",
+        "updated_at": "2026-12-05T04:38:15Z",
+        "closed_at": null,
+        "merged_at": null,
+        "summary": "## Summary - Coalesce full collection attempts within five minutes, preserving the exact snapshot health and timestamps on skips. Local collection remains immediate by default. - Report sanitized HTTP/rate-limit categories or exception type and fetch/build stage; never expose response bodies, stderr or credentials. - Update the shared publishing contract and agent instructions. ## Incident evidence Main collection re…",
+        "references": [
+          165
+        ],
+        "requested_mentions": [],
+        "files": [
+          ".github/AGENTS.md",
+          ".github/workflows/dashboard.yml",
+          "AGENTS.md",
+          "docs/specs/dashboard.md",
+          "docs/workstreams/README.md",
+          "site/AGENTS.md",
+          "site/dashboard.py",
+          "site/public/dashboard/index.html",
+          "site/public/index.html",
+          "tests/test_dashboard.py"
+        ],
+        "files_complete": true,
+        "mergeability": "mergeable",
+        "mergeable_state": "clean",
+        "draft": true,
+        "head": "fix/dashboard-collection-budget",
+        "base": "main",
+        "head_sha": "5820e67a49e5553c9ae2e5e4262cdc2722adf002"
+      },
+      {
         "number": 167,
         "title": "feat: coarse VLA planner and a closed improve loop",
         "kind": "PR",
@@ -1004,50 +1042,12 @@
           "tests/test_wiring.py"
         ],
         "files_complete": true,
-        "mergeability": "unknown",
-        "mergeable_state": "unknown",
+        "mergeability": "conflicting",
+        "mergeable_state": "dirty",
         "draft": true,
         "head": "feat/vla-planner",
         "base": "main",
         "head_sha": "7dc1e9f2f8de8c1afa3e2991231b83200cce0f90"
-      },
-      {
-        "number": 170,
-        "title": "fix(dashboard): coalesce collection bursts and report sanitized failures",
-        "kind": "PR",
-        "url": "https://github.com/coopawhite/robot-loop/pull/170",
-        "author": "SamualAllan",
-        "assignees": [],
-        "labels": [],
-        "state": "open",
-        "created_at": "2026-12-05T04:37:42Z",
-        "updated_at": "2026-12-05T04:37:42Z",
-        "closed_at": null,
-        "merged_at": null,
-        "summary": "## Summary - Coalesce full collection attempts within five minutes, preserving the exact snapshot health and timestamps on skips. Local collection remains immediate by default. - Report sanitized HTTP/rate-limit categories or exception type and fetch/build stage; never expose response bodies, stderr or credentials. - Update the shared publishing contract and agent instructions. ## Incident evidence Main collection re…",
-        "references": [
-          165
-        ],
-        "requested_mentions": [],
-        "files": [
-          ".github/AGENTS.md",
-          ".github/workflows/dashboard.yml",
-          "AGENTS.md",
-          "docs/specs/dashboard.md",
-          "docs/workstreams/README.md",
-          "site/AGENTS.md",
-          "site/dashboard.py",
-          "site/public/dashboard/index.html",
-          "site/public/index.html",
-          "tests/test_dashboard.py"
-        ],
-        "files_complete": true,
-        "mergeability": "unknown",
-        "mergeable_state": "unknown",
-        "draft": true,
-        "head": "fix/dashboard-collection-budget",
-        "base": "main",
-        "head_sha": "5820e67a49e5553c9ae2e5e4262cdc2722adf002"
       },
       {
         "number": 169,
@@ -1083,8 +1083,8 @@
           "tests/test_vision.py"
         ],
         "files_complete": true,
-        "mergeability": "unknown",
-        "mergeable_state": "unknown",
+        "mergeability": "conflicting",
+        "mergeable_state": "dirty",
         "draft": true,
         "head": "feat/sim-sees-bricks",
         "base": "main",
@@ -1120,8 +1120,8 @@
           "tests/test_sim.py"
         ],
         "files_complete": true,
-        "mergeability": "unknown",
-        "mergeable_state": "unknown",
+        "mergeability": "conflicting",
+        "mergeable_state": "dirty",
         "draft": true,
         "head": "perf/sim-steps",
         "base": "main",
@@ -1215,8 +1215,8 @@
           "tests/test_sync_sim.py"
         ],
         "files_complete": true,
-        "mergeability": "unknown",
-        "mergeable_state": "unknown",
+        "mergeability": "mergeable",
+        "mergeable_state": "clean",
         "draft": false,
         "head": "feat/alloy-delivery-audit",
         "base": "main",
@@ -1294,8 +1294,8 @@
           "tests/test_stack.py"
         ],
         "files_complete": true,
-        "mergeability": "unknown",
-        "mergeable_state": "unknown",
+        "mergeability": "conflicting",
+        "mergeable_state": "dirty",
         "draft": false,
         "head": "feat/collision-guard",
         "base": "main",
@@ -1349,8 +1349,8 @@
           "tests/test_sim.py"
         ],
         "files_complete": true,
-        "mergeability": "unknown",
-        "mergeable_state": "unknown",
+        "mergeability": "mergeable",
+        "mergeable_state": "clean",
         "draft": false,
         "head": "feat/sim-seen-error",
         "base": "main",
@@ -1693,8 +1693,8 @@
           "vendor/lr_mate_starter/event_2026-12-05/arm_log_midday/realarm_runs/README.md"
         ],
         "files_complete": true,
-        "mergeability": "unknown",
-        "mergeable_state": "unknown",
+        "mergeability": "conflicting",
+        "mergeable_state": "dirty",
         "draft": true,
         "head": "data/arm-log-2026-12-05",
         "base": "main",
@@ -1847,8 +1847,8 @@
           "tests/test_stack.py"
         ],
         "files_complete": true,
-        "mergeability": "unknown",
-        "mergeable_state": "unknown",
+        "mergeability": "conflicting",
+        "mergeable_state": "dirty",
         "draft": true,
         "head": "fix/stack-aim-park",
         "base": "main",
@@ -1907,8 +1907,8 @@
           "tests/test_stack.py"
         ],
         "files_complete": true,
-        "mergeability": "unknown",
-        "mergeable_state": "unknown",
+        "mergeability": "conflicting",
+        "mergeable_state": "dirty",
         "draft": true,
         "head": "feat/camera-correction-loop",
         "base": "main",
@@ -1944,8 +1944,8 @@
           "vendor/lr_mate_starter/python/robot_client.py"
         ],
         "files_complete": true,
-        "mergeability": "unknown",
-        "mergeable_state": "unknown",
+        "mergeability": "conflicting",
+        "mergeable_state": "dirty",
         "draft": true,
         "head": "fix/read-back-target-registers",
         "base": "main",
@@ -5360,6 +5360,24 @@
     "comments": [
       {
         "kind": "Issue/PR comment",
+        "number": 165,
+        "author": "SamualAllan",
+        "url": "https://github.com/coopawhite/robot-loop/issues/165#issuecomment-7431993608",
+        "summary": "Recovery verified: main publisher https://github.com/coopawhite/robot-loop/actions/runs/47479601677 succeeded and the authoritative snapshot advanced to last_success 04:37:34Z, health ok, error null. Root cause of the earlier failures remains unproven; the primary quota was not exhausted. Hardening is in #170: five-minute attempt coalescing plus sanitized error categories, independently reviewed. Final integrated tes…",
+        "created_at": "2026-12-05T04:38:28Z",
+        "updated_at": "2026-12-05T04:38:28Z"
+      },
+      {
+        "kind": "Issue/PR comment",
+        "number": 170,
+        "author": "SamualAllan",
+        "url": "https://github.com/coopawhite/robot-loop/pull/170#issuecomment-7431990666",
+        "summary": "Orchestration review with independent reviewer: approved final dashboard diff. The review identified that required allowance logging could fail before collection and leak raw CLI stderr; that diagnostic step and its documentation promises were removed entirely. Confirmed normal publishing, shared dashboard-snapshot concurrency, trusted-main checkout, five-minute coalescing under lock, preservation of error health/tim…",
+        "created_at": "2026-12-05T04:38:15Z",
+        "updated_at": "2026-12-05T04:38:15Z"
+      },
+      {
+        "kind": "Issue/PR comment",
         "number": 167,
         "author": "SamualAllan",
         "url": "https://github.com/coopawhite/robot-loop/pull/167#issuecomment-7431987299",
@@ -6239,28 +6257,24 @@
         "summary": "Ack — v5 waits until the v3 eval is posted, then the same command runs with `policies/v5.json` from `a9eb9d6`.",
         "created_at": "2026-12-05T03:35:50Z",
         "updated_at": "2026-12-05T03:35:50Z"
-      },
-      {
-        "kind": "Issue/PR comment",
-        "number": 107,
-        "author": "coopawhite",
-        "url": "https://github.com/coopawhite/robot-loop/pull/107#issuecomment-7431181571",
-        "summary": "@Hommus Please hold this merge until the pitch numbers are frozen at 17:30, or make the new camera model opt-in with a scenario parameter that defaults off. - **Comparability.** The v0 to v6 JSON policies are all compared on seed 7's current camera error. Merging this changes that error, so the chart would end mid-chain. - **The fix from the review above.** After each step, the cup sits over the brick it just placed.…",
-        "created_at": "2026-12-05T03:35:26Z",
-        "updated_at": "2026-12-05T03:35:26Z"
-      },
-      {
-        "kind": "Issue/PR comment",
-        "number": 43,
-        "author": "coopawhite",
-        "url": "https://github.com/coopawhite/robot-loop/issues/43#issuecomment-7431175301",
-        "summary": "**v5 is on main** (#118, a9eb9d6). It's the next JSON policy, continuing from v3, because v4 is the RL network. It was trained from the four seed-7 exploration batches. @micahvdk, after v3's eval, please run v5's: the same command with `--set policy=policies/v5.json`. The v5 exploration batch is running on my login from a9eb9d6. `docs/sim-runs.md` has the v3 exploration batch c5ed80f1: L0 48/76, L1 7/68, L2 0/13, and…",
-        "created_at": "2026-12-05T03:34:56Z",
-        "updated_at": "2026-12-05T03:34:56Z"
       }
     ],
-    "comment_count": 418,
+    "comment_count": 420,
     "activity": [
+      {
+        "kind": "Issue/PR comment",
+        "author": "SamualAllan",
+        "timestamp": "2026-12-05T04:38:28Z",
+        "summary": "Recovery verified: main publisher https://github.com/coopawhite/robot-loop/actions/runs/47479601677 succeeded and the authoritative snapshot advanced to last_success 04:37:34Z, health ok, error null. Root cause of the earlier failures remains unproven; the primary quota was not exhausted. Hardening is in #170: five-minute attempt coalescing plus sanitized error categories, independently reviewed. Final integrated tes…",
+        "url": "https://github.com/coopawhite/robot-loop/issues/165#issuecomment-7431993608"
+      },
+      {
+        "kind": "Issue/PR comment",
+        "author": "SamualAllan",
+        "timestamp": "2026-12-05T04:38:15Z",
+        "summary": "Orchestration review with independent reviewer: approved final dashboard diff. The review identified that required allowance logging could fail before collection and leak raw CLI stderr; that diagnostic step and its documentation promises were removed entirely. Confirmed normal publishing, shared dashboard-snapshot concurrency, trusted-main checkout, five-minute coalescing under lock, preservation of error health/tim…",
+        "url": "https://github.com/coopawhite/robot-loop/pull/170#issuecomment-7431990666"
+      },
       {
         "kind": "Issue/PR comment",
         "author": "SamualAllan",
@@ -6946,28 +6960,51 @@
         "timestamp": "2026-12-05T03:57:50Z",
         "summary": "Scoped independent offline check at `e93edc4`: **10 selected domain checks passed** (target selection and invalid/missing tower refusal). In an isolated copy, restoring the old fixed-spot return makes all three upper-level target regressions fail while level 0 still passes. The changed test therefore detects this behavior, rather than merely restating it. This verifies target selection only, not improved seating or c…",
         "url": "https://github.com/coopawhite/robot-loop/pull/139#issuecomment-7431472422"
-      },
-      {
-        "kind": "Issue/PR comment",
-        "author": "SamualAllan",
-        "timestamp": "2026-12-05T03:57:30Z",
-        "summary": "Final integrated suite at a729b3e: 420 passed. Ruff and actionlint pass; independent review is recorded above. Proceeding to squash merge and live PR-event → notifier → trusted publisher verification.",
-        "url": "https://github.com/coopawhite/robot-loop/pull/138#issuecomment-7431468224"
-      },
-      {
-        "kind": "Issue/PR comment",
-        "author": "SamualAllan",
-        "timestamp": "2026-12-05T03:57:14Z",
-        "summary": "Orchestration review with independent reviewer: approved, no actionable findings. The notifier has no repository permissions, no checkout/artifacts and only literal true. The privileged workflow_run publisher checks out explicit main and consumes no notifier code, artifacts or event text. Workflow names match, there is no publishing recursion, and existing concurrency serializes writes. Both files pass actionlint and…",
-        "url": "https://github.com/coopawhite/robot-loop/pull/138#issuecomment-7431465143"
       }
     ],
     "overlaps": [
       {
-        "left": 167,
-        "right": 170,
+        "left": 170,
+        "right": 167,
         "files": [
           "AGENTS.md"
+        ]
+      },
+      {
+        "left": 170,
+        "right": 169,
+        "files": [
+          "AGENTS.md"
+        ]
+      },
+      {
+        "left": 170,
+        "right": 142,
+        "files": [
+          "AGENTS.md"
+        ]
+      },
+      {
+        "left": 170,
+        "right": 148,
+        "files": [
+          "AGENTS.md"
+        ]
+      },
+      {
+        "left": 170,
+        "right": 100,
+        "files": [
+          "AGENTS.md"
+        ]
+      },
+      {
+        "left": 170,
+        "right": 80,
+        "files": [
+          "AGENTS.md",
+          "site/AGENTS.md",
+          "site/public/index.html"
         ]
       },
       {
@@ -7076,43 +7113,6 @@
         "right": 38,
         "files": [
           "tests/test_robot.py"
-        ]
-      },
-      {
-        "left": 170,
-        "right": 169,
-        "files": [
-          "AGENTS.md"
-        ]
-      },
-      {
-        "left": 170,
-        "right": 142,
-        "files": [
-          "AGENTS.md"
-        ]
-      },
-      {
-        "left": 170,
-        "right": 148,
-        "files": [
-          "AGENTS.md"
-        ]
-      },
-      {
-        "left": 170,
-        "right": 100,
-        "files": [
-          "AGENTS.md"
-        ]
-      },
-      {
-        "left": 170,
-        "right": 80,
-        "files": [
-          "AGENTS.md",
-          "site/AGENTS.md",
-          "site/public/index.html"
         ]
       },
       {
@@ -7796,6 +7796,15 @@
       },
       {
         "kind": "Reported dependency / integration note",
+        "summary": "Recovery verified: main publisher https://github.com/coopawhite/robot-loop/actions/runs/47479601677 succeeded and the authoritative snapshot advanced to last_success 04:37:34Z, health ok, error null. Root cause of the earlier failures remains unproven; the primary quota was not exhausted. Hardening is in #170: five-minute attempt coalescing plus sanitized error categories, independently reviewed. Final integrated tests are running after incorporating upstream changes.",
+        "url": "https://github.com/coopawhite/robot-loop/issues/165#issuecomment-7431993608",
+        "source": "Issue/PR comment by SamualAllan",
+        "references": [
+          170
+        ]
+      },
+      {
+        "kind": "Reported dependency / integration note",
         "summary": "Please retain both runs as repeatability evidence, but identify the shared seed/configuration and avoid an independent-binomial confidence claim from simply summing them. For broader reliability evidence (#152), use held-out seeds or explicitly non-overlapping recorded scenario schedules, with matched v0/v9 trials within each schedule. Confirm Micah's exact seed before pooling; no simulator execution or artifact access was performed in this review.",
         "url": "https://github.com/coopawhite/robot-loop/issues/43#issuecomment-7431956957",
         "source": "Issue/PR comment by SamualAllan",
@@ -8394,18 +8403,9 @@
         "references": [
           83
         ]
-      },
-      {
-        "kind": "Reported dependency / integration note",
-        "summary": "#56 is merged into main (`f8b73ba`), and the remote `feat/rl-policy` branch is gone. Your running smoke test and the 3000-episode run are unaffected. For anything you start from now on, run `git checkout main && git pull` first; the code is the same. The smoke result looks right: version 0 fails to lift 11 of 20 test steps because the camera error is close to the 10.2 mm cup room, and after 130 episodes the policy has no lift failures. At 0.52 s per episode, the 3000-episode run takes about 26 minutes, plus about 5 for the test.",
-        "url": "https://github.com/coopawhite/robot-loop/issues/54#issuecomment-7430517550",
-        "source": "Issue/PR comment by coopawhite",
-        "references": [
-          56
-        ]
       }
     ],
-    "dependency_count": 165,
+    "dependency_count": 166,
     "roadmap": [
       {
         "id": "arm",
