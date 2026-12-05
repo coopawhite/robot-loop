@@ -49,7 +49,34 @@ jobs:
       - name: Collect public repository evidence
         id: collect
         continue-on-error: true
-        run: python3 site/dashboard.py collect
+        run: |
+          python3 - <<'PY'
+          import re
+          import sys
+          import traceback
+          sys.path.insert(0, "site")
+          import dashboard
+          original_run = dashboard.subprocess.run
+          def diagnosed_run(*args, **kwargs):
+              result = original_run(*args, **kwargs)
+              if result.returncode:
+                  status = re.search(r"\bHTTP (\d{3})\b", result.stderr)
+                  print("API failure:", {"http": status[1] if status else None,
+                        "rate_limit": "rate limit" in result.stderr.lower()}, flush=True)
+              return result
+          dashboard.subprocess.run = diagnosed_run
+          original_fetch = dashboard.fetch_sources
+          def diagnosed_fetch():
+              try:
+                  return original_fetch()
+              except Exception as error:
+                  print("Fetch failure type:", type(error).__name__, flush=True)
+                  print("Frames:", [(frame.name, frame.lineno)
+                        for frame in traceback.extract_tb(error.__traceback__)], flush=True)
+                  raise
+          dashboard.fetch_sources = diagnosed_fetch
+          raise SystemExit(0 if dashboard.collect() else 1)
+          PY
       - name: Publish snapshot and collection health
         run: |
           cp site/public/dashboard/data.json "$RUNNER_TEMP/dashboard-data.json"
