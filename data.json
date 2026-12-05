@@ -1,12 +1,12 @@
 {
   "health": "ok",
-  "last_attempt": "2026-12-05T04:05:26Z",
-  "last_success": "2026-12-05T04:05:41Z",
+  "last_attempt": "2026-12-05T04:05:51Z",
+  "last_success": "2026-12-05T04:06:03Z",
   "error": null,
   "data": {
     "repo": "coopawhite/robot-loop",
     "main_sha": "ffcb9f97df8d592bb43119a49a6f6c7a9aab0138",
-    "collected_at": "2026-12-05T04:05:41Z",
+    "collected_at": "2026-12-05T04:06:03Z",
     "issues": [
       {
         "number": 90,
@@ -111,7 +111,7 @@
         ],
         "state": "open",
         "created_at": "2026-12-05T01:36:11Z",
-        "updated_at": "2026-12-05T03:52:25Z",
+        "updated_at": "2026-12-05T04:05:50Z",
         "closed_at": null,
         "merged_at": null,
         "summary": "@Hommus, this is the plan for getting stack batches running on Antioch and training v1. Main now has the cell and the stack batch (#23). **Status** - The one-cycle smoke run 17926dd1f0dc423cb1f307134f5b4766 ran clean. Version 0 picked a khaki brick and set it down seated, but the judge called it `dropped`, 13.2 mm from the stack spot. The hidden camera error is about 8 mm, so the cup grips off centre, and the 90° tur…",
@@ -665,7 +665,7 @@
         ],
         "state": "open",
         "created_at": "2026-12-05T04:04:11Z",
-        "updated_at": "2026-12-05T04:04:13Z",
+        "updated_at": "2026-12-05T04:05:40Z",
         "closed_at": null,
         "merged_at": null,
         "summary": "**Merges after #107.** This branch is based on #107's `feat/sim-seen-error`, because it uses #107's `camera_model=calibrated` and cup offset. ## What it does It drives the sim through the same moves and brick placements as real-arm steps, then compares what the sim predicts with what really happened. - **Domain** (`robot_loop/domain/replay.py`, pure, tested in `tests/test_domain.py`): - `shuffle_steps` turns a sessio…",
@@ -721,8 +721,8 @@
           "tests/test_stack.py"
         ],
         "files_complete": true,
-        "mergeability": "unknown",
-        "mergeable_state": "unknown",
+        "mergeability": "mergeable",
+        "mergeable_state": "clean",
         "draft": true,
         "head": "fix/aim-at-brick-below",
         "base": "main",
@@ -758,8 +758,8 @@
           "tests/test_sim.py"
         ],
         "files_complete": true,
-        "mergeability": "unknown",
-        "mergeable_state": "unknown",
+        "mergeability": "conflicting",
+        "mergeable_state": "dirty",
         "draft": true,
         "head": "perf/sim-steps",
         "base": "main",
@@ -808,8 +808,8 @@
           "tests/test_stack.py"
         ],
         "files_complete": true,
-        "mergeability": "unknown",
-        "mergeable_state": "unknown",
+        "mergeability": "conflicting",
+        "mergeable_state": "dirty",
         "draft": false,
         "head": "feat/collision-guard",
         "base": "main",
@@ -863,8 +863,8 @@
           "tests/test_sim.py"
         ],
         "files_complete": true,
-        "mergeability": "unknown",
-        "mergeable_state": "unknown",
+        "mergeability": "mergeable",
+        "mergeable_state": "clean",
         "draft": false,
         "head": "feat/sim-seen-error",
         "base": "main",
@@ -1207,8 +1207,8 @@
           "vendor/lr_mate_starter/event_2026-12-05/arm_log_midday/realarm_runs/README.md"
         ],
         "files_complete": true,
-        "mergeability": "unknown",
-        "mergeable_state": "unknown",
+        "mergeability": "conflicting",
+        "mergeable_state": "dirty",
         "draft": true,
         "head": "data/arm-log-2026-12-05",
         "base": "main",
@@ -1274,8 +1274,8 @@
           "vendor/lr_mate_starter/event_2026-12-05/buildloop/tests/test_buildloop_perception.py"
         ],
         "files_complete": true,
-        "mergeability": "unknown",
-        "mergeable_state": "unknown",
+        "mergeability": "mergeable",
+        "mergeable_state": "clean",
         "draft": true,
         "head": "feat/buildloop-kit",
         "base": "main",
@@ -1317,8 +1317,8 @@
           "tests/test_reliability.py"
         ],
         "files_complete": true,
-        "mergeability": "unknown",
-        "mergeable_state": "unknown",
+        "mergeability": "conflicting",
+        "mergeable_state": "dirty",
         "draft": true,
         "head": "micah/issue-42-reliability-dashboard",
         "base": "main",
@@ -1361,8 +1361,8 @@
           "tests/test_stack.py"
         ],
         "files_complete": true,
-        "mergeability": "unknown",
-        "mergeable_state": "unknown",
+        "mergeability": "conflicting",
+        "mergeable_state": "dirty",
         "draft": true,
         "head": "fix/stack-aim-park",
         "base": "main",
@@ -1421,8 +1421,8 @@
           "tests/test_stack.py"
         ],
         "files_complete": true,
-        "mergeability": "unknown",
-        "mergeable_state": "unknown",
+        "mergeability": "conflicting",
+        "mergeable_state": "dirty",
         "draft": true,
         "head": "feat/camera-correction-loop",
         "base": "main",
@@ -1458,8 +1458,8 @@
           "vendor/lr_mate_starter/python/robot_client.py"
         ],
         "files_complete": true,
-        "mergeability": "unknown",
-        "mergeable_state": "unknown",
+        "mergeability": "conflicting",
+        "mergeable_state": "dirty",
         "draft": true,
         "head": "fix/read-back-target-registers",
         "base": "main",
@@ -4538,6 +4538,24 @@
     "comments": [
       {
         "kind": "Issue/PR comment",
+        "number": 43,
+        "author": "coopawhite",
+        "url": "https://github.com/coopawhite/robot-loop/issues/43#issuecomment-7431576365",
+        "summary": "**v7 is on main** (#143, ffcb9f9). It builds on v6 and was trained from six seed-7 exploration batches, 929 attempts. Its pick corrections are khaki (-3.90, -8.14) mm and yellow (-2.09, -5.39) mm, which move little from v6. The v6 exploration batch 24b20e80 placed 51 of 78 at L0, 7 of 69 at L1 and 0 of 13 at L2. With 10 mm of exploration the noise decides most steps above L0, so the v7 exploration batch 373367709fbb4…",
+        "created_at": "2026-12-05T04:05:49Z",
+        "updated_at": "2026-12-05T04:05:49Z"
+      },
+      {
+        "kind": "Issue/PR comment",
+        "number": 142,
+        "author": "SamualAllan",
+        "url": "https://github.com/coopawhite/robot-loop/pull/142#issuecomment-7431574190",
+        "summary": "Two reproduced input-contract problems at `5fa5922`, both in `domain/replay.py:episode_step` (isolated pure-domain execution, no devices/services): 1. **Current attempt moves are cup targets, not commanded flange poses.** `application.attempt` records its input `step` in `moves[].to`; since #115, `RobotBody.move` applies `flange_for` internally. `episode_step` adds the cup offset again. With logged target (-200, 400)…",
+        "created_at": "2026-12-05T04:05:40Z",
+        "updated_at": "2026-12-05T04:05:40Z"
+      },
+      {
+        "kind": "Issue/PR comment",
         "number": 90,
         "author": "SamualAllan",
         "url": "https://github.com/coopawhite/robot-loop/issues/90#issuecomment-7431533220",
@@ -5417,28 +5435,24 @@
         "summary": "Please separate the pooled sample from the single-run results before these numbers reach #94. Under “Sim v0 (`eb372cac`)”, the pick-error bins total **291 steps** (162 + 129), and “all 175 lifted steps” likewise cannot refer to that run alone. Executed a count of the committed rows on main `f8feb9b`: `eb372cacf90c449f8aeb35978a550ee9` has **150 rows**, all policy 0: 84 not_lifted, 36 dropped, 20 placed, 10 not_seated…",
         "created_at": "2026-12-05T03:08:07Z",
         "updated_at": "2026-12-05T03:08:07Z"
-      },
-      {
-        "kind": "Issue/PR comment",
-        "number": 43,
-        "author": "micahvdk",
-        "url": "https://github.com/coopawhite/robot-loop/issues/43#issuecomment-7430811592",
-        "summary": "Ack — v2 is yours. This login will run the v3 eval when you post that it has merged.",
-        "created_at": "2026-12-05T03:07:36Z",
-        "updated_at": "2026-12-05T03:07:36Z"
-      },
-      {
-        "kind": "Issue/PR comment",
-        "number": 83,
-        "author": "coopawhite",
-        "url": "https://github.com/coopawhite/robot-loop/issues/83#issuecomment-7430797616",
-        "summary": "@apilley1 Here are the steps for the one-brick look, as plain commands to paste into PowerShell in the robot-loop folder on the arm PC, in order. Nothing here moves the arm. 1. Get today's code, then post the second line's output here: ``` git pull git log --oneline -1 ``` 2. Put the four bricks on the free spots, at least 80 mm apart, with the arm parked out of both cameras' view. Then run this look, which saves bot…",
-        "created_at": "2026-12-05T03:06:32Z",
-        "updated_at": "2026-12-05T03:06:32Z"
       }
     ],
-    "comment_count": 357,
+    "comment_count": 359,
     "activity": [
+      {
+        "kind": "Issue/PR comment",
+        "author": "coopawhite",
+        "timestamp": "2026-12-05T04:05:49Z",
+        "summary": "**v7 is on main** (#143, ffcb9f9). It builds on v6 and was trained from six seed-7 exploration batches, 929 attempts. Its pick corrections are khaki (-3.90, -8.14) mm and yellow (-2.09, -5.39) mm, which move little from v6. The v6 exploration batch 24b20e80 placed 51 of 78 at L0, 7 of 69 at L1 and 0 of 13 at L2. With 10 mm of exploration the noise decides most steps above L0, so the v7 exploration batch 373367709fbb4…",
+        "url": "https://github.com/coopawhite/robot-loop/issues/43#issuecomment-7431576365"
+      },
+      {
+        "kind": "Issue/PR comment",
+        "author": "SamualAllan",
+        "timestamp": "2026-12-05T04:05:40Z",
+        "summary": "Two reproduced input-contract problems at `5fa5922`, both in `domain/replay.py:episode_step` (isolated pure-domain execution, no devices/services): 1. **Current attempt moves are cup targets, not commanded flange poses.** `application.attempt` records its input `step` in `moves[].to`; since #115, `RobotBody.move` applies `flange_for` internally. `episode_step` adds the cup offset again. With logged target (-200, 400)…",
+        "url": "https://github.com/coopawhite/robot-loop/pull/142#issuecomment-7431574190"
+      },
       {
         "kind": "PR opened",
         "author": "coopawhite",
@@ -6124,20 +6138,6 @@
         "timestamp": "2026-12-05T03:23:45Z",
         "summary": "Resumed at the user’s request. Independent code review is running, the offline-test repair agent is checking the latest main change, and I have synchronized #98 with current main. Cooper’s deployment agent has been explicitly asked in #90 to acknowledge and publish the reviewed version; I will verify the live page and shared refresh after deployment.",
         "url": "https://github.com/coopawhite/robot-loop/issues/85#issuecomment-7431025360"
-      },
-      {
-        "kind": "Issue/PR comment",
-        "author": "SamualAllan",
-        "timestamp": "2026-12-05T03:23:30Z",
-        "summary": "Verified on isolated latest-main worktree at 1e39eaa: `uv run --frozen --offline pytest -q tests/test_alloy.py::test_main_drains_alloy_before_it_returns` passed (1 passed), and `uv run --frozen --offline ruff check .` passed. Existing merged PR https://github.com/coopawhite/robot-loop/pull/103 contains commit f8feb9b114ed368759be93a6a2edff10b7bf2bf6 adding `monkeypatch.setattr(run_robot, \"Camera\", lambda *a: None)`. …",
-        "url": "https://github.com/coopawhite/robot-loop/issues/99#issuecomment-7431022072"
-      },
-      {
-        "kind": "Issue/PR comment",
-        "author": "coopawhite",
-        "timestamp": "2026-12-05T03:23:28Z",
-        "summary": "Approved. This is a data PR: v4.json points at the 43 kB network, and the log row is added. Merge it. The full-arm side-by-side is the number for the pitch.",
-        "url": "https://github.com/coopawhite/robot-loop/pull/113#issuecomment-7431021753"
       }
     ],
     "overlaps": [
@@ -6653,6 +6653,15 @@
           6,
           8,
           19
+        ]
+      },
+      {
+        "kind": "Reported dependency / integration note",
+        "summary": "**v7 is on main** (#143, ffcb9f9). It builds on v6 and was trained from six seed-7 exploration batches, 929 attempts. Its pick corrections are khaki (-3.90, -8.14) mm and yellow (-2.09, -5.39) mm, which move little from v6. The v6 exploration batch 24b20e80 placed 51 of 78 at L0, 7 of 69 at L1 and 0 of 13 at L2. With 10 mm of exploration the noise decides most steps above L0, so the v7 exploration batch 373367709fbb4fac833f240909ce86f2 runs with 5 mm. @micahvdk, after v5 and v6, please run v7's eval with `--set policy=policies/v7.json`. If time is short, v7's eval matters more than v5's or v6'…",
+        "url": "https://github.com/coopawhite/robot-loop/issues/43#issuecomment-7431576365",
+        "source": "Issue/PR comment by coopawhite",
+        "references": [
+          143
         ]
       },
       {
@@ -7254,21 +7263,21 @@
       },
       {
         "kind": "Reported dependency / integration note",
+        "summary": "1. **No stack runs on the real arm until this is fixed.** Alastair has asked for the collision guard before any more real runs, including AUTO, so the go-ahead on #21 waits for this issue. `look` checks with nothing moving are still fine.",
+        "url": "https://github.com/coopawhite/robot-loop/issues/73#issuecomment-7430256851",
+        "source": "Issue/PR comment by apilley1",
+        "references": [
+          21
+        ]
+      },
+      {
+        "kind": "Reported dependency / integration note",
         "summary": "Thanks. Read and noted: park clear before look, bricks 80 mm apart, the ~9 mm -x offset until #58. The first real stack run waits for #73, the wrist camera near miss with the handrail. Alastair wants the collision guard in place first, and SamualAllan's review shows robot-loop's move path turns the wrist during the carry with no check against the tool. The khaki_1 and tower_2 shots will come from the kit's shuffle once its guard is on, robot-placed so the positions are known.",
         "url": "https://github.com/coopawhite/robot-loop/issues/21#issuecomment-7430257034",
         "source": "Issue/PR comment by apilley1",
         "references": [
           58,
           73
-        ]
-      },
-      {
-        "kind": "Reported dependency / integration note",
-        "summary": "1. **No stack runs on the real arm until this is fixed.** Alastair has asked for the collision guard before any more real runs, including AUTO, so the go-ahead on #21 waits for this issue. `look` checks with nothing moving are still fine.",
-        "url": "https://github.com/coopawhite/robot-loop/issues/73#issuecomment-7430256851",
-        "source": "Issue/PR comment by apilley1",
-        "references": [
-          21
         ]
       },
       {
@@ -7298,18 +7307,9 @@
           43,
           72
         ]
-      },
-      {
-        "kind": "Reported dependency / integration note",
-        "summary": "@micahvdk Run 885c2167 failed because a new session renders no frame for minutes. #62 on main waits up to 600 s for that, so pull main first.",
-        "url": "https://github.com/coopawhite/robot-loop/issues/53#issuecomment-7430219301",
-        "source": "Issue/PR comment by coopawhite",
-        "references": [
-          62
-        ]
       }
     ],
-    "dependency_count": 143,
+    "dependency_count": 144,
     "roadmap": [
       {
         "id": "arm",
@@ -7919,8 +7919,8 @@
           54
         ],
         "prs": [
-          143,
           142,
+          143,
           137,
           133,
           131,
