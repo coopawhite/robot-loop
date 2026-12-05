@@ -60,3 +60,11 @@ A task supplies a fixed holdout manifest before measurement. Each case has a sta
 Report saved manifests with `paired_eval --read FILE`. Replay checks case setup, task and success definition, policy identity and observation digest. An independently recorded manifest digest can anchor the plan. Missing outcomes remain unknown. A mismatch causes abstention.
 
 Completion rates use 95% Wilson intervals. Ties count toward planned sample size and contribute no discordant wins. At each predeclared look the experimental gate uses two exact binomial bounds with tail probability 0.05 divided by twice the number of looks. It reports a direction when the corresponding bound crosses 50%, or abstains. The binomial interpretation assumes independent discordant signs with a common win probability. The resulting report is evidence for review and does not deploy a policy.
+
+## Sandbox teaching feedback
+
+The sandbox loop accepts version IDs and task-supplied training and observation functions. Each round trains on development cases only. Use stable case IDs for physical or synthetic setups. The loop rejects reused holdout IDs or overlap with development before training starts.
+
+A candidate becomes the current version for the next sandbox round only when every required suite has a complete matched evaluation, the paired lower bound favors the candidate, and the candidate's Wilson lower bound meets the suite's declared full-task completion floor. All comparisons use one look after the planned pairs. Intervals are per suite and per round. An unchanged baseline is passed back to training when a candidate fails a floor, regresses, or lacks evidence. The task adapter owns frozen version storage and automatic reset. This loop has no hardware policy target.
+
+Run the synthetic examples with `PYTHONPATH=. uv run python docs/research/honest-nines/feedback_demo.py`. Each example records the baseline that reaches the next training round.
