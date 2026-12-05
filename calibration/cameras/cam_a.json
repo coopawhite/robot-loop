@@ -1,6 +1,6 @@
 {
   "name": "cam_a",
-  "device": 1,
+  "device": 0,
   "image_size": [ 1920, 1080 ],
   "intrinsics": {
     "fx": 1400.0,
