@@ -1,7 +1,10 @@
 import pytest
 
 from robot_loop.adapters.alloy import Alloy, alloy_bundle
-from robot_loop.application.publish import Fanout
+from robot_loop.adapters.local import Folder
+from robot_loop.application.publish import Fanout, publish_or_keep
+from robot_loop.domain.bundle import Telemetry
+from robot_loop.domain.model import Block, Correction, Episode, Target
 
 MANIFEST = "raw/fake/2026-12-05/abc/manifest.json"
 FILES = {
@@ -40,7 +43,15 @@ def test_the_manifest_uploads_one_attempt_and_leaves_pictures_behind():
     }
 
 
-def test_a_fanout_tries_every_sink():
+def test_an_unfinished_attempt_is_dropped_when_the_next_one_starts():
+    sink = Alloy(lambda files, episode_id: None)
+    sink.put("raw/fake/2026-12-05/old/episode.json", b"old", "application/json")
+    sink.put("raw/fake/2026-12-05/old/images/before-cam.jpg", b"jpg", "image/jpeg")
+    sink.put("raw/fake/2026-12-05/new/episode.json", b"new", "application/json")
+    assert list(sink._files) == ["raw/fake/2026-12-05/new/episode.json"]
+
+
+def test_a_fanout_tries_every_sink_with_the_whole_bundle():
     seen = []
 
     class Ok:
@@ -52,6 +63,52 @@ def test_a_fanout_tries_every_sink():
             seen.append("bad")
             raise RuntimeError("down")
 
+    fanout = Fanout((Ok(), Bad()))
+    episode = "raw/fake/2026-12-05/abc/episode.json"
+    fanout.put(episode, b"v", "application/json")
     with pytest.raises(RuntimeError, match="down"):
-        Fanout((Ok(), Bad())).put("k", b"v", "text/plain")
-    assert seen == ["k", "bad"]
+        fanout.put(MANIFEST, b"{}", "application/json")
+    assert seen == [episode, MANIFEST, "bad"]
+    assert fanout._pending == []
+
+
+def test_a_failed_sink_still_uploads_every_attempt_and_keeps_it_locally(tmp_path):
+    uploaded = []
+
+    def upload(files, episode_id):
+        uploaded.append((episode_id, set(files)))
+
+    class Down:
+        def put(self, key, body, content_type):
+            raise OSError("r2 down")
+
+    alloy = Alloy(upload)
+    remote = Fanout((Down(), alloy))
+    ids = ("e1", "e2", "e3")
+    for episode_id in ids:
+        episode = Episode(
+            episode_id,
+            "fake",
+            0,
+            "2026-12-05T01:00:00+00:00",
+            Block("red", "cube", 0, 0, 0, 60),
+            Target(1, 1),
+            Correction(),
+            "placed",
+        )
+        publish_or_keep(
+            Telemetry(episode, {"before-cam.jpg": b"jpg"}),
+            remote,
+            Folder(tmp_path),
+            lambda s: None,
+        )
+
+    assert uploaded == [
+        (episode_id, {"metadata.json", "episode.mcap"}) for episode_id in ids
+    ]
+    assert alloy._files == {}
+    for episode_id in ids:
+        root = tmp_path / "raw/fake/2026-12-05" / episode_id
+        assert (root / "manifest.json").is_file()
+        assert (root / "episode.mcap").is_file()
+        assert (root / "images/before-cam.jpg").is_file()

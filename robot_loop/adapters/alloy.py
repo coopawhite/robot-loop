@@ -29,6 +29,9 @@ class Alloy:
         self._upload = upload or _upload
 
     def put(self, key: str, body: bytes, content_type: str) -> None:
+        group = "/".join(key.split("/")[:4]) + "/"
+        for name in [k for k in self._files if not k.startswith(group)]:
+            del self._files[name]
         self._files[key] = body
         if not key.endswith("/manifest.json"):
             return

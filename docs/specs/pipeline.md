@@ -1,6 +1,6 @@
 # Telemetry pipeline
 
-Every finished attempt is published as a bundle in R2, and Cloudflare turns it into tables and an AI review. When `ALLOY_API_KEY` is set, the same attempt's recording is also pushed to Alloy Storage. The domain only calls `publish_telemetry`; everything after the upload runs in Cloudflare and Alloy.
+Every finished attempt is published as a bundle in R2, and Cloudflare turns it into tables and an AI review. When `ALLOY_API_KEY` is set, the same attempt's recording is also pushed to Alloy Storage. Each sink receives the whole bundle on its own, and the attempt is saved locally when any remote sink fails. The domain only calls `publish_telemetry`; everything after the upload runs in Cloudflare and Alloy.
 
 ```text
 body finishes an attempt

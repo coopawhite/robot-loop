@@ -20,16 +20,23 @@ def publish_label(sink: TelemetrySink, ep: Episode, label: Label) -> str:
 
 
 class Fanout:
-    """Sends each object to every sink, and still tries the rest when one fails."""
+    """Delivers each whole bundle to every sink, and still tries the rest when one fails."""
 
     def __init__(self, sinks):
         self.sinks = tuple(sinks)
+        self._pending = []
 
     def put(self, key, body, content_type):
+        self._pending.append((key, body, content_type))
+        if not key.endswith("/manifest.json"):
+            return
+        bundle = self._pending
+        self._pending = []
         errors = []
         for sink in self.sinks:
             try:
-                sink.put(key, body, content_type)
+                for item in bundle:
+                    sink.put(*item)
             except Exception as e:  # noqa: BLE001 - one sink must not block the others
                 errors.append(e)
         if errors:
