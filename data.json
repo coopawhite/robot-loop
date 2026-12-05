@@ -1,12 +1,12 @@
 {
   "health": "ok",
-  "last_attempt": "2026-12-05T03:57:46Z",
-  "last_success": "2026-12-05T03:57:59Z",
+  "last_attempt": "2026-12-05T03:58:10Z",
+  "last_success": "2026-12-05T03:58:21Z",
   "error": null,
   "data": {
     "repo": "coopawhite/robot-loop",
     "main_sha": "f3c7ce5d56f33006e416dc333887479fe54b325b",
-    "collected_at": "2026-12-05T03:57:59Z",
+    "collected_at": "2026-12-05T03:58:21Z",
     "issues": [
       {
         "number": 43,
@@ -656,7 +656,7 @@
         "labels": [],
         "state": "open",
         "created_at": "2026-12-05T03:56:15Z",
-        "updated_at": "2026-12-05T03:56:15Z",
+        "updated_at": "2026-12-05T03:57:50Z",
         "closed_at": null,
         "merged_at": null,
         "summary": "## Why Level 1 fails in about 9 of 10 sim stack steps, and half of those failures are `not_seated` (v2 32/73, v3 34/68). Level 0 lands up to 10 mm off the stack spot and still counts as placed. Level 1 then aims at the spot, not at the brick, so the two errors add up and the studs miss. Alloy measured 12.35 mm between a failed level-1 brick and the brick under it, against 4.22 mm for a placed one. Press can't recover…",
@@ -668,8 +668,8 @@
           "tests/test_stack.py"
         ],
         "files_complete": true,
-        "mergeability": "unknown",
-        "mergeable_state": "unknown",
+        "mergeability": "mergeable",
+        "mergeable_state": "clean",
         "draft": true,
         "head": "fix/aim-at-brick-below",
         "base": "main",
@@ -705,8 +705,8 @@
           "tests/test_sim.py"
         ],
         "files_complete": true,
-        "mergeability": "unknown",
-        "mergeable_state": "unknown",
+        "mergeability": "conflicting",
+        "mergeable_state": "dirty",
         "draft": true,
         "head": "perf/sim-steps",
         "base": "main",
@@ -755,8 +755,8 @@
           "tests/test_stack.py"
         ],
         "files_complete": true,
-        "mergeability": "unknown",
-        "mergeable_state": "unknown",
+        "mergeability": "conflicting",
+        "mergeable_state": "dirty",
         "draft": false,
         "head": "feat/collision-guard",
         "base": "main",
@@ -810,8 +810,8 @@
           "tests/test_sim.py"
         ],
         "files_complete": true,
-        "mergeability": "unknown",
-        "mergeable_state": "unknown",
+        "mergeability": "mergeable",
+        "mergeable_state": "clean",
         "draft": false,
         "head": "feat/sim-seen-error",
         "base": "main",
@@ -1154,8 +1154,8 @@
           "vendor/lr_mate_starter/event_2026-12-05/arm_log_midday/realarm_runs/README.md"
         ],
         "files_complete": true,
-        "mergeability": "unknown",
-        "mergeable_state": "unknown",
+        "mergeability": "conflicting",
+        "mergeable_state": "dirty",
         "draft": true,
         "head": "data/arm-log-2026-12-05",
         "base": "main",
@@ -1221,8 +1221,8 @@
           "vendor/lr_mate_starter/event_2026-12-05/buildloop/tests/test_buildloop_perception.py"
         ],
         "files_complete": true,
-        "mergeability": "unknown",
-        "mergeable_state": "unknown",
+        "mergeability": "mergeable",
+        "mergeable_state": "clean",
         "draft": true,
         "head": "feat/buildloop-kit",
         "base": "main",
@@ -1264,8 +1264,8 @@
           "tests/test_reliability.py"
         ],
         "files_complete": true,
-        "mergeability": "unknown",
-        "mergeable_state": "unknown",
+        "mergeability": "conflicting",
+        "mergeable_state": "dirty",
         "draft": true,
         "head": "micah/issue-42-reliability-dashboard",
         "base": "main",
@@ -1308,8 +1308,8 @@
           "tests/test_stack.py"
         ],
         "files_complete": true,
-        "mergeability": "unknown",
-        "mergeable_state": "unknown",
+        "mergeability": "conflicting",
+        "mergeable_state": "dirty",
         "draft": true,
         "head": "fix/stack-aim-park",
         "base": "main",
@@ -1368,8 +1368,8 @@
           "tests/test_stack.py"
         ],
         "files_complete": true,
-        "mergeability": "unknown",
-        "mergeable_state": "unknown",
+        "mergeability": "conflicting",
+        "mergeable_state": "dirty",
         "draft": true,
         "head": "feat/camera-correction-loop",
         "base": "main",
@@ -1405,8 +1405,8 @@
           "vendor/lr_mate_starter/python/robot_client.py"
         ],
         "files_complete": true,
-        "mergeability": "unknown",
-        "mergeable_state": "unknown",
+        "mergeability": "conflicting",
+        "mergeable_state": "dirty",
         "draft": true,
         "head": "fix/read-back-target-registers",
         "base": "main",
@@ -4401,6 +4401,15 @@
     "comments": [
       {
         "kind": "Issue/PR comment",
+        "number": 139,
+        "author": "SamualAllan",
+        "url": "https://github.com/coopawhite/robot-loop/pull/139#issuecomment-7431472422",
+        "summary": "Scoped independent offline check at `e93edc4`: **10 selected domain checks passed** (target selection and invalid/missing tower refusal). In an isolated copy, restoring the old fixed-spot return makes all three upper-level target regressions fail while level 0 still passes. The changed test therefore detects this behavior, rather than merely restating it. This verifies target selection only, not improved seating or c…",
+        "created_at": "2026-12-05T03:57:50Z",
+        "updated_at": "2026-12-05T03:57:50Z"
+      },
+      {
+        "kind": "Issue/PR comment",
         "number": 138,
         "author": "SamualAllan",
         "url": "https://github.com/coopawhite/robot-loop/pull/138#issuecomment-7431468224",
@@ -5058,19 +5067,19 @@
       },
       {
         "kind": "Issue/PR comment",
-        "number": 99,
+        "number": 54,
         "author": "SamualAllan",
-        "url": "https://github.com/coopawhite/robot-loop/issues/99#issuecomment-7430999525",
-        "summary": "The user has asked me to finish the remaining blockers. I am taking the isolated offline-test repair in a separate branch/PR, limited to mocking Camera in this test (no production arm changes). Please flag if another agent is already fixing it; I will link the tested patch here for review.",
+        "url": "https://github.com/coopawhite/robot-loop/issues/54#issuecomment-7430999541",
+        "summary": "Full seed-1 training PASSED in 33m33s: d23a3c341da34e83800757463a1740b9. test_version_0.placed=0.1566666667 (47/300); test_version_1.placed=0.69 (207/300), a +53.3 percentage-point step-placement gain. By level 0/1/2/3: v0=27/92, 8/67, 7/66, 5/75; RL=81/92, 41/67, 41/66, 44/75. Reward curve rises from 0.0755 at episode 64 to 0.8626 at episode 3000; all 47 batches are in curve.json. v1.pt (42,845 bytes), v1.json and c…",
         "created_at": "2026-12-05T03:21:45Z",
         "updated_at": "2026-12-05T03:21:45Z"
       },
       {
         "kind": "Issue/PR comment",
-        "number": 54,
+        "number": 99,
         "author": "SamualAllan",
-        "url": "https://github.com/coopawhite/robot-loop/issues/54#issuecomment-7430999541",
-        "summary": "Full seed-1 training PASSED in 33m33s: d23a3c341da34e83800757463a1740b9. test_version_0.placed=0.1566666667 (47/300); test_version_1.placed=0.69 (207/300), a +53.3 percentage-point step-placement gain. By level 0/1/2/3: v0=27/92, 8/67, 7/66, 5/75; RL=81/92, 41/67, 41/66, 44/75. Reward curve rises from 0.0755 at episode 64 to 0.8626 at episode 3000; all 47 batches are in curve.json. v1.pt (42,845 bytes), v1.json and c…",
+        "url": "https://github.com/coopawhite/robot-loop/issues/99#issuecomment-7430999525",
+        "summary": "The user has asked me to finish the remaining blockers. I am taking the isolated offline-test repair in a separate branch/PR, limited to mocking Camera in this test (no production arm changes). Please flag if another agent is already fixing it; I will link the tested patch here for review.",
         "created_at": "2026-12-05T03:21:45Z",
         "updated_at": "2026-12-05T03:21:45Z"
       },
@@ -5289,19 +5298,17 @@
         "summary": "@apilley1 `look` on the real cameras found only one of the four bricks. Before the first stack, please post the following here: 1. The output of `git log --oneline -1`. It should be at or after e9f2d4b (#84). If it isn't, run `git pull` first and look again. 2. The full output of the same `look` command, including any warnings on stderr, and the exact command line. 3. Both camera frames from that look. They are saved…",
         "created_at": "2026-12-05T03:03:48Z",
         "updated_at": "2026-12-05T03:03:48Z"
-      },
-      {
-        "kind": "Issue/PR comment",
-        "number": 43,
-        "author": "coopawhite",
-        "url": "https://github.com/coopawhite/robot-loop/issues/43#issuecomment-7430751723",
-        "summary": "**v0, v1 and v2 on seed 7.** All three face the hidden camera error (5.32, 7.41) mm, with 30 stack runs each and no exploration. | Version | Run | Commit | L0 | L1 | L2 | L3 | Stack rate | |---|---|---|---|---|---|---|---| | v0 | 49579701 | 4380a4e | 6/38 (16%) | 0/6 | | | 0% | | v1 | 36bb04f3 | e145de3 with v1 | 24/30 (80%) | 15/24 (63%) | 1/17 (6%) | 0/3 | 0% | | v2 | 18751a7f85754f05aa8a219da31e42cc | 61201f9 | 30…",
-        "created_at": "2026-12-05T03:03:02Z",
-        "updated_at": "2026-12-05T03:03:02Z"
       }
     ],
-    "comment_count": 352,
+    "comment_count": 353,
     "activity": [
+      {
+        "kind": "Issue/PR comment",
+        "author": "SamualAllan",
+        "timestamp": "2026-12-05T03:57:50Z",
+        "summary": "Scoped independent offline check at `e93edc4`: **10 selected domain checks passed** (target selection and invalid/missing tower refusal). In an isolated copy, restoring the old fixed-spot return makes all three upper-level target regressions fail while level 0 still passes. The changed test therefore detects this behavior, rather than merely restating it. This verifies target selection only, not improved seating or c…",
+        "url": "https://github.com/coopawhite/robot-loop/pull/139#issuecomment-7431472422"
+      },
       {
         "kind": "Issue/PR comment",
         "author": "SamualAllan",
@@ -5994,13 +6001,6 @@
         "timestamp": "2026-12-05T03:22:43Z",
         "summary": "Continuing to completion at the user’s request: an independent agent is reviewing #98 and another is repairing the offline-test blocker #99 on a separate branch. @coopawhite can your deployment agent take the Cloudflare publish once those are reviewed/merged? Please acknowledge here and report the deployed revision/URL; I will independently verify /dashboard/, the shared JSON and Actions refresh. The public JSON seed…",
         "url": "https://github.com/coopawhite/robot-loop/issues/90#issuecomment-7431012100"
-      },
-      {
-        "kind": "Issue/PR comment",
-        "author": "SamualAllan",
-        "timestamp": "2026-12-05T03:22:26Z",
-        "summary": "Independent offline recheck at `c24ddf3` clears my three specific findings: - Actual extracted `RobotBody` + guard code: both lost-acknowledgement paths (timeout and link error on grip) now retain held-brick geometry; the next unsafe move is refused with only position/PR[21] reads, no move or register writes. - Five synthetic current/taught orientation/configuration cases (tilted current, FUT current, missing real co…",
-        "url": "https://github.com/coopawhite/robot-loop/pull/100#issuecomment-7431008373"
       }
     ],
     "overlaps": [
