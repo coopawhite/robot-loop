@@ -31,7 +31,7 @@ CUPS = {0: "off", 1: "grip", 2: "let go"}
 RETRIES = 3
 RETRY_S = 2.0
 READY_POLL_S = 5.0
-RESEATS = 1  # times a stack run sets a brick down again when it isn't seated
+RESEATS = 0  # times a stack run sets a brick down again when it isn't seated
 
 
 class Steady:
