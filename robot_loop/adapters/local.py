@@ -1,5 +1,6 @@
 """Files on this machine: a folder laid out like the bucket, episode rows as JSON lines, policy files and saved bundles."""
 
+import json
 from pathlib import Path
 
 from robot_loop.domain import log
@@ -41,7 +42,13 @@ def read_rows(folder) -> list[Episode]:
 
 
 def load_policy(path) -> Policy:
-    return from_json(Path(path).read_text())
+    """A policy file, or the network it names under `network`, which answers the same calls."""
+    text = Path(path).read_text()
+    if json.loads(text).get("network"):
+        from robot_loop.adapters import net_policy
+
+        return net_policy.load(path)
+    return from_json(text)
 
 
 def latest_policy(folder) -> Path:

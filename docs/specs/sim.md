@@ -47,3 +47,18 @@ Runs a batch through the simulated body and uploads every step's bundle and the 
 - `look` reports every brick on the table that no other brick hides. Each step records the true pose of every brick.
 - The cup drives a gripped brick as a kinematic body. The held brick never goes below the stud tops of a brick under it, and the cup releases it 0.5 mm above them, so gravity and the contact offsets decide whether it seats.
 - Every step is published as a row, and every row passes the episode-log checks.
+
+## 5. `rl_train`
+
+Trains the network policy in `robot_loop/adapters/net_policy.py` on one-step stack episodes from `robot_loop/adapters/isaac/fast.py`, which skip the arm's motion. Each episode picks a random level, seats the bricks below it where the cameras see the stack spot, and stands the next brick at a random pose on the sheet. The cameras see that brick with a camera error of 8 to 12 mm, pointing within 10 degrees of the mean direction of the measured marker-to-cup bias in `cell/noise_model.json`, plus the per-camera noise. The policy's pick correction decides whether the cup grips, by the cup-room rule. A gripped brick is set where the grip offset carries it over the tower and released above the studs, and the physics decides whether it seats. The judge scores the step from what the cameras see.
+
+- The policy file fits in 500 kB.
+- After training, the mean policy places more test steps than version 0 does, on the same seeds.
+- The run uploads `v<N>.pt`, `v<N>.json`, the training curve and every episode as artifacts.
+
+## 6. `rl_stack_eval`
+
+Runs the full arm through `run_cycles` twice in one session, once with version 0 and once with a network policy from `policies/`. Both runs start from the same layouts and the same camera errors, drawn as in `rl_train`, with no exploration.
+
+- It reports each version's stack rate and the steps placed at each level.
+- The network policy stacks at least as often as version 0.

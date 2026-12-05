@@ -99,3 +99,13 @@ def test_twins_in_the_order_get_their_own_names():
         "khaki_tall_2x4_2",
         "off_white_2x4_1",
     ]
+
+
+def test_a_policy_file_that_names_a_network_loads_the_network(tmp_path):
+    from robot_loop.adapters import local
+
+    net_policy.save(net_policy.Gaussian(), tmp_path / "v2.pt")
+    (tmp_path / "v2.json").write_text(
+        '{"version": 2, "trained_on": [], "hover_mm": 50, "default": {}, "corrections": {}, "network": "v2.pt"}'
+    )
+    assert isinstance(local.load_policy(tmp_path / "v2.json"), net_policy.NetPolicy)

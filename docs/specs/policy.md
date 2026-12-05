@@ -21,7 +21,12 @@ A policy is a JSON file in `policies/`, named `v<version>.json`. It maps what th
 - `trained_on` lists the run files the learner read, so any version can be rebuilt.
 - `v0.json` has no corrections: it trusts the cameras exactly and is the baseline every later version is compared against.
 
-A later policy may be a small network saved beside its JSON as `v<version>.pt`. The loader returns the same `correction(block)` either way.
+A later policy may be a small network saved beside its JSON as `v<version>.pt`. Its JSON names the file under `network` and has no corrections. The loader returns the same `correction(block)` and `place(kind, level)` either way.
+
+- The network sees the brick's kind, where the cameras see it, the sine and cosine of its angle, and, for the place, the level. `robot_loop/domain/bandit.py` defines these inputs.
+- It returns pick dx, dy and angle in the frame of the brick as seen, and place dx, dy, angle and press in the frame of the target. Each is scaled so that 1 is 10 mm, 5 degrees or 3 mm of press.
+- The pick and place heads are separate MLPs with two hidden layers of 64. Their last layers start at zero, so an untrained network is version 0.
+- `rl_train` trains it in the sim. Fine-tuning on real steps retrains only the last layers, from the steps' observations, corrections and rewards in the tables.
 
 ## Checks
 
