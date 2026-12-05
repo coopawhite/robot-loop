@@ -14,7 +14,7 @@ import numpy as np
 from robot_loop.adapters.robot.calibration import Calibration
 from robot_loop.domain.camera import CameraSetup, Vec, lift
 from robot_loop.domain.model import Block, BlockKind
-from robot_loop.domain.stack import kind_of
+from robot_loop.domain.stack import ON_SPOT_MM, kind_of
 from robot_loop.ports import NoSheet
 
 Vision = Callable[[list[np.ndarray | None]], list[Block]]
@@ -31,6 +31,7 @@ BANDS = {  # colour: OpenCV HSV low and high, hue 0 to 179; a tie between bands 
 PLATE_MARGIN_MM = 200.0  # a tall tower's top lands this far past the sheet on the plate
 MIN_BLOB_MM2 = 1500.0
 MIN_IOU = 0.6
+OTHER_COLOUR_SHARE = 0.2  # a one-camera brick is dropped when the other camera sees another colour over this much of it
 ERASE_PX = 4  # an erased outline also takes this many grid pixels around it
 UNDER_MM = 50.0  # a brick this close below a higher one is inside its tower
 SPLIT_MARGIN = (
@@ -380,11 +381,13 @@ def fit_brick(
     kind: BlockKind,
     cal: Calibration,
     grid: Grid,
+    levels: list[float] | None = None,
 ) -> Fit | None:
     """The brick whose outline best matches the colour in every view, starting from one blob, or None when a view lacks it.
 
-    Its top stands at one of tops(kind); below the top, as much of the box shows as the colour covers.
+    Its top stands at one of `levels`, tops(kind) by default; below the top, as much of the box shows as the colour covers.
     """
+    levels = levels or tops(kind)
     plate_z = cal.plate_z
     starts = [
         Fit(
@@ -395,7 +398,7 @@ def fit_brick(
             0.0,
         )
         for centre, angle in start_points(seed, kind, grid)
-        for top in tops(kind)
+        for top in levels
         for depth in (0.0, kind.height)
     ]
     starts = [f for f in starts if on_sheet(cal, f.x, f.y, START_MARGIN_MM)]
@@ -435,7 +438,7 @@ def fit_brick(
     walked = [descend(cost, p, np.array([16.0, 16.0, 0, 0, 0]), 16.0) for p in points]
     best = [
         p
-        for top in tops(kind)
+        for top in levels
         for p, _ in sorted((w for w in walked if w[0][3] == top), key=lambda w: w[1])[
             :BEST_STARTS
         ]
@@ -445,6 +448,38 @@ def fit_brick(
     p, c = descend(cost, p, np.array([4.0, 4.0, 3.0, 0, 6.0]), 0.1)
     x, y, angle, top, depth = (float(v) for v in p)
     return Fit(x, y, fold_angle(angle, 180.0), top - depth, top, 1 - c)
+
+
+def coverage(outline: np.ndarray, mask: np.ndarray, grid: Grid) -> float:
+    """The share of a filled outline that a mask covers."""
+    u0, v0, u1, v1 = window([outline], grid, 0.0)
+    drawn = np.zeros((v1 - v0, u1 - u0), np.uint8)
+    cv2.fillConvexPoly(drawn, np.round(outline - (u0, v0)).astype(np.int32), 255)
+    area = cv2.countNonZero(drawn)
+    return cv2.sumElems(cv2.min(drawn, mask[v0:v1, u0:u1]))[0] / 255 / area if area else 0.0
+
+
+def one_view_fit(
+    seed: np.ndarray, i: int, left: list[View], views: list[View], kind: BlockKind, cal: Calibration, grid: Grid
+) -> Fit | None:
+    """The brick view i sees alone: standing on the plate, or a tower top on the stack spot, when the other view sees
+    no other colour over it."""
+    fits = [fit_brick(seed, left[i].eye, [left[i]], kind.colour, kind, cal, grid, [kind.height])]
+    if cal.stack is not None:
+        f = fit_brick(seed, left[i].eye, [left[i]], kind.colour, kind, cal, grid, tops(kind)[1:])
+        if f is not None and math.dist((f.x, f.y), (cal.stack.x, cal.stack.y)) <= ON_SPOT_MM:
+            fits.append(f)
+    fits = [f for f in fits if f is not None and f.iou >= MIN_IOU and on_sheet(cal, f.x, f.y)]
+    if not fits:
+        return None
+    f = max(fits, key=lambda f: f.iou)
+    for j, other in enumerate(views):
+        if j == i:
+            continue
+        outline = silhouette(f, kind.footprint, other.eye, cal.plate_z, grid)
+        if any(coverage(outline, m, grid) > OTHER_COLOUR_SHARE for c, m in other.masks.items() if c != kind.colour):
+            return None
+    return f
 
 
 def blobs(mask: np.ndarray, grid: Grid) -> list[np.ndarray]:
@@ -467,7 +502,9 @@ def erase(image: np.ndarray, outline: np.ndarray, value: int) -> None:
 def find_kind(
     views: list[View], kind: BlockKind, cal: Calibration, grid: Grid
 ) -> list[Fit]:
-    """Every brick of one kind: fits the largest blob left, then erases what it explains from every view."""
+    """Every brick of one kind: fits the largest blob left, then erases what it explains from every view.
+
+    A brick only one of two views shows counts when `one_view_fit` places it at a level the cell allows."""
     left = [
         View(
             {kind.colour: v.masks[kind.colour].copy()},
@@ -487,6 +524,10 @@ def find_kind(
             erase(left[i].masks[kind.colour], blob, 0)
             continue
         f = fit_brick(blob, left[i].eye, left, kind.colour, kind, cal, grid)
+        if f is None and len(left) == 2:
+            f = one_view_fit(blob, i, left, views, kind, cal, grid)
+            if f is not None and any(math.dist((f.x, f.y), (g.x, g.y)) < UNDER_MM for g in fits):
+                f = None
         if f is None or f.iou < MIN_IOU or not on_sheet(cal, f.x, f.y):
             erase(left[i].masks[kind.colour], blob, 0)
             continue
