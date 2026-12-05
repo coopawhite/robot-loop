@@ -29,6 +29,8 @@ jobs:
     env:
       GH_TOKEN: ${{ github.token }}
     steps:
+      - name: Report API allowance
+        run: gh api rate_limit --jq '.resources.core | {limit, remaining, reset}'
       - uses: actions/checkout@v4
         with:
           ref: main
