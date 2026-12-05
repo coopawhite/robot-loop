@@ -1,0 +1,128 @@
+{"seed": 22000, "policy": "v0", "placed": 4, "why": "", "steps": [[0, "placed"], [1, "placed"], [2, "placed"], [3, "placed"]]}
+{"seed": 22000, "policy": "api", "placed": 0, "why": "the tower or the next block isn't where the step needs it", "steps": [[0, "dropped"]]}
+{"seed": 22000, "policy": "ppo", "placed": 0, "why": "the tower or the next block isn't where the step needs it", "steps": [[0, "dropped"]]}
+{"seed": 22000, "policy": "joint_0.1", "placed": 4, "why": "", "steps": [[0, "placed"], [1, "placed"], [2, "placed"], [3, "placed"]]}
+{"seed": 22001, "policy": "v0", "placed": 4, "why": "", "steps": [[0, "placed"], [1, "placed"], [2, "placed"], [3, "placed"]]}
+{"seed": 22001, "policy": "api", "placed": 0, "why": "the tower or the next block isn't where the step needs it", "steps": [[0, "dropped"]]}
+{"seed": 22001, "policy": "ppo", "placed": 0, "why": "the tower or the next block isn't where the step needs it", "steps": [[0, "dropped"]]}
+{"seed": 22001, "policy": "joint_0.1", "placed": 4, "why": "", "steps": [[0, "placed"], [1, "placed"], [2, "placed"], [3, "placed"]]}
+{"seed": 22002, "policy": "v0", "placed": 4, "why": "", "steps": [[0, "placed"], [1, "placed"], [2, "placed"], [3, "placed"]]}
+{"seed": 22002, "policy": "api", "placed": 1, "why": "the tower or the next block isn't where the step needs it", "steps": [[0, "placed"], [1, "dropped"]]}
+{"seed": 22002, "policy": "ppo", "placed": 0, "why": "the tower or the next block isn't where the step needs it", "steps": [[0, "dropped"]]}
+{"seed": 22002, "policy": "joint_0.1", "placed": 4, "why": "", "steps": [[0, "placed"], [1, "placed"], [2, "placed"], [3, "placed"]]}
+{"seed": 22003, "policy": "v0", "placed": 4, "why": "", "steps": [[0, "placed"], [1, "placed"], [2, "placed"], [3, "placed"]]}
+{"seed": 22003, "policy": "api", "placed": 0, "why": "the tower or the next block isn't where the step needs it", "steps": [[0, "dropped"]]}
+{"seed": 22003, "policy": "ppo", "placed": 0, "why": "the tower or the next block isn't where the step needs it", "steps": [[0, "dropped"]]}
+{"seed": 22003, "policy": "joint_0.1", "placed": 4, "why": "", "steps": [[0, "placed"], [1, "placed"], [2, "placed"], [3, "placed"]]}
+{"seed": 22004, "policy": "v0", "placed": 4, "why": "", "steps": [[0, "placed"], [1, "placed"], [2, "placed"], [3, "placed"]]}
+{"seed": 22004, "policy": "api", "placed": 0, "why": "the tower or the next block isn't where the step needs it", "steps": [[0, "dropped"]]}
+{"seed": 22004, "policy": "ppo", "placed": 0, "why": "the tower or the next block isn't where the step needs it", "steps": [[0, "dropped"]]}
+{"seed": 22004, "policy": "joint_0.1", "placed": 4, "why": "", "steps": [[0, "placed"], [1, "placed"], [2, "placed"], [3, "placed"]]}
+{"seed": 22005, "policy": "v0", "placed": 4, "why": "", "steps": [[0, "placed"], [1, "placed"], [2, "placed"], [3, "placed"]]}
+{"seed": 22005, "policy": "api", "placed": 0, "why": "the tower or the next block isn't where the step needs it", "steps": [[0, "dropped"]]}
+{"seed": 22005, "policy": "ppo", "placed": 0, "why": "the tower or the next block isn't where the step needs it", "steps": [[0, "dropped"]]}
+{"seed": 22005, "policy": "joint_0.1", "placed": 2, "why": "the tower or the next block isn't where the step needs it", "steps": [[0, "placed"], [1, "placed"], [2, "not_seated"]]}
+{"seed": 22006, "policy": "v0", "placed": 4, "why": "", "steps": [[0, "placed"], [1, "placed"], [2, "placed"], [3, "placed"]]}
+{"seed": 22006, "policy": "api", "placed": 1, "why": "the tower or the next block isn't where the step needs it", "steps": [[0, "placed"], [1, "dropped"]]}
+{"seed": 22006, "policy": "ppo", "placed": 0, "why": "the tower or the next block isn't where the step needs it", "steps": [[0, "dropped"]]}
+{"seed": 22006, "policy": "joint_0.1", "placed": 4, "why": "", "steps": [[0, "placed"], [1, "placed"], [2, "placed"], [3, "placed"]]}
+{"seed": 22007, "policy": "v0", "placed": 4, "why": "", "steps": [[0, "placed"], [1, "placed"], [2, "placed"], [3, "placed"]]}
+{"seed": 22007, "policy": "api", "placed": 1, "why": "the tower or the next block isn't where the step needs it", "steps": [[0, "placed"], [1, "dropped"]]}
+{"seed": 22007, "policy": "ppo", "placed": 0, "why": "the tower or the next block isn't where the step needs it", "steps": [[0, "dropped"]]}
+{"seed": 22007, "policy": "joint_0.1", "placed": 4, "why": "", "steps": [[0, "placed"], [1, "placed"], [2, "placed"], [3, "placed"]]}
+{"seed": 22008, "policy": "v0", "placed": 4, "why": "", "steps": [[0, "placed"], [1, "placed"], [2, "placed"], [3, "placed"]]}
+{"seed": 22008, "policy": "api", "placed": 0, "why": "the tower or the next block isn't where the step needs it", "steps": [[0, "dropped"]]}
+{"seed": 22008, "policy": "ppo", "placed": 0, "why": "the tower or the next block isn't where the step needs it", "steps": [[0, "dropped"]]}
+{"seed": 22008, "policy": "joint_0.1", "placed": 4, "why": "", "steps": [[0, "placed"], [1, "placed"], [2, "placed"], [3, "placed"]]}
+{"seed": 22009, "policy": "v0", "placed": 4, "why": "", "steps": [[0, "placed"], [1, "placed"], [2, "placed"], [3, "placed"]]}
+{"seed": 22009, "policy": "api", "placed": 0, "why": "the tower or the next block isn't where the step needs it", "steps": [[0, "dropped"]]}
+{"seed": 22009, "policy": "ppo", "placed": 0, "why": "the tower or the next block isn't where the step needs it", "steps": [[0, "dropped"]]}
+{"seed": 22009, "policy": "joint_0.1", "placed": 2, "why": "the tower or the next block isn't where the step needs it", "steps": [[0, "placed"], [1, "placed"], [2, "not_seated"]]}
+{"seed": 22010, "policy": "v0", "placed": 4, "why": "", "steps": [[0, "placed"], [1, "placed"], [2, "placed"], [3, "placed"]]}
+{"seed": 22010, "policy": "api", "placed": 0, "why": "the tower or the next block isn't where the step needs it", "steps": [[0, "dropped"]]}
+{"seed": 22010, "policy": "ppo", "placed": 0, "why": "the tower or the next block isn't where the step needs it", "steps": [[0, "dropped"]]}
+{"seed": 22010, "policy": "joint_0.1", "placed": 4, "why": "", "steps": [[0, "placed"], [1, "placed"], [2, "placed"], [3, "placed"]]}
+{"seed": 22011, "policy": "v0", "placed": 4, "why": "", "steps": [[0, "placed"], [1, "placed"], [2, "placed"], [3, "placed"]]}
+{"seed": 22011, "policy": "api", "placed": 0, "why": "the tower or the next block isn't where the step needs it", "steps": [[0, "dropped"]]}
+{"seed": 22011, "policy": "ppo", "placed": 0, "why": "the tower or the next block isn't where the step needs it", "steps": [[0, "dropped"]]}
+{"seed": 22011, "policy": "joint_0.1", "placed": 4, "why": "", "steps": [[0, "placed"], [1, "placed"], [2, "placed"], [3, "placed"]]}
+{"seed": 22012, "policy": "v0", "placed": 4, "why": "", "steps": [[0, "placed"], [1, "placed"], [2, "placed"], [3, "placed"]]}
+{"seed": 22012, "policy": "api", "placed": 0, "why": "the tower or the next block isn't where the step needs it", "steps": [[0, "dropped"]]}
+{"seed": 22012, "policy": "ppo", "placed": 0, "why": "the tower or the next block isn't where the step needs it", "steps": [[0, "dropped"]]}
+{"seed": 22012, "policy": "joint_0.1", "placed": 4, "why": "", "steps": [[0, "placed"], [1, "placed"], [2, "placed"], [3, "placed"]]}
+{"seed": 22013, "policy": "v0", "placed": 4, "why": "", "steps": [[0, "placed"], [1, "placed"], [2, "placed"], [3, "placed"]]}
+{"seed": 22013, "policy": "api", "placed": 0, "why": "the tower or the next block isn't where the step needs it", "steps": [[0, "dropped"]]}
+{"seed": 22013, "policy": "ppo", "placed": 0, "why": "the tower or the next block isn't where the step needs it", "steps": [[0, "dropped"]]}
+{"seed": 22013, "policy": "joint_0.1", "placed": 4, "why": "", "steps": [[0, "placed"], [1, "placed"], [2, "placed"], [3, "placed"]]}
+{"seed": 22014, "policy": "v0", "placed": 4, "why": "", "steps": [[0, "placed"], [1, "placed"], [2, "placed"], [3, "placed"]]}
+{"seed": 22014, "policy": "api", "placed": 0, "why": "the tower or the next block isn't where the step needs it", "steps": [[0, "dropped"]]}
+{"seed": 22014, "policy": "ppo", "placed": 0, "why": "the tower or the next block isn't where the step needs it", "steps": [[0, "dropped"]]}
+{"seed": 22014, "policy": "joint_0.1", "placed": 4, "why": "", "steps": [[0, "placed"], [1, "placed"], [2, "placed"], [3, "placed"]]}
+{"seed": 22015, "policy": "v0", "placed": 4, "why": "", "steps": [[0, "placed"], [1, "placed"], [2, "placed"], [3, "placed"]]}
+{"seed": 22015, "policy": "api", "placed": 0, "why": "the tower or the next block isn't where the step needs it", "steps": [[0, "dropped"]]}
+{"seed": 22015, "policy": "ppo", "placed": 0, "why": "the tower or the next block isn't where the step needs it", "steps": [[0, "dropped"]]}
+{"seed": 22015, "policy": "joint_0.1", "placed": 4, "why": "", "steps": [[0, "placed"], [1, "placed"], [2, "placed"], [3, "placed"]]}
+{"seed": 22016, "policy": "v0", "placed": 4, "why": "", "steps": [[0, "placed"], [1, "placed"], [2, "placed"], [3, "placed"]]}
+{"seed": 22016, "policy": "api", "placed": 0, "why": "the tower or the next block isn't where the step needs it", "steps": [[0, "dropped"]]}
+{"seed": 22016, "policy": "ppo", "placed": 0, "why": "the tower or the next block isn't where the step needs it", "steps": [[0, "dropped"]]}
+{"seed": 22016, "policy": "joint_0.1", "placed": 4, "why": "", "steps": [[0, "placed"], [1, "placed"], [2, "placed"], [3, "placed"]]}
+{"seed": 22017, "policy": "v0", "placed": 4, "why": "", "steps": [[0, "placed"], [1, "placed"], [2, "placed"], [3, "placed"]]}
+{"seed": 22017, "policy": "api", "placed": 1, "why": "the tower or the next block isn't where the step needs it", "steps": [[0, "placed"], [1, "dropped"]]}
+{"seed": 22017, "policy": "ppo", "placed": 0, "why": "the tower or the next block isn't where the step needs it", "steps": [[0, "dropped"]]}
+{"seed": 22017, "policy": "joint_0.1", "placed": 4, "why": "", "steps": [[0, "placed"], [1, "placed"], [2, "placed"], [3, "placed"]]}
+{"seed": 22018, "policy": "v0", "placed": 4, "why": "", "steps": [[0, "placed"], [1, "placed"], [2, "placed"], [3, "placed"]]}
+{"seed": 22018, "policy": "api", "placed": 1, "why": "the tower or the next block isn't where the step needs it", "steps": [[0, "placed"], [1, "not_seated"]]}
+{"seed": 22018, "policy": "ppo", "placed": 0, "why": "the tower or the next block isn't where the step needs it", "steps": [[0, "dropped"]]}
+{"seed": 22018, "policy": "joint_0.1", "placed": 4, "why": "", "steps": [[0, "placed"], [1, "placed"], [2, "placed"], [3, "placed"]]}
+{"seed": 22019, "policy": "v0", "placed": 4, "why": "", "steps": [[0, "placed"], [1, "placed"], [2, "placed"], [3, "placed"]]}
+{"seed": 22019, "policy": "api", "placed": 0, "why": "the tower or the next block isn't where the step needs it", "steps": [[0, "dropped"]]}
+{"seed": 22019, "policy": "ppo", "placed": 0, "why": "the tower or the next block isn't where the step needs it", "steps": [[0, "dropped"]]}
+{"seed": 22019, "policy": "joint_0.1", "placed": 4, "why": "", "steps": [[0, "placed"], [1, "placed"], [2, "placed"], [3, "placed"]]}
+{"seed": 22020, "policy": "v0", "placed": 4, "why": "", "steps": [[0, "placed"], [1, "placed"], [2, "placed"], [3, "placed"]]}
+{"seed": 22020, "policy": "api", "placed": 1, "why": "the tower or the next block isn't where the step needs it", "steps": [[0, "placed"], [1, "not_seated"]]}
+{"seed": 22020, "policy": "ppo", "placed": 0, "why": "the tower or the next block isn't where the step needs it", "steps": [[0, "dropped"]]}
+{"seed": 22020, "policy": "joint_0.1", "placed": 4, "why": "", "steps": [[0, "placed"], [1, "placed"], [2, "placed"], [3, "placed"]]}
+{"seed": 22021, "policy": "v0", "placed": 4, "why": "", "steps": [[0, "placed"], [1, "placed"], [2, "placed"], [3, "placed"]]}
+{"seed": 22021, "policy": "api", "placed": 0, "why": "the tower or the next block isn't where the step needs it", "steps": [[0, "dropped"]]}
+{"seed": 22021, "policy": "ppo", "placed": 0, "why": "the tower or the next block isn't where the step needs it", "steps": [[0, "dropped"]]}
+{"seed": 22021, "policy": "joint_0.1", "placed": 4, "why": "", "steps": [[0, "placed"], [1, "placed"], [2, "placed"], [3, "placed"]]}
+{"seed": 22022, "policy": "v0", "placed": 4, "why": "", "steps": [[0, "placed"], [1, "placed"], [2, "placed"], [3, "placed"]]}
+{"seed": 22022, "policy": "api", "placed": 0, "why": "the tower or the next block isn't where the step needs it", "steps": [[0, "dropped"]]}
+{"seed": 22022, "policy": "ppo", "placed": 0, "why": "the tower or the next block isn't where the step needs it", "steps": [[0, "dropped"]]}
+{"seed": 22022, "policy": "joint_0.1", "placed": 4, "why": "", "steps": [[0, "placed"], [1, "placed"], [2, "placed"], [3, "placed"]]}
+{"seed": 22023, "policy": "v0", "placed": 4, "why": "", "steps": [[0, "placed"], [1, "placed"], [2, "placed"], [3, "placed"]]}
+{"seed": 22023, "policy": "api", "placed": 0, "why": "the tower or the next block isn't where the step needs it", "steps": [[0, "dropped"]]}
+{"seed": 22023, "policy": "ppo", "placed": 0, "why": "the tower or the next block isn't where the step needs it", "steps": [[0, "dropped"]]}
+{"seed": 22023, "policy": "joint_0.1", "placed": 4, "why": "", "steps": [[0, "placed"], [1, "placed"], [2, "placed"], [3, "placed"]]}
+{"seed": 22024, "policy": "v0", "placed": 4, "why": "", "steps": [[0, "placed"], [1, "placed"], [2, "placed"], [3, "placed"]]}
+{"seed": 22024, "policy": "api", "placed": 0, "why": "the tower or the next block isn't where the step needs it", "steps": [[0, "dropped"]]}
+{"seed": 22024, "policy": "ppo", "placed": 0, "why": "the tower or the next block isn't where the step needs it", "steps": [[0, "dropped"]]}
+{"seed": 22024, "policy": "joint_0.1", "placed": 4, "why": "", "steps": [[0, "placed"], [1, "placed"], [2, "placed"], [3, "placed"]]}
+{"seed": 22025, "policy": "v0", "placed": 4, "why": "", "steps": [[0, "placed"], [1, "placed"], [2, "placed"], [3, "placed"]]}
+{"seed": 22025, "policy": "api", "placed": 1, "why": "the tower or the next block isn't where the step needs it", "steps": [[0, "placed"], [1, "dropped"]]}
+{"seed": 22025, "policy": "ppo", "placed": 0, "why": "the tower or the next block isn't where the step needs it", "steps": [[0, "dropped"]]}
+{"seed": 22025, "policy": "joint_0.1", "placed": 4, "why": "", "steps": [[0, "placed"], [1, "placed"], [2, "placed"], [3, "placed"]]}
+{"seed": 22026, "policy": "v0", "placed": 4, "why": "", "steps": [[0, "placed"], [1, "placed"], [2, "placed"], [3, "placed"]]}
+{"seed": 22026, "policy": "api", "placed": 0, "why": "the tower or the next block isn't where the step needs it", "steps": [[0, "dropped"]]}
+{"seed": 22026, "policy": "ppo", "placed": 0, "why": "the tower or the next block isn't where the step needs it", "steps": [[0, "dropped"]]}
+{"seed": 22026, "policy": "joint_0.1", "placed": 4, "why": "", "steps": [[0, "placed"], [1, "placed"], [2, "placed"], [3, "placed"]]}
+{"seed": 22027, "policy": "v0", "placed": 4, "why": "", "steps": [[0, "placed"], [1, "placed"], [2, "placed"], [3, "placed"]]}
+{"seed": 22027, "policy": "api", "placed": 0, "why": "the tower or the next block isn't where the step needs it", "steps": [[0, "dropped"]]}
+{"seed": 22027, "policy": "ppo", "placed": 0, "why": "the tower or the next block isn't where the step needs it", "steps": [[0, "dropped"]]}
+{"seed": 22027, "policy": "joint_0.1", "placed": 4, "why": "", "steps": [[0, "placed"], [1, "placed"], [2, "placed"], [3, "placed"]]}
+{"seed": 22028, "policy": "v0", "placed": 4, "why": "", "steps": [[0, "placed"], [1, "placed"], [2, "placed"], [3, "placed"]]}
+{"seed": 22028, "policy": "api", "placed": 0, "why": "the tower or the next block isn't where the step needs it", "steps": [[0, "dropped"]]}
+{"seed": 22028, "policy": "ppo", "placed": 0, "why": "the tower or the next block isn't where the step needs it", "steps": [[0, "dropped"]]}
+{"seed": 22028, "policy": "joint_0.1", "placed": 4, "why": "", "steps": [[0, "placed"], [1, "placed"], [2, "placed"], [3, "placed"]]}
+{"seed": 22029, "policy": "v0", "placed": 4, "why": "", "steps": [[0, "placed"], [1, "placed"], [2, "placed"], [3, "placed"]]}
+{"seed": 22029, "policy": "api", "placed": 0, "why": "the tower or the next block isn't where the step needs it", "steps": [[0, "dropped"]]}
+{"seed": 22029, "policy": "ppo", "placed": 0, "why": "the tower or the next block isn't where the step needs it", "steps": [[0, "dropped"]]}
+{"seed": 22029, "policy": "joint_0.1", "placed": 4, "why": "", "steps": [[0, "placed"], [1, "placed"], [2, "placed"], [3, "placed"]]}
+{"seed": 22030, "policy": "v0", "placed": 4, "why": "", "steps": [[0, "placed"], [1, "placed"], [2, "placed"], [3, "placed"]]}
+{"seed": 22030, "policy": "api", "placed": 0, "why": "the tower or the next block isn't where the step needs it", "steps": [[0, "dropped"]]}
+{"seed": 22030, "policy": "ppo", "placed": 0, "why": "the tower or the next block isn't where the step needs it", "steps": [[0, "dropped"]]}
+{"seed": 22030, "policy": "joint_0.1", "placed": 4, "why": "", "steps": [[0, "placed"], [1, "placed"], [2, "placed"], [3, "placed"]]}
+{"seed": 22031, "policy": "v0", "placed": 4, "why": "", "steps": [[0, "placed"], [1, "placed"], [2, "placed"], [3, "placed"]]}
+{"seed": 22031, "policy": "api", "placed": 0, "why": "the tower or the next block isn't where the step needs it", "steps": [[0, "dropped"]]}
+{"seed": 22031, "policy": "ppo", "placed": 0, "why": "the tower or the next block isn't where the step needs it", "steps": [[0, "dropped"]]}
+{"seed": 22031, "policy": "joint_0.1", "placed": 4, "why": "", "steps": [[0, "placed"], [1, "placed"], [2, "placed"], [3, "placed"]]}

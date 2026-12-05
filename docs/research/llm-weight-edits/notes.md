@@ -1,5 +1,6 @@
 # Can an LLM weight edit beat gradient retraining?
 
+[Full-arm MuJoCo seating and tower follow-up](towers.md)
 The first independent GPT-6.2-sol proposal scaled both lateral pick output rows and biases by 0.75. It scored 204/256 (79.7%, Wilson 95% CI 74.3–84.2%), gaining 95 grips and losing zero against unchanged v8. It lost 38 grips and gained zero against PPO on identical cases (−14.8 percentage points). The model received the same 64 development examples used by PPO, aggregate failures, editable rows and camera specification. This one proposal missed the equal-budget success criterion. Verdict: pitch-slide only. Replay locally with `PYTHONPATH=. python docs/research/llm-weight-edits/api_edit.py`. [Proposal](api_proposal.json) · [Per-seed outcomes](api_scores.json).
 
 A single predefined weight edit reached 256/256 analytic grips (95% Wilson 98.5–100%), versus 242/256 for one ordinary PPO update (94.5%, 91.0–96.7%). Starting v8 scored 109/256 (42.6%, 36.7–48.7%). The zero-correction v0 control also reached 256/256. The edit removes the learned lateral pick correction for a camera distribution with zero mean error. Its gain over PPO was 14 paired wins and zero losses (+5.47 percentage points, exact two-sided McNemar p=0.000122). This proxy evaluates grip geometry only. Seating and complete towers remain untested.
