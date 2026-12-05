@@ -102,18 +102,37 @@ def test_a_tower_comes_back_as_its_top_brick(tower):
 @pytest.mark.parametrize("make", [khaki, yellow])
 @pytest.mark.parametrize(
     "pair",
-    [
-        ((-200, 420, 0), (-200, 484, 0)),
-        ((-260, 450, 0), (-132, 450, 0)),
-        ((-200, 420, 0), (-200, 504, 0)),
-    ],
-    ids=["side_by_side", "end_to_end", "20mm_apart"],
+    [((-260, 450, 0), (-132, 450, 0)), ((-200, 420, 0), (-200, 504, 0))],
+    ids=["end_to_end", "20mm_apart"],
 )
 def test_two_bricks_of_one_colour_close_together_are_two_bricks(make, pair):
     bricks = [make(*p) for p in pair]
     blocks = seen(bricks)
     assert len(blocks) == 2
     for brick in bricks:
+        assert_matches(nearest(blocks, brick.x, brick.y), brick)
+
+
+def side_by_side(make, x, y, angle):
+    t = math.radians(angle + 90)
+    return [make(x, y, angle), make(x + 64 * math.cos(t), y + 64 * math.sin(t), angle)]
+
+
+@pytest.mark.parametrize(
+    "bricks",
+    [
+        side_by_side(khaki, -200, 420, 0),
+        side_by_side(yellow, -200, 420, 0),
+        side_by_side(khaki, *STACK, 0),
+        side_by_side(khaki, -120, 450, 30),
+        side_by_side(yellow, -250, 500, 90),
+    ],
+    ids=["khaki", "yellow", "khaki_stack_spot", "khaki_30", "yellow_90"],
+)
+def test_two_bricks_side_by_side_come_back_split_right_or_not_at_all(bricks):
+    blocks = seen(bricks)
+    assert len(blocks) in (0, 2)
+    for brick in bricks if blocks else []:
         assert_matches(nearest(blocks, brick.x, brick.y), brick)
 
 

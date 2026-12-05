@@ -4,8 +4,9 @@
 """
 
 import math
+import sys
 from collections.abc import Callable
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 import cv2
 import numpy as np
@@ -31,6 +32,10 @@ MIN_BLOB_MM2 = 1500.0
 MIN_IOU = 0.6
 ERASE_PX = 4  # an erased outline also takes this many grid pixels around it
 UNDER_MM = 50.0  # a brick this close below a higher one is inside its tower
+SPLIT_MARGIN = (
+    0.02  # two cuts of one square that score closer than this can't be told apart
+)
+TALLEST_MM = 240.0
 SURFACES = (0.0, 38.4, 76.8, 115.2, 153.6, 192.0)
 
 
@@ -404,6 +409,9 @@ def find_kind(
         for b in blobs(v.masks[kind.colour], grid)
     ]:
         _, i, blob = max(seeds, key=lambda s: s[0])
+        if not reaches_sheet(blob, left[i].eye, cal, grid):
+            erase(left[i].masks[kind.colour], blob, 0)
+            continue
         f = fit_brick(blob, left[i].eye, left, kind.colour, kind, cal.plate_z, grid)
         if f is None or f.iou < MIN_IOU or not on_sheet(cal, f.x, f.y):
             erase(left[i].masks[kind.colour], blob, 0)
@@ -413,7 +421,84 @@ def find_kind(
             outline = silhouette(f, kind.footprint, v.eye, cal.plate_z, grid)
             erase(v.masks[kind.colour], outline, 0)
             erase(v.unknown, outline, 255)
-    return fits
+    return split_squares(fits, views, kind, cal.plate_z, grid)
+
+
+def reaches_sheet(blob: np.ndarray, eye: Vec, cal: Calibration, grid: Grid) -> bool:
+    """Whether the brick a blob shows could stand on the sheet, at any height up to the tallest tower."""
+    (cu, cv), _, _ = cv2.minAreaRect(blob.astype(np.float32))
+    centre = tuple(grid.to_world(np.array([[cu, cv]]))[0])
+    return any(
+        on_sheet(cal, *lift(centre, eye, cal.plate_z, h))
+        for h in np.linspace(0.0, TALLEST_MM, 9)
+    )
+
+
+def cover(
+    fits: list[Fit], views: list[View], kind: BlockKind, plate_z: float, grid: Grid
+) -> float:
+    """How well the bricks' outlines together match the kind's colour, averaged over the views."""
+    scores = []
+    for v in views:
+        outlines = [silhouette(f, kind.footprint, v.eye, plate_z, grid) for f in fits]
+        u0, v0, u1, v1 = window(outlines, grid, 30.0)
+        mask = v.masks[kind.colour][v0:v1, u0:u1]
+        drawn = np.zeros_like(mask)
+        for o in outlines:
+            pts = np.round((o - (u0, v0)) * (1 << SHIFT)).astype(np.int32)
+            cv2.fillConvexPoly(drawn, pts, 255, cv2.LINE_AA, SHIFT)
+        scores.append(
+            np.minimum(drawn, mask).sum(dtype=np.int64)
+            / max(1, np.maximum(drawn, mask).sum(dtype=np.int64))
+        )
+    return float(np.mean(scores))
+
+
+def other_split(f: Fit, g: Fit, kind: BlockKind) -> tuple[Fit, Fit] | None:
+    """The other way to cut the square that two bricks side by side make, or None when they don't make one."""
+    if abs(fold_angle(f.angle - g.angle, 180.0)) > 10.0 or abs(f.top - g.top) > 1.0:
+        return None
+    a = math.radians(f.angle)
+    along = (math.cos(a), math.sin(a))
+    dx, dy = g.x - f.x, g.y - f.y
+    if (
+        abs(dx * along[0] + dy * along[1]) > 15.0
+        or abs(math.hypot(dx, dy) - kind.footprint[1]) > 12.0
+    ):
+        return None
+    mx, my, half = (f.x + g.x) / 2, (f.y + g.y) / 2, kind.footprint[1] / 2
+    turned = fold_angle(f.angle + 90.0, 180.0)
+    return tuple(
+        replace(f, x=mx + s * half * along[0], y=my + s * half * along[1], angle=turned)
+        for s in (-1, 1)
+    )
+
+
+def split_squares(
+    fits: list[Fit], views: list[View], kind: BlockKind, plate_z: float, grid: Grid
+) -> list[Fit]:
+    """Fits with each square of two bricks cut the way the colour shows best, or left out, with a warning, when both cuts fit as well."""
+    out = list(fits)
+    for i, f in enumerate(fits):
+        for g in fits[i + 1 :]:
+            alt = other_split(f, g, kind)
+            if alt is None or f not in out or g not in out:
+                continue
+            now, then = (
+                cover([f, g], views, kind, plate_z, grid),
+                cover(list(alt), views, kind, plate_z, grid),
+            )
+            out.remove(f)
+            out.remove(g)
+            if abs(now - then) < SPLIT_MARGIN:
+                print(
+                    f"look: two {kind.colour} bricks side by side near ({(f.x + g.x) / 2:.0f}, {(f.y + g.y) / 2:.0f})"
+                    " can be split either way, so neither is reported.",
+                    file=sys.stderr,
+                )
+            else:
+                out += [f, g] if now > then else list(alt)
+    return out
 
 
 def find_bricks(
