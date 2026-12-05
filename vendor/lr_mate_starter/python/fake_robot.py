@@ -12,11 +12,13 @@ Standard library only. Page layouts are simplified copies of the real ones:
 the client in robot_client.py reads both. It serves the registers, the position
 register PR[21], the tool position, the task list, the active alarm, reset, and
 four status variables. Other addresses on the real controller answer 404 here.
+Like the real one, it ignores without an error a ComSet whose value has a decimal
+point while sRealFlag is -1, and it keeps reals to single precision.
 
 Its limit box and taught point suit the simulator's layout. The numbers on the
 real robot are different and are set by Alastair on the pendant.
 """
-import argparse, math, re, threading, time, urllib.parse
+import argparse, math, re, struct, threading, time, urllib.parse
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 # The limit box the robot program checks (mm). Alastair sets the real numbers on the pendant.
@@ -43,6 +45,7 @@ class Controller:
         self.valve = 0
         self.alarm = ""
         self.speed = speed
+        self.dropped = set()        # registers whose ComSet writes are ignored, set through /sim/drop by tests
         threading.Thread(target=self._touch, daemon=True).start()
 
     def _touch(self):                       # the TOUCH program
@@ -75,7 +78,7 @@ class Controller:
             lines = ["[*NUMREG*]$NREG_NUM  Storage: CMOS  Access: RW  : ARRAY[200] OF Numeric Reg"]
             for i in sorted(self.reg):
                 v = self.reg[i]
-                lines.append("  [%d] = %s  ''" % (i, ("%d" % v) if float(v).is_integer() else ("%.4f" % v)))
+                lines.append("  [%d] = %s  ''" % (i, ("%d" % v) if float(v).is_integer() else ("%f" % v)))
         return "\n".join(lines)
 
     def posreg(self):
@@ -114,12 +117,16 @@ class Handler(BaseHTTPRequestHandler):
             return self._send(c.numreg())
         if path == "/karel/comset":
             try:
-                idx, val = int(q["sIndx"][0]), float(q["sValue"][0])
+                idx, text, real = int(q["sIndx"][0]), q["sValue"][0], int(q.get("sRealFlag", ["1"])[0]) == 1
+                val = float(text)
                 assert int(q["sFc"][0]) == 2 and idx in c.reg
             except Exception:
                 return self._send("ComSet: bad request", 400)
+            if "." in text and not real:            # the real controller answers as usual and leaves the register as it was
+                return self._send("ComSet done")
             with c.lock:
-                c.reg[idx] = val
+                if idx not in c.dropped:
+                    c.reg[idx] = struct.unpack("f", struct.pack("f", val))[0] if real else val
             return self._send("ComSet done")
         if path == "/kcl/show curpos":
             return self._send(c.curpos())
@@ -140,6 +147,10 @@ class Handler(BaseHTTPRequestHandler):
                 return self._send("%s = %s" % (name, fixed[name]))
         if path == "/md/erract.ls":
             return self._send(c.alarm)
+        if path == "/sim/drop":                       # not on the real robot: ignore later writes to sIndx, or none without it
+            with c.lock:
+                c.dropped = {int(i) for i in q.get("sIndx", [])}
+            return self._send("dropping %s" % sorted(c.dropped))
         if path == "/sim/state":                      # not on the real robot: handy for tests
             with c.lock:
                 return self._send(repr({"pos": c.pos, "valve": c.valve, "alarm": c.alarm}))

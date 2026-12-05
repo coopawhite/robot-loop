@@ -49,7 +49,7 @@ Each body fills `state` through `Body.state()`: the real arm reports its tool po
 | `seal_fail` | `not_lifted` | The cup was centred but the printed surface did not seal |
 | `drop_in_carry` | `dropped` | The block lifted, then fell while moving |
 | `place_offset` | `not_seated` | The block landed off its target or tilted |
-| `move_rejected` | `move_failed` | A target was outside the limit box |
+| `move_rejected` | `move_failed` | A target was outside the limit box, or the controller did not hold the target written to R[11] to R[15], so no move was requested |
 | `out_of_reach` | `move_failed` | The robot raised MOTN-018 |
 | `operator_stop` | `move_failed` | Alastair stopped the attempt |
 | `unknown` | any | Nobody can tell yet |

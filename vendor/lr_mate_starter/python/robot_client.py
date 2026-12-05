@@ -14,6 +14,7 @@ import re, time, urllib.error, urllib.parse, urllib.request
 R_FLAG, R_X, R_Y, R_HEIGHT, R_CUP, R_ANGLE = 10, 11, 12, 13, 14, 15
 GO, ARRIVED, REJECTED = 1, 2, 9
 CUP_OFF, CUP_GRIP, CUP_LET_GO = 0, 1, 2
+READBACK_TOLERANCE = 0.02     # NUMREG.VA shows stored reals with float error, e.g. 106.400002 for 106.4
 _REG = re.compile(r"\[(\d+)\]\s*=\s*(-?\d+(?:\.\d+)?(?:[eE][-+]?\d+)?)")
 _NUM = r"(-?\d+(?:\.\d+)?)"
 
@@ -54,6 +55,11 @@ class Robot:
         return self.get("/KAREL/ComSet", {"sValue": ("%.4f" % value) if real else str(int(value)),
                                           "sIndx": int(index), "sRealFlag": 1 if real else -1, "sFc": 2})
 
+    def holds(self, target):
+        """Does the controller hold every {index: value} in target, to within READBACK_TOLERANCE?"""
+        held = self.read_regs()
+        return all(i in held and abs(held[i] - v) <= READBACK_TOLERANCE for i, v in target.items())
+
     # ---- status (read-only)
     def position(self):
         """Tool position as the robot reports it: dict with x, y, z (mm) and w, p, r (degrees)."""
@@ -72,13 +78,18 @@ class Robot:
     def move_to(self, x, y, height, cup=CUP_OFF, angle=0.0):
         """Ask TOUCH for one straight-line move. height is mm above the taught point PR[21].
         The cup switches after the arm arrives. Returns "arrived", "rejected" or "timeout".
+        "rejected" means TOUCH refused the target, or R[11] to R[15] read back differently from what was sent
+        and no move was requested: the real controller ignores some writes without an error.
         "timeout" usually means the robot raised an alarm (for example MOTN-018, out of reach) and paused:
         the request is taken back, and the program stays paused until the alarm is reset at the robot.
         Values are sent to 4 decimal places."""
         if int(round(self.get_reg(R_FLAG))) == GO:
             raise RobotLinkError("a request is already waiting in R[10]; not sending another")
-        self.set_reg(R_X, float(x)); self.set_reg(R_Y, float(y)); self.set_reg(R_HEIGHT, float(height))
-        self.set_reg(R_CUP, int(cup)); self.set_reg(R_ANGLE, float(angle))
+        target = {R_X: float(x), R_Y: float(y), R_HEIGHT: float(height), R_CUP: int(cup), R_ANGLE: float(angle)}
+        for index, value in target.items():
+            self.set_reg(index, value)
+        if not self.holds(target):
+            return "rejected"
         self.set_reg(R_FLAG, GO)                       # always written last
         t = time.time()
         while time.time() - t < self.timeout_s:
