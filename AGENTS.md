@@ -4,7 +4,7 @@ A FANUC LR Mate 200iC/5L picks and places coloured blocks, and learns from its o
 
 ## The one rule
 
-No agent moves the real arm. Alastair starts anything that talks to the robot at `192.168.1.10`, attended or unattended, with the e-stop in reach. Agents write and test robot code against `vendor/lr_mate_starter/python/fake_robot.py`, which listens on `127.0.0.1:8080`.
+Only Alastair's own Claude, the one working with him at the arm laptop, may move the real arm or talk to the robot at `192.168.1.10`, and only when Alastair asks it to in that session, with the controller in T1 and Alastair at the pendant holding the deadman and the e-stop in reach. No other agent or stream moves the arm or talks to `192.168.1.10`. Alastair starts every unattended (`--auto`) run himself. Agents write and test robot code against `vendor/lr_mate_starter/python/fake_robot.py`, which listens on `127.0.0.1:8080`.
 
 ## Where code goes
 

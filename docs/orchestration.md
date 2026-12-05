@@ -38,7 +38,7 @@ The lead runs in Rex and spawns each worker with the `general-tools:spawn-sessio
 
 ## Rules for every agent
 
-- No agent moves the real arm. Alastair starts every run against `192.168.1.10`.
+- Only Alastair's own Claude at the arm laptop may start runs on the real arm or read the controller at `192.168.1.10`, when Alastair asks it to in that session, in T1 with him at the pendant holding the deadman and the e-stop in reach. No other agent moves the arm or talks to `192.168.1.10`, and Alastair starts unattended runs himself.
 - Ask Cooper before any Antioch session or scenario run. Antioch runs under his login, the organisers watch usage, and the account has one session at a time.
 - Data is append-only. Attempts, labels and reviews are never edited.
 - Secrets live in `.env` and are never committed or printed. Antioch's secrets are shared with every team, so R2 keys never go there.

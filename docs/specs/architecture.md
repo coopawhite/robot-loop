@@ -45,4 +45,4 @@ class Body(Protocol):
 
 - `tests/test_architecture.py` passes for every file in `robot_loop/`.
 - The same `robot_loop.application.attempt.attempt` runs unchanged against the pretend, simulated and real arms.
-- No code addresses `192.168.1.10` except `robot_loop/adapters/robot/`, and nothing runs it except Alastair.
+- No code addresses `192.168.1.10` except `robot_loop/adapters/robot/`, and nothing runs it except Alastair, or his own Claude at the arm laptop when he asks it to, in T1 with him at the pendant holding the deadman and the e-stop in reach.

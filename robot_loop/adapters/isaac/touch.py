@@ -7,9 +7,9 @@ import numpy as np
 from robot_loop.adapters.isaac.kinematics import Arm, ik, tool_down
 
 LIMITS = {
-    "x": (-505, 105),
-    "y": (185, 695),
-    "h": (0, 300),
+    "x": (-510, 160),
+    "y": (150, 745),
+    "h": (0, 500),
     "angle": (-90, 90),
 }  # matches fake_robot.py
 PR21 = {"x": -189.485, "y": 473.568, "z": -325.0}  # cup tip on the sheet, WORLD mm

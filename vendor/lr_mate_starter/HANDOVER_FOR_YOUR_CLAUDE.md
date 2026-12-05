@@ -175,7 +175,7 @@ Step mode off. Override at 10 %. No old test windows open on the laptop. R[10] i
 - It serves `/MD/NUMREG.VA`, `/MD/POSREG.VA` (PR[21] only), `/KAREL/ComSet`, `/KCL/show curpos`, `/KCL/show tasks`, `/MD/ERRACT.LS`, `/KCLDO/reset`, and four status variables (override, step mode, active frame and tool). Other addresses from the table above answer 404.
 - Its page layouts are simplified copies of the real ones.
 - In the pretend controller, `/KCLDO/reset` also restarts the paused program. On the real robot Alastair restarts it from the pendant.
-- **Its limit box and taught point match the simulator, not the real robot.** The example coordinates below would be refused by the TOUCH listing above. Alastair sets the real numbers.
+- **Its limit box matches TOUCH2 on the real robot**, as listed in `event_2026-12-05/robot/TOUCH_V2.md`, not the older TOUCH listing above. Alastair sets the real numbers on the pendant.
 - Try the out-of-reach case with `bot.move_to(-470, 760, 250)`: it returns "timeout" and `bot.touch_running()` goes False until a reset.
 
 Run these from inside the `python` folder, in two windows. On Mac or Linux type `python3`. `--speed 5` means five times the real arm's 100 mm/s.
