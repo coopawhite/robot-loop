@@ -107,7 +107,7 @@ Whoever holds a free Antioch login runs these from the repo root, on one warm se
    uv run antioch scenario download RUN_ID --artifact v1.pt --artifact v1.json --artifact curve.json -o outputs/rl
    ```
 
-3. Evaluate on the full arm. `rl_stack_eval` takes `cycles` (default 10), `seed` (default 1), `policy` (a network policy file, or `untrained` for a smoke run), `tables` (table policy files to compare in the same run, separated by commas), `speed` (default 5) and `camera` (`servo` or `look`, as for `rl_train`). Each cycle takes about a minute per version. The policy files must be in your local `policies/` folder, which every run syncs. `--set` turns a comma into a grid of runs, so pass more than one table policy with `--rows`. To set it beside the table policy evals, use seed 7 and 30 cycles:
+3. Evaluate on the full arm. `rl_stack_eval` takes `cycles` (default 10), `seed` (default 1), `policy` (a network policy file, `untrained` for a smoke run, or `none` for version 0 alone), `tables` (table policy files to compare in the same run, separated by commas), `speed` (default 5), `camera` (`servo` or `look`, as for `rl_train`) and `reseat` (0 to 2 empty-cup presses on a stack step judged not seated, default 0). Each cycle takes about a minute per version. The policy files must be in your local `policies/` folder, which every run syncs. `--set` turns a comma into a grid of runs, so pass more than one table policy with `--rows`. To set it beside the table policy evals, use seed 7 and 30 cycles:
 
    ```bash
    uv run antioch scenario run rl_stack_eval --rows '[{"seed": 7, "cycles": 30, "policy": "policies/v4.json", "tables": "policies/v2.json,policies/v3.json"}]' --timeout 75m --no-stream --session SESSION_ID
