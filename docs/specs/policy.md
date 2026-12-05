@@ -51,3 +51,12 @@ A later policy may be a small network saved beside its JSON as `v<version>.pt`. 
 
 - Loading `v0.json` and asking for any block's correction returns zero.
 - A version is promoted only if its success rate on the fixed test set beats the current version's.
+
+
+## Experimental paired evaluation
+
+A task supplies a fixed holdout manifest before measurement. Each case has a stable ID, setup and assigned policy order. An evaluator receives a case and policy and returns a full-task boolean or unknown, with optional evidence. Both policies see the same case. The task owns resets, policy loading and the success rule.
+
+Report saved manifests with `paired_eval --read FILE`. Replay checks case setup, task and success definition, policy identity and observation digest. An independently recorded manifest digest can anchor the plan. Missing outcomes remain unknown. A mismatch causes abstention.
+
+Completion rates use 95% Wilson intervals. Ties count toward planned sample size and contribute no discordant wins. At each predeclared look the experimental gate uses two exact binomial bounds with tail probability 0.05 divided by twice the number of looks. It reports a direction when the corresponding bound crosses 50%, or abstains. The binomial interpretation assumes independent discordant signs with a common win probability. The resulting report is evidence for review and does not deploy a policy.

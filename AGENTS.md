@@ -103,6 +103,10 @@ It prints the stack rate for each policy version as it learns. Add `--foundation
 uv run python -m robot_loop.cmd.look_eval --scenes 20 --noise 3
 ```
 
+### Paired reliability evaluation
+
+Use `uv run python -m robot_loop.cmd.paired_eval --read FILE` to report matched full-task outcomes. Pass `--expect-manifest SHA256` to verify an independently recorded plan digest. See `docs/specs/policy.md` for the task interface and `docs/research/honest-nines/transfer.md` for replay examples.
+
 ### The sim on Antioch
 
 Anyone may run it. Everyone uses their own Antioch login and one session of their own for the sitting, in the team's one project in `antioch.yaml`, and releases it when their runs end. A new session's first run spends about five minutes compiling shaders, and later runs on it skip that.
