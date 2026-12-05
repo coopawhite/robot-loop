@@ -41,6 +41,7 @@ Branch from `main`, keep `uv run pytest -q` and `uv run ruff check .` green (and
 
 - `site/public/index.html` is the team's process for the day: who owns each step and the two hand-off messages. Alastair's Claude follows the `arm-update`, `arm-manual-test` and `arm-loop-test` skills in `.agents/skills/`.
 - `docs/orchestration.md` is the starting point on the day: state, blockers, workstreams and how to run workers. `docs/decisions.md` records what the project is built on, and `docs/workstreams/` holds a brief per workstream.
+- `docs/research/` holds one folder per research topic, with its notes and everything the research relied on.
 
 - `vendor/lr_mate_starter/PROJECT_HANDOVER.md` describes the project, the hardware and what is proven.
 - `vendor/lr_mate_starter/HANDOVER_FOR_YOUR_CLAUDE.md` describes the register protocol, coordinates, the browser simulator and the markers.
