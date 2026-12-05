@@ -5,6 +5,7 @@ import math
 import numpy as np
 
 from robot_loop.adapters.isaac.kinematics import Arm, ik, tool_down
+from robot_loop.domain.model import BlockKind
 
 LIMITS = {
     "x": (-510, 160),
@@ -16,6 +17,9 @@ PR21 = {"x": -189.485, "y": 473.568, "z": -325.0}  # cup tip on the sheet, WORLD
 SHEET_Z = -325.0  # the top of the 5 mm sheet, WORLD mm
 PLUNGER_MM = 35.0
 LINE_STEP_MM = 2.0
+LIP_MM = 42.0  # the cup lip's diameter
+STUD_PITCH_MM = 32.0
+STUD_TOP_SEALS = False  # whether the lip still seals with a stud top under it; #21's suction test will tell
 MAX_JOINT_JUMP = 0.2  # rad between neighbouring path points; more means the solver changed arm configuration
 
 
@@ -51,11 +55,30 @@ def straight_line(arm: Arm, start_mm, start_angle, end_mm, end_angle, seed):
     return path
 
 
-def grips(lip_mm, block_centre_mm, block_top_mm, room_mm, tilt_deg) -> bool:
+def in_cup_room(offset_mm, yaw_deg, kind: BlockKind) -> bool:
+    """Whether the lip, offset from the top's centre in WORLD mm, lands within the brick's cup room along and across it."""
+    c, s = math.cos(math.radians(yaw_deg)), math.sin(math.radians(yaw_deg))
+    along, across = offset_mm[0] * c + offset_mm[1] * s, -offset_mm[0] * s + offset_mm[1] * c
+    return (along / kind.cup_room_along) ** 2 + (across / kind.cup_room_across) ** 2 <= 1.0 and (
+        STUD_TOP_SEALS or not stud_under_lip(along, across, kind)
+    )
+
+
+def stud_under_lip(along, across, kind: BlockKind) -> bool:
+    """Whether the lip, at this offset in the brick's frame, rests on one of the 2xN brick's end studs."""
+    ends = (kind.footprint[0] - STUD_PITCH_MM) / 2, (kind.footprint[1] - STUD_PITCH_MM) / 2
+    return any(
+        math.dist((along, across), (i * ends[0], j * ends[1])) < (LIP_MM + kind.stud_diameter) / 2
+        for i in (-1, 1)
+        for j in (-1, 1)
+    )
+
+
+def grips(lip_mm, block_centre_mm, yaw_deg, block_top_mm, kind: BlockKind, tilt_deg) -> bool:
     """The suction rule: the lip lands within the block's cup room, on its flat top, inside the plunger's travel."""
-    off = math.dist(lip_mm[:2], block_centre_mm[:2])
+    offset = (lip_mm[0] - block_centre_mm[0], lip_mm[1] - block_centre_mm[1])
     return (
-        off <= room_mm
+        in_cup_room(offset, yaw_deg, kind)
         and tilt_deg <= 5.0
         and block_top_mm - PLUNGER_MM <= lip_mm[2] <= block_top_mm + 2.0
     )

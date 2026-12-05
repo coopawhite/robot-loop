@@ -8,7 +8,7 @@ from statistics import fmean
 
 import pytest
 
-from robot_loop.domain import camera, collision, log
+from robot_loop.domain import camera, collision, kit, log
 from robot_loop.domain.collision import Capsule, Cell
 from robot_loop.domain.judge import judge
 from robot_loop.domain.learn import train
@@ -400,3 +400,97 @@ def test_the_cup_holds_the_brick_from_a_grip_arriving_until_the_next_move_arrive
     verdict = collision.check_moves(GUARD, (-480, 360, 200, 90), False, moves, HELD_KHAKI)
     assert verdict.ok == ok
     assert ok or verdict.reasons[0].startswith("move 3: the held brick would hit the wire")
+
+
+KIT = Path(__file__).parent / "fixtures/kit"
+T0 = 1796428434_000_000_000
+POSE = [1, 2, 3, 180, 0, 39]
+
+
+@pytest.mark.parametrize(
+    "line,topics",
+    [
+        ({"kind": "send", "step": 1, "target": POSE, "R11": 1.0}, ["/kit/log", "/arm/registers"]),
+        ({"kind": "readback", "step": 1, "readback": POSE, "R11": 1.0}, ["/kit/log", "/arm/registers", "/arm/tool_pose"]),
+        ({"kind": "live_precheck", "pose": POSE, "R10": 0.0}, ["/kit/log", "/arm/registers", "/arm/tool_pose"]),
+        ({"kind": "cup_v2_merged", "step": 3, "on": True}, ["/kit/log", "/arm/io"]),
+        ({"kind": "servo_look", "step": 1, "corr_mm": [6.2, 4.7]}, ["/kit/log", "/servo"]),
+        ({"kind": "approved", "by": "T1 deadman start"}, ["/kit/log"]),
+    ],
+)
+def test_each_run_log_line_lands_on_its_topics(line, topics):
+    assert [m[0] for m in kit.run_messages([{"t": 1.5, **line}], T0)] == topics
+
+
+def test_a_move_runs_from_its_send_to_the_next_readback():
+    lines = [
+        {"t": 1.0, "kind": "send", "step": 1, "label": "hover", "target": POSE, "R11": 1.0},
+        {"t": 2.0, "kind": "servo_send", "step": 1, "it": 0, "target": [4, 5, 6, 180, 0, 39]},
+        {"t": 3.0, "kind": "readback", "step": 1, "readback": [4, 5, 6, 180, 0, 39], "err_mm": 0.0},
+    ]
+    moves = [(t, m) for topic, t, m in kit.run_messages(lines, T0) if topic == "/moves"]
+    assert len(moves) == 1
+    t, move = moves[0]
+    assert t == T0 + 3 * 10**9
+    assert move["to"] == [4, 5, 6, 180, 0, 39] and move["state"]["tool"]["z"] == 6
+    assert move["sent_at"].startswith("2026-12-05T10:53:56") and move["done_at"].startswith("2026-12-05T10:53:57")
+
+
+def test_a_run_starts_at_the_latest_whole_second_wall_time_less_its_offset():
+    lines = [{"t": 0.2, "wall": "2026-12-05 10:00:00"}, {"t": 1.9, "wall": "2026-12-05 10:00:02"}]
+    assert kit.run_start(lines) == kit.local_ns("2026-12-05 10:00:02") - 1_900_000_000
+
+
+def test_a_read_out_gives_the_tool_pose_joints_in_radians_and_registers():
+    out = {topic: msg for topic, _, msg in kit.readout_messages((KIT / "from_robot/robot_readout_1220.txt").read_text())}
+    assert out["/arm/tool_pose"]["z"] == pytest.approx(31.671)
+    assert out["/arm/joints"]["position"][0] == pytest.approx(math.radians(111.8072))
+    assert out["/arm/registers"]["registers"]["R13"] == pytest.approx(106.4)
+    assert out["/arm/registers"]["registers"]["PR21"][2] == pytest.approx(-74.717)
+
+
+def test_a_step_folder_labels_the_commanded_pose_and_times_each_picture():
+    positions = json.loads((KIT / "shuffle_02/positions.json").read_text())
+    out = kit.step_messages(positions, {"cam_a": b"a", "cam_b": b"b"})
+    assert [(topic, t) for topic, t, _ in out] == [
+        ("/label", kit.local_ns("2026-12-05 13:12:33")),
+        ("/camera/cam_a", kit.local_ns("2026-12-05 13:12:39")),
+        ("/camera/cam_b", kit.local_ns("2026-12-05 13:12:45")),
+    ]
+    assert out[0][2]["bricks"][0]["x"] == -250
+
+
+@pytest.mark.parametrize(
+    "topics,missing",
+    [
+        ({"/camera/cam_a", "/camera/cam_a/calibration", "/label"},
+         ["/arm/joints", "/arm/tool_pose", "/arm/registers", "/arm/io", "/moves", "/servo", "/frame_timing", "/operator"]),
+        ({"/kit/log"}, list(kit.TOPICS_61)),
+    ],
+)
+def test_a_session_names_the_61_topics_it_has_no_message_on(topics, missing):
+    assert kit.missing_topics(topics) == missing
+
+
+@pytest.mark.parametrize(
+    "record,bricks,shot",
+    [
+        ({"t": "2026-12-05 13:12:33", "k": 2, "run_exit": 0, "shot": "shuffle_02", "truth": {"x": -250}}, [{"x": -250}],
+         "shuffle_02"),
+        ({"t": "2026-12-05 13:18:29", "k": 7, "run_exit": 2, "note": "stopped early"}, [], ""),
+    ],
+)
+def test_a_shuffle_record_labels_its_step_with_the_commanded_pose(record, bricks, shot):
+    [(topic, t, label)] = kit.shuffle_messages([record])
+    assert (topic, t) == ("/label", kit.local_ns(record["t"]))
+    assert (label["step"], label["bricks"], label["shot"]) == (record["k"], bricks, shot)
+
+
+def test_a_shuffle_record_replaces_the_step_folder_label_for_its_shot():
+    folder = [("/label", 1, {"shot": "shuffle_02", "bricks": []}), ("/label", 2, {"shot": "shuffle_05", "bricks": []})]
+    record = [("/label", 3, {"step": 2, "shot": "shuffle_02", "bricks": []})]
+    assert kit.one_label_per_shot(folder + record) == [folder[1], record[0]]
+
+
+def test_a_session_sits_under_its_local_date_and_start_time():
+    assert kit.session_key(kit.local_ns("2026-12-05 09:05:07")) == "raw/robot/2026-12-05/session-090507/session.mcap"

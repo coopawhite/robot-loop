@@ -264,3 +264,27 @@ def test_the_wrist_turns_more_than_30_deg_only_with_the_cup_at_200_mm_or_higher(
     two = plan(brick(YELLOW, -190, 540, 38.4), Target(-54, 333, second), 38.4, Correction(angle=first), Correction(), 50, 63.4)
     for (*_, h0, _, a0), (*_, h1, _, a1) in itertools.pairwise(one + two):
         assert abs(a1 - a0) <= TURN_MAX_DEG or min(h0, h1) >= TURN_HEIGHT_MM, ((h0, a0), (h1, a1))
+
+
+def run_step(source, version, stack_id, level, outcome, task="stack"):
+    return Episode("i", source, version, "t", brick(YELLOW, 0, 0, 38.4), SPOT, Correction(), outcome,
+                   task=task, level=level, stack_id=stack_id)
+
+
+def test_rates_by_version_gives_each_source_its_stack_rate_per_version_oldest_first():
+    eps = [
+        run_step("sim", 1, "a", 3, "placed"), run_step("sim", 1, "b", 0, "dropped"),
+        run_step("sim", 0, "c", 3, "placed"), run_step("robot", 0, "d", 1, "not_seated"),
+        run_step("robot", 0, "", 3, "placed"), run_step("robot", 0, "e", 0, "placed", task="unstack"),
+    ]
+    assert stack.rates_by_version(eps, 4) == {"robot": [(0, 0.0)], "sim": [(0, 1.0), (1, 0.5)]}
+
+
+def test_level_success_counts_placed_and_tried_steps_per_level():
+    steps = [run_step("sim", 0, "a", 0, "placed"), run_step("sim", 0, "a", 1, "dropped"), run_step("sim", 0, "b", 0, "placed")]
+    assert stack.level_success(steps) == {0: (2, 2), 1: (0, 1)}
+
+
+def test_newest_versions_keeps_each_sources_newest_two_when_one_source_is_ahead():
+    keys = [("sim", 4), ("robot", 3), ("sim", 10), ("sim", 2), ("robot", 1), ("fake", 0)]
+    assert stack.newest_versions(keys) == [("fake", 0), ("robot", 1), ("robot", 3), ("sim", 4), ("sim", 10)]

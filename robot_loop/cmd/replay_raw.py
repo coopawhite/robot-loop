@@ -1,6 +1,6 @@
 """Sends every raw bundle in R2 through the pipeline again by rewriting its manifest in place.
 
-    uv run --env-file .env python -m robot_loop.cmd.replay_raw [--source robot] [--since 2026-12-05]
+    uv run python -m robot_loop.cmd.replay_raw [--source robot] [--since 2026-12-05]
 """
 
 import argparse

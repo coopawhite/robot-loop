@@ -32,7 +32,7 @@ def main():
     names = [n for n in CAMERA_NAMES if cameras.path_for(n).exists()]
     setups = [cameras.load(cameras.path_for(n)) for n in names]
     sources = a.cameras.split(",") if a.cameras else [str(s.device) for s in setups]
-    feeds = [Camera(s) for s in sources[: len(setups)]]
+    feeds = [Camera(s, n) for s, n in zip(sources, names)]
     frames = [f.read() for f in feeds]
     for f in feeds:
         f.close()

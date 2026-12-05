@@ -1,19 +1,55 @@
-"""Shared wiring for the commands: the .env file, the reader named by --from, and the sinks."""
+"""Shared wiring for the commands: secrets, the reader named by --from, and the sinks."""
 
 import os
+import shutil
+import subprocess
 from pathlib import Path
 
 READERS = ("basin", "r2", "local")
+# fnox.toml holds these. A .env file may fill gaps. Neither overrides the environment.
+SECRETS = (
+    "R2_ACCOUNT_ID",
+    "R2_ACCESS_KEY_ID",
+    "R2_SECRET_ACCESS_KEY",
+    "R2_BUCKET",
+    "WRANGLER_BASIN_SQL_AUTH_TOKEN",
+    "ALLOY_API_KEY",
+)
 
 
 def load_env(path=".env") -> None:
-    """Sets variables from a KEY=VALUE file without overriding the environment."""
+    """Fills missing secrets from a KEY=VALUE file, then from fnox."""
+    _load_file(path)
+    missing = [key for key in SECRETS if not os.environ.get(key)]
+    if missing:
+        _load_fnox(missing)
+
+
+def _load_file(path) -> None:
     p = Path(path)
-    if p.exists():
-        for line in p.read_text().splitlines():
-            k, sep, v = line.partition("=")
-            if sep and not line.lstrip().startswith("#"):
-                os.environ.setdefault(k.strip(), v.strip().strip("'\""))
+    if not p.exists():
+        return
+    for line in p.read_text().splitlines():
+        k, sep, v = line.partition("=")
+        if sep and not line.lstrip().startswith("#"):
+            os.environ.setdefault(k.strip(), v.strip().strip("'\""))
+
+
+def _load_fnox(missing: list[str]) -> None:
+    fnox = shutil.which("fnox")
+    if not fnox:
+        return
+    for key in missing:
+        try:
+            result = subprocess.run(
+                [fnox, "get", key], check=True, capture_output=True, text=True
+            )
+        except (OSError, subprocess.CalledProcessError):
+            continue
+        # fnox get prints the secret plus a trailing newline.
+        value = result.stdout.removesuffix("\n")
+        if value:
+            os.environ.setdefault(key, value)
 
 
 def open_reader(kind: str, root: str = "outputs/telemetry"):
@@ -34,8 +70,8 @@ def r2():
     return R2()
 
 
-def remote():
-    """R2, and Alloy Storage when ALLOY_API_KEY is set."""
+def remote(later=None):
+    """R2, and Alloy Storage when ALLOY_API_KEY is set, uploading through later when it is given."""
     from robot_loop.application.publish import Fanout
 
     load_env()
@@ -43,7 +79,7 @@ def remote():
     if os.environ.get("ALLOY_API_KEY"):
         from robot_loop.adapters.alloy import Alloy
 
-        sinks.append(Alloy())
+        sinks.append(Alloy(later))
     return sinks[0] if len(sinks) == 1 else Fanout(sinks)
 
 

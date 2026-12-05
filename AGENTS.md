@@ -6,6 +6,8 @@ A FANUC LR Mate 200iC/5L picks and places coloured blocks, and learns from its o
 
 Only Alastair's own Claude, the one working with him at the arm laptop, may move the real arm or talk to the robot at `192.168.1.10`, and only when Alastair asks it to in that session, with the controller in T1 and Alastair at the pendant holding the deadman and the e-stop in reach. No other agent or stream moves the arm or talks to `192.168.1.10`. Alastair starts every unattended (`--auto`) run himself. Agents write and test robot code against `vendor/lr_mate_starter/python/fake_robot.py`, which listens on `127.0.0.1:8080`.
 
+Only Alastair's Claude, on the arm PC, opens camera devices. Every other agent runs `look`, `run_robot` and the arm skills against saved pictures, such as `tests/fixtures/arm/` or a shots folder, and never against a device number, because on a laptop device 0 or 1 is its own webcam. `look` with no `--cameras` opens the devices in the camera files, so always pass picture files.
+
 ## Where code goes
 
 The code is one package, `robot_loop/`, in the ports-and-adapters layers of the Go services in the monorepo. Each layer may import only the layers beneath it, and `tests/test_architecture.py` enforces it.
@@ -48,6 +50,7 @@ A pull request that adds or changes a command, a scenario, a calibration file, a
 - To ask another stream for something, open an issue with `gh issue create` and the stream's label. Write what is needed and why in two or three sentences, and link the pull request or file it concerns.
 - At the start of every session, and after every merge, read the open issues for your stream with `gh issue list --label stream:<name>`. Reply on the issue, and close it from the pull request that does the work with `Closes #N`.
 - Add the `blocked` label to an issue that stops your stream, and say in it what would unblock you.
+- Alastair's Claude is Claude Desktop with screen control, not Claude Code, so it may not load `.agents/skills/`. Every instruction to him on an issue is a numbered list of one-line PowerShell commands to paste in order, run from the robot-loop folder, with what to post back. It never says only "run the arm-manual-test skill".
 - The orchestration agent reviews every code pull request before it merges. Docs-only pull requests merge without review.
 
 ## Read first
@@ -62,7 +65,7 @@ A pull request that adds or changes a command, a scenario, a calibration file, a
 
 ## Running the loops
 
-Each loop below is a list of commands to run in order from the repo root after `uv sync`. Run commands that read `.env` with `uv run --env-file .env`.
+Each loop below is a list of commands to run in order from the repo root after `uv sync`. Commands that publish or query load secrets from `fnox.toml`.
 
 ### The fake arm
 
@@ -84,21 +87,28 @@ uv run antioch session new --idle-timeout 45m
 uv run antioch scenario run lrmate_cell_check --no-stream --session SESSION_ID
 uv run antioch scenario run lrmate_batch --set task=stack --no-stream --timeout 1h --session SESSION_ID
 uv run antioch session release SESSION_ID
-uv run --env-file .env python -m robot_loop.cmd.sync_sim RUN_ID
+uv run python -m robot_loop.cmd.sync_sim RUN_ID
 ```
 
 `lrmate_cell_check` must pass before a batch is worth running. `lrmate_batch` saves its bundles in the run's `bundles.tar.gz`, and `sync_sim` takes the `RUN_ID` of that run, uploads the bundles to R2 and keeps the episode rows in `runs/sim/`. `sim/AGENTS.md` lists the scenarios, and `docs/specs/sim.md` lists their checks.
+
+The network policy trains and is evaluated in the sim too. `rl_train` saves `v1.pt` and `v1.json` as the run's artifacts, and `rl_stack_eval` compares version 0 with that policy on the full arm. `sim/AGENTS.md` gives their parameters and how to fetch the files.
+
+```bash
+uv run antioch scenario run rl_train --set episodes=3000 --set seed=1 --timeout 1h --no-stream --session SESSION_ID
+uv run antioch scenario run rl_stack_eval --set cycles=10 --set policy=policies/v1.json --timeout 45m --no-stream --session SESSION_ID
+```
 
 ### Training
 
 Anyone may run it. It reads the attempts' bundles from R2, so the batches must have synced first. `robot.episodes` carries the stack columns only once #17's stream rebuild has run, so stack training reads `--from r2`.
 
 ```bash
-uv run --env-file .env python -m robot_loop.cmd.train --from r2
-uv run --env-file .env python -m robot_loop.cmd.report --from r2
+uv run python -m robot_loop.cmd.train --from r2
+uv run python -m robot_loop.cmd.report --from r2
 ```
 
-`train` writes the next `policies/vN.json`, weighting real attempts above simulated ones. `report` prints success per source and policy version, then a table of the stack rate and placed steps per level for each version. A version is better when its stack rate beats the one before it from the same source. Commit the new policy file in a pull request. `sim/AGENTS.md` shows how to train from one sim batch's bundles with `--from local`, and how to evaluate the result.
+`train` writes the next `policies/vN.json`, weighting real attempts above simulated ones. `report --from r2 --chart runs/stack-chart.png` also writes the pitch chart, a PNG with the stack rate per policy version for each source and step success per level for the newest two versions of each source. `report` prints success per source and policy version, then a table of the stack rate and placed steps per level for each version. A version is better when its stack rate beats the one before it from the same source. Commit the new policy file in a pull request. `sim/AGENTS.md` shows how to train from one sim batch's bundles with `--from local`, and how to evaluate the result.
 
 ### The real arm
 
@@ -107,10 +117,10 @@ Only Alastair's Claude, at the arm laptop, runs these, and only when Alastair as
 ```bash
 uv run python -m robot_loop.cmd.look --cameras 1,2
 uv run python -m robot_loop.cmd.camera_pose --camera cam_a
-uv run --env-file .env python -m robot_loop.cmd.run_robot --policy policies/vN.json --suite test --task stack --address 192.168.1.10 --calibration calibration/robot.json --cameras 1,2
+uv run python -m robot_loop.cmd.run_robot --policy policies/vN.json --suite test --task stack --address 192.168.1.10 --calibration calibration/robot.json --cameras 1,2
 ```
 
-`look` prints the blocks the webcams see and never talks to the controller. `camera_pose` refits a camera to the A3 sheet's markers whenever a camera has moved. The `run_robot` command above is the attended run: it shows each attempt's moves and waits for `yes`, then shows the judged outcome. After an attended run goes well, Alastair starts the same command with `--auto` himself, and the arm then resets itself between attempts. An unattended stack run cycles a stack run and an unstack run, and `--n` sets the number of cycles.
+`look` prints the blocks the webcams see and never talks to the controller. Dry runs on any other machine pass pictures instead, as in `--cameras tests/fixtures/arm/scatter/cam_a.jpg,tests/fixtures/arm/scatter/cam_b.jpg`. `camera_pose` refits a camera to the A3 sheet's markers whenever a camera has moved. The `run_robot` command above is the attended run: it shows each attempt's moves and waits for `yes`, then shows the judged outcome. After an attended run goes well, Alastair starts the same command with `--auto` himself, and the arm then resets itself between attempts. An unattended stack run cycles a stack run and an unstack run, and `--n` sets the number of cycles.
 
 Every move passes the collision guard first: `RobotBody` checks it against the arm, the tool, a held brick and the cell in `calibration/cell.json`, and refuses it before any call to the controller (`docs/specs/collision.md`). A refused step stops an attended run, or pauses an unattended one, with the reason. Start with the cup at 200 mm or higher, such as at the park pose. New measurements of the handrail or the tool are a data change to `cell.json`, as `calibration/AGENTS.md` says.
 
@@ -118,11 +128,17 @@ Between steps the arm moves to the park pose in `calibration/robot.json`, where 
 
 ### Publishing and the tables
 
-Every attempt is a bundle in the `robot-loop` R2 bucket, and the pipeline Worker turns each bundle into rows in `robot.episodes`, `robot.frames` and `robot.reviews`. Commands that publish read `R2_*` and `WRANGLER_BASIN_SQL_AUTH_TOKEN` from `.env`, and `ALLOY_API_KEY` adds a push to Alloy.
+Every attempt is a bundle in the `robot-loop` R2 bucket, and the pipeline Worker turns each bundle into rows in `robot.episodes`, `robot.frames` and `robot.reviews`. Commands that publish read `R2_*`, `WRANGLER_BASIN_SQL_AUTH_TOKEN` and `ALLOY_API_KEY` from `fnox.toml`. `ALLOY_API_KEY` adds a best-effort push to Alloy that never blocks R2 and runs off the arm's attempt loop.
 
 ```bash
-uv run --env-file .env python -m robot_loop.cmd.upload_bundles runs/robot/telemetry
-uv run --env-file .env python -m robot_loop.cmd.query "SELECT outcome, count(*) AS n FROM robot.episodes GROUP BY outcome"
+uv run python -m robot_loop.cmd.upload_bundles runs/robot/telemetry
+uv run python -m robot_loop.cmd.query "SELECT outcome, count(*) AS n FROM robot.episodes GROUP BY outcome"
+```
+
+Alastair's kit (`realarm`) runs and #37 step folders are turned into one session recording on a laptop with the keys, after the folders are copied over from the arm laptop:
+
+```bash
+uv run python -m robot_loop.cmd.import_kit FOLDER... [--attach TOUCH2.LS] --upload
 ```
 
 R2 holds the raw bundles, Basin answers SQL over the tables, and Alloy imports the same bundles and explains why failures happen. `docs/specs/pipeline.md` and `docs/specs/query.md` hold the contracts, and the `failure-analysis` skill combines Basin and Alloy.
@@ -133,4 +149,4 @@ Run `uv sync`, then `uv run antioch auth login` and `uv run antioch auth switch 
 
 ## Data and Alloy
 
-Every attempt is published to the `robot-loop` R2 bucket and lands in the `robot.episodes`, `robot.frames` and `robot.reviews` tables (`docs/specs/pipeline.md`). Query them with `uv run --env-file .env python -m robot_loop.cmd.query "<SQL>"`. Alloy imports the same bundles and explains why failures happen; its MCP server, `alloy` in `.mcp.json` and `.codex/config.toml`, needs one sign-in per person (`/mcp` in Claude Code, `codex mcp login alloy` in Codex). The `failure-analysis` skill combines the two.
+Every attempt is published to the `robot-loop` R2 bucket and lands in the `robot.episodes`, `robot.frames` and `robot.reviews` tables (`docs/specs/pipeline.md`). Query them with `uv run python -m robot_loop.cmd.query "<SQL>"`. Secrets come from `fnox.toml`. Alloy imports the same bundles and explains why failures happen; its MCP server, `alloy` in `.mcp.json` and `.codex/config.toml`, needs one sign-in per person (`/mcp` in Claude Code, `codex mcp login alloy` in Codex). The `failure-analysis` skill combines the two.

@@ -9,7 +9,7 @@ Answer "how often" with SQL over the Cloudflare tables, and "why" with Alloy. Jo
 
 ## How often: the tables
 
-Run read-only SQL with `uv run --env-file .env python -m robot_loop.cmd.query "<SQL>"`. Basin SQL has no UNNEST. Take the newest row per `episode_id`, because relabels append rows.
+Run read-only SQL with `uv run python -m robot_loop.cmd.query "<SQL>"`. Basin SQL has no UNNEST. Take the newest row per `episode_id`, because relabels append rows.
 
 ```sql
 -- the newest label per attempt, used by every query below

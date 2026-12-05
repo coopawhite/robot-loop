@@ -33,7 +33,11 @@ Adds the TOUCH contract: a simulated `move(x, y, height, cup, angle)` that solve
 
 ## 3. `lrmate_pick_place`
 
-Adds the bricks from `blocks.json`, suction as a rule (the cup grips the highest brick whose flat top its lip lands on within that brick's cup room), and both fixed cameras rendering at 1920 x 1080.
+Adds the bricks from `blocks.json`, suction as a rule, and both fixed cameras rendering at 1920 x 1080.
+
+The suction rule, `grips` in `robot_loop/adapters/isaac/touch.py`, grips the highest brick whose flat top the 42 mm lip lands on, tilted no more than 5 degrees, within the plunger's 35 mm travel, and within that brick's cup room. The cup room is an ellipse in the brick's own frame: `cup_room_along_mm` along its long side and `cup_room_across_mm` across it, each read from `blocks.json` and falling back to its `cup_room_mm`. Unless `STUD_TOP_SEALS` is set, the lip also fails to grip when it lands on one of the brick's end studs. `rl_train`'s one-step episodes use the same cup room.
+
+Until the suction test in #21 is recorded, these are defaults, not measurements: 10.2 mm of cup room both ways (the CAD's room across the brick, from `cad/parts.json`), a stud top under the lip breaks the seal, a gripped brick never drops in a fast move, and the studs seat at `SimBody`'s release height. The test's cup room along and across goes into `blocks.json`, its stud-top answer into `STUD_TOP_SEALS`, and its seating press into the policy's `press`.
 
 - A yellow brick placed under the cup is picked and placed with outcome `placed`.
 - A khaki brick with the cup landing 12 mm off its centre, outside its 10.2 mm cup room, gives `not_lifted`.
@@ -47,3 +51,19 @@ Runs a batch through the simulated body and uploads every step's bundle and the 
 - `look` reports every brick on the table that no other brick hides. Each step records the true pose of every brick.
 - The cup drives a gripped brick as a kinematic body. The held brick never goes below the stud tops of a brick under it, and the cup releases it 0.5 mm above them, so gravity and the contact offsets decide whether it seats.
 - Every step is published as a row, and every row passes the episode-log checks.
+
+## 5. `rl_train`
+
+Trains the network policy in `robot_loop/adapters/net_policy.py` on one-step stack episodes from `robot_loop/adapters/isaac/fast.py`, which skip the arm's motion. Each episode picks a random level, seats the bricks below it where the cameras see the stack spot, and stands the next brick near a free spot or anywhere on the sheet clear of the stack spot. The cameras see that brick with a camera error of 8 to 12 mm, pointing within 10 degrees of the mean direction of the measured marker-to-cup bias in `cell/noise_model.json`, plus the per-camera noise. The policy's pick correction decides whether the cup grips, by the cup-room rule. A gripped brick is set where the grip offset carries it, at the height `SimBody` lets it go over the tower, and the physics decides whether it seats. The judge scores the step from what the cameras see.
+
+- The policy file fits in 500 kB.
+- After training, the mean policy places more test steps than version 0 does, on the same seeds.
+- The run uploads `v<N>.pt`, `v<N>.json`, the training curve and every episode as artifacts.
+
+## 6. `rl_stack_eval`
+
+Runs the full arm through one stack run and one unstack run per cycle, with version 0, with each table policy file in `tables`, and with a network policy file, or with an untrained network when `policy` is `untrained`. In each cycle both versions start from the layout, camera error and look noise drawn from `seed * 1000 + cycle`, with no exploration.
+
+- Every version runs every cycle.
+- It reports each version's stack rate and the steps placed at each level.
+- The network policy stacks at least as often as version 0.

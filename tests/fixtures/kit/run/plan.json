@@ -1,0 +1,49 @@
+{
+ "name": "realcam pick 20261205_105346",
+ "source": "realcam",
+ "made_by": "python -m realcam plan (from runs\\realcam\\find_20261205_105346\\find.json; never sent to a robot)",
+ "frame": "LR Mate world frame, mm, cup tip",
+ "steps": [
+  {
+   "op": "check",
+   "note": "start: arm at home/hover, vacuum off",
+   "expect": {
+    "holding": false
+   }
+  },
+  {
+   "op": "pick",
+   "xyz_mm": [
+    -67.96,
+    426.03,
+    -279.6
+   ],
+   "yaw_deg": 0.0,
+   "speed_pct": 10.0,
+   "approach_mm": 50.0,
+   "part": "orange_cube",
+   "note": "pick orange 60 mm cube (realcam conf 0.84)",
+   "sheet_xy": [
+    88.77,
+    134.78
+   ]
+  },
+  {
+   "op": "place",
+   "xyz_mm": [
+    -67.96,
+    426.03,
+    -278.6
+   ],
+   "yaw_deg": 0.0,
+   "speed_pct": 10.0,
+   "approach_mm": 50.0,
+   "part": "orange_cube",
+   "note": "put it back where it was",
+   "sheet_xy": [
+    88.77,
+    134.78
+   ]
+  }
+ ]
+}

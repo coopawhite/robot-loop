@@ -16,5 +16,5 @@ The team site, a Cloudflare Worker at https://robot-loop-plan.cooperjwhite0.work
 
 ## Rules
 
-- Deploy with `site/deploy.sh` after a change that should go live. `uv run --env-file .env python -m robot_loop.cmd.measurements` prints what the form saved.
+- Deploy with `site/deploy.sh` after a change that should go live. `uv run python -m robot_loop.cmd.measurements` prints what the form saved.
 - A change to the team process updates `public/index.html`, the root `AGENTS.md` and `docs/workstreams/README.md` together.

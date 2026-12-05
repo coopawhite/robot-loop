@@ -30,10 +30,10 @@ from robot_client import Robot, RobotLinkError
 CAMERA_NAMES = ("cam_a", "cam_b", "cam_c")
 SNAPSHOT_WIDTH = 640
 FOCUS = 0  # C920 focus runs from 0 (far) to 255 (near) in steps of 5
-WHITE_BALANCE_K = (
-    4100  # the colour bands in vision.py hold at this white balance and exposure
-)
-EXPOSURE = -6  # DirectShow exposure, log2 of seconds
+COLOUR_LOCK = {  # white balance in K and DirectShow exposure (log2 seconds), at which the bands in vision.py hold
+    "cam_a": (4218, -6),
+    "cam_b": (3992, -6),
+}
 SETTLE_S = 0.25  # the arm still shakes, and the Windows driver still serves older frames, this long after arrival
 FRESH_TIMEOUT_S = 1.5
 LATENCY_S = (
@@ -44,9 +44,12 @@ TAUGHT = re.compile(r"\[\s*1\s*,\s*21\s*\](.*?)(?=\[\s*1\s*,\s*\d+\s*\]|$)", re.
 
 
 class Camera:
-    """A webcam by index, read by a thread that keeps the driver's frame queue empty, or a still image by path."""
+    """A webcam by index, read by a thread that keeps the driver's frame queue empty, or a still image by path.
 
-    def __init__(self, source: str, capture=None):
+    A named webcam also gets that camera's white balance and exposure from COLOUR_LOCK.
+    """
+
+    def __init__(self, source: str, name: str | None = None, capture=None):
         self.source = source
         self.still = None
         self.cap = None
@@ -56,7 +59,7 @@ class Camera:
                 raise FileNotFoundError(f"cannot read image {source}")
             return
         self.cap = capture or open_webcam(int(source))
-        lock_settings(self.cap, source)
+        lock_settings(self.cap, source, name)
         self.ready = threading.Condition()
         self.wanted: float | None = None
         self.frame: np.ndarray | None = None
@@ -117,20 +120,27 @@ def open_webcam(index: int):
     return cap
 
 
-def lock_settings(cap, source: str) -> None:
-    """Fixes focus, white balance and exposure on a webcam, or warns when the driver refuses one."""
+def lock_settings(cap, source: str, name: str | None) -> None:
+    """Fixes focus on a webcam, and white balance and exposure on one named in COLOUR_LOCK, or warns when the driver refuses one."""
     settings = {
         "autofocus": (cv2.CAP_PROP_AUTOFOCUS, 0),
         "focus": (cv2.CAP_PROP_FOCUS, FOCUS),
-        "auto white balance": (cv2.CAP_PROP_AUTO_WB, 0),
-        "white balance": (cv2.CAP_PROP_WB_TEMPERATURE, WHITE_BALANCE_K),
-        "auto exposure": (cv2.CAP_PROP_AUTO_EXPOSURE, 0.25),  # 0.25 is manual
-        "exposure": (cv2.CAP_PROP_EXPOSURE, EXPOSURE),
-        "gain": (cv2.CAP_PROP_GAIN, 0),
     }
-    refused = [
-        name for name, (prop, value) in settings.items() if not cap.set(prop, value)
-    ]
+    if name is not None and name not in COLOUR_LOCK:
+        print(
+            f"Warning: {name} has no colour lock, so its white balance and exposure are left on auto.",
+            file=sys.stderr,
+        )
+    if name in COLOUR_LOCK:
+        white_balance, exposure = COLOUR_LOCK[name]
+        settings |= {
+            "auto white balance": (cv2.CAP_PROP_AUTO_WB, 0),
+            "white balance": (cv2.CAP_PROP_WB_TEMPERATURE, white_balance),
+            "auto exposure": (cv2.CAP_PROP_AUTO_EXPOSURE, 0.25),  # 0.25 is manual
+            "exposure": (cv2.CAP_PROP_EXPOSURE, exposure),
+            "gain": (cv2.CAP_PROP_GAIN, 0),
+        }
+    refused = [n for n, (prop, value) in settings.items() if not cap.set(prop, value)]
     if refused:
         print(
             f"Warning: camera {source} ignored the {', '.join(refused)} setting.",

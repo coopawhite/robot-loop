@@ -15,6 +15,7 @@ from robot_loop.adapters.robot.calibration import Calibration
 from robot_loop.domain.camera import CameraSetup, Vec, lift
 from robot_loop.domain.model import Block, BlockKind
 from robot_loop.domain.stack import kind_of
+from robot_loop.ports import NoSheet
 
 Vision = Callable[[list[np.ndarray | None]], list[Block]]
 
@@ -519,12 +520,21 @@ def find_bricks(
 def make_vision(
     cal: Calibration, cameras: list[CameraSetup], kinds: dict[str, BlockKind]
 ) -> Vision:
-    """The look function; it raises ValueError for a frame that is missing or doesn't show the sheet."""
+    """The look function; it raises NoSheet for a frame that is missing or doesn't show the sheet."""
     missing = sorted({k.colour for k in kinds.values()} - set(BANDS))
     if missing:
         raise ValueError(f"no colour band for {', '.join(missing)}")
-    grid = plate_grid(cal)
     by_colour = {k.colour: k for k in kinds.values()}
+    shared = sorted(
+        c
+        for c in by_colour
+        if len({kind_of(k.name) for k in kinds.values() if k.colour == c}) > 1
+    )
+    if shared:
+        raise ValueError(
+            f"more than one kind is {', '.join(shared)}, and colour is all that tells kinds apart"
+        )
+    grid = plate_grid(cal)
     bands = {c: BANDS[c] for c in by_colour}
 
     def look(frames: list[np.ndarray | None]) -> list[Block]:
@@ -532,7 +542,7 @@ def make_vision(
         for f, c in zip(frames, cameras, strict=True):
             v = None if f is None else view(f, c, cal, grid, bands)
             if v is None:
-                raise ValueError(f"{c.name} gave no picture of the sheet")
+                raise NoSheet(f"{c.name} gave no picture of the sheet")
             views.append(v)
         return [
             Block(

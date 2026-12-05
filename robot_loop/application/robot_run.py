@@ -6,13 +6,63 @@
 import random
 from dataclasses import replace
 
-from robot_loop.application.attempt import attempt, planned
+from robot_loop.application.attempt import CameraLost, attempt, now, planned
 from robot_loop.application.publish import publish_or_keep
 from robot_loop.application.stack_run import run_cycles, stack_run
 from robot_loop.domain.bundle import with_images
 from robot_loop.domain.model import CAUSES, OUTCOMES, Block, Correction, Episode, Target
+from robot_loop.ports import NoSheet
 
 CUPS = {0: "off", 1: "grip", 2: "let go"}
+
+
+RETRIES = 3
+RETRY_S = 2.0
+
+
+class Steady:
+    """A body whose look waits out a camera dropout: Enter to look again when attended, three more looks 2 s apart when not.
+
+    When it gives up after every move since the last look arrived, `audit(record)` gets those moves, unjudged."""
+
+    def __init__(self, body, ask, say, auto: bool, sleep, audit=lambda record: None):
+        self.body, self.ask, self.say, self.auto, self.sleep, self.audit = body, ask, say, auto, sleep, audit
+        self.moves, self.before_image, self.audited = [], "", 0
+
+    def __getattr__(self, name):
+        return getattr(self.body, name)
+
+    def snapshot(self) -> str:
+        self.before_image = self.body.snapshot()
+        return self.before_image
+
+    def move(self, *to) -> str:
+        sent_at = now()
+        answer = self.body.move(*to)
+        self.moves.append({"to": [round(v, 2) for v in to], "answer": answer, "sent_at": sent_at, "done_at": now()})
+        return answer
+
+    def look(self):
+        failed = 0
+        while True:
+            try:
+                seen = self.body.look()
+                self.moves, self.audited = [], 0
+                return seen
+            except NoSheet as e:
+                failed += 1
+                self.say(f"  Camera problem: {e}.")
+                if self.auto and failed <= RETRIES:
+                    self.sleep(RETRY_S)
+                elif self.auto or self.ask("  Press Enter to look again, or q to stop: ").strip().lower() == "q":
+                    raise self.give_up(e) from e
+
+    def give_up(self, e: NoSheet) -> CameraLost:
+        if len(self.moves) > self.audited and all(m["answer"] == "arrived" for m in self.moves):
+            self.audit({"stopped_at": now(), "camera_error": str(e), "outcome": "unjudged",
+                        "moves": self.moves, "before_image": self.before_image})
+            self.audited = len(self.moves)
+        return CameraLost(str(e), moved=bool(self.moves))
 
 
 def outside_limits(moves: list[tuple], limits) -> list[int]:
