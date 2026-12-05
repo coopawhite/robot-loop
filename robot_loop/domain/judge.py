@@ -24,3 +24,13 @@ def judge(before: Block, target: Target, after: list[Block], height: float) -> s
     if any(math.dist((b.x, b.y), (before.x, before.y)) <= MOVED_MM for b in same):
         return "not_lifted"
     return "dropped"
+
+
+LIKELY_CAUSE = {"not_lifted": "seal_fail", "dropped": "drop_in_carry", "not_seated": "place_offset"}
+
+
+def suggest_cause(outcome: str, move_cause: str) -> str:
+    """The cause to offer for a step's outcome: none when placed, the moves' own cause when they gave one, else the likely one."""
+    if outcome == "placed":
+        return ""
+    return move_cause or LIKELY_CAUSE.get(outcome, "unknown")

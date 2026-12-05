@@ -39,7 +39,7 @@ GROUP BY e.batch_id, e.policy_version ORDER BY e.batch_id;
 
 ## Why: Alloy
 
-Alloy imports every bundle under `raw/` in the `robot-loop` bucket. Ask it through its MCP tools when they are connected in this session: name the failure mode, the episode ids from the query above and the policy versions involved, and ask for the root cause and the evidence. Use its Scenarios to watch for a failure mode you have confirmed, and its release comparison to check one policy version against another.
+Alloy receives one MCAP per completed batch. Use the `batch_id` from Basin to find the mission and the `episode_id` on `/run/attempt` to find the failed step. Older attempt missions carry the episode ID in their mission metadata. When the MCP tools are connected, ask Alloy for the root cause and supporting observations with those IDs and policy versions. Use its Scenarios to watch for a failure mode you have confirmed, and its release comparison to check one policy version against another.
 
 If Alloy's tools are not connected, say so and continue from the tables, the reviews and the pictures under each row's `raw_prefix`.
 
