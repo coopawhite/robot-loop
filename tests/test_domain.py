@@ -10,7 +10,7 @@ import pytest
 
 from robot_loop.domain import camera, kit, log, perception
 from robot_loop.domain.foundation import train_foundation
-from robot_loop.domain.judge import judge
+from robot_loop.domain.judge import judge, near_miss, pick_margin, place_margins
 from robot_loop.domain.learn import train
 from robot_loop.domain.model import Block, Correction, Episode, Target
 from robot_loop.domain.moves import CUP_LET_GO, plan
@@ -68,6 +68,38 @@ def test_unknown_outcome_is_rejected():
 )
 def test_judge(after, outcome):
     assert judge(CUBE, TARGET, after, height=60.0) == outcome
+
+
+@pytest.mark.parametrize(
+    ("lip", "yaw", "along", "across", "margin", "room"),
+    [
+        ((0.0, 0.0), 0.0, 10.2, 10.2, 10.2, 10.2),
+        ((3.0, 4.0), 0.0, 10.2, 10.2, 5.2, 10.2),
+        ((12.0, 0.0), 0.0, 10.2, 10.2, -1.8, 10.2),
+        ((8.0, 0.0), 0.0, 10.0, 5.0, 2.0, 10.0),
+        ((8.0, 0.0), 90.0, 10.0, 5.0, -3.0, 5.0),
+    ],
+)
+def test_pick_margin(lip, yaw, along, across, margin, room):
+    assert pick_margin(lip, (0.0, 0.0), yaw, along, across) == pytest.approx((margin, room))
+
+
+@pytest.mark.parametrize(
+    ("after", "margins"),
+    [
+        ([Block("red", "cube", -203.0, 604.0, 0.0, 62.0)], (5.0, 3.0)),
+        ([Block("red", "cube", -203.0, 604.0, 0.0, 54.0)], (5.0, -1.0)),
+        ([Block("red", "cube", -200.0, 612.0, 0.0, 60.0)], (-2.0, None)),
+        ([], (None, None)),
+    ],
+)
+def test_place_margins(after, margins):
+    assert place_margins(CUBE, TARGET, after, height=60.0) == pytest.approx(margins)
+
+
+@pytest.mark.parametrize(("margin", "room", "near"), [(1.0, 10.0, True), (2.0, 10.0, False), (-0.5, 10.0, False)])
+def test_near_miss(margin, room, near):
+    assert near_miss(margin, room) is near
 
 
 def test_learner_moves_towards_the_corrections_that_worked():
