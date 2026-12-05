@@ -1,13 +1,39 @@
 {
   "health": "ok",
-  "last_attempt": "2026-12-05T08:19:48Z",
-  "last_success": "2026-12-05T08:20:16Z",
+  "last_attempt": "2026-12-05T08:26:27Z",
+  "last_success": "2026-12-05T08:26:53Z",
   "error": null,
   "data": {
     "repo": "coopawhite/robot-loop",
     "main_sha": "b524e42b6fda9e13117f43f872053ab45ecb8efd",
-    "collected_at": "2026-12-05T08:20:16Z",
+    "collected_at": "2026-12-05T08:26:53Z",
     "issues": [
+      {
+        "number": 286,
+        "title": "Real arm: cup_hold_mm 5 stops TOUCH2 at the let-go; run with cup hold 0 and no reseats",
+        "kind": "Issue",
+        "url": "https://github.com/coopawhite/robot-loop/issues/286",
+        "author": "apilley1",
+        "assignees": [
+          "coopawhite"
+        ],
+        "labels": [
+          "stream:arm",
+          "reliability"
+        ],
+        "state": "open",
+        "created_at": "2026-12-05T08:24:22Z",
+        "updated_at": "2026-12-05T08:24:24Z",
+        "closed_at": null,
+        "merged_at": null,
+        "summary": "From the arm laptop, 5 Dec, on main 99211e3 (#280). 1. `calibration/robot.json` `cup_hold_mm: 5` (#266's estimate) puts the level-0 khaki let-go at cup height 72.8. On the real arm, TOUCH2 stopped at that move again and again (\"TOUCH2 is not running and waiting at its WAIT R[10]=1 line\", the arm at Z -1.9 flange, holding the brick at the let-go), most likely the controller's collision detection as the brick meets the…",
+        "references": [
+          266,
+          280
+        ],
+        "requested_mentions": [],
+        "inferred_owners": []
+      },
       {
         "number": 281,
         "title": "Reset: plan a spread layout for every brick instead of random places",
@@ -1421,6 +1447,60 @@
     ],
     "pulls": [
       {
+        "number": 278,
+        "title": "feat: photoreal sim frames from an image model (experiment)",
+        "kind": "PR",
+        "url": "https://github.com/coopawhite/robot-loop/pull/278",
+        "author": "Hommus",
+        "assignees": [],
+        "labels": [
+          "stream:sim"
+        ],
+        "state": "open",
+        "created_at": "2026-12-05T07:34:35Z",
+        "updated_at": "2026-12-05T08:26:06Z",
+        "closed_at": null,
+        "merged_at": null,
+        "summary": "## Why Paul's idea: instead of making Antioch render realistic photos, repaint the sim's camera frames with an OpenAI image model, using real cell photos as references, and train on what `look` sees in the repainted frames. That only helps if the model keeps the bricks exactly where they are, so this PR measures that. ## What - `robot_loop/adapters/openai_image.py` picks the newest GPT image model the key lists (`gpt…",
+        "references": [
+          273
+        ],
+        "requested_mentions": [],
+        "files": [
+          "AGENTS.md",
+          "docs/research/imagegen-sim2real/README.md",
+          "docs/research/imagegen-sim2real/bias.py",
+          "docs/research/imagegen-sim2real/edges.py",
+          "docs/research/imagegen-sim2real/gen5.py",
+          "docs/research/imagegen-sim2real/grid.py",
+          "docs/research/imagegen-sim2real/judge.py",
+          "docs/research/imagegen-sim2real/masks.py",
+          "docs/research/imagegen-sim2real/measure.py",
+          "docs/research/imagegen-sim2real/null.py",
+          "docs/research/imagegen-sim2real/par.py",
+          "docs/research/imagegen-sim2real/post.py",
+          "docs/research/imagegen-sim2real/realcheck.py",
+          "docs/research/imagegen-sim2real/reg.py",
+          "docs/research/imagegen-sim2real/scale.py",
+          "docs/research/imagegen-sim2real/spend.py",
+          "docs/research/imagegen-sim2real/stats.py",
+          "docs/research/imagegen-sim2real/summ.py",
+          "robot_loop/adapters/AGENTS.md",
+          "robot_loop/adapters/openai_image.py",
+          "robot_loop/cmd/AGENTS.md",
+          "robot_loop/cmd/photoreal.py",
+          "robot_loop/domain/sim2real.py",
+          "tests/test_sim2real.py"
+        ],
+        "files_complete": true,
+        "mergeability": "mergeable",
+        "mergeable_state": "clean",
+        "draft": true,
+        "head": "explore/imagegen-sim2real",
+        "base": "main",
+        "head_sha": "f99c94c535f6089ebec761467506c5343f2795cc"
+      },
+      {
         "number": 282,
         "title": "docs(site): animated pitch of the robot loop",
         "kind": "PR",
@@ -1430,7 +1510,7 @@
         "labels": [],
         "state": "open",
         "created_at": "2026-12-05T08:04:21Z",
-        "updated_at": "2026-12-05T08:19:22Z",
+        "updated_at": "2026-12-05T08:20:48Z",
         "closed_at": null,
         "merged_at": null,
         "summary": "Adds `site/public/loop.html`, a seven-scene animated pitch: one attempt loop behind ports and adapters for the sim and the real arm, every attempt logged to Alloy and Cloudflare R2, a Worker and Workers AI writing Iceberg tables, agents closing the loop, and the results. 🤖 Generated with [Claude Code](https://claude.com/claude-code)",
@@ -1446,7 +1526,49 @@
         "draft": true,
         "head": "docs/site-loop-pitch",
         "base": "main",
-        "head_sha": "e0f7105717f8f2be84e53d5f13b0a13895fb4594"
+        "head_sha": "fd14a676c22a44b6442dc741bb62df30c84901bc"
+      },
+      {
+        "number": 265,
+        "title": "feat(sim): stand each local cycle somewhere new",
+        "kind": "PR",
+        "url": "https://github.com/coopawhite/robot-loop/pull/265",
+        "author": "micahvdk",
+        "assignees": [
+          "micahvdk"
+        ],
+        "labels": [],
+        "state": "open",
+        "created_at": "2026-12-05T06:57:29Z",
+        "updated_at": "2026-12-05T08:20:37Z",
+        "closed_at": null,
+        "merged_at": null,
+        "summary": "## Why `policies/v16.json` built 30 of 30 towers on one arrangement of the free spots, with a release that snaps a brick onto the studs. The arm's bricks do not stand there twice, and its measured landings scatter by about 6.5 mm. ## Changes - Each MuJoCo cycle stands the bricks somewhere new on the sheet. The seed draws that sequence once, so every policy faces the same layouts, and a miss does not move the next cyc…",
+        "references": [],
+        "requested_mentions": [],
+        "files": [
+          "AGENTS.md",
+          "docs/local-cell-progress.md",
+          "policies/v18.json",
+          "robot_loop/adapters/AGENTS.md",
+          "robot_loop/adapters/isaac/body.py",
+          "robot_loop/adapters/mujoco/body.py",
+          "robot_loop/adapters/mujoco/cell.py",
+          "robot_loop/application/AGENTS.md",
+          "robot_loop/application/stack_run.py",
+          "robot_loop/cmd/AGENTS.md",
+          "robot_loop/cmd/run_mujoco.py",
+          "tests/test_mujoco.py",
+          "tests/test_stack.py",
+          "vendor/lr_mate_starter/event_2026-12-05/cell/noise_model.json"
+        ],
+        "files_complete": true,
+        "mergeability": "conflicting",
+        "mergeable_state": "dirty",
+        "draft": true,
+        "head": "feat/arm-landing",
+        "base": "main",
+        "head_sha": "6e16a2fb981eea3b6f4168127d656a8075e94ca9"
       },
       {
         "number": 279,
@@ -1493,8 +1615,8 @@
           "tests/test_stack.py"
         ],
         "files_complete": true,
-        "mergeability": "unknown",
-        "mergeable_state": "unknown",
+        "mergeability": "mergeable",
+        "mergeable_state": "clean",
         "draft": false,
         "head": "explore/imagegen-train",
         "base": "main",
@@ -1527,101 +1649,12 @@
           "docs/research/imagegen-sim2real/realism.py"
         ],
         "files_complete": true,
-        "mergeability": "mergeable",
-        "mergeable_state": "clean",
+        "mergeability": "unknown",
+        "mergeable_state": "unknown",
         "draft": true,
         "head": "explore/imagegen-realism",
         "base": "explore/imagegen-sim2real",
         "head_sha": "0115749cf8d525fdb540870ffdc6dd7da14418a6"
-      },
-      {
-        "number": 265,
-        "title": "feat(sim): stand each local cycle somewhere new",
-        "kind": "PR",
-        "url": "https://github.com/coopawhite/robot-loop/pull/265",
-        "author": "micahvdk",
-        "assignees": [
-          "micahvdk"
-        ],
-        "labels": [],
-        "state": "open",
-        "created_at": "2026-12-05T06:57:29Z",
-        "updated_at": "2026-12-05T07:59:05Z",
-        "closed_at": null,
-        "merged_at": null,
-        "summary": "## Why `policies/v16.json` built 30 of 30 towers on one arrangement of the free spots, with a release that snaps a brick onto the studs. The arm's bricks do not stand there twice, and its measured landings scatter by about 6.5 mm. ## Changes - Each MuJoCo cycle stands the bricks somewhere new on the sheet. The seed draws that sequence once, so every policy faces the same layouts, and a miss does not move the next cyc…",
-        "references": [],
-        "requested_mentions": [],
-        "files": [
-          "AGENTS.md",
-          "docs/local-cell-progress.md",
-          "robot_loop/adapters/AGENTS.md",
-          "robot_loop/adapters/isaac/body.py",
-          "robot_loop/adapters/mujoco/body.py",
-          "robot_loop/adapters/mujoco/cell.py",
-          "robot_loop/application/AGENTS.md",
-          "robot_loop/application/stack_run.py",
-          "robot_loop/cmd/AGENTS.md",
-          "robot_loop/cmd/run_mujoco.py",
-          "tests/test_mujoco.py",
-          "tests/test_stack.py",
-          "vendor/lr_mate_starter/event_2026-12-05/cell/noise_model.json"
-        ],
-        "files_complete": true,
-        "mergeability": "unknown",
-        "mergeable_state": "unknown",
-        "draft": true,
-        "head": "feat/arm-landing",
-        "base": "main",
-        "head_sha": "1dd319c48b85a929df5bee424bc9401d591711da"
-      },
-      {
-        "number": 278,
-        "title": "feat: photoreal sim frames from an image model (experiment)",
-        "kind": "PR",
-        "url": "https://github.com/coopawhite/robot-loop/pull/278",
-        "author": "Hommus",
-        "assignees": [],
-        "labels": [
-          "stream:sim"
-        ],
-        "state": "open",
-        "created_at": "2026-12-05T07:34:35Z",
-        "updated_at": "2026-12-05T07:34:37Z",
-        "closed_at": null,
-        "merged_at": null,
-        "summary": "## Why Paul's idea: instead of making Antioch render realistic photos, repaint the sim's camera frames with an OpenAI image model, using real cell photos as references, and train on what `look` sees in the repainted frames. That only helps if the model keeps the bricks exactly where they are, so this PR measures that. ## What - `robot_loop/adapters/openai_image.py` picks the newest GPT image model the key lists (`gpt…",
-        "references": [
-          273
-        ],
-        "requested_mentions": [],
-        "files": [
-          "AGENTS.md",
-          "docs/research/imagegen-sim2real/README.md",
-          "docs/research/imagegen-sim2real/grid.py",
-          "docs/research/imagegen-sim2real/judge.py",
-          "docs/research/imagegen-sim2real/masks.py",
-          "docs/research/imagegen-sim2real/measure.py",
-          "docs/research/imagegen-sim2real/null.py",
-          "docs/research/imagegen-sim2real/realcheck.py",
-          "docs/research/imagegen-sim2real/scale.py",
-          "docs/research/imagegen-sim2real/spend.py",
-          "docs/research/imagegen-sim2real/stats.py",
-          "docs/research/imagegen-sim2real/summ.py",
-          "robot_loop/adapters/AGENTS.md",
-          "robot_loop/adapters/openai_image.py",
-          "robot_loop/cmd/AGENTS.md",
-          "robot_loop/cmd/photoreal.py",
-          "robot_loop/domain/sim2real.py",
-          "tests/test_sim2real.py"
-        ],
-        "files_complete": true,
-        "mergeability": "unknown",
-        "mergeable_state": "unknown",
-        "draft": true,
-        "head": "explore/imagegen-sim2real",
-        "base": "main",
-        "head_sha": "c2d2794a96cd8dca654974a4fe0b3c572def6c12"
       },
       {
         "number": 167,
@@ -1666,8 +1699,8 @@
           "tests/test_robot.py"
         ],
         "files_complete": true,
-        "mergeability": "unknown",
-        "mergeable_state": "unknown",
+        "mergeability": "conflicting",
+        "mergeable_state": "dirty",
         "draft": false,
         "head": "feat/vla-planner",
         "base": "main",
@@ -1719,8 +1752,8 @@
           "tests/test_suite.py"
         ],
         "files_complete": true,
-        "mergeability": "unknown",
-        "mergeable_state": "unknown",
+        "mergeability": "conflicting",
+        "mergeable_state": "dirty",
         "draft": false,
         "head": "feat/sim-physics-randomisation",
         "base": "main",
@@ -1771,8 +1804,8 @@
           "tests/test_teaching_candidates.py"
         ],
         "files_complete": true,
-        "mergeability": "unknown",
-        "mergeable_state": "unknown",
+        "mergeability": "conflicting",
+        "mergeable_state": "dirty",
         "draft": false,
         "head": "codex/teaching-candidates",
         "base": "main",
@@ -1806,8 +1839,8 @@
           "site/public/timeline.json"
         ],
         "files_complete": true,
-        "mergeability": "unknown",
-        "mergeable_state": "unknown",
+        "mergeability": "mergeable",
+        "mergeable_state": "clean",
         "draft": true,
         "head": "feat/timeline-readable",
         "base": "main",
@@ -1910,8 +1943,8 @@
           "tests/test_stack.py"
         ],
         "files_complete": true,
-        "mergeability": "unknown",
-        "mergeable_state": "unknown",
+        "mergeability": "conflicting",
+        "mergeable_state": "dirty",
         "draft": true,
         "head": "reseat-parallel",
         "base": "main",
@@ -1939,8 +1972,8 @@
           "calibration/robot.json"
         ],
         "files_complete": true,
-        "mergeability": "unknown",
-        "mergeable_state": "unknown",
+        "mergeability": "mergeable",
+        "mergeable_state": "clean",
         "draft": true,
         "head": "data/spots-follow-sheet",
         "base": "main",
@@ -1991,8 +2024,8 @@
           "tests/test_sim.py"
         ],
         "files_complete": true,
-        "mergeability": "unknown",
-        "mergeable_state": "unknown",
+        "mergeability": "mergeable",
+        "mergeable_state": "clean",
         "draft": false,
         "head": "codex/sorting-rgb",
         "base": "main",
@@ -2034,8 +2067,8 @@
           "tests/test_bandit.py"
         ],
         "files_complete": true,
-        "mergeability": "unknown",
-        "mergeable_state": "unknown",
+        "mergeability": "conflicting",
+        "mergeable_state": "dirty",
         "draft": false,
         "head": "feat/rl-place-penalty",
         "base": "main",
@@ -2108,8 +2141,8 @@
           "sim/rl.py"
         ],
         "files_complete": true,
-        "mergeability": "unknown",
-        "mergeable_state": "unknown",
+        "mergeability": "mergeable",
+        "mergeable_state": "clean",
         "draft": true,
         "head": "explore/153-near-miss-margins",
         "base": "main",
@@ -2155,8 +2188,8 @@
           "tests/test_reliability.py"
         ],
         "files_complete": true,
-        "mergeability": "unknown",
-        "mergeable_state": "unknown",
+        "mergeability": "conflicting",
+        "mergeable_state": "dirty",
         "draft": false,
         "head": "explore/152-honest-nines",
         "base": "main",
@@ -2184,8 +2217,8 @@
           "tests/test_stack.py"
         ],
         "files_complete": true,
-        "mergeability": "unknown",
-        "mergeable_state": "unknown",
+        "mergeability": "conflicting",
+        "mergeable_state": "dirty",
         "draft": true,
         "head": "fix/aim-at-brick-below",
         "base": "main",
@@ -2224,8 +2257,8 @@
           "tests/test_stack.py"
         ],
         "files_complete": true,
-        "mergeability": "unknown",
-        "mergeable_state": "unknown",
+        "mergeability": "conflicting",
+        "mergeable_state": "dirty",
         "draft": false,
         "head": "fix/place-turns-with-grip",
         "base": "main",
@@ -2476,8 +2509,8 @@
           "tests/test_sync_sim.py"
         ],
         "files_complete": true,
-        "mergeability": "unknown",
-        "mergeable_state": "unknown",
+        "mergeability": "conflicting",
+        "mergeable_state": "dirty",
         "draft": false,
         "head": "feat/alloy-delivery-audit",
         "base": "main",
@@ -2526,8 +2559,8 @@
           "tests/test_stack.py"
         ],
         "files_complete": true,
-        "mergeability": "unknown",
-        "mergeable_state": "unknown",
+        "mergeability": "conflicting",
+        "mergeable_state": "dirty",
         "draft": false,
         "head": "feat/collision-guard",
         "base": "main",
@@ -2870,8 +2903,8 @@
           "vendor/lr_mate_starter/event_2026-12-05/arm_log_midday/realarm_runs/README.md"
         ],
         "files_complete": true,
-        "mergeability": "unknown",
-        "mergeable_state": "unknown",
+        "mergeability": "conflicting",
+        "mergeable_state": "dirty",
         "draft": true,
         "head": "data/arm-log-2026-12-05",
         "base": "main",
@@ -2937,8 +2970,8 @@
           "vendor/lr_mate_starter/event_2026-12-05/buildloop/tests/test_buildloop_perception.py"
         ],
         "files_complete": true,
-        "mergeability": "unknown",
-        "mergeable_state": "unknown",
+        "mergeability": "mergeable",
+        "mergeable_state": "clean",
         "draft": true,
         "head": "feat/buildloop-kit",
         "base": "main",
@@ -2980,8 +3013,8 @@
           "tests/test_reliability.py"
         ],
         "files_complete": true,
-        "mergeability": "unknown",
-        "mergeable_state": "unknown",
+        "mergeability": "conflicting",
+        "mergeable_state": "dirty",
         "draft": true,
         "head": "micah/issue-42-reliability-dashboard",
         "base": "main",
@@ -3024,8 +3057,8 @@
           "tests/test_stack.py"
         ],
         "files_complete": true,
-        "mergeability": "unknown",
-        "mergeable_state": "unknown",
+        "mergeability": "conflicting",
+        "mergeable_state": "dirty",
         "draft": true,
         "head": "fix/stack-aim-park",
         "base": "main",
@@ -3084,8 +3117,8 @@
           "tests/test_stack.py"
         ],
         "files_complete": true,
-        "mergeability": "unknown",
-        "mergeable_state": "unknown",
+        "mergeability": "conflicting",
+        "mergeable_state": "dirty",
         "draft": true,
         "head": "feat/camera-correction-loop",
         "base": "main",
@@ -3121,8 +3154,8 @@
           "vendor/lr_mate_starter/python/robot_client.py"
         ],
         "files_complete": true,
-        "mergeability": "unknown",
-        "mergeable_state": "unknown",
+        "mergeability": "conflicting",
+        "mergeable_state": "dirty",
         "draft": true,
         "head": "fix/read-back-target-registers",
         "base": "main",
@@ -8908,6 +8941,15 @@
     "comments": [
       {
         "kind": "Issue/PR comment",
+        "number": 278,
+        "author": "Hommus",
+        "url": "https://github.com/coopawhite/robot-loop/pull/278#issuecomment-7434882348",
+        "summary": "Round 2 (f99c94c): making the AI frames geometry-safe. The full tables are in `docs/research/imagegen-sim2real/README.md`. - **The metric had a floor.** Recolouring the raw render with no AI, so with exact geometry, still shows a median 1.39 mm shift from raw under `look`. The \"shift from raw\" metric mostly measures `look`'s colour dependence. Geometry is now measured by registering each brick's outline to the frame'…",
+        "created_at": "2026-12-05T08:26:06Z",
+        "updated_at": "2026-12-05T08:26:06Z"
+      },
+      {
+        "kind": "Issue/PR comment",
         "number": 279,
         "author": "Hommus",
         "url": "https://github.com/coopawhite/robot-loop/pull/279#issuecomment-7434734378",
@@ -9796,19 +9838,24 @@
         "summary": "Independently verified merged `706d1d6`: all four retained chart regressions now pass and generate PNGs (6/6 and 0/11, each in the tower and level panels). These same four cases failed at #230's `627fd00`. This resolves my reported negative-error-bar crash; synthetic episodes and offline Agg rendering only.",
         "created_at": "2026-12-05T06:04:42Z",
         "updated_at": "2026-12-05T06:04:42Z"
-      },
-      {
-        "kind": "Issue/PR comment",
-        "number": 54,
-        "author": "SamualAllan",
-        "url": "https://github.com/coopawhite/robot-loop/issues/54#issuecomment-7433076442",
-        "summary": "First short training result: coefficient 1.0 finished first (scheduler order differs from submission order), run 0a4058f9e2324445800390524b3e29b1 at 9027d99. All 640 training episodes and 100 test episodes/policy completed. Test v0 placed 94/100 vs network 71/100; network per-level 32/32,17/23,12/22,10/23 vs v0 32/32,19/23,22/22,21/23. Network failures: 21 not_seated,8 dropped. Improvement check failed; artifact-size…",
-        "created_at": "2026-12-05T06:03:53Z",
-        "updated_at": "2026-12-05T06:03:53Z"
       }
     ],
-    "comment_count": 676,
+    "comment_count": 677,
     "activity": [
+      {
+        "kind": "Issue/PR comment",
+        "author": "Hommus",
+        "timestamp": "2026-12-05T08:26:06Z",
+        "summary": "Round 2 (f99c94c): making the AI frames geometry-safe. The full tables are in `docs/research/imagegen-sim2real/README.md`. - **The metric had a floor.** Recolouring the raw render with no AI, so with exact geometry, still shows a median 1.39 mm shift from raw under `look`. The \"shift from raw\" metric mostly measures `look`'s colour dependence. Geometry is now measured by registering each brick's outline to the frame'…",
+        "url": "https://github.com/coopawhite/robot-loop/pull/278#issuecomment-7434882348"
+      },
+      {
+        "kind": "Issue opened",
+        "author": "apilley1",
+        "timestamp": "2026-12-05T08:24:22Z",
+        "summary": "#286 Real arm: cup_hold_mm 5 stops TOUCH2 at the let-go; run with cup hold 0 and no reseats",
+        "url": "https://github.com/coopawhite/robot-loop/issues/286"
+      },
       {
         "kind": "PR opened",
         "author": "Hommus",
@@ -10494,36 +10541,21 @@
         "timestamp": "2026-12-05T06:24:27Z",
         "summary": "#251 Forever mode: keep stacking through judge misses instead of ending the stack run",
         "url": "https://github.com/coopawhite/robot-loop/issues/251"
-      },
-      {
-        "kind": "PR opened",
-        "author": "coopawhite",
-        "timestamp": "2026-12-05T06:24:23Z",
-        "summary": "#250 data: stack and free spots follow the sheet",
-        "url": "https://github.com/coopawhite/robot-loop/pull/250"
-      },
-      {
-        "kind": "PR opened",
-        "author": "Hommus",
-        "timestamp": "2026-12-05T06:23:39Z",
-        "summary": "#249 feat: publish every training-bank attempt from triage and the suite",
-        "url": "https://github.com/coopawhite/robot-loop/pull/249"
       }
     ],
     "overlaps": [
       {
-        "left": 279,
+        "left": 278,
         "right": 265,
         "files": [
           "AGENTS.md",
           "robot_loop/adapters/AGENTS.md",
-          "robot_loop/cmd/AGENTS.md",
-          "tests/test_stack.py"
+          "robot_loop/cmd/AGENTS.md"
         ]
       },
       {
-        "left": 279,
-        "right": 278,
+        "left": 278,
+        "right": 279,
         "files": [
           "AGENTS.md",
           "docs/research/imagegen-sim2real/judge.py",
@@ -10543,7 +10575,7 @@
         ]
       },
       {
-        "left": 279,
+        "left": 278,
         "right": 167,
         "files": [
           "AGENTS.md",
@@ -10552,14 +10584,14 @@
         ]
       },
       {
-        "left": 279,
+        "left": 278,
         "right": 247,
         "files": [
           "AGENTS.md"
         ]
       },
       {
-        "left": 279,
+        "left": 278,
         "right": 216,
         "files": [
           "AGENTS.md",
@@ -10568,28 +10600,21 @@
         ]
       },
       {
-        "left": 279,
+        "left": 278,
         "right": 228,
         "files": [
           "AGENTS.md"
         ]
       },
       {
-        "left": 279,
-        "right": 246,
-        "files": [
-          "tests/test_stack.py"
-        ]
-      },
-      {
-        "left": 279,
+        "left": 278,
         "right": 212,
         "files": [
           "AGENTS.md"
         ]
       },
       {
-        "left": 279,
+        "left": 278,
         "right": 227,
         "files": [
           "AGENTS.md",
@@ -10597,14 +10622,14 @@
         ]
       },
       {
-        "left": 279,
+        "left": 278,
         "right": 184,
         "files": [
           "AGENTS.md"
         ]
       },
       {
-        "left": 279,
+        "left": 278,
         "right": 182,
         "files": [
           "AGENTS.md",
@@ -10613,21 +10638,7 @@
         ]
       },
       {
-        "left": 279,
-        "right": 139,
-        "files": [
-          "tests/test_stack.py"
-        ]
-      },
-      {
-        "left": 279,
-        "right": 207,
-        "files": [
-          "tests/test_stack.py"
-        ]
-      },
-      {
-        "left": 279,
+        "left": 278,
         "right": 187,
         "files": [
           "AGENTS.md",
@@ -10635,14 +10646,14 @@
         ]
       },
       {
-        "left": 279,
+        "left": 278,
         "right": 176,
         "files": [
           "AGENTS.md"
         ]
       },
       {
-        "left": 279,
+        "left": 278,
         "right": 142,
         "files": [
           "AGENTS.md",
@@ -10650,7 +10661,7 @@
         ]
       },
       {
-        "left": 279,
+        "left": 278,
         "right": 148,
         "files": [
           "AGENTS.md",
@@ -10659,17 +10670,16 @@
         ]
       },
       {
-        "left": 279,
+        "left": 278,
         "right": 100,
         "files": [
           "AGENTS.md",
           "robot_loop/adapters/AGENTS.md",
-          "robot_loop/cmd/AGENTS.md",
-          "tests/test_stack.py"
+          "robot_loop/cmd/AGENTS.md"
         ]
       },
       {
-        "left": 279,
+        "left": 278,
         "right": 80,
         "files": [
           "AGENTS.md",
@@ -10677,27 +10687,20 @@
         ]
       },
       {
-        "left": 279,
-        "right": 48,
-        "files": [
-          "tests/test_stack.py"
-        ]
-      },
-      {
-        "left": 279,
+        "left": 278,
         "right": 50,
         "files": [
-          "robot_loop/adapters/AGENTS.md",
-          "tests/test_stack.py"
+          "robot_loop/adapters/AGENTS.md"
         ]
       },
       {
         "left": 265,
-        "right": 278,
+        "right": 279,
         "files": [
           "AGENTS.md",
           "robot_loop/adapters/AGENTS.md",
-          "robot_loop/cmd/AGENTS.md"
+          "robot_loop/cmd/AGENTS.md",
+          "tests/test_stack.py"
         ]
       },
       {
@@ -10881,7 +10884,7 @@
         ]
       },
       {
-        "left": 278,
+        "left": 279,
         "right": 167,
         "files": [
           "AGENTS.md",
@@ -10890,14 +10893,14 @@
         ]
       },
       {
-        "left": 278,
+        "left": 279,
         "right": 247,
         "files": [
           "AGENTS.md"
         ]
       },
       {
-        "left": 278,
+        "left": 279,
         "right": 216,
         "files": [
           "AGENTS.md",
@@ -10906,21 +10909,28 @@
         ]
       },
       {
-        "left": 278,
+        "left": 279,
         "right": 228,
         "files": [
           "AGENTS.md"
         ]
       },
       {
-        "left": 278,
+        "left": 279,
+        "right": 246,
+        "files": [
+          "tests/test_stack.py"
+        ]
+      },
+      {
+        "left": 279,
         "right": 212,
         "files": [
           "AGENTS.md"
         ]
       },
       {
-        "left": 278,
+        "left": 279,
         "right": 227,
         "files": [
           "AGENTS.md",
@@ -10928,14 +10938,14 @@
         ]
       },
       {
-        "left": 278,
+        "left": 279,
         "right": 184,
         "files": [
           "AGENTS.md"
         ]
       },
       {
-        "left": 278,
+        "left": 279,
         "right": 182,
         "files": [
           "AGENTS.md",
@@ -10944,7 +10954,21 @@
         ]
       },
       {
-        "left": 278,
+        "left": 279,
+        "right": 139,
+        "files": [
+          "tests/test_stack.py"
+        ]
+      },
+      {
+        "left": 279,
+        "right": 207,
+        "files": [
+          "tests/test_stack.py"
+        ]
+      },
+      {
+        "left": 279,
         "right": 187,
         "files": [
           "AGENTS.md",
@@ -10952,14 +10976,14 @@
         ]
       },
       {
-        "left": 278,
+        "left": 279,
         "right": 176,
         "files": [
           "AGENTS.md"
         ]
       },
       {
-        "left": 278,
+        "left": 279,
         "right": 142,
         "files": [
           "AGENTS.md",
@@ -10967,7 +10991,7 @@
         ]
       },
       {
-        "left": 278,
+        "left": 279,
         "right": 148,
         "files": [
           "AGENTS.md",
@@ -10976,16 +11000,17 @@
         ]
       },
       {
-        "left": 278,
+        "left": 279,
         "right": 100,
         "files": [
           "AGENTS.md",
           "robot_loop/adapters/AGENTS.md",
-          "robot_loop/cmd/AGENTS.md"
+          "robot_loop/cmd/AGENTS.md",
+          "tests/test_stack.py"
         ]
       },
       {
-        "left": 278,
+        "left": 279,
         "right": 80,
         "files": [
           "AGENTS.md",
@@ -10993,10 +11018,18 @@
         ]
       },
       {
-        "left": 278,
+        "left": 279,
+        "right": 48,
+        "files": [
+          "tests/test_stack.py"
+        ]
+      },
+      {
+        "left": 279,
         "right": 50,
         "files": [
-          "robot_loop/adapters/AGENTS.md"
+          "robot_loop/adapters/AGENTS.md",
+          "tests/test_stack.py"
         ]
       },
       {
@@ -12482,6 +12515,15 @@
     "dependencies": [
       {
         "kind": "Reported dependency / integration note",
+        "summary": "1. `calibration/robot.json` `cup_hold_mm: 5` (#266's estimate) puts the level-0 khaki let-go at cup height 72.8. On the real arm, TOUCH2 stopped at that move again and again (\"TOUCH2 is not running and waiting at its WAIT R[10]=1 line\", the arm at Z -1.9 flange, holding the brick at the let-go), most likely the controller's collision detection as the brick meets the mat before the cup lets go. With `cup_hold_mm: 0` (let-go about 77.8), forever mode built two full towers and reset them with only one TOUCH2 stop. Please default `cup_hold_mm` to 0 until the full-size hold photos give a measured v…",
+        "url": "https://github.com/coopawhite/robot-loop/issues/286",
+        "source": "#286 description",
+        "references": [
+          266
+        ]
+      },
+      {
+        "kind": "Reported dependency / integration note",
         "summary": "Start only after the collision guard from #73 is merged to main and Alastair is happy with it. Until then, the steps below that don't move the arm can still be done.",
         "url": "https://github.com/coopawhite/robot-loop/issues/83",
         "source": "#83 description",
@@ -13412,19 +13454,9 @@
           203,
           216
         ]
-      },
-      {
-        "kind": "Reported dependency / integration note",
-        "summary": "[Task-teaching PR #203](https://github.com/coopawhite/robot-loop/pull/203) uses the same learning procedure for sorting and reach-and-hold, with a different task interface and policy per task. Held-out results were 33/200 → 200/200 nominal sorting, 3/200 → 12/200 shifted sorting, 12/200 → 20/200 nominal reach, and 6/200 → 126/200 reduced gain. Results are local, with the nominal reach gain inconclusive. Check #203's current main compatibility and review before merging its dependent candidate PR #216. Keep held-out cases out of selection and treat task identity and deployment conditions as expl…",
-        "url": "https://github.com/coopawhite/robot-loop/issues/199#issuecomment-7432902734",
-        "source": "Issue/PR comment by Hommus",
-        "references": [
-          203,
-          216
-        ]
       }
     ],
-    "dependency_count": 265,
+    "dependency_count": 266,
     "roadmap": [
       {
         "id": "arm",
@@ -13433,6 +13465,7 @@
         "phases": "Measurement evidence → integrate guard/handshake/limits → operator-reported verification.",
         "state": "Open issues remain",
         "issues": [
+          286,
           281,
           83,
           251,
@@ -13471,7 +13504,8 @@
           251,
           257,
           266,
-          281
+          281,
+          286
         ],
         "prs": [
           280,
@@ -14091,8 +14125,8 @@
           173
         ],
         "prs": [
-          283,
           278,
+          283,
           247,
           255,
           212,
@@ -14139,8 +14173,8 @@
           23
         ],
         "open_prs": [
-          283,
           278,
+          283,
           247,
           212,
           227,
