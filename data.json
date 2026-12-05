@@ -1,12 +1,12 @@
 {
   "health": "ok",
-  "last_attempt": "2026-12-05T04:10:27Z",
-  "last_success": "2026-12-05T04:10:44Z",
+  "last_attempt": "2026-12-05T04:10:54Z",
+  "last_success": "2026-12-05T04:11:09Z",
   "error": null,
   "data": {
     "repo": "coopawhite/robot-loop",
     "main_sha": "ba8c146093e98c11577fed66bc13ca23ace0ac1a",
-    "collected_at": "2026-12-05T04:10:44Z",
+    "collected_at": "2026-12-05T04:11:09Z",
     "issues": [
       {
         "number": 145,
@@ -746,8 +746,8 @@
           "tests/test_sim.py"
         ],
         "files_complete": true,
-        "mergeability": "unknown",
-        "mergeable_state": "unknown",
+        "mergeability": "mergeable",
+        "mergeable_state": "clean",
         "draft": true,
         "head": "feat/real-to-sim-replay",
         "base": "feat/sim-seen-error",
@@ -1454,8 +1454,8 @@
           "tests/test_stack.py"
         ],
         "files_complete": true,
-        "mergeability": "unknown",
-        "mergeable_state": "unknown",
+        "mergeability": "conflicting",
+        "mergeable_state": "dirty",
         "draft": true,
         "head": "fix/stack-aim-park",
         "base": "main",
@@ -1514,8 +1514,8 @@
           "tests/test_stack.py"
         ],
         "files_complete": true,
-        "mergeability": "unknown",
-        "mergeable_state": "unknown",
+        "mergeability": "conflicting",
+        "mergeable_state": "dirty",
         "draft": true,
         "head": "feat/camera-correction-loop",
         "base": "main",
@@ -1551,8 +1551,8 @@
           "vendor/lr_mate_starter/python/robot_client.py"
         ],
         "files_complete": true,
-        "mergeability": "unknown",
-        "mergeable_state": "unknown",
+        "mergeability": "conflicting",
+        "mergeable_state": "dirty",
         "draft": true,
         "head": "fix/read-back-target-registers",
         "base": "main",
