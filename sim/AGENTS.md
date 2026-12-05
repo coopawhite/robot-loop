@@ -20,7 +20,7 @@ uv run antioch scenario run rl_train --set episodes=3000 --set seed=1 --no-strea
 uv run antioch scenario download RUN_ID --artifact v1.pt --artifact v1.json --artifact curve.json -o outputs/rl
 ```
 
-`rl_stack_eval` runs the full arm through stack and unstack cycles with version 0 and with a network policy, each cycle from the same layout and camera error. Its parameters are `cycles` (default 10), `seed` (default 1), `policy` (a policy file such as `policies/v1.json`, or `untrained`) and `speed` (default 5). Each cycle takes about a minute per version. The policy file must be committed, because a run syncs only committed folders.
+`rl_stack_eval` runs the full arm through stack and unstack cycles with version 0 and with a network policy, each cycle from the same layout and camera error. Its parameters are `cycles` (default 10), `seed` (default 1), `policy` (a policy file such as `policies/v1.json`, or `untrained`) and `speed` (default 5). Each cycle takes about a minute per version. The policy file must be in your local `policies/` folder, which every run syncs.
 
 ```bash
 uv run antioch scenario run rl_stack_eval --set cycles=10 --set policy=policies/v1.json --no-stream
