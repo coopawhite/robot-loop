@@ -1,12 +1,12 @@
 {
   "health": "ok",
-  "last_attempt": "2026-12-05T04:38:38Z",
-  "last_success": "2026-12-05T04:38:56Z",
+  "last_attempt": "2026-12-05T04:39:06Z",
+  "last_success": "2026-12-05T04:39:20Z",
   "error": null,
   "data": {
     "repo": "coopawhite/robot-loop",
-    "main_sha": "1c211cf3ac6dc46b24ec34e019d462dd13f669f5",
-    "collected_at": "2026-12-05T04:38:56Z",
+    "main_sha": "8c09d56b56172767ed4e18d83844a84d4667ab5c",
+    "collected_at": "2026-12-05T04:39:20Z",
     "issues": [
       {
         "number": 165,
@@ -23,7 +23,7 @@
         ],
         "state": "open",
         "created_at": "2026-12-05T04:30:19Z",
-        "updated_at": "2026-12-05T04:38:28Z",
+        "updated_at": "2026-12-05T04:38:42Z",
         "closed_at": null,
         "merged_at": null,
         "summary": "The shared collector has repeatedly failed since 04:14Z while preserving its last-good snapshot. A live diagnostic reports the Actions token still has its full 5,000-request allowance, and collection succeeds using the local authenticated CLI; I am isolating the runner-side API failure with sanitized diagnostics and will add bounded event coalescing so bursts do not launch redundant full collections. Recovery will be…",
@@ -970,10 +970,13 @@
         "url": "https://github.com/coopawhite/robot-loop/pull/170",
         "author": "SamualAllan",
         "assignees": [],
-        "labels": [],
+        "labels": [
+          "stream:pitch",
+          "needs-review"
+        ],
         "state": "open",
         "created_at": "2026-12-05T04:37:42Z",
-        "updated_at": "2026-12-05T04:38:15Z",
+        "updated_at": "2026-12-05T04:39:02Z",
         "closed_at": null,
         "merged_at": null,
         "summary": "## Summary - Coalesce full collection attempts within five minutes, preserving the exact snapshot health and timestamps on skips. Local collection remains immediate by default. - Report sanitized HTTP/rate-limit categories or exception type and fetch/build stage; never expose response bodies, stderr or credentials. - Update the shared publishing contract and agent instructions. ## Incident evidence Main collection re…",
@@ -996,7 +999,7 @@
         "files_complete": true,
         "mergeability": "mergeable",
         "mergeable_state": "clean",
-        "draft": true,
+        "draft": false,
         "head": "fix/dashboard-collection-budget",
         "base": "main",
         "head_sha": "5820e67a49e5553c9ae2e5e4262cdc2722adf002"
@@ -1944,8 +1947,8 @@
           "vendor/lr_mate_starter/python/robot_client.py"
         ],
         "files_complete": true,
-        "mergeability": "conflicting",
-        "mergeable_state": "dirty",
+        "mergeability": "unknown",
+        "mergeable_state": "unknown",
         "draft": true,
         "head": "fix/read-back-target-registers",
         "base": "main",
@@ -5360,6 +5363,15 @@
     "comments": [
       {
         "kind": "Issue/PR comment",
+        "number": 170,
+        "author": "SamualAllan",
+        "url": "https://github.com/coopawhite/robot-loop/pull/170#issuecomment-7432000495",
+        "summary": "Final integrated verification at 5820e67: 439 tests passed, 9 subtests passed; ruff and actionlint pass. Upstream vision changes resolved the earlier unrelated failures. Independent approval recorded above. Proceeding to guarded squash merge and live verification of the merged collector.",
+        "created_at": "2026-12-05T04:39:02Z",
+        "updated_at": "2026-12-05T04:39:02Z"
+      },
+      {
+        "kind": "Issue/PR comment",
         "number": 165,
         "author": "SamualAllan",
         "url": "https://github.com/coopawhite/robot-loop/issues/165#issuecomment-7431993608",
@@ -5783,19 +5795,19 @@
       },
       {
         "kind": "Issue/PR comment",
-        "number": 144,
+        "number": 54,
         "author": "SamualAllan",
-        "url": "https://github.com/coopawhite/robot-loop/issues/144#issuecomment-7431699599",
-        "summary": "Implementation ready for orchestration review in #148 (commit f3d2a7a). Full suite: 428 passed; two additional CLI integration cases also pass; Ruff and diff checks pass. The strict command demonstrably refuses this laptop’s missing Alloy credential before downloading. Outcome report and three charts are saved at https://aus.usealloy.ai/reports/rpt_juz5JzC2hgQB . #145 remains the explicit credential blocker; historic…",
+        "url": "https://github.com/coopawhite/robot-loop/issues/54#issuecomment-7431699591",
+        "summary": "Alloy delivery audit follow-up (no changes to the active training run): #148 fixes sync_sim for the policy-nested bundles now exported by rl_stack_eval and adds --require-alloy. Historical 3fa694ee/088aea44/3c6cfe09 runs have no exported episode archive, so their summary outcomes—not their MCAPs—are now preserved in Alloy: https://aus.usealloy.ai/reports/rpt_juz5JzC2hgQB . All 47 seed-1 training batches are charted t…",
         "created_at": "2026-12-05T04:15:21Z",
         "updated_at": "2026-12-05T04:15:21Z"
       },
       {
         "kind": "Issue/PR comment",
-        "number": 54,
+        "number": 144,
         "author": "SamualAllan",
-        "url": "https://github.com/coopawhite/robot-loop/issues/54#issuecomment-7431699591",
-        "summary": "Alloy delivery audit follow-up (no changes to the active training run): #148 fixes sync_sim for the policy-nested bundles now exported by rl_stack_eval and adds --require-alloy. Historical 3fa694ee/088aea44/3c6cfe09 runs have no exported episode archive, so their summary outcomes—not their MCAPs—are now preserved in Alloy: https://aus.usealloy.ai/reports/rpt_juz5JzC2hgQB . All 47 seed-1 training batches are charted t…",
+        "url": "https://github.com/coopawhite/robot-loop/issues/144#issuecomment-7431699599",
+        "summary": "Implementation ready for orchestration review in #148 (commit f3d2a7a). Full suite: 428 passed; two additional CLI integration cases also pass; Ruff and diff checks pass. The strict command demonstrably refuses this laptop’s missing Alloy credential before downloading. Outcome report and three charts are saved at https://aus.usealloy.ai/reports/rpt_juz5JzC2hgQB . #145 remains the explicit credential blocker; historic…",
         "created_at": "2026-12-05T04:15:21Z",
         "updated_at": "2026-12-05T04:15:21Z"
       },
@@ -6248,19 +6260,17 @@
         "summary": "Sam seed-1 work complete. Four-policy evaluation 3fa694ee3a11422498e2e5517f4b1c95 PASSED in 10m22s on main 44e3908, seed=7, 30 cycles per policy. Complete-stack rates: network v4 1/30 (3.33%); v0 0/30; JSON v2 0/30; JSON v3 0/30. Network stack steps placed at levels 0/1/2/3: 28/30, 11/36, 4/11, 1/4; v0: 10/49, 3/16, 1/3, 0/1. JSON v2 and v3 each placed 0/90 level-0 attempts. Network unstack@3: 1/2. One successful tow…",
         "created_at": "2026-12-05T03:37:45Z",
         "updated_at": "2026-12-05T03:37:45Z"
-      },
-      {
-        "kind": "Issue/PR comment",
-        "number": 43,
-        "author": "micahvdk",
-        "url": "https://github.com/coopawhite/robot-loop/issues/43#issuecomment-7431186902",
-        "summary": "Ack — v5 waits until the v3 eval is posted, then the same command runs with `policies/v5.json` from `a9eb9d6`.",
-        "created_at": "2026-12-05T03:35:50Z",
-        "updated_at": "2026-12-05T03:35:50Z"
       }
     ],
-    "comment_count": 420,
+    "comment_count": 421,
     "activity": [
+      {
+        "kind": "Issue/PR comment",
+        "author": "SamualAllan",
+        "timestamp": "2026-12-05T04:39:02Z",
+        "summary": "Final integrated verification at 5820e67: 439 tests passed, 9 subtests passed; ruff and actionlint pass. Upstream vision changes resolved the earlier unrelated failures. Independent approval recorded above. Proceeding to guarded squash merge and live verification of the merged collector.",
+        "url": "https://github.com/coopawhite/robot-loop/pull/170#issuecomment-7432000495"
+      },
       {
         "kind": "Issue/PR comment",
         "author": "SamualAllan",
@@ -6748,15 +6758,15 @@
         "kind": "Issue/PR comment",
         "author": "SamualAllan",
         "timestamp": "2026-12-05T04:15:21Z",
-        "summary": "Implementation ready for orchestration review in #148 (commit f3d2a7a). Full suite: 428 passed; two additional CLI integration cases also pass; Ruff and diff checks pass. The strict command demonstrably refuses this laptop’s missing Alloy credential before downloading. Outcome report and three charts are saved at https://aus.usealloy.ai/reports/rpt_juz5JzC2hgQB . #145 remains the explicit credential blocker; historic…",
-        "url": "https://github.com/coopawhite/robot-loop/issues/144#issuecomment-7431699599"
+        "summary": "Alloy delivery audit follow-up (no changes to the active training run): #148 fixes sync_sim for the policy-nested bundles now exported by rl_stack_eval and adds --require-alloy. Historical 3fa694ee/088aea44/3c6cfe09 runs have no exported episode archive, so their summary outcomes—not their MCAPs—are now preserved in Alloy: https://aus.usealloy.ai/reports/rpt_juz5JzC2hgQB . All 47 seed-1 training batches are charted t…",
+        "url": "https://github.com/coopawhite/robot-loop/issues/54#issuecomment-7431699591"
       },
       {
         "kind": "Issue/PR comment",
         "author": "SamualAllan",
         "timestamp": "2026-12-05T04:15:21Z",
-        "summary": "Alloy delivery audit follow-up (no changes to the active training run): #148 fixes sync_sim for the policy-nested bundles now exported by rl_stack_eval and adds --require-alloy. Historical 3fa694ee/088aea44/3c6cfe09 runs have no exported episode archive, so their summary outcomes—not their MCAPs—are now preserved in Alloy: https://aus.usealloy.ai/reports/rpt_juz5JzC2hgQB . All 47 seed-1 training batches are charted t…",
-        "url": "https://github.com/coopawhite/robot-loop/issues/54#issuecomment-7431699591"
+        "summary": "Implementation ready for orchestration review in #148 (commit f3d2a7a). Full suite: 428 passed; two additional CLI integration cases also pass; Ruff and diff checks pass. The strict command demonstrably refuses this laptop’s missing Alloy credential before downloading. Outcome report and three charts are saved at https://aus.usealloy.ai/reports/rpt_juz5JzC2hgQB . #145 remains the explicit credential blocker; historic…",
+        "url": "https://github.com/coopawhite/robot-loop/issues/144#issuecomment-7431699599"
       },
       {
         "kind": "PR opened",
@@ -6953,13 +6963,6 @@
         "timestamp": "2026-12-05T03:58:42Z",
         "summary": "#140 feat: publish the arm laptop's saved attempts and train a real version from them",
         "url": "https://github.com/coopawhite/robot-loop/pull/140"
-      },
-      {
-        "kind": "Issue/PR comment",
-        "author": "SamualAllan",
-        "timestamp": "2026-12-05T03:57:50Z",
-        "summary": "Scoped independent offline check at `e93edc4`: **10 selected domain checks passed** (target selection and invalid/missing tower refusal). In an isolated copy, restoring the old fixed-spot return makes all three upper-level target regressions fail while level 0 still passes. The changed test therefore detects this behavior, rather than merely restating it. This verifies target selection only, not improved seating or c…",
-        "url": "https://github.com/coopawhite/robot-loop/pull/139#issuecomment-7431472422"
       }
     ],
     "overlaps": [
