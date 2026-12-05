@@ -1,0 +1,189 @@
+{
+ "cubes": [
+  {
+   "kind": "green",
+   "set": "large",
+   "size_mm": 75.0,
+   "sheet_x": 234.68,
+   "sheet_y": 100.42,
+   "sheet_yaw": 40.4,
+   "confidence": 0.445,
+   "n_cams": 2,
+   "disagree_mm": 26.91,
+   "flags": [
+    "cameras disagree by 26.9 mm"
+   ],
+   "per_cam": [
+    {
+     "cam": "B",
+     "kind": "green",
+     "set": "large",
+     "size_mm": 75.0,
+     "sheet_x": 247.38,
+     "sheet_y": 99.57,
+     "sheet_yaw": 28.0,
+     "iou": 0.77,
+     "view_deg_from_vertical": 28.26,
+     "fit": "top",
+     "blob_px": 12583.0
+    },
+    {
+     "cam": "A",
+     "kind": "green",
+     "set": "large",
+     "size_mm": 75.0,
+     "sheet_x": 220.54,
+     "sheet_y": 101.38,
+     "sheet_yaw": 55.0,
+     "iou": 0.71,
+     "view_deg_from_vertical": 30.53,
+     "fit": "top",
+     "blob_px": 12392.0
+    }
+   ],
+   "x": -213.91,
+   "y": 391.83,
+   "angle": -40.5,
+   "top_z": 0.69,
+   "height": 75.4,
+   "in_touch_box": true
+  },
+  {
+   "kind": "blue",
+   "set": "large",
+   "size_mm": 90.0,
+   "sheet_x": 527.77,
+   "sheet_y": -277.71,
+   "sheet_yaw": 81.5,
+   "confidence": 0.461,
+   "n_cams": 1,
+   "disagree_mm": 0.0,
+   "flags": [
+    "seen by camera A only",
+    "outside the TOUCH box (X -505..105, Y 185..695, R[13] 0..150)"
+   ],
+   "per_cam": [
+    {
+     "cam": "A",
+     "kind": "blue",
+     "set": "large",
+     "size_mm": 90.0,
+     "sheet_x": 527.77,
+     "sheet_y": -277.71,
+     "sheet_yaw": 81.5,
+     "iou": 0.66,
+     "view_deg_from_vertical": 52.51,
+     "fit": "cube",
+     "blob_px": 14535.0
+    }
+   ],
+   "x": -507.41,
+   "y": 14.01,
+   "angle": 8.4,
+   "top_z": 15.69,
+   "height": 90.4,
+   "in_touch_box": false
+  },
+  {
+   "kind": "blue",
+   "set": "original",
+   "size_mm": 55.0,
+   "sheet_x": 602.48,
+   "sheet_y": -117.74,
+   "sheet_yaw": 47.0,
+   "confidence": 0.396,
+   "n_cams": 1,
+   "disagree_mm": 0.0,
+   "flags": [
+    "seen by camera A only",
+    "outside the TOUCH box (X -505..105, Y 185..695, R[13] 0..150)"
+   ],
+   "per_cam": [
+    {
+     "cam": "A",
+     "kind": "blue",
+     "set": "original",
+     "size_mm": 55.0,
+     "sheet_x": 602.48,
+     "sheet_y": -117.74,
+     "sheet_yaw": 47.0,
+     "iou": 0.57,
+     "view_deg_from_vertical": 49.03,
+     "fit": "cube",
+     "blob_px": 11639.0
+    }
+   ],
+   "x": -581.94,
+   "y": 174.07,
+   "angle": 42.9,
+   "top_z": -19.31,
+   "height": 55.4,
+   "in_touch_box": false
+  }
+ ],
+ "per_cam": {
+  "A": [
+   {
+    "cam": "A",
+    "kind": "green",
+    "set": "large",
+    "size_mm": 75.0,
+    "sheet_x": 220.5360108984152,
+    "sheet_y": 101.37700379381113,
+    "sheet_yaw": 55.0,
+    "iou": 0.7098993183665812,
+    "view_deg_from_vertical": 30.526745473860206,
+    "fit": "top",
+    "blob_px": 12392.0
+   },
+   {
+    "cam": "A",
+    "kind": "blue",
+    "set": "large",
+    "size_mm": 90.0,
+    "sheet_x": 527.7690383711131,
+    "sheet_y": -277.7124883600004,
+    "sheet_yaw": 81.5,
+    "iou": 0.6579580964089954,
+    "view_deg_from_vertical": 52.514509452204486,
+    "fit": "cube",
+    "blob_px": 14535.0
+   },
+   {
+    "cam": "A",
+    "kind": "blue",
+    "set": "original",
+    "size_mm": 55.0,
+    "sheet_x": 602.4803082475867,
+    "sheet_y": -117.73684546668059,
+    "sheet_yaw": 47.0,
+    "iou": 0.5662632929959662,
+    "view_deg_from_vertical": 49.02862756274083,
+    "fit": "cube",
+    "blob_px": 11639.0
+   }
+  ],
+  "B": [
+   {
+    "cam": "B",
+    "kind": "green",
+    "set": "large",
+    "size_mm": 75.0,
+    "sheet_x": 247.38289612304476,
+    "sheet_y": 99.56708399066275,
+    "sheet_yaw": 28.0,
+    "iou": 0.7734364925854288,
+    "view_deg_from_vertical": 28.261447567587066,
+    "fit": "top",
+    "blob_px": 12583.0
+   }
+  ]
+ },
+ "warnings": [],
+ "time_s": 1.78,
+ "inputs": {
+  "set": null,
+  "images": null,
+  "pr21_z": null
+ }
+}

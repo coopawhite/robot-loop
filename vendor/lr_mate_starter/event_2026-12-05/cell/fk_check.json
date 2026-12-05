@@ -1,0 +1,1000 @@
+{
+ "pr21_flange": [
+  -189.485,
+  473.568,
+  -74.717,
+  -180.0,
+  0.0,
+  39.125
+ ],
+ "solutions": [
+  {
+   "q_urdf_deg": [
+    111.807,
+    29.599,
+    -36.03,
+    0.0,
+    -24.371,
+    -72.682
+   ],
+   "q_pendant_deg": [
+    111.807,
+    29.599,
+    -65.629,
+    0.0,
+    -24.371,
+    -72.682
+   ],
+   "flange_fk_mm": [
+    -189.485,
+    473.568,
+    -74.717
+   ],
+   "flange_err_mm": 0.0,
+   "flange_wpr_fk": [
+    -180.0,
+    -0.0,
+    39.125
+   ],
+   "cup_tip_fk_mm": [
+    -189.485,
+    473.568,
+    -325.0
+   ]
+  },
+  {
+   "q_urdf_deg": [
+    111.807,
+    29.599,
+    -36.03,
+    0.0,
+    -24.371,
+    287.318
+   ],
+   "q_pendant_deg": [
+    111.807,
+    29.599,
+    -65.629,
+    0.0,
+    -24.371,
+    287.318
+   ],
+   "flange_fk_mm": [
+    -189.485,
+    473.568,
+    -74.717
+   ],
+   "flange_err_mm": 0.0,
+   "flange_wpr_fk": [
+    -180.0,
+    -0.0,
+    39.125
+   ],
+   "cup_tip_fk_mm": [
+    -189.485,
+    473.568,
+    -325.0
+   ]
+  },
+  {
+   "q_urdf_deg": [
+    111.807,
+    29.599,
+    -36.03,
+    -180.0,
+    24.371,
+    107.318
+   ],
+   "q_pendant_deg": [
+    111.807,
+    29.599,
+    -65.629,
+    -180.0,
+    24.371,
+    107.318
+   ],
+   "flange_fk_mm": [
+    -189.485,
+    473.568,
+    -74.717
+   ],
+   "flange_err_mm": 0.0,
+   "flange_wpr_fk": [
+    -180.0,
+    -0.0,
+    39.125
+   ],
+   "cup_tip_fk_mm": [
+    -189.485,
+    473.568,
+    -325.0
+   ]
+  },
+  {
+   "q_urdf_deg": [
+    111.807,
+    29.599,
+    -36.03,
+    180.0,
+    24.371,
+    107.318
+   ],
+   "q_pendant_deg": [
+    111.807,
+    29.599,
+    -65.629,
+    180.0,
+    24.371,
+    107.318
+   ],
+   "flange_fk_mm": [
+    -189.485,
+    473.568,
+    -74.717
+   ],
+   "flange_err_mm": 0.0,
+   "flange_wpr_fk": [
+    -180.0,
+    -0.0,
+    39.125
+   ],
+   "cup_tip_fk_mm": [
+    -189.485,
+    473.568,
+    -325.0
+   ]
+  },
+  {
+   "q_urdf_deg": [
+    111.807,
+    29.599,
+    -36.03,
+    -180.0,
+    24.371,
+    -252.682
+   ],
+   "q_pendant_deg": [
+    111.807,
+    29.599,
+    -65.629,
+    -180.0,
+    24.371,
+    -252.682
+   ],
+   "flange_fk_mm": [
+    -189.485,
+    473.568,
+    -74.717
+   ],
+   "flange_err_mm": 0.0,
+   "flange_wpr_fk": [
+    -180.0,
+    -0.0,
+    39.125
+   ],
+   "cup_tip_fk_mm": [
+    -189.485,
+    473.568,
+    -325.0
+   ]
+  },
+  {
+   "q_urdf_deg": [
+    111.807,
+    29.599,
+    -36.03,
+    180.0,
+    24.371,
+    -252.682
+   ],
+   "q_pendant_deg": [
+    111.807,
+    29.599,
+    -65.629,
+    180.0,
+    24.371,
+    -252.682
+   ],
+   "flange_fk_mm": [
+    -189.485,
+    473.568,
+    -74.717
+   ],
+   "flange_err_mm": 0.0,
+   "flange_wpr_fk": [
+    -180.0,
+    -0.0,
+    39.125
+   ],
+   "cup_tip_fk_mm": [
+    -189.485,
+    473.568,
+    -325.0
+   ]
+  },
+  {
+   "q_urdf_deg": [
+    -68.193,
+    -44.074,
+    168.154,
+    -180.0,
+    -57.772,
+    -72.682
+   ],
+   "q_pendant_deg": [
+    -68.193,
+    -44.074,
+    212.228,
+    -180.0,
+    -57.772,
+    -72.682
+   ],
+   "flange_fk_mm": [
+    -189.485,
+    473.568,
+    -74.717
+   ],
+   "flange_err_mm": 0.0,
+   "flange_wpr_fk": [
+    180.0,
+    0.0,
+    39.125
+   ],
+   "cup_tip_fk_mm": [
+    -189.485,
+    473.568,
+    -325.0
+   ]
+  },
+  {
+   "q_urdf_deg": [
+    -68.193,
+    -44.074,
+    168.154,
+    180.0,
+    -57.772,
+    -72.682
+   ],
+   "q_pendant_deg": [
+    -68.193,
+    -44.074,
+    212.228,
+    180.0,
+    -57.772,
+    -72.682
+   ],
+   "flange_fk_mm": [
+    -189.485,
+    473.568,
+    -74.717
+   ],
+   "flange_err_mm": 0.0,
+   "flange_wpr_fk": [
+    180.0,
+    0.0,
+    39.125
+   ],
+   "cup_tip_fk_mm": [
+    -189.485,
+    473.568,
+    -325.0
+   ]
+  },
+  {
+   "q_urdf_deg": [
+    -68.193,
+    -44.074,
+    168.154,
+    -180.0,
+    -57.772,
+    287.318
+   ],
+   "q_pendant_deg": [
+    -68.193,
+    -44.074,
+    212.228,
+    -180.0,
+    -57.772,
+    287.318
+   ],
+   "flange_fk_mm": [
+    -189.485,
+    473.568,
+    -74.717
+   ],
+   "flange_err_mm": 0.0,
+   "flange_wpr_fk": [
+    180.0,
+    0.0,
+    39.125
+   ],
+   "cup_tip_fk_mm": [
+    -189.485,
+    473.568,
+    -325.0
+   ]
+  },
+  {
+   "q_urdf_deg": [
+    -68.193,
+    -44.074,
+    168.154,
+    180.0,
+    -57.772,
+    287.318
+   ],
+   "q_pendant_deg": [
+    -68.193,
+    -44.074,
+    212.228,
+    180.0,
+    -57.772,
+    287.318
+   ],
+   "flange_fk_mm": [
+    -189.485,
+    473.568,
+    -74.717
+   ],
+   "flange_err_mm": 0.0,
+   "flange_wpr_fk": [
+    180.0,
+    0.0,
+    39.125
+   ],
+   "cup_tip_fk_mm": [
+    -189.485,
+    473.568,
+    -325.0
+   ]
+  },
+  {
+   "q_urdf_deg": [
+    -68.193,
+    -44.074,
+    168.154,
+    0.0,
+    57.772,
+    107.318
+   ],
+   "q_pendant_deg": [
+    -68.193,
+    -44.074,
+    212.228,
+    0.0,
+    57.772,
+    107.318
+   ],
+   "flange_fk_mm": [
+    -189.485,
+    473.568,
+    -74.717
+   ],
+   "flange_err_mm": 0.0,
+   "flange_wpr_fk": [
+    180.0,
+    0.0,
+    39.125
+   ],
+   "cup_tip_fk_mm": [
+    -189.485,
+    473.568,
+    -325.0
+   ]
+  },
+  {
+   "q_urdf_deg": [
+    -68.193,
+    -44.074,
+    168.154,
+    0.0,
+    57.772,
+    -252.682
+   ],
+   "q_pendant_deg": [
+    -68.193,
+    -44.074,
+    212.228,
+    0.0,
+    57.772,
+    -252.682
+   ],
+   "flange_fk_mm": [
+    -189.485,
+    473.568,
+    -74.717
+   ],
+   "flange_err_mm": 0.0,
+   "flange_wpr_fk": [
+    180.0,
+    0.0,
+    39.125
+   ],
+   "cup_tip_fk_mm": [
+    -189.485,
+    473.568,
+    -325.0
+   ]
+  }
+ ],
+ "logged_expected_joints": [
+  {
+   "run": "20261205_020255",
+   "step": 1,
+   "target_cup_kit": [
+    -214.59,
+    373.11,
+    -214.6
+   ],
+   "flange_fk_from_expected_joints": [
+    -214.54,
+    373.1,
+    30.55
+   ],
+   "flange_minus_cup_xyz": [
+    0.05,
+    -0.01,
+    245.15
+   ]
+  },
+  {
+   "run": "20261205_020255",
+   "step": 3,
+   "target_cup_kit": [
+    -68.72,
+    438.27,
+    -214.6
+   ],
+   "flange_fk_from_expected_joints": [
+    -68.63,
+    438.27,
+    30.42
+   ],
+   "flange_minus_cup_xyz": [
+    0.09,
+    0.0,
+    245.02
+   ]
+  },
+  {
+   "run": "20261205_020912",
+   "step": 1,
+   "target_cup_kit": [
+    -214.82,
+    373.09,
+    -229.6
+   ],
+   "flange_fk_from_expected_joints": [
+    -214.72,
+    373.4,
+    15.65
+   ],
+   "flange_minus_cup_xyz": [
+    0.1,
+    0.31,
+    245.25
+   ]
+  },
+  {
+   "run": "20261205_020912",
+   "step": 2,
+   "target_cup_kit": [
+    -214.82,
+    373.09,
+    -279.6
+   ],
+   "flange_fk_from_expected_joints": [
+    -214.49,
+    373.02,
+    -34.7
+   ],
+   "flange_minus_cup_xyz": [
+    0.33,
+    -0.07,
+    244.9
+   ]
+  },
+  {
+   "run": "20261205_020912",
+   "step": 5,
+   "target_cup_kit": [
+    -214.82,
+    373.09,
+    -219.6
+   ],
+   "flange_fk_from_expected_joints": [
+    -214.35,
+    372.77,
+    25.25
+   ],
+   "flange_minus_cup_xyz": [
+    0.47,
+    -0.32,
+    244.85
+   ]
+  },
+  {
+   "run": "20261205_020912",
+   "step": 6,
+   "target_cup_kit": [
+    -214.82,
+    373.09,
+    -228.6
+   ],
+   "flange_fk_from_expected_joints": [
+    -214.63,
+    373.26,
+    16.27
+   ],
+   "flange_minus_cup_xyz": [
+    0.19,
+    0.17,
+    244.87
+   ]
+  },
+  {
+   "run": "20261205_020912",
+   "step": 7,
+   "target_cup_kit": [
+    -214.82,
+    373.09,
+    -278.6
+   ],
+   "flange_fk_from_expected_joints": [
+    -214.75,
+    373.46,
+    -33.65
+   ],
+   "flange_minus_cup_xyz": [
+    0.07,
+    0.37,
+    244.95
+   ]
+  },
+  {
+   "run": "20261205_020912",
+   "step": 10,
+   "target_cup_kit": [
+    -214.82,
+    373.09,
+    -218.6
+   ],
+   "flange_fk_from_expected_joints": [
+    -214.51,
+    373.04,
+    26.4
+   ],
+   "flange_minus_cup_xyz": [
+    0.31,
+    -0.05,
+    245.0
+   ]
+  },
+  {
+   "run": "20261205_020912",
+   "step": 11,
+   "target_cup_kit": [
+    -65.8,
+    436.35,
+    -229.6
+   ],
+   "flange_fk_from_expected_joints": [
+    -65.98,
+    436.27,
+    15.59
+   ],
+   "flange_minus_cup_xyz": [
+    -0.18,
+    -0.08,
+    245.19
+   ]
+  },
+  {
+   "run": "20261205_020912",
+   "step": 12,
+   "target_cup_kit": [
+    -65.8,
+    436.35,
+    -279.6
+   ],
+   "flange_fk_from_expected_joints": [
+    -65.97,
+    436.21,
+    -34.36
+   ],
+   "flange_minus_cup_xyz": [
+    -0.17,
+    -0.14,
+    245.24
+   ]
+  },
+  {
+   "run": "20261205_020912",
+   "step": 15,
+   "target_cup_kit": [
+    -65.8,
+    436.35,
+    -219.6
+   ],
+   "flange_fk_from_expected_joints": [
+    -65.97,
+    436.22,
+    25.33
+   ],
+   "flange_minus_cup_xyz": [
+    -0.17,
+    -0.13,
+    244.93
+   ]
+  },
+  {
+   "run": "20261205_020912",
+   "step": 16,
+   "target_cup_kit": [
+    -65.8,
+    436.35,
+    -228.6
+   ],
+   "flange_fk_from_expected_joints": [
+    -65.95,
+    436.11,
+    16.23
+   ],
+   "flange_minus_cup_xyz": [
+    -0.15,
+    -0.24,
+    244.83
+   ]
+  },
+  {
+   "run": "20261205_020912",
+   "step": 17,
+   "target_cup_kit": [
+    -65.8,
+    436.35,
+    -278.6
+   ],
+   "flange_fk_from_expected_joints": [
+    -65.96,
+    436.13,
+    -33.72
+   ],
+   "flange_minus_cup_xyz": [
+    -0.16,
+    -0.22,
+    244.88
+   ]
+  },
+  {
+   "run": "20261205_020912",
+   "step": 20,
+   "target_cup_kit": [
+    -65.8,
+    436.35,
+    -218.6
+   ],
+   "flange_fk_from_expected_joints": [
+    -66.02,
+    436.53,
+    26.49
+   ],
+   "flange_minus_cup_xyz": [
+    -0.22,
+    0.18,
+    245.09
+   ]
+  },
+  {
+   "run": "20261205_021712",
+   "step": 1,
+   "target_cup_kit": [
+    -215.1,
+    372.98,
+    -229.6
+   ],
+   "flange_fk_from_expected_joints": [
+    -215.37,
+    373.03,
+    15.65
+   ],
+   "flange_minus_cup_xyz": [
+    -0.27,
+    0.05,
+    245.25
+   ]
+  },
+  {
+   "run": "20261205_021712",
+   "step": 2,
+   "target_cup_kit": [
+    -215.1,
+    372.98,
+    -279.6
+   ],
+   "flange_fk_from_expected_joints": [
+    -215.14,
+    372.64,
+    -34.7
+   ],
+   "flange_minus_cup_xyz": [
+    -0.04,
+    -0.34,
+    244.9
+   ]
+  },
+  {
+   "run": "20261205_021712",
+   "step": 5,
+   "target_cup_kit": [
+    -215.1,
+    372.98,
+    -219.6
+   ],
+   "flange_fk_from_expected_joints": [
+    -215.35,
+    372.99,
+    25.15
+   ],
+   "flange_minus_cup_xyz": [
+    -0.25,
+    0.01,
+    244.75
+   ]
+  },
+  {
+   "run": "20261205_021712",
+   "step": 6,
+   "target_cup_kit": [
+    -215.1,
+    372.98,
+    -228.6
+   ],
+   "flange_fk_from_expected_joints": [
+    -215.28,
+    372.88,
+    16.27
+   ],
+   "flange_minus_cup_xyz": [
+    -0.18,
+    -0.1,
+    244.87
+   ]
+  },
+  {
+   "run": "20261205_021712",
+   "step": 7,
+   "target_cup_kit": [
+    -215.1,
+    372.98,
+    -278.6
+   ],
+   "flange_fk_from_expected_joints": [
+    -215.4,
+    373.08,
+    -33.65
+   ],
+   "flange_minus_cup_xyz": [
+    -0.3,
+    0.1,
+    244.95
+   ]
+  },
+  {
+   "run": "20261205_021712",
+   "step": 10,
+   "target_cup_kit": [
+    -215.1,
+    372.98,
+    -218.6
+   ],
+   "flange_fk_from_expected_joints": [
+    -215.16,
+    372.67,
+    26.4
+   ],
+   "flange_minus_cup_xyz": [
+    -0.06,
+    -0.31,
+    245.0
+   ]
+  },
+  {
+   "run": "20261205_021712",
+   "step": 11,
+   "target_cup_kit": [
+    -76.07,
+    434.86,
+    -229.6
+   ],
+   "flange_fk_from_expected_joints": [
+    -75.98,
+    435.34,
+    15.46
+   ],
+   "flange_minus_cup_xyz": [
+    0.09,
+    0.48,
+    245.06
+   ]
+  },
+  {
+   "run": "20261205_021712",
+   "step": 12,
+   "target_cup_kit": [
+    -76.07,
+    434.86,
+    -279.6
+   ],
+   "flange_fk_from_expected_joints": [
+    -75.96,
+    435.26,
+    -34.57
+   ],
+   "flange_minus_cup_xyz": [
+    0.11,
+    0.4,
+    245.03
+   ]
+  },
+  {
+   "run": "20261205_021712",
+   "step": 15,
+   "target_cup_kit": [
+    -76.07,
+    434.86,
+    -219.6
+   ],
+   "flange_fk_from_expected_joints": [
+    -75.85,
+    434.61,
+    25.33
+   ],
+   "flange_minus_cup_xyz": [
+    0.22,
+    -0.25,
+    244.93
+   ]
+  },
+  {
+   "run": "20261205_021712",
+   "step": 16,
+   "target_cup_kit": [
+    -76.07,
+    434.86,
+    -228.6
+   ],
+   "flange_fk_from_expected_joints": [
+    -75.83,
+    434.5,
+    16.23
+   ],
+   "flange_minus_cup_xyz": [
+    0.24,
+    -0.36,
+    244.83
+   ]
+  },
+  {
+   "run": "20261205_021712",
+   "step": 17,
+   "target_cup_kit": [
+    -76.07,
+    434.86,
+    -278.6
+   ],
+   "flange_fk_from_expected_joints": [
+    -75.84,
+    434.52,
+    -33.72
+   ],
+   "flange_minus_cup_xyz": [
+    0.23,
+    -0.34,
+    244.88
+   ]
+  },
+  {
+   "run": "20261205_021712",
+   "step": 20,
+   "target_cup_kit": [
+    -76.07,
+    434.86,
+    -218.6
+   ],
+   "flange_fk_from_expected_joints": [
+    -75.91,
+    434.92,
+    26.49
+   ],
+   "flange_minus_cup_xyz": [
+    0.16,
+    0.06,
+    245.09
+   ]
+  },
+  {
+   "run": "20261205_105225",
+   "step": 1,
+   "target_cup_kit": [
+    -230.79,
+    396.64,
+    -229.6
+   ],
+   "flange_fk_from_expected_joints": [
+    -231.07,
+    397.02,
+    15.52
+   ],
+   "flange_minus_cup_xyz": [
+    -0.28,
+    0.38,
+    245.12
+   ]
+  },
+  {
+   "run": "20261205_105354",
+   "step": 1,
+   "target_cup_kit": [
+    -67.96,
+    426.03,
+    -229.6
+   ],
+   "flange_fk_from_expected_joints": [
+    -68.23,
+    425.99,
+    15.53
+   ],
+   "flange_minus_cup_xyz": [
+    -0.27,
+    -0.04,
+    245.13
+   ]
+  },
+  {
+   "run": "20261205_105354",
+   "step": 6,
+   "target_cup_kit": [
+    -67.96,
+    426.03,
+    -228.6
+   ],
+   "flange_fk_from_expected_joints": [
+    -68.21,
+    425.83,
+    16.15
+   ],
+   "flange_minus_cup_xyz": [
+    -0.25,
+    -0.2,
+    244.75
+   ]
+  }
+ ],
+ "summary": {
+  "method": "IK of PR[21] (flange) with robot_lab lab/kinematics.py, then FK through urdf/lrmate200ic5l_cell.urdf parsed independently; also FK of the 'expected_joints' logged by realarm on 5 Dec",
+  "pr21_joint_solutions": 12,
+  "pr21_chosen_q_pendant_deg": [
+   111.807,
+   29.599,
+   -65.629,
+   0.0,
+   -24.371,
+   -72.682
+  ],
+  "pr21_flange_fk_err_mm": 0.0,
+  "pr21_cup_tip_fk_mm": [
+   -189.485,
+   473.568,
+   -325.0
+  ],
+  "logged_moves_checked": 29,
+  "logged_moves_note": "sends whose R[11] differs from the target (servo-shifted, joints are for the planned point) are skipped",
+  "logged_flange_minus_cup_z_mm": [
+   244.75,
+   245.25
+  ],
+  "logged_flange_minus_cup_xy_mm_max": 0.57,
+  "note": "the logged expected_joints are the kit's IK with ITS cup length (245 mm in hackathon_cell.json tool), so flange - cup Z there shows the kit's tool length, not the real 250.283; real joint angles were not read",
+  "real_joint_readback": "NOT AVAILABLE (no joint angles were read off the robot); PR[21] config N U T, 0, 0, 0"
+ }
+}

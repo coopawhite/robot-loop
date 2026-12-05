@@ -1,0 +1,58 @@
+{
+ "runs": [
+  {
+   "run": "20261205_020255_REAL_realcam_air_pick_20261205_020245",
+   "ok": true,
+   "completed": 5,
+   "total": 5,
+   "reason": "all steps done",
+   "max_readback_err_mm": 0.0,
+   "n_steps_planned": 5
+  },
+  {
+   "run": "20261205_020912_REAL_realcam_pick_20261205_020822",
+   "ok": true,
+   "completed": 21,
+   "total": 21,
+   "reason": "all steps done",
+   "max_readback_err_mm": 0.0,
+   "n_steps_planned": 5
+  },
+  {
+   "run": "20261205_021712_REAL_realcam_pick_20261205_021654",
+   "ok": true,
+   "completed": 17,
+   "total": 21,
+   "reason": "all steps done",
+   "max_readback_err_mm": 0.0,
+   "n_steps_planned": 5
+  },
+  {
+   "run": "20261205_105225_REAL_realcam_pick_20261205_105211",
+   "ok": false,
+   "completed": 1,
+   "total": 21,
+   "reason": "#2: the camera says the cup is 24.3 mm from the planned target (limit 20 mm): stopped (check the cameras / sheet2robot)",
+   "max_readback_err_mm": 0.001,
+   "n_steps_planned": 5
+  },
+  {
+   "run": "20261205_105354_REAL_realcam_pick_20261205_105346",
+   "ok": true,
+   "completed": 9,
+   "total": 11,
+   "reason": "all steps done",
+   "max_readback_err_mm": 0.0,
+   "n_steps_planned": 3
+  }
+ ],
+ "move_timing_fit": {
+  "n_moves": 39,
+  "overhead_s": 1.074,
+  "s_per_mm": 0.02652,
+  "effective_mm_per_s": 37.7
+ },
+ "n_moves": 39,
+ "n_servo_looks": 9,
+ "n_finds": 11
+}

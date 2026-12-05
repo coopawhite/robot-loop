@@ -1,0 +1,6 @@
+run,ok,completed,total,reason,max_readback_err_mm,n_steps_planned
+20261205_020255_REAL_realcam_air_pick_20261205_020245,True,5,5,all steps done,0.0,5
+20261205_020912_REAL_realcam_pick_20261205_020822,True,21,21,all steps done,0.0,5
+20261205_021712_REAL_realcam_pick_20261205_021654,True,17,21,all steps done,0.0,5
+20261205_105225_REAL_realcam_pick_20261205_105211,False,1,21,#2: the camera says the cup is 24.3 mm from the planned target (limit 20 mm): stopped (check the cameras / sheet2robot),0.001,5
+20261205_105354_REAL_realcam_pick_20261205_105346,True,9,11,all steps done,0.0,3

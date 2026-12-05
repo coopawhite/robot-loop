@@ -1,0 +1,98 @@
+#usda 1.0
+(
+    customLayerData = {
+        string frame = "FANUC WORLD, metres, Z up"
+        string generator = "build_cell.py"
+        string source = "cell_measured.json"
+    }
+    defaultPrim = "World"
+    metersPerUnit = 1
+    upAxis = "Z"
+)
+
+def Xform "World"
+{
+    def Xform "Cell" (
+        doc = "FANUC WORLD frame. In the Antioch build each env is lifted +0.33 m so the plate top is at Z 0: put this Xform under the env and translate it by (0, 0, 0.33)."
+    )
+    {
+        def Xform "RobotMount" (
+            doc = "robot base_link (mounting face) at WORLD Z -330 mm: add a reference to the LR Mate USD (e.g. robot_lab/asset/arm.usd, default prim /arm) or import urdf/lrmate200ic5l_cell.urdf"
+        )
+        {
+            matrix4d xformOp:transform = ( (1, 0, 0, 0), (0, 1, 0, 0), (0, 0, 1, 0), (0, 0, -0.33, 1) )
+            uniform token[] xformOpOrder = ["xformOp:transform"]
+        }
+
+        def Cube "Plate"
+        {
+            color3f[] primvars:displayColor = [(0.6, 0.6, 0.62)]
+            double size = 1
+            float3 xformOp:scale = (0.55, 0.81, 0.01)
+            double3 xformOp:translate = (-0.175, 0.285, -0.335)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+        }
+
+        def Xform "Sheet" (
+            doc = "sheet frame: x along ids 0->5, y down the sheet, z INTO the board. Apply an ArUco texture (realcam/sheet.py render_sheet) to the board's -z face for marker tests."
+        )
+        {
+            matrix4d xformOp:transform = ( (-0.9999994145253763, 0.0010821039250553824, 0, 0), (0.0010821039250553824, 0.9999994145253763, 0, 0), (0, 0, -1, 0), (0.020663, 0.291153, -0.325, 1) )
+            uniform token[] xformOpOrder = ["xformOp:transform"]
+
+            def Cube "Board"
+            {
+                color3f[] primvars:displayColor = [(0.95, 0.95, 0.95)]
+                double size = 1
+                float3 xformOp:scale = (0.42, 0.297, 0.005)
+                double3 xformOp:translate = (0.21, 0.1485, 0.0025)
+                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+            }
+        }
+
+        def Points "SheetMarkerCentres"
+        {
+            point3f[] points = [(-0.026782, 0.342204, -0.325), (-0.091782, 0.342275, -0.325), (-0.156782, 0.342345, -0.325), (-0.221782, 0.342415, -0.325), (-0.286782, 0.342486, -0.325), (-0.351782, 0.342556, -0.325), (-0.026711, 0.407204, -0.325), (-0.091711, 0.407275, -0.325), (-0.156711, 0.407345, -0.325), (-0.221711, 0.407415, -0.325), (-0.286711, 0.407486, -0.325), (-0.351711, 0.407556, -0.325), (-0.026641, 0.472204, -0.325), (-0.091641, 0.472275, -0.325), (-0.156641, 0.472345, -0.325), (-0.221641, 0.472415, -0.325), (-0.286641, 0.472486, -0.325), (-0.351641, 0.472556, -0.325), (-0.026571, 0.537204, -0.325), (-0.091571, 0.537275, -0.325), (-0.156571, 0.537345, -0.325), (-0.221571, 0.537415, -0.325), (-0.286571, 0.537486, -0.325), (-0.351571, 0.537556, -0.325)]
+            float[] widths = [0.004, 0.004, 0.004, 0.004, 0.004, 0.004, 0.004, 0.004, 0.004, 0.004, 0.004, 0.004, 0.004, 0.004, 0.004, 0.004, 0.004, 0.004, 0.004, 0.004, 0.004, 0.004, 0.004, 0.004]
+        }
+
+        def Xform "PR21_cup_tip"
+        {
+            matrix4d xformOp:transform = ( (0.7757711489673284, 0.6310143615084456, 0, 0), (0.6310143615084456, -0.7757711489673284, -1.2246467991473532e-16, 0), (-7.727697180373287e-17, 9.500456544537031e-17, -1, 0), (-0.18948500000000001, 0.473568, -0.325, 1) )
+            uniform token[] xformOpOrder = ["xformOp:transform"]
+        }
+
+        def Camera "CamA" (
+            doc = "pole camera A, 1920x1080, fx 1400.0 (ESTIMATE), pose MEASURED 20261205_104804; aperture units follow USD (tenths of a scene unit in the schema, but Isaac reads them as mm: only focal/aperture ratio matters)"
+        )
+        {
+            custom int2 cell:resolution = (1920, 1080)
+            float2 clippingRange = (0.01, 10)
+            float focalLength = 15.2797
+            float horizontalAperture = 20.955
+            float horizontalApertureOffset = 0
+            token projection = "perspective"
+            float verticalAperture = 11.7872
+            float verticalApertureOffset = 0
+            matrix4d xformOp:transform = ( (-0.954363, 0.297716, -0.02357, 0), (-0.271159, -0.830742, 0.48615, 0), (0.125154, 0.470355, 0.873558, 0), (0.044705, 0.726379, 0.457999, 1) )
+            uniform token[] xformOpOrder = ["xformOp:transform"]
+        }
+
+        def Camera "CamB" (
+            doc = "pole camera B, 1920x1080, fx 1400.0 (ESTIMATE), pose MEASURED 20261205_104804; aperture units follow USD (tenths of a scene unit in the schema, but Isaac reads them as mm: only focal/aperture ratio matters)"
+        )
+        {
+            custom int2 cell:resolution = (1920, 1080)
+            float2 clippingRange = (0.01, 10)
+            float focalLength = 15.2797
+            float horizontalAperture = 20.955
+            float horizontalApertureOffset = 0
+            token projection = "perspective"
+            float verticalAperture = 11.7872
+            float verticalApertureOffset = 0
+            matrix4d xformOp:transform = ( (-0.880468, -0.474105, 0.001229, 0), (0.415244, -0.7699, 0.484589, 0), (-0.228799, 0.427175, 0.874741, 0), (-0.421024, 0.720148, 0.472595, 1) )
+            uniform token[] xformOpOrder = ["xformOp:transform"]
+        }
+    }
+}
+
