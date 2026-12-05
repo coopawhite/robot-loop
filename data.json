@@ -1,12 +1,12 @@
 {
   "health": "ok",
-  "last_attempt": "2026-12-05T03:59:21Z",
-  "last_success": "2026-12-05T03:59:34Z",
+  "last_attempt": "2026-12-05T03:59:44Z",
+  "last_success": "2026-12-05T04:00:01Z",
   "error": null,
   "data": {
     "repo": "coopawhite/robot-loop",
     "main_sha": "c9950c16b2048515cc0dc9ed232f5ff7b97f6e9f",
-    "collected_at": "2026-12-05T03:59:34Z",
+    "collected_at": "2026-12-05T04:00:01Z",
     "issues": [
       {
         "number": 83,
@@ -33,13 +33,7 @@
         "requested_mentions": [
           "apilley1"
         ],
-        "inferred_owners": [
-          {
-            "login": "Hommus",
-            "basis": "Author of referencing open PR #140",
-            "url": "https://github.com/coopawhite/robot-loop/pull/140"
-          }
-        ]
+        "inferred_owners": []
       },
       {
         "number": 43,
@@ -211,13 +205,7 @@
         "summary": "The stack stream adds `task`, `level` and `stack_id` to each episode's bundle. `robot.episodes` needs them through `scripts/cloudflare/setup.sh streams`. `train` needs place corrections keyed by `kind@level` with a `press` value, and `report` needs the stack rate per policy version. See `docs/workstreams/learning.md`.",
         "references": [],
         "requested_mentions": [],
-        "inferred_owners": [
-          {
-            "login": "Hommus",
-            "basis": "Author of referencing open PR #140",
-            "url": "https://github.com/coopawhite/robot-loop/pull/140"
-          }
-        ]
+        "inferred_owners": []
       },
       {
         "number": 104,
@@ -659,41 +647,6 @@
     ],
     "pulls": [
       {
-        "number": 140,
-        "title": "feat: publish the arm laptop's saved attempts and train a real version from them",
-        "kind": "PR",
-        "url": "https://github.com/coopawhite/robot-loop/pull/140",
-        "author": "Hommus",
-        "assignees": [],
-        "labels": [
-          "stream:learning"
-        ],
-        "state": "open",
-        "created_at": "2026-12-05T03:58:42Z",
-        "updated_at": "2026-12-05T03:58:56Z",
-        "closed_at": null,
-        "merged_at": null,
-        "summary": "Gets real attempts from the arm laptop, which has no keys, into R2, the tables, Alloy and `train --source robot` (#83, #17). ## Gaps found - **Re-uploading the arm's folder duplicated everything.** `upload_bundles` re-sent every bundle each time, so copying the growing `runs/robot/telemetry` over again re-wrote R2 objects and added duplicate Worker rows. It now lists R2's manifests first and skips a bundle R2 already…",
-        "references": [
-          17,
-          83
-        ],
-        "requested_mentions": [],
-        "files": [
-          "docs/specs/pipeline.md",
-          "robot_loop/adapters/local.py",
-          "robot_loop/cmd/upload_bundles.py",
-          "tests/test_domain.py"
-        ],
-        "files_complete": true,
-        "mergeability": "mergeable",
-        "mergeable_state": "clean",
-        "draft": false,
-        "head": "feat/real-attempts-in",
-        "base": "main",
-        "head_sha": "6e3c2a5ae0779194af4c2c390de3a08774c96545"
-      },
-      {
         "number": 139,
         "title": "fix(stack): aim each level above 0 at the brick below as seen",
         "kind": "PR",
@@ -715,8 +668,8 @@
           "tests/test_stack.py"
         ],
         "files_complete": true,
-        "mergeability": "mergeable",
-        "mergeable_state": "clean",
+        "mergeability": "unknown",
+        "mergeable_state": "unknown",
         "draft": true,
         "head": "fix/aim-at-brick-below",
         "base": "main",
@@ -752,8 +705,8 @@
           "tests/test_sim.py"
         ],
         "files_complete": true,
-        "mergeability": "conflicting",
-        "mergeable_state": "dirty",
+        "mergeability": "unknown",
+        "mergeable_state": "unknown",
         "draft": true,
         "head": "perf/sim-steps",
         "base": "main",
@@ -802,8 +755,8 @@
           "tests/test_stack.py"
         ],
         "files_complete": true,
-        "mergeability": "conflicting",
-        "mergeable_state": "dirty",
+        "mergeability": "unknown",
+        "mergeable_state": "unknown",
         "draft": false,
         "head": "feat/collision-guard",
         "base": "main",
@@ -857,8 +810,8 @@
           "tests/test_sim.py"
         ],
         "files_complete": true,
-        "mergeability": "mergeable",
-        "mergeable_state": "clean",
+        "mergeability": "unknown",
+        "mergeable_state": "unknown",
         "draft": false,
         "head": "feat/sim-seen-error",
         "base": "main",
@@ -1201,8 +1154,8 @@
           "vendor/lr_mate_starter/event_2026-12-05/arm_log_midday/realarm_runs/README.md"
         ],
         "files_complete": true,
-        "mergeability": "conflicting",
-        "mergeable_state": "dirty",
+        "mergeability": "unknown",
+        "mergeable_state": "unknown",
         "draft": true,
         "head": "data/arm-log-2026-12-05",
         "base": "main",
@@ -1268,8 +1221,8 @@
           "vendor/lr_mate_starter/event_2026-12-05/buildloop/tests/test_buildloop_perception.py"
         ],
         "files_complete": true,
-        "mergeability": "mergeable",
-        "mergeable_state": "clean",
+        "mergeability": "unknown",
+        "mergeable_state": "unknown",
         "draft": true,
         "head": "feat/buildloop-kit",
         "base": "main",
@@ -1311,8 +1264,8 @@
           "tests/test_reliability.py"
         ],
         "files_complete": true,
-        "mergeability": "conflicting",
-        "mergeable_state": "dirty",
+        "mergeability": "unknown",
+        "mergeable_state": "unknown",
         "draft": true,
         "head": "micah/issue-42-reliability-dashboard",
         "base": "main",
@@ -1355,8 +1308,8 @@
           "tests/test_stack.py"
         ],
         "files_complete": true,
-        "mergeability": "unknown",
-        "mergeable_state": "unknown",
+        "mergeability": "conflicting",
+        "mergeable_state": "dirty",
         "draft": true,
         "head": "fix/stack-aim-park",
         "base": "main",
@@ -1415,8 +1368,8 @@
           "tests/test_stack.py"
         ],
         "files_complete": true,
-        "mergeability": "unknown",
-        "mergeable_state": "unknown",
+        "mergeability": "conflicting",
+        "mergeable_state": "dirty",
         "draft": true,
         "head": "feat/camera-correction-loop",
         "base": "main",
@@ -1452,8 +1405,8 @@
           "vendor/lr_mate_starter/python/robot_client.py"
         ],
         "files_complete": true,
-        "mergeability": "unknown",
-        "mergeable_state": "unknown",
+        "mergeability": "conflicting",
+        "mergeable_state": "dirty",
         "draft": true,
         "head": "fix/read-back-target-registers",
         "base": "main",
@@ -1461,6 +1414,36 @@
       }
     ],
     "recent": [
+      {
+        "number": 140,
+        "title": "feat: publish the arm laptop's saved attempts and train a real version from them",
+        "kind": "PR",
+        "url": "https://github.com/coopawhite/robot-loop/pull/140",
+        "author": "Hommus",
+        "assignees": [],
+        "labels": [
+          "stream:learning"
+        ],
+        "state": "merged",
+        "created_at": "2026-12-05T03:58:42Z",
+        "updated_at": "2026-12-05T03:59:28Z",
+        "closed_at": "2026-12-05T03:59:28Z",
+        "merged_at": "2026-12-05T03:59:28Z",
+        "summary": "Gets real attempts from the arm laptop, which has no keys, into R2, the tables, Alloy and `train --source robot` (#83, #17). ## Gaps found - **Re-uploading the arm's folder duplicated everything.** `upload_bundles` re-sent every bundle each time, so copying the growing `runs/robot/telemetry` over again re-wrote R2 objects and added duplicate Worker rows. It now lists R2's manifests first and skips a bundle R2 already…",
+        "references": [
+          17,
+          83
+        ],
+        "requested_mentions": [],
+        "files": [],
+        "files_complete": true,
+        "mergeability": "unknown",
+        "mergeable_state": "unknown",
+        "draft": false,
+        "head": "feat/real-attempts-in",
+        "base": "main",
+        "head_sha": "6e3c2a5ae0779194af4c2c390de3a08774c96545"
+      },
       {
         "number": 138,
         "title": "fix(dashboard): relay PR activity through a read-only workflow",
@@ -6052,27 +6035,6 @@
     ],
     "overlaps": [
       {
-        "left": 140,
-        "right": 100,
-        "files": [
-          "tests/test_domain.py"
-        ]
-      },
-      {
-        "left": 140,
-        "right": 107,
-        "files": [
-          "tests/test_domain.py"
-        ]
-      },
-      {
-        "left": 140,
-        "right": 50,
-        "files": [
-          "tests/test_domain.py"
-        ]
-      },
-      {
         "left": 139,
         "right": 100,
         "files": [
@@ -7254,7 +7216,6 @@
           20
         ],
         "open_prs": [
-          140,
           100,
           107,
           37,
@@ -7941,7 +7902,6 @@
           19
         ],
         "open_prs": [
-          140,
           107,
           80
         ],
@@ -8157,13 +8117,7 @@
         "summary": "The stack stream adds `task`, `level` and `stack_id` to each episode's bundle. `robot.episodes` needs them through `scripts/cloudflare/setup.sh streams`. `train` needs place corrections keyed by `kind@level` with a `press` value, and `report` needs the stack rate per policy version. See `docs/workstreams/learning.md`.",
         "references": [],
         "requested_mentions": [],
-        "inferred_owners": [
-          {
-            "login": "Hommus",
-            "basis": "Author of referencing open PR #140",
-            "url": "https://github.com/coopawhite/robot-loop/pull/140"
-          }
-        ]
+        "inferred_owners": []
       },
       {
         "number": 36,
