@@ -32,7 +32,9 @@ def run(tmp_path, args, delete_status="204"):
     bin_dir, log = tmp_path / "bin", tmp_path / "log"
     bin_dir.mkdir()
     (bin_dir / "curl").write_text(CURL)
-    (bin_dir / "wrangler").write_text('#!/usr/bin/env bash\necho "wrangler $*" >> "$LOG"\n')
+    (bin_dir / "wrangler").write_text(
+        '#!/usr/bin/env bash\necho "wrangler $*" >> "$LOG"\n'
+    )
     for f in bin_dir.iterdir():
         f.chmod(0o755)
     env = {
@@ -41,10 +43,24 @@ def run(tmp_path, args, delete_status="204"):
         "LOG": str(log),
         "DELETE_STATUS": delete_status,
         "WRANGLER": str(bin_dir / "wrangler"),
-        **{k: "x" for k in ("R2_ACCOUNT_ID", "R2_ACCESS_KEY_ID", "R2_SECRET_ACCESS_KEY", "R2_BUCKET")},
+        **{
+            k: "x"
+            for k in (
+                "R2_ACCOUNT_ID",
+                "R2_ACCESS_KEY_ID",
+                "R2_SECRET_ACCESS_KEY",
+                "R2_BUCKET",
+            )
+        },
         "WRANGLER_BASIN_SQL_AUTH_TOKEN": "x",
     }
-    done = subprocess.run(["bash", str(SCRIPT), *args], env=env, capture_output=True, text=True, check=False)
+    done = subprocess.run(
+        ["bash", str(SCRIPT), *args],
+        env=env,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
     return done.returncode, log.read_text()
 
 
@@ -60,7 +76,9 @@ def run(tmp_path, args, delete_status="204"):
         (["sinks", "--drop-tables"], "404", 0, True, True),
     ],
 )
-def test_tables_are_dropped_only_when_asked_and_sinks_only_follow_a_drop(tmp_path, args, delete_status, code, deletes, creates):
+def test_tables_are_dropped_only_when_asked_and_sinks_only_follow_a_drop(
+    tmp_path, args, delete_status, code, deletes, creates
+):
     returncode, log = run(tmp_path, args, delete_status)
     assert returncode == code
     assert ("DELETE " in log) == deletes
