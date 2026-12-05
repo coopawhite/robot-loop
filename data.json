@@ -1,13 +1,36 @@
 {
   "health": "ok",
-  "last_attempt": "2026-12-05T04:29:47Z",
-  "last_success": "2026-12-05T04:30:06Z",
+  "last_attempt": "2026-12-05T04:30:32Z",
+  "last_success": "2026-12-05T04:30:48Z",
   "error": null,
   "data": {
     "repo": "coopawhite/robot-loop",
     "main_sha": "a79cb7f48457131205150f2a19a508a29fff07e2",
-    "collected_at": "2026-12-05T04:30:06Z",
+    "collected_at": "2026-12-05T04:30:48Z",
     "issues": [
+      {
+        "number": 165,
+        "title": "Recover dashboard collection failures and coalesce activity bursts",
+        "kind": "Issue",
+        "url": "https://github.com/coopawhite/robot-loop/issues/165",
+        "author": "SamualAllan",
+        "assignees": [
+          "SamualAllan"
+        ],
+        "labels": [
+          "bug",
+          "stream:pitch"
+        ],
+        "state": "open",
+        "created_at": "2026-12-05T04:30:19Z",
+        "updated_at": "2026-12-05T04:30:21Z",
+        "closed_at": null,
+        "merged_at": null,
+        "summary": "The shared collector has repeatedly failed since 04:14Z while preserving its last-good snapshot. A live diagnostic reports the Actions token still has its full 5,000-request allowance, and collection succeeds using the local authenticated CLI; I am isolating the runner-side API failure with sanitized diagnostics and will add bounded event coalescing so bursts do not launch redundant full collections. Recovery will be…",
+        "references": [],
+        "requested_mentions": [],
+        "inferred_owners": []
+      },
       {
         "number": 68,
         "title": "Sample the khaki band with the colour locked",
@@ -6021,6 +6044,13 @@
     "comment_count": 402,
     "activity": [
       {
+        "kind": "Issue opened",
+        "author": "SamualAllan",
+        "timestamp": "2026-12-05T04:30:19Z",
+        "summary": "#165 Recover dashboard collection failures and coalesce activity bursts",
+        "url": "https://github.com/coopawhite/robot-loop/issues/165"
+      },
+      {
         "kind": "Issue/PR comment",
         "author": "coopawhite",
         "timestamp": "2026-12-05T04:29:29Z",
@@ -6712,13 +6742,6 @@
         "timestamp": "2026-12-05T03:45:29Z",
         "summary": "v3 eval passed in the shared robot-loop project (robot-loop · …d93202ad, org org_HnzN6KJUhcYpReO2). Ran from commit `a3ed45d`, which contains `dc0e0af` (#111). Policy `policies/v3.json` (version 3). Published 95 bundles, 0 failed. Run `e9e2529d2a0645688554389dc1fdf539` https://console.antioch.com/scenarios/e9e2529d2a0645688554389dc1fdf539?org_id=org_HnzN6KJUhcYpReO2 Stack rate 3.3% (1 of 30 stack runs built the tower…",
         "url": "https://github.com/coopawhite/robot-loop/issues/43#issuecomment-7431313909"
-      },
-      {
-        "kind": "Issue/PR comment",
-        "author": "coopawhite",
-        "timestamp": "2026-12-05T03:44:20Z",
-        "summary": "**Review at a0739424: fix first.** SamualAllan's findings are cleared. The three in https://github.com/coopawhite/robot-loop/issues/73#issuecomment-7430984031 are still open at this head: 1. **The plan points the camera into the rail.** `TURN_HEIGHT_MM = 200` puts the camera centre at about 305 mm, inside the rail band. `wrist(90)` returns -90, which points the camera toward +Y. On the real `calibration/robot.json`, …",
-        "url": "https://github.com/coopawhite/robot-loop/pull/100#issuecomment-7431299985"
       }
     ],
     "overlaps": [
@@ -8791,6 +8814,7 @@
         "phases": "Collect comparable outcomes → explain limitations → present evidence-backed demo.",
         "state": "Open issues remain",
         "issues": [
+          165,
           164,
           42,
           129,
@@ -8802,7 +8826,8 @@
           90,
           42,
           94,
-          164
+          164,
+          165
         ],
         "prs": [
           150,
