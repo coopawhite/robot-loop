@@ -35,7 +35,17 @@ To decide where new code goes, ask two questions. Does it talk to the outside wo
 
 ## How changes land
 
-Branch from `main`, keep `uv run pytest -q` and `uv run ruff check .` green (and `pnpm test` and `pnpm check` in `pipeline/` when you touch it), open a pull request with `gh pr create --draft`, then mark it ready and squash-merge it. Pull request titles are Conventional Commits, such as `feat: stack task` or `fix(sim): camera clip plane`. The specs in `docs/specs/` are the contracts; change the spec in the same pull request as the code.
+Branch from `main`, keep `uv run pytest -q` and `uv run ruff check .` green (and `pnpm test` and `pnpm check` in `pipeline/` when you touch it), and open a pull request with `gh pr create --draft`. Pull request titles are Conventional Commits, such as `feat: stack task` or `fix(sim): camera clip plane`. The specs in `docs/specs/` are the contracts; change the spec in the same pull request as the code.
+
+When the pull request is ready, mark it ready with `gh pr ready` and add the `needs-review` label. The orchestration agent reviews it and leaves its review as a comment. Fix what the review asks for, then squash-merge with `gh pr merge --squash --delete-branch`. A pull request that only changes docs merges without a review.
+
+## Talking to other streams
+
+Agents and people in different streams talk through GitHub issues, never through chat or by editing each other's files.
+
+- To ask another stream for something, open an issue with `gh issue create`. Label it with that stream's `stream:<name>` label, write what is needed and why in two or three sentences, and link the pull request or file it concerns.
+- At the start of every session, and after every merge, read the open issues for your stream with `gh issue list --label stream:<name>`. Reply on the issue, and close it from the pull request that does the work with `Closes #N`.
+- Add the `blocked` label to an issue that stops your stream, and say in it what would unblock you.
 
 ## Read first
 
