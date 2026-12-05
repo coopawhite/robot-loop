@@ -104,9 +104,9 @@ def main():
                     run(*args, batch_id=batch_id)
             else:
                 tower = stack.Tower(
-                stack.ORDER, cal.stack, cal.targets, block_file.load(), cal.park,
-                tuple(tuple(map(float, c)) for c in vision.sheet_corners(cal)),
-            )
+                    stack.ORDER, cal.stack, cal.targets, block_file.load(), cal.park,
+                    tuple(tuple(map(float, c)) for c in vision.sheet_corners(cal)),
+                )
                 if a.auto:
                     print(f"Create {stop} to stop after the current stack and unstack cycle.")
                     run_stack_auto(body, policy, tower, a.n or 1, explore_mm, source, rng, keep, *sinks,
