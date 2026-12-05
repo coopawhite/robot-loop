@@ -1,12 +1,12 @@
 {
   "health": "ok",
-  "last_attempt": "2026-12-05T06:53:33Z",
-  "last_success": "2026-12-05T06:54:06Z",
+  "last_attempt": "2026-12-05T06:58:42Z",
+  "last_success": "2026-12-05T06:59:04Z",
   "error": null,
   "data": {
     "repo": "coopawhite/robot-loop",
-    "main_sha": "9b5764fced6994fa715bbc950bd1043a6d812a87",
-    "collected_at": "2026-12-05T06:54:06Z",
+    "main_sha": "856d368d8663764f17424ebc513e7aacdff8eb60",
+    "collected_at": "2026-12-05T06:59:04Z",
     "issues": [
       {
         "number": 54,
@@ -133,11 +133,6 @@
         ],
         "requested_mentions": [],
         "inferred_owners": [
-          {
-            "login": "Hommus",
-            "basis": "Author of referencing open PR #264",
-            "url": "https://github.com/coopawhite/robot-loop/pull/264"
-          },
           {
             "login": "Hommus",
             "basis": "Author of referencing open PR #107",
@@ -381,16 +376,6 @@
         ],
         "requested_mentions": [],
         "inferred_owners": [
-          {
-            "login": "Hommus",
-            "basis": "Author of referencing open PR #264",
-            "url": "https://github.com/coopawhite/robot-loop/pull/264"
-          },
-          {
-            "login": "Hommus",
-            "basis": "Author of referencing open PR #262",
-            "url": "https://github.com/coopawhite/robot-loop/pull/262"
-          },
           {
             "login": "Hommus",
             "basis": "Author of referencing open PR #247",
@@ -1335,85 +1320,40 @@
     ],
     "pulls": [
       {
-        "number": 264,
-        "title": "feat: triage after every finished run",
+        "number": 265,
+        "title": "feat(sim): stand each local cycle somewhere new",
         "kind": "PR",
-        "url": "https://github.com/coopawhite/robot-loop/pull/264",
-        "author": "Hommus",
-        "assignees": [],
-        "labels": [
-          "stream:learning"
+        "url": "https://github.com/coopawhite/robot-loop/pull/265",
+        "author": "micahvdk",
+        "assignees": [
+          "micahvdk"
         ],
+        "labels": [],
         "state": "open",
-        "created_at": "2026-12-05T06:51:06Z",
-        "updated_at": "2026-12-05T06:53:23Z",
+        "created_at": "2026-12-05T06:57:29Z",
+        "updated_at": "2026-12-05T06:57:31Z",
         "closed_at": null,
         "merged_at": null,
-        "summary": "Refs #242 The failure loop now runs after every finished run instead of on demand: new finished run → publish it (R2 + Alloy, as `sync_sim` does) → OpenAI triage on the new failures → A/B of the top fix on Antioch → regression suite gate (#244) → draft PR for a winning policy, or a comment on #104. ## What it does - **`robot_loop/cmd/triage_loop.py`** is a watcher. Every 60 s it lists the team's completed `lrmate_bat…",
-        "references": [
-          104,
-          242,
-          244,
-          248,
-          259
-        ],
+        "summary": "## Why `policies/v16.json` built 30 of 30 towers on one arrangement of the free spots, with a release that snaps a brick onto the studs. The arm's bricks do not stand there twice, and its measured landings scatter by about 6.5 mm. ## Changes - Each MuJoCo cycle stands the bricks somewhere new on the sheet. The seed draws that sequence once, so every policy faces the same layouts, and a miss does not move the next cyc…",
+        "references": [],
         "requested_mentions": [],
         "files": [
           "AGENTS.md",
-          "docs/specs/sim.md",
-          "robot_loop/adapters/antioch.py",
+          "docs/local-cell-progress.md",
+          "robot_loop/adapters/AGENTS.md",
+          "robot_loop/adapters/isaac/body.py",
+          "robot_loop/adapters/mujoco/body.py",
           "robot_loop/cmd/AGENTS.md",
-          "robot_loop/cmd/suite.py",
-          "robot_loop/cmd/triage.py",
-          "robot_loop/cmd/triage_loop.py",
-          "robot_loop/domain/suite.py",
-          "robot_loop/domain/triage_loop.py",
-          "sim/AGENTS.md",
-          "sim/lrmate.py",
-          "tests/test_suite.py",
-          "tests/test_triage.py",
-          "tests/test_triage_loop.py"
+          "robot_loop/cmd/run_mujoco.py",
+          "tests/test_mujoco.py"
         ],
         "files_complete": true,
         "mergeability": "mergeable",
         "mergeable_state": "clean",
-        "draft": false,
-        "head": "feat/triage-after-every-run",
+        "draft": true,
+        "head": "feat/arm-landing",
         "base": "main",
-        "head_sha": "ec5c17d32b2bd8f0ccbc44311a70497843a1e766"
-      },
-      {
-        "number": 262,
-        "title": "data: first regression suite on v14",
-        "kind": "PR",
-        "url": "https://github.com/coopawhite/robot-loop/pull/262",
-        "author": "Hommus",
-        "assignees": [],
-        "labels": [
-          "stream:learning"
-        ],
-        "state": "open",
-        "created_at": "2026-12-05T06:45:15Z",
-        "updated_at": "2026-12-05T06:53:17Z",
-        "closed_at": null,
-        "merged_at": null,
-        "summary": "Refs #242 The first `robot_loop.cmd.suite` run, on the incumbent `policies/v14.json`, so later candidates have a gate to beat. Each of the six cells ran 5 stack runs (`--n 5 --timeout 30m`) on one session. The suite appended these rows to `docs/suite.md` itself, reading the records through #259's `record()` fix, with no manual edits. It published the two seed-7 (training-bank) runs to R2 and Alloy: 6 and 8 bundles, 0…",
-        "references": [
-          242,
-          252,
-          259
-        ],
-        "requested_mentions": [],
-        "files": [
-          "docs/suite.md"
-        ],
-        "files_complete": true,
-        "mergeability": "mergeable",
-        "mergeable_state": "clean",
-        "draft": false,
-        "head": "data/suite-v14",
-        "base": "main",
-        "head_sha": "2ee02f2bbc1127b7e0097376d52b0612bbb912b6"
+        "head_sha": "be8e5118a3afb4502a6cbf1cacd9b8423c904961"
       },
       {
         "number": 263,
@@ -1488,8 +1428,8 @@
           "tests/test_robot.py"
         ],
         "files_complete": true,
-        "mergeability": "mergeable",
-        "mergeable_state": "clean",
+        "mergeability": "conflicting",
+        "mergeable_state": "dirty",
         "draft": false,
         "head": "feat/vla-planner",
         "base": "main",
@@ -1541,8 +1481,8 @@
           "tests/test_suite.py"
         ],
         "files_complete": true,
-        "mergeability": "mergeable",
-        "mergeable_state": "clean",
+        "mergeability": "unknown",
+        "mergeable_state": "unknown",
         "draft": false,
         "head": "feat/sim-physics-randomisation",
         "base": "main",
@@ -1593,8 +1533,8 @@
           "tests/test_teaching_candidates.py"
         ],
         "files_complete": true,
-        "mergeability": "mergeable",
-        "mergeable_state": "clean",
+        "mergeability": "unknown",
+        "mergeable_state": "unknown",
         "draft": false,
         "head": "codex/teaching-candidates",
         "base": "main",
@@ -1628,8 +1568,8 @@
           "site/public/timeline.json"
         ],
         "files_complete": true,
-        "mergeability": "mergeable",
-        "mergeable_state": "clean",
+        "mergeability": "unknown",
+        "mergeable_state": "unknown",
         "draft": true,
         "head": "feat/timeline-readable",
         "base": "main",
@@ -1732,8 +1672,8 @@
           "tests/test_stack.py"
         ],
         "files_complete": true,
-        "mergeability": "conflicting",
-        "mergeable_state": "dirty",
+        "mergeability": "unknown",
+        "mergeable_state": "unknown",
         "draft": true,
         "head": "reseat-parallel",
         "base": "main",
@@ -1761,8 +1701,8 @@
           "calibration/robot.json"
         ],
         "files_complete": true,
-        "mergeability": "mergeable",
-        "mergeable_state": "clean",
+        "mergeability": "unknown",
+        "mergeable_state": "unknown",
         "draft": true,
         "head": "data/spots-follow-sheet",
         "base": "main",
@@ -1813,8 +1753,8 @@
           "tests/test_sim.py"
         ],
         "files_complete": true,
-        "mergeability": "mergeable",
-        "mergeable_state": "clean",
+        "mergeability": "unknown",
+        "mergeable_state": "unknown",
         "draft": false,
         "head": "codex/sorting-rgb",
         "base": "main",
@@ -1856,8 +1796,8 @@
           "tests/test_bandit.py"
         ],
         "files_complete": true,
-        "mergeability": "conflicting",
-        "mergeable_state": "dirty",
+        "mergeability": "unknown",
+        "mergeable_state": "unknown",
         "draft": false,
         "head": "feat/rl-place-penalty",
         "base": "main",
@@ -1930,8 +1870,8 @@
           "sim/rl.py"
         ],
         "files_complete": true,
-        "mergeability": "mergeable",
-        "mergeable_state": "clean",
+        "mergeability": "unknown",
+        "mergeable_state": "unknown",
         "draft": true,
         "head": "explore/153-near-miss-margins",
         "base": "main",
@@ -1977,8 +1917,8 @@
           "tests/test_reliability.py"
         ],
         "files_complete": true,
-        "mergeability": "conflicting",
-        "mergeable_state": "dirty",
+        "mergeability": "unknown",
+        "mergeable_state": "unknown",
         "draft": false,
         "head": "explore/152-honest-nines",
         "base": "main",
@@ -2046,8 +1986,8 @@
           "tests/test_stack.py"
         ],
         "files_complete": true,
-        "mergeability": "conflicting",
-        "mergeable_state": "dirty",
+        "mergeability": "unknown",
+        "mergeable_state": "unknown",
         "draft": false,
         "head": "fix/place-turns-with-grip",
         "base": "main",
@@ -2088,8 +2028,8 @@
           "tests/test_fault_study.py"
         ],
         "files_complete": true,
-        "mergeability": "conflicting",
-        "mergeable_state": "dirty",
+        "mergeability": "unknown",
+        "mergeable_state": "unknown",
         "draft": true,
         "head": "explore/154-fault-injection",
         "base": "main",
@@ -2143,8 +2083,8 @@
           "tests/test_sim.py"
         ],
         "files_complete": true,
-        "mergeability": "conflicting",
-        "mergeable_state": "dirty",
+        "mergeability": "unknown",
+        "mergeable_state": "unknown",
         "draft": false,
         "head": "feat/sim-seen-error",
         "base": "main",
@@ -2203,8 +2143,8 @@
           "tests/test_dashboard.py"
         ],
         "files_complete": true,
-        "mergeability": "mergeable",
-        "mergeable_state": "clean",
+        "mergeability": "unknown",
+        "mergeable_state": "unknown",
         "draft": false,
         "head": "feat/live-robot-panel",
         "base": "main",
@@ -2298,8 +2238,8 @@
           "tests/test_sync_sim.py"
         ],
         "files_complete": true,
-        "mergeability": "conflicting",
-        "mergeable_state": "dirty",
+        "mergeability": "unknown",
+        "mergeable_state": "unknown",
         "draft": false,
         "head": "feat/alloy-delivery-audit",
         "base": "main",
@@ -2348,8 +2288,8 @@
           "tests/test_stack.py"
         ],
         "files_complete": true,
-        "mergeability": "conflicting",
-        "mergeable_state": "dirty",
+        "mergeability": "unknown",
+        "mergeable_state": "unknown",
         "draft": false,
         "head": "feat/collision-guard",
         "base": "main",
@@ -2692,8 +2632,8 @@
           "vendor/lr_mate_starter/event_2026-12-05/arm_log_midday/realarm_runs/README.md"
         ],
         "files_complete": true,
-        "mergeability": "conflicting",
-        "mergeable_state": "dirty",
+        "mergeability": "unknown",
+        "mergeable_state": "unknown",
         "draft": true,
         "head": "data/arm-log-2026-12-05",
         "base": "main",
@@ -2759,8 +2699,8 @@
           "vendor/lr_mate_starter/event_2026-12-05/buildloop/tests/test_buildloop_perception.py"
         ],
         "files_complete": true,
-        "mergeability": "mergeable",
-        "mergeable_state": "clean",
+        "mergeability": "unknown",
+        "mergeable_state": "unknown",
         "draft": true,
         "head": "feat/buildloop-kit",
         "base": "main",
@@ -2802,8 +2742,8 @@
           "tests/test_reliability.py"
         ],
         "files_complete": true,
-        "mergeability": "conflicting",
-        "mergeable_state": "dirty",
+        "mergeability": "unknown",
+        "mergeable_state": "unknown",
         "draft": true,
         "head": "micah/issue-42-reliability-dashboard",
         "base": "main",
@@ -2952,6 +2892,69 @@
       }
     ],
     "recent": [
+      {
+        "number": 264,
+        "title": "feat: triage after every finished run",
+        "kind": "PR",
+        "url": "https://github.com/coopawhite/robot-loop/pull/264",
+        "author": "Hommus",
+        "assignees": [],
+        "labels": [
+          "stream:learning"
+        ],
+        "state": "merged",
+        "created_at": "2026-12-05T06:51:06Z",
+        "updated_at": "2026-12-05T06:58:30Z",
+        "closed_at": "2026-12-05T06:55:23Z",
+        "merged_at": "2026-12-05T06:55:23Z",
+        "summary": "Refs #242 The failure loop now runs after every finished run instead of on demand: new finished run → publish it (R2 + Alloy, as `sync_sim` does) → OpenAI triage on the new failures → A/B of the top fix on Antioch → regression suite gate (#244) → draft PR for a winning policy, or a comment on #104. ## What it does - **`robot_loop/cmd/triage_loop.py`** is a watcher. Every 60 s it lists the team's completed `lrmate_bat…",
+        "references": [
+          104,
+          242,
+          244,
+          248,
+          259
+        ],
+        "requested_mentions": [],
+        "files": [],
+        "files_complete": true,
+        "mergeability": "unknown",
+        "mergeable_state": "unknown",
+        "draft": false,
+        "head": "feat/triage-after-every-run",
+        "base": "main",
+        "head_sha": "ec5c17d32b2bd8f0ccbc44311a70497843a1e766"
+      },
+      {
+        "number": 262,
+        "title": "data: first regression suite on v14 and v16",
+        "kind": "PR",
+        "url": "https://github.com/coopawhite/robot-loop/pull/262",
+        "author": "Hommus",
+        "assignees": [],
+        "labels": [
+          "stream:learning"
+        ],
+        "state": "merged",
+        "created_at": "2026-12-05T06:45:15Z",
+        "updated_at": "2026-12-05T06:54:55Z",
+        "closed_at": "2026-12-05T06:54:49Z",
+        "merged_at": "2026-12-05T06:54:48Z",
+        "summary": "Refs #242 These are the first `robot_loop.cmd.suite` runs: the incumbent `policies/v14.json`, then `policies/v16.json` (MuJoCo-trained) gated against it with `--incumbent 14`. Each of the six cells ran 5 stack runs (`--n 5 --timeout 30m`), and all twelve runs were on one session. The suite appended the rows to `docs/suite.md` itself, reading the records through #259's `record()` fix, with no manual edits. It publishe…",
+        "references": [
+          242,
+          259
+        ],
+        "requested_mentions": [],
+        "files": [],
+        "files_complete": true,
+        "mergeability": "unknown",
+        "mergeable_state": "unknown",
+        "draft": false,
+        "head": "data/suite-v14",
+        "base": "main",
+        "head_sha": "2ee02f2bbc1127b7e0097376d52b0612bbb912b6"
+      },
       {
         "number": 35,
         "title": "Read the target registers back before each move (a register write was silently ignored on the real arm)",
@@ -8270,6 +8273,24 @@
       {
         "kind": "Issue/PR comment",
         "number": 264,
+        "author": "SamualAllan",
+        "url": "https://github.com/coopawhite/robot-loop/pull/264#issuecomment-7433770499",
+        "summary": "Additional executed gate blocker on merged main `856d368`, `cmd/suite.py:gate` + `domain/suite.py:gate`: **one successful training cell can satisfy the whole regression gate when the incumbent table is incomplete.** Mocked the actual command boundary with all six submitted run IDs: `7/look/jittered/nominal` has 5/5 towers and 5/5 level-0 placements; the other five records are errored with empty results. Starting with…",
+        "created_at": "2026-12-05T06:58:30Z",
+        "updated_at": "2026-12-05T06:58:30Z"
+      },
+      {
+        "kind": "Issue/PR comment",
+        "number": 264,
+        "author": "SamualAllan",
+        "url": "https://github.com/coopawhite/robot-loop/pull/264#issuecomment-7433730786",
+        "summary": "Two executed failure-path findings at `ec5c17d`, `robot_loop/cmd/triage_loop.py`: 1. **Failed work is permanently acknowledged.** `step()` saves new IDs in `seen` (and settled robot bundles in `robot`) before `round_()` succeeds. `round_()` also ignores `sync_all()`'s returned failed IDs. Using your mocked loop fixture, make the first sync either raise or return `[\"a\"]`, then restart against the saved checkpoint with…",
+        "created_at": "2026-12-05T06:55:14Z",
+        "updated_at": "2026-12-05T06:55:14Z"
+      },
+      {
+        "kind": "Issue/PR comment",
+        "number": 264,
         "author": "Hommus",
         "url": "https://github.com/coopawhite/robot-loop/pull/264#issuecomment-7433708094",
         "summary": "Added a session fallback (ec5c17d). If `antioch session new` fails because the login's session limit is full, the loop queues its A/B and suite runs on the login's ready session from `antioch session list` (state `running`, access_phase `ready`), and never releases a session it didn't start. New tests: `test_the_ready_session_is_a_running_one_that_takes_runs` and `test_with_the_logins_sessions_full_the_ab_queues_on_i…",
@@ -9148,28 +9169,31 @@
         "summary": "## Coordinator handoff · 5 Dec 2026 The current hypothesis is task-supplied graded feedback, with the fixed brick threshold and double weighting retired. At 60 training episodes, grading improved synthetic servo docking from 24.45% to 28.65% and mobile route selection from 55.83% to 63.20% on the paired holdouts. Clearance-only ranking missed the arrival deadline and fell to 11.03%. [Draft #184](https://github.com/co…",
         "created_at": "2026-12-05T05:48:58Z",
         "updated_at": "2026-12-05T05:48:58Z"
-      },
-      {
-        "kind": "Issue/PR comment",
-        "number": 152,
-        "author": "Hommus",
-        "url": "https://github.com/coopawhite/robot-loop/issues/152#issuecomment-7432900163",
-        "summary": "## Coordinator handoff · 5 Dec 2026 [Paired evaluator #182](https://github.com/coopawhite/robot-loop/pull/182) exercised the same gate on fresh fake stacking, archived sorting, and synthetic inspection. It exposed the sorting candidate's regression after removal of the learned camera bias. [Sandbox feedback #225](https://github.com/coopawhite/robot-loop/pull/225) adds train → evaluate → choose for local teaching and …",
-        "created_at": "2026-12-05T05:48:56Z",
-        "updated_at": "2026-12-05T05:48:56Z"
-      },
-      {
-        "kind": "Issue/PR comment",
-        "number": 151,
-        "author": "Hommus",
-        "url": "https://github.com/coopawhite/robot-loop/issues/151#issuecomment-7432899856",
-        "summary": "## Coordinator handoff · 5 Dec 2026 Retired the task-specific re-seat and offset-retry candidate from the general teaching portfolio. In 192 paired synthetic cycles, completion improved from 41 to 63. All 14 fewer reset requests came from the scripted re-seat fixture. The simulator contact model did not validate physical re-seating. [Closed PR #180](https://github.com/coopawhite/robot-loop/pull/180) preserves the evi…",
-        "created_at": "2026-12-05T05:48:54Z",
-        "updated_at": "2026-12-05T05:48:54Z"
       }
     ],
-    "comment_count": 647,
+    "comment_count": 649,
     "activity": [
+      {
+        "kind": "Issue/PR comment",
+        "author": "SamualAllan",
+        "timestamp": "2026-12-05T06:58:30Z",
+        "summary": "Additional executed gate blocker on merged main `856d368`, `cmd/suite.py:gate` + `domain/suite.py:gate`: **one successful training cell can satisfy the whole regression gate when the incumbent table is incomplete.** Mocked the actual command boundary with all six submitted run IDs: `7/look/jittered/nominal` has 5/5 towers and 5/5 level-0 placements; the other five records are errored with empty results. Starting with…",
+        "url": "https://github.com/coopawhite/robot-loop/pull/264#issuecomment-7433770499"
+      },
+      {
+        "kind": "PR opened",
+        "author": "micahvdk",
+        "timestamp": "2026-12-05T06:57:29Z",
+        "summary": "#265 feat(sim): stand each local cycle somewhere new",
+        "url": "https://github.com/coopawhite/robot-loop/pull/265"
+      },
+      {
+        "kind": "Issue/PR comment",
+        "author": "SamualAllan",
+        "timestamp": "2026-12-05T06:55:14Z",
+        "summary": "Two executed failure-path findings at `ec5c17d`, `robot_loop/cmd/triage_loop.py`: 1. **Failed work is permanently acknowledged.** `step()` saves new IDs in `seen` (and settled robot bundles in `robot`) before `round_()` succeeds. `round_()` also ignores `sync_all()`'s returned failed IDs. Using your mocked loop fixture, make the first sync either raise or return `[\"a\"]`, then restart against the saved checkpoint with…",
+        "url": "https://github.com/coopawhite/robot-loop/pull/264#issuecomment-7433730786"
+      },
       {
         "kind": "Issue/PR comment",
         "author": "Hommus",
@@ -9223,7 +9247,7 @@
         "kind": "PR opened",
         "author": "Hommus",
         "timestamp": "2026-12-05T06:45:15Z",
-        "summary": "#262 data: first regression suite on v14",
+        "summary": "#262 data: first regression suite on v14 and v16",
         "url": "https://github.com/coopawhite/robot-loop/pull/262"
       },
       {
@@ -9848,170 +9872,132 @@
         "timestamp": "2026-12-05T06:03:11Z",
         "summary": "#240 data: policy v15 for the real arm, from every real attempt",
         "url": "https://github.com/coopawhite/robot-loop/pull/240"
-      },
-      {
-        "kind": "Issue/PR comment",
-        "author": "micahvdk",
-        "timestamp": "2026-12-05T06:02:29Z",
-        "summary": "Ack — on the real camera error, v0 stacks 55 of 60 and v13 stacks 2 of 60. No eval from this login.",
-        "url": "https://github.com/coopawhite/robot-loop/issues/43#issuecomment-7433058774"
-      },
-      {
-        "kind": "Issue/PR comment",
-        "author": "coopawhite",
-        "timestamp": "2026-12-05T06:01:39Z",
-        "summary": "These are the camera=real evals on seed 7 with no exploration. Both face the real arm's camera error, drawn as (-0.17, 1.05) mm. | Policy | Run | Placed by level | Stack rate | |---|---|---|---| | v0 | 5003cbe7 | L0 60/60, L1 58/60, L2 57/58, L3 55/57 | 55 of 60 | | v13 | 9d2baf49 | L0 60/60, L1 50/60, L2 6/50, L3 2/6 | 2 of 60 | With an error this small, v0 is close to the ceiling, and learning makes it worse. v13 l…",
-        "url": "https://github.com/coopawhite/robot-loop/issues/43#issuecomment-7433048551"
-      },
-      {
-        "kind": "PR opened",
-        "author": "coopawhite",
-        "timestamp": "2026-12-05T06:01:25Z",
-        "summary": "#239 docs: the camera=real evals of v13 and v0 in the sim run log",
-        "url": "https://github.com/coopawhite/robot-loop/pull/239"
       }
     ],
     "overlaps": [
       {
-        "left": 264,
+        "left": 265,
         "right": 167,
         "files": [
           "AGENTS.md",
-          "docs/specs/sim.md",
-          "robot_loop/cmd/AGENTS.md",
-          "sim/AGENTS.md",
-          "sim/lrmate.py"
+          "robot_loop/adapters/AGENTS.md",
+          "robot_loop/cmd/AGENTS.md"
         ]
       },
       {
-        "left": 264,
+        "left": 265,
         "right": 247,
         "files": [
           "AGENTS.md",
-          "docs/specs/sim.md",
-          "robot_loop/domain/suite.py",
-          "sim/AGENTS.md",
-          "sim/lrmate.py",
-          "tests/test_suite.py"
+          "robot_loop/adapters/isaac/body.py"
         ]
       },
       {
-        "left": 264,
+        "left": 265,
         "right": 216,
         "files": [
           "AGENTS.md",
+          "robot_loop/adapters/AGENTS.md",
           "robot_loop/cmd/AGENTS.md"
         ]
       },
       {
-        "left": 264,
+        "left": 265,
         "right": 228,
         "files": [
-          "AGENTS.md",
-          "docs/specs/sim.md",
-          "sim/AGENTS.md",
-          "sim/lrmate.py"
+          "AGENTS.md"
         ]
       },
       {
-        "left": 264,
+        "left": 265,
         "right": 246,
         "files": [
-          "docs/specs/sim.md"
+          "robot_loop/adapters/isaac/body.py"
         ]
       },
       {
-        "left": 264,
+        "left": 265,
         "right": 212,
         "files": [
-          "AGENTS.md",
-          "docs/specs/sim.md",
-          "sim/AGENTS.md",
-          "sim/lrmate.py"
+          "AGENTS.md"
         ]
       },
       {
-        "left": 264,
+        "left": 265,
         "right": 227,
         "files": [
           "AGENTS.md",
-          "docs/specs/sim.md",
-          "sim/AGENTS.md"
+          "robot_loop/adapters/AGENTS.md"
         ]
       },
       {
-        "left": 264,
+        "left": 265,
         "right": 184,
         "files": [
-          "AGENTS.md",
-          "docs/specs/sim.md",
-          "sim/AGENTS.md"
+          "AGENTS.md"
         ]
       },
       {
-        "left": 264,
+        "left": 265,
         "right": 182,
         "files": [
           "AGENTS.md",
+          "robot_loop/adapters/AGENTS.md",
           "robot_loop/cmd/AGENTS.md"
         ]
       },
       {
-        "left": 264,
+        "left": 265,
         "right": 187,
         "files": [
           "AGENTS.md",
-          "docs/specs/sim.md",
-          "sim/AGENTS.md",
-          "sim/lrmate.py"
+          "robot_loop/adapters/AGENTS.md",
+          "robot_loop/adapters/isaac/body.py"
         ]
       },
       {
-        "left": 264,
+        "left": 265,
         "right": 107,
         "files": [
-          "docs/specs/sim.md",
-          "sim/AGENTS.md",
-          "sim/lrmate.py"
+          "robot_loop/adapters/isaac/body.py"
         ]
       },
       {
-        "left": 264,
+        "left": 265,
         "right": 176,
         "files": [
           "AGENTS.md"
         ]
       },
       {
-        "left": 264,
+        "left": 265,
         "right": 142,
         "files": [
           "AGENTS.md",
-          "docs/specs/sim.md",
-          "robot_loop/cmd/AGENTS.md",
-          "sim/AGENTS.md",
-          "sim/lrmate.py"
+          "robot_loop/adapters/isaac/body.py",
+          "robot_loop/cmd/AGENTS.md"
         ]
       },
       {
-        "left": 264,
+        "left": 265,
         "right": 148,
         "files": [
           "AGENTS.md",
-          "robot_loop/adapters/antioch.py",
+          "robot_loop/adapters/AGENTS.md",
           "robot_loop/cmd/AGENTS.md"
         ]
       },
       {
-        "left": 264,
+        "left": 265,
         "right": 100,
         "files": [
           "AGENTS.md",
+          "robot_loop/adapters/AGENTS.md",
           "robot_loop/cmd/AGENTS.md"
         ]
       },
       {
-        "left": 264,
+        "left": 265,
         "right": 80,
         "files": [
           "AGENTS.md",
@@ -10019,10 +10005,11 @@
         ]
       },
       {
-        "left": 262,
-        "right": 247,
+        "left": 265,
+        "right": 50,
         "files": [
-          "docs/suite.md"
+          "robot_loop/adapters/AGENTS.md",
+          "robot_loop/adapters/isaac/body.py"
         ]
       },
       {
@@ -11803,16 +11790,6 @@
       },
       {
         "kind": "Reported dependency / integration note",
-        "summary": "The failure loop now runs after every finished run instead of on demand: new finished run → publish it (R2 + Alloy, as `sync_sim` does) → OpenAI triage on the new failures → A/B of the top fix on Antioch → regression suite gate (#244) → draft PR for a winning policy, or a comment on #104.",
-        "url": "https://github.com/coopawhite/robot-loop/pull/264",
-        "source": "#264 description",
-        "references": [
-          104,
-          244
-        ]
-      },
-      {
-        "kind": "Reported dependency / integration note",
         "summary": "The physics part of #242's domain randomisation, built on #244's regression suite. **Physics randomisation is on by default.** `physics=nominal` is the opt-out, and every run from before this PR ran nominal.",
         "url": "https://github.com/coopawhite/robot-loop/pull/247",
         "source": "#247 description",
@@ -12451,9 +12428,18 @@
           194,
           203
         ]
+      },
+      {
+        "kind": "Reported dependency / integration note",
+        "summary": "After the review fix (#197) and a replay of robot bundles since 2026-12-05: 38 episodes have a review. 25 reviews used the after-image with the vision model and 13 used the text model. The replay logged no AiErrors and no vision fallbacks. Some vision replies don't follow the JSON format and parse to cause `unknown` with confidence 0.",
+        "url": "https://github.com/coopawhite/robot-loop/issues/17#issuecomment-7432500594",
+        "source": "Issue/PR comment by coopawhite",
+        "references": [
+          197
+        ]
       }
     ],
-    "dependency_count": 245,
+    "dependency_count": 244,
     "roadmap": [
       {
         "id": "arm",
@@ -13371,8 +13357,6 @@
           19
         ],
         "open_prs": [
-          264,
-          262,
           247,
           216,
           228,
