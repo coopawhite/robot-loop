@@ -1,12 +1,12 @@
 {
   "health": "ok",
-  "last_attempt": "2026-12-05T09:10:26Z",
-  "last_success": "2026-12-05T09:10:54Z",
+  "last_attempt": "2026-12-05T09:51:41Z",
+  "last_success": "2026-12-05T09:52:07Z",
   "error": null,
   "data": {
     "repo": "coopawhite/robot-loop",
     "main_sha": "b524e42b6fda9e13117f43f872053ab45ecb8efd",
-    "collected_at": "2026-12-05T09:10:54Z",
+    "collected_at": "2026-12-05T09:52:07Z",
     "issues": [
       {
         "number": 286,
@@ -1447,6 +1447,39 @@
     ],
     "pulls": [
       {
+        "number": 288,
+        "title": "data: policy v20, pick corrections from image-model sim frames and real attempts",
+        "kind": "PR",
+        "url": "https://github.com/coopawhite/robot-loop/pull/288",
+        "author": "Hommus",
+        "assignees": [],
+        "labels": [
+          "stream:learning"
+        ],
+        "state": "open",
+        "created_at": "2026-12-05T09:51:19Z",
+        "updated_at": "2026-12-05T09:51:31Z",
+        "closed_at": null,
+        "merged_at": null,
+        "summary": "## Why This is the AI-frame route from #278 run end to end. Sim attempts are relabelled by `look` on photoreal frames from an image model, and the pick corrections are trained on them plus the real attempts, the same way v18 was trained from the b0 composites. ## What - One file, `policies/v20.json`: pick corrections only. Places, slopes aside, come from v0. - Trained with `train --from local --base policies/v0.json …",
+        "references": [
+          278,
+          279,
+          287
+        ],
+        "requested_mentions": [],
+        "files": [
+          "policies/v20.json"
+        ],
+        "files_complete": true,
+        "mergeability": "mergeable",
+        "mergeable_state": "clean",
+        "draft": false,
+        "head": "data/policy-v20",
+        "base": "main",
+        "head_sha": "8359881ec770ac592788e07ca0ba62eaf8b3f622"
+      },
+      {
         "number": 282,
         "title": "docs(site): animated pitch of the robot loop",
         "kind": "PR",
@@ -1456,7 +1489,7 @@
         "labels": [],
         "state": "open",
         "created_at": "2026-12-05T08:04:21Z",
-        "updated_at": "2026-12-05T09:10:02Z",
+        "updated_at": "2026-12-05T09:11:06Z",
         "closed_at": null,
         "merged_at": null,
         "summary": "Adds `site/public/loop.html`, a seven-scene animated pitch: one attempt loop behind ports and adapters for the sim and the real arm, every attempt logged to Alloy and Cloudflare R2, a Worker and Workers AI writing Iceberg tables, agents closing the loop, and the results. 🤖 Generated with [Claude Code](https://claude.com/claude-code)",
@@ -1473,7 +1506,7 @@
         "draft": true,
         "head": "docs/site-loop-pitch",
         "base": "main",
-        "head_sha": "947e159c4c816b35b2753f1ee2b75b7edf9be282"
+        "head_sha": "7e522eefff50a3303e4ba9a7aff83197e166d2e8"
       },
       {
         "number": 287,
@@ -9884,6 +9917,13 @@
     "comment_count": 679,
     "activity": [
       {
+        "kind": "PR opened",
+        "author": "Hommus",
+        "timestamp": "2026-12-05T09:51:19Z",
+        "summary": "#288 data: policy v20, pick corrections from image-model sim frames and real attempts",
+        "url": "https://github.com/coopawhite/robot-loop/pull/288"
+      },
+      {
         "kind": "Issue/PR comment",
         "author": "Hommus",
         "timestamp": "2026-12-05T08:45:40Z",
@@ -10575,13 +10615,6 @@
         "timestamp": "2026-12-05T06:24:54Z",
         "summary": "Both measured iterations, the 12 final full-resolution camera frames and the independent final sorting verdicts are archived in docs/research/camera-match/results.md. The full suite on c7cdd69 passes 584 tests and 9 subtests, and repository-wide Ruff passes. Ready for orchestration review.",
         "url": "https://github.com/coopawhite/robot-loop/pull/228#issuecomment-7433332532"
-      },
-      {
-        "kind": "Issue/PR comment",
-        "author": "Hommus",
-        "timestamp": "2026-12-05T06:24:53Z",
-        "summary": "The reviewed teaching study #203 is merged. This PR now targets main directly at 0a46919. Repository-wide Ruff passes and the complete suite passed 589 tests and 9 subtests. Ready for orchestration review.",
-        "url": "https://github.com/coopawhite/robot-loop/pull/216#issuecomment-7433332267"
       }
     ],
     "overlaps": [
@@ -14481,6 +14514,7 @@
           258
         ],
         "prs": [
+          288,
           285,
           279,
           284,
@@ -14550,6 +14584,7 @@
           19
         ],
         "open_prs": [
+          288,
           279,
           247,
           216,
