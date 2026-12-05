@@ -47,12 +47,14 @@ A pull request that adds or changes a command, a scenario, a calibration file, a
 - Every issue is assigned to the person doing it, with `--assignee`. The assignee acknowledges the issue and posts updates on it.
 - To ask another stream for something, open an issue with `gh issue create` and the stream's label. Write what is needed and why in two or three sentences, and link the pull request or file it concerns.
 - At the start of every session, and after every merge, read the open issues for your stream with `gh issue list --label stream:<name>`. Reply on the issue, and close it from the pull request that does the work with `Closes #N`.
+- Also read the [shared roadmap and activity dashboard](https://robot-loop-plan.cooperjwhite0.workers.dev/dashboard/) at session start and before a hand-off. Agents can fetch its [JSON snapshot](https://raw.githubusercontent.com/coopawhite/robot-loop/dashboard-data/data.json). Check `health` and `last_success`, then follow the linked issues and PRs; a snapshot is not proof of current ownership, deployment or hardware verification.
 - Add the `blocked` label to an issue that stops your stream, and say in it what would unblock you.
 - The orchestration agent reviews every code pull request before it merges. Docs-only pull requests merge without review.
 
 ## Read first
 
 - `site/public/index.html` is the team's process for the day: who owns each step and the two hand-off messages. Alastair's Claude follows the `arm-update`, `arm-manual-test` and `arm-loop-test` skills in `.agents/skills/`.
+- `site/public/dashboard/` is the shared roadmap and repository activity UI; `docs/specs/dashboard.md` defines its evidence and publishing contract. Keep assignments, `stream:*` labels, blockers and hand-off evidence current on GitHub so people and agents see them there.
 - `docs/orchestration.md` is the starting point on the day: state, blockers, workstreams and how to run workers. `docs/decisions.md` records what the project is built on, and `docs/workstreams/` holds a brief per workstream.
 - `docs/research/` holds one folder per research topic, with its notes and everything the research relied on.
 
@@ -63,6 +65,17 @@ A pull request that adds or changes a command, a scenario, a calibration file, a
 ## Running the loops
 
 Each loop below is a list of commands to run in order from the repo root after `uv sync`. Run commands that read `.env` with `uv run --env-file .env`.
+
+### The shared roadmap
+
+Anyone can view https://robot-loop-plan.cooperjwhite0.workers.dev/dashboard/ and its linked JSON without credentials. `.github/workflows/dashboard.yml` refreshes the `dashboard-data` branch on a five-minute schedule, on dashboard changes to `main`, and on manual dispatch. GitHub schedules can be delayed; use the snapshot's timestamps. To collect and preview locally on Linux with an authenticated `gh`:
+
+```bash
+python3 site/dashboard.py collect
+python3 site/dashboard.py serve --port 8765
+```
+
+Open `http://127.0.0.1:8765/?source=local`. Publish UI changes with `site/deploy.sh`; snapshot-only refreshes need no Cloudflare deployment. `site/AGENTS.md` lists the checks and publishing procedure.
 
 ### The fake arm
 

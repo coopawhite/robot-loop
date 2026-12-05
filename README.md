@@ -4,6 +4,12 @@ A FANUC LR Mate 200iC/5L picks and places coloured blocks with a suction cup, an
 
 **Only Alastair, or his own Claude at the arm laptop when he asks it to in T1 with him at the pendant holding the deadman and the e-stop in reach, moves the real arm.** No other agent talks to `192.168.1.10`, and Alastair starts unattended runs himself. Build and test against the pretend arm and the simulator, then hand working code to him.
 
+## Shared roadmap and activity
+
+Open the [team dashboard](https://robot-loop-plan.cooperjwhite0.workers.dev/dashboard/) for workstream gates, explicit assignees, open PRs, blockers and recent activity. Everyone's agents should read it at session start alongside their labelled GitHub issues; [AGENTS.md](AGENTS.md) contains that startup instruction.
+
+The [machine-readable snapshot](https://raw.githubusercontent.com/coopawhite/robot-loop/dashboard-data/data.json) is refreshed by the [Dashboard snapshot workflow](https://github.com/coopawhite/robot-loop/actions/workflows/dashboard.yml), scheduled every five minutes. Check its last-success timestamp; GitHub schedules can run late. Source, local preview and publishing instructions are in [site/AGENTS.md](site/AGENTS.md), with the contract in [docs/specs/dashboard.md](docs/specs/dashboard.md).
+
 ## Set up
 
 You need [uv](https://docs.astral.sh/uv/getting-started/installation/) and an accepted Antioch invite.

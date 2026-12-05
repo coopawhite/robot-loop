@@ -13,8 +13,22 @@ The team site, a Cloudflare Worker at https://robot-loop-plan.cooperjwhite0.work
 | `public/measure.html` | The form that collects the controller, sheet, stack spot, camera, block and rules measurements | The stream that needs a new measurement |
 | `public/progress.html` | The progress page, with live GitHub counts per stream | The orchestration agent |
 | `public/progress.json` | The stages, each stream's owner and its next step, which the progress page shows | The orchestration agent, when a stream's next step changes |
+| `public/dashboard/` | The shared roadmap and activity UI at `/dashboard/` | The dashboard/pitch stream |
+| `public/_headers` | Response headers for the dashboard assets | The dashboard/pitch stream |
+| `dashboard.py` | Read-only GitHub collector and local dashboard preview server | The dashboard/pitch stream |
+| `dashboard_browser_check.py` | Optional real-Firefox desktop/mobile checks | The dashboard/pitch stream |
 
 ## Rules
 
 - Deploy with `site/deploy.sh` after a change that should go live. `uv run --env-file .env python -m robot_loop.cmd.measurements` prints what the form saved.
 - A change to the team process updates `public/index.html`, the root `AGENTS.md` and `docs/workstreams/README.md` together.
+
+## Shared roadmap and activity
+
+People use https://robot-loop-plan.cooperjwhite0.workers.dev/dashboard/. Agents can read https://raw.githubusercontent.com/coopawhite/robot-loop/dashboard-data/data.json and check `health`, `last_success`, `data.roadmap`, `data.issues` and `data.pulls`. The contract is `docs/specs/dashboard.md`.
+
+- `.github/workflows/dashboard.yml` collects every five minutes, on dashboard changes merged to `main`, or with `gh workflow run dashboard.yml`. It publishes only `data.json` to the `dashboard-data` branch using the repository's Actions token. No Cloudflare secret is needed for snapshot updates.
+- Deploy UI changes from reviewed `main` with `site/deploy.sh`. Verify `/dashboard/`, its assets, and the linked JSON after deployment. The site link and the snapshot have independent deployment/collection timestamps.
+- Keep generated `public/dashboard/data.json`, `.collect.lock` and `dashboard-preview.png` out of `main`. Never put credentials in the browser or the published snapshot.
+- Local Linux preview: `python3 site/dashboard.py collect`, then `python3 site/dashboard.py serve --port 8765`; open `http://127.0.0.1:8765/?source=local`.
+- Checks: `uv run pytest -q`, `uv run ruff check .`, and optionally `python3 site/dashboard_browser_check.py` after collection when Firefox is installed. The browser check uses a temporary server/profile and saves `site/dashboard-preview.png`.

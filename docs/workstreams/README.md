@@ -4,6 +4,8 @@ Each stream builds part of `docs/specs/stacking.md`. To start one, open Claude C
 
 Every stream lists the files it owns. Never edit another stream's files; open an issue with that stream's `stream:<name>` label instead, and check your own stream's issues at the start of every session. Every pull request follows "How changes land" in `AGENTS.md`: draft, ready with the `needs-review` label, a review from the orchestration agent, then a squash-merge.
 
+At session start and before a hand-off, people and agents also read the [shared roadmap and activity dashboard](https://robot-loop-plan.cooperjwhite0.workers.dev/dashboard/) or its [JSON snapshot](https://raw.githubusercontent.com/coopawhite/robot-loop/dashboard-data/data.json). Check collection health and timestamps, then follow the source issues/PRs. Keep explicit assignees, `stream:*` labels, `blocked` labels and outcome evidence updated on GitHub; those records populate the dashboard. A merged PR is not deployment or hardware verification.
+
 | Stream | Owner | Brief | Waits on |
 |---|---|---|---|
 | Arm | Alastair | `arm.md` | Nothing |
