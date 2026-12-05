@@ -1,0 +1,95 @@
+{
+  "training_steps": {
+    "placed": 91,
+    "not_lifted": 69
+  },
+  "bias_v0": {
+    "complete": 5,
+    "cycles": 120,
+    "ci95": [
+      0.017926452505837805,
+      0.0938421292954309
+    ],
+    "steps": {
+      "not_lifted": 236,
+      "placed": 244
+    },
+    "missed_grips": 236,
+    "world": {
+      "outside_zone": 115,
+      "sorted": 5
+    },
+    "camera": {
+      "outside_zone": 115,
+      "sorted": 5
+    }
+  },
+  "bias_v1": {
+    "complete": 120,
+    "cycles": 120,
+    "ci95": [
+      0.9689797289440706,
+      1.0
+    ],
+    "steps": {
+      "placed": 218,
+      "dropped": 262
+    },
+    "missed_grips": 0,
+    "world": {
+      "sorted": 120
+    },
+    "camera": {
+      "sorted": 120
+    }
+  },
+  "bias_pairs": {
+    "wins": 115,
+    "losses": 0
+  },
+  "control_v0": {
+    "complete": 120,
+    "cycles": 120,
+    "ci95": [
+      0.9689797289440706,
+      1.0
+    ],
+    "steps": {
+      "placed": 479,
+      "dropped": 1
+    },
+    "missed_grips": 0,
+    "world": {
+      "sorted": 120
+    },
+    "camera": {
+      "sorted": 120
+    }
+  },
+  "control_v1": {
+    "complete": 9,
+    "cycles": 120,
+    "ci95": [
+      0.039956662006448734,
+      0.13641056839109136
+    ],
+    "steps": {
+      "placed": 171,
+      "not_lifted": 231,
+      "dropped": 78
+    },
+    "missed_grips": 231,
+    "world": {
+      "outside_zone": 111,
+      "sorted": 9
+    },
+    "camera": {
+      "outside_zone": 111,
+      "sorted": 9
+    }
+  },
+  "control_pairs": {
+    "wins": 0,
+    "losses": 111
+  }
+}

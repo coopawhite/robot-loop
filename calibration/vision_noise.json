@@ -1,0 +1,18 @@
+{
+  "khaki_tall_2x4": {
+    "bias_mm": [
+      0.57,
+      1.45
+    ],
+    "sigma_mm": 0.92,
+    "miss": 0.0
+  },
+  "yellow_2x4": {
+    "bias_mm": [
+      -0.81,
+      0.99
+    ],
+    "sigma_mm": 0.42,
+    "miss": 0.0
+  }
+}

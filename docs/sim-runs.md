@@ -22,6 +22,8 @@ One row per `lrmate_batch` stack run on Antioch, in the order the runs started. 
 | 6a57fbadb995426dbbe5fb2cb9533bee | 2026-12-05 04:58 | 0040200 | v10 | 7 | on, 5 mm | 32.26, 585.33 | L0 58/60, L1 17/58, L2 8/19, L3 4/8 | 4 of 60 |
 | 2e07132a89094e6f9ea0df17c64dae40 | 2026-12-05 05:12 | 0dd091f | v11 | 7 | off | 32.26, 585.33 | L0 60/60, L1 41/62, L2 31/41, L3 21/33 | 21 of 60 |
 | 0f6504a85ea2468fafdb36dbc8c0933a | 2026-12-05 05:22 | 4d525c2 | v0, camera=real (-0.17, 1.05) mm | 7 | on | 32.26, 585.33 | L0 55/74, L1 11/67, L2 3/13, L3 1/4 | 1 of 60 |
+| 9d2baf497ee74e8385cff8d018ea6915 | 2026-12-05 05:41 | d4476f3 | v13, camera=real (-0.17, 1.05) mm | 7 | off | 32.26, 585.33 | L0 60/60, L1 50/60, L2 6/50, L3 2/6 | 2 of 60 |
+| 5003cbe79be74513a3e23f8078104a85 | 2026-12-05 05:48 | d4476f3 | v0, camera=real (-0.17, 1.05) mm | 7 | off | 32.26, 585.33 | L0 60/60, L1 58/60, L2 57/58, L3 55/57 | 55 of 60 |
 
 ## Policies
 
@@ -49,6 +51,10 @@ One row per `lrmate_batch` stack run on Antioch, in the order the runs started. 
 ## What limits the stack rate
 
 Seating, not picking, limits the stack rate. In batch 37336770 (v7, 5 mm exploration), every level-0 step placed its brick and only one pick failed to lift, but 58 of the 61 failures were `not_seated`: the brick came down on the target and rests flat on the studs, 6.8 mm high. Every brick that seated was within 1.0 mm of the brick below it, so the sim seats a brick only inside a window of about 1 mm. Perception measured the real arm's stud capture at about 4.75 mm (#54), and the sim sets each brick down above the studs without the cup's push, so the sim probably understates the success at levels 1 to 3.
+
+## On the real arm's camera error
+
+With the real arm's camera error of about 1 mm, v0 stacks 55 of 60 in the sim, and v13, trained on one exploration batch of that error, stacks 2 of 60. v13's corrections are as large as 3.4 mm, larger than the error they correct, so they move the brick off a target that v0 already hits. Nearly all of v13's failures are `not_seated` at yellow level 2, where its correction of (2.97, -0.44) mm rests on 13 attempts.
 
 ## Changes on main between runs
 

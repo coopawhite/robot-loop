@@ -93,13 +93,15 @@ class Robot:
         The cup switches after the arm arrives. Returns "arrived", "rejected:R10=9", "rejected:readback R11" or "timeout".
         "timeout" usually means the robot raised an alarm (for example MOTN-018, out of reach) and paused:
         the request is taken back, and the program stays paused until the alarm is reset at the robot.
-        Values are sent to 4 decimal places and read back before R[10] is set; any that differ by more than
-        0.01 make the move "rejected:readback" with those registers, without the arm moving."""
-        if int(round(self.get_reg(R_FLAG))) == GO:
+        Only values the registers don't already hold are sent, to 4 decimal places. All are read back before R[10]
+        is set; any that differ by more than 0.01 make the move "rejected:readback" with those registers, without the arm moving."""
+        held = self.read_regs()
+        if int(round(held[R_FLAG])) == GO:
             raise RobotLinkError("a request is already waiting in R[10]; not sending another")
         sent = {R_X: float(x), R_Y: float(y), R_HEIGHT: float(height), R_CUP: int(cup), R_ANGLE: float(angle)}
         for index, value in sent.items():
-            self.set_reg(index, value)
+            if index not in held or abs(held[index] - round(value, 4)) > 0.00005:
+                self.set_reg(index, value)
         regs = self.read_regs()
         ignored = [i for i, v in sent.items() if i not in regs or abs(regs[i] - v) > READBACK_TOLERANCE]
         if ignored:

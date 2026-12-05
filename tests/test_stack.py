@@ -9,7 +9,7 @@ from robot_loop.adapters import block_file
 from robot_loop.application.attempt import attempt, planned
 from robot_loop.domain import cell, log, stack
 from robot_loop.domain.judge import judge, suggest_cause
-from robot_loop.domain.learn import train
+from robot_loop.domain.learn import MAX_PRESS_MM, label, train
 from robot_loop.domain.model import Block, Correction, Episode, Target
 from robot_loop.domain.moves import (
     CUP_LET_GO,
@@ -136,7 +136,7 @@ def test_stack_rate_counts_runs_whose_top_level_was_placed():
         return Episode("i", "fake", 0, "t", b, SPOT, Correction(), outcome, task="stack", level=level, stack_id=stack_id)
 
     eps = [ep("a", 2, "placed"), ep("a", 3, "placed"), ep("b", 0, "placed"), ep("b", 1, "dropped"), ep("", 0, "dropped")]
-    assert stack.stack_rate(eps, 4) == 0.5
+    assert stack.towers(eps, 4) == (1, 2) and stack.stack_rate(eps, 4) == 0.5
 
 
 def stacked(outcome, landed, stack_id="s1"):
@@ -172,8 +172,51 @@ def test_bricks_that_landed_off_the_studs_never_raise_the_press():
 
 def test_press_stops_at_its_cap():
     eps = [stacked("not_seated", (0.0, 0.0)) for _ in range(3)]
+    old = Policy(0, {f"{YELLOW}@2": Correction(press=MAX_PRESS_MM)})
+    assert train(eps, old).place(YELLOW, 2).press == MAX_PRESS_MM
+
+
+def test_press_can_grow_past_2mm_toward_a_stud():
+    eps = [stacked("not_seated", (0.0, 0.0)) for _ in range(3)]
     old = Policy(0, {f"{YELLOW}@2": Correction(press=2.0)})
-    assert train(eps, old).place(YELLOW, 2).press == 2.0
+    assert train(eps, old).place(YELLOW, 2).press == 3.0
+
+
+def test_a_dropped_brick_at_the_right_height_teaches_where_it_landed():
+    """Outside the 10 mm placed test, and outside the old 15 mm window, still a landing."""
+    eps = [stacked("dropped", (12.0, -16.0)) for _ in range(3)]
+    learned = train(eps, Policy(0)).place(YELLOW, 2)
+    assert (learned.dx, learned.dy) == (pytest.approx(-12.0), pytest.approx(16.0))
+
+
+def test_a_placed_unstack_onto_the_plate_still_teaches_the_pick():
+    """An unstack records the tower top on the block, and the body height once the brick is on the plate."""
+    down = {"colour": "yellow", "kind": YELLOW, "x": 0.0, "y": 280.0, "angle": 0.0, "top": 38.4}
+    placed = Episode(
+        "i", "robot", 0, "t", brick(YELLOW, -200, 440, 192.0), Target(0, 280),
+        Correction(dx=5.0), "placed", seen=[down], task="unstack",
+    )
+    assert label(placed) == (5.0, 0.0)
+    learned = train([placed] * 3, Policy(0)).correction(brick(YELLOW, 0, 0, 38.4))
+    assert learned.dx == pytest.approx(5.0)
+    still_up = {"colour": "yellow", "kind": YELLOW, "x": 0.0, "y": 280.0, "angle": 0.0, "top": 192.0}
+    marked = replace(placed, seen=[still_up])
+    assert label(marked) is None
+
+
+def test_a_placed_mark_the_cameras_do_not_see_teaches_no_pick():
+    far = {"colour": "yellow", "kind": YELLOW, "x": 0.0, "y": 280.0, "angle": 0.0, "top": 38.4}
+    missed = [
+        Episode("i", "robot", 0, "t", brick(YELLOW, 0, 280, 38.4), Target(-200, 440), Correction(dx=5.0), "placed", seen=[far])
+        for _ in range(3)
+    ]
+    assert YELLOW not in train(missed, Policy(0)).corrections
+    on_spot = {"colour": "yellow", "kind": YELLOW, "x": -200.0, "y": 440.0, "angle": 0.0, "top": 38.4}
+    hit = [
+        Episode("i", "robot", 0, "t", brick(YELLOW, 0, 280, 38.4), Target(-200, 440), Correction(dx=5.0), "placed", seen=[on_spot])
+        for _ in range(3)
+    ]
+    assert train(hit, Policy(0)).correction(brick(YELLOW, 0, 0, 38.4)).dx == pytest.approx(5.0)
 
 
 @pytest.mark.parametrize("outcome", ["placed", "not_lifted", "dropped", "move_failed"])
@@ -234,9 +277,9 @@ def test_the_stud_capture_seats_at_least_four_times_what_a_one_millimetre_window
     [
         (0.0, 0.0, 0.0, []),
         (0.0, 0.0, 2.0, [36.4]),
-        (153.6, 0.0, 0.0, [192.0]),
-        (153.6, 0.0, 2.0, [190.0]),
-        (153.6, 4.0, 2.0, [186.0]),
+        (153.6, 0.0, 0.0, [184.2]),
+        (153.6, 0.0, 2.0, [182.2]),
+        (153.6, 4.0, 2.0, [178.2]),
     ],
 )
 def test_plan_pushes_the_placed_brick_seat_below_its_place_height_when_dropped_or_seated(surface, press, seat, pushes):
@@ -284,13 +327,13 @@ def run_step(source, version, stack_id, level, outcome, task="stack"):
                    task=task, level=level, stack_id=stack_id)
 
 
-def test_rates_by_version_gives_each_source_its_stack_rate_per_version_oldest_first():
+def test_rates_by_version_gives_each_source_its_towers_and_runs_per_version_oldest_first():
     eps = [
         run_step("sim", 1, "a", 3, "placed"), run_step("sim", 1, "b", 0, "dropped"),
         run_step("sim", 0, "c", 3, "placed"), run_step("robot", 0, "d", 1, "not_seated"),
         run_step("robot", 0, "", 3, "placed"), run_step("robot", 0, "e", 0, "placed", task="unstack"),
     ]
-    assert stack.rates_by_version(eps, 4) == {"robot": [(0, 0.0)], "sim": [(0, 1.0), (1, 0.5)]}
+    assert stack.rates_by_version(eps, 4) == {"robot": [(0, 0, 1)], "sim": [(0, 1, 1), (1, 1, 2)]}
 
 
 def test_level_success_counts_placed_and_tried_steps_per_level():
