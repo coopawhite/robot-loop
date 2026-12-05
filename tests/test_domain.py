@@ -12,7 +12,7 @@ from robot_loop.domain import camera, kit, log
 from robot_loop.domain.judge import judge
 from robot_loop.domain.learn import train
 from robot_loop.domain.model import Block, Correction, Episode, Target
-from robot_loop.domain.moves import CUP_LET_GO, plan
+from robot_loop.domain.moves import CUP_LET_GO, CUP_OFFSET_MM, cup_offset, plan, turned
 from robot_loop.domain.policy import Policy, Slope, from_json, to_json
 from robot_loop.domain.tool import flange_for
 
@@ -498,6 +498,18 @@ NOISE = json.loads((Path(__file__).parents[1] / "vendor/lr_mate_starter/event_20
 def test_one_seed_draws_one_sight(a, b, same):
     draw = lambda seed: camera.draw(random.Random(seed), CAMS, MARKS, -325.0, NOISE)
     assert (draw(a) == draw(b)) == same
+
+
+@pytest.mark.parametrize(("angle", "want"), [(0.0, (3.0, 4.0)), (90.0, (-4.0, 3.0)), (-90.0, (4.0, -3.0)), (180.0, (-3.0, -4.0))])
+def test_the_cup_offset_turns_with_the_wrist(angle, want):
+    assert turned((3.0, 4.0), angle) == pytest.approx(want)
+
+
+def test_a_drawn_cup_offset_is_as_far_off_the_flange_axis_as_the_arms():
+    offsets = [cup_offset(random.Random(seed)) for seed in range(200)]
+    sizes = [math.hypot(*o) for o in offsets]
+    assert CUP_OFFSET_MM[0] <= min(sizes) and max(sizes) <= CUP_OFFSET_MM[1]
+    assert {(x > 0, y > 0) for x, y in offsets} == {(True, True), (True, False), (False, True), (False, False)}
 
 
 @pytest.mark.parametrize(("surface", "let_go"), [(0.0, 36.4), (153.6, 190.0 + 6.8 + 1.0)])

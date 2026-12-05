@@ -3,6 +3,7 @@
 Heights are millimetres of the cup lip above PR[21], the cup tip touching the sheet.
 """
 
+import math
 import random
 
 from robot_loop.domain.model import Block, Correction, Target
@@ -12,6 +13,19 @@ GRIP_PRESS_MM = 5.0
 CARRY_CLEAR_MM = 25.0
 STUD_MM = 6.8  # every challenge brick's studs, from the CAD
 DROP_CLEAR_MM = 1.0  # how far above the stud tips below it a held brick is let go
+CUP_OFFSET_MM = (4.2, 4.9)  # how far the cup tip sits off the flange axis, by the fits on #58
+
+
+def cup_offset(rng: random.Random) -> tuple[float, float]:
+    """A cup tip off the flange axis by as much as the arm's, in a random direction, at wrist angle 0."""
+    size, turn = rng.uniform(*CUP_OFFSET_MM), rng.uniform(0, 2 * math.pi)
+    return size * math.cos(turn), size * math.sin(turn)
+
+
+def turned(offset: tuple[float, float], angle: float) -> tuple[float, float]:
+    """The cup tip's offset from the flange axis at a wrist angle in degrees, from its offset at angle 0: it turns with the wrist."""
+    c, s = math.cos(math.radians(angle)), math.sin(math.radians(angle))
+    return c * offset[0] - s * offset[1], s * offset[0] + c * offset[1]
 
 
 def grip_height(block: Block, press: float = GRIP_PRESS_MM) -> float:

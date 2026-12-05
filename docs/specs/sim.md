@@ -50,7 +50,8 @@ Runs a batch through the simulated body and uploads every step's bundle and the 
 - Its homography from pixels to the plate is fitted to the sheet markers' corners as it really sees them, with 0.7 px of corner noise. The top's pixel goes through it onto the plate and is lifted to the top's height from where the camera's file puts the lens, as `lift` does on the arm.
 - The sheet is registered off by what is left after #84's correction, from `sheet2robot` in the noise model: shifted by 1.3 mm in each of x and y (one sigma), turned by 0.2 degrees (one sigma) and scaled by 0.994 to 1.002 about its centre.
 - Each camera has its own bias of 0 to 3 mm, and noise of 1.5 mm on each look. A brick within 40 mm of the cup is seen 15 to 40 mm off by each camera half the time. The two cameras are averaged.
-- The error comes out at about 2 mm (median; 4 mm at the 90th percentile), like the 0.7 to 2.4 mm residuals #84 left on the arm. Within a batch it changes by 1 to 3 mm with where the brick is and its top, and the cameras disagree by about 2 mm. The cup's offset from the flange axis is the arm's tool, not the cameras', so `look` leaves it out.
+- The error comes out at about 2 mm (median; 4 mm at the 90th percentile), like the 0.7 to 2.4 mm residuals #84 left on the arm. Within a batch it changes by 1 to 3 mm with where the brick is and its top, and the cameras disagree by about 2 mm.
+- The seed also draws the cup tip's offset from the flange axis: 4.2 to 4.9 mm, as the fits on #58 put the arm's, in a random direction at wrist angle 0. It turns with the commanded wrist angle, so `move` sends the cup there from the commanded x and y, as the real arm does until #36 applies the offset.
 - `look` names each brick from `blocks.json`, so the learner reads each twin's own true pose.
 
 - With `task=place`, it runs N single-brick attempts, each with a random brick, pose, lighting and camera offset, all kept on the sheet.

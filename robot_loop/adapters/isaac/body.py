@@ -28,7 +28,7 @@ from robot_loop.adapters.robot import calibration
 from robot_loop.adapters.robot.vision import marker_corners
 from robot_loop.domain import camera
 from robot_loop.domain.model import Block, BlockKind, Target
-from robot_loop.domain.moves import CUP_GRIP
+from robot_loop.domain.moves import CUP_GRIP, turned
 from robot_loop.domain.stack import ON_SPOT_MM, kind_of
 
 NOISE_MODEL = Path("vendor/lr_mate_starter/event_2026-12-05/cell/noise_model.json")
@@ -210,7 +210,7 @@ def small_jpeg(path, width=640) -> bytes:
 
 
 class SimBody:
-    """The Body port on a SimCell: TOUCH moves, the suction rule, and cameras that see through a Sight."""
+    """The Body port on a SimCell: TOUCH moves with a cup off the flange axis, the suction rule, and cameras that see through a Sight."""
 
     def __init__(self, sim: SimCell, out="outputs/sim", speed=1.0, rng=None):
         self.sim = sim
@@ -219,6 +219,7 @@ class SimBody:
         self.speed = speed
         self.rng = rng or random.Random(0)
         self.sight = sight(sim.setups)
+        self.cup_offset = (0.0, 0.0)  # the cup tip from the flange axis at wrist angle 0, WORLD mm
         self.on_table: tuple[str, ...] = ()
         self.held: Held | None = None
         self.shots: list[dict[str, Path]] = []
@@ -252,7 +253,8 @@ class SimBody:
     def move(self, x, y, height, cup, angle) -> str:
         if not inside_limits(x, y, height, angle):
             return "rejected"
-        end = np.array(lip_world(x, y, height))
+        ox, oy = turned(self.cup_offset, angle)
+        end = np.array(lip_world(x + ox, y + oy, height))
         path = straight_line(self.sim.arm, self.lip, self.angle, end, angle, self.q)
         if path is None:
             return "timeout"
