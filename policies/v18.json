@@ -1,7 +1,8 @@
 {
   "version": 18,
   "trained_on": [
-    "basin:robot=159"
+    "mujoco:seed7",
+    "basin:robot=15"
   ],
   "hover_mm": 50.0,
   "seat_mm": 0.0,
@@ -12,27 +13,21 @@
     "press": 0.0
   },
   "corrections": {
-    "khaki_tall_2x4@0": {
-      "dx": 0.51,
-      "dy": -0.95,
-      "angle": 0.07,
-      "press": 0.0
-    },
     "khaki_tall_2x4@1": {
-      "dx": 0.96,
-      "dy": -1.69,
+      "dx": 0.0,
+      "dy": -1.05,
       "angle": 0.0,
       "press": 0.0
     },
     "yellow_2x4@2": {
-      "dx": 1.4,
-      "dy": 5.12,
+      "dx": 0.93,
+      "dy": 3.78,
       "angle": 0.0,
       "press": 0.0
     },
     "yellow_2x4@3": {
-      "dx": 2.51,
-      "dy": 0.83,
+      "dx": 0.0,
+      "dy": -1.05,
       "angle": 0.0,
       "press": 0.0
     }
