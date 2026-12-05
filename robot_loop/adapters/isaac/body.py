@@ -201,10 +201,10 @@ class SimCell:
         raise TimeoutError(f"no rendered frame from the cameras in {timeout_s:.0f} s")
 
 
-def small_jpeg(path, width=640) -> bytes:
+def small_jpeg(rgb, width=640) -> bytes:
     from PIL import Image
 
-    im = Image.open(path)
+    im = Image.fromarray(rgb)
     buf = io.BytesIO()
     im.resize((width, round(width * im.height / im.width))).save(
         buf, "JPEG", quality=85
@@ -215,7 +215,8 @@ def small_jpeg(path, width=640) -> bytes:
 class SimBody:
     """The Body port on a SimCell: TOUCH moves, the suction rule, cameras with a hidden error."""
 
-    def __init__(self, sim: SimCell, out="outputs/sim", speed=1.0, rng=None):
+    def __init__(self, sim: SimCell, out="outputs/sim", speed=1.0, rng=None, full_size=True):
+        """full_size writes each snapshot's 1080p pictures to out and lists them in shots."""
         self.sim = sim
         self.out = Path(out)
         self.out.mkdir(parents=True, exist_ok=True)
@@ -225,7 +226,9 @@ class SimBody:
         self.noise_mm = look_noise_mm()
         self.on_table: tuple[str, ...] = ()
         self.held: Held | None = None
+        self.full_size = full_size
         self.shots: list[dict[str, Path]] = []
+        self.frames: list[dict[str, np.ndarray]] = []  # the last two snapshots
         self.lip = np.array(lip_world(PR21["x"], PR21["y"], 100.0))
         self.angle = 0.0
         j1 = math.atan2(PR21["y"], PR21["x"])
@@ -273,6 +276,9 @@ class SimBody:
 
     def snapshot(self) -> str:
         frames = self.sim.render()
+        self.frames = [*self.frames[-1:], frames]
+        if not self.full_size:
+            return ""
         from PIL import Image
 
         n = len(self.shots)
@@ -300,9 +306,9 @@ class SimBody:
 
     def images(self) -> dict[str, bytes]:
         return {
-            f"{when}-{cam}.jpg": small_jpeg(path)
-            for when, shot in zip(("before", "after"), self.shots[-2:])
-            for cam, path in shot.items()
+            f"{when}-{cam}.jpg": small_jpeg(rgb)
+            for when, frames in zip(("before", "after"), self.frames)
+            for cam, rgb in frames.items()
         }
 
     # Scene control for scenarios.
