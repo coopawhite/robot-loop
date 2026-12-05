@@ -625,3 +625,26 @@ def test_unattended_stack_cycles_send_no_move_while_the_arm_is_not_ready(control
     )
     assert (done, arm.sent) == ([], [])
     assert any("TOUCH is stopped" in line for line in said)
+
+
+def test_a_stack_batch_records_the_truth_and_stops_when_cancelled(controller):
+    from robot_loop.adapters.fake.body import FakeBody
+    from robot_loop.adapters.fake.world import World
+    from robot_loop.application.stack_run import run_cycles
+    from robot_loop.domain import stack
+
+    rng = random.Random(2)
+    body = FakeBody(World(blocks=[], rng=rng), controller)
+    tower = stack.Tower(stack.ORDER, CAL.stack, CAL.targets, block_file.load())
+    body.scatter(tower.free, rng)
+    published, calls = [], []
+
+    def cancelled():
+        calls.append(1)
+        if len(calls) > 3:
+            raise KeyboardInterrupt
+
+    with pytest.raises(KeyboardInterrupt):
+        run_cycles(body, Policy(version=0), tower, 1, "fake", published.append, rng, lambda _: False,
+                   say=lambda _: None, cancelled=cancelled, truth=lambda: {"n": len(calls)})
+    assert [t.episode.truth for t in published] == [{"n": 1}, {"n": 2}, {"n": 3}]

@@ -6,13 +6,22 @@ The scenarios build on each other. Each one is done when its checks pass in a re
 
 ## 1. `lrmate_model_check`
 
-Imports `vendor/lr_mate_starter/cell_model/urdf/lrmate200ic5l_cell.urdf` with a fixed base and position drives, moves through a set of joint poses, and saves a picture.
+Imports `vendor/lr_mate_starter/event_2026-12-05/cell/urdf/lrmate200ic5l_cell.urdf` with a fixed base and position drives, moves through a set of joint poses, and saves a picture.
 
 - The articulation has six named revolute joints.
 - Each joint reaches its commanded angle within 0.01 rad.
 - At the zero pose, `cup_tip` matches the URDF's forward kinematics within 1 mm.
 - The plate top sits at WORLD Z = -330 mm.
 - A picture from `cam_a_optical` shows the arm.
+
+## 1b. `lrmate_cell_check`
+
+Builds the measured cell from `vendor/lr_mate_starter/event_2026-12-05/`: the URDF in `cell/urdf/` with its 250.283 mm cup and a fixed base, cameras A and B at their poses in `calibration/cameras/`, and the four bricks in `blocks.json` from `cad/parts/`. Only the plate and the sheet collide with bricks.
+
+- At the PR[21] joints from `cell/fk_check.json`, the cup tip lands on PR[21] within 1 mm.
+- A tower of a D7 on a D7 with a D2 on top, and a D2 beside it, settle upright within 1 mm of where they were set.
+- Both of the tower's joints seat on the studs: each brick's bottom ends within 1 mm of the top of the one below.
+- Both cameras' pictures are saved, to compare by eye with `cell/validation/overlay_A.jpg` and `overlay_B.jpg`.
 
 ## 2. `lrmate_touch_moves`
 
@@ -24,14 +33,17 @@ Adds the TOUCH contract: a simulated `move(x, y, height, cup, angle)` that solve
 
 ## 3. `lrmate_pick_place`
 
-Adds blocks sized from the handover's block table, suction as a rule (the block attaches when the cup lip lands within its cup room on a flat top face), and both fixed cameras rendering at 1920 x 1080.
+Adds the bricks from `blocks.json`, suction as a rule (the cup grips the highest brick whose flat top its lip lands on within that brick's cup room), and both fixed cameras rendering at 1920 x 1080.
 
-- A cube placed under the cup is picked and placed with outcome `placed`.
-- A cube with the cup landing outside its cup room gives `not_lifted`.
+- A yellow brick placed under the cup is picked and placed with outcome `placed`.
+- A khaki brick with the cup landing 12 mm off its centre, outside its 10.2 mm cup room, gives `not_lifted`.
 
 ## 4. `lrmate_batch`
 
-Runs `robot_loop.application.attempt.attempt` through the simulated body for N randomised attempts: block kind, colour, pose, lighting, camera offset and a hidden camera error. Writes one episode row per attempt and uploads the file as the run's artifact.
+Runs a batch through the simulated body and uploads every step's bundle and the episode rows as the run's artifact. The body hides a camera error from the cameras: a random direction, with a size between the smallest and largest marker-to-cup bias in `cell/noise_model.json` (7.7 to 12.2 mm), plus that file's per-camera noise on each look.
 
-- 200 attempts complete in one run.
-- Every row passes the episode-log checks.
+- With `task=place`, it runs N single-brick attempts, each with a random brick, pose, lighting and camera offset, all kept on the sheet.
+- With `task=stack`, it runs N cycles of a stack run followed by an unstack run through `run_cycles`, from the bricks standing on the free spots in `calibration/robot.json`, around its stack spot. It scatters the bricks and varies the lighting and camera offset at the start and whenever a run stops early. It reports the stack rate and the steps placed at each level.
+- `look` reports every brick on the table that no other brick hides. Each step records the true pose of every brick.
+- The cup drives a gripped brick as a kinematic body. The held brick never goes below the stud tops of a brick under it, and the cup releases it 0.5 mm above them, so gravity and the contact offsets decide whether it seats.
+- Every step is published as a row, and every row passes the episode-log checks.
