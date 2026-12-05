@@ -13,13 +13,6 @@ interface Env {
 }
 interface R2Event { action: string; bucket: string; object: { key: string } }
 
-function base64(bytes: ArrayBuffer): string {
-  const view = new Uint8Array(bytes);
-  let s = "";
-  for (let i = 0; i < view.length; i += 0x8000) s += String.fromCharCode(...view.subarray(i, i + 0x8000));
-  return btoa(s);
-}
-
 // Meta's licence for the vision model is accepted once per account by sending the prompt "agree".
 async function runVision(env: Env, input: object): Promise<any> {
   try {
@@ -31,18 +24,26 @@ async function runVision(env: Env, input: object): Promise<any> {
   }
 }
 
+async function textReview(env: Env, ep: Episode, prompt: string) {
+  const out = (await env.AI.run(env.TEXT_MODEL as any, { messages: [{ role: "user", content: prompt }] } as any)) as any;
+  const text = typeof out.response === "string" ? out.response : JSON.stringify(out.response ?? "");
+  return parseReview(text, ep.id, env.TEXT_MODEL, null, new Date().toISOString());
+}
+
 async function review(env: Env, ep: Episode, m: Manifest) {
   const prompt = reviewPrompt(ep);
   const after = (m.images ?? []).find((k) => k.includes("after"));
   const obj = after ? await env.BUCKET.get(after) : null;
   if (obj) {
-    const image = `data:image/jpeg;base64,${base64(await obj.arrayBuffer())}`;
-    const out = await runVision(env, { messages: [{ role: "user", content: prompt }], image });
-    return parseReview(String(out.response ?? ""), ep.id, env.VISION_MODEL, after!, new Date().toISOString());
+    try {
+      const image = [...new Uint8Array(await obj.arrayBuffer())];
+      const out = await runVision(env, { prompt, image });
+      return parseReview(String(out.response ?? ""), ep.id, env.VISION_MODEL, after!, new Date().toISOString());
+    } catch (err) {
+      console.error("vision review failed, using text model", ep.id, err);
+    }
   }
-  const out = (await env.AI.run(env.TEXT_MODEL as any, { messages: [{ role: "user", content: prompt }] } as any)) as any;
-  const text = typeof out.response === "string" ? out.response : JSON.stringify(out.response ?? "");
-  return parseReview(text, ep.id, env.TEXT_MODEL, null, new Date().toISOString());
+  return textReview(env, ep, prompt);
 }
 
 async function handle(env: Env, key: string) {

@@ -205,6 +205,52 @@ def test_a_second_foundation_fit_keeps_a_residual_kind_across_a_shifted_centre(k
     assert again.correction(spot).dy == pytest.approx(0.0)
 
 
+def landed_at(kind, level, error, outcome="placed"):
+    """A stack landing whose cameras saw the brick `error` mm from the target."""
+    target = Target(-200.0, 440.0, surface=38.4 * level)
+    seen = [{
+        "colour": kind, "kind": kind, "x": target.x + error[0], "y": target.y + error[1],
+        "angle": 0.0, "top": target.surface + 38.4,
+    }]
+    return Episode(
+        "id", "sim", 0, "t", Block(kind, kind, -100.0, 300.0, 0.0, 38.4), target, ZERO, outcome,
+        task="stack", level=level, stack_id="s", seen=seen,
+    )
+
+
+def test_a_level_with_too_few_landings_takes_the_place_correction_the_others_taught():
+    kind = "yellow_2x4"
+    low = [landed_at(kind, 0, (4.0, -2.0)) for _ in range(4)]
+    high = [landed_at(kind, 2, (0.0, 0.0)) for _ in range(4)]
+    policy = train_foundation(low + high, Policy(version=0))
+    assert (policy.place(kind, 0).dx, policy.place(kind, 0).dy) == pytest.approx((-4.0, 2.0))
+    assert policy.place(kind, 2) == Correction()
+    assert (policy.place(kind, 1).dx, policy.place(kind, 1).dy) == pytest.approx((-2.0, 1.0))
+    assert train(low + high, Policy(version=0)).place(kind, 1) == Correction()
+
+
+def test_a_level_with_no_landings_takes_the_press_the_others_needed():
+    kind = "yellow_2x4"
+    steps = [landed_at(kind, 0, (0.0, 0.0), "not_seated") for _ in range(4)]
+    policy = train_foundation(steps, Policy(version=0))
+    assert policy.place(kind, 0).press == 1.0
+    assert policy.place(kind, 1).press == 1.0
+    assert train(steps, Policy(version=0)).place(kind, 1).press == 0.0
+
+
+def test_a_second_foundation_fit_keeps_the_shared_place_correction():
+    kind = "yellow_2x4"
+    steps = [landed_at(kind, 0, (4.0, -2.0)) for _ in range(4)]
+    first = train_foundation(steps, Policy(version=0))
+    picks = [labelled("yellow", x, y, lambda *_: (0.0, 0.0)) for x, y in GRID[:4]]
+    again = train_foundation(picks, first)
+    assert (again.place(kind, 3).dx, again.place(kind, 3).dy) == pytest.approx((-4.0, 2.0))
+    plain = train(picks, first)
+    assert plain.place(kind, 3) == Correction()
+    assert (plain.place(kind, 0).dx, plain.place(kind, 0).dy) == pytest.approx((-4.0, 2.0))
+    assert "@" not in plain.corrections
+
+
 def test_a_later_fit_keeps_the_shared_slope_on_a_kind_it_does_not_see():
     error = lambda x, y: (0.05 * x, -0.03 * y)
     yellow = [labelled("yellow", x, y, error) for x, y in GRID]

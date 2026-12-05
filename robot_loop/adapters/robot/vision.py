@@ -37,6 +37,9 @@ SPLIT_MARGIN = (
     0.02  # two cuts of one square that score closer than this can't be told apart
 )
 TALLEST_MM = 240.0
+START_MARGIN_MM = (
+    64.0  # a fit starts only from points on the sheet or this far outside its edge
+)
 NEIGHBOURHOOD_PX = (
     31  # a pixel in two bands goes to the colour more common in this square around it
 )
@@ -157,9 +160,11 @@ def plate_grid(cal: Calibration) -> Grid:
     return Grid(float(lo[0]), float(hi[1]), round(hi[0] - lo[0]), round(hi[1] - lo[1]))
 
 
-def on_sheet(cal: Calibration, x: float, y: float) -> bool:
+def on_sheet(cal: Calibration, x: float, y: float, margin: float = 0.0) -> bool:
+    """Whether a WORLD point lies on the sheet, or within margin mm outside its edge."""
     return (
-        cv2.pointPolygonTest(sheet_corners(cal).astype(np.float32), (x, y), False) >= 0
+        cv2.pointPolygonTest(sheet_corners(cal).astype(np.float32), (x, y), True)
+        >= -margin
     )
 
 
@@ -373,13 +378,14 @@ def fit_brick(
     views: list[View],
     colour: str,
     kind: BlockKind,
-    plate_z: float,
+    cal: Calibration,
     grid: Grid,
 ) -> Fit | None:
     """The brick whose outline best matches the colour in every view, starting from one blob, or None when a view lacks it.
 
     Its top stands at one of tops(kind); below the top, as much of the box shows as the colour covers.
     """
+    plate_z = cal.plate_z
     starts = [
         Fit(
             *lift(centre, seed_eye, plate_z, top - depth / 2),
@@ -390,8 +396,11 @@ def fit_brick(
         )
         for centre, angle in start_points(seed, kind, grid)
         for top in tops(kind)
-        for depth in (0.0, kind.height, 2 * kind.height)
+        for depth in (0.0, kind.height)
     ]
+    starts = [f for f in starts if on_sheet(cal, f.x, f.y, START_MARGIN_MM)]
+    if not starts:
+        return None
 
     for v in views:
         u0, v0, u1, v1 = window(
@@ -423,7 +432,7 @@ def fit_brick(
         ) / len(views)
 
     points = [np.array([f.x, f.y, f.angle, f.top, f.top - f.bottom]) for f in starts]
-    walked = [descend(cost, p, np.array([8.0, 8.0, 0, 0, 0]), 8.0) for p in points]
+    walked = [descend(cost, p, np.array([16.0, 16.0, 0, 0, 0]), 16.0) for p in points]
     best = [
         p
         for top in tops(kind)
@@ -477,7 +486,7 @@ def find_kind(
         if not reaches_sheet(blob, left[i].eye, cal, grid):
             erase(left[i].masks[kind.colour], blob, 0)
             continue
-        f = fit_brick(blob, left[i].eye, left, kind.colour, kind, cal.plate_z, grid)
+        f = fit_brick(blob, left[i].eye, left, kind.colour, kind, cal, grid)
         if f is None or f.iou < MIN_IOU or not on_sheet(cal, f.x, f.y):
             erase(left[i].masks[kind.colour], blob, 0)
             continue

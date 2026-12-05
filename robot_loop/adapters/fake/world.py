@@ -7,7 +7,7 @@ from dataclasses import dataclass, field, replace
 
 from robot_loop.adapters import block_file
 from robot_loop.domain.model import Block, BlockKind, Target
-from robot_loop.domain.moves import CUP_GRIP, CUP_LET_GO, CUP_OFF
+from robot_loop.domain.moves import CUP_GRIP, CUP_LET_GO, CUP_OFF, seats
 from robot_loop.domain.perception import Noise
 from robot_loop.domain.stack import kind_of
 
@@ -76,11 +76,30 @@ class World:
             default=0.0,
         )
 
+    def _under(self, block: Block) -> Block | None:
+        """The highest other brick whose footprint this one lands on."""
+        under = [
+            b for i, b in enumerate(self.blocks)
+            if i != self.held and math.dist((block.x, block.y), (b.x, b.y)) <= COVER_MM
+        ]
+        return max(under, key=lambda b: b.top) if under else None
+
+    def rest(self, block: Block) -> Block:
+        """Where a let-go brick ends: seated and centred within the stud capture, on the studs past it, or on the plate."""
+        lower = self._under(block)
+        height = self.kinds[block.kind].height
+        if lower is None:
+            return replace(block, top=height)
+        if seats(math.dist((block.x, block.y), (lower.x, lower.y))):
+            return replace(block, x=lower.x, y=lower.y, top=lower.top + height)
+        stud = self.kinds[lower.kind].stud_height
+        return replace(block, top=lower.top + stud + height)
+
     def arrived(self, x: float, y: float, height: float, cup: int) -> None:
         if self.held is not None:
             b = replace(self.blocks[self.held], x=x + self.grab[0], y=y + self.grab[1])
             if cup in (CUP_LET_GO, CUP_OFF):
-                b = replace(b, top=self.resting_surface(b.x, b.y) + self.kinds[b.kind].height)
+                b = self.rest(b)
             self.blocks[self.held] = b
             if cup in (CUP_LET_GO, CUP_OFF):
                 self.held = None

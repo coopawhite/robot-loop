@@ -372,9 +372,12 @@ def lrmate_batch(
         5.0, ge=0.5, le=10.0, description="Move speed as a multiple of 100 mm/s"
     ),
     policy: str = "",
+    camera: str = "seeded",
     see: bool = antioch.param(False, description="Find the bricks with the real vision in the rendered frames"),
 ) -> None:
-    """A batch of single-brick attempts (task place), or of stack runs each followed by an unstack run (task stack)."""
+    """A batch of single-brick attempts (task place), or of stack runs each followed by an unstack run (task stack).
+
+    `camera` is `seeded`, a measured marker bias in a direction the seed draws, or `real`, the real arm's measured bias and look noise."""
     import random
     import tarfile
     import time
@@ -382,7 +385,7 @@ def lrmate_batch(
     from pathlib import Path
 
     from robot_loop.adapters import block_file, local
-    from robot_loop.adapters.isaac.body import camera_error
+    from robot_loop.adapters.isaac.body import camera_error, real_camera
     from robot_loop.adapters.robot import calibration
     from robot_loop.application.batch import run_batch
     from robot_loop.application.publish import publish_telemetry
@@ -392,6 +395,8 @@ def lrmate_batch(
 
     if task not in ("place", "stack"):
         raise ValueError(f"task must be place or stack, not {task!r}")
+    if camera not in ("seeded", "real"):
+        raise ValueError(f"camera must be seeded or real, not {camera!r}")
     out = Path("outputs/batch") / run.scenario_run_id
     body = build(out / "shots", speed=speed, seed=seed + 1)
     rng = random.Random(seed)
@@ -402,12 +407,15 @@ def lrmate_batch(
             policy = local.load_policy(local.latest_policy("policies"))
         except FileNotFoundError:
             policy = Policy(version=0)
-    body.camera_error = camera_error(rng)
+    if camera == "real":
+        body.camera_error, body.noise_mm = real_camera(rng)
+    else:
+        body.camera_error = camera_error(rng)
     if see:
         body.see()
     rows = out / "runs" / "sim" / f"{run.scenario_run_id}.jsonl"
     sink = local.Folder(out / "telemetry")
-    batch_id = f"sim-{run.scenario_run_id}"
+    batch_id = f"sim-real-{run.scenario_run_id}" if camera == "real" else f"sim-{run.scenario_run_id}"
 
     started = time.time()
     if task == "stack":
@@ -444,6 +452,7 @@ def lrmate_batch(
         "task": task,
         "steps": len(episodes),
         "policy_version": policy.version,
+        "camera": camera,
         "camera_error_mm": list(body.camera_error),
         "see": see,
         "outcomes": dict(outcomes),

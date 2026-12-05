@@ -334,6 +334,36 @@ def encode(ep: Episode, images: dict[str, bytes], cameras: tuple[CameraSetup, ..
     return out.getvalue()
 
 
+def encode_run(out, attempts, metadata: dict) -> None:
+    """Copies the attempt recordings and adds a timestamped index for the run."""
+    from mcap.reader import make_reader
+
+    w, channel = _recorder(out)
+    index = channel("/run/attempt", {"title": "robot_loop.RunAttempt", "type": "object"})
+    schemas = {}
+    channels = {}
+    for seq, (row, data) in enumerate(attempts):
+        entry = mission_metadata(row)
+        entry.update(started_at=row["time"], ended_at=row.get("ended_at") or row["time"])
+        start = ns(entry["started_at"])
+        w.add_message(index, start, json.dumps(entry).encode(), start, seq)
+
+        for schema, ch, msg in make_reader(io.BytesIO(data)).iter_messages():
+            definition = (schema.name, schema.encoding, schema.data) if schema else None
+            sid = 0
+            if definition is not None:
+                if definition not in schemas:
+                    schemas[definition] = w.register_schema(*definition)
+                sid = schemas[definition]
+            key = (ch.topic, ch.message_encoding, sid, tuple(sorted(ch.metadata.items())))
+            if key not in channels:
+                channels[key] = w.register_channel(ch.topic, ch.message_encoding, sid, ch.metadata)
+            w.add_message(channels[key], msg.log_time, msg.data, msg.publish_time, msg.sequence)
+
+    w.add_metadata(name="robot-loop", data=flat(metadata))
+    w.finish()
+
+
 def session_schema(topic: str) -> dict:
     """The schema a session recording uses for a topic."""
     if topic.startswith("/camera/"):

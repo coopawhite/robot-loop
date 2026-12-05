@@ -122,7 +122,7 @@ uv run antioch scenario run lrmate_look_check --set scenes=10 --no-stream --sess
 uv run antioch scenario run lrmate_batch --set task=stack --set see=true --no-stream --timeout 1h --session SESSION_ID
 ```
 
-`lrmate_cell_check` must pass before a batch is worth running. `lrmate_batch` saves its bundles in the run's `bundles.tar.gz`, and `sync_sim` takes the `RUN_ID` of that run, uploads the bundles to R2, and to Alloy when `ALLOY_API_KEY` is set, and keeps the episode rows in `runs/sim/`. `sim/AGENTS.md` lists the scenarios, and `docs/specs/sim.md` lists their checks.
+`lrmate_cell_check` must pass before a batch is worth running. `lrmate_batch` saves its bundles in the run's `bundles.tar.gz`, and `sync_sim` takes the `RUN_ID` of that run, uploads the bundles to R2 and each completed batch to Alloy when `ALLOY_API_KEY` is set, and keeps the episode rows in `runs/sim/`. `--set camera=real` hides the real arm's measured camera error from `cell/noise_model.json` in place of the seeded one. `sim/AGENTS.md` lists the scenarios, and `docs/specs/sim.md` lists their checks.
 
 The network policy trains and is evaluated in the sim too. `rl_train` saves `v1.pt` and `v1.json` as the run's artifacts, and `rl_stack_eval` compares version 0 with that policy on the full arm. `sim/AGENTS.md` gives their parameters and how to fetch the files.
 
@@ -170,7 +170,7 @@ Between steps the arm moves to the park pose in `calibration/robot.json`, where 
 
 ### Publishing and the tables
 
-Every attempt is a bundle in the `robot-loop` R2 bucket, and the pipeline Worker turns each bundle into rows in `robot.episodes`, `robot.frames` and `robot.reviews`. Commands that publish read `R2_*`, `WRANGLER_BASIN_SQL_AUTH_TOKEN` and `ALLOY_API_KEY` from `fnox.toml`. `ALLOY_API_KEY` adds a best-effort push to Alloy that never blocks R2 and runs off the arm's attempt loop. `backfill_alloy` pushes the attempts already in R2 to Alloy, and needs `ALLOY_API_KEY` too.
+Every attempt is a bundle in the `robot-loop` R2 bucket, and the pipeline Worker turns each bundle into rows in `robot.episodes`, `robot.frames` and `robot.reviews`. Commands that publish read `R2_*`, `WRANGLER_BASIN_SQL_AUTH_TOKEN` and `ALLOY_API_KEY` from `fnox.toml`. `ALLOY_API_KEY` adds a whole-run MCAP to Alloy after the arm's attempt loop has finished. `backfill_alloy` assembles runs whose completed-attempt inventories are already in R2, and needs `ALLOY_API_KEY` too.
 
 ```bash
 uv run python -m robot_loop.cmd.upload_bundles runs/robot/telemetry
@@ -184,7 +184,7 @@ Alastair's kit (`realarm`) runs and #37 step folders are turned into one session
 uv run python -m robot_loop.cmd.import_kit FOLDER... [--attach TOUCH2.LS] --upload
 ```
 
-R2 holds the raw bundles, Basin answers SQL over the tables, and Alloy imports the same bundles and explains why failures happen. `docs/specs/pipeline.md` and `docs/specs/query.md` hold the contracts, and the `failure-analysis` skill combines Basin and Alloy.
+The arm saves each run's completed-attempt inventory beside its bundles. Use `upload_bundles FOLDER --seal-complete` only for a historical folder verified to contain every attempt of its runs. R2 holds the raw bundles, Basin answers SQL over the tables, and Alloy records complete runs with their attempt IDs and helps explain why failures happen. `docs/specs/pipeline.md` and `docs/specs/query.md` hold the contracts, and the `failure-analysis` skill combines Basin and Alloy.
 
 ## Antioch
 
@@ -192,4 +192,4 @@ Run `uv sync`, then `uv run antioch auth login` and `uv run antioch auth switch 
 
 ## Data and Alloy
 
-Every attempt is published to the `robot-loop` R2 bucket and lands in the `robot.episodes`, `robot.frames` and `robot.reviews` tables (`docs/specs/pipeline.md`). Query them with `uv run python -m robot_loop.cmd.query "<SQL>"`. Secrets come from `fnox.toml`. Alloy imports the same bundles and explains why failures happen; its MCP server, `alloy` in `.mcp.json` and `.codex/config.toml`, needs one sign-in per person (`/mcp` in Claude Code, `codex mcp login alloy` in Codex). The `failure-analysis` skill combines the two.
+Every attempt is published to the `robot-loop` R2 bucket and lands in the `robot.episodes`, `robot.frames` and `robot.reviews` tables (`docs/specs/pipeline.md`). Query them with `uv run python -m robot_loop.cmd.query "<SQL>"`. Secrets come from `fnox.toml`. Alloy records complete runs with their attempt IDs and helps explain why failures happen; its MCP server, `alloy` in `.mcp.json` and `.codex/config.toml`, needs one sign-in per person (`/mcp` in Claude Code, `codex mcp login alloy` in Codex). The `failure-analysis` skill combines the two.

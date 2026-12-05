@@ -10,6 +10,7 @@ import random
 from collections import defaultdict
 from datetime import UTC, datetime
 from pathlib import Path
+from uuid import uuid4
 
 from robot_loop.adapters import block_file, local
 from robot_loop.adapters.fake.body import FakeBody
@@ -18,7 +19,7 @@ from robot_loop.adapters.fake.world import MEASURED_BIAS, MEASURED_SLOPE, World
 from robot_loop.adapters.robot import calibration, cameras
 from robot_loop.adapters.robot.body import CAMERA_NAMES
 from robot_loop.application.batch import run_batch
-from robot_loop.application.publish import publish_telemetry
+from robot_loop.application.publish import Fanout, publish_telemetry
 from robot_loop.application.stack_run import run_cycles
 from robot_loop.cmd import wiring
 from robot_loop.domain import perception, stack
@@ -91,7 +92,9 @@ def main():
     if a.camera_error == "measured":
         world.bias, world.slope = MEASURED_BIAS, MEASURED_SLOPE
     body = FakeBody(world, a.address)
-    sink = wiring.remote() if a.publish == "r2" else local.Folder(out / "telemetry")
+    telemetry = local.Folder(out / "telemetry")
+    remote = wiring.r2() if a.publish == "r2" else None
+    sink = Fanout((remote, telemetry)) if remote is not None else telemetry
     cal = calibration.load(SEEING_CALIBRATION if a.see else CALIBRATION)
     if a.vision_noise:
         world.vision_noise = perception.from_dict(json.loads(a.vision_noise.read_text()))
@@ -108,7 +111,7 @@ def main():
     print(f"{'version':>7}  {'eval success':>12}  corrections")
     for _ in range(a.rounds):
         policy = local.load_policy(local.latest_policy(policies))
-        batch = f"fake-{datetime.now(UTC):%Y%m%d-%H%M%S}-v{policy.version}"
+        batch = f"fake-{datetime.now(UTC):%Y%m%d-%H%M%S}-{uuid4().hex[:8]}-v{policy.version}"
         for suite, n, explore_mm in (
             ("eval", a.eval, 0.0),
             ("learn", a.learn, a.explore_mm),
@@ -145,6 +148,7 @@ def main():
                     keep=lambda ep, rows=rows: local.append_rows(rows, [ep]),
                     batch_id=f"{batch}-{suite}",
                 )
+            wiring.finish_run(telemetry, done, remote)
             if suite == "eval":
                 shown = {
                     ("shared" if k == "*" else k): (round(c.dx, 1), round(c.dy, 1))
