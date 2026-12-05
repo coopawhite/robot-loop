@@ -46,14 +46,21 @@ def measure(body, initial, target, policy, fault, mode, seed, source):
     injected = InjectGripFault(body, fault)
     start = perf_counter()
     episode = attempt(injected, policy, initial, target, source, grip_check=mode)
+    elapsed = perf_counter() - start
+    checks = [move["grip_check"] for move in episode.moves if "grip_check" in move]
     return {
         "seed": seed,
         "fault": fault,
         "mode": mode,
         "outcome": episode.outcome,
         "empty_carry": injected.empty_carry,
-        "intercepted": any("grip_check" in move for move in episode.moves),
-        "step_seconds": perf_counter() - start,
+        "intercepted": bool(checks),
+        "grip_checks": checks,
+        "retreat_arrived": (
+            episode.moves[-1]["answer"] == "arrived" and episode.moves[-1]["to"][3] == CUP_OFF
+            if checks else None
+        ),
+        "step_seconds": elapsed,
     }
 
 
@@ -113,6 +120,9 @@ def lrmate_grip_check(run: antioch.ScenarioRun, seed: int = 15501, seeds: int = 
     summary = summarise(rows)
     run.add_results({"trials": rows, "summary": summary})
     run.check("baseline carries empty on every injected fault", summary["off"]["empty_carries"]["count"] == 2 * seeds)
+    run.check("v0 places every clean control", summary["off"]["clean_placements"]["count"] == seeds)
     for mode in ("signal", "vision"):
+        intercepted = [row for row in rows if row["mode"] == mode and row["intercepted"]]
+        run.check(f"{mode} retreats with the cup off after every intercept", all(row["retreat_arrived"] for row in intercepted))
         run.check(f"{mode} intercepts every injected fault", summary[mode]["fault_intercepts"]["count"] == 2 * seeds)
         run.check(f"{mode} preserves every clean placement", summary[mode]["clean_placements"]["count"] == seeds)
