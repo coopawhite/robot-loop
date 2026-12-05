@@ -17,6 +17,7 @@ from robot_loop.application.cell_check import cell_ready
 from robot_loop.application.publish import publish_or_keep
 from robot_loop.application.stack_run import run_cycles, stack_run
 from robot_loop.domain.bundle import with_images
+from robot_loop.domain.judge import suggest_cause
 from robot_loop.domain.model import CAUSES, OUTCOMES, Block, Correction, Episode, Target
 from robot_loop.ports import NoSheet
 
@@ -289,11 +290,17 @@ def operator_label(ask, say):
     def label(ep: Episode) -> Episode:
         ep = replace(ep, cause=cause_for(ep.moves))
         say(f"  Judged: {ep.outcome}" + (f" ({ep.cause})" if ep.cause else ""))
-        while True:
+        labelled = None
+        while labelled is None:
             labelled = parse_verdict(ask("  Press Enter to accept, or type an outcome [cause] [note]: "), ep)
-            if labelled is not None:
-                return labelled
-            say(f"  Outcome must be one of: {', '.join(OUTCOMES)}")
+            if labelled is None:
+                say(f"  Outcome must be one of: {', '.join(OUTCOMES)}")
+        suggestion = suggest_cause(labelled.outcome, cause_for(ep.moves))
+        while suggestion and not labelled.cause:
+            cause = ask(f"  Cause, one of {', '.join(c for c in CAUSES if c)} [Enter: {suggestion}]: ").strip() or suggestion
+            if cause in CAUSES:
+                labelled = replace(labelled, cause=cause)
+        return labelled
 
     return label
 

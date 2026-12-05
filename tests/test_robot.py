@@ -862,3 +862,33 @@ def test_a_snapshot_reuses_the_last_looks_frames_until_a_move_arrives(controller
     assert body.move(-200.0, 400.0, 100.0, 0, 0.0) == "arrived"
     body.snapshot()
     assert [c.reads for c in cams] == [2, 2]
+
+
+@pytest.mark.parametrize(
+    ("answers", "outcome", "cause"),
+    [
+        (["", ""], "not_lifted", "seal_fail"),
+        (["", "bogus", "cup_offset"], "not_lifted", "cup_offset"),
+        (["dropped drop_in_carry fell"], "dropped", "drop_in_carry"),
+        (["placed"], "placed", ""),
+    ],
+)
+def test_an_operator_labels_every_failed_step_with_a_cause(answers, outcome, cause):
+    judged = Episode(
+        "i",
+        "robot",
+        0,
+        "t",
+        Block("khaki", "khaki_tall_2x4", 0, 0, 0, 76.8),
+        Target(0, 0),
+        Correction(),
+        "not_lifted",
+        moves=[{"answer": "arrived"}],
+    )
+    asked = []
+    queue = list(answers)
+    labelled = robot_run.operator_label(
+        lambda p: asked.append(p) or queue.pop(0), lambda _: None
+    )(judged)
+    assert (labelled.outcome, labelled.cause) == (outcome, cause)
+    assert queue == [] and sum("Cause" in p for p in asked) == len(answers) - 1
