@@ -12,7 +12,7 @@ The rules of the pick-and-place loop as plain data and pure functions. Nothing h
 - `perception.py` pairs what the cameras report with the true blocks, sums up the error per kind, and turns that into each kind's `Noise`: bias, scatter and miss rate.
 - `camera.py` holds a webcam's lens and pose, and `lift`, which moves a point seen on the plate to its true place at a block's height.
 - `bundle.py` lays an attempt out as the files of a bundle, `log.py` turns episodes and labels into JSON lines and back, and `mcap_episode.py` encodes attempts and imported sessions as MCAP files, and assembles attempt recordings into one indexed run.
-- `triage.py` groups failed attempts into clusters with their pick, landing, seat and camera errors, builds the triage model's prompt, validates its proposal, applies a policy fix, and judges an A/B with Wilson and Newcombe intervals. Its tests are in `tests/test_triage.py`.
+- `triage.py` groups failed attempts into clusters with their pick, landing, seat and camera errors, builds the triage model's prompt with the history of earlier rounds and suite verdicts, validates its proposal, applies a policy fix, and judges an A/B with Wilson and Newcombe intervals. Its tests are in `tests/test_triage.py`.
 - `suite.py` holds the seed banks, the regression suite's cells and their `lrmate_batch` rows, the `regression-` batch tag that keeps the regression bank out of training, the cumulative table, and the promotion gate. Its tests are in `tests/test_suite.py`.
 - `kit.py` turns Alastair's kit logs (run logs, capture polls and frames, robot read-outs, #37 step folders) into session messages.
 

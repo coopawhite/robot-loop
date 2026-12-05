@@ -122,5 +122,17 @@ def gate(candidate: dict, incumbent: dict) -> dict[str, str]:
     return out
 
 
+def verdicts(results: list[Result], incumbent: int) -> dict[str, dict[str, str]]:
+    """Every other version's gate against the incumbent per cell; a regression-bank cell says only pass or fail."""
+    inc = pooled(results, incumbent)
+    out = {}
+    for version in sorted({r.version for r in results} - {incumbent}):
+        gated = gate(pooled(results, version), inc)
+        out[f"v{version}"] = {
+            cell: ("pass" if v == "pass" else "fail") if cell_of(cell).regression else v for cell, v in gated.items()
+        }
+    return out
+
+
 def promote(verdicts: dict[str, str]) -> bool:
     return bool(verdicts) and all(v == "pass" for v in verdicts.values())
