@@ -221,54 +221,49 @@
 <section class="scene">
 <svg viewBox="0 0 1600 900">
   <text x="90" y="90" class="kicker">RESULTS</text>
-  <text x="90" y="145" class="title">The real arm learns to build the tower</text>
-  <text x="110" y="220" class="dim">REAL ARM · full four-brick towers per stack run, by policy</text>
+  <text x="90" y="145" class="title">Accuracy climbs from 29% to 86%</text>
+  <text x="120" y="220" class="dim">REAL ARM · bricks placed per stack step, by policy</text>
   <line x1="100" y1="700" x2="990" y2="700" stroke="var(--line)" stroke-width="2"/>
   <g font-size="15">
-    <rect class="bar" style="--t:0.30s" x="110" y="697" width="96" height="3" fill="var(--line)"/>
-    <text x="158.0" y="683" text-anchor="middle" class="dim">0%</text>
-    <text x="158.0" y="732" text-anchor="middle" class="dim">v0</text>
-    <text x="158.0" y="756" text-anchor="middle" class="dim" style="font-size:13px">0/5</text>
-    <rect class="bar" style="--t:0.45s" x="236" y="697" width="96" height="3" fill="var(--line)"/>
-    <text x="284.0" y="683" text-anchor="middle" class="dim">0%</text>
-    <text x="284.0" y="732" text-anchor="middle" class="dim">v9</text>
-    <text x="284.0" y="756" text-anchor="middle" class="dim" style="font-size:13px">0/3</text>
-    <rect class="bar" style="--t:0.60s" x="362" y="697" width="96" height="3" fill="var(--line)"/>
-    <text x="410.0" y="683" text-anchor="middle" class="dim">0%</text>
-    <text x="410.0" y="732" text-anchor="middle" class="dim">v10</text>
-    <text x="410.0" y="756" text-anchor="middle" class="dim" style="font-size:13px">0/5</text>
-    <rect class="bar" style="--t:0.75s" x="488" y="550" width="96" height="150" fill="#d2582f"/>
-    <text x="536.0" y="536" text-anchor="middle" class="big">38%</text>
-    <text x="536.0" y="732" text-anchor="middle" class="dim">v12</text>
-    <text x="536.0" y="756" text-anchor="middle" class="dim" style="font-size:13px">3/8</text>
-    <rect class="bar" style="--t:0.90s" x="614" y="697" width="96" height="3" fill="var(--line)"/>
-    <text x="662.0" y="683" text-anchor="middle" class="dim">0%</text>
-    <text x="662.0" y="732" text-anchor="middle" class="dim">v15</text>
-    <text x="662.0" y="756" text-anchor="middle" class="dim" style="font-size:13px">0/5</text>
-    <rect class="bar" style="--t:1.05s" x="740" y="494" width="96" height="206" fill="var(--accent)"/>
-    <text x="788.0" y="480" text-anchor="middle" class="big">52%</text>
-    <text x="788.0" y="732" text-anchor="middle" class="dim">v16</text>
-    <text x="788.0" y="756" text-anchor="middle" class="dim" style="font-size:13px">16/31</text>
-    <rect class="bar" style="--t:1.20s" x="866" y="363" width="96" height="337" fill="var(--accent)"/>
-    <text x="914.0" y="349" text-anchor="middle" class="orange" style="font-size:26px">84%</text>
-    <text x="914.0" y="732" text-anchor="middle" class="orange">v16</text>
-    <text x="914.0" y="754" text-anchor="middle" class="orange" style="font-size:13px">since 18:16</text>
-    <text x="914.0" y="778" text-anchor="middle" class="dim" style="font-size:13px">16/19</text>
+        <rect class="bar" style="--t:0.30s" x="120" y="580" width="110" height="120" fill="#8a3d24"/>
+    <text x="175.0" y="564" text-anchor="middle" data-t style="--t:0.60s;font-size:22px" class="big">29%</text>
+    <text x="175.0" y="732" text-anchor="middle" class="dim">v0</text>
+    <text x="175.0" y="756" text-anchor="middle" class="dim" style="font-size:13px">2/7 steps</text>
+    <rect class="bar" style="--t:0.55s" x="290" y="511" width="110" height="189" fill="#8a3d24"/>
+    <text x="345.0" y="495" text-anchor="middle" data-t style="--t:0.85s;font-size:22px" class="big">45%</text>
+    <text x="345.0" y="732" text-anchor="middle" class="dim">v10</text>
+    <text x="345.0" y="756" text-anchor="middle" class="dim" style="font-size:13px">9/20 steps</text>
+    <rect class="bar" style="--t:0.80s" x="460" y="400" width="110" height="300" fill="#d2582f"/>
+    <text x="515.0" y="384" text-anchor="middle" data-t style="--t:1.10s;font-size:22px" class="big">71%</text>
+    <text x="515.0" y="732" text-anchor="middle" class="dim">v12</text>
+    <text x="515.0" y="756" text-anchor="middle" class="dim" style="font-size:13px">25/35 steps</text>
+    <rect class="bar" style="--t:1.05s" x="630" y="402" width="110" height="298" fill="#d2582f"/>
+    <text x="685.0" y="386" text-anchor="middle" data-t style="--t:1.35s;font-size:22px" class="big">71%</text>
+    <text x="685.0" y="732" text-anchor="middle" class="dim">v16</text>
+    <text x="685.0" y="756" text-anchor="middle" class="dim" style="font-size:13px">117/165 steps</text>
+    <rect class="bar" style="--t:1.30s" x="800" y="338" width="110" height="362" fill="var(--accent)"/>
+    <text x="855.0" y="322" text-anchor="middle" data-t style="--t:1.60s;font-size:30px" class="orange">86%</text>
+    <text x="855.0" y="732" text-anchor="middle" class="orange">v16</text>
+    <text x="855.0" y="754" text-anchor="middle" class="orange" style="font-size:13px">since 18:16</text>
+    <text x="855.0" y="776" text-anchor="middle" class="dim" style="font-size:13px">63/73 steps</text>
   </g>
-  <g data-t style="--t:1.6s">
+  <path d="M175.0,580 L345.0,511 L515.0,400 L685.0,402 L855.0,338" class="wire hot2 draw" style="--t:1.6s" stroke-width="3" stroke-dasharray="1200"/>
+  <text x="120" y="800" class="dim" data-t style="font-size:13px;--t:2s">v0 is the baseline. v7, v8, v9, v13 and v15 ran fewer than 15 steps each and are left out.</text>
+  <g data-t style="--t:1.8s">
     <text x="1080" y="250" class="dim">REAL ARM · camera error to the brick</text>
     <text x="1080" y="320" class="title" style="font-size:56px">10.7 → 0.9 mm</text>
   </g>
-  <g data-t style="--t:1.9s">
-    <text x="1080" y="420" class="dim">SIM · towers, v0 to v10</text>
-    <text x="1080" y="490" class="title" style="font-size:56px">0% → 43%</text>
+  <g data-t style="--t:2.1s">
+    <text x="1080" y="420" class="dim">REAL ARM · full towers, v0 to v16</text>
+    <text x="1080" y="490" class="title orange" style="font-size:56px">0% → 84%</text>
+    <text x="1080" y="524" class="dim">v0 0 of 5 runs · v16 16 of 19 since 18:16</text>
   </g>
-  <g data-t style="--t:2.2s">
-    <text x="1080" y="590" class="big">20 real towers today</text>
-    <text x="1080" y="626" class="big">267 real attempts in 49 runs</text>
-    <text x="1080" y="662" class="big">4,424 sim attempts in 41 batches</text>
+  <g data-t style="--t:2.4s">
+    <text x="1080" y="610" class="big">20 real towers today</text>
+    <text x="1080" y="646" class="big">267 real attempts in 49 runs</text>
+    <text x="1080" y="682" class="big">4,424 sim attempts in 41 batches</text>
   </g>
-  <text x="90" y="830" class="cap" data-t style="--t:2.6s">Same loop, same code. v0 never built a tower; v16 builds one in most runs.</text>
+  <text x="90" y="860" class="cap" data-t style="--t:2.8s">Same loop, same code: each version learns from the attempts before it.</text>
 </svg>
 </section>
 
