@@ -129,3 +129,12 @@ def test_sim_camera_points_where_the_measured_cell_points_it(name, key):
     ew, ex, ey, ez = measured["cameras"][key]["extrinsics"]["usd_camera"]["quat_wxyz_world_from_cam_usd"]
     w, x, y, z = usd_orientation(cameras.load(ROOT / "calibration/cameras" / f"{name}.json").pose)
     assert (Rotation.from_quat([x, y, z, w]).inv() * Rotation.from_quat([ex, ey, ez, ew])).magnitude() < 1e-3
+
+
+def test_sim_camera_error_is_as_large_as_the_measured_marker_to_cup_bias():
+    import random
+
+    from robot_loop.adapters.isaac.body import camera_error
+
+    sizes = [math.hypot(*camera_error(random.Random(seed))) for seed in range(200)]
+    assert 7.6 <= min(sizes) and max(sizes) <= 12.2 and max(sizes) - min(sizes) > 3

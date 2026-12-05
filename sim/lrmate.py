@@ -233,7 +233,7 @@ def lrmate_touch_moves(run: antioch.ScenarioRun) -> None:
 
 @antioch.scenario(tags=["lrmate", "pick"], capture=False, config=CONFIG)
 def lrmate_pick_place(run: antioch.ScenarioRun) -> None:
-    from dataclasses import asdict, replace
+    from dataclasses import replace
 
     from PIL import Image
 
@@ -244,26 +244,11 @@ def lrmate_pick_place(run: antioch.ScenarioRun) -> None:
     body = build("outputs/pick-place")
     policy = Policy(version=0)
 
-    body.set_block("cube", "green", -200.0, 300.0, 10.0)
-    centred = attempt(
-        body,
-        policy,
-        body.look()[0],
-        Target(-200.0, 600.0),
-        "sim",
-        truth=asdict(body.truth()),
-    )
-    run.add_results(
-        {
-            "centred": {
-                "outcome": centred.outcome,
-                "moves": centred.moves,
-                "after": asdict(body.truth()),
-            }
-        }
-    )
+    body.set_scene([("off_white_2x4_1", -200.0, 300.0, 10.0)])
+    centred = attempt(body, policy, body.look()[0], Target(-200.0, 600.0), "sim", truth=body.truth())
+    run.add_results({"centred": {"outcome": centred.outcome, "moves": centred.moves, "after": body.truth()}})
     run.check(
-        "a cube under the cup is placed",
+        "a brick under the cup is placed",
         centred.outcome == "placed",
         detail=centred.outcome,
     )
@@ -277,28 +262,13 @@ def lrmate_pick_place(run: antioch.ScenarioRun) -> None:
     )
     for name, path in shots.items():
         run.add_artifact(
-            path, name=f"placed-{name}.jpg", description=f"The placed cube from {name}"
+            path, name=f"placed-{name}.jpg", description=f"The placed brick from {name}"
         )
 
-    body.set_block("cube", "orange", -150.0, 350.0, 0.0)
-    truth = body.truth()
-    off = attempt(
-        body,
-        policy,
-        replace(truth, x=truth.x + 12.0),
-        Target(-200.0, 600.0),
-        "sim",
-        truth=asdict(truth),
-    )
-    run.add_results(
-        {
-            "off_centre": {
-                "outcome": off.outcome,
-                "cup_offset_mm": 12.0,
-                "after": asdict(body.truth()),
-            }
-        }
-    )
+    body.set_scene([("khaki_tall_2x4_1", -150.0, 350.0, 0.0)])
+    truth = body.truth_of("khaki_tall_2x4_1")
+    off = attempt(body, policy, replace(truth, x=truth.x + 12.0), Target(-200.0, 600.0), "sim", truth=body.truth())
+    run.add_results({"off_centre": {"outcome": off.outcome, "cup_offset_mm": 12.0, "after": body.truth()}})
     run.check(
         "a cup landing outside the cup room gives not_lifted",
         off.outcome == "not_lifted",
@@ -309,8 +279,9 @@ def lrmate_pick_place(run: antioch.ScenarioRun) -> None:
 @antioch.scenario(tags=["lrmate", "batch"], capture=False, config=CONFIG)
 def lrmate_batch(
     run: antioch.ScenarioRun,
+    task: str = "place",
     attempts: int = antioch.param(
-        200, ge=1, le=2000, description="Attempts in the batch"
+        200, ge=1, le=2000, description="Attempts in a place batch, or stack runs in a stack batch"
     ),
     seed: int = 1,
     explore_mm: float = antioch.param(
@@ -320,17 +291,24 @@ def lrmate_batch(
         5.0, ge=0.5, le=10.0, description="Move speed as a multiple of 100 mm/s"
     ),
 ) -> None:
+    """A batch of single-brick attempts (task place), or of stack runs each followed by an unstack run (task stack)."""
     import random
     import tarfile
     import time
-    from collections import Counter
+    from collections import Counter, defaultdict
     from pathlib import Path
 
-    from robot_loop.adapters import local
+    from robot_loop.adapters import block_file, local
+    from robot_loop.adapters.isaac.body import camera_error
+    from robot_loop.adapters.robot import calibration
     from robot_loop.application.batch import run_batch
-    from robot_loop.domain import log
+    from robot_loop.application.publish import publish_telemetry
+    from robot_loop.application.stack_run import run_cycles
+    from robot_loop.domain import log, stack
     from robot_loop.domain.policy import Policy
 
+    if task not in ("place", "stack"):
+        raise ValueError(f"task must be place or stack, not {task!r}")
     out = Path("outputs/batch") / run.scenario_run_id
     body = build(out / "shots", speed=speed, seed=seed)
     rng = random.Random(seed)
@@ -338,41 +316,60 @@ def lrmate_batch(
         policy = local.load_policy(local.latest_policy("policies"))
     except FileNotFoundError:
         policy = Policy(version=0)
-    body.camera_error = (round(rng.uniform(-8, 8), 2), round(rng.uniform(-8, 8), 2))
+    body.camera_error = camera_error(rng)
     rows = out / "runs" / "sim" / f"{run.scenario_run_id}.jsonl"
+    sink = local.Folder(out / "telemetry")
+    batch_id = f"sim-{run.scenario_run_id}"
 
     started = time.time()
-    episodes = run_batch(
-        body,
-        policy,
-        attempts,
-        rng,
-        explore_mm,
-        local.Folder(out / "telemetry"),
-        "sim",
-        keep=lambda ep: local.append_rows(rows, [ep]),
-        cancelled=run.raise_if_cancelled,
-        batch_id=f"sim-{run.scenario_run_id}",
-    )
+    if task == "stack":
+        cal = calibration.load("calibration/fake.json")
+        tower = stack.Tower(stack.ORDER, cal.stack, cal.targets, block_file.load())
+
+        def publish(t):
+            publish_telemetry(sink, t)
+            local.append_rows(rows, [t.episode])
+
+        def reset(why: str) -> bool:
+            body.scatter(tower.free, rng)
+            return True
+
+        body.scatter(tower.free, rng)
+        episodes = run_cycles(
+            body, policy, tower, attempts, "sim", publish, rng, reset, explore_mm, batch_id,
+            say=print, stopped=lambda: run.raise_if_cancelled() or False,
+        )
+    else:
+        episodes = run_batch(
+            body, policy, attempts, rng, explore_mm, sink, "sim",
+            keep=lambda ep: local.append_rows(rows, [ep]), cancelled=run.raise_if_cancelled, batch_id=batch_id,
+        )
     wall = time.time() - started
 
     read_back = local.read_rows(rows.parent)
     round_trips = all(log.from_line(log.to_line(ep)) == ep for ep in read_back)
     outcomes = Counter(ep.outcome for ep in episodes)
-    run.add_results(
-        {
-            "attempts": len(episodes),
-            "policy_version": policy.version,
-            "camera_error_mm": list(body.camera_error),
-            "outcomes": dict(outcomes),
-            "success_rate": outcomes["placed"] / max(1, len(episodes)),
-            "seconds_per_attempt": wall / max(1, len(episodes)),
-        }
-    )
-    run.check(
-        f"{attempts} attempts complete in one run",
-        len(episodes) == attempts and len(read_back) == attempts,
-    )
+    results = {
+        "task": task,
+        "steps": len(episodes),
+        "policy_version": policy.version,
+        "camera_error_mm": list(body.camera_error),
+        "outcomes": dict(outcomes),
+        "success_rate": outcomes["placed"] / max(1, len(episodes)),
+        "seconds_per_step": wall / max(1, len(episodes)),
+    }
+    if task == "stack":
+        by_level = defaultdict(list)
+        for ep in episodes:
+            by_level[f"{ep.task}@{ep.level}"].append(ep.reward)
+        results["stack_rate"] = stack.stack_rate(episodes, len(stack.ORDER))
+        results["stack_runs"] = len({ep.stack_id for ep in episodes if ep.task == "stack"})
+        results["placed_by_level"] = {k: f"{sum(v)}/{len(v)}" for k, v in sorted(by_level.items())}
+        run.check(f"{attempts} stack runs start", results["stack_runs"] == attempts)
+    else:
+        run.check(f"{attempts} attempts complete in one run", len(episodes) == attempts)
+    run.add_results(results)
+    run.check("every step is published as a row", len(read_back) == len(episodes))
     run.check("every row passes the episode-log checks", round_trips)
 
     archive = out / "bundles.tar.gz"
@@ -382,5 +379,5 @@ def lrmate_batch(
     run.add_artifact(
         archive,
         name="bundles.tar.gz",
-        description="Every attempt's telemetry bundle and the episode rows",
+        description="Every step's telemetry bundle and the episode rows",
     )
