@@ -1,12 +1,12 @@
 {
   "health": "ok",
-  "last_attempt": "2026-12-05T03:52:04Z",
-  "last_success": "2026-12-05T03:52:17Z",
+  "last_attempt": "2026-12-05T03:52:30Z",
+  "last_success": "2026-12-05T03:52:42Z",
   "error": null,
   "data": {
     "repo": "coopawhite/robot-loop",
-    "main_sha": "9e999dd366f6f06e3281f2d4b3647bbe7696a56a",
-    "collected_at": "2026-12-05T03:52:17Z",
+    "main_sha": "4569bed5f3556f0d2e891404e9e6cef1ac21110d",
+    "collected_at": "2026-12-05T03:52:42Z",
     "issues": [
       {
         "number": 43,
@@ -22,7 +22,7 @@
         ],
         "state": "open",
         "created_at": "2026-12-05T01:36:11Z",
-        "updated_at": "2026-12-05T03:51:55Z",
+        "updated_at": "2026-12-05T03:52:25Z",
         "closed_at": null,
         "merged_at": null,
         "summary": "@Hommus, this is the plan for getting stack batches running on Antioch and training v1. Main now has the cell and the stack batch (#23). **Status** - The one-cycle smoke run 17926dd1f0dc423cb1f307134f5b4766 ran clean. Version 0 picked a khaki brick and set it down seated, but the judge called it `dropped`, 13.2 mm from the stack spot. The hidden camera error is about 8 mm, so the cup grips off centre, and the 90° tur…",
@@ -647,40 +647,6 @@
     ],
     "pulls": [
       {
-        "number": 130,
-        "title": "feat(site): every policy version and its evaluations on one page",
-        "kind": "PR",
-        "url": "https://github.com/coopawhite/robot-loop/pull/130",
-        "author": "Hommus",
-        "assignees": [],
-        "labels": [
-          "stream:pitch"
-        ],
-        "state": "open",
-        "created_at": "2026-12-05T03:47:51Z",
-        "updated_at": "2026-12-05T03:51:45Z",
-        "closed_at": null,
-        "merged_at": null,
-        "summary": "## What - `docs/results.md` gains a **Versions** table: each version's type (table JSON or RL network), what it trained from (runs and seed), and every evaluation with run id, scenario, seed, camera-error model (fixed seed-7 or measured bias), placed by level and stack rate. Headline evaluation first. Numbers are from `docs/sim-runs.md` and `docs/rl-runs.md`. - `scripts/make_models_json.py` turns that table plus `pol…",
-        "references": [],
-        "requested_mentions": [],
-        "files": [
-          "docs/results.md",
-          "scripts/make_models_json.py",
-          "site/AGENTS.md",
-          "site/public/index.html",
-          "site/public/models.html",
-          "site/public/models.json"
-        ],
-        "files_complete": true,
-        "mergeability": "mergeable",
-        "mergeable_state": "clean",
-        "draft": false,
-        "head": "feat/model-history",
-        "base": "main",
-        "head_sha": "359783b03453c6c218e6db1ce50acadf37c35007"
-      },
-      {
         "number": 131,
         "title": "perf(sim): in-memory thumbnails, no default viewport, physics flags for lrmate_batch",
         "kind": "PR",
@@ -710,8 +676,8 @@
           "tests/test_sim.py"
         ],
         "files_complete": true,
-        "mergeability": "conflicting",
-        "mergeable_state": "dirty",
+        "mergeability": "unknown",
+        "mergeable_state": "unknown",
         "draft": true,
         "head": "perf/sim-steps",
         "base": "main",
@@ -760,8 +726,8 @@
           "tests/test_stack.py"
         ],
         "files_complete": true,
-        "mergeability": "conflicting",
-        "mergeable_state": "dirty",
+        "mergeability": "unknown",
+        "mergeable_state": "unknown",
         "draft": false,
         "head": "feat/collision-guard",
         "base": "main",
@@ -815,8 +781,8 @@
           "tests/test_sim.py"
         ],
         "files_complete": true,
-        "mergeability": "mergeable",
-        "mergeable_state": "clean",
+        "mergeability": "unknown",
+        "mergeable_state": "unknown",
         "draft": false,
         "head": "feat/sim-seen-error",
         "base": "main",
@@ -1159,8 +1125,8 @@
           "vendor/lr_mate_starter/event_2026-12-05/arm_log_midday/realarm_runs/README.md"
         ],
         "files_complete": true,
-        "mergeability": "conflicting",
-        "mergeable_state": "dirty",
+        "mergeability": "unknown",
+        "mergeable_state": "unknown",
         "draft": true,
         "head": "data/arm-log-2026-12-05",
         "base": "main",
@@ -1226,8 +1192,8 @@
           "vendor/lr_mate_starter/event_2026-12-05/buildloop/tests/test_buildloop_perception.py"
         ],
         "files_complete": true,
-        "mergeability": "mergeable",
-        "mergeable_state": "clean",
+        "mergeability": "unknown",
+        "mergeable_state": "unknown",
         "draft": true,
         "head": "feat/buildloop-kit",
         "base": "main",
@@ -1269,8 +1235,8 @@
           "tests/test_reliability.py"
         ],
         "files_complete": true,
-        "mergeability": "conflicting",
-        "mergeable_state": "dirty",
+        "mergeability": "unknown",
+        "mergeable_state": "unknown",
         "draft": true,
         "head": "micah/issue-42-reliability-dashboard",
         "base": "main",
@@ -1313,8 +1279,8 @@
           "tests/test_stack.py"
         ],
         "files_complete": true,
-        "mergeability": "conflicting",
-        "mergeable_state": "dirty",
+        "mergeability": "unknown",
+        "mergeable_state": "unknown",
         "draft": true,
         "head": "fix/stack-aim-park",
         "base": "main",
@@ -1373,8 +1339,8 @@
           "tests/test_stack.py"
         ],
         "files_complete": true,
-        "mergeability": "conflicting",
-        "mergeable_state": "dirty",
+        "mergeability": "unknown",
+        "mergeable_state": "unknown",
         "draft": true,
         "head": "feat/camera-correction-loop",
         "base": "main",
@@ -1410,8 +1376,8 @@
           "vendor/lr_mate_starter/python/robot_client.py"
         ],
         "files_complete": true,
-        "mergeability": "conflicting",
-        "mergeable_state": "dirty",
+        "mergeability": "unknown",
+        "mergeable_state": "unknown",
         "draft": true,
         "head": "fix/read-back-target-registers",
         "base": "main",
@@ -1419,6 +1385,60 @@
       }
     ],
     "recent": [
+      {
+        "number": 136,
+        "title": "docs: agents run uv frozen and stage files by name",
+        "kind": "PR",
+        "url": "https://github.com/coopawhite/robot-loop/pull/136",
+        "author": "coopawhite",
+        "assignees": [
+          "coopawhite"
+        ],
+        "labels": [],
+        "state": "merged",
+        "created_at": "2026-12-05T03:52:21Z",
+        "updated_at": "2026-12-05T03:52:31Z",
+        "closed_at": "2026-12-05T03:52:30Z",
+        "merged_at": "2026-12-05T03:52:30Z",
+        "summary": "The uv.lock rule in the root `AGENTS.md` says agents run uv with `UV_FROZEN=1` and stage files by name, never with `git commit -a`, so that `uv.lock` changes only with the dependencies. 🤖 Generated with [Claude Code](https://claude.com/claude-code)",
+        "references": [],
+        "requested_mentions": [],
+        "files": [],
+        "files_complete": true,
+        "mergeability": "unknown",
+        "mergeable_state": "unknown",
+        "draft": false,
+        "head": "docs/uv-frozen",
+        "base": "main",
+        "head_sha": "9f03202c3c0b0ac8b95dc91a6b8b18e4c3107541"
+      },
+      {
+        "number": 130,
+        "title": "feat(site): every policy version and its evaluations on one page",
+        "kind": "PR",
+        "url": "https://github.com/coopawhite/robot-loop/pull/130",
+        "author": "Hommus",
+        "assignees": [],
+        "labels": [
+          "stream:pitch"
+        ],
+        "state": "merged",
+        "created_at": "2026-12-05T03:47:51Z",
+        "updated_at": "2026-12-05T03:52:21Z",
+        "closed_at": "2026-12-05T03:52:21Z",
+        "merged_at": "2026-12-05T03:52:21Z",
+        "summary": "## What - `docs/results.md` gains a **Versions** table: each version's type (table JSON or RL network), what it trained from (runs and seed), and every evaluation with run id, scenario, seed, camera-error model (fixed seed-7 or measured bias), placed by level and stack rate. Headline evaluation first. Numbers are from `docs/sim-runs.md` and `docs/rl-runs.md`. - `scripts/make_models_json.py` turns that table plus `pol…",
+        "references": [],
+        "requested_mentions": [],
+        "files": [],
+        "files_complete": true,
+        "mergeability": "unknown",
+        "mergeable_state": "unknown",
+        "draft": false,
+        "head": "feat/model-history",
+        "base": "main",
+        "head_sha": "359783b03453c6c218e6db1ce50acadf37c35007"
+      },
       {
         "number": 129,
         "title": "Refresh the shared dashboard on repository activity and detect stale collection",
@@ -4293,6 +4313,15 @@
     "comments": [
       {
         "kind": "Issue/PR comment",
+        "number": 43,
+        "author": "micahvdk",
+        "url": "https://github.com/coopawhite/robot-loop/issues/43#issuecomment-7431404847",
+        "summary": "Ack — v6 waits until the v5 eval is posted, then the same command runs with `policies/v6.json`.",
+        "created_at": "2026-12-05T03:52:24Z",
+        "updated_at": "2026-12-05T03:52:24Z"
+      },
+      {
+        "kind": "Issue/PR comment",
         "number": 129,
         "author": "SamualAllan",
         "url": "https://github.com/coopawhite/robot-loop/issues/129#issuecomment-7431399642",
@@ -5181,19 +5210,24 @@
         "summary": "**Re-check at 3922762: approved.** All three fixes check out. - The cup offset is on #36, and the PR links it. - The orange-cube test is kept, with its expected point shifted. - The URDF sheet and camera joints move by exactly the same shift in metres, and the sheet origin matches `sheet_to_world` to within 0.005 mm. The sim renders its cameras from the camera files only, so it has a single source for each camera. Ni…",
         "created_at": "2026-12-05T03:02:22Z",
         "updated_at": "2026-12-05T03:02:22Z"
-      },
-      {
-        "kind": "Issue/PR comment",
-        "number": 98,
-        "author": "SamualAllan",
-        "url": "https://github.com/coopawhite/robot-loop/pull/98#issuecomment-7430710751",
-        "summary": "Post-main-merge full-suite result: 333 passed, 2 xfailed, 1 failed in the upstream Alloy drain test (test_main_drains_alloy_before_it_returns), which leaves Camera unmocked and attempts to open webcam 0. Reported to its owner in #99; I will not rerun that hardware-reaching test without the mock fix. Dashboard tests (15), Firefox (18 checks), workflow publishing integration and ruff pass. The earlier 312-pass result a…",
-        "created_at": "2026-12-05T03:00:00Z",
-        "updated_at": "2026-12-05T03:00:00Z"
       }
     ],
-    "comment_count": 348,
+    "comment_count": 349,
     "activity": [
+      {
+        "kind": "Issue/PR comment",
+        "author": "micahvdk",
+        "timestamp": "2026-12-05T03:52:24Z",
+        "summary": "Ack — v6 waits until the v5 eval is posted, then the same command runs with `policies/v6.json`.",
+        "url": "https://github.com/coopawhite/robot-loop/issues/43#issuecomment-7431404847"
+      },
+      {
+        "kind": "PR opened",
+        "author": "coopawhite",
+        "timestamp": "2026-12-05T03:52:21Z",
+        "summary": "#136 docs: agents run uv frozen and stage files by name",
+        "url": "https://github.com/coopawhite/robot-loop/pull/136"
+      },
       {
         "kind": "Issue/PR comment",
         "author": "SamualAllan",
@@ -5879,31 +5913,9 @@
         "timestamp": "2026-12-05T03:19:39Z",
         "summary": "The `look` from the data branch reproduces the one-brick look on saved pictures. Run on the real `scatter` frames, `21a36a7`'s `look` finds one of the four bricks: a yellow brick, reported as `orange brick_2x4`. It misses both khaki bricks, because the old finder needs saturation of at least 100. The rest of what it prints, red cubes and blue bricks, lies off the sheet. `look` from main finds all four on the same fra…",
         "url": "https://github.com/coopawhite/robot-loop/issues/83#issuecomment-7430969624"
-      },
-      {
-        "kind": "Issue/PR comment",
-        "author": "apilley1",
-        "timestamp": "2026-12-05T03:19:02Z",
-        "summary": "Confirming the open point from the arm: the REAL controller's `/KCL/show curpos` reports the configuration. Read-only readouts at 13:22 and 13:37 today both have: ``` Group: 1 Config: N U T, 0, 0, 0 X: -188.736 Y: 379.571 Z: -5.133 W: 179.863 P: -.335 R: -41.281 ``` So `CONFIG` in body.py matches it. One thing for the start check: that pose had been jogged by hand, and W/P were off straight-down by 0.14° / 0.34°, whi…",
-        "url": "https://github.com/coopawhite/robot-loop/pull/100#issuecomment-7430961280"
-      },
-      {
-        "kind": "PR opened",
-        "author": "Hommus",
-        "timestamp": "2026-12-05T03:19:00Z",
-        "summary": "#112 feat: place cameras and tool in Alloy's 3D view, filterable mission metadata and an Alloy backfill",
-        "url": "https://github.com/coopawhite/robot-loop/pull/112"
       }
     ],
     "overlaps": [
-      {
-        "left": 130,
-        "right": 80,
-        "files": [
-          "site/AGENTS.md",
-          "site/public/index.html"
-        ]
-      },
       {
         "left": 131,
         "right": 107,
@@ -7828,7 +7840,6 @@
           57
         ],
         "open_prs": [
-          130,
           80
         ],
         "closed_issues": [
