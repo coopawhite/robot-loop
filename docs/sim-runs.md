@@ -21,6 +21,7 @@ One row per `lrmate_batch` stack run on Antioch, in the order the runs started. 
 | b62d99fb9fd247eb8631399c298e4f59 | 2026-12-05 04:45 | c63064e | v10 | 7 | off | 32.26, 585.33 | L0 60/60, L1 45/62, L2 32/45, L3 26/33 | 26 of 60 |
 | 6a57fbadb995426dbbe5fb2cb9533bee | 2026-12-05 04:58 | 0040200 | v10 | 7 | on, 5 mm | 32.26, 585.33 | L0 58/60, L1 17/58, L2 8/19, L3 4/8 | 4 of 60 |
 | 2e07132a89094e6f9ea0df17c64dae40 | 2026-12-05 05:12 | 0dd091f | v11 | 7 | off | 32.26, 585.33 | L0 60/60, L1 41/62, L2 31/41, L3 21/33 | 21 of 60 |
+| 0f6504a85ea2468fafdb36dbc8c0933a | 2026-12-05 05:22 | 4d525c2 | v0, camera=real (-0.17, 1.05) mm | 7 | on | 32.26, 585.33 | L0 55/74, L1 11/67, L2 3/13, L3 1/4 | 1 of 60 |
 
 ## Policies
 
@@ -42,6 +43,8 @@ One row per `lrmate_batch` stack run on Antioch, in the order the runs started. 
 - v10 builds on v9, trained from the eight seed-7 exploration batches, 1232 attempts. It moves little from v9; its largest change is 2 mm of press at yellow level 3.
 
 - v11 builds on v10, trained from the nine seed-7 exploration batches, 1389 attempts.
+
+- v13 builds on v0, trained only from the `camera=real` batch 0f6504a8, 163 attempts. Its pick corrections are (-0.55, -1.42) mm for `khaki_tall_2x4` and (-0.28, 3.43) mm for `yellow_2x4`, and it presses 1 mm at khaki level 1. It is sim-trained, so the real arm does not run it.
 
 ## What limits the stack rate
 
