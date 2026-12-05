@@ -2,6 +2,7 @@
 
 import math
 import random
+import time
 from dataclasses import asdict, dataclass, replace
 
 import mujoco
@@ -26,6 +27,10 @@ MOVE_MM_S = 100.0
 SETTLE_STEPS = 240
 SETTLE_RAD = 1e-3
 RELEASE_ABOVE_MM = 0.5
+
+
+class ViewerClosed(Exception):
+    """The MuJoCo window was closed while the arm was moving."""
 
 
 @dataclass
@@ -61,6 +66,7 @@ class MuJoCoBody:
         self.angle = 0.0
         self.held: Held | None = None
         self.on_table: tuple[str, ...] = ()
+        self._viewer = None
         self.camera_error = (0.0, 0.0)
         j1 = math.atan2(PR21["y"], PR21["x"])
         self.q = ik(
@@ -134,6 +140,11 @@ class MuJoCoBody:
         bottom, quat = self.cell.brick_world_mm(name)
         return bottom, *quat_yaw_tilt(quat)
 
+    def watch(self, viewer) -> None:
+        """Refreshes this window on every physics step, in time with the model."""
+        self._viewer = viewer
+        self._shown = time.perf_counter()
+
     def scatter(self, spots: tuple, rng: random.Random) -> None:
         """Stands every brick on its own free spot, in a random order."""
         if self.held is not None:
@@ -185,6 +196,16 @@ class MuJoCoBody:
         if self.held is not None:
             self._carry()
         self.cell.step()
+        viewer = self._viewer
+        if viewer is None:
+            return
+        if not viewer.is_running():
+            raise ViewerClosed
+        viewer.sync()
+        remaining = self.cell.model.opt.timestep - (time.perf_counter() - self._shown)
+        if remaining > 0:
+            time.sleep(remaining)
+        self._shown = time.perf_counter()
 
     def _tool(self):
         """The cup lip in WORLD mm and the tool angle in degrees, from the arm's joints."""

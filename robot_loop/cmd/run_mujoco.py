@@ -5,6 +5,9 @@ uv run python -m robot_loop.cmd.run_mujoco [--view] [--stack]
 
 import argparse
 import json
+import os
+import sys
+import time
 from pathlib import Path
 
 import numpy as np
@@ -67,36 +70,90 @@ def tower_errors(body: MuJoCoBody) -> dict:
     return report
 
 
-def stack_attempt(speed: float) -> int:
+def _one_stack(body: MuJoCoBody) -> int:
     """One stack run through the same loop as the arm. Returns 0 when the tower is built."""
     import random
 
     from robot_loop.adapters import block_file
+    from robot_loop.adapters.mujoco.body import ViewerClosed
     from robot_loop.adapters.robot import calibration
     from robot_loop.application.stack_run import stack_run
     from robot_loop.domain import stack
     from robot_loop.domain.policy import Policy
 
-    body = MuJoCoBody(speed=speed)
     cal = calibration.load("calibration/robot.json")
     tower = stack.Tower(
         stack.ORDER, cal.stack, cal.targets, block_file.load(), cal.park
     )
     rng = random.Random(0)
-    body.scatter(tower.free, rng)
-    steps, placed, why = stack_run(
-        body,
-        Policy(version=0),
-        tower,
-        "stack",
-        (),
-        "mujoco",
-        lambda t: None,
-        rng,
-        truth=body.truth,
-    )
+    try:
+        body.scatter(tower.free, rng)
+        _steps, placed, why = stack_run(
+            body,
+            Policy(version=0),
+            tower,
+            "stack",
+            (),
+            "mujoco",
+            lambda t: None,
+            rng,
+            truth=body.truth,
+        )
+    except ViewerClosed:
+        print("stopped: window closed")
+        return 1
     print("tower built" if placed == stack.ORDER else f"stopped: {why}")
     return 0 if placed == stack.ORDER else 1
+
+
+def _playable() -> None:
+    """Restarts under mjpython on macOS, where the passive viewer has to own the main thread."""
+    import mujoco.viewer
+
+    if sys.platform != "darwin" or mujoco.viewer._MJPYTHON is not None:
+        return
+    lib = str(Path(sys.base_prefix) / "lib")
+    # uv's Python has no rpath to libpython, so mjpython only starts with that directory on the fallback path.
+    fallback = os.environ.get("DYLD_FALLBACK_LIBRARY_PATH")
+    os.environ["DYLD_FALLBACK_LIBRARY_PATH"] = (
+        lib if not fallback else f"{lib}:{fallback}"
+    )
+    mjpython = Path(sys.executable).with_name("mjpython")
+    os.execv(
+        mjpython,
+        [str(mjpython), "-m", "robot_loop.cmd.run_mujoco", *sys.argv[1:]],
+    )
+
+
+def _aim(viewer, body: MuJoCoBody) -> None:
+    """Points the free camera at the stack spot."""
+    import mujoco
+
+    centre = body.cell.origin + np.array([-0.19, 0.42, -0.15])
+    with viewer.lock():
+        cam = viewer.cam
+        cam.type = mujoco.mjtCamera.mjCAMERA_FREE
+        cam.lookat[:] = centre
+        cam.distance = 1.4
+        cam.azimuth = 135.0
+        cam.elevation = -25.0
+
+
+def stack_attempt(speed: float, view: bool = False) -> int:
+    """One stack. With a view, the window plays it live and stays open until closed."""
+    body = MuJoCoBody(speed=speed)
+    if not view:
+        return _one_stack(body)
+    import mujoco.viewer
+
+    with mujoco.viewer.launch_passive(body.cell.model, body.cell.data) as viewer:
+        _aim(viewer, body)
+        body.watch(viewer)
+        code = _one_stack(body)
+        while viewer.is_running():
+            viewer.sync()
+            time.sleep(1 / 30)
+        return code
 
 
 def main():
@@ -104,7 +161,7 @@ def main():
     ap.add_argument(
         "--view",
         action="store_true",
-        help="open the MuJoCo viewer on the finished pose",
+        help="open the MuJoCo window. With --stack it plays the attempt; otherwise it shows the finished pose",
     )
     ap.add_argument("--speed", type=float, default=5.0)
     ap.add_argument(
@@ -114,7 +171,9 @@ def main():
     )
     a = ap.parse_args()
     if a.stack:
-        raise SystemExit(stack_attempt(a.speed))
+        if a.view:
+            _playable()
+        raise SystemExit(stack_attempt(a.speed, view=a.view))
 
     cell = Cell()
     failed = False

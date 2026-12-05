@@ -7,7 +7,7 @@ import pytest
 
 from robot_loop.adapters import block_file
 from robot_loop.adapters.isaac.touch import SHEET_Z, lip_world
-from robot_loop.adapters.mujoco.body import MuJoCoBody
+from robot_loop.adapters.mujoco.body import MuJoCoBody, ViewerClosed
 from robot_loop.adapters.mujoco.cell import Cell
 from robot_loop.adapters.robot import calibration
 from robot_loop.application.stack_run import stack_run
@@ -106,3 +106,26 @@ def test_a_stack_run_builds_the_tower():
     assert why == "", why
     assert placed == stack.ORDER
     assert [ep.outcome for ep in steps] == ["placed"] * len(stack.ORDER)
+
+
+def test_a_watched_step_syncs_until_the_window_closes():
+    body = MuJoCoBody(speed=5)
+    synced = []
+
+    class Window:
+        def __init__(self):
+            self.open = True
+
+        def is_running(self):
+            return self.open
+
+        def sync(self):
+            synced.append(body.cell.data.time)
+
+    body.watch(Window())
+    body.settle(2)
+    assert len(synced) == 2
+    body._viewer.open = False
+    with pytest.raises(ViewerClosed):
+        body.settle(1)
+    assert len(synced) == 2
