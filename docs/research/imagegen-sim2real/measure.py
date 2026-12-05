@@ -58,9 +58,12 @@ def markers(f):
 
 def run_look(look, frames):
     try:
-        return look(frames)
+        seen = look(frames)
     except NoSheet:
         return None
+    if os.environ.get("DROP_OFF"):  # drops bricks found off the sheet
+        seen = [b for b in seen if vision.on_sheet(CAL, b.x, b.y)]
+    return seen
 
 
 def pose(f, s):
