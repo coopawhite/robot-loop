@@ -1,5 +1,6 @@
 import json
 import math
+import re
 import threading
 import time
 from dataclasses import replace
@@ -192,6 +193,28 @@ def test_the_cube_in_the_real_pictures_is_where_the_kit_found_it():
     ((_, fit),) = vision.find_bricks(views, [cube], CAL, grid)
     kit = (-68.0 + KIT_SHEET_TO_WORLD[0], 426.0 + KIT_SHEET_TO_WORLD[1])
     assert math.dist((fit.x, fit.y), kit) < 5.0
+
+
+URDF = (
+    ROOT / "vendor/lr_mate_starter/event_2026-12-05/cell/urdf/lrmate200ic5l_cell.urdf"
+)
+
+
+def urdf_joint(name: str) -> tuple[list[float], list[float]]:
+    """A fixed joint's origin in the cell URDF, as xyz in millimetres and rpy in degrees."""
+    m = re.search(rf'name="{name}".*?xyz="([^"]+)" rpy="([^"]+)"', URDF.read_text())
+    return [1000 * float(v) for v in m.group(1).split()], [
+        math.degrees(float(v)) for v in m.group(2).split()
+    ]
+
+
+def test_the_sims_sheet_and_camera_frames_sit_where_the_calibration_puts_them():
+    xyz, rpy = urdf_joint("fanuc_world-sheet")
+    assert math.dist(xyz[:2], CAL.to_world(0, vision.SHEET_H_MM)) < 0.1
+    assert abs(vision.fold_angle(rpy[2] - CAL.rotation_deg, 360.0)) < 0.01
+    for cam in CAMS:
+        xyz, _ = urdf_joint(f"fanuc_world-{cam.name}_optical")
+        assert math.dist(xyz, cam.pose.position) < 1.0
 
 
 def shot(name):
