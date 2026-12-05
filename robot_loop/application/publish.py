@@ -126,11 +126,17 @@ class Behind:
 def publish_or_keep(
     t: Telemetry, remote: TelemetrySink | None, local: TelemetrySink, say
 ) -> str:
-    """Publishes to the remote sink, or to the local one when there is none or the upload fails."""
+    """Publishes to the remote sink, or to the local one when there is none or the upload fails, and never raises:
+    when the local save fails too it says so and returns ''."""
     if remote is not None:
         try:
             return publish_telemetry(remote, t)
         except Exception as e:  # noqa: BLE001 - any upload failure falls back to the local sink
             name = type(getattr(remote, "primary", remote)).__name__
             say(f"  {name} upload failed ({type(e).__name__}); saved locally instead")
-    return publish_telemetry(local, t)
+    try:
+        return publish_telemetry(local, t)
+    except Exception as e:
+        log.exception("Could not save episode %s", t.episode.id)
+        say(f"  Could not save episode {t.episode.id} ({type(e).__name__}: {e}); its row is kept")
+        return ""

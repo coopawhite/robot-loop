@@ -365,6 +365,34 @@ class FailingSink:
         raise OSError("network down")
 
 
+@pytest.mark.parametrize(
+    "read, state",
+    [
+        ({"x": 1.0, "y": 2.0, "z": 3.0, "w": 4.0, "p": 5.0, "r": 6.0},
+         {"tool": {"x": 1.0, "y": 2.0, "z": 3.0, "w": 4.0, "p": 5.0, "r": 6.0}}),
+        ({"w": 4.0, "p": 5.0, "r": 6.0}, {}),
+        ({}, {}),
+    ],
+)
+def test_the_body_reports_no_tool_pose_from_a_partial_read(tmp_path, read, state):
+    body = RobotBody("127.0.0.1:9", CAL, [], tmp_path)  # nothing listens on port 9
+
+    class Partial:
+        def position(self):
+            return read
+
+    body.bot = Partial()
+    assert body.state() == state
+
+
+def test_a_bundle_that_cannot_be_saved_does_not_stop_the_run(tmp_path):
+    ep = Episode("e1", "robot", 0, "2026-12-05T01:00:00+00:00", Block("red", "cube", 0, 0, 0, 60), Target(1, 1),
+                 Correction(), "placed")
+    said = []
+    assert publish_or_keep(Telemetry(ep), FailingSink(), FailingSink(), said.append) == ""
+    assert "Could not save episode e1" in said[-1]
+
+
 def test_a_failed_upload_falls_back_to_the_local_sink(tmp_path):
     ep = Episode(
         "e1",
