@@ -1,11 +1,19 @@
 """Fidelity of translated sim frames: markers, camera pose and bricks, against the raw render and the truth."""
-import json, math, sys, glob, os
-import cv2, numpy as np
+# ruff: noqa: BLE001, SIM115
+import glob
+import json
+import math
+import os
+import sys
+
+import cv2
+import numpy as np
+
 from robot_loop.adapters import block_file
 from robot_loop.adapters.robot import calibration, cameras, vision
-from robot_loop.adapters.robot.vision import make_vision, detect_markers
-from robot_loop.domain.model import Block
+from robot_loop.adapters.robot.vision import detect_markers, make_vision
 from robot_loop.domain import perception
+from robot_loop.domain.model import Block
 
 SIM_BANDS = {"khaki": ((12, 30, 120), (22, 100, 225)), "yellow": ((20, 90, 150), (30, 210, 255))}
 CAL = calibration.load("calibration/robot.json")
@@ -34,7 +42,7 @@ def markers(f):
 def run_look(look, frames):
     try:
         return look(frames)
-    except Exception as e:
+    except Exception:
         return None
 
 def pose(f, s):

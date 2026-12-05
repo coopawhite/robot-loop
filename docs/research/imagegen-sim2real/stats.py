@@ -1,5 +1,12 @@
 """Colour and lighting statistics of image sets: Lab mean and spread, colourfulness, and sharpness, at 640x360."""
-import sys, glob, cv2, numpy as np, statistics as st
+import glob
+import statistics as st
+import sys
+
+import cv2
+import numpy as np
+
+
 def one(p):
     f = cv2.resize(cv2.imread(p), (640, 360), interpolation=cv2.INTER_AREA)
     lab = cv2.cvtColor(f, cv2.COLOR_BGR2LAB).reshape(-1, 3).astype(float)

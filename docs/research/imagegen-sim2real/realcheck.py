@@ -1,7 +1,14 @@
 """look on real 640x360 bundle frames (upscaled) against the arm's own full-size look in the bundle."""
-import sys, glob, json, os, math
+# ruff: noqa: C408, SIM115
+import glob
+import json
+import math
+import os
+import sys
+
 sys.path.insert(0, os.path.dirname(__file__))
 from measure import *
+
 tot = dict(n=0, found=0, extra=0, fail=0, err=[])
 for d in sorted(glob.glob(REAL + "/*/episode.json")):
     e = json.load(open(d)); d = os.path.dirname(d)
@@ -12,4 +19,5 @@ for d in sorted(glob.glob(REAL + "/*/episode.json")):
     tot["n"] += len(logged); tot["found"] += sum(x.seen is not None for x in s); tot["extra"] += len(ex)
     tot["err"] += [math.dist((x.truth.x, x.truth.y), (x.seen.x, x.seen.y)) for x in s if x.seen]
 import statistics as st
+
 print({k: v for k, v in tot.items() if k != "err"}, "median vs full-size look", round(st.median(tot["err"]), 2))

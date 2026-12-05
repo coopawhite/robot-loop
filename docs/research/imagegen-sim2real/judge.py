@@ -1,7 +1,15 @@
 """Blind realism: shows a GPT model a shuffled pair (translated sim, real) and asks which is the real webcam photo."""
-import sys, glob, json, random, base64
+# ruff: noqa: RUF059
+import base64
+import glob
+import json
+import random
+import sys
+
 from openai import OpenAI
+
 from robot_loop.adapters.openai_llm import best_model
+
 c = OpenAI(); model = best_model(m.id for m in c.models.list().data)
 fake = sorted(glob.glob(sys.argv[1])); real = sorted(glob.glob(sys.argv[2])); rng = random.Random(1)
 n = int(sys.argv[3]); right = 0

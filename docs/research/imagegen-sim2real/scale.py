@@ -1,6 +1,14 @@
 """Fits translated (1280x720) marker corners to raw (640x360) ones: scale, offset and residual, per frame."""
-import sys, glob, os, cv2, numpy as np, statistics as st
+import glob
+import os
+import statistics as st
+import sys
+
+import cv2
+import numpy as np
+
 from robot_loop.adapters.robot.vision import detect_markers
+
 root = "/private/tmp/claude-501/s/472834116084/scratchpad/sim_f24b_x/telemetry/raw/sim/2026-12-05"
 rows = []
 for d in sorted(glob.glob(sys.argv[1] + "/*/")):

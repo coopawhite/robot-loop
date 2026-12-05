@@ -1,10 +1,21 @@
 """Edit masks for sim frames: opaque over the marker sheet and every brick-coloured pixel, transparent elsewhere."""
-import sys, glob, os
-import cv2, numpy as np
-from robot_loop.adapters.robot import vision
-from robot_loop.adapters.robot.vision import detect_markers, pixels_to_sheet, SHEET_W_MM, SHEET_H_MM
+import glob
+import os
+import sys
+
+import cv2
+import numpy as np
+
+from robot_loop.adapters.robot.vision import (
+    SHEET_H_MM,
+    SHEET_W_MM,
+    detect_markers,
+    pixels_to_sheet,
+)
+
 sys.path.insert(0, os.path.dirname(__file__))
 from measure import SIM_BANDS
+
 root = "/private/tmp/claude-501/s/472834116084/scratchpad/sim_f24b_x/telemetry/raw/sim/2026-12-05"
 out = sys.argv[1]
 for i in sys.argv[2].split(","):

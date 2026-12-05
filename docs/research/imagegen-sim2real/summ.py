@@ -1,5 +1,10 @@
 """Aggregates measure.py JSON lines into one row per variant."""
-import json, sys, statistics as st
+# ruff: noqa: SIM115
+import json
+import statistics as st
+import sys
+
+
 def med(x): return round(st.median(x), 2) if x else None
 def p90(x): return round(sorted(x)[int(0.9 * (len(x) - 1))], 2) if x else None
 for path in sys.argv[1:]:

@@ -205,6 +205,17 @@ The real arm runs `policies/v0.json` until real attempts train the next version,
 
 Between steps the arm moves to the park pose in `calibration/robot.json`, where it is clear of every camera, so the judge sees the whole table. `uv run python -c "open('runs/robot/STOP', 'w').close()"` ends an unattended run after the current attempt or cycle, and the file must be deleted before the next run. Every command here is one line, so it runs in PowerShell on the arm laptop. Attempts land in `runs/robot/` and are published to R2, or kept in `runs/robot/telemetry/` for `upload_bundles` when the upload fails. Every stack or unstack run appends why it stopped or paused to `runs/robot/stops.jsonl`.
 
+### Photoreal sim frames (experiment)
+
+Anyone may run these on finished sim batches; `photoreal` spends OpenAI credit, so estimate from its `usage.jsonl` first. `photoreal_relabel` takes the attempts' seen bricks and outcomes from `look` on the translated frames, and `real_check` scores the trained policy against the real arm's landed steps beside v0 and the real-trained versions.
+
+```bash
+OPENAI_API_KEY=$(security find-generic-password -s robot-loop-openai -w) uv run python -m robot_loop.cmd.photoreal BUNDLES --refs REAL_SHOTS... --out FRAMES --when before after
+uv run python -m robot_loop.cmd.photoreal_relabel BUNDLES --frames FRAMES --out OUT
+uv run python -m robot_loop.cmd.train --from local --root OUT --base policies/v0.json --policies SCRATCH
+uv run python -m robot_loop.cmd.real_check policies/v0.json policies/v12.json SCRATCH/vN.json
+```
+
 ### Publishing and the tables
 
 Every attempt is a bundle in the `robot-loop` R2 bucket, and the pipeline Worker turns each bundle into rows in `robot.episodes`, `robot.frames` and `robot.reviews`. Commands that publish read `R2_*`, `WRANGLER_BASIN_SQL_AUTH_TOKEN` and `ALLOY_API_KEY` from `fnox.toml`. `ALLOY_API_KEY` adds a whole-run MCAP to Alloy after the arm's attempt loop has finished. `backfill_alloy` assembles runs whose completed-attempt inventories are already in R2, and needs `ALLOY_API_KEY` too.

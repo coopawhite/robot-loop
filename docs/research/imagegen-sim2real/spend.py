@@ -1,5 +1,10 @@
-import glob, json, collections
+# ruff: noqa: SIM115
+import collections
+import glob
+import json
+
 from robot_loop.domain.sim2real import cost_usd
+
 tot = collections.Counter(); n = collections.Counter()
 for f in glob.glob("/Users/paul/Documents/dev/robot-loop_data/imagegen/*/usage.jsonl"):
     for l in open(f):

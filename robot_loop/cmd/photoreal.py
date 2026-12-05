@@ -1,6 +1,6 @@
-"""Turns sim bundles' before frames into photoreal ones with an OpenAI image model, keeping the bricks where they are.
+"""Turns sim bundles' frames into photoreal ones with an OpenAI image model, keeping the bricks where they are.
 
-OPENAI_API_KEY=... uv run python -m robot_loop.cmd.photoreal BUNDLES --refs DIR... --out DIR [--n 40] [--quality medium] [--model NAME] [--masks DIR]
+OPENAI_API_KEY=... uv run python -m robot_loop.cmd.photoreal BUNDLES --refs DIR... --out DIR [--when before after] [--n 40] [--quality medium] [--model NAME] [--masks DIR]
 """
 
 import argparse
@@ -36,7 +36,10 @@ def main():
         "--out",
         type=Path,
         required=True,
-        help="writes OUT/EPISODE_ID/before-CAM.png and OUT/usage.jsonl",
+        help="writes OUT/EPISODE_ID/WHEN-CAM.png and OUT/usage.jsonl",
+    )
+    ap.add_argument(
+        "--when", nargs="+", default=["before"], choices=("before", "after")
     )
     ap.add_argument("--n", type=int, help="translate only the first n episodes")
     ap.add_argument(
@@ -66,11 +69,11 @@ def main():
     spent = []
 
     def one(job):
-        ep, cam = job
-        out = a.out / ep.name / f"before-{cam}.png"
+        ep, when, cam = job
+        out = a.out / ep.name / f"{when}-{cam}.png"
         if out.exists():
             return
-        images = [("render.jpg", (ep / "images" / f"before-{cam}.jpg").read_bytes())]
+        images = [("render.jpg", (ep / "images" / f"{when}-{cam}.jpg").read_bytes())]
         images += [
             (f"real{i}.jpg", (r / f"{cam}.jpg").read_bytes())
             for i, r in enumerate(a.refs)
@@ -102,6 +105,7 @@ def main():
             json.dumps(
                 {
                     "id": ep.name,
+                    "when": when,
                     "cam": cam,
                     "model": model,
                     "quality": a.quality,
@@ -113,7 +117,11 @@ def main():
         log.flush()
 
     with ThreadPoolExecutor(a.workers) as pool:
-        list(pool.map(one, [(ep, cam) for ep in episodes for cam in CAMS]))
+        list(
+            pool.map(
+                one, [(ep, w, cam) for ep in episodes for w in a.when for cam in CAMS]
+            )
+        )
     print(f"{len(spent)} frames with {model} at {a.quality}, about US${sum(spent):.2f}")
 
 
