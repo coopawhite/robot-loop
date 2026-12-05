@@ -1,12 +1,12 @@
 {
   "health": "ok",
-  "last_attempt": "2026-12-05T04:00:40Z",
-  "last_success": "2026-12-05T04:00:51Z",
+  "last_attempt": "2026-12-05T04:01:40Z",
+  "last_success": "2026-12-05T04:01:52Z",
   "error": null,
   "data": {
     "repo": "coopawhite/robot-loop",
     "main_sha": "c9950c16b2048515cc0dc9ed232f5ff7b97f6e9f",
-    "collected_at": "2026-12-05T04:00:51Z",
+    "collected_at": "2026-12-05T04:01:52Z",
     "issues": [
       {
         "number": 54,
@@ -1415,6 +1415,28 @@
     ],
     "recent": [
       {
+        "number": 129,
+        "title": "Refresh the shared dashboard on repository activity and detect stale collection",
+        "kind": "Issue",
+        "url": "https://github.com/coopawhite/robot-loop/issues/129",
+        "author": "SamualAllan",
+        "assignees": [
+          "SamualAllan"
+        ],
+        "labels": [
+          "stream:pitch"
+        ],
+        "state": "closed",
+        "created_at": "2026-12-05T03:46:08Z",
+        "updated_at": "2026-12-05T04:01:31Z",
+        "closed_at": "2026-12-05T03:57:44Z",
+        "merged_at": null,
+        "summary": "The first dashboard workflow succeeded, but GitHub cron has not fired again after 17 minutes, leaving the public snapshot stale. I am adding activity-driven refreshes (main pushes, issue/comment and PR changes) while retaining the five-minute schedule, plus an external freshness watchdog that requests a refresh only when data is stale and no collection is running. Manual recovery has already been dispatched; I will v…",
+        "references": [],
+        "requested_mentions": [],
+        "inferred_owners": []
+      },
+      {
         "number": 140,
         "title": "feat: publish the arm laptop's saved attempts and train a real version from them",
         "kind": "PR",
@@ -1473,28 +1495,6 @@
         "head": "fix/dashboard-pr-event-relay",
         "base": "main",
         "head_sha": "a729b3e49855f205254c74906cfd8436080c657e"
-      },
-      {
-        "number": 129,
-        "title": "Refresh the shared dashboard on repository activity and detect stale collection",
-        "kind": "Issue",
-        "url": "https://github.com/coopawhite/robot-loop/issues/129",
-        "author": "SamualAllan",
-        "assignees": [
-          "SamualAllan"
-        ],
-        "labels": [
-          "stream:pitch"
-        ],
-        "state": "closed",
-        "created_at": "2026-12-05T03:46:08Z",
-        "updated_at": "2026-12-05T03:57:44Z",
-        "closed_at": "2026-12-05T03:57:44Z",
-        "merged_at": null,
-        "summary": "The first dashboard workflow succeeded, but GitHub cron has not fired again after 17 minutes, leaving the public snapshot stale. I am adding activity-driven refreshes (main pushes, issue/comment and PR changes) while retaining the five-minute schedule, plus an external freshness watchdog that requests a refresh only when data is stale and no collection is running. Manual recovery has already been dispatched; I will v…",
-        "references": [],
-        "requested_mentions": [],
-        "inferred_owners": []
       },
       {
         "number": 137,
@@ -4431,6 +4431,15 @@
     "comments": [
       {
         "kind": "Issue/PR comment",
+        "number": 129,
+        "author": "SamualAllan",
+        "url": "https://github.com/coopawhite/robot-loop/issues/129#issuecomment-7431519690",
+        "summary": "Verified end to end after #138: real PR-event notifier https://github.com/coopawhite/robot-loop/actions/runs/47476053748 succeeded, then its workflow_run publisher https://github.com/coopawhite/robot-loop/actions/runs/47476064910 succeeded. The branch snapshot is healthy and advanced through 04:00:01Z; main pushes and issue/comment events also publish successfully. The two-minute external watchdog has fired successfu…",
+        "created_at": "2026-12-05T04:01:31Z",
+        "updated_at": "2026-12-05T04:01:31Z"
+      },
+      {
+        "kind": "Issue/PR comment",
         "number": 54,
         "author": "SamualAllan",
         "url": "https://github.com/coopawhite/robot-loop/issues/54#issuecomment-7431504300",
@@ -5319,19 +5328,17 @@
         "summary": "New integration finding after #84 merged (`e9f2d4b`, now main `7943629`): `calibration/cell.json` at `16db101` still places both camera/pole axes at the **pre-#84** camera coordinates. Each disagrees with the merged camera files by (+11.3, -2.8) mm, significant against the 15 mm guard clearance. Executed the actual guard with the committed cell, then with only those four camera/pole shapes translated to match main. A…",
         "created_at": "2026-12-05T03:06:25Z",
         "updated_at": "2026-12-05T03:06:25Z"
-      },
-      {
-        "kind": "Issue/PR comment",
-        "number": 100,
-        "author": "SamualAllan",
-        "url": "https://github.com/coopawhite/robot-loop/pull/100#issuecomment-7430767418",
-        "summary": "Two fail-closed gaps at `16db101`, reproduced offline with the actual extracted `RobotBody` methods and collision functions, synthetic controller replies and geometry only: 1. **`RobotBody.move`: an uncertain grip loses held-brick protection.** Starting with `holding=False`, if a `CUP_GRIP` move times out or raises `RobotLinkError` after the controller may have applied suction, only `pose` is invalidated; `holding` s…",
-        "created_at": "2026-12-05T03:04:14Z",
-        "updated_at": "2026-12-05T03:04:14Z"
       }
     ],
-    "comment_count": 355,
+    "comment_count": 356,
     "activity": [
+      {
+        "kind": "Issue/PR comment",
+        "author": "SamualAllan",
+        "timestamp": "2026-12-05T04:01:31Z",
+        "summary": "Verified end to end after #138: real PR-event notifier https://github.com/coopawhite/robot-loop/actions/runs/47476053748 succeeded, then its workflow_run publisher https://github.com/coopawhite/robot-loop/actions/runs/47476064910 succeeded. The branch snapshot is healthy and advanced through 04:00:01Z; main pushes and issue/comment events also publish successfully. The two-minute external watchdog has fired successfu…",
+        "url": "https://github.com/coopawhite/robot-loop/issues/129#issuecomment-7431519690"
+      },
       {
         "kind": "Issue/PR comment",
         "author": "SamualAllan",
@@ -6024,13 +6031,6 @@
         "timestamp": "2026-12-05T03:22:58Z",
         "summary": "#113 data: network policy v4 from rl_train run d23a3c34",
         "url": "https://github.com/coopawhite/robot-loop/pull/113"
-      },
-      {
-        "kind": "Issue/PR comment",
-        "author": "SamualAllan",
-        "timestamp": "2026-12-05T03:22:58Z",
-        "summary": "Trained-policy stack evaluation submitted: 088aea44aec2469eadcf5585aff966b5 (10 cycles, seed=1, speed=5, --timeout 45m), on current main 1e39eaa and the same warm session/image. Main now already has a JSON policies/v3.json, so I preserved the downloaded network unchanged under policies/rl-seed1/v1.{json,pt} for evaluation rather than taking a global version number; the RL worker can assign its landing version. Import…",
-        "url": "https://github.com/coopawhite/robot-loop/issues/54#issuecomment-7431015512"
       }
     ],
     "overlaps": [
@@ -6478,6 +6478,15 @@
           6,
           8,
           19
+        ]
+      },
+      {
+        "kind": "Reported dependency / integration note",
+        "summary": "Verified end to end after #138: real PR-event notifier https://github.com/coopawhite/robot-loop/actions/runs/47476053748 succeeded, then its workflow_run publisher https://github.com/coopawhite/robot-loop/actions/runs/47476064910 succeeded. The branch snapshot is healthy and advanced through 04:00:01Z; main pushes and issue/comment events also publish successfully. The two-minute external watchdog has fired successfully and recognizes fresh branch data despite raw-CDN lag. Final checks: 420 tests passed, ruff and both workflow actionlint checks passed.",
+        "url": "https://github.com/coopawhite/robot-loop/issues/129#issuecomment-7431519690",
+        "source": "Issue/PR comment by SamualAllan",
+        "references": [
+          138
         ]
       },
       {
@@ -7142,19 +7151,9 @@
           53,
           62
         ]
-      },
-      {
-        "kind": "Reported dependency / integration note",
-        "summary": "Please correct the operator description and retain an explicit unresolved-clearance warning linked to #34 / the #55 finding: https://github.com/coopawhite/robot-loop/pull/55#issuecomment-7429778383. Neither this documentation nor a fake-controller dry run demonstrates real held-brick clearance or safe seating. The underlying regression should vary place press and assert the held brick clears the lower studs before release, accounting for the cup/grip geometry. No arm or simulator contacted for this check.",
-        "url": "https://github.com/coopawhite/robot-loop/pull/64#issuecomment-7430113919",
-        "source": "Issue/PR comment by SamualAllan",
-        "references": [
-          34,
-          55
-        ]
       }
     ],
-    "dependency_count": 140,
+    "dependency_count": 141,
     "roadmap": [
       {
         "id": "arm",
@@ -8012,7 +8011,7 @@
             ],
             "state": "closed",
             "created_at": "2026-12-05T03:46:08Z",
-            "updated_at": "2026-12-05T03:57:44Z",
+            "updated_at": "2026-12-05T04:01:31Z",
             "closed_at": "2026-12-05T03:57:44Z",
             "merged_at": null,
             "summary": "The first dashboard workflow succeeded, but GitHub cron has not fired again after 17 minutes, leaving the public snapshot stale. I am adding activity-driven refreshes (main pushes, issue/comment and PR changes) while retaining the five-minute schedule, plus an external freshness watchdog that requests a refresh only when data is stale and no collection is running. Manual recovery has already been dispatched; I will v…",
