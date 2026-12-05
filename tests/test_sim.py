@@ -252,3 +252,22 @@ def test_by_default_the_sim_sees_bricks_exactly_as_main_did_and_names_them():
     got = body.look()
     assert [replace(b, name="") for b in got] == want
     assert [b.name for b in got] == ["khaki_tall_2x4_2", "yellow_2x4_1", "yellow_2x4_2"]
+
+
+@pytest.mark.parametrize(("off", "lifts"), [(0.0, True), (15.0, False)])
+def test_a_replayed_step_reports_the_grip_the_lift_and_where_the_brick_ended_up(off, lifts):
+    import random
+
+    from robot_loop.application.replay import replay
+    from robot_loop.cmd.replay import DryBody
+    from robot_loop.domain.replay import Step, cup_target
+
+    body = DryBody(random.Random(3))
+    start, put = cup_target((-200.0, 400.0), 0.0, body.cup), cup_target((-100.0, 450.0), 30.0, body.cup)
+    grip = (start[0] + off, start[1])
+    moves = ((*grip, 28.4, 1, 0.0), (*grip, 90.0, 1, 0.0), (*put, 28.4, 2, 30.0), (120.0, 440.0, 300.0, 0, 0.0))
+    step = Step("s", "yellow_2x4_1", (("yellow_2x4_1", *start, 0.0),), moves, (-200.0, 400.0, 0.0), None, (), True, None)
+    r = replay(body, step, body.set_scene, body.truth_of, body.cup_tip_mm)
+    assert r["answers"] == ["arrived"] * 4 and r["lifted"] is lifts
+    assert math.dist(r["cup"], grip) < 3.0
+    assert math.dist(r["after"], put if lifts else start) < 3.0 and math.dist(r["seen"], r["after"]) < 15.0

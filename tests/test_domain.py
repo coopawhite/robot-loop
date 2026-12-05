@@ -8,7 +8,7 @@ from statistics import fmean
 
 import pytest
 
-from robot_loop.domain import camera, kit, log
+from robot_loop.domain import camera, kit, log, replay
 from robot_loop.domain.judge import judge
 from robot_loop.domain.learn import train
 from robot_loop.domain.model import Block, Correction, Episode, Target
@@ -639,3 +639,104 @@ def test_a_session_sits_under_its_local_date_and_start_time():
 @pytest.mark.parametrize(("angle", "flange"), [(0.0, (99.0, 200.0)), (90.0, (100.0, 199.0)), (-90.0, (100.0, 201.0))])
 def test_flange_for_moves_the_flange_back_by_the_cup_offset_turned_counter_clockwise_with_the_angle(angle, flange):
     assert flange_for(100.0, 200.0, angle, (1.0, 0.0)) == pytest.approx(flange)
+
+
+CUP = (0.53, -4.47)
+
+
+def shuffle_run(t, start, put, shot, run_exit=0):
+    """One kit run of the shuffle: hover, contact with suction on, rise, place hover, contact with suction off, park."""
+    (sx, sy, sa), (px, py, pa) = start, put
+    poses = [(sx, sy, -247.66, sa), (sx, sy, -297.66, sa), (sx, sy, -237.66, sa),
+             (px, py, -246.66, pa), (px, py, -296.66, pa), (120.0, 440.0, -25.0, 0.0)]
+    out = [("/moves", t + i, {"index": i, "to": [x, y, z, -180.0, 0.0, a + replay.WRIST_ZERO_DEG], "answer": "done"})
+           for i, (x, y, z, a) in enumerate(poses)]
+    out += [("/arm/io", t + 1, {"output": "suction", "on": True}), ("/arm/io", t + 4, {"output": "suction", "on": False})]
+    brick = {"kind": "yellow_2x4", "x": px, "y": py, "angle": pa}
+    label = {"step": t, "run_exit": run_exit, "from": {"x": sx, "y": sy, "angle": sa}, "shot": shot,
+             "bricks": [brick] if run_exit == 0 else []}
+    return [*out, ("/label", t + 6, label)]
+
+
+@pytest.mark.parametrize(
+    ("suction", "cups"),
+    [
+        ([None, True, None, None, False, None], [0, 1, 1, 1, 2, 0]),
+        ([None, None], [0, 0]),
+        ([False, True, False], [0, 1, 2]),
+    ],
+)
+def test_a_real_runs_suction_becomes_each_moves_cup_state(suction, cups):
+    assert replay.cups(suction) == cups
+
+
+def test_a_shuffle_step_sends_the_sims_flange_where_the_real_one_went_from_where_the_brick_was_seen():
+    messages = (shuffle_run(0, (-166.4, 436.9, 0.0), (-300.0, 360.0, 30.0), "s0")
+                + shuffle_run(100, (-300.0, 360.0, 30.0), (-80.0, 520.0, 90.0), "", run_exit=2)
+                + shuffle_run(200, (-300.0, 360.0, 30.0), (-80.0, 520.0, 90.0), "s1"))
+    seen = {"s0": (-299.0, 356.0, -10.0), "s1": (-76.0, 520.0, 50.0)}
+    first, second = replay.shuffle_steps(messages, seen, CUP, "yellow_2x4_1")
+    assert (first.id, second.id) == ("s0", "s1")
+    for (x, y, _, _, angle), (_, _, m) in zip(first.moves, messages[:6]):
+        assert flange_for(x, y, angle, CUP) == pytest.approx(m["to"][:2], abs=1e-3)
+    assert [m[2] for m in first.moves] == pytest.approx([77.34, 27.34, 87.34, 78.34, 28.34, 300.0])
+    assert [m[3] for m in first.moves] == [0, 1, 1, 1, 2, 0]
+    cx, cy = turned(CUP, 0.0)
+    assert first.bricks[0][1:3] == pytest.approx((-166.4 + cx, 436.9 + cy), abs=1e-3)
+    assert first.bricks[0][3] == pytest.approx(-40.0)  # the angle the cameras see less the wrist's, over the shots
+    third, = replay.shuffle_steps(messages[:9] + messages[18:], seen, CUP, "yellow_2x4_1")[1:]
+    assert third.bricks == (("yellow_2x4_1", -299.0, 356.0, -10.0),)
+    cx, cy = turned(CUP, 30.0)
+    assert second.bricks[0][1:] == pytest.approx((-300.0 + cx, 360.0 + cy, -10.0), abs=1e-3)  # after a stopped run
+    assert first.lifted and second.lifted and first.seen == (-299.0, 356.0)
+    assert first.grip == (-166.4, 436.9, 0.0) and second.place == (-80.0, 520.0, 90.0)
+
+
+def test_a_robot_attempt_replays_its_seen_bricks_and_moves_and_keeps_its_outcome():
+    ep = {
+        "id": "e1", "outcome": "not_lifted",
+        "block": {"x": -212.6, "y": 405.2, "angle": 1.8},
+        "seen": [{"kind": "khaki_tall_2x4", "x": -15.4, "y": 455.5, "angle": -85.5},
+                 {"kind": "khaki_tall_2x4", "x": -212.5, "y": 405.1, "angle": 2.0}],
+        "moves": [{"to": [-212.6, 405.2, 121.8, 0, 1.8], "answer": "arrived"},
+                  {"to": [-212.6, 405.2, 71.8, 1, 1.8], "answer": "arrived"}],
+    }
+    step = replay.episode_step(ep, {"khaki_tall_2x4": ["khaki_tall_2x4_1", "khaki_tall_2x4_2"]}, CUP)
+    assert [b[0] for b in step.bricks] == ["khaki_tall_2x4_1", "khaki_tall_2x4_2"]
+    assert step.brick == "khaki_tall_2x4_2"
+    assert flange_for(*step.moves[1][:2], 1.8, CUP) == pytest.approx((-212.6, 405.2), abs=1e-3)
+    assert step.moves[1][2:] == (71.8, 1, 1.8)
+    assert step.grip == (-212.6, 405.2, 1.8) and step.place is None and not step.lifted
+
+
+def test_a_setups_file_reads_back_as_its_steps():
+    from dataclasses import asdict
+
+    step = replay.Step("s", "b", (("b", 1.0, 2.0, 3.0),), ((1.0, 2.0, 3.0, 1, 4.0),), (1.0, 2.0, 0.0), None,
+                       ("done",), True, (1.0, 2.0))
+    assert replay.steps_from(json.loads(json.dumps({"steps": [asdict(step)]}))) == [step]
+
+
+def test_the_gaps_compare_each_draw_with_the_real_step():
+    step = replay.Step("s", "b", (), (), (0.0, 0.0, 0.0), (10.0, 0.0, 0.0), ("done", "done"), True, (11.0, 0.0))
+    results = [
+        {"step": "s", "answers": ["arrived", "arrived"], "cup": [1.0, 0.0], "lifted": True, "after": [10.0, 0.0],
+         "seen": [14.0, 0.0]},
+        {"step": "s", "answers": ["arrived", "timeout"], "cup": [3.0, 0.0], "lifted": False, "after": [10.0, 0.0],
+         "seen": [12.0, 0.0]},
+    ]
+    g = replay.gaps([step], results, (0.0, 0.0))
+    assert g["cup_mm"] == {"n": 2, "mean": 2.0, "sd": 1.41, "max": 3.0}
+    assert g["seen_x"]["mean"] == 2.0 and g["sim_camera_mm"]["mean"] == 3.0
+    assert g["real_camera_mm"]["mean"] == 1.0 and g["landing_mm"]["mean"] == 1.0
+    assert g["lifted_agree"] == "1/2" and g["answers_agree"] == "1/2"
+
+
+@pytest.mark.parametrize(("b", "c"), [((0.0, 0.0), (0.53, -4.47)), ((-11.3, 2.8), (-2.4, -3.8))])
+def test_the_cup_fit_recovers_a_fixed_shift_and_an_offset_that_turns_with_the_wrist(b, c):
+    points = []
+    for x, y, a in [(-300, 360, 0), (-80, 520, 90), (-250, 500, 45), (-120, 360, -60), (-60, 420, -30)]:
+        cx, cy = turned(c, a)
+        points.append((x, y, a, x + b[0] + cx, y + b[1] + cy))
+    fit = replay.fit_cup(points)
+    assert fit["b"] == pytest.approx(b, abs=0.01) and fit["c"] == pytest.approx(c, abs=0.01) and fit["rms_mm"] == 0
