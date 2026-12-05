@@ -8,6 +8,7 @@ One row per `lrmate_batch` stack run on Antioch, in the order the runs started. 
 | 36bb04f3d7334ba99b45a4bcdd251fad | 2026-12-05 02:19 | e145de3 with v1 | v1 | 7 | off | 20.98, 588.15 | L0 24/30, L1 15/24, L2 1/17, L3 0/3 | 0 of 30 |
 | 0a23fef92e234e74b406afbf8914357c | 2026-12-05 02:27 | 1c3af6f with v1 | v1 | 7 | on | 20.98, 588.15 | L0 17/82, L1 0/25 | 0 of 60 |
 | 49579701408e49c68d2482a422583665 | 2026-12-05 02:33 | 4380a4e | v0 | 7 | off | 20.98, 588.15 | L0 6/38, L1 0/6 | 0 of 30 |
+| 18751a7f85754f05aa8a219da31e42cc | 2026-12-05 02:53 | 61201f9 | v2 | 7 | off | 20.98, 588.15 | L0 30/30, L1 24/30, L2 4/29, L3 0/4 | 0 of 30 |
 
 ## Policies
 
