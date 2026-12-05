@@ -293,3 +293,29 @@ def test_only_the_calibrated_camera_model_sees_with_the_replays_look_noise():
     setups = {c: camera.from_dict(json.loads((ROOT / f"calibration/cameras/{c}.json").read_text())) for c in ("cam_a", "cam_b")}
     assert sight(setups, random.Random(1)).noise_mm == 1.0
     assert look_noise_mm() == 1.5
+
+
+@pytest.mark.parametrize("calibrated", [False, True])
+@pytest.mark.parametrize("name", sorted(KINDS))
+def test_a_sim_attempt_plans_a_press_its_cup_lifts_a_centred_brick_with(calibrated, name):
+    import random
+    from types import SimpleNamespace
+
+    from robot_loop.adapters.isaac.body import SimBody
+    from robot_loop.adapters.kit import cameras
+    from robot_loop.application.attempt import grip_press_of, planned
+    from robot_loop.domain.model import Block, Target
+    from robot_loop.domain.moves import CUP_GRIP, GRIP_PRESS_MM
+    from robot_loop.domain.policy import Policy
+
+    body = SimBody.__new__(SimBody)
+    body.sim = SimpleNamespace(setups={c.name: c for c in cameras(ROOT / "calibration/cameras")})
+    body.min_press_mm = 0.0
+    if calibrated:
+        body.calibrate(random.Random(1))
+    k = KINDS[name]
+    block = Block(k.colour, name.rsplit("_", 1)[0], -200.0, 400.0, 0.0, k.height)
+    _, moves = planned(Policy(version=0), block, Target(-100.0, 450.0), 0.0, random.Random(1), grip_press=grip_press_of(body))
+    x, y, height, _, _ = next(m for m in moves if m[3] == CUP_GRIP)
+    assert grips((x, y, height), (block.x, block.y, 0.0), 0.0, block.top, k, 0.0, body.min_press_mm)
+    assert grip_press_of(body) == (12.0 if calibrated else GRIP_PRESS_MM)

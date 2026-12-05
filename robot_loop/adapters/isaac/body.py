@@ -319,9 +319,12 @@ class SimBody:
 
     def calibrate(self, rng: random.Random) -> None:
         """Opts the batch in to the calibrated camera model, a cup aimed through flange_for drawn from rng, and the
-        cup's minimum press."""
+        cup's minimum press, gripping with the calibration's press as the real body does."""
+        cal = calibration.load(CALIBRATION)
+        if cal.grip_press < CALIBRATED_MIN_PRESS_MM:
+            raise ValueError(f"grip_press_mm {cal.grip_press} in {CALIBRATION} is under the cup's {CALIBRATED_MIN_PRESS_MM} mm")
         self.sight = sight(self.sim.setups, rng)
-        self.cup = calibration.load(CALIBRATION).cup_offset
+        self.cup, self.grip_press_mm = cal.cup_offset, cal.grip_press
         self.real_cup = real_cup(rng, self.cup)
         self.min_press_mm = CALIBRATED_MIN_PRESS_MM
 
