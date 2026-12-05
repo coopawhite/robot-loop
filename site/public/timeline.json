@@ -1,0 +1,827 @@
+{
+ "points": [
+  {
+   "run": "36bb04f3",
+   "t": 799,
+   "policy": "v1",
+   "family": "table",
+   "camera": "fixed",
+   "scenario": "lrmate_batch",
+   "stack": [
+    0,
+    30
+   ],
+   "ci": [
+    0.0,
+    0.114
+   ],
+   "l0": [
+    24,
+    30
+   ]
+  },
+  {
+   "run": "49579701",
+   "t": 813,
+   "policy": "v0",
+   "family": "v0",
+   "camera": "fixed",
+   "scenario": "lrmate_batch",
+   "stack": [
+    0,
+    30
+   ],
+   "ci": [
+    0.0,
+    0.114
+   ],
+   "l0": [
+    6,
+    38
+   ]
+  },
+  {
+   "run": "18751a7f",
+   "t": 833,
+   "policy": "v2",
+   "family": "table",
+   "camera": "fixed",
+   "scenario": "lrmate_batch",
+   "stack": [
+    0,
+    30
+   ],
+   "ci": [
+    0.0,
+    0.114
+   ],
+   "l0": [
+    30,
+    30
+   ]
+  },
+  {
+   "run": "088aea44",
+   "t": 863,
+   "policy": "v0",
+   "family": "v0",
+   "camera": "servo",
+   "scenario": "rl_stack_eval",
+   "stack": [
+    0,
+    10
+   ],
+   "ci": [
+    0.0,
+    0.278
+   ],
+   "l0": [
+    2,
+    16
+   ]
+  },
+  {
+   "run": "088aea44",
+   "t": 863,
+   "policy": "v4",
+   "family": "network",
+   "camera": "servo",
+   "scenario": "rl_stack_eval",
+   "stack": [
+    0,
+    10
+   ],
+   "ci": [
+    0.0,
+    0.278
+   ],
+   "l0": [
+    9,
+    10
+   ]
+  },
+  {
+   "run": "3fa694ee",
+   "t": 866,
+   "policy": "v0",
+   "family": "v0",
+   "camera": "servo",
+   "scenario": "rl_stack_eval",
+   "stack": [
+    0,
+    30
+   ],
+   "ci": [
+    0.0,
+    0.114
+   ],
+   "l0": [
+    10,
+    49
+   ]
+  },
+  {
+   "run": "3fa694ee",
+   "t": 866,
+   "policy": "v4",
+   "family": "network",
+   "camera": "servo",
+   "scenario": "rl_stack_eval",
+   "stack": [
+    1,
+    30
+   ],
+   "ci": [
+    0.006,
+    0.167
+   ],
+   "l0": [
+    28,
+    30
+   ]
+  },
+  {
+   "run": "3fa694ee",
+   "t": 866,
+   "policy": "v2",
+   "family": "table",
+   "camera": "servo",
+   "scenario": "rl_stack_eval",
+   "stack": [
+    0,
+    30
+   ],
+   "ci": [
+    0.0,
+    0.114
+   ],
+   "l0": [
+    0,
+    90
+   ]
+  },
+  {
+   "run": "3fa694ee",
+   "t": 866,
+   "policy": "v3",
+   "family": "table",
+   "camera": "servo",
+   "scenario": "rl_stack_eval",
+   "stack": [
+    0,
+    30
+   ],
+   "ci": [
+    0.0,
+    0.114
+   ],
+   "l0": [
+    0,
+    90
+   ]
+  },
+  {
+   "run": "e9e2529d",
+   "t": 869,
+   "policy": "v3",
+   "family": "table",
+   "camera": "fixed",
+   "scenario": "lrmate_batch",
+   "stack": [
+    1,
+    30
+   ],
+   "ci": [
+    0.006,
+    0.167
+   ],
+   "l0": [
+    30,
+    30
+   ]
+  },
+  {
+   "run": "713061f3",
+   "t": 898,
+   "policy": "v5",
+   "family": "table",
+   "camera": "fixed",
+   "scenario": "lrmate_batch",
+   "stack": [
+    1,
+    30
+   ],
+   "ci": [
+    0.006,
+    0.167
+   ],
+   "l0": [
+    30,
+    30
+   ]
+  },
+  {
+   "run": "7ff44c27",
+   "t": 933,
+   "policy": "v0",
+   "family": "v0",
+   "camera": "servo",
+   "scenario": "rl_stack_eval",
+   "stack": [
+    0,
+    30
+   ],
+   "ci": [
+    0.0,
+    0.114
+   ],
+   "l0": [
+    9,
+    49
+   ]
+  },
+  {
+   "run": "7ff44c27",
+   "t": 933,
+   "policy": "v8",
+   "family": "network",
+   "camera": "servo",
+   "scenario": "rl_stack_eval",
+   "stack": [
+    0,
+    30
+   ],
+   "ci": [
+    0.0,
+    0.114
+   ],
+   "l0": [
+    28,
+    30
+   ]
+  },
+  {
+   "run": "7ff44c27",
+   "t": 933,
+   "policy": "v4",
+   "family": "network",
+   "camera": "servo",
+   "scenario": "rl_stack_eval",
+   "stack": [
+    3,
+    30
+   ],
+   "ci": [
+    0.035,
+    0.256
+   ],
+   "l0": [
+    27,
+    30
+   ]
+  },
+  {
+   "run": "72c34ba8",
+   "t": 934,
+   "policy": "v9",
+   "family": "table",
+   "camera": "fixed",
+   "scenario": "lrmate_batch",
+   "stack": [
+    15,
+    60
+   ],
+   "ci": [
+    0.158,
+    0.372
+   ],
+   "l0": [
+    60,
+    60
+   ]
+  },
+  {
+   "run": "30ce6114",
+   "t": 935,
+   "policy": "v0",
+   "family": "v0",
+   "camera": "servo",
+   "scenario": "rl_stack_eval",
+   "stack": [
+    0,
+    20
+   ],
+   "ci": [
+    0.0,
+    0.161
+   ],
+   "l0": [
+    3,
+    38
+   ]
+  },
+  {
+   "run": "30ce6114",
+   "t": 935,
+   "policy": "v8",
+   "family": "network",
+   "camera": "servo",
+   "scenario": "rl_stack_eval",
+   "stack": [
+    0,
+    20
+   ],
+   "ci": [
+    0.0,
+    0.161
+   ],
+   "l0": [
+    20,
+    20
+   ]
+  },
+  {
+   "run": "30ce6114",
+   "t": 935,
+   "policy": "v4",
+   "family": "network",
+   "camera": "servo",
+   "scenario": "rl_stack_eval",
+   "stack": [
+    1,
+    20
+   ],
+   "ci": [
+    0.009,
+    0.236
+   ],
+   "l0": [
+    19,
+    20
+   ]
+  },
+  {
+   "run": "30ce6114",
+   "t": 935,
+   "policy": "v9",
+   "family": "table",
+   "camera": "servo",
+   "scenario": "rl_stack_eval",
+   "stack": [
+    0,
+    20
+   ],
+   "ci": [
+    0.0,
+    0.161
+   ],
+   "l0": [
+    0,
+    60
+   ]
+  },
+  {
+   "run": "16f0c1db",
+   "t": 937,
+   "policy": "v0",
+   "family": "v0",
+   "camera": "look",
+   "scenario": "rl_stack_eval",
+   "stack": [
+    22,
+    30
+   ],
+   "ci": [
+    0.556,
+    0.858
+   ],
+   "l0": [
+    30,
+    30
+   ]
+  },
+  {
+   "run": "16f0c1db",
+   "t": 937,
+   "policy": "look-trained network",
+   "family": "network",
+   "camera": "look",
+   "scenario": "rl_stack_eval",
+   "stack": [
+    2,
+    30
+   ],
+   "ci": [
+    0.018,
+    0.213
+   ],
+   "l0": [
+    30,
+    30
+   ]
+  },
+  {
+   "run": "b62d99fb",
+   "t": 945,
+   "policy": "v10",
+   "family": "table",
+   "camera": "fixed",
+   "scenario": "lrmate_batch",
+   "stack": [
+    26,
+    60
+   ],
+   "ci": [
+    0.316,
+    0.559
+   ],
+   "l0": [
+    60,
+    60
+   ]
+  },
+  {
+   "run": "b4511ef5",
+   "t": 950,
+   "policy": "v9",
+   "family": "table",
+   "camera": "fixed",
+   "scenario": "lrmate_batch",
+   "stack": [
+    0,
+    10
+   ],
+   "ci": [
+    0.0,
+    0.278
+   ],
+   "l0": [
+    0,
+    30
+   ]
+  },
+  {
+   "run": "02dec105",
+   "t": 952,
+   "policy": "v0",
+   "family": "v0",
+   "camera": "calibrated",
+   "scenario": "lrmate_batch",
+   "stack": [
+    3,
+    10
+   ],
+   "ci": [
+    0.108,
+    0.603
+   ],
+   "l0": [
+    10,
+    10
+   ]
+  },
+  {
+   "run": "268b24db",
+   "t": 957,
+   "policy": "triage-candidate",
+   "family": "table",
+   "camera": "fixed",
+   "scenario": "lrmate_batch",
+   "stack": [
+    0,
+    10
+   ],
+   "ci": [
+    0.0,
+    0.278
+   ],
+   "l0": [
+    0,
+    30
+   ]
+  },
+  {
+   "run": "2e07132a",
+   "t": 972,
+   "policy": "v11",
+   "family": "table",
+   "camera": "fixed",
+   "scenario": "lrmate_batch",
+   "stack": [
+    21,
+    60
+   ],
+   "ci": [
+    0.242,
+    0.476
+   ],
+   "l0": [
+    60,
+    60
+   ]
+  },
+  {
+   "run": "165205f4",
+   "t": 973,
+   "policy": "v0",
+   "family": "v0",
+   "camera": "look",
+   "scenario": "rl_stack_eval",
+   "stack": [
+    22,
+    30
+   ],
+   "ci": [
+    0.556,
+    0.858
+   ],
+   "l0": [
+    30,
+    30
+   ]
+  },
+  {
+   "run": "165205f4",
+   "t": 973,
+   "policy": "look-trained network",
+   "family": "network",
+   "camera": "look",
+   "scenario": "rl_stack_eval",
+   "stack": [
+    2,
+    30
+   ],
+   "ci": [
+    0.018,
+    0.213
+   ],
+   "l0": [
+    30,
+    30
+   ]
+  },
+  {
+   "run": "596625b6",
+   "t": 986,
+   "policy": "v0",
+   "family": "v0",
+   "camera": "look",
+   "scenario": "rl_stack_eval",
+   "stack": [
+    20,
+    30
+   ],
+   "ci": [
+    0.488,
+    0.808
+   ],
+   "l0": [
+    30,
+    30
+   ]
+  },
+  {
+   "run": "596625b6",
+   "t": 986,
+   "policy": "look-trained network",
+   "family": "network",
+   "camera": "look",
+   "scenario": "rl_stack_eval",
+   "stack": [
+    0,
+    30
+   ],
+   "ci": [
+    0.0,
+    0.114
+   ],
+   "l0": [
+    30,
+    30
+   ]
+  }
+ ],
+ "merges": [
+  {
+   "n": 23,
+   "t": 753,
+   "label": "#23/#29 measured cell",
+   "kind": "change"
+  },
+  {
+   "n": 89,
+   "t": 831,
+   "label": "v1 v2",
+   "kind": "version"
+  },
+  {
+   "n": 84,
+   "t": 842,
+   "label": "#84 calibration",
+   "kind": "change"
+  },
+  {
+   "n": 106,
+   "t": 850,
+   "label": "#106/#115 cup offset",
+   "kind": "change"
+  },
+  {
+   "n": 111,
+   "t": 856,
+   "label": "v3",
+   "kind": "version"
+  },
+  {
+   "n": 113,
+   "t": 863,
+   "label": "v4",
+   "kind": "version"
+  },
+  {
+   "n": 116,
+   "t": 870,
+   "label": "#116 train on own base",
+   "kind": "change"
+  },
+  {
+   "n": 118,
+   "t": 874,
+   "label": "v5",
+   "kind": "version"
+  },
+  {
+   "n": 125,
+   "t": 883,
+   "label": "#125 look camera",
+   "kind": "change"
+  },
+  {
+   "n": 133,
+   "t": 890,
+   "label": "v6",
+   "kind": "version"
+  },
+  {
+   "n": 137,
+   "t": 893,
+   "label": "#137 eval uploads bundles",
+   "kind": "change"
+  },
+  {
+   "n": 143,
+   "t": 905,
+   "label": "v7",
+   "kind": "version"
+  },
+  {
+   "n": 149,
+   "t": 916,
+   "label": "v8",
+   "kind": "version"
+  },
+  {
+   "n": 160,
+   "t": 921,
+   "label": "v9",
+   "kind": "version"
+  },
+  {
+   "n": 175,
+   "t": 945,
+   "label": "v10",
+   "kind": "version"
+  },
+  {
+   "n": 195,
+   "t": 972,
+   "label": "v11",
+   "kind": "version"
+  },
+  {
+   "n": 198,
+   "t": 974,
+   "label": "v12",
+   "kind": "version"
+  },
+  {
+   "n": 224,
+   "t": 1001,
+   "label": "v13",
+   "kind": "version"
+  },
+  {
+   "n": 131,
+   "t": 1012,
+   "label": "#131 38% faster sim",
+   "kind": "change"
+  }
+ ],
+ "flags": [
+  {
+   "run": "7ff44c27",
+   "policy": "v8",
+   "text": "v8 built 0/30 towers against v4's 3/30 in the same run"
+  },
+  {
+   "run": "16f0c1db",
+   "policy": "look-trained network",
+   "text": "The look-trained network built 2/30 against v0's 22/30"
+  },
+  {
+   "run": "268b24db",
+   "policy": "triage-candidate",
+   "text": "The triage candidate built 0/10 on held-out seed 11 and lifted no brick"
+  },
+  {
+   "run": "3fa694ee",
+   "policy": "v2,v3",
+   "text": "v2 and v3 placed 0/90 at level 0 under the servo bias"
+  },
+  {
+   "run": "30ce6114",
+   "policy": "v9",
+   "text": "v9 placed 0/60 at level 0 on seed 11 under the servo bias"
+  }
+ ],
+ "effort": {
+  "PRs merged": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   1,
+   11,
+   11,
+   29,
+   37,
+   24,
+   28,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "Antioch runs started": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   8,
+   22,
+   38,
+   40,
+   48,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "Issues opened": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   6,
+   15,
+   14,
+   2,
+   13,
+   8,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ]
+ }
+}

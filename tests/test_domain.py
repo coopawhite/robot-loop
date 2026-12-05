@@ -10,7 +10,7 @@ import pytest
 
 from robot_loop.domain import camera, kit, log, perception
 from robot_loop.domain.foundation import train_foundation
-from robot_loop.domain.judge import judge
+from robot_loop.domain.judge import judge, near_miss, pick_margin, place_margins
 from robot_loop.domain.learn import train
 from robot_loop.domain.model import Block, Correction, Episode, Target
 from robot_loop.domain.moves import CUP_LET_GO, plan
@@ -68,6 +68,38 @@ def test_unknown_outcome_is_rejected():
 )
 def test_judge(after, outcome):
     assert judge(CUBE, TARGET, after, height=60.0) == outcome
+
+
+@pytest.mark.parametrize(
+    ("lip", "yaw", "along", "across", "margin", "room"),
+    [
+        ((0.0, 0.0), 0.0, 10.2, 10.2, 10.2, 10.2),
+        ((3.0, 4.0), 0.0, 10.2, 10.2, 5.2, 10.2),
+        ((12.0, 0.0), 0.0, 10.2, 10.2, -1.8, 10.2),
+        ((8.0, 0.0), 0.0, 10.0, 5.0, 2.0, 10.0),
+        ((8.0, 0.0), 90.0, 10.0, 5.0, -3.0, 5.0),
+    ],
+)
+def test_pick_margin(lip, yaw, along, across, margin, room):
+    assert pick_margin(lip, (0.0, 0.0), yaw, along, across) == pytest.approx((margin, room))
+
+
+@pytest.mark.parametrize(
+    ("after", "margins"),
+    [
+        ([Block("red", "cube", -203.0, 604.0, 0.0, 62.0)], (5.0, 3.0)),
+        ([Block("red", "cube", -203.0, 604.0, 0.0, 54.0)], (5.0, -1.0)),
+        ([Block("red", "cube", -200.0, 612.0, 0.0, 60.0)], (-2.0, None)),
+        ([], (None, None)),
+    ],
+)
+def test_place_margins(after, margins):
+    assert place_margins(CUBE, TARGET, after, height=60.0) == pytest.approx(margins)
+
+
+@pytest.mark.parametrize(("margin", "room", "near"), [(1.0, 10.0, True), (2.0, 10.0, False), (-0.5, 10.0, False)])
+def test_near_miss(margin, room, near):
+    assert near_miss(margin, room) is near
 
 
 def test_learner_moves_towards_the_corrections_that_worked():
@@ -249,6 +281,26 @@ def test_a_second_foundation_fit_keeps_the_shared_place_correction():
     assert plain.place(kind, 3) == Correction()
     assert (plain.place(kind, 0).dx, plain.place(kind, 0).dy) == pytest.approx((-4.0, 2.0))
     assert "@" not in plain.corrections
+
+
+def test_foundation_ignores_a_placed_angle_the_cameras_do_not_see():
+    """Three backed placements at angle 0 and three stale marks at 90. Both trainers stay on the pooled fit."""
+    kind = "yellow_2x4"
+    block = Block("yellow", kind, 0.0, 280.0, 0.0, 38.4)
+    target = Target(-200.0, 440.0)
+    on_spot = {"colour": "yellow", "kind": kind, "x": -200.0, "y": 440.0, "angle": 0.0, "top": 38.4}
+    at_pick = {"colour": "yellow", "kind": kind, "x": 0.0, "y": 280.0, "angle": 0.0, "top": 38.4}
+    good = [
+        Episode("i", "robot", 0, "t", block, target, Correction(angle=0.0), "placed", seen=[on_spot])
+        for _ in range(3)
+    ]
+    stale = [
+        Episode("i", "robot", 0, "t", block, target, Correction(angle=90.0), "placed", seen=[at_pick])
+        for _ in range(3)
+    ]
+    eps = good + stale
+    assert train(eps, Policy(0)).correction(block).angle == pytest.approx(0.0)
+    assert train_foundation(eps, Policy(0)).correction(block).angle == pytest.approx(0.0)
 
 
 def test_a_later_fit_keeps_the_shared_slope_on_a_kind_it_does_not_see():
@@ -704,3 +756,12 @@ def test_match_gives_each_report_to_the_closest_true_block():
     seen = replace(YELLOW_TRUE, x=YELLOW_TRUE.x + 25.0)
     sightings, extras = perception.match([YELLOW_TRUE, near], [seen], 40.0)
     assert [s.seen for s in sightings] == [None, seen] and extras == []
+
+
+def test_noise_of_leaves_the_bias_out_of_the_scatter_and_counts_misses():
+    e = perception.Errors("yellow_2x4", 3, 1, 0, (3.0, 4.0), 13.0, 13.0, 0.0, 0.0)
+    noise = perception.noise_of(e)
+    assert noise.bias == (3.0, 4.0)
+    assert noise.sigma == pytest.approx(math.sqrt((13.0**2 - 5.0**2) / 2))
+    assert noise.miss == pytest.approx(1 / 4)
+    assert perception.from_dict(perception.to_dict({e.kind: noise})) == {e.kind: noise}

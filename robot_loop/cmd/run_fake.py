@@ -1,10 +1,11 @@
 """Runs rounds of evaluate, learn and retrain against the pretend arm, and prints success per version.
 
 python vendor/lr_mate_starter/python/fake_robot.py --speed 50     (in another window)
-uv run python -m robot_loop.cmd.run_fake --rounds 4 [--task stack] [--foundation] [--see]
+uv run python -m robot_loop.cmd.run_fake --rounds 4 [--task stack] [--foundation] [--see | --vision-noise noise.json]
 """
 
 import argparse
+import json
 import random
 from collections import defaultdict
 from datetime import UTC, datetime
@@ -21,7 +22,7 @@ from robot_loop.application.batch import run_batch
 from robot_loop.application.publish import Fanout, publish_telemetry
 from robot_loop.application.stack_run import run_cycles
 from robot_loop.cmd import wiring
-from robot_loop.domain import stack
+from robot_loop.domain import perception, stack
 from robot_loop.domain.foundation import train_foundation
 from robot_loop.domain.learn import success_rate, train
 from robot_loop.domain.policy import Policy
@@ -75,6 +76,11 @@ def main():
     )
     ap.add_argument("--moved-mm", type=float, default=0.0, help="with --see, how far each camera has moved from its file")
     ap.add_argument("--noise", type=float, default=0.0, help="with --see, sensor noise in grey levels")
+    ap.add_argument(
+        "--vision-noise",
+        type=Path,
+        help="a noise file from look_eval --save or lrmate_look_check: each kind's measured bias, scatter and miss rate",
+    )
     a = ap.parse_args()
 
     out = Path(a.out)
@@ -90,6 +96,8 @@ def main():
     remote = wiring.r2() if a.publish == "r2" else None
     sink = Fanout((remote, telemetry)) if remote is not None else telemetry
     cal = calibration.load(SEEING_CALIBRATION if a.see else CALIBRATION)
+    if a.vision_noise:
+        world.vision_noise = perception.from_dict(json.loads(a.vision_noise.read_text()))
     if a.see:
         setups = [cameras.load(cameras.path_for(n)) for n in CAMERA_NAMES if cameras.path_for(n).exists()]
         world.eyes = make_eyes(cal, setups, block_file.load(), rng, a.moved_mm, a.noise)

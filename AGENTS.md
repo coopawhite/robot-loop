@@ -95,7 +95,7 @@ python3 vendor/lr_mate_starter/python/fake_robot.py --speed 50    # in one termi
 uv run python -m robot_loop.cmd.run_fake --task stack              # in another
 ```
 
-It prints the stack rate for each policy version as it learns. Add `--foundation` to share one camera correction across block kinds, and `--camera-error measured` for the arm's tool offset. Add `--publish r2` to send the attempts to R2. Add `--see` to find the blocks with the real vision in drawn pictures of both cameras, instead of reading their true places. `robot_loop/cmd/AGENTS.md` lists every option.
+It prints the stack rate for each policy version as it learns. Add `--foundation` to share one camera correction across block kinds, and `--camera-error measured` for the arm's tool offset. Add `--publish r2` to send the attempts to R2. Add `--see` to find the blocks with the real vision in drawn pictures of both cameras, instead of reading their true places, or `--vision-noise calibration/vision_noise.json` for the noise that vision measured in the sim, at full speed. `robot_loop/cmd/AGENTS.md` lists every option.
 
 `look_eval` scores that vision on drawn pictures of random tables, and needs no fake arm:
 
@@ -113,6 +113,13 @@ uv run antioch scenario run lrmate_cell_check --no-stream --session SESSION_ID
 uv run antioch scenario run lrmate_batch --set task=stack --no-stream --timeout 1h --session SESSION_ID
 uv run antioch session release SESSION_ID
 uv run python -m robot_loop.cmd.sync_sim RUN_ID
+```
+
+`lrmate_look_check` scores the real vision on the sim's rendered frames, and `--set see=true` makes a batch pick from what that vision sees:
+
+```bash
+uv run antioch scenario run lrmate_look_check --set scenes=10 --no-stream --session SESSION_ID
+uv run antioch scenario run lrmate_batch --set task=stack --set see=true --no-stream --timeout 1h --session SESSION_ID
 ```
 
 `lrmate_cell_check` must pass before a batch is worth running. `lrmate_batch` saves its bundles in the run's `bundles.tar.gz`, and `sync_sim` takes the `RUN_ID` of that run, uploads the bundles to R2 and each completed batch to Alloy when `ALLOY_API_KEY` is set, and keeps the episode rows in `runs/sim/`. `--set camera=real` hides the real arm's measured camera error from `cell/noise_model.json` in place of the seeded one. `sim/AGENTS.md` lists the scenarios, and `docs/specs/sim.md` lists their checks.
@@ -141,11 +148,14 @@ Anyone may run it. It reads the attempts' bundles from R2, so the batches must h
 uv run python -m robot_loop.cmd.train --from r2
 uv run python -m robot_loop.cmd.report --from r2 --source sim
 uv run python -m robot_loop.cmd.report --from basin
+uv run python -m robot_loop.cmd.margins --from r2 --batch eb372cac
 ```
 
 `report --from r2` reads every bundle in R2, one by one, and prints how many it will read first. `--source` limits it to one source's bundles. `report --from basin` reads the tables in seconds.
 
 `train` writes the next `policies/vN.json`, weighting real attempts above simulated ones. `--foundation` shares one camera correction across block kinds, so a kind with too few attempts of its own starts from what the others taught. The real arm's versions come from `train --from r2 --source robot --base policies/v0.json`, and later rounds use the newest real-only version as `--base`. `--base` also keeps a sim version from building on a network policy. `report --from r2 --chart runs/stack-chart.png` also writes the pitch chart, a PNG with the stack rate per policy version for each source and step success per level for the newest two versions of each source. `report` prints success per source and policy version, then a table of the stack rate and placed steps per level for each version. A version is better when its stack rate beats the one before it from the same source. Commit the new policy file in a pull request, following `policies/AGENTS.md`, which says which versions the real arm may run. `sim/AGENTS.md` shows how to train from one sim batch's bundles with `--from local`, and how to evaluate the result.
+
+`margins` reads the sim stack bundles and prints how much room each step had left: the cup room at the pick from the true brick, and the judge's place and seat limits. It counts near misses, steps that passed with under 20% of their room left, and whether they come before failures (#153).
 
 ### The real arm
 
