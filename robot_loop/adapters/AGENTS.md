@@ -15,6 +15,7 @@ One module or folder per outside thing. Each adapter provides a port from `robot
 | `bundles.py` | Attempts and labels read back from raw bundles | `EpisodeReader` |
 | `basin.py` | The Iceberg tables through Basin SQL | `EpisodeReader` |
 | `antioch.py` | Downloading a batch run's archive and unpacking its bundles and rows | none; `sync_sim` calls it |
+| `chart.py` | The pitch chart as a PNG: the stack rate per version for each source, and step success per level | none; `report --chart` calls it |
 | `net_policy.py` | The network policy in PyTorch, its training step, and loading `policies/v<N>.pt` | none; `local.load_policy` and `sim/rl.py` call it |
 
 ## Vision

@@ -165,3 +165,12 @@ def test_with_no_correction_a_brick_lands_as_far_from_the_spot_as_the_camera_err
     for _ in range(20):
         x, y, _ = env.landing(lambda obs: [0.0] * bandit.ACTIONS, "khaki_tall_2x4_1", 0, (-8.0, -6.0))
         assert math.dist((x, y), (spot.x, spot.y)) == pytest.approx(10.0, abs=1e-6)
+
+
+@pytest.mark.parametrize(("name", "biased"), [("servo", True), ("look", False)])
+def test_the_servo_camera_carries_the_marker_bias_and_the_look_camera_none(name, biased):
+    from robot_loop.adapters.isaac.fast import camera
+
+    bias, _ = camera(name)
+    x, y = bias(random.Random(0))
+    assert (math.hypot(x, y) >= 8.0) == biased
