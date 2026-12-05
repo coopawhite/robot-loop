@@ -26,6 +26,21 @@ Run one from the repo root with `uv run antioch scenario run NAME --no-stream`, 
 - A new or changed scenario updates this table, `docs/specs/sim.md` and the root's "Running the loops".
 - The JSON learner and the network policy share one series of versions in `policies/`. A new policy takes the next number that is free on main, and it runs on Antioch or the arm only once its pull request has merged, so each number names one policy.
 
+## Kit's shader cache
+
+A new session compiles shaders for about five minutes before its first camera frame, unless the image holds Kit's cache. The `Dockerfile` copies `kit-cache/*.tar`, which git ignores, to `/opt/kit-cache`, and scenarios with `kit_cache=KIT_CACHE` load the save made on their engine, GPU and driver; with none that matches, Kit compiles as usual. The `robot-loop` R2 bucket keeps the current save under `kit-cache/`. Fetch it before `session new`, or the session's image is built without it:
+
+```bash
+uv run --env-file .env python -c "import pathlib; from robot_loop.adapters.r2 import R2; k='kit-cache/kit-cache-isaac-sim-6.0.1-nvidia-rtx-pro-6000-blackwell-server-edition-580.178.04.tar'; p=pathlib.Path(k); p.parent.mkdir(exist_ok=True); p.write_bytes(R2().get(k))"
+```
+
+To refresh it after an engine, GPU or driver change, save the cache on a warm session, copy it home and upload it under the same key:
+
+```bash
+uv run antioch service exec -- python3 -c "import antioch; antioch.save_kit_cache('outputs/kit-cache')"
+uv run antioch service cp sim:/workspace/project/outputs/kit-cache/NAME.tar kit-cache/
+```
+
 ## From a stack batch to the next policy
 
 The sim stream runs these from the repo root, signed in to Antioch with your own login, on one warm session for the whole sitting.

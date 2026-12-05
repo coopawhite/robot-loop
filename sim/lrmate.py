@@ -8,6 +8,8 @@ CONFIG = antioch.SimulationConfig(
     viewport_updates=True,
     extensions=["isaacsim.asset.importer.urdf"],
 )
+# The Dockerfile's Kit cache; a session on another engine, GPU or driver finds no match and compiles its shaders
+KIT_CACHE = "/opt/kit-cache"
 
 
 def build(out, speed=1.0, seed=0):
@@ -23,7 +25,7 @@ def build(out, speed=1.0, seed=0):
     return SimBody(SimCell(), out=out, speed=speed, rng=random.Random(seed))
 
 
-@antioch.scenario(tags=["lrmate", "validation"], capture=False, config=CONFIG)
+@antioch.scenario(tags=["lrmate", "validation"], capture=False, config=CONFIG, kit_cache=KIT_CACHE)
 def lrmate_model_check(run: antioch.ScenarioRun) -> None:
     import json
     from pathlib import Path
@@ -105,7 +107,7 @@ def lrmate_model_check(run: antioch.ScenarioRun) -> None:
     run.add_artifact(path, description="The arm at zero pose from camera A")
 
 
-@antioch.scenario(tags=["lrmate", "validation"], capture=False, config=CONFIG)
+@antioch.scenario(tags=["lrmate", "validation"], capture=False, config=CONFIG, kit_cache=KIT_CACHE)
 def lrmate_cell_check(run: antioch.ScenarioRun) -> None:
     import json
     from pathlib import Path
@@ -181,7 +183,7 @@ def lrmate_cell_check(run: antioch.ScenarioRun) -> None:
         )
 
 
-@antioch.scenario(tags=["lrmate", "touch"], capture=False, config=CONFIG)
+@antioch.scenario(tags=["lrmate", "touch"], capture=False, config=CONFIG, kit_cache=KIT_CACHE)
 def lrmate_touch_moves(run: antioch.ScenarioRun) -> None:
     import numpy as np
 
