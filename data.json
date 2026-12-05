@@ -1,12 +1,12 @@
 {
   "health": "ok",
-  "last_attempt": "2026-12-05T08:58:02Z",
-  "last_success": "2026-12-05T08:58:32Z",
+  "last_attempt": "2026-12-05T09:10:26Z",
+  "last_success": "2026-12-05T09:10:54Z",
   "error": null,
   "data": {
     "repo": "coopawhite/robot-loop",
     "main_sha": "b524e42b6fda9e13117f43f872053ab45ecb8efd",
-    "collected_at": "2026-12-05T08:58:32Z",
+    "collected_at": "2026-12-05T09:10:54Z",
     "issues": [
       {
         "number": 286,
@@ -1456,7 +1456,7 @@
         "labels": [],
         "state": "open",
         "created_at": "2026-12-05T08:04:21Z",
-        "updated_at": "2026-12-05T08:57:43Z",
+        "updated_at": "2026-12-05T09:10:02Z",
         "closed_at": null,
         "merged_at": null,
         "summary": "Adds `site/public/loop.html`, a seven-scene animated pitch: one attempt loop behind ports and adapters for the sim and the real arm, every attempt logged to Alloy and Cloudflare R2, a Worker and Workers AI writing Iceberg tables, agents closing the loop, and the results. 🤖 Generated with [Claude Code](https://claude.com/claude-code)",
@@ -1473,7 +1473,7 @@
         "draft": true,
         "head": "docs/site-loop-pitch",
         "base": "main",
-        "head_sha": "4fdb2eefdc0ad3527b37577f5145fd914af51dd8"
+        "head_sha": "947e159c4c816b35b2753f1ee2b75b7edf9be282"
       },
       {
         "number": 287,
