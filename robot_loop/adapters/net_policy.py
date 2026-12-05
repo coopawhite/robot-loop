@@ -116,6 +116,7 @@ class NetPolicy:
     version: int
     net: Gaussian
     hover_mm: float = 50.0
+    seat_mm: float = 0.0
     trained_on: tuple[str, ...] = ()
     default: Correction = field(default_factory=Correction)
     target_angle: float = 0.0

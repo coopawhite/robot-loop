@@ -13,7 +13,7 @@ from robot_loop.adapters.isaac.touch import SHEET_Z
 from robot_loop.domain import bandit, stack
 from robot_loop.domain.judge import judge
 from robot_loop.domain.model import Block, Target
-from robot_loop.domain.moves import GRIP_PRESS_MM
+from robot_loop.domain.moves import GRIP_PRESS_MM, wrist
 
 LOOSE_X, LOOSE_Y = (
     (-250.0, -40.0),
@@ -104,9 +104,9 @@ class FastStack:
             x, y, spin = bandit.carried(
                 true,
                 lip,
-                seen.angle + pick.angle,
+                wrist(seen.angle + pick.angle),
                 (target.x + place.dx, target.y + place.dy),
-                target.angle + place.angle,
+                wrist(target.angle + place.angle),
             )
             bottom = max(
                 SHEET_Z + surface + GRIP_PRESS_MM - place.press,
