@@ -265,6 +265,7 @@ def test_sorting_camera_configuration_drives_fresh_simbody_look():
     from sim.lrmate import configure_sorting_camera
 
     body = SimBody.__new__(SimBody)
+    body.vision = None
     body.held = None
     body.on_table = ("yellow_2x4_1",)
     block = Block("yellow", "yellow_2x4", -100.0, 300.0, 0, 38.4)
