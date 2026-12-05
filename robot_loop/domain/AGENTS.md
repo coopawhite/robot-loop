@@ -11,6 +11,7 @@ The rules of the pick-and-place loop as plain data and pure functions. Nothing h
 - `tool.py` turns a cup target into the flange target, from the cup's offset from the flange axis.
 - `camera.py` holds a webcam's lens and pose, and `lift`, which moves a point seen on the plate to its true place at a block's height.
 - `bundle.py` lays an attempt out as the files of a bundle, `log.py` turns episodes and labels into JSON lines and back, and `mcap_episode.py` records an attempt, or a whole session, as an MCAP file.
+- `triage.py` groups failed attempts into clusters with their pick, landing, seat and camera errors, builds the triage model's prompt, validates its proposal, applies a policy fix, and judges an A/B with Wilson and Newcombe intervals. Its tests are in `tests/test_triage.py`.
 - `kit.py` turns Alastair's kit logs (run logs, capture polls and frames, robot read-outs, #37 step folders) into session messages.
 
 ## Rules
