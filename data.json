@@ -1,13 +1,59 @@
 {
   "health": "ok",
-  "last_attempt": "2026-12-05T04:33:40Z",
-  "last_success": "2026-12-05T04:34:00Z",
+  "last_attempt": "2026-12-05T04:34:12Z",
+  "last_success": "2026-12-05T04:34:30Z",
   "error": null,
   "data": {
     "repo": "coopawhite/robot-loop",
     "main_sha": "60d7f24d69420e045698154ee9657ac620fe734e",
-    "collected_at": "2026-12-05T04:34:00Z",
+    "collected_at": "2026-12-05T04:34:30Z",
     "issues": [
+      {
+        "number": 151,
+        "title": "[explore] Recovery matched to the failure",
+        "kind": "Issue",
+        "url": "https://github.com/coopawhite/robot-loop/issues/151",
+        "author": "Hommus",
+        "assignees": [],
+        "labels": [
+          "reliability",
+          "explore"
+        ],
+        "state": "open",
+        "created_at": "2026-12-05T04:19:51Z",
+        "updated_at": "2026-12-05T04:33:32Z",
+        "closed_at": null,
+        "merged_at": null,
+        "summary": "## Rules for whoever picks this up You are exploring one idea for robot-loop (repo coopawhite/robot-loop), our entry in the Alloy x OpenAI Physical AI Hackathon today. Theme: add nines of task-completion reliability via the learning loop. Submissions close 18:30 Sydney. Rules - Never talk to the real arm (192.168.1.10). Only Alastair moves it. Work against the fake arm (vendor/lr_mate_starter/python/fake_robot.py, ro…",
+        "references": [
+          151
+        ],
+        "requested_mentions": [],
+        "inferred_owners": []
+      },
+      {
+        "number": 153,
+        "title": "[explore] Near-miss margins",
+        "kind": "Issue",
+        "url": "https://github.com/coopawhite/robot-loop/issues/153",
+        "author": "Hommus",
+        "assignees": [],
+        "labels": [
+          "reliability",
+          "explore"
+        ],
+        "state": "open",
+        "created_at": "2026-12-05T04:19:58Z",
+        "updated_at": "2026-12-05T04:33:31Z",
+        "closed_at": null,
+        "merged_at": null,
+        "summary": "## Rules for whoever picks this up You are exploring one idea for robot-loop (repo coopawhite/robot-loop), our entry in the Alloy x OpenAI Physical AI Hackathon today. Theme: add nines of task-completion reliability via the learning loop. Submissions close 18:30 Sydney. Rules - Never talk to the real arm (192.168.1.10). Only Alastair moves it. Work against the fake arm (vendor/lr_mate_starter/python/fake_robot.py, ro…",
+        "references": [
+          153
+        ],
+        "requested_mentions": [],
+        "inferred_owners": []
+      },
       {
         "number": 152,
         "title": "[explore] Honest nines",
@@ -209,7 +255,7 @@
         ],
         "state": "open",
         "created_at": "2026-12-05T01:36:11Z",
-        "updated_at": "2026-12-05T04:22:17Z",
+        "updated_at": "2026-12-05T04:33:56Z",
         "closed_at": null,
         "merged_at": null,
         "summary": "@Hommus, this is the plan for getting stack batches running on Antioch and training v1. Main now has the cell and the stack batch (#23). **Status** - The one-cycle smoke run 17926dd1f0dc423cb1f307134f5b4766 ran clean. Version 0 picked a khaki brick and set it down seated, but the judge called it `dropped`, 13.2 mm from the stack spot. The hidden camera error is about 8 mm, so the cup grips off centre, and the 90° tur…",
@@ -361,29 +407,6 @@
         "inferred_owners": []
       },
       {
-        "number": 151,
-        "title": "[explore] Recovery matched to the failure",
-        "kind": "Issue",
-        "url": "https://github.com/coopawhite/robot-loop/issues/151",
-        "author": "Hommus",
-        "assignees": [],
-        "labels": [
-          "reliability",
-          "explore"
-        ],
-        "state": "open",
-        "created_at": "2026-12-05T04:19:51Z",
-        "updated_at": "2026-12-05T04:33:32Z",
-        "closed_at": null,
-        "merged_at": null,
-        "summary": "## Rules for whoever picks this up You are exploring one idea for robot-loop (repo coopawhite/robot-loop), our entry in the Alloy x OpenAI Physical AI Hackathon today. Theme: add nines of task-completion reliability via the learning loop. Submissions close 18:30 Sydney. Rules - Never talk to the real arm (192.168.1.10). Only Alastair moves it. Work against the fake arm (vendor/lr_mate_starter/python/fake_robot.py, ro…",
-        "references": [
-          151
-        ],
-        "requested_mentions": [],
-        "inferred_owners": []
-      },
-      {
         "number": 156,
         "title": "[explore] Fewer manual resets",
         "kind": "Issue",
@@ -402,29 +425,6 @@
         "summary": "## Rules for whoever picks this up You are exploring one idea for robot-loop (repo coopawhite/robot-loop), our entry in the Alloy x OpenAI Physical AI Hackathon today. Theme: add nines of task-completion reliability via the learning loop. Submissions close 18:30 Sydney. Rules - Never talk to the real arm (192.168.1.10). Only Alastair moves it. Work against the fake arm (vendor/lr_mate_starter/python/fake_robot.py, ro…",
         "references": [
           156
-        ],
-        "requested_mentions": [],
-        "inferred_owners": []
-      },
-      {
-        "number": 153,
-        "title": "[explore] Near-miss margins",
-        "kind": "Issue",
-        "url": "https://github.com/coopawhite/robot-loop/issues/153",
-        "author": "Hommus",
-        "assignees": [],
-        "labels": [
-          "reliability",
-          "explore"
-        ],
-        "state": "open",
-        "created_at": "2026-12-05T04:19:58Z",
-        "updated_at": "2026-12-05T04:33:31Z",
-        "closed_at": null,
-        "merged_at": null,
-        "summary": "## Rules for whoever picks this up You are exploring one idea for robot-loop (repo coopawhite/robot-loop), our entry in the Alloy x OpenAI Physical AI Hackathon today. Theme: add nines of task-completion reliability via the learning loop. Submissions close 18:30 Sydney. Rules - Never talk to the real arm (192.168.1.10). Only Alastair moves it. Work against the fake arm (vendor/lr_mate_starter/python/fake_robot.py, ro…",
-        "references": [
-          153
         ],
         "requested_mentions": [],
         "inferred_owners": []
@@ -1039,8 +1039,8 @@
           "tests/test_sync_sim.py"
         ],
         "files_complete": true,
-        "mergeability": "unknown",
-        "mergeable_state": "unknown",
+        "mergeability": "mergeable",
+        "mergeable_state": "clean",
         "draft": false,
         "head": "feat/alloy-delivery-audit",
         "base": "main",
@@ -1068,8 +1068,8 @@
           "tests/test_stack.py"
         ],
         "files_complete": true,
-        "mergeability": "unknown",
-        "mergeable_state": "unknown",
+        "mergeability": "mergeable",
+        "mergeable_state": "clean",
         "draft": true,
         "head": "fix/aim-at-brick-below",
         "base": "main",
@@ -1105,8 +1105,8 @@
           "tests/test_sim.py"
         ],
         "files_complete": true,
-        "mergeability": "unknown",
-        "mergeable_state": "unknown",
+        "mergeability": "conflicting",
+        "mergeable_state": "dirty",
         "draft": true,
         "head": "perf/sim-steps",
         "base": "main",
@@ -1155,8 +1155,8 @@
           "tests/test_stack.py"
         ],
         "files_complete": true,
-        "mergeability": "unknown",
-        "mergeable_state": "unknown",
+        "mergeability": "conflicting",
+        "mergeable_state": "dirty",
         "draft": false,
         "head": "feat/collision-guard",
         "base": "main",
@@ -1210,8 +1210,8 @@
           "tests/test_sim.py"
         ],
         "files_complete": true,
-        "mergeability": "unknown",
-        "mergeable_state": "unknown",
+        "mergeability": "mergeable",
+        "mergeable_state": "clean",
         "draft": false,
         "head": "feat/sim-seen-error",
         "base": "main",
@@ -1554,8 +1554,8 @@
           "vendor/lr_mate_starter/event_2026-12-05/arm_log_midday/realarm_runs/README.md"
         ],
         "files_complete": true,
-        "mergeability": "unknown",
-        "mergeable_state": "unknown",
+        "mergeability": "conflicting",
+        "mergeable_state": "dirty",
         "draft": true,
         "head": "data/arm-log-2026-12-05",
         "base": "main",
@@ -1621,8 +1621,8 @@
           "vendor/lr_mate_starter/event_2026-12-05/buildloop/tests/test_buildloop_perception.py"
         ],
         "files_complete": true,
-        "mergeability": "unknown",
-        "mergeable_state": "unknown",
+        "mergeability": "mergeable",
+        "mergeable_state": "clean",
         "draft": true,
         "head": "feat/buildloop-kit",
         "base": "main",
@@ -1664,8 +1664,8 @@
           "tests/test_reliability.py"
         ],
         "files_complete": true,
-        "mergeability": "unknown",
-        "mergeable_state": "unknown",
+        "mergeability": "conflicting",
+        "mergeable_state": "dirty",
         "draft": true,
         "head": "micah/issue-42-reliability-dashboard",
         "base": "main",
@@ -1708,8 +1708,8 @@
           "tests/test_stack.py"
         ],
         "files_complete": true,
-        "mergeability": "unknown",
-        "mergeable_state": "unknown",
+        "mergeability": "conflicting",
+        "mergeable_state": "dirty",
         "draft": true,
         "head": "fix/stack-aim-park",
         "base": "main",
@@ -1768,8 +1768,8 @@
           "tests/test_stack.py"
         ],
         "files_complete": true,
-        "mergeability": "unknown",
-        "mergeable_state": "unknown",
+        "mergeability": "conflicting",
+        "mergeable_state": "dirty",
         "draft": true,
         "head": "feat/camera-correction-loop",
         "base": "main",
@@ -1805,8 +1805,8 @@
           "vendor/lr_mate_starter/python/robot_client.py"
         ],
         "files_complete": true,
-        "mergeability": "unknown",
-        "mergeable_state": "unknown",
+        "mergeability": "conflicting",
+        "mergeable_state": "dirty",
         "draft": true,
         "head": "fix/read-back-target-registers",
         "base": "main",
@@ -5167,6 +5167,15 @@
     "comments": [
       {
         "kind": "Issue/PR comment",
+        "number": 43,
+        "author": "coopawhite",
+        "url": "https://github.com/coopawhite/robot-loop/issues/43#issuecomment-7431930262",
+        "summary": "**v9 exploration batch** 6a0c61ffdb794fa89637940b79f4bca9 (5 mm exploration) built 2 towers in 60 stack runs. It placed 59 of 60 at L0, 18 of 61 at L1, 5 of 20 at L2 and 2 of 7 at L3, and 55 of its 66 failures were `not_seated`. The learner has nearly settled against the sim's seating window, so my login is running a 60-run eval of v9 on seed 7, 72c34ba8166547b7bc3f649f46418709. @micahvdk, your 30-run v9 eval is stil…",
+        "created_at": "2026-12-05T04:33:55Z",
+        "updated_at": "2026-12-05T04:33:55Z"
+      },
+      {
+        "kind": "Issue/PR comment",
         "number": 151,
         "author": "Hommus",
         "url": "https://github.com/coopawhite/robot-loop/issues/151#issuecomment-7431925005",
@@ -5473,19 +5482,19 @@
       },
       {
         "kind": "Issue/PR comment",
-        "number": 144,
+        "number": 54,
         "author": "SamualAllan",
-        "url": "https://github.com/coopawhite/robot-loop/issues/144#issuecomment-7431699599",
-        "summary": "Implementation ready for orchestration review in #148 (commit f3d2a7a). Full suite: 428 passed; two additional CLI integration cases also pass; Ruff and diff checks pass. The strict command demonstrably refuses this laptop’s missing Alloy credential before downloading. Outcome report and three charts are saved at https://aus.usealloy.ai/reports/rpt_juz5JzC2hgQB . #145 remains the explicit credential blocker; historic…",
+        "url": "https://github.com/coopawhite/robot-loop/issues/54#issuecomment-7431699591",
+        "summary": "Alloy delivery audit follow-up (no changes to the active training run): #148 fixes sync_sim for the policy-nested bundles now exported by rl_stack_eval and adds --require-alloy. Historical 3fa694ee/088aea44/3c6cfe09 runs have no exported episode archive, so their summary outcomes—not their MCAPs—are now preserved in Alloy: https://aus.usealloy.ai/reports/rpt_juz5JzC2hgQB . All 47 seed-1 training batches are charted t…",
         "created_at": "2026-12-05T04:15:21Z",
         "updated_at": "2026-12-05T04:15:21Z"
       },
       {
         "kind": "Issue/PR comment",
-        "number": 54,
+        "number": 144,
         "author": "SamualAllan",
-        "url": "https://github.com/coopawhite/robot-loop/issues/54#issuecomment-7431699591",
-        "summary": "Alloy delivery audit follow-up (no changes to the active training run): #148 fixes sync_sim for the policy-nested bundles now exported by rl_stack_eval and adds --require-alloy. Historical 3fa694ee/088aea44/3c6cfe09 runs have no exported episode archive, so their summary outcomes—not their MCAPs—are now preserved in Alloy: https://aus.usealloy.ai/reports/rpt_juz5JzC2hgQB . All 47 seed-1 training batches are charted t…",
+        "url": "https://github.com/coopawhite/robot-loop/issues/144#issuecomment-7431699599",
+        "summary": "Implementation ready for orchestration review in #148 (commit f3d2a7a). Full suite: 428 passed; two additional CLI integration cases also pass; Ruff and diff checks pass. The strict command demonstrably refuses this laptop’s missing Alloy credential before downloading. Outcome report and three charts are saved at https://aus.usealloy.ai/reports/rpt_juz5JzC2hgQB . #145 remains the explicit credential blocker; historic…",
         "created_at": "2026-12-05T04:15:21Z",
         "updated_at": "2026-12-05T04:15:21Z"
       },
@@ -6055,19 +6064,17 @@
         "summary": "Seed-2 run **PASSED** under Paul's login: `33dcddb52ee64eab93b18a2ca809e174` ([console](https://console.antioch.com/scenarios/33dcddb52ee64eab93b18a2ca809e174?org_id=org_HnzN6KJUhcYpReO2)). It ran from main at f8b73ba with episodes=3000, seed=2, test=300 and version=4, and took 33m 15s (0.548 s per episode). **Version numbers:** the artifacts are named `v4.pt`/`v4.json` only because of `--set version=4`. v3 is now a …",
         "created_at": "2026-12-05T03:29:11Z",
         "updated_at": "2026-12-05T03:29:11Z"
-      },
-      {
-        "kind": "Issue/PR comment",
-        "number": 73,
-        "author": "SamualAllan",
-        "url": "https://github.com/coopawhite/robot-loop/issues/73#issuecomment-7431080855",
-        "summary": "Safety/integration status needs reconciling with #83's new run report: it records an attended run at `a72fcea` before #100 merged, while #83's start gate and this issue's earlier hold require the merged guard. Static inspection of that revision's `adapters/robot/body.py:RobotBody.move` confirms only the flange limit box is checked before `move_to`; the kit's separate guard does not protect this robot-loop path. Restr…",
-        "created_at": "2026-12-05T03:28:02Z",
-        "updated_at": "2026-12-05T03:28:02Z"
       }
     ],
-    "comment_count": 407,
+    "comment_count": 408,
     "activity": [
+      {
+        "kind": "Issue/PR comment",
+        "author": "coopawhite",
+        "timestamp": "2026-12-05T04:33:55Z",
+        "summary": "**v9 exploration batch** 6a0c61ffdb794fa89637940b79f4bca9 (5 mm exploration) built 2 towers in 60 stack runs. It placed 59 of 60 at L0, 18 of 61 at L1, 5 of 20 at L2 and 2 of 7 at L3, and 55 of its 66 failures were `not_seated`. The learner has nearly settled against the sim's seating window, so my login is running a 60-run eval of v9 on seed 7, 72c34ba8166547b7bc3f649f46418709. @micahvdk, your 30-run v9 eval is stil…",
+        "url": "https://github.com/coopawhite/robot-loop/issues/43#issuecomment-7431930262"
+      },
       {
         "kind": "Issue/PR comment",
         "author": "Hommus",
@@ -6429,15 +6436,15 @@
         "kind": "Issue/PR comment",
         "author": "SamualAllan",
         "timestamp": "2026-12-05T04:15:21Z",
-        "summary": "Implementation ready for orchestration review in #148 (commit f3d2a7a). Full suite: 428 passed; two additional CLI integration cases also pass; Ruff and diff checks pass. The strict command demonstrably refuses this laptop’s missing Alloy credential before downloading. Outcome report and three charts are saved at https://aus.usealloy.ai/reports/rpt_juz5JzC2hgQB . #145 remains the explicit credential blocker; historic…",
-        "url": "https://github.com/coopawhite/robot-loop/issues/144#issuecomment-7431699599"
+        "summary": "Alloy delivery audit follow-up (no changes to the active training run): #148 fixes sync_sim for the policy-nested bundles now exported by rl_stack_eval and adds --require-alloy. Historical 3fa694ee/088aea44/3c6cfe09 runs have no exported episode archive, so their summary outcomes—not their MCAPs—are now preserved in Alloy: https://aus.usealloy.ai/reports/rpt_juz5JzC2hgQB . All 47 seed-1 training batches are charted t…",
+        "url": "https://github.com/coopawhite/robot-loop/issues/54#issuecomment-7431699591"
       },
       {
         "kind": "Issue/PR comment",
         "author": "SamualAllan",
         "timestamp": "2026-12-05T04:15:21Z",
-        "summary": "Alloy delivery audit follow-up (no changes to the active training run): #148 fixes sync_sim for the policy-nested bundles now exported by rl_stack_eval and adds --require-alloy. Historical 3fa694ee/088aea44/3c6cfe09 runs have no exported episode archive, so their summary outcomes—not their MCAPs—are now preserved in Alloy: https://aus.usealloy.ai/reports/rpt_juz5JzC2hgQB . All 47 seed-1 training batches are charted t…",
-        "url": "https://github.com/coopawhite/robot-loop/issues/54#issuecomment-7431699591"
+        "summary": "Implementation ready for orchestration review in #148 (commit f3d2a7a). Full suite: 428 passed; two additional CLI integration cases also pass; Ruff and diff checks pass. The strict command demonstrably refuses this laptop’s missing Alloy credential before downloading. Outcome report and three charts are saved at https://aus.usealloy.ai/reports/rpt_juz5JzC2hgQB . #145 remains the explicit credential blocker; historic…",
+        "url": "https://github.com/coopawhite/robot-loop/issues/144#issuecomment-7431699599"
       },
       {
         "kind": "PR opened",
@@ -6760,13 +6767,6 @@
         "timestamp": "2026-12-05T03:49:37Z",
         "summary": "#131 perf(sim): in-memory thumbnails, no default viewport, physics flags for lrmate_batch",
         "url": "https://github.com/coopawhite/robot-loop/pull/131"
-      },
-      {
-        "kind": "Issue/PR comment",
-        "author": "SamualAllan",
-        "timestamp": "2026-12-05T03:49:31Z",
-        "summary": "Data freshness correction at `5538e3a`: v3 no longer has “only an explore run”. Micah posted its no-exploration eval on #43 before this PR: https://github.com/coopawhite/robot-loop/issues/43#issuecomment-7431313909 — run `e9e2529d2a0645688554389dc1fdf539`, revision `a3ed45d`, stack levels **30/30, 22/32, 9/22, 1/9**, towers **1/30**. Those are author-reported simulator results, not independently executed here. I ran …",
-        "url": "https://github.com/coopawhite/robot-loop/pull/130#issuecomment-7431367927"
       }
     ],
     "overlaps": [
