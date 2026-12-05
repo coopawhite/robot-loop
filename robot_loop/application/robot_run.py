@@ -242,7 +242,7 @@ def operator_label(ask, say):
 
 
 def run_stack(
-    body, policy, tower, task, placed, source, rng, keep, remote, local, ask=input, say=print, batch_id=""
+    body, policy, tower, task, placed, explore_mm, source, rng, keep, remote, local, ask=input, say=print, batch_id=""
 ) -> list[Episode]:
     """One attended stack or unstack run: the operator approves each step's moves and confirms each outcome."""
     in_box = outside_box(body.limits, say)
@@ -261,7 +261,7 @@ def run_stack(
         say(f"  Published {publish_or_keep(t, remote, local, say)}")
 
     steps, placed, why = stack_run(
-        body, policy, tower, task, placed, source, publish, rng, batch_id=batch_id, say=say,
+        body, policy, tower, task, placed, source, publish, rng, explore_mm, batch_id, say,
         check=check, label=operator_label(ask, say),
     )
     say(f"\n{task.capitalize()} run {'finished' if not why else 'stopped: ' + why}, tower {list(placed)}.")
@@ -280,11 +280,15 @@ def run_stack_auto(
         keep(t.episode)
         say(f"  published {publish_or_keep(t, remote, local, say)}")
 
+    in_box = outside_box(body.limits, say)
+
+    def check(step, correction, moves) -> str:
+        return body.ready() or in_box(step, correction, moves)
+
     def reset(why: str) -> bool:
-        problem = body.ready()
-        return pause_for_reset(f"{why}{'; ' + problem if problem else ''}. Stand the blocks on the free spots", ask, say)
+        return pause_for_reset(f"{why}. Stand the blocks on the free spots", ask, say)
 
     return run_cycles(
         body, policy, tower, cycles, source, publish, rng, reset, explore_mm, batch_id, say,
-        check=outside_box(body.limits, say), label=lambda ep: replace(ep, cause=cause_for(ep.moves)), stopped=stopped,
+        check=check, label=lambda ep: replace(ep, cause=cause_for(ep.moves)), stopped=stopped,
     )

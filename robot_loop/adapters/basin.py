@@ -59,7 +59,7 @@ def episode_from_row(row: dict) -> Episode:
             float(row["correction_dx"]), float(row["correction_dy"]), float(row["correction_angle"])
         ),
         place=Correction(*(float(row.get(f"place_{k}") or 0.0) for k in ("dx", "dy", "angle", "press"))),
-        task=row.get("task") or "stack",
+        task=row.get("task") or "place",
         level=int(row.get("level") or 0),
         stack_id=row.get("stack_id") or "",
         seen=json.loads(seen) if isinstance(seen, str) else (seen or []),

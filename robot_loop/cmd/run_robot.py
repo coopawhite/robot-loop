@@ -40,7 +40,7 @@ def main():
     ap.add_argument("--task", choices=["place", "stack", "unstack"], default="place",
                     help="place moves one block per attempt; stack builds the tower; unstack takes a full tower down."
                     " With --auto, stack and unstack both run cycles of a stack run then an unstack run")
-    ap.add_argument("--n", type=int, help="attempts, or stack runs with --task stack or unstack and --auto")
+    ap.add_argument("--n", type=int, help="attempts with --task place, or stack and unstack cycles with --auto")
     ap.add_argument("--address", default="127.0.0.1:8080")
     ap.add_argument("--calibration", type=Path)
     ap.add_argument("--cameras", default="0", help="up to three webcam numbers or image files, separated by commas")
@@ -75,14 +75,15 @@ def main():
         ap.error(f"{cal_path} has no stack spot")
     tower = stack.Tower(stack.ORDER, cal.stack, cal.targets, block_file.load())
     if a.auto:
-        print(f"Create {stop} to stop after the current stack run.")
+        print(f"Create {stop} to stop after the current stack and unstack cycle.")
         done = run_stack_auto(body, policy, tower, a.n or 1, explore_mm, source, rng, keep, *sinks,
                               batch_id=batch_id, stopped=stop.exists)
     else:
         placed = stack.ORDER if a.task == "unstack" else ()
-        done = run_stack(body, policy, tower, a.task, placed, source, rng, keep, *sinks, batch_id=batch_id)
-    print(f"\n{sum(ep.reward for ep in done)} of {len(done)} steps placed; "
-          f"{stack.stack_rate(done, len(tower.order)):.0%} of stack runs built the tower.")
+        done = run_stack(body, policy, tower, a.task, placed, explore_mm, source, rng, keep, *sinks, batch_id=batch_id)
+    print(f"\n{sum(ep.reward for ep in done)} of {len(done)} steps placed.")
+    if any(ep.task == "stack" for ep in done):
+        print(f"{stack.stack_rate(done, len(tower.order)):.0%} of stack runs built the tower.")
 
 
 if __name__ == "__main__":

@@ -31,7 +31,7 @@ uv run --env-file .env python -m robot_loop.cmd.run_robot --policy policies/vN.j
   --address 192.168.1.10 --calibration calibration/robot.json --cameras 0,1
 ```
 
-Tell him what he will see. For each attempt, it prints the block it found, the correction and the six moves. He types `yes` to move, `s` to skip, or `q` to stop. After the moves it prints the judged outcome. He presses Enter to accept it, or types the true outcome, then optionally a cause and a note, such as `dropped drop_in_carry fell off near the target`. The outcomes are `placed`, `not_lifted`, `dropped`, `not_seated` and `move_failed`. The causes are listed in `docs/specs/episode-log.md`.
+Tell him what he will see. For each attempt, it prints the block it found, the correction and the seven moves. He types `yes` to move, `s` to skip, or `q` to stop. After the moves it prints the judged outcome. He presses Enter to accept it, or types the true outcome, then optionally a cause and a note, such as `dropped drop_in_carry fell off near the target`. The outcomes are `placed`, `not_lifted`, `dropped`, `not_seated` and `move_failed`. The causes are listed in `docs/specs/episode-log.md`.
 
 The `test` suite is 10 attempts with no exploration. For air picks, add `--n 1` and ask him to watch that the cup stops over the block's centre.
 

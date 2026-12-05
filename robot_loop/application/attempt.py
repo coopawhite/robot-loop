@@ -27,6 +27,7 @@ def moves_for(
         policy.place(block.kind, level),
         policy.hover_mm,
         carry_height(block, others, target.surface, height),
+        policy.seat_mm,
     )
 
 
@@ -60,7 +61,7 @@ def attempt(
     height: float | None = None,
     others: tuple[Block, ...] = (),
     level: int = 0,
-    task: str = "stack",
+    task: str = "place",
     stack_id: str = "",
 ) -> Episode:
     """`height` is the block's body height, which is its top when it stands on the plate."""

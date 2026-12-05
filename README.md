@@ -95,9 +95,9 @@ robot_loop/
 Start with one attempt, because everything else repeats it or reads it back.
 
 1. `robot_loop/domain/model.py` defines the data: a `Block` the cameras see, the `Target` to place it on, the `Correction` the policy adds, and the `Episode` that records one attempt.
-2. `robot_loop/domain/moves.py` turns a block, a target and a correction into six moves: hover, press, lift, carry, place and leave.
+2. `robot_loop/domain/moves.py` turns a block, a target and a correction into seven moves: rise, hover, press, lift, carry, place and leave.
 3. `robot_loop/ports.py` defines the `Body` every arm provides: `look`, `move`, `snapshot`, `state` and `images`. Each arm fills `state` with what it can report, such as its tool pose and joints.
-4. `robot_loop/application/attempt.py` runs those six moves through a `Body`, then asks `robot_loop/domain/judge.py` what happened.
+4. `robot_loop/application/attempt.py` runs those seven moves through a `Body`, then asks `robot_loop/domain/judge.py` what happened.
 5. `robot_loop/domain/mcap_episode.py` records the attempt in MCAP on open schemas, `robot_loop/domain/bundle.py` lays it out as files, and `robot_loop/application/publish.py` sends them to R2 with the manifest last.
 
 Then read how the loop learns. `robot_loop/domain/policy.py` holds one correction per block kind, and `robot_loop/domain/learn.py` averages the corrections of the attempts that worked, weighting real attempts above simulated ones. `robot_loop/domain/labels.py` holds the rule that the newest label of an attempt is the true one.

@@ -7,6 +7,7 @@ import math
 from collections import defaultdict
 from statistics import fmean
 
+from robot_loop.domain.judge import SEATED_MM
 from robot_loop.domain.model import Correction, Episode
 from robot_loop.domain.policy import Policy
 
@@ -14,6 +15,7 @@ MIN_SUCCESSES = 3
 DEFAULT_WEIGHTS = {"robot": 1.0, "sim": 0.2, "fake": 0.2}
 UNKNOWN_SOURCE_WEIGHT = 0.2
 LANDED_MM = 15.0
+LANDED_OUTCOMES = ("placed", "not_seated")
 NOT_SEATED_SHARE = 0.2
 PRESS_STEP_MM = 1.0
 MAX_PRESS_MM = 6.0  # less than the 6.8 mm studs
@@ -24,12 +26,19 @@ def weighted_mean(pairs: list[tuple[float, float]]) -> float:
 
 
 def landing_error(ep: Episode) -> tuple[float, float] | None:
-    """How far from its target the cameras saw the placed block, or None when it didn't come down near the target."""
+    """How far from its target the cameras saw the brick a stack step placed, or None when the step didn't place it.
+
+    A seen brick counts only when its top is no more than 5 mm below seated, so the brick underneath never does."""
+    if ep.task != "stack" or ep.outcome not in LANDED_OUTCOMES:
+        return None
     t = ep.target
+    seated = t.surface + ep.block.top  # a stack step picks a brick standing on the plate
     near = [
         (b["x"] - t.x, b["y"] - t.y)
         for b in ep.seen
-        if b["kind"] == ep.block.kind and math.dist((b["x"], b["y"]), (t.x, t.y)) <= LANDED_MM
+        if b["kind"] == ep.block.kind
+        and math.dist((b["x"], b["y"]), (t.x, t.y)) <= LANDED_MM
+        and b["top"] >= seated - SEATED_MM
     ]
     return min(near, key=lambda e: math.hypot(*e)) if near else None
 
@@ -55,7 +64,7 @@ def train_places(episodes, old: Policy, weight) -> dict[str, Correction]:
     """Per kind@level, the place correction that cancels the mean landing error, pressing harder when blocks sit high."""
     landed = defaultdict(list)
     for ep in episodes:
-        error = landing_error(ep) if ep.task == "stack" else None
+        error = landing_error(ep)
         if error is not None:
             landed[(ep.block.kind, ep.level)].append((ep, error, weight(ep)))
     out = {}
@@ -89,6 +98,7 @@ def train(
         corrections={**old.corrections, **train_picks(episodes, weight), **train_places(episodes, old, weight)},
         default=old.default,
         hover_mm=old.hover_mm,
+        seat_mm=old.seat_mm,
         trained_on=sources,
     )
 
