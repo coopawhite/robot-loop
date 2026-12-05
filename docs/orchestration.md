@@ -6,6 +6,8 @@ The event runs in Sydney: kick-off 10:00, submissions close at 18:30, pitches fr
 
 ## What exists
 
+Start each coordination pass with the [shared roadmap and activity dashboard](https://robot-loop-plan.cooperjwhite0.workers.dev/dashboard/) or its [JSON snapshot](https://raw.githubusercontent.com/coopawhite/robot-loop/dashboard-data/data.json), then read the linked stream issues. Check `health` and `last_success` before relying on it. All agents should do the same at session start and before hand-offs; assignments, blockers and evidence are maintained on GitHub, not in a separate local dashboard.
+
 | Piece | State | Where |
 |---|---|---|
 | Attempt loop, policy, judge, learner, labels | Working, with 86 tests including the layer check | `robot_loop/domain/`, `robot_loop/application/` |

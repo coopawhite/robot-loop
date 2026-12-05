@@ -1,0 +1,67 @@
+name: Dashboard snapshot
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '*/5 * * * *'
+  push:
+    branches: [main]
+    paths:
+      - site/dashboard.py
+      - site/public/dashboard/**
+      - tests/test_dashboard.py
+      - .github/workflows/dashboard.yml
+
+concurrency:
+  group: dashboard-snapshot
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+      issues: read
+      pull-requests: read
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Test the collector
+        run: python3 -m unittest discover -s tests -p test_dashboard.py -v
+      - name: Restore the last published snapshot
+        run: |
+          remote_ref=$(git ls-remote origin refs/heads/dashboard-data)
+          if [ -n "$remote_ref" ]; then
+            git fetch origin dashboard-data:refs/remotes/origin/dashboard-data
+            git show refs/remotes/origin/dashboard-data:data.json > site/public/dashboard/data.json
+          fi
+      - name: Collect public repository evidence
+        id: collect
+        continue-on-error: true
+        run: python3 site/dashboard.py collect
+      - name: Publish snapshot and collection health
+        run: |
+          cp site/public/dashboard/data.json "$RUNNER_TEMP/dashboard-data.json"
+          if git show-ref --verify --quiet refs/remotes/origin/dashboard-data; then
+            git switch --force-create dashboard-data refs/remotes/origin/dashboard-data
+          else
+            git switch --orphan dashboard-data
+          fi
+          cp "$RUNNER_TEMP/dashboard-data.json" data.json
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data.json
+          if ! git diff --cached --quiet; then
+            git commit -m "chore: refresh dashboard snapshot"
+            git push origin HEAD:dashboard-data
+          fi
+      - name: Report collection failure
+        if: steps.collect.outcome == 'failure'
+        run: exit 1

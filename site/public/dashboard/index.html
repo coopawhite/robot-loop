@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Robot Loop · Shared roadmap and activity</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <header>
+    <div class="eyebrow">TEAM ROADMAP <span>READ-ONLY / GITHUB EVIDENCE</span></div>
+    <div class="hero"><div><h1>Robot Loop<span class="accent">.</span></h1><p>People, integration, and the path to a verified stack.</p></div>
+    <a class="repo" href="https://github.com/coopawhite/robot-loop" target="_blank" rel="noopener noreferrer">coopawhite / robot-loop ↗</a></div>
+    <p><a href="/">Team process</a> · <a href="https://github.com/coopawhite/robot-loop/actions/workflows/dashboard.yml">Snapshot workflow</a> · <a href="https://raw.githubusercontent.com/coopawhite/robot-loop/dashboard-data/data.json">JSON for agents</a></p>
+    <div id="health" role="status" aria-live="polite">Loading shared snapshot…</div>
+    <div class="meta" id="snapshot-meta"></div>
+  </header>
+  <nav aria-label="Dashboard sections">
+    <a href="#roadmap">Roadmap</a><a href="#people">People</a><a href="#pulls">Open PRs</a><a href="#issues">Issues</a>
+    <a href="#integration">Integration</a><a href="#activity">Activity</a>
+  </nav>
+  <main>
+    <noscript>This dashboard needs JavaScript. Agents can read the JSON snapshot linked above.</noscript>
+    <div class="metrics" id="metrics"></div>
+    <aside class="evidence"><strong>Read the evidence, not a presence indicator.</strong> PR author ≠ currently working. A request or mention ≠ accepted ownership. Updated timestamps may reflect edits or automation. Merged ≠ deployed or hardware verified.</aside>
+    <section id="roadmap"><div class="section-head"><h2>Proposed roadmap</h2><span>Live open gates and related pull requests</span></div>
+      <div class="phases"><div><b>01 / Establish facts</b><p>Resolve measurements, fixtures and explicit blockers.</p></div><div><b>02 / Integrate</b><p>Reconcile overlapping PRs and validate contracts offline.</p></div><div><b>03 / Verify & demonstrate</b><p>Record deployment, evaluation and operator-reported outcomes.</p></div></div>
+      <div class="roadmap-controls">
+        <label>Find a workstream <input id="roadmap-filter" type="search" placeholder="Stream, title, person, #number"></label>
+        <label>Show <select id="roadmap-focus"><option value="all">All workstreams</option><option value="open">With open work</option><option value="blocked">With blocked issues</option><option value="unassigned">With unassigned issues</option></select></label>
+      </div>
+      <p id="roadmap-count" class="muted" role="status" aria-live="polite"></p>
+      <p class="muted">Blocked issues appear first, then unassigned issues. Work can appear in several streams. PR links come from stream labels or textual references; phases are proposed, not measured completion.</p>
+      <div class="grid" id="roadmap-list"></div>
+    </section>
+    <section id="people"><div class="section-head"><h2>People & authorship</h2><span>Open PR authors + explicit issue assignees</span></div><div class="grid" id="people-list"></div></section>
+    <section id="pulls"><div class="section-head"><h2>Open pull requests</h2><span>GitHub mergeability is a snapshot, not a readiness verdict</span></div><div class="grid" id="pr-list"></div></section>
+    <section id="issues"><div class="section-head"><h2>Open issues</h2><label>Filter <input id="issue-filter" type="search" placeholder="Title, person, label, #number"></label></div><div class="grid" id="issue-list"></div></section>
+    <section id="integration"><div class="section-head"><h2>Integration desk</h2><span>Check dependencies before combining work</span></div>
+      <h3>Priority review gates</h3><p class="muted">Curated issue anchors plus the “blocked” label. Open means unresolved in GitHub; these are review priorities, not a claim every task is stopped.</p><div class="grid" id="blocker-list"></div>
+      <h3>Shared-file overlap</h3><p class="muted">Computed from open PR file lists. Shared files indicate coordination risk, not a proven Git conflict.</p><div id="overlap-list" class="grid"></div>
+      <h3>Reported dependencies & integration notes</h3><p class="muted">Heuristic excerpts containing issue references and dependency language; ordering and claims are not independently verified. Sources may contradict or supersede one another.</p><div id="dependency-list" class="feed"></div>
+    </section>
+    <section id="activity"><div class="section-head"><h2>Latest reported activity</h2><span>Comments and reviews, with source timestamps</span></div><div id="comment-list" class="feed"></div></section>
+    <section><div class="section-head"><h2>Recent merged & closed work</h2><span>Repository state only; delivery remains unverified</span></div><div id="recent-list" class="grid"></div></section>
+    <footer><p id="coverage"></p><p>Shared JSON reread every 15 seconds · GitHub Actions requests collection every 5 minutes and may run later · stale after 15 minutes. Check the last-success timestamp before acting.</p></footer>
+  </main>
+</body>
+</html>
