@@ -3,10 +3,11 @@
 import numpy as np
 import pytest
 
-from robot_loop.adapters.isaac.touch import lip_world
+from robot_loop.adapters.isaac.touch import SHEET_Z, lip_world
 from robot_loop.adapters.mujoco.body import MuJoCoBody
 from robot_loop.adapters.mujoco.cell import Cell
 from robot_loop.cmd.run_mujoco import SQUARE, pose_report, tower_errors
+from robot_loop.domain.moves import CUP_GRIP, CUP_OFF, grip_height
 
 
 @pytest.fixture(scope="module")
@@ -46,3 +47,30 @@ def test_a_tower_seats_on_the_studs():
         row["drift_mm"] < 1 and abs(row["height_error_mm"]) < 1 and row["tilt_deg"] < 2
         for row in report.values()
     )
+
+
+def test_the_cup_carries_a_brick_it_lands_on_and_misses_one_beside_its_cup_room():
+    body = MuJoCoBody(speed=5)
+    body.place("yellow_2x4_1", -240.0, 420.0, SHEET_Z + 1.0, 0.0)
+    body.settle(60)
+    seen = body.look()
+    assert [block.kind for block in seen] == ["yellow_2x4"]
+    block = seen[0]
+    assert body.move(block.x, block.y, grip_height(block), CUP_GRIP, 0.0) == "arrived"
+    assert body.state()["holding"]
+    before = body.pose("yellow_2x4_1")[0][2]
+    assert body.move(block.x, block.y, 150.0, CUP_GRIP, 0.0) == "arrived"
+    lifted = body.pose("yellow_2x4_1")[0]
+    assert lifted[2] > before + 40
+    assert body.move(-140.0, 520.0, 150.0, CUP_OFF, 0.0) == "arrived"
+    bottom, _, tilt = body.pose("yellow_2x4_1")
+    assert abs(bottom[0] + 140) < 3 and abs(bottom[1] - 520) < 3
+    assert abs(bottom[2] - SHEET_Z) < 2 and tilt < 2
+
+    body.place("khaki_tall_2x4_1", -240.0, 420.0, SHEET_Z + 1.0, 0.0)
+    body.settle(60)
+    tall = body.truth_of("khaki_tall_2x4_1")
+    assert (
+        body.move(tall.x + 12.0, tall.y, grip_height(tall), CUP_GRIP, 0.0) == "arrived"
+    )
+    assert body.state()["holding"] is False

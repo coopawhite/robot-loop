@@ -7,7 +7,7 @@ One module or folder per outside thing. Each adapter provides a port from `robot
 | `robot/` | The real arm through `robot_client.py` (`body.py`), the webcams and camera files (`cameras.py`), the calibration file (`calibration.py`) and block vision (`vision.py`) | `Body` |
 | `block_file.py` | `blocks.json`, the block facts beside the CAD models, in `vendor/lr_mate_starter/cell_model/blocks/` | none; bodies and vision call it |
 | `isaac/` | The simulated arm in Isaac Sim on Antioch: `body.py` is the `Body`, `cell.py` builds the stage, `kinematics.py` solves the arm, `fast.py` runs one-step stack episodes for `rl_train` and `touch.py` holds the TOUCH program's limits and cup rule | `Scene` |
-| `mujoco/` | The same measured cell in MuJoCo on a laptop: `cell.py` loads the URDF and the four CAD bricks, `body.py` is the `Body` for TOUCH moves and brick placement. It uses `isaac/kinematics.py` and `isaac/touch.py` for the arm and the cup rule | `Body` |
+| `mujoco/` | The same measured cell in MuJoCo on a laptop: `cell.py` loads the URDF and the four CAD bricks, `body.py` is the `Body` for TOUCH moves, the cup rule and `look`. It uses `isaac/kinematics.py` and `isaac/touch.py` for the arm and the cup rule | `Body` |
 | `fake/` | Alastair's pretend controller for moves (`body.py`) plus a pretend table of blocks and suction (`world.py`), for laptop runs and tests | `Scene` |
 | `r2.py` | The `robot-loop` bucket in R2 | `TelemetrySink`, and a store for `bundles.py` |
 | `alloy.py` | Alloy Storage, one recording per attempt or session. Pictures reach Alloy inside the mcap. Calls time out after 10 s with at most 2 attempts, and a half-finished upload gets only its missing `episode.mcap` | `TelemetrySink` |
