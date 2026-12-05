@@ -81,7 +81,7 @@ Paul publishes the zip from his laptop and trains the next version from real att
 1. `python3 -m zipfile -e telemetry.zip runs/arm/DATE`
 2. `uv run python -m robot_loop.cmd.upload_bundles runs/arm/DATE/telemetry`. It skips the bundles R2 already holds (#140), so the whole folder can go up every time.
 3. `uv run python -m robot_loop.cmd.train --from r2 --source robot --base policies/v0.json`
-4. `uv run python -m robot_loop.cmd.report --from r2`, reading the `robot` rows
+4. `uv run python -m robot_loop.cmd.report --from r2 --source robot`. With `--source robot` it reads only the arm's bundles, which takes seconds; without it, it reads every sim bundle in R2.
 
 `docs/specs/pipeline.md`, under "Real attempts from the arm laptop", has the same steps with the key wrapper Paul's laptop uses.
 
