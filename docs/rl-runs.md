@@ -14,6 +14,7 @@ These policies are sim results and never run on the real arm. The fast episodes 
 | `d23a3c34` | 02:47 | `333407a`, before #84 and #95 | Sam | 3000 (test 300) | 1 | 0.16 | 27/92, 8/67, 7/66, 5/75 | 0.69 | 81/92, 41/67, 41/66, 44/75 |
 | `33dcddb5` | 02:55 | `f8b73ba`, before #84 and #95 | Paul | 3000 (test 300) | 2 | 0.20 | 18/67, 16/81, 15/71, 11/81 | 0.68 | 66/67, 55/81, 39/71, 44/81 |
 | `bfdb47fa` | 03:43 | `2cf935e`, with #84, #95 and #116 | Paul | 3000 (test 300) | 3 | 0.11 | 18/71, 5/82, 5/70, 6/77 | 0.48 | 70/71, 37/82, 20/70, 18/77 |
+| `a02f5989` | 04:00 | `8a6ced3`, look camera | Sam | 3000 (test 300) | 4 | 0.90 | 80/80, 61/71, 66/76, 64/73 | 0.60 | 79/80, 37/71, 30/76, 33/73 |
 
 ## Full-arm evaluations
 
@@ -38,6 +39,8 @@ These policies are sim results and never run on the real arm. The fast episodes 
 - `bfdb47fa` trains on the policy's own base (#116), with the measured cell (#84) and the cup room along and across (#95). Its policy is `policies/v8.pt`. It lifts every brick but 4 of 300, and most of its misses are upper bricks resting on the studs of its own base. Mean reward per batch rises from 0.07 at 64 episodes to 0.67 at 3000.
 
 - `7ff44c27` compares version 0 with networks `v4` and `v8` on the full arm. `v4` builds 3 of 30 towers and version 0 none. Both networks place level 0 in 27 or more of 30 tries, against 9 of 49 for version 0. `v8` ends 18 of its 28 level-1 steps `not_seated` on its own base, so training on the policy's own base has not yet improved seating on the full arm.
+
+- `a02f5989` trains with `camera=look`: no marker bias and the real arm's 1.3 mm look noise. Version 0 places 90% of test steps and the policy 60%. The policy learns place corrections of 1 to 6 mm that change with the brick's kind, angle and level. Those cost nothing on the plate, where the judge allows 10 mm, but they put each upper brick a few millimetres off its own base, and 102 of its 300 test steps end `not_seated` against 20 for version 0. The policy cannot see where the base stands, so without a bias to cancel it has nothing to gain and drifts. Its policy is not committed.
 
 ## Sam's run records and artifacts
 
