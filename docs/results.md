@@ -17,6 +17,10 @@ Each version is evaluated on 30 stack runs with seed 7 and no exploration. Seed 
 | v2 | `18751a7f85754f05aa8a219da31e42cc` | 30/30 | 24/30 | 4/29 | 0/4 | 0 of 30 |
 | v3 | `e9e2529d2a0645688554389dc1fdf539` | 30/30 | 22/32 | 9/22 | 1/9 | 1 of 30 |
 | v5 | `713061f376a148f1a316a7f16af15304` | 30/30 | 23/30 | 5/23 | 1/5 | 1 of 30 |
+| v9 | `72c34ba8166547b7bc3f649f46418709` | 60/60 | 36/64 | 23/36 | 15/23 | 15 of 60 (25%) |
+| v9, repeat | `32c30036dc294d87a33c6e955b9d9691` | 30/30 | 15/32 | 10/15 | 7/10 | 7 of 30 (23.3%) |
+
+The v9 row is 60 stack runs, and its repeat is 30 stack runs on the same seed-7 schedule, so the two are one measurement taken twice and are not 90 independent trials.
 
 The first full tower came in exploration, where each pick gets a random 10 mm added: v2 built one in 1 of 60 stack runs, in run `21c84187d57d48e1b4b930f435ff621c`, with 50 of 77 placed at level 0, 8 of 73 at level 1, 2 of 19 at level 2 and 1 of 2 at level 3.
 
@@ -31,6 +35,10 @@ A small network policy is trained on fast one-step stack episodes and tested aga
 | `bfdb47fa` | 3 | 0.11 | 0.48 | The retrain on main. Lift failures fell from 129 to 4, and 143 steps ended `not_seated`. Mean reward per batch rose from 0.07 at 64 episodes to 0.67 at 3000. |
 
 On the full arm, run `3fa694ee` evaluated the network policy `v4` and version 0 side by side on 30 stack cycles with seed 7. At level 0 the network placed 28 of 30 bricks, which is 93%, and version 0 placed 10 of 49, which is 20%. At the upper levels the network placed 11 of 36, 4 of 11 and 1 of 4, and it built 1 full tower in 30 cycles against none for version 0.
+
+On seed 11, which no policy trained on, run `30ce6114284f4e2bbb3a583843e41fd0` (20 cycles) put both networks at level 0 at 19/20 for `v4` and 20/20 for `v8`, against 3/38 for version 0. Only `v4` built a tower, 1 of 20, and the stack-rate intervals overlap completely.
+
+A network trained on the real arm's 1.3 mm look noise did not beat version 0. Run `a02f5989bc2e46d1af6309cc81c380e6` placed 179 of 300 test episodes against 271 of 300 for version 0, and failed its improvement check.
 
 Two caveats apply.
 
