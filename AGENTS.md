@@ -97,7 +97,7 @@ It prints the stack rate for each policy version as it learns. Add `--publish r2
 
 ### The closed loop
 
-Anyone may run it. Each round explores, trains a candidate, evaluates both versions on the same layouts and keeps the candidate only when it beats the current version (`docs/specs/planner.md`). On the pretend arm, with `fake_robot.py` running:
+Anyone may run it. Each round explores, trains a candidate, evaluates both versions from the same prescribed scenes and keeps the candidate only when it beats the current version (`docs/specs/planner.md`). Every candidate keeps its own version in `outputs/improve/candidates/`, and the kept ones are also in `outputs/improve/policies/`. On the pretend arm, with `fake_robot.py` running:
 
 ```bash
 uv run python -m robot_loop.cmd.improve --rounds 3 --camera-error measured

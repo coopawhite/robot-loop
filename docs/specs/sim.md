@@ -56,8 +56,8 @@ Runs a batch through the simulated body and uploads every step's bundle and the 
 
 Runs `rounds` rounds of `robot_loop/application/improve.py` on the body `lrmate_batch` builds, with one hidden camera error for the whole run (`docs/specs/planner.md`).
 
-- Each round explores, trains a candidate from every attempt so far, and evaluates the current version and the candidate from the same seed with no exploration.
-- It keeps the candidate only when `stack.beats` says so, and uploads each kept version as `v<N>.json`, numbered from the next free version in `policies/`.
+- Each round explores, trains a candidate from every attempt so far, and evaluates the current version and the candidate with no exploration. Before every cycle it scatters the bricks, varies the light and camera offset and resets the look noise from that cycle's seed, so each version's kth eval cycle starts from the same scene.
+- It keeps the candidate only when `stack.beats` says so. Every candidate takes a fresh version, numbered from the next free version in `policies/`, and is uploaded as `v<N>.json` with whether it was kept.
 - It reports each round's versions and both stack rates.
 - Every round evaluates both versions.
 - The run uploads `bundles.tar.gz` with every step's bundle and the episode rows, as `lrmate_batch` does.

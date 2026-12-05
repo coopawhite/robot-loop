@@ -410,15 +410,15 @@ def lrmate_improve(
     speed: float = antioch.param(5.0, ge=0.5, le=10.0, description="Move speed as a multiple of 100 mm/s"),
 ) -> None:
     """Rounds of the closed loop on the simulated arm, each keeping the trained version only when it beats the current one."""
+    import itertools
     import random
     import tarfile
-    from dataclasses import replace
     from pathlib import Path
 
     from robot_loop.adapters import block_file, local
     from robot_loop.adapters.isaac.body import camera_error
     from robot_loop.adapters.robot import calibration
-    from robot_loop.application.improve import improve_round
+    from robot_loop.application.improve import improve, improve_round
     from robot_loop.application.publish import publish_telemetry
     from robot_loop.domain import stack
     from robot_loop.domain.learn import train
@@ -429,42 +429,46 @@ def lrmate_improve(
     cal = calibration.load("calibration/robot.json")
     tower = stack.Tower(stack.ORDER, cal.stack, cal.targets, block_file.load())
     rows = out / "runs" / "sim" / f"{run.scenario_run_id}.jsonl"
-    sink, kept_dir = local.Folder(out / "telemetry"), out / "policies"
-    policy = local.load_policy(local.latest_policy("policies"))
-    version, history, results = local.next_version("policies"), [], []
+    sink, candidates = local.Folder(out / "telemetry"), out / "candidates"
+    versions = itertools.count(local.next_version("policies"))
+    history, results = [], []
+    levels = len(tower.order)
 
     def publish(t):
         publish_telemetry(sink, t)
         local.append_rows(rows, [t.episode])
 
-    def scatter(g):
+    def prepare(s):
+        body.rng = random.Random(s)
+        g = random.Random(s)
         body.scatter(tower.free, g)
         body.vary(g)
 
-    def learn(explored, old):
-        return replace(train(history + explored, old, (f"antioch:{run.scenario_run_id}",)), version=version)
+    def run_round(n, policy, version):
+        def learn(explored, old):
+            return train(history + explored, old, (f"antioch:{run.scenario_run_id}",))
 
-    for n in range(rounds):
         r = improve_round(
-            body, policy, tower, learn, scatter, publish, seed + 2 * n, explore, eval, explore_mm, "sim",
-            f"sim-{run.scenario_run_id}-r{n}", say=lambda line: print(line, flush=True),
+            body, policy, tower, learn, prepare, publish, seed + n, explore, eval, explore_mm, "sim",
+            f"sim-{run.scenario_run_id}-r{n}", version, say=lambda line: print(line, flush=True),
             cancelled=run.raise_if_cancelled, truth=body.truth,
         )
-        history += r.explored + r.current_eval + r.candidate_eval
-        levels = len(tower.order)
+        history.extend(r.explored + r.current_eval + r.candidate_eval)
         results.append({
-            "round": n + 1, "current": policy.version, "candidate": r.candidate.version, "kept": r.kept.version,
+            "round": n + 1, "current": policy.version, "candidate": version, "kept": r.kept.version,
             "current_stack_rate": stack.stack_rate(r.current_eval, levels),
             "candidate_stack_rate": stack.stack_rate(r.candidate_eval, levels),
         })
         print(f"round {n + 1}: {results[-1]}", flush=True)
-        if r.promoted:
-            path = local.save_policy(kept_dir, r.candidate)
-            run.add_artifact(path, name=path.name, description=f"Version {r.candidate.version}, kept in round {n + 1}")
-            version += 1
-        policy = r.kept
+        return r
 
-    run.add_results({"rounds": results, "newest_kept": policy.version})
+    def save(candidate, kept):
+        path = local.save_policy(candidates, candidate)
+        state = "kept" if kept else "rejected"
+        run.add_artifact(path, name=path.name, description=f"Candidate version {candidate.version}, {state}")
+
+    done = improve(rounds, local.load_policy(local.latest_policy("policies")), run_round, lambda: next(versions), save)
+    run.add_results({"rounds": results, "newest_kept": done[-1].kept.version})
     run.check("every round evaluates both versions", len(results) == rounds)
     archive = out / "bundles.tar.gz"
     with tarfile.open(archive, "w:gz") as tar:

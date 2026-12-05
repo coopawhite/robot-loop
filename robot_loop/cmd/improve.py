@@ -13,7 +13,7 @@ from robot_loop.adapters import block_file, local, vla
 from robot_loop.adapters.fake.body import FakeBody
 from robot_loop.adapters.fake.world import MEASURED_BIAS, MEASURED_SLOPE, World
 from robot_loop.adapters.robot import calibration
-from robot_loop.application.improve import improve_round
+from robot_loop.application.improve import improve, improve_round
 from robot_loop.application.plan import vla_choice, vla_order
 from robot_loop.application.publish import publish_telemetry
 from robot_loop.cmd import wiring
@@ -45,11 +45,10 @@ def main():
     a = ap.parse_args()
 
     out = Path(a.out)
-    policies, rows = out / "policies", out / "runs" / "fake.jsonl"
+    policies, candidates, rows = out / "policies", out / "candidates", out / "runs" / "fake.jsonl"
     if not list(policies.glob("v*.json")):
         local.save_policy(policies, Policy(version=0))
-    rng = random.Random(a.seed)
-    world = World(blocks=[], rng=rng)
+    world = World(blocks=[])
     if a.camera_error == "measured":
         world.bias, world.slope = MEASURED_BIAS, MEASURED_SLOPE
     body = FakeBody(world, a.address)
@@ -69,32 +68,35 @@ def main():
         publish_telemetry(sink, t)
         local.append_rows(rows, [t.episode])
 
+    def prepare(s: int):
+        world.rng = random.Random(s)
+        body.scatter(tower.free, random.Random(s))
+
     history = local.read_rows(rows.parent) if rows.exists() else []
-
-    def learn(explored, old):
-        nonlocal history
-        history = history + explored
-        return replace(train(history, old, (str(rows),)), version=local.next_version(policies))
-
-    policy = local.load_policy(local.latest_policy(policies))
     levels = len(tower.order)
-    for n in range(a.rounds):
+
+    def run_round(n, policy, version):
+        def learn(explored, old):
+            return train(history + explored, old, (str(rows),))
+
         batch = f"improve-{datetime.now(UTC):%Y%m%d-%H%M%S}-v{policy.version}"
         r = improve_round(
-            body, policy, tower, learn, lambda g: body.scatter(tower.free, g), publish, a.seed + 2 * n,
-            a.explore, a.eval, a.explore_mm, "fake", batch, say=lambda _: None, choose=choose,
+            body, policy, tower, learn, prepare, publish, a.seed + n, a.explore, a.eval, a.explore_mm, "fake", batch,
+            version, say=lambda _: None, choose=choose,
         )
-        history = history + r.current_eval + r.candidate_eval
-        verdict = f"kept v{r.candidate.version}" if r.promoted else f"dropped v{r.candidate.version}, keeping v{policy.version}"
-        print(
-            f"round {n + 1}: v{policy.version} {rate(r.current_eval, levels)} vs "
-            f"v{r.candidate.version} {rate(r.candidate_eval, levels)}: {verdict}"
-        )
-        if r.promoted:
-            local.save_policy(policies, r.candidate)
-        policy = r.kept
-    print(f"newest kept version: {local.latest_policy(policies)}")
+        history.extend(r.explored + r.current_eval + r.candidate_eval)
+        verdict = f"kept v{version}" if r.promoted else f"dropped v{version}, keeping v{policy.version}"
+        print(f"round {n + 1}: v{policy.version} {rate(r.current_eval, levels)} vs v{version} {rate(r.candidate_eval, levels)}: {verdict}")
+        return r
 
+    def save(candidate, kept):
+        local.save_policy(candidates, candidate)
+        if kept:
+            local.save_policy(policies, candidate)
+
+    current = local.load_policy(local.latest_policy(policies))
+    improve(a.rounds, current, run_round, lambda: local.next_version(policies, candidates), save)
+    print(f"newest kept version: {local.latest_policy(policies)}; every candidate is in {candidates}")
 
 if __name__ == "__main__":
     main()

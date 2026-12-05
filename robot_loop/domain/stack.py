@@ -101,7 +101,7 @@ def stack_rate(episodes: list[Episode], levels: int) -> float:
 
 
 def beats(candidate: list[Episode], current: list[Episode], levels: int) -> bool:
-    """A candidate version beats the current one on the same layouts by its stack rate, or on a tie by its share of placed steps."""
+    """A candidate version beats the current one on the same cycles by its stack rate, or on a tie by its share of placed steps."""
     def score(eps):
         steps = [ep for ep in eps if ep.task == "stack"]
         return stack_rate(eps, levels), sum(ep.reward for ep in steps) / max(1, len(steps))

@@ -865,24 +865,83 @@ def test_a_vla_planned_stack_run_builds_the_tower_and_notes_who_chose_each_step(
 OFF = Policy(version=0, default=Correction(dx=40.0, dy=40.0))
 
 
-@pytest.mark.parametrize(("current", "candidate", "promoted"), [(OFF, Policy(version=1), True), (Policy(version=0), replace(OFF, version=1), False)])
-def test_an_improve_round_keeps_a_candidate_only_when_it_beats_the_current_version(controller, current, candidate, promoted):
+def prepared_fake(controller):
+    """The pretend arm, and a `prepare` that records each cycle's seed with the first look after it."""
     from robot_loop.adapters.fake.body import FakeBody
     from robot_loop.adapters.fake.world import World
+
+    starts = []
+
+    class FirstLook(FakeBody):
+        fresh = False
+
+        def look(self):
+            seen = super().look()
+            if self.fresh:
+                starts[-1].append(seen)
+                self.fresh = False
+            return seen
+
+    body = FirstLook(World(blocks=[]), controller)
+    tower = stack.Tower(stack.ORDER, CAL.stack, CAL.targets, block_file.load())
+
+    def prepare(s):
+        body.world.rng = random.Random(s)
+        body.scatter(tower.free, random.Random(s))
+        body.fresh = True
+        starts.append([s])
+
+    return body, tower, prepare, starts
+
+
+@pytest.mark.parametrize(("current", "candidate", "promoted"), [(OFF, Policy(version=1), True), (Policy(version=0), replace(OFF, version=1), False)])
+def test_an_improve_round_keeps_a_candidate_only_when_it_beats_the_current_version(controller, current, candidate, promoted):
     from robot_loop.application.improve import improve_round
 
-    rng = random.Random(3)
-    body = FakeBody(World(blocks=[], rng=rng), controller)
-    tower = stack.Tower(stack.ORDER, CAL.stack, CAL.targets, block_file.load())
+    body, tower, prepare, _ = prepared_fake(controller)
     learned_from = []
 
     def learn(explored, old):
         learned_from.append((len(explored), old))
         return candidate
 
-    r = improve_round(
-        body, current, tower, learn, lambda g: body.scatter(tower.free, g), lambda t: None, 5, 1, 2, 10.0, "fake", "t",
-        say=lambda _: None,
-    )
+    r = improve_round(body, current, tower, learn, prepare, lambda t: None, 5, 1, 2, 10.0, "fake", "t", 7, say=lambda _: None)
     assert learned_from == [(len(r.explored), current)] and r.explored
-    assert r.promoted is promoted and r.kept is (candidate if promoted else current)
+    assert r.promoted is promoted and r.candidate == replace(candidate, version=7)
+    assert r.kept is (r.candidate if promoted else current)
+
+
+def test_each_version_starts_its_kth_eval_cycle_from_the_same_scene_whatever_failed_before(controller):
+    from robot_loop.application.improve import improve_round
+
+    body, tower, prepare, starts = prepared_fake(controller)
+    explore, evaluate = 1, 3
+    r = improve_round(
+        body, OFF, tower, lambda eps, old: Policy(version=1), prepare, lambda t: None, 5, explore, evaluate, 10.0,
+        "fake", "t", 1, say=lambda _: None,
+    )
+    current, candidate = starts[explore : explore + evaluate], starts[explore + evaluate :]
+    assert [ep.outcome for ep in r.current_eval] != [ep.outcome for ep in r.candidate_eval]
+    assert len(current) == evaluate and current == candidate
+
+
+def test_improve_numbers_every_candidate_afresh_and_keeps_them_all_across_a_restart(monkeypatch, tmp_path, controller):
+    import sys
+
+    from robot_loop.application.improve import Round
+    from robot_loop.cmd import improve
+
+    verdicts = iter([False, False, True])
+
+    def round_stub(body, policy, tower, learn, prepare, publish, seed, explore, evaluate, mm, source, batch, version, **kw):
+        candidate = replace(learn([], policy), version=version, default=Correction(dx=float(version)))
+        return Round(candidate if next(verdicts) else policy, candidate, [], [], [])
+
+    monkeypatch.setattr(improve, "improve_round", round_stub)
+    for rounds in ("2", "1"):
+        monkeypatch.setattr(sys, "argv", ["improve", "--address", controller, "--rounds", rounds, "--out", str(tmp_path)])
+        improve.main()
+    kept = {p.name: local.load_policy(p).default.dx for p in (tmp_path / "policies").glob("v*.json")}
+    tried = {p.name: local.load_policy(p).default.dx for p in (tmp_path / "candidates").glob("v*.json")}
+    assert tried == {"v1.json": 1.0, "v2.json": 2.0, "v3.json": 3.0}
+    assert kept == {"v0.json": 0.0, "v3.json": 3.0}

@@ -31,8 +31,10 @@ Before each stack step the rules find their own step. When they find none, the r
 `robot_loop/application/improve.py` runs one round on any scene:
 
 1. Explore: `explore` stack and unstack cycles with the current version and `explore_mm` of exploration.
-2. Train the candidate from the explored attempts and every earlier one in the run.
-3. Evaluate the current version and the candidate for `eval` cycles each, with no exploration, each from the same seed, so both face the same layouts.
+2. Train the candidate from the explored attempts and every earlier one in the run, and number it with a version no earlier candidate has had.
+3. Evaluate the current version and the candidate for `eval` cycles each, with no exploration.
 4. Keep the candidate when `stack.beats` says so: a higher stack rate, or on a tie, a higher share of placed stack steps. Otherwise keep the current version.
 
-`cmd/improve` runs rounds on the pretend arm, with `--planner vla` for the model. The `lrmate_improve` scenario runs rounds on the simulated arm and uploads each kept version. A kept version reaches `policies/` only in a pull request, and the real arm runs only what `policies/AGENTS.md` allows.
+Every cycle is one stack run and one unstack run from a prescribed scene. Before each cycle the body is prepared from that cycle's seed, which sets the layout and resets the sensor noise, so each version's kth eval cycle starts from the same scene and noise whatever failed in the cycles before. A run that stops early ends its cycle. Explore cycle k of round n uses seed `1000 * (seed + n) + k`, and eval cycle k uses seed `1000 * (seed + n) + 500 + k`, so a round runs at most 500 of each. The hidden camera error stays fixed for the whole run.
+
+Every evaluated candidate is saved under its own version with whether it was kept, so no two policies share a `policy_version` in the rows. `cmd/improve` keeps every candidate in `<out>/candidates/` and each kept one also in `<out>/policies/`, and numbers past both, so a restarted run never reuses a number. The `lrmate_improve` scenario numbers from the next free version in `policies/` and uploads every candidate as `v<N>.json`, its description saying whether it was kept. A kept version reaches `policies/` only in a pull request, and the real arm runs only what `policies/AGENTS.md` allows.
