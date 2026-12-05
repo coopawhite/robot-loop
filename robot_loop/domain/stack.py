@@ -51,10 +51,16 @@ def surface(placed: tuple[str, ...], kinds: dict[str, BlockKind]) -> float:
 
 
 def next_step(
-    seen: list[Block], placed: tuple[str, ...], order: tuple[str, ...], spot: Target, kinds: dict[str, BlockKind]
+    seen: list[Block],
+    placed: tuple[str, ...],
+    order: tuple[str, ...],
+    spot: Target,
+    kinds: dict[str, BlockKind],
+    trust: bool = False,
 ) -> Step | None:
-    """The next block to put on the stack, or None when every block is placed, the next one isn't seen or the tower isn't as placed."""
-    if len(placed) >= len(order) or not tower_stands(seen, placed, spot, kinds):
+    """The next block to put on the stack, or None when every block is placed, the next one isn't seen loose or the
+    tower isn't as placed; with `trust`, `placed` is the tower whatever the cameras see on the stack spot."""
+    if len(placed) >= len(order) or not (trust or tower_stands(seen, placed, spot, kinds)):
         return None
     loose = [
         b for b in seen if b.kind == order[len(placed)] and math.dist((b.x, b.y), (spot.x, spot.y)) > ON_SPOT_MM
@@ -84,6 +90,11 @@ def below(seen: list[Block], step: Step, task: str, steps: list[Episode], kinds:
         return left(record[-1], body_height(record[-1].block.kind, kinds))
     under = on_spot(seen, step.target)
     return max(under, key=lambda b: b.top) if under else None
+
+
+def arrived(ep: Episode) -> bool:
+    """Whether an attempt sent moves and every one of them arrived."""
+    return bool(ep.moves) and all(m.get("answer") == "arrived" for m in ep.moves)
 
 
 def let_go(moves: list[dict]) -> tuple[float, float, float] | None:

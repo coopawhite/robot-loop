@@ -1185,11 +1185,31 @@ def test_a_reset_takes_an_unseen_tower_down_blind_from_the_stack_runs_record(con
     record = [
         stack.Step(Block("khaki", "khaki_tall_2x4", -325.0, 333.0, 0.0, 76.8 * (n + 1)), CAL.stack, n) for n in (0, 1)
     ]
-    steps, seen = reset_run(
+    steps, seen, left = reset_run(
         arm, Policy(version=0), cell, area, "fake", lambda t: None, random.Random(5), "reset seed 5",
         say=lambda _: None, record=record,
     )
     assert [(ep.level, ep.outcome, ep.note) for ep in steps] == [
         (1, "placed", "reset seed 5 blind"), (0, "placed", "reset seed 5 blind"),
     ]
-    assert cells.problems(seen, cell, "stack") == []
+    assert cells.problems(seen, cell, "stack") == [] and left == []
+
+
+def test_forever_mode_blind_to_the_stack_spot_builds_from_its_record_and_takes_it_down_top_first(controller, tmp_path):
+    arm = BlindToTheSpot(controller)
+    arm.world.blocks = [
+        Block("khaki", "khaki_tall_2x4", -100.0, 250.0, 90.0, 76.8),
+        Block("khaki", "khaki_tall_2x4", -60.0, 400.0, 0.0, 76.8),
+        Block("yellow", "yellow_2x4", -200.0, 250.0, 90.0, 38.4),
+        Block("yellow", "yellow_2x4", -250.0, 420.0, 0.0, 38.4),
+    ]
+    done, why = robot_run.run_stack_forever(
+        arm, Policy(version=0), *forever_cell(), 3, 0.0, "fake", random.Random(4), lambda ep: None, None,
+        Folder(tmp_path), say=lambda _: None,
+    )
+    assert why == ""
+    runs = [[ep.level for ep in done if ep.stack_id == sid] for sid in dict.fromkeys(ep.stack_id for ep in done if ep.stack_id)]
+    assert runs == [[0, 1, 2, 3]] * 3
+    resets = [i for i, ep in enumerate(done) if ep.task == "reset" and ep.note.endswith("blind")]
+    assert [done[i].level for i in resets] == [3, 2, 1, 0] * 2
+    assert all(done[i].outcome == "placed" for i in resets)

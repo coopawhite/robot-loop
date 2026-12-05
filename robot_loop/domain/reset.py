@@ -8,11 +8,12 @@ from dataclasses import dataclass, replace
 from robot_loop.domain.cell import inside
 from robot_loop.domain.judge import SEATED_MM
 from robot_loop.domain.model import Block, BlockKind, Correction, Episode, Target
-from robot_loop.domain.moves import STUD_MM, wrist
+from robot_loop.domain.moves import wrist
 from robot_loop.domain.stack import (
     CLEAR_MM,
     Step,
     Tower,
+    arrived,
     body_height,
     kind_of,
     left,
@@ -122,24 +123,17 @@ def next_move(seen: list[Block], tower: Tower, area: Area, rng: random.Random, s
 
 
 def stacked(steps: list[Episode], kinds: dict[str, BlockKind]) -> list[Step]:
-    """The bricks a stack run's own record left on the stack spot, bottom up: per level, the last step that placed a brick
-    or left it on its studs, where the cup let it go, with its top seated or on the studs."""
+    """The bricks a stack run's own record left on the stack spot, bottom up: per level, the last stack step whose moves
+    all arrived, whatever the judge said, where the cup let it go, with its top seated or on the studs."""
     by_level = {}
     for ep in steps:
-        if ep.task == "stack" and ep.outcome in ("placed", "not_seated"):
+        if ep.task == "stack" and arrived(ep):
             by_level[ep.level] = Step(left(ep, body_height(ep.block.kind, kinds)), ep.target, ep.level)
     return [by_level[n] for n in sorted(by_level)]
 
 
-def unseen(record: list[Step], seen: list[Block], spot: Target) -> list[Step]:
-    """The recorded tower bricks the cameras miss, top first: each one above the highest brick seen near the stack spot,
-    which the cameras report seated even when it rests on its studs."""
-    top = max((b.top for b in seen if math.dist((b.x, b.y), (spot.x, spot.y)) < CLEAR_MM), default=0.0)
-    return [s for s in reversed(record) if s.block.top > top + STUD_MM + SEATED_MM]
-
-
 def blind(step: Step, seen: list[Block], tower: Tower, area: Area, rng: random.Random) -> Step | None:
-    """A move that takes an unseen tower brick from where its step let it go to a random clear place, or None."""
+    """A move that takes a recorded tower brick from where its step let it go to a random clear place, or None."""
     target = place(step.block, seen, tower, area, rng)
     return Step(step.block, target, step.level) if target else None
 
