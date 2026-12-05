@@ -9,7 +9,7 @@ from robot_loop.application.attempt import attempt
 from robot_loop.domain import log, stack
 from robot_loop.domain.judge import judge
 from robot_loop.domain.learn import train
-from robot_loop.domain.model import Block, Correction, Episode, Target
+from robot_loop.domain.model import Block, BlockKind, Correction, Episode, Target
 from robot_loop.domain.moves import (
     CUP_LET_GO,
     CUP_OFF,
@@ -44,7 +44,31 @@ def top_of(placed):
 def test_next_step_takes_the_next_kind_onto_the_tower(placed, kind, surface):
     step = stack.next_step(LOOSE + top_of(placed), placed, stack.ORDER, SPOT, KINDS)
     assert (step.block.kind, step.target.surface, step.level) == (kind, pytest.approx(surface), len(placed))
-    assert (step.target.x, step.target.y) == (SPOT.x, SPOT.y)
+    assert (step.target.x, step.target.y) == ((-201, 441) if placed else (SPOT.x, SPOT.y))
+
+
+SQUARE = BlockKind("red_cube_1", "red", (60.0, 60.0), 60.0, 0.0, 0.0, 0.0, 10.0, "", "")
+
+
+@pytest.mark.parametrize(
+    ("kind", "spot_angle", "seen_angle", "angle"),
+    [
+        (KHAKI, 0.0, 2.0, 2.0),
+        (KHAKI, 90.0, -88.0, 92.0),
+        (KHAKI, -90.0, 89.0, -91.0),
+        ("red_cube", 0.0, 80.0, -10.0),
+        ("red_cube", 90.0, 44.0, 134.0),
+    ],
+)
+def test_a_step_aims_at_the_brick_seen_on_the_tower_turned_nearest_the_spot(kind, spot_angle, seen_angle, angle):
+    """The tower's top is seen 3 mm and -2 mm off the spot; a 2x4 repeats every 180 degrees, a square every 90."""
+    kinds = {**KINDS, SQUARE.name: SQUARE}
+    spot = replace(SPOT, angle=spot_angle)
+    under = replace(brick(KHAKI, SPOT.x + 3, SPOT.y - 2, 76.8), kind=kind, angle=seen_angle,
+                    top=stack.body_height(kind, kinds))
+    order = (kind, KHAKI)
+    step = stack.next_step([under, brick(KHAKI, -400, 280, 76.8)], (kind,), order, spot, kinds)
+    assert step.target == Target(SPOT.x + 3, SPOT.y - 2, pytest.approx(angle), stack.body_height(kind, kinds))
 
 
 @pytest.mark.parametrize(
