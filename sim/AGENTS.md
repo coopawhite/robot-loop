@@ -20,7 +20,7 @@ Run one from the repo root with `uv run antioch scenario run NAME --no-stream`, 
 - Import Isaac Sim and Antioch modules inside the scenario function, so tests and discovery work on a laptop.
 - Use your own Antioch login and session in the project in `antioch.yaml`, prefer `--no-stream`, and release the session with `uv run antioch session release ID` when your runs end.
 - A new session spends about five minutes compiling shaders before its first camera frame; later runs on it render at once. So start one session per sitting and queue every run on it with `--session ID`, as below. Each run carries its own copy of the synced folders, so code and policy edits reach a warm session; only a `Dockerfile` or `antioch.yaml` change needs a new one.
-- A batch keeps R2 credentials off Antioch: it saves bundles in the run's `bundles.tar.gz`, and `uv run --env-file .env python -m robot_loop.cmd.sync_sim RUN_ID` uploads them.
+- A batch keeps R2 credentials off Antioch: it saves bundles in the run's `bundles.tar.gz`, and `uv run python -m robot_loop.cmd.sync_sim RUN_ID` uploads them.
 - A new or changed scenario updates this table, `docs/specs/sim.md` and the root's "Running the loops".
 
 ## From a stack batch to the next policy
@@ -44,7 +44,7 @@ The sim stream runs these from the repo root, signed in to Antioch with your own
 2. Publish the batch and keep its rows. This uploads every bundle to R2 and writes `runs/sim/RUN_ID.jsonl`.
 
    ```bash
-   uv run --env-file .env python -m robot_loop.cmd.sync_sim RUN_ID
+   uv run python -m robot_loop.cmd.sync_sim RUN_ID
    ```
 
 3. Train the next version from the batch's bundles. This writes `policies/vN.json`.

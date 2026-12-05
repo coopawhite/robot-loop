@@ -28,7 +28,7 @@ Every command here is one line, runs from `~/robot-loop` in PowerShell, and work
 
 Give Alastair this command, with the policy, suite and cycles filled in:
 
-`uv run --env-file .env python -m robot_loop.cmd.run_robot --policy policies/vN.json --suite learn --n 5 --task stack --auto --address 192.168.1.10 --calibration calibration/robot.json --cameras 1,2`
+`uv run python -m robot_loop.cmd.run_robot --policy policies/vN.json --suite learn --n 5 --task stack --auto --address 192.168.1.10 --calibration calibration/robot.json --cameras 1,2`
 
 It asks once for Enter to start, then prints one line per step with its level, brick and outcome. Before each step it checks that the controller is ready. It moves the empty cup to the park pose after every step, before the cameras look.
 
@@ -44,6 +44,6 @@ It pauses and asks for a reset in three cases: when the controller needs attenti
 ## After the run
 
 1. Delete the stop file with `uv run python -c "import pathlib; pathlib.Path('runs/robot/STOP').unlink(missing_ok=True)"`.
-2. If any upload failed, run `uv run --env-file .env python -m robot_loop.cmd.upload_bundles runs/robot/telemetry` once the internet is back.
-3. Run `uv run --env-file .env python -m robot_loop.cmd.report --from r2 --since START` and read him the `robot` rows: the stack rate per policy version and the steps placed at each level.
-4. Comment on the stack issue with these: the policy file, the suite, the cycles, the stack rate, the main failure causes, and that the steps are in R2. The learning owner then trains the next version with `uv run --env-file .env python -m robot_loop.cmd.train --from r2 --since START`. Training reads R2, because the tables only carry the stack columns once #17's stream rebuild has run.
+2. If any upload failed, run `uv run python -m robot_loop.cmd.upload_bundles runs/robot/telemetry` once the internet is back.
+3. Run `uv run python -m robot_loop.cmd.report --from r2 --since START` and read him the `robot` rows: the stack rate per policy version and the steps placed at each level.
+4. Comment on the stack issue with these: the policy file, the suite, the cycles, the stack rate, the main failure causes, and that the steps are in R2. The learning owner then trains the next version with `uv run python -m robot_loop.cmd.train --from r2 --since START`. Training reads R2, because the tables only carry the stack columns once #17's stream rebuild has run.

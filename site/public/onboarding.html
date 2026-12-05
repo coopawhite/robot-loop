@@ -195,8 +195,8 @@ uv run python -m robot_loop.cmd.run_fake --rounds 4</pre>
 <p class="note">Then read every attempt the team has made, from the Cloudflare tables:</p>
 <div class="term">
 <button class="copy" data-copy="data" type="button">Copy</button>
-<pre id="data">uv run --env-file .env python -m robot_loop.cmd.report
-uv run --env-file .env python -m robot_loop.cmd.query \
+<pre id="data">uv run python -m robot_loop.cmd.report
+uv run python -m robot_loop.cmd.query \
   "SELECT outcome, count(*) AS n FROM robot.episodes GROUP BY outcome"</pre>
 </div>
 </div>
@@ -215,7 +215,7 @@ uv run --env-file .env python -m robot_loop.cmd.query \
 <tr><td><code>replay_raw</code></td><td>Sends attempts in R2 through the pipeline again.</td></tr>
 </tbody>
 </table>
-<p class="note">Run each as <code>uv run python -m robot_loop.cmd.NAME</code>, adding <code>--env-file .env</code> when it touches R2 or the tables.</p>
+<p class="note">Run each as <code>uv run python -m robot_loop.cmd.NAME</code>. Commands that touch R2, Basin or Alloy read <code>fnox.toml</code>.</p>
 </div>
 </div>
 </section>

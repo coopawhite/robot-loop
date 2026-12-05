@@ -50,17 +50,17 @@ The Worker sends a failed attempt's prompt and its after picture to the vision m
 
 | Who | Needs | Where it lives |
 |---|---|---|
-| Laptops and Alastair's robot laptop | R2 access key for the bucket | `.env`, never committed; see `.env.example` |
-| Laptops and Alastair's robot laptop | Alloy API key, when attempts should also land in Alloy | `ALLOY_API_KEY` in `.env`, never committed; see `.env.example` |
-| Antioch scenarios | nothing; a batch saves its bundles as the run's artifact and `robot_loop/cmd/sync_sim.py` uploads them from a laptop | the laptop's `.env` |
+| Laptops and Alastair's robot laptop | R2 access key for the bucket | `fnox.toml`. An optional `.env` fills a gap and is never committed; see `.env.example` |
+| Laptops and Alastair's robot laptop | Alloy API key, when attempts should also land in Alloy | `ALLOY_API_KEY` in `fnox.toml`. Uploads go to `https://data.usealloy.ai` unless `ALLOY_DATA_URL` is set |
+| Antioch scenarios | nothing; a batch saves its bundles as the run's artifact and `robot_loop/cmd/sync_sim.py` uploads them from a laptop | the laptop's fnox secrets |
 | The Worker | nothing; it uses its R2, AI and stream bindings | `pipeline/wrangler.jsonc` |
-| Agents querying tables | a token with Basin SQL read, Basin Catalog read and R2 read | `WRANGLER_BASIN_SQL_AUTH_TOKEN` in `.env` |
+| Agents querying tables | a token with Basin SQL read, Basin Catalog read and R2 read | `WRANGLER_BASIN_SQL_AUTH_TOKEN` in `fnox.toml` |
 
 ## Operating it
 
 - `scripts/cloudflare/setup.sh all` builds everything in the signed-in Wrangler account. `scripts/cloudflare/setup.sh sinks` recreates the sinks and pipelines, which pipeline SQL and catalog tokens require because neither can be changed in place.
-- `uv run --env-file .env python -m robot_loop.cmd.upload_bundles FOLDER` uploads bundles saved locally while the network was down.
-- `uv run --env-file .env python -m robot_loop.cmd.replay_raw` sends every raw bundle through the pipeline again, by rewriting each manifest in place. R2 `raw/` is the source of truth, so the tables can always be rebuilt from it.
+- `uv run python -m robot_loop.cmd.upload_bundles FOLDER` uploads bundles saved locally while the network was down.
+- `uv run python -m robot_loop.cmd.replay_raw` sends every raw bundle through the pipeline again, by rewriting each manifest in place. R2 `raw/` is the source of truth, so the tables can always be rebuilt from it.
 - `pnpm --dir pipeline exec wrangler tail robot-loop-pipeline` shows the Worker processing each batch.
 
 ## Checks
