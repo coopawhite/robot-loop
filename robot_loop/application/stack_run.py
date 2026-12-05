@@ -35,11 +35,12 @@ def stack_run(
     `check(step, correction, moves)` answers why the planned step must not move, or ''; `label(ep)` gives the episode
     as published; `cancelled()` raises to end the run before a step; `truth()` gives the true scene recorded with each step."""
     stack_id, steps, failures = uuid.uuid4().hex, [], 0
+    offsets = getattr(body, "pick_offset", None)
     while not stack.done(task, placed, tower.order):
         cancelled()
         seen = body.look()
         if task == "stack":
-            step = stack.next_step(seen, placed, tower.order, tower.spot, tower.kinds)
+            step = stack.next_step(seen, placed, tower.order, tower.spot, tower.kinds, offsets)
         else:
             step = stack.next_unstack(seen, placed, tower.spot, tower.free)
         if step is None:

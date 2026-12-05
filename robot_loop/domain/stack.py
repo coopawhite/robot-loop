@@ -48,9 +48,15 @@ def surface(placed: tuple[str, ...], kinds: dict[str, BlockKind]) -> float:
 
 
 def next_step(
-    seen: list[Block], placed: tuple[str, ...], order: tuple[str, ...], spot: Target, kinds: dict[str, BlockKind]
+    seen: list[Block],
+    placed: tuple[str, ...],
+    order: tuple[str, ...],
+    spot: Target,
+    kinds: dict[str, BlockKind],
+    offsets: dict[str, tuple[float, float]] | None = None,
 ) -> Step | None:
-    """The next block to put on the stack, aimed at the top of the tower as seen, or None when every block is placed, the next one isn't seen or the tower isn't as placed."""
+    """The next block to put on the stack, aimed at the tower as seen plus the top block's reporting offset minus the block's own.
+    None when every block is placed, the next one isn't seen or the tower isn't as placed."""
     if len(placed) >= len(order) or not tower_stands(seen, placed, spot, kinds):
         return None
     loose = [
@@ -61,6 +67,10 @@ def next_step(
     block = min(loose, key=lambda b: math.dist((b.x, b.y), (spot.x, spot.y)))
     under = on_spot(seen, spot)
     x, y = (under[0].x, under[0].y) if under else (spot.x, spot.y)
+    if under and offsets:
+        below = offsets.get(under[0].kind, (0.0, 0.0))
+        own = offsets.get(block.kind, (0.0, 0.0))
+        x, y = x + below[0] - own[0], y + below[1] - own[1]
     return Step(block, replace(spot, x=x, y=y, surface=surface(placed, kinds)), len(placed))
 
 

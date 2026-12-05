@@ -66,6 +66,17 @@ def test_next_step_is_none_when_a_block_is_missing_or_the_tower_is_not_as_placed
     assert stack.next_step(seen, placed, stack.ORDER, SPOT, KINDS) is None
 
 
+@pytest.mark.parametrize(
+    ("placed", "dx", "dy"),
+    [((), 0.0, 0.0), ((KHAKI,), 0.0, 0.0), ((KHAKI, KHAKI), -3.8, -7.9), ((KHAKI, KHAKI, YELLOW), 0.0, 0.0)],
+)
+def test_a_reporting_offset_moves_the_aim_only_by_what_the_block_does_not_carry(placed, dx, dy):
+    step = stack.next_step(LOOSE + top_of(placed), placed, stack.ORDER, SPOT, KINDS, {KHAKI: (-3.8, -7.9)})
+    under = top_of(placed)
+    base = (under[0].x, under[0].y) if under else (SPOT.x, SPOT.y)
+    assert (step.target.x, step.target.y) == (base[0] + dx, base[1] + dy)
+
+
 def test_next_unstack_takes_the_top_block_on_the_spot_to_a_clear_free_spot():
     seen = [brick(KHAKI, -400, 280, 76.8), brick(KHAKI, -200, 440, 76.8)]
     step = stack.next_unstack(seen, (KHAKI,), SPOT, FREE)
