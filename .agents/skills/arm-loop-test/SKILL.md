@@ -36,7 +36,7 @@ The cameras report every top at a whole brick's height, so a brick left on its s
 
 When a look can't find the tower or the next brick of a stack run, the run looks twice more. If the looks still don't show them, it plans the step from what it remembers: the tower it built and where it last saw each loose brick. It prints `planned from the remembered cell` and goes on. It pauses and asks for a reset in three cases: when the controller needs attention, when the cameras see something on the stack spot higher than the tower the run built (or an unstack run can't find its next brick), and after three steps in a row fail. For a reset, he takes any part tower down by hand, stands the four bricks on the free spots again, and presses Enter. The next cycle then starts from an empty stack spot. Typing `q` ends the run.
 
-When a camera gives no picture of the sheet, the run prints `Camera problem:` with the camera's name and looks again three times, 2 s apart. If the camera is still out, the run stops with `Stopped:`. If the arm moved during that step, the run says so, and the cup may still hold a brick: Alastair runs `CUP_OFF.bat` from the arm kit to release it. The moves of an unjudged step are in `runs/robot/interrupted.jsonl`. Check that camera's cable and view, then start the run again.
+When a camera gives no picture of the sheet, the run prints `Camera problem:` with the camera's name and looks again three times, 2 s apart. If that happens after a step's moves, the step stays unjudged, is never published, and the cycle goes on: the next look counts it as placed when the tower shows it. If the camera is still out at the next look, the run stops with `Stopped:`. If the arm moved during that step, the run says so, and the cup may still hold a brick: Alastair runs `CUP_OFF.bat` from the arm kit to release it. The moves of an unjudged step are in `runs/robot/interrupted.jsonl`. Check that camera's cable and view, then start the run again.
 
 ## While it runs
 
@@ -50,8 +50,9 @@ The arm laptop has no R2 keys, so its attempts stay in `runs/robot/telemetry` un
 1. `python -c "import pathlib; pathlib.Path('runs/robot/STOP').unlink(missing_ok=True)"`
 2. `python -m zipfile -c telemetry.zip runs\robot\telemetry`
 3. Send `telemetry.zip` to Paul, on a USB stick or attached to a comment on the stack issue.
-4. Until Paul has uploaded it, `python -m robot_loop.cmd.report --from local --root runs/robot/telemetry --since START` reads the results. Read him the `robot` rows: the stack rate per policy version and the steps placed at each level.
-5. Comment on the stack issue with these: the policy file, the suite, the cycles, the stack rate, the main failure causes, and that `telemetry.zip` is with Paul.
+4. `Get-Content runs\robot\stops.jsonl -Tail 20` prints why the runs stopped or paused. Paste it on the stack issue with the results.
+5. Until Paul has uploaded it, `python -m robot_loop.cmd.report --from local --root runs/robot/telemetry --since START` reads the results. Read him the `robot` rows: the stack rate per policy version and the steps placed at each level.
+6. Comment on the stack issue with these: the policy file, the suite, the cycles, the stack rate, the main failure causes, and that `telemetry.zip` is with Paul.
 
 ## Training the next real version
 
