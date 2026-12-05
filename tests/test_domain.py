@@ -8,7 +8,8 @@ from statistics import fmean
 
 import pytest
 
-from robot_loop.domain import camera, kit, log, perception
+from robot_loop.adapters import block_file
+from robot_loop.domain import camera, kit, log, perception, physics
 from robot_loop.domain.foundation import train_foundation
 from robot_loop.domain.judge import judge, near_miss, pick_margin, place_margins
 from robot_loop.domain.learn import train
@@ -765,3 +766,52 @@ def test_noise_of_leaves_the_bias_out_of_the_scatter_and_counts_misses():
     assert noise.sigma == pytest.approx(math.sqrt((13.0**2 - 5.0**2) / 2))
     assert noise.miss == pytest.approx(1 / 4)
     assert perception.from_dict(perception.to_dict({e.kind: noise})) == {e.kind: noise}
+
+
+KINDS = block_file.load()
+
+
+@pytest.mark.parametrize("seed", range(20))
+def test_random_physics_stays_within_its_ranges(seed):
+    p = physics.draw("random", seed, KINDS)
+    for n, k in KINDS.items():
+        assert 0.85 * k.mass <= p.mass_g[n] <= 1.15 * k.mass
+        assert 0.8 * k.cup_room_along - 0.01 <= p.cup_room_along_mm[n] <= k.cup_room_along
+        assert 0.8 * k.cup_room_across - 0.01 <= p.cup_room_across_mm[n] <= k.cup_room_across
+    assert 0.8 * 0.45 <= p.static_friction <= 1.2 * 0.45
+    assert 0.8 * 0.35 <= p.dynamic_friction <= min(1.2 * 0.35, p.static_friction)
+
+
+def test_each_grip_draws_its_own_minimum_press_and_most_seal_at_the_planned_press():
+    from robot_loop.domain.moves import GRIP_PRESS_MM
+
+    p = physics.draw("random", 7, KINDS)
+    presses = [physics.min_press(p, i) for i in range(400)]
+    assert presses == [physics.min_press(p, i) for i in range(400)]
+    assert all(0.0 <= m <= 6.0 for m in presses)
+    assert 0.7 < sum(m <= GRIP_PRESS_MM for m in presses) / len(presses) < 0.95
+
+
+@pytest.mark.parametrize("seed", [1, 7, 11])
+def test_random_physics_is_the_same_for_a_seed_and_differs_between_seeds(seed):
+    assert physics.draw("random", seed, KINDS) == physics.draw("random", seed, KINDS)
+    assert physics.draw("random", seed, KINDS) != physics.draw("random", seed + 1, KINDS)
+
+
+@pytest.mark.parametrize("seed", [1, 7, 11])
+def test_nominal_physics_draws_nothing_and_leaves_the_kinds_as_they_are(seed):
+    assert physics.draw("nominal", seed, KINDS) is None
+    assert physics.with_physics(KINDS, None) is KINDS
+
+
+def test_drawn_physics_reaches_the_kinds_the_suction_rule_reads():
+    p = physics.draw("random", 7, KINDS)
+    for n, k in physics.with_physics(KINDS, p, 4.5).items():
+        assert (k.mass, k.cup_room_along, k.cup_room_across, k.min_press) == (
+            p.mass_g[n], p.cup_room_along_mm[n], p.cup_room_across_mm[n], 4.5
+        )
+
+
+def test_an_unknown_physics_mode_is_refused():
+    with pytest.raises(ValueError, match="physics"):
+        physics.draw("wild", 1, KINDS)

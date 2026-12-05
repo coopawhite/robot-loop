@@ -45,7 +45,7 @@ Adds the TOUCH contract: a simulated `move(x, y, height, cup, angle)` that solve
 
 Adds the bricks from `blocks.json`, suction as a rule, and both fixed cameras rendering at 1920 x 1080.
 
-The suction rule, `grips` in `robot_loop/adapters/isaac/touch.py`, grips the highest brick whose flat top the 42 mm lip lands on, tilted no more than 5 degrees, within the plunger's 35 mm travel, and within that brick's cup room. The cup room is an ellipse in the brick's own frame: `cup_room_along_mm` along its long side and `cup_room_across_mm` across it, each read from `blocks.json` and falling back to its `cup_room_mm`. Unless `STUD_TOP_SEALS` is set, the lip also fails to grip when it lands on one of the brick's end studs. `rl_train`'s one-step episodes use the same cup room.
+The suction rule, `grips` in `robot_loop/adapters/isaac/touch.py`, grips the highest brick whose flat top the 42 mm lip lands on, tilted no more than 5 degrees, within the plunger's 35 mm travel, and within that brick's cup room. The cup room is an ellipse in the brick's own frame: `cup_room_along_mm` along its long side and `cup_room_across_mm` across it, each read from `blocks.json` and falling back to its `cup_room_mm`. Unless `STUD_TOP_SEALS` is set, the lip also fails to grip when it lands on one of the brick's end studs. `rl_train`'s one-step episodes use the same cup room. A kind with a `min_press` above 0 also needs the lip at least that far below its top; nominal kinds have 0, which allows the lip up to 2 mm above it.
 
 Until the suction test in #21 is recorded, these are defaults, not measurements: 10.2 mm of cup room both ways (the CAD's room across the brick, from `cad/parts.json`), a stud top under the lip breaks the seal, a gripped brick never drops in a fast move, and the studs seat at `SimBody`'s release height. The test's cup room along and across goes into `blocks.json`, its stud-top answer into `STUD_TOP_SEALS`, and its seating press into the policy's `press`.
 
@@ -66,6 +66,7 @@ Runs a batch through the simulated body and uploads every step's bundle and the 
 - It runs physics with Fabric on and PhysX on 0 CPU threads, which ran 0.95 s/step against 1.54 s/step with identical outcomes and poses on PR #131's A/B. `fabric=false` and `threads=-1` keep Isaac's own, and `device` picks cpu or cuda. It reports the physics device, whether Fabric is on and the thread count.
 - It keeps each step's pictures in memory as 640 px thumbnails and writes no 1080p files.
 - `policy` is a policy file's path, or a table policy's JSON itself, which `--rows` passes whole, so a candidate that isn't synced still runs.
+- `physics=random`, the default, draws from `seed` alone, before the stage is built, each brick's mass at 0.85 to 1.15 times its `blocks.json` mass, the PLA static and dynamic friction at 0.8 to 1.2 times `cad/parts.json`'s 0.45 and 0.35 (dynamic no higher than static), and each brick's cup room along and across at 0.8 to 1.0 times its own. Before each grip it draws a fresh minimum press of 0 to 6 mm (#142) from the seed and the grip's number, so the planner's 5 mm press misses on about one grip in six and press-depth misses show up as a rate rather than a dead batch. `SimCell` sets the masses through each brick's `MassAPI` and the friction on its `PLA_physics` material, and the cup room and press on the kinds the suction rule reads. The results list the draw and every grip's press under `drawn_physics`. `physics=nominal` leaves the bricks as `blocks.json` and the CAD `.usda` files build them, writes nothing to the stage and draws nothing; batches from before this parameter ran nominal, so use it to reproduce them.
 
 ## 5. `rl_train`
 
@@ -82,4 +83,5 @@ Runs the full arm through one stack run and one unstack run per cycle, with vers
 - Every version runs every cycle.
 - It reports each version's stack rate and the steps placed at each level.
 - The network policy stacks at least as often as version 0.
+- `physics` works as in `lrmate_batch`, with one draw of masses, friction and cup room for the whole run, reported under `drawn_physics`. Each cycle's grip presses come from `seed * 1000 + cycle`, so every version meets the same presses in a cycle. Evals from before this parameter ran nominal.
 - The run uploads `bundles.tar.gz`, which holds each version's telemetry bundles, with their 640 px before and after pictures from both cameras, and its episode rows, under a folder named for the version.
