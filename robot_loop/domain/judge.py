@@ -19,7 +19,8 @@ def judge(before: Block, target: Target, after: list[Block], height: float) -> s
         off = block.top - (target.surface + height)
         if off > SEATED_MM:
             return "not_seated"
-        return "placed" if off >= -SEATED_MM else "dropped"
-    if math.dist((block.x, block.y), (before.x, before.y)) <= MOVED_MM:
+        if off >= -SEATED_MM:
+            return "placed"
+    if any(math.dist((b.x, b.y), (before.x, before.y)) <= MOVED_MM for b in same):
         return "not_lifted"
     return "dropped"

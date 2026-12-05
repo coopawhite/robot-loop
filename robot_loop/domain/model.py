@@ -83,6 +83,7 @@ class Episode:
     task: str = "stack"  # stack or unstack
     level: int = 0  # blocks under the placed block, or under the picked block when unstacking
     stack_id: str = ""
+    place: Correction = field(default_factory=Correction)  # the place correction for the block's kind and level
 
     def __post_init__(self):
         if self.outcome not in OUTCOMES:

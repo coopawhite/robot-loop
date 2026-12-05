@@ -23,6 +23,7 @@ SCHEMAS = {
             "block": BLOCK,
             "target": {"type": "object", "properties": {k: NUM for k in ("x", "y", "angle", "surface")}},
             "correction": {"type": "object", "properties": {k: NUM for k in ("dx", "dy", "angle", "press")}},
+            "place": {"type": "object", "properties": {k: NUM for k in ("dx", "dy", "angle", "press")}},
             "truth": {"type": ["object", "null"]},
         },
     },
@@ -144,7 +145,8 @@ def encode(ep: Episode, images: dict[str, bytes]) -> bytes:
     put(ch["/episode"], start, {
         "episode_id": ep.id, "batch_id": ep.batch_id, "source": ep.source, "policy_version": ep.policy_version,
         "task": ep.task, "level": ep.level, "stack_id": ep.stack_id,
-        "block": vars(ep.block), "target": vars(ep.target), "correction": vars(ep.correction), "truth": ep.truth,
+        "block": vars(ep.block), "target": vars(ep.target), "correction": vars(ep.correction), "place": vars(ep.place),
+        "truth": ep.truth,
     })
     pose_ch = joints_ch = encode_joints = None
     for i, m in enumerate(ep.moves):

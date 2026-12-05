@@ -33,9 +33,9 @@ def stack_run(
         if task == "stack":
             step = stack.next_step(seen, placed, tower.order, tower.spot, tower.kinds)
         else:
-            step = stack.next_unstack(seen, placed, tower.free)
+            step = stack.next_unstack(seen, placed, tower.spot, tower.free)
         if step is None:
-            return steps, placed, "a block the next step needs isn't seen"
+            return steps, placed, "the tower or the next block isn't where the step needs it"
         ep = attempt(
             body, policy, step.block, step.target, source, explore_mm, rng, batch_id=batch_id,
             height=stack.body_height(step.block.kind, tower.kinds), others=tuple(b for b in seen if b != step.block),

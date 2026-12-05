@@ -21,9 +21,9 @@ def place_height(target: Target, height: float, press: float) -> float:
     return max(0.0, target.surface + height - press)
 
 
-def carry_height(others: list[Block], surface: float, height: float) -> float:
-    """A cup height at which the held block clears the tower and every other block."""
-    return max([surface, *(b.top for b in others)]) + height + CARRY_CLEAR_MM
+def carry_height(block: Block, others: list[Block], surface: float, height: float) -> float:
+    """A cup height at which the held block clears where it rests, where it goes and every other block."""
+    return max([surface, block.top - height, *(b.top for b in others)]) + height + CARRY_CLEAR_MM
 
 
 def plan(

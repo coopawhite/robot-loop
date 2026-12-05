@@ -26,7 +26,7 @@ def moves_for(
         pick,
         policy.place(block.kind, level),
         policy.hover_mm,
-        carry_height(others, target.surface, height),
+        carry_height(block, others, target.surface, height),
     )
 
 
@@ -51,6 +51,7 @@ def attempt(
     height = block.top if height is None else height
     started = now()
     correction = explore(policy.correction(block), explore_mm, rng)
+    place = policy.place(block.kind, level)
     before = body.snapshot()
     moves, outcome = [], None
     for step in moves_for(policy, block, target, correction, height, level, list(others)):
@@ -73,6 +74,7 @@ def attempt(
         block=block,
         target=target,
         correction=correction,
+        place=place,
         outcome=outcome,
         moves=moves,
         before_image=before,

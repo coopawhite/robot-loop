@@ -17,13 +17,13 @@ CUPS = {0: "off", 1: "grip", 2: "let go"}
 
 
 def planned(
-    policy: Policy, block: Block, target: Target, explore_mm: float, rng: random.Random
+    policy: Policy, block: Block, target: Target, explore_mm: float, rng: random.Random, others: tuple[Block, ...] = ()
 ):
     """The correction and moves `attempt` will use, found by replaying its random draw on a copy of the generator."""
     probe = random.Random()
     probe.setstate(rng.getstate())
     c = explore(policy.correction(block), explore_mm, probe)
-    return c, moves_for(policy, block, target, c, block.top, 0, [])
+    return c, moves_for(policy, block, target, c, block.top, 0, list(others))
 
 
 def outside_limits(moves: list[tuple], limits) -> list[int]:
@@ -91,7 +91,8 @@ def wait_until_ready(body, ask) -> bool:
     return True
 
 
-def choose_block(body, ask, say) -> Block | None:
+def choose_block(body, ask, say) -> tuple[Block, tuple[Block, ...]] | None:
+    """The block to move and the other blocks seen with it, or None to stop."""
     while True:
         blocks = sorted(body.look(), key=lambda b: (b.colour, b.x))
         if not blocks:
@@ -106,14 +107,15 @@ def choose_block(body, ask, say) -> Block | None:
                 return None
             continue
         if len(blocks) == 1:
-            return blocks[0]
+            return blocks[0], ()
         for i, b in enumerate(blocks, 1):
             say(f"  {i}  {b.colour} {b.kind} at X {b.x:.1f} Y {b.y:.1f}")
         pick = ask("  Which block? Number, or q to stop [1]: ").strip().lower()
         if pick == "q":
             return None
         if pick in ("", *(str(i) for i in range(1, len(blocks) + 1))):
-            return blocks[int(pick or 1) - 1]
+            i = int(pick or 1) - 1
+            return blocks[i], (*blocks[:i], *blocks[i + 1:])
 
 
 def run(
@@ -136,11 +138,12 @@ def run(
         say(f"\nAttempt {i + 1} of {n}")
         if not wait_until_ready(body, ask):
             break
-        block = choose_block(body, ask, say)
-        if block is None:
+        chosen = choose_block(body, ask, say)
+        if chosen is None:
             break
+        block, others = chosen
         target = targets[i % len(targets)]
-        c, moves = planned(policy, block, target, explore_mm, rng)
+        c, moves = planned(policy, block, target, explore_mm, rng, others)
         say(describe_plan(block, target, c, moves))
         bad = outside_limits(moves, body.limits)
         if bad:
@@ -151,7 +154,7 @@ def run(
             break
         if answer != "yes":
             continue
-        ep = attempt(body, policy, block, target, source, explore_mm, rng, batch_id=batch_id)
+        ep = attempt(body, policy, block, target, source, explore_mm, rng, batch_id=batch_id, others=others)
         ep = replace(ep, cause=cause_for(ep.moves))
         say(f"  Judged: {ep.outcome}" + (f" ({ep.cause})" if ep.cause else ""))
         labelled = None
@@ -209,14 +212,14 @@ def run_auto(
             if not pause_for_reset("no block is in view", ask, say):
                 break
             continue
-        block = blocks[0]
+        block, others = blocks[0], tuple(blocks[1:])
         target = next_target(block, targets, rng)
-        _, moves = planned(policy, block, target, explore_mm, rng)
+        _, moves = planned(policy, block, target, explore_mm, rng, others)
         if outside_limits(moves, body.limits):
             failures += 1
             say(f"  Skipped: a move to X {target.x:.0f} Y {target.y:.0f} would leave the limit box.")
         else:
-            ep = attempt(body, policy, block, target, source, explore_mm, rng, batch_id=batch_id)
+            ep = attempt(body, policy, block, target, source, explore_mm, rng, batch_id=batch_id, others=others)
             ep = replace(ep, cause=cause_for(ep.moves))
             t = with_images(ep, body.images())
             keep(t.episode)

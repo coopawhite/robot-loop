@@ -3,6 +3,7 @@
 import math
 from dataclasses import dataclass, replace
 
+from robot_loop.domain.judge import SEATED_MM
 from robot_loop.domain.model import Block, BlockKind, Episode, Target
 
 ON_SPOT_MM = 32.0  # half a brick's short side
@@ -23,7 +24,22 @@ def kind_of(name: str) -> str:
 
 
 def body_height(kind: str, kinds: dict[str, BlockKind]) -> float:
-    return next(k.height for k in kinds.values() if kind_of(k.name) == kind)
+    for k in kinds.values():
+        if kind_of(k.name) == kind:
+            return k.height
+    raise KeyError(f"no block of kind {kind!r} in blocks.json")
+
+
+def on_spot(seen: list[Block], spot: Target) -> list[Block]:
+    return [b for b in seen if math.dist((b.x, b.y), (spot.x, spot.y)) <= ON_SPOT_MM]
+
+
+def tower_stands(seen: list[Block], placed: tuple[str, ...], spot: Target, kinds: dict[str, BlockKind]) -> bool:
+    """The cameras see the tower's top where `placed` says it is, or an empty spot when nothing is placed."""
+    top = on_spot(seen, spot)
+    if not placed:
+        return not top
+    return len(top) == 1 and top[0].kind == placed[-1] and abs(top[0].top - surface(placed, kinds)) <= SEATED_MM
 
 
 def surface(placed: tuple[str, ...], kinds: dict[str, BlockKind]) -> float:
@@ -34,8 +50,8 @@ def surface(placed: tuple[str, ...], kinds: dict[str, BlockKind]) -> float:
 def next_step(
     seen: list[Block], placed: tuple[str, ...], order: tuple[str, ...], spot: Target, kinds: dict[str, BlockKind]
 ) -> Step | None:
-    """The next block to put on the stack, or None when every block in order is placed or the next one isn't seen."""
-    if len(placed) >= len(order):
+    """The next block to put on the stack, or None when every block is placed, the next one isn't seen or the tower isn't as placed."""
+    if len(placed) >= len(order) or not tower_stands(seen, placed, spot, kinds):
         return None
     loose = [
         b for b in seen if b.kind == order[len(placed)] and math.dist((b.x, b.y), (spot.x, spot.y)) > ON_SPOT_MM
@@ -46,9 +62,9 @@ def next_step(
     return Step(block, replace(spot, surface=surface(placed, kinds)), len(placed))
 
 
-def next_unstack(seen: list[Block], placed: tuple[str, ...], free: tuple[Target, ...]) -> Step | None:
+def next_unstack(seen: list[Block], placed: tuple[str, ...], spot: Target, free: tuple[Target, ...]) -> Step | None:
     """The top block of the stack and a free spot for it, or None when no block is stacked or none can move."""
-    tops = [b for b in seen if placed and b.kind == placed[-1]]
+    tops = [b for b in on_spot(seen, spot) if placed and b.kind == placed[-1]]
     spots = [t for t in free if all(math.dist((b.x, b.y), (t.x, t.y)) >= CLEAR_MM for b in seen)]
     if not tops or not spots:
         return None

@@ -18,6 +18,7 @@ def from_line(line: str) -> Episode:
             "block": Block(**d["block"]),
             "target": Target(**d["target"]),
             "correction": Correction(**d["correction"]),
+            "place": Correction(**d.get("place", {})),
         }
     )
 
