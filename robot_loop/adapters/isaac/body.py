@@ -226,6 +226,13 @@ class SimBody:
             [j1, -0.1, -1.0, 0.0, -0.68, -j1],
         )
         self._teleport(self.q)
+        self._start_pose = self.lip.copy(), self.angle, self.q.copy()
+
+    def reset_arm(self):
+        """Return the simulation arm to its initial pose with an empty scene."""
+        lip, self.angle, q = self._start_pose
+        self.lip, self.q = lip.copy(), q.copy()
+        self._teleport(self.q)
 
     # The Body port.
 

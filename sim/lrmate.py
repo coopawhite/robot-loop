@@ -397,3 +397,82 @@ def lrmate_batch(
         name="bundles.tar.gz",
         description="Every step's telemetry bundle and the episode rows",
     )
+
+
+@antioch.scenario(tags=["lrmate", "reliability"], capture=False, config=CONFIG, kit_cache=KIT_CACHE)
+def lrmate_paired_eval(
+    run: antioch.ScenarioRun,
+    seed: int = 152152,
+    speed: float = antioch.param(5.0, ge=0.5, le=10.0, description="Move speed multiplier"),
+) -> None:
+    """Compare v0 and a frozen candidate on 16 matched held-out stack layouts."""
+    import math
+    import random
+    from dataclasses import asdict
+    from pathlib import Path
+
+    from robot_loop.adapters import block_file, paired_report
+    from robot_loop.adapters.isaac.body import camera_error
+    from robot_loop.adapters.robot import calibration
+    from robot_loop.application.paired_stack import (
+        camera_policy,
+        layout_targets,
+        paired_trials,
+        split_layouts,
+    )
+    from robot_loop.domain import stack
+    from robot_loop.domain.policy import Policy
+
+    out = Path("outputs/paired-eval") / run.scenario_run_id
+    body = build(out / "shots", speed=speed)
+    cal = calibration.load("calibration/robot.json")
+    kinds = block_file.load()
+    tower = stack.Tower(stack.ORDER, cal.stack, cal.targets, kinds)
+    names = sorted(body.sim.blocks)
+    brick_kinds = tuple(stack.kind_of(name) for name in names)
+    dev, holdout = split_layouts(len(tower.free), brick_kinds, 8, 16, seed)
+    body.camera_error = camera_error(random.Random(seed))
+
+    def reset(layout):
+        body.set_scene([])
+        body.reset_arm()
+        poses = layout_targets(tower.free, layout)
+        body.set_scene([(name, pose.x, pose.y, pose.angle) for name, pose in zip(names, poses, strict=True)])
+        rng = random.Random(layout.seed)
+        body.vary(rng)
+        body.rng = random.Random(layout.seed)
+
+    samples = []
+    for layout in dev:
+        run.raise_if_cancelled()
+        reset(layout)
+        actual = [body.truth_of(name) for name in names]
+        seen = body.look()
+        run.check("all development bricks observed", len(seen) == len(names))
+        if len(seen) != len(names):
+            run.fail(f"layout {layout.id} had {len(seen)}/{len(names)} development bricks visible")
+            return
+        for block in seen:
+            true = min(
+                (b for b in actual if b.kind == block.kind),
+                key=lambda b: math.hypot(b.x - block.x, b.y - block.y),
+            )
+            actual.remove(true)
+            samples.append((block.x, block.y, true.x - block.x, true.y - block.y, 1.0))
+    baseline, candidate = Policy(version=0), camera_policy(samples)
+
+    evidence = out / "paired.json"
+    trials = paired_trials(body, tower, holdout, baseline, candidate, reset, "sim", run.raise_if_cancelled)
+    paired_report.evaluate(
+        evidence, holdout, (8, 16), trials, source="sim", seed=seed,
+        development=[asdict(layout) for layout in dev], calibration_samples=samples,
+        baseline=asdict(baseline), candidate=asdict(candidate),
+    )
+    gate, rows, planned = paired_report.read_evaluation(evidence)
+    observed = {
+        arm: sum(row[arm]["completed"] is not None for row in rows)
+        for arm in ("baseline", "candidate")
+    }
+    run.add_results({"gate": asdict(gate), "planned_pairs": planned, "observed": observed})
+    run.check("both arms observed on every held-out layout", all(n == planned for n in observed.values()))
+    run.add_artifact(evidence, description="Predeclared layouts, paired stack outcomes and move checkpoint evidence")
