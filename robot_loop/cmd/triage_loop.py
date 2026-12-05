@@ -14,20 +14,21 @@ from datetime import UTC, datetime
 from pathlib import Path
 from time import sleep
 
-from robot_loop.adapters import antioch
+from robot_loop.adapters import antioch, github
 from robot_loop.cmd import triage as triage_cmd
 from robot_loop.cmd import wiring
 from robot_loop.cmd.sync_sim import sync_all
 from robot_loop.domain import triage_loop
 
 ROBOT = "raw/robot/"
+ABANDON = 3  # failed A/Bs of one proposal before the loop gives up on it
 SETTLE_S = 60  # the pipeline Worker turns new bundles into table rows within about this long
 
 
 def load(path: Path, since: str) -> dict:
     """The checkpoint: runs and bundles seen, and the work still owed: runs to publish, a diagnosis, a proposal's A/B."""
     state = json.loads(path.read_text()) if path.exists() else {"since": since, "seen": [], "robot": None, "pending": []}
-    return {"unsynced": [], "due": False, "proposal": None, **state}
+    return {"unsynced": [], "due": False, "proposal": None, "failures": 0, **state}
 
 
 def save(path: Path, state: dict) -> None:
@@ -60,8 +61,31 @@ def acquire(session: dict, idle_timeout: str) -> None:
         print(f"no session free to start; queueing on {ready}")
 
 
+def ab_owed(a, state: dict, session: dict) -> None:
+    """A/B tests the owed proposal, unless its log already ends in a pull request or comment, then clears it; after
+    ABANDON failed tries it logs the proposal as abandoned, says so on #104 and clears it."""
+    path = Path(state["proposal"])
+    if not triage_loop.acted(json.loads(path.read_text())):
+        try:
+            if session["id"] is None or not antioch.alive(session["id"]):
+                acquire(session, a.idle_timeout)
+            triage_cmd.main(["--proposal", str(path), "--antioch-session", session["id"], "--out", a.out, "--gate"])
+        except Exception as e:
+            state["failures"] += 1
+            save(a.checkpoint, state)
+            if state["failures"] < ABANDON:
+                raise
+            path.write_text(json.dumps({**json.loads(path.read_text()), "abandoned": repr(e)}, indent=1) + "\n")
+            github.comment(104, f"A/B for `{path}` failed {ABANDON} times: {e!r}; moving on")
+            print(f"abandoned {path} after {ABANDON} failed A/Bs: {e!r}")
+    state["proposal"], state["failures"] = None, 0
+    save(a.checkpoint, state)
+
+
 def work(a, state: dict, session: dict) -> None:
-    """Does the owed stages in order, saving after each one succeeds, so a failed stage is retried on the next look."""
+    """Does the owed stages in order, saving after each one succeeds, so a failed stage is retried on the next look.
+
+    An owed A/B runs before any new diagnosis, so a newer proposal never takes the place of one still untested."""
     if state["unsynced"]:
         state["unsynced"] = sync_all(state["unsynced"])
         save(a.checkpoint, state)
@@ -69,6 +93,8 @@ def work(a, state: dict, session: dict) -> None:
             print(f"{len(state['unsynced'])} runs failed to publish; the diagnosis waits for their retry")
             return
         sleep(SETTLE_S)
+    if state["proposal"]:
+        ab_owed(a, state, session)
     if state["due"]:
         logs = Path(a.out)
         before = set(logs.glob("*T*Z.json"))
@@ -78,14 +104,8 @@ def work(a, state: dict, session: dict) -> None:
             state["proposal"] = str(new[-1])
         state["due"] = False
         save(a.checkpoint, state)
-    if state["proposal"]:
-        if not triage_loop.acted(json.loads(Path(state["proposal"]).read_text())):
-            if session["id"] is None or not antioch.alive(session["id"]):
-                acquire(session, a.idle_timeout)
-            triage_cmd.main(["--proposal", state["proposal"], "--antioch-session", session["id"], "--out", a.out,
-                             "--gate"])
-        state["proposal"] = None
-        save(a.checkpoint, state)
+        if state["proposal"]:
+            ab_owed(a, state, session)
 
 
 def step(a, state: dict, session: dict) -> None:

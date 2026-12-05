@@ -314,13 +314,17 @@ def operator_label(ask, say):
 
 
 def run_stack(
-    body, policy, tower, task, placed, explore_mm, source, rng, keep, remote, local, ask=input, say=print, batch_id=""
+    body, policy, tower, task, placed, explore_mm, source, rng, keep, remote, local, ask=input, say=print, batch_id="",
+    log_stop=lambda reason: None,
 ) -> list[Episode]:
-    """One attended stack or unstack run: the operator approves each step's moves and confirms each outcome."""
+    """One attended stack or unstack run: the operator approves each step's moves and confirms each outcome.
+
+    `log_stop(reason)` records why the run stopped early."""
     in_box = outside_box(body.limits, say)
 
-    seen = cell_ready(body, tower, task, ask, say, auto=False)
-    if seen is None:
+    seen, not_ready = cell_ready(body, tower, task, ask, say, auto=False)
+    if not_ready:
+        log_stop(not_ready)
         return []
 
     def check(step, correction, moves) -> str:
@@ -341,18 +345,23 @@ def run_stack(
         check=check, label=operator_label(ask, say), reseats=RESEATS, seen=seen,
     )
     say(f"\n{task.capitalize()} run {'finished' if not why else 'stopped: ' + why}, tower {list(placed)}.")
+    if why:
+        log_stop(why)
     return steps
 
 
 def run_stack_auto(
     body, policy, tower, cycles, explore_mm, source, rng, keep, remote, local, ask=input, say=print, batch_id="",
-    stopped=lambda: False,
+    stopped=lambda: False, log_stop=lambda reason: None,
 ) -> list[Episode]:
-    """Unattended cycles of a stack run and an unstack run, pausing for the operator to scatter the blocks when a run stops."""
+    """Unattended cycles of a stack run and an unstack run, pausing for the operator to scatter the blocks when a run stops.
+
+    A step whose after-look loses the cameras stays unjudged and the cycle goes on; `log_stop(reason)` records each stop."""
     if ask("Stand the blocks on the free spots with the arm clear, then press Enter to start, or q: ").strip().lower() == "q":
         return []
-    seen = cell_ready(body, tower, "stack", ask, say, auto=True)
-    if seen is None:
+    seen, not_ready = cell_ready(body, tower, "stack", ask, say, auto=True)
+    if not_ready:
+        log_stop(not_ready)
         return []
 
     def publish(t):
@@ -365,12 +374,13 @@ def run_stack_auto(
         return body.ready() or in_box(step, correction, moves)
 
     def reset(why: str) -> bool:
+        log_stop(why)
         return pause_for_reset(f"{why}. Stand the blocks on the free spots", ask, say)
 
     return run_cycles(
         body, policy, tower, cycles, source, publish, rng, reset, explore_mm, batch_id, say,
         check=check, label=lambda ep: replace(ep, cause=cause_for(ep.moves) or ep.cause), stopped=stopped,
-        reseats=RESEATS, seen=seen,
+        reseats=RESEATS, seen=seen, unjudged=True,
     )
 
 

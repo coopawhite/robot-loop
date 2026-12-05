@@ -7,6 +7,7 @@ from collections.abc import Callable
 from dataclasses import replace
 
 from robot_loop.application.attempt import (
+    CameraLost,
     attempt,
     cup_of,
     planned,
@@ -41,17 +42,22 @@ def stack_run(
     truth=lambda: None,
     reseats: int = 0,
     seen: list[Block] | None = None,
+    unjudged: bool = False,
 ) -> tuple[list[Episode], tuple[str, ...], str]:
     """Runs one stack or unstack run from `placed`: its steps, the tower's kinds after it, and why it stopped early or ''.
 
     A stack step the looks can't plan comes from the remembered cell: the tower in `placed` and the loose blocks last seen.
+    With `unjudged`, a step whose after-look loses the cameras isn't published, and the next look counts it as placed
+    when the tower shows it.
 
     `check(step, correction, moves)` answers why the planned step must not move, or ''; `label(ep)` gives the episode
     as published; `cancelled()` raises to end the run before a step; `truth()` gives the true scene recorded with each step.
     With `reseats` above 0, a step onto a brick that the cup let go off its studs is not_seated, and a not_seated step
     is picked up and set down on the brick under it, where its step let it go, up to `reseats` more times.
+    With `unjudged`, a step whose after-look loses the cameras isn't published, and the next look counts it as placed
+    when the tower shows it.
     `seen` is what the cameras saw since the arm last moved; a step that moved looks again, and the next step plans from it."""
-    stack_id, steps, failures, cell = uuid.uuid4().hex, [], 0, ()
+    stack_id, steps, failures, cell, pending = uuid.uuid4().hex, [], 0, (), ""
     while not stack.done(task, placed, tower.order):
         cancelled()
         step, note = None, ""
@@ -59,6 +65,12 @@ def stack_run(
             if seen is None or n:
                 seen = body.look()
             cell = stack.remember(cell, seen, tower.spot)
+            if pending and stack.tower_stands(seen, stack.after(task, placed, pending), tower.spot, tower.kinds):
+                placed, failures = stack.after(task, placed, pending), 0
+                say(f"  the unjudged {pending} stands on the tower")
+            pending = ""
+            if stack.done(task, placed, tower.order):
+                return steps, placed, ""
             if task == "stack":
                 step = stack.next_step(seen, placed, tower.order, tower.spot, tower.kinds)
             else:
@@ -84,10 +96,19 @@ def stack_run(
         if stop:
             return steps, placed, stop
         under = stack.below(seen, step, task, steps, tower.kinds) if reseats else None
-        ep = replace(attempt(
-            body, policy, step.block, step.target, source, explore_mm, rng, truth=truth(), batch_id=batch_id,
-            height=height, others=others, level=step.level, task=task, stack_id=stack_id, park=tower.park, clear=clear,
-        ), note=note)
+        try:
+            ep = replace(attempt(
+                body, policy, step.block, step.target, source, explore_mm, rng, truth=truth(), batch_id=batch_id,
+                height=height, others=others, level=step.level, task=task, stack_id=stack_id, park=tower.park, clear=clear,
+            ), note=note)
+        except CameraLost as e:
+            if not (unjudged and e.moved):
+                raise
+            cell, pending, failures, seen = stack.forget(cell, step.block), step.block.kind, failures + 1, None
+            say(f"  {task} level {step.level} {step.block.kind}: unjudged, {e}")
+            if failures >= max_failures:
+                return steps, placed, f"{failures} steps in a row failed"
+            continue
         ep = label(stack.on_studs(ep, under) if under else ep)
         cell = stack.forget(cell, step.block)
         publish(with_images(ep, body.images(), body.camera_setups()))
@@ -135,6 +156,7 @@ def run_cycles(
     truth=lambda: None,
     reseats: int = 0,
     seen: list[Block] | None = None,
+    unjudged: bool = False,
 ) -> list[Episode]:
     """Builds and takes down the tower `cycles` times from scattered blocks; `reset(reason)` scatters them again, or answers False to stop.
 
@@ -148,6 +170,7 @@ def run_cycles(
             steps, placed, why = stack_run(
                 body, policy, tower, task, placed, source, publish, rng, explore_mm, batch_id, say,
                 check=check, label=label, cancelled=cancelled, truth=truth, reseats=reseats, seen=seen,
+                unjudged=unjudged,
             )
             seen = None
             episodes += steps

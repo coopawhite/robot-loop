@@ -1449,3 +1449,49 @@ def test_a_stack_step_the_looks_cannot_plan_comes_from_the_remembered_cell_unles
     if not why:
         assert placed == stack.ORDER
         assert [bool(s.note) for s in steps] == [False, True, False, False]
+
+
+@pytest.mark.parametrize("unjudged", [True, False])
+def test_a_step_whose_after_look_loses_the_cameras_stays_unjudged_and_the_next_look_counts_it(controller, unjudged):
+    from robot_loop.adapters.fake.body import FakeBody
+    from robot_loop.adapters.fake.world import World
+    from robot_loop.application.stack_run import stack_run
+    from robot_loop.domain import stack
+
+    class Dropout(FakeBody):
+        looks = 0
+
+        def look(self):
+            self.looks += 1
+            if self.looks == 3:  # the second step's after-look
+                raise CameraLost("cam_a gives no picture of the sheet", moved=True)
+            return super().look()
+
+    rng = random.Random(2)
+    body = Dropout(World(blocks=[], rng=rng), controller)
+    tower = stack.Tower(stack.ORDER, CAL.stack, CAL.targets, block_file.load(), CAL.park)
+    body.scatter(tower.free, rng)
+    published = []
+    run = lambda: stack_run(body, Policy(version=0), tower, "stack", (), "fake", published.append, rng, say=lambda _: None,
+                            unjudged=unjudged)
+    if not unjudged:
+        with pytest.raises(CameraLost):
+            run()
+        return
+    steps, placed, why = run()
+    assert (placed, why) == (stack.ORDER, "")
+    assert [ep.level for ep in steps] == [0, 2, 3] and len(published) == 3
+
+
+def test_an_unattended_run_logs_why_the_cell_check_stopped_it(controller):
+    from robot_loop.adapters.fake.body import FakeBody
+    from robot_loop.adapters.fake.world import World
+    from robot_loop.domain import stack
+
+    body = FakeBody(World(blocks=[], rng=random.Random(1)), controller)
+    body.limits = CAL.limits
+    tower = stack.Tower(stack.ORDER, CAL.stack, CAL.targets, block_file.load(), CAL.park)
+    logged = []
+    steps = robot_run.run_stack_auto(body, Policy(version=0), tower, 1, 0.0, "fake", random.Random(1), lambda ep: None,
+                                     None, None, ask=lambda _: "", say=lambda _: None, log_stop=logged.append)
+    assert steps == [] and len(logged) == 1 and logged[0].startswith("the cell isn't set up: ")
