@@ -544,6 +544,28 @@ def tower():
     return stack.Tower(stack.ORDER, CAL.stack, CAL.targets, block_file.load())
 
 
+@pytest.mark.parametrize(
+    ("offset", "home"),
+    [(0.0, True), (1.0, True), (3.0, True), (4.75, True), (6.0, False), (8.0, False)],
+)
+def test_the_pretend_table_seats_a_brick_within_the_stud_capture(offset, home):
+    from robot_loop.adapters.fake.world import World
+    from robot_loop.domain.model import Block
+
+    world = World(blocks=[])
+    kind = world.kinds["yellow_2x4"]
+    lower = Block(kind.colour, "yellow_2x4", -175.0, 520.0, 0.0, kind.height)
+    world.blocks = [lower]
+    landed = world.rest(replace(lower, x=lower.x + offset, top=0.0))
+    if home:
+        assert (landed.x, landed.y) == (lower.x, lower.y)
+        assert landed.top == pytest.approx(lower.top + kind.height)
+    else:
+        assert landed.x == pytest.approx(lower.x + offset)
+        assert landed.top == pytest.approx(lower.top + kind.stud_height + kind.height)
+        assert landed.top - (lower.top + kind.height) > 5
+
+
 def test_an_attended_stack_run_asks_before_each_step_and_builds_the_tower(controller, tmp_path):
     arm = FakeArm(controller)
     arm.scatter(CAL.targets, random.Random(2))

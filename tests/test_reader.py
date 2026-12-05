@@ -52,6 +52,16 @@ def test_bundle_reader_applies_the_newest_label_and_filters(tmp_path):
     assert reader.reviews() == []
 
 
+def test_the_bundle_reader_skips_and_counts_bundles_with_an_unknown_task(tmp_path):
+    publish(tmp_path, episode("a"), episode("b"), episode("c"))
+    for id in ("b", "c"):
+        [path] = [p for p in tmp_path.rglob("episode.json") if p.parent.name == id]
+        path.write_text(path.read_text().replace('"task": "place"', '"task": "reset"'))
+    said = []
+    assert [e.id for e in BundleReader(Folder(tmp_path), say=said.append).episodes()] == ["a"]
+    assert said[-1] == "skipped 2 bundles with task reset"
+
+
 def test_a_label_bundle_never_touches_the_attempts_files(tmp_path):
     judged = episode("a", outcome="not_lifted")
     publish(tmp_path, judged)
