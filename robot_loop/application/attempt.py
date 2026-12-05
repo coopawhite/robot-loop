@@ -7,7 +7,7 @@ from datetime import UTC, datetime
 
 from robot_loop.domain.judge import judge
 from robot_loop.domain.model import Block, Correction, Episode, Target
-from robot_loop.domain.moves import carry_height, explore, plan
+from robot_loop.domain.moves import PICK_HOVER, carry_height, explore, plan
 from robot_loop.domain.policy import Policy
 from robot_loop.domain.servo import (
     NUDGE,
@@ -133,7 +133,7 @@ def attempt(
         answer = send(body, steps[i], moves)
         if answer == "arrived" and i in hovers:
             stage, end = hovers[i]
-            aim = place_aim(aims[stage], grip) if stage == "place" else aims[stage]
+            aim = place_aim(aims[stage], grip, steps[i][4] - steps[PICK_HOVER][4]) if stage == "place" else aims[stage]
             (dx, dy), residual, answer = hover(body, servo, stage, steps[i], aim, moves, looks)
             steps = shift(steps, i + 1, end, dx, dy)
             grip = residual if stage == "pick" else grip

@@ -81,8 +81,10 @@ def shift(moves: list[tuple], start: int, end: int, dx: float, dy: float) -> lis
     return [(m[0] + dx, m[1] + dy, *m[2:]) if start <= i < end else m for i, m in enumerate(moves)]
 
 
-def place_aim(target: tuple[float, float], grip: tuple[float, float] | None) -> tuple[float, float]:
-    """Where the cup goes so the held block lands on target, given the block's offset from the cup measured at the pick."""
+def place_aim(target: tuple[float, float], grip: tuple[float, float] | None, turn: float = 0.0) -> tuple[float, float]:
+    """Where the cup goes so the held block lands on target: `grip` is the block's offset from the cup measured at the
+    pick, and `turn` is the wrist's turn since then in degrees, counter-clockwise seen from above."""
     if grip is None:
         return target
-    return (target[0] - grip[0], target[1] - grip[1])
+    c, s = math.cos(math.radians(turn)), math.sin(math.radians(turn))
+    return (target[0] - (c * grip[0] - s * grip[1]), target[1] - (s * grip[0] + c * grip[1]))

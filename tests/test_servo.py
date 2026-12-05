@@ -15,6 +15,7 @@ from robot_loop.adapters.fake.world import World
 from robot_loop.adapters.robot import calibration, cameras, tool
 from robot_loop.adapters.robot.body import FrameReader
 from robot_loop.adapters.robot.calibration import ToolMarkers
+from robot_loop.application.attempt import attempt
 from robot_loop.application.stack_run import stack_run
 from robot_loop.cmd.run_robot import servo_for
 from robot_loop.domain import log, stack
@@ -82,9 +83,47 @@ def test_shift_moves_only_the_rest_of_the_stage():
     assert shifted[:1] + shifted[3:] == moves[:1] + moves[3:]
 
 
-def test_the_place_aim_takes_off_the_block_offset_in_the_cup():
-    assert place_aim((100.0, 50.0), (1.0, -0.5)) == (99.0, 50.5)
-    assert place_aim((100.0, 50.0), None) == (100.0, 50.0)
+@pytest.mark.parametrize(
+    ("grip", "turn", "aim"),
+    [((1.0, -0.5), 0.0, (99.0, 50.5)), ((1.4, 0.0), 90.0, (100.0, 48.6)), ((1.4, 0.0), 179.0, (101.4, 50.0)),
+     (None, 90.0, (100.0, 50.0))],
+)
+def test_the_place_aim_takes_off_the_block_offset_in_the_cup_turned_with_the_wrist(grip, turn, aim):
+    assert place_aim((100.0, 50.0), grip, turn) == pytest.approx(aim, abs=0.03)
+
+
+class Scripted:
+    """A body that goes where it is sent and sees the cup `off` from there at the first look, then where it is."""
+
+    def __init__(self, off):
+        self.at, self.off, self.looks = None, off, 0
+
+    def move(self, x, y, height, cup, angle):
+        self.at = (x, y)
+        return "arrived"
+
+    def cup_seen(self):
+        self.looks += 1
+        off = self.off if self.looks == 1 else (0.0, 0.0)
+        return Sighting(self.at[0] + off[0], self.at[1] + off[1])
+
+    def look(self):
+        return []
+
+    def snapshot(self):
+        return ""
+
+    def state(self):
+        return {}
+
+
+def test_the_block_offset_measured_at_the_pick_turns_with_the_wrist_to_the_place():
+    brick = Block("yellow", YELLOW, 0.0, 280.0, -89.5, 38.4)
+    target = Target(-200.0, 440.0, 89.5)
+    ep = attempt(Scripted((-1.4, 0.0)), Policy(version=0), brick, target, "fake", servo=S)
+    pick, place = ep.servo[0], ep.servo[1]
+    assert (pick["verdict"], pick["error"]) == (DONE, 1.4)
+    assert place["aim"] == pytest.approx([-200.0 + 1.4, 440.0], abs=0.03)
 
 
 def level_one(controller, servo, markers=True, base_off=(0.0, 0.0)):  # noqa: F811
