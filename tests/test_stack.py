@@ -375,31 +375,54 @@ LAYOUT_SHEET = ((32.3, 585.3), (-387.7, 585.3), (-387.7, 288.3), (32.3, 288.3))
 LAYOUT_BOX = ((-505, 185), (125, 185), (125, 695), (-505, 695))
 
 
+LAYOUT_SIZES = {name: (128.0, 64.0) for name in ("khaki_1", "khaki_2", "yellow_1", "yellow_2")}
+LAYOUT_TOWER = Target(-325.0, 333.0, 0)
+
+
+@pytest.mark.parametrize(
+    ("a", "b", "overlaps"),
+    [
+        (cell.footprint(0, 0, 0, (128, 64)), cell.footprint(140, 0, 0, (128, 64)), False),
+        (cell.footprint(0, 0, 0, (128, 64)), cell.footprint(100, 0, 0, (128, 64)), True),
+        (cell.footprint(0, 0, 0, (128, 64)), cell.footprint(0, 90, 90, (128, 64)), True),
+        (cell.footprint(0, 0, 45, (128, 64)), cell.footprint(85, -85, 45, (128, 64)), False),
+        (cell.footprint(0, 0, 45, (128, 64)), cell.footprint(85, 85, 0, (128, 64)), True),
+    ],
+)
+def test_footprints_overlap_only_when_no_axis_separates_them(a, b, overlaps):
+    assert cell.overlap(a, b) is overlaps
+    assert cell.overlap(b, a) is overlaps
+
+
 @pytest.mark.parametrize("mode", cell.LAYOUTS)
-@pytest.mark.parametrize("seed", range(20))
-def test_a_start_layout_keeps_its_seed_and_every_brick_clear_on_the_sheet(mode, seed):
-    names = ["a", "b", "c", "d"]
-    draw = lambda: cell.layout(mode, names, LAYOUT_SPOTS, (-325.0, 333.0), (LAYOUT_SHEET, LAYOUT_BOX), random.Random(seed))
+@pytest.mark.parametrize("seed", range(40))
+def test_a_start_layout_keeps_its_seed_and_every_footprint_apart_on_the_sheet(mode, seed):
+    def draw():
+        areas = (LAYOUT_SHEET, LAYOUT_BOX)
+        return cell.layout(mode, LAYOUT_SIZES, LAYOUT_SPOTS, LAYOUT_TOWER, areas, random.Random(seed))
+
     bricks = draw()
-    assert bricks == draw() and [b[0] for b in bricks] == names
-    points = [(-325.0, 333.0), *((x, y) for _, x, y, _ in bricks)]
-    assert all(math.dist(p, q) >= stack.CLEAR_MM for p, q in itertools.combinations(points, 2))
+    assert bricks == draw() and [b[0] for b in bricks] == list(LAYOUT_SIZES)
     assert all(-90 <= a <= 90 for *_, a in bricks)
     nearest = [min(LAYOUT_SPOTS, key=lambda s: math.dist((s.x, s.y), (x, y))) for _, x, y, _ in bricks]
     off = max(max(abs(s.x - x), abs(s.y - y)) for s, (_, x, y, _) in zip(nearest, bricks))
     if mode == "fixed":
         assert off == 0
-    elif mode == "jittered":
+        return
+    if mode == "jittered":
         assert 0 < off <= cell.JITTER_MM
-    else:
-        assert all(cell.inside(x, y, area) for _, x, y, _ in bricks for area in (LAYOUT_SHEET, LAYOUT_BOX))
-        assert off > cell.JITTER_MM
+    feet = [cell.footprint(x, y, a, (128, 64)) for _, x, y, a in bricks]
+    tower = cell.footprint(LAYOUT_TOWER.x, LAYOUT_TOWER.y, LAYOUT_TOWER.angle, (128, 64))
+    assert all(cell.inside(x, y, area) for foot in feet for x, y in foot for area in (LAYOUT_SHEET, LAYOUT_BOX))
+    assert not any(cell.overlap(a, b) for a, b in itertools.combinations([tower, *feet], 2))
+    centres = [(LAYOUT_TOWER.x, LAYOUT_TOWER.y), *((x, y) for _, x, y, _ in bricks)]
+    assert all(math.dist(p, q) >= stack.CLEAR_MM for p, q in itertools.combinations(centres, 2))
 
 
 def test_a_layout_with_no_room_says_so():
     with pytest.raises(ValueError, match="no room"):
-        cell.layout("anywhere", ["a", "b"], LAYOUT_SPOTS, (0.0, 0.0), (((0, 0), (90, 0), (90, 90), (0, 90)),),
-                    random.Random(0), tries=50)
+        cell.layout("anywhere", LAYOUT_SIZES, LAYOUT_SPOTS, Target(0.0, 0.0), (((0, 0), (200, 0), (200, 200), (0, 200)),),
+                    random.Random(0), tries=5)
 
 
 @pytest.mark.parametrize(("body_press", "grip"), [(None, 33.4), (12.0, 26.4)])

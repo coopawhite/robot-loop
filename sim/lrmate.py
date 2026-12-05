@@ -444,8 +444,8 @@ def lrmate_batch(
             if layout == "fixed":
                 body.scatter(tower.free, rng)
             else:
-                spot = (tower.spot.x, tower.spot.y)
-                body.set_scene(cell.layout(layout, sorted(body.sim.blocks), tower.free, spot, (sheet, box), rng))
+                sizes = {n: body.sim.kinds[n].footprint for n in sorted(body.sim.blocks)}
+                body.set_scene(cell.layout(layout, sizes, tower.free, tower.spot, (sheet, box), rng))
 
         def publish(t):
             publish_telemetry(sink, t)
