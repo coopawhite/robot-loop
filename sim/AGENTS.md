@@ -21,9 +21,25 @@ Run one from the repo root with `uv run antioch scenario run NAME --no-stream`, 
 - Keep scenarios to wiring and checks. The simulated arm lives in `robot_loop/adapters/isaac/`, and the attempt loop in `robot_loop/application/`.
 - Import Isaac Sim and Antioch modules inside the scenario function, so tests and discovery work on a laptop.
 - Use your own Antioch login and session in the project in `antioch.yaml`, prefer `--no-stream`, and release the session with `uv run antioch session release ID` when your runs end.
-- A new session spends about five minutes compiling shaders before its first camera frame; later runs on it render at once. So start one session per sitting and queue every run on it with `--session ID`, as below. Each run carries its own copy of the synced folders, so code and policy edits reach a warm session; only a `Dockerfile` or `antioch.yaml` change needs a new one.
-- A batch keeps R2 credentials off Antioch: it saves bundles in the run's `bundles.tar.gz`, and `uv run --env-file .env python -m robot_loop.cmd.sync_sim RUN_ID` uploads them.
+- A new session without Kit's cache (below) spends about five minutes compiling shaders before its first camera frame; later runs on it render at once. So start one session per sitting and queue every run on it with `--session ID`, as below. Each run carries its own copy of the synced folders, so code and policy edits reach a warm session; only a `Dockerfile` or `antioch.yaml` change needs a new one.
+- A batch keeps R2 credentials off Antioch: it saves bundles in the run's `bundles.tar.gz`, and `uv run python -m robot_loop.cmd.sync_sim RUN_ID` uploads them.
 - A new or changed scenario updates this table, `docs/specs/sim.md` and the root's "Running the loops".
+- The JSON learner and the network policy share one series of versions in `policies/`. A new policy takes the next number that is free on main, and it runs on Antioch or the arm only once its pull request has merged, so each number names one policy.
+
+## Kit's shader cache
+
+A new session compiles shaders for about five minutes before its first camera frame, unless the image holds Kit's cache. The `Dockerfile` copies `kit-cache/` to `/opt/kit-cache`; git tracks only its `.keep` and ignores the tar, and scenarios with `kit_cache=KIT_CACHE` load the save made on their engine, GPU and driver; with none that matches, Kit compiles as usual. The `robot-loop` R2 bucket keeps the current save under `kit-cache/`. Fetch it before `session new`, or the session's image is built without it:
+
+```bash
+fnox exec -- uv run python -c "import pathlib; from robot_loop.adapters.r2 import R2; k='kit-cache/kit-cache-isaac-sim-6.0.1-nvidia-rtx-pro-6000-blackwell-server-edition-580.178.04.tar'; p=pathlib.Path(k); p.parent.mkdir(exist_ok=True); p.write_bytes(R2().get(k))"
+```
+
+To refresh it after an engine, GPU or driver change, save the cache on a warm session, copy it home and upload it under the same key:
+
+```bash
+uv run antioch service exec -- python3 -c "import antioch; antioch.save_kit_cache('outputs/kit-cache')"
+uv run antioch service cp sim:/workspace/project/outputs/kit-cache/NAME.tar kit-cache/
+```
 
 ## From a stack batch to the next policy
 
@@ -35,7 +51,7 @@ The sim stream runs these from the repo root, signed in to Antioch with your own
    uv run antioch session new --idle-timeout 45m
    ```
 
-1. Run an exploration batch. Each of its `attempts` is a stack run followed by an unstack run around the stack spot and free spots in `calibration/robot.json`, and it uses the newest policy in `policies/`. The seed sets the hidden camera error.
+1. Run an exploration batch. Each of its `attempts` is a stack run followed by an unstack run around the stack spot and free spots in `calibration/robot.json`, and it uses the newest policy in `policies/`. The seed sets the hidden camera error, and `--set policy=policies/vN.json` runs a version other than the newest.
 
    ```bash
    uv run antioch scenario run lrmate_batch --set task=stack --set attempts=60 --set explore_mm=10 --set seed=7 --timeout 75m --no-stream --session SESSION_ID
@@ -46,7 +62,7 @@ The sim stream runs these from the repo root, signed in to Antioch with your own
 2. Publish the batch and keep its rows. This uploads every bundle to R2 and writes `runs/sim/RUN_ID.jsonl`.
 
    ```bash
-   uv run --env-file .env python -m robot_loop.cmd.sync_sim RUN_ID
+   uv run python -m robot_loop.cmd.sync_sim RUN_ID
    ```
 
 3. Train the next version from the batch's bundles. This writes `policies/vN.json`.
@@ -67,7 +83,7 @@ The sim stream runs these from the repo root, signed in to Antioch with your own
    uv run antioch session release SESSION_ID
    ```
 
-6. Open a pull request with `policies/vN.json` and `runs/sim/RUN_ID.jsonl`. Put the run ids, and the stack rate and steps placed at each level for both versions, in its description.
+6. Open a pull request with `policies/vN.json` and `runs/sim/RUN_ID.jsonl`. Put the run ids, and the stack rate and steps placed at each level for both versions, in its description, and add each run's row to `docs/sim-runs.md`.
 
 ## Training and evaluating the network policy
 
@@ -91,7 +107,7 @@ Whoever holds a free Antioch login runs these from the repo root, on one warm se
    uv run antioch scenario download RUN_ID --artifact v1.pt --artifact v1.json --artifact curve.json -o outputs/rl
    ```
 
-3. Evaluate on the full arm. `rl_stack_eval` takes `cycles` (default 10), `seed` (default 1), `policy` (a policy file such as `policies/v1.json`, or `untrained` for a smoke run) and `speed` (default 5). Each cycle takes about a minute per version. The policy file must be in your local `policies/` folder, which every run syncs.
+3. Evaluate on the full arm. `rl_stack_eval` takes `cycles` (default 10), `seed` (default 1), `policy` (a policy file such as `policies/v1.json`, or `untrained` for a smoke run), `tables` (comma-separated table policy files to compare in the same run, such as `policies/v3.json`) and `speed` (default 5). To set it beside the table policy evals, use `--set seed=7 --set cycles=30`. Each cycle takes about a minute per version. The policy file must be in your local `policies/` folder, which every run syncs.
 
    ```bash
    uv run antioch scenario run rl_stack_eval --set cycles=10 --set policy=policies/v1.json --timeout 45m --no-stream --session SESSION_ID

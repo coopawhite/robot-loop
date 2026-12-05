@@ -8,6 +8,8 @@ CONFIG = antioch.SimulationConfig(
     viewport_updates=True,
     extensions=["isaacsim.asset.importer.urdf"],
 )
+# The Dockerfile's Kit cache; a session on another engine, GPU or driver finds no match and compiles its shaders
+KIT_CACHE = "/opt/kit-cache"
 
 
 def build(out, speed=1.0, seed=0):
@@ -23,7 +25,7 @@ def build(out, speed=1.0, seed=0):
     return SimBody(SimCell(), out=out, speed=speed, rng=random.Random(seed))
 
 
-@antioch.scenario(tags=["lrmate", "validation"], capture=False, config=CONFIG)
+@antioch.scenario(tags=["lrmate", "validation"], capture=False, config=CONFIG, kit_cache=KIT_CACHE)
 def lrmate_model_check(run: antioch.ScenarioRun) -> None:
     import json
     from pathlib import Path
@@ -105,7 +107,7 @@ def lrmate_model_check(run: antioch.ScenarioRun) -> None:
     run.add_artifact(path, description="The arm at zero pose from camera A")
 
 
-@antioch.scenario(tags=["lrmate", "validation"], capture=False, config=CONFIG)
+@antioch.scenario(tags=["lrmate", "validation"], capture=False, config=CONFIG, kit_cache=KIT_CACHE)
 def lrmate_cell_check(run: antioch.ScenarioRun) -> None:
     import json
     from pathlib import Path
@@ -181,7 +183,7 @@ def lrmate_cell_check(run: antioch.ScenarioRun) -> None:
         )
 
 
-@antioch.scenario(tags=["lrmate", "touch"], capture=False, config=CONFIG)
+@antioch.scenario(tags=["lrmate", "touch"], capture=False, config=CONFIG, kit_cache=KIT_CACHE)
 def lrmate_touch_moves(run: antioch.ScenarioRun) -> None:
     import numpy as np
 
@@ -297,6 +299,7 @@ def lrmate_batch(
     speed: float = antioch.param(
         5.0, ge=0.5, le=10.0, description="Move speed as a multiple of 100 mm/s"
     ),
+    policy: str = "",
 ) -> None:
     """A batch of single-brick attempts (task place), or of stack runs each followed by an unstack run (task stack)."""
     import random
@@ -319,10 +322,13 @@ def lrmate_batch(
     out = Path("outputs/batch") / run.scenario_run_id
     body = build(out / "shots", speed=speed, seed=seed + 1)
     rng = random.Random(seed)
-    try:
-        policy = local.load_policy(local.latest_policy("policies"))
-    except FileNotFoundError:
-        policy = Policy(version=0)
+    if policy:
+        policy = local.load_policy(policy)
+    else:
+        try:
+            policy = local.load_policy(local.latest_policy("policies"))
+        except FileNotFoundError:
+            policy = Policy(version=0)
     body.camera_error = camera_error(rng)
     rows = out / "runs" / "sim" / f"{run.scenario_run_id}.jsonl"
     sink = local.Folder(out / "telemetry")

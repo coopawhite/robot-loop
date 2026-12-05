@@ -14,6 +14,7 @@ from robot_loop.adapters import block_file
 from robot_loop.adapters.robot import calibration, cameras, vision
 from robot_loop.adapters.robot.body import COLOUR_LOCK, Camera
 from robot_loop.domain.model import BlockKind
+from robot_loop.ports import NoSheet
 
 ROOT = Path(__file__).resolve().parents[1]
 CAL = calibration.load(ROOT / "calibration/robot.json")
@@ -157,7 +158,7 @@ def test_a_missing_or_sheetless_frame_is_refused(which):
     missing = frames.copy()
     missing[which] = None
     for bad in (blank, missing):
-        with pytest.raises(ValueError, match=CAMS[which].name):
+        with pytest.raises(NoSheet, match=CAMS[which].name):
             LOOK(bad)
 
 
@@ -174,16 +175,23 @@ def test_kinds_the_colours_cant_tell_apart_are_refused(extra):
         vision.make_vision(CAL, CAMS, KINDS | {extra.name: extra})
 
 
+KIT_SHEET_TO_WORLD = (
+    11.28,
+    -2.82,
+)  # the kit's sheet frame sits this far from the arm's WORLD
+
+
 def test_the_cube_in_the_real_pictures_is_where_the_kit_found_it():
     cube = BlockKind(
-        "cube", "orange", (56.0, 56.0), 60.0, 0, 0, 0, 0, "", ""
+        "cube", "orange", (56.0, 56.0), 60.0, 0, 0, 0, 0, 0, 0, "", ""
     )  # the flat top inside rounded edges
     grid = vision.plate_grid(CAL)
     bands = {"orange": ((12, 100, 120), (21, 255, 255))}
     pictures = [cv2.imread(str(REAL / f"find_1053_cubes_{s}_raw.jpg")) for s in "AB"]
     views = [vision.view(p, c, CAL, grid, bands) for p, c in zip(pictures, CAMS)]
     ((_, fit),) = vision.find_bricks(views, [cube], CAL, grid)
-    assert math.dist((fit.x, fit.y), (-68.0, 426.0)) < 5.0
+    kit = (-68.0 + KIT_SHEET_TO_WORLD[0], 426.0 + KIT_SHEET_TO_WORLD[1])
+    assert math.dist((fit.x, fit.y), kit) < 5.0
 
 
 def shot(name):
@@ -208,34 +216,38 @@ def test_the_real_scatter_shows_two_bricks_of_each_kind_standing_on_the_sheet():
     )
 
 
+CUP_MM = (
+    -2.41,
+    -3.80,
+)  # the cup tip from the flange axis, in the flange frame at R 0 (#58)
+
+
+def centre(brick: dict) -> tuple[float, float]:
+    """A measured brick's centre: its x and y, plus the cup's offset turned by R when they are the flange's."""
+    if "r" not in brick:
+        return brick["x"], brick["y"]
+    r = math.radians(brick["r"])
+    c, s = math.cos(r), math.sin(r)
+    return brick["x"] + c * CUP_MM[0] - s * CUP_MM[1], brick["y"] + s * CUP_MM[
+        0
+    ] + c * CUP_MM[1]
+
+
 def expected(bricks: list[dict]) -> list[dict]:
     """The bricks the cameras should report from a shot's measured bricks: each tower's top one, with its top height."""
     height = {k.name.rsplit("_", 1)[0]: k.height for k in KINDS.values()}
     out = []
     for b in bricks:
-        below = [
-            o
-            for o in bricks
-            if math.dist((o["x"], o["y"]), (b["x"], b["y"])) < 30
-            and o["level"] <= b["level"]
-        ]
-        if all(
-            o["level"] <= b["level"]
-            for o in bricks
-            if math.dist((o["x"], o["y"]), (b["x"], b["y"])) < 30
-        ):
-            out.append({**b, "top": sum(height[o["kind"]] for o in below)})
+        here = [o for o in bricks if math.dist(centre(o), centre(b)) < 30]
+        if all(o["level"] <= b["level"] for o in here):
+            out.append(
+                {**b, "centre": centre(b), "top": sum(height[o["kind"]] for o in here)}
+            )
     return out
 
 
-TOUCHED_WITH_THE_FLANGE = {
-    "yellow_1",
-    "shuffle_00",
-}  # #58: touched x and y may carry the cup's offset from the flange
 MEASURED = [
-    pytest.param(s, marks=pytest.mark.xfail(strict=True, reason="#58"))
-    if s.name in TOUCHED_WITH_THE_FLANGE
-    else s
+    s
     for s in SHOTS
     if isinstance(json.loads((s / "positions.json").read_text()).get("bricks"), list)
 ]
@@ -247,9 +259,9 @@ def test_each_measured_real_shot_reports_its_bricks_within_5_mm(folder):
     blocks = LOOK(shot(folder.name))
     assert len(blocks) == len(want)
     for w in want:
-        b = nearest(blocks, w["x"], w["y"])
+        b = nearest(blocks, *w["centre"])
         assert b.kind == w["kind"]
-        assert math.dist((b.x, b.y), (w["x"], w["y"])) < 5.0
+        assert math.dist((b.x, b.y), w["centre"]) < 5.0
         assert abs(b.top - w["top"]) < 5.0
 
 

@@ -1,6 +1,6 @@
 # Telemetry pipeline
 
-Every finished attempt is published as a bundle in R2, and Cloudflare turns it into tables and an AI review. When `ALLOY_API_KEY` is set, the same attempt's recording is also pushed to Alloy Storage. Each sink receives the whole bundle on its own, and the attempt is saved locally when any remote sink fails. The domain only calls `publish_telemetry`; everything after the upload runs in Cloudflare and Alloy.
+Every finished attempt is published as a bundle in R2, and Cloudflare turns it into tables and an AI review. When `ALLOY_API_KEY` is set, the same attempt's recording is also pushed to Alloy Storage. R2 is the source of truth and receives each bundle first. If R2 fails, the attempt is saved locally. A failure from Alloy is logged with the sink's name and never raised, so Alloy cannot block R2, the backfill or an attempt. The domain only calls `publish_telemetry`; everything after the upload runs in Cloudflare and Alloy.
 
 ```text
 body finishes an attempt
@@ -14,7 +14,9 @@ body finishes an attempt
   -> agents and the trainer query with Basin SQL
 ```
 
-Alloy receives `episode.mcap` and `metadata.json` (the episode row) at path `robot-loop/<episode_id>`, under `uploads/sdk-uploads/`, through the Storage SDK. Pictures stay in R2. [query.md](query.md) covers both readers.
+Alloy receives `episode.mcap` and `metadata.json` (the episode row) at path `robot-loop/<episode_id>`, under `uploads/sdk-uploads/`, through the Storage SDK. Pictures reach Alloy inside the mcap and are not uploaded on their own. SDK and S3 calls time out after 10 s and make at most 2 attempts. A path that holds `metadata.json` but no `episode.mcap` gets only the missing recording, and a conflict on a complete recording counts as done.
+
+On the real arm, `run_robot` writes R2 inline and pushes each bundle to Alloy on a background thread, so an attempt never waits on Alloy. Its queue holds at most 8 recordings and logs each episode id it drops. `run_robot` closes the thread before the cameras, waits at most 30 s, and logs the episode ids still unsent. Pictures are never queued. [query.md](query.md) covers both readers.
 
 ## The bundle
 
@@ -50,20 +52,20 @@ The Worker sends a failed attempt's prompt and its after picture to the vision m
 
 | Who | Needs | Where it lives |
 |---|---|---|
-| Laptops and Alastair's robot laptop | R2 access key for the bucket | `.env`, never committed; see `.env.example` |
-| Laptops and Alastair's robot laptop | Alloy API key, when attempts should also land in Alloy | `ALLOY_API_KEY` in `.env`, never committed; see `.env.example` |
-| Antioch scenarios | nothing; a batch saves its bundles as the run's artifact and `robot_loop/cmd/sync_sim.py` uploads them from a laptop | the laptop's `.env` |
+| Laptops and Alastair's robot laptop | R2 access key for the bucket | `fnox.toml`. An optional `.env` fills a gap and is never committed; see `.env.example` |
+| Laptops and Alastair's robot laptop | Alloy API key, when attempts should also land in Alloy | `ALLOY_API_KEY` in `fnox.toml`. Uploads go to `https://data.usealloy.ai` unless `ALLOY_DATA_URL` is set |
+| Antioch scenarios | nothing; a batch saves its bundles as the run's artifact and `robot_loop/cmd/sync_sim.py` uploads them from a laptop | the laptop's fnox secrets |
 | The Worker | nothing; it uses its R2, AI and stream bindings | `pipeline/wrangler.jsonc` |
-| Agents querying tables | a token with Basin SQL read, Basin Catalog read and R2 read | `WRANGLER_BASIN_SQL_AUTH_TOKEN` in `.env` |
-| The catalog sinks and `setup.sh` | a token with Pipelines, Workers R2 Data Catalog and Workers R2 Storage edit, which the sinks write the tables with and the script drops them with | `WRANGLER_BASIN_SQL_AUTH_TOKEN` in `.env` |
+| Agents querying tables | a token with Basin SQL read, Basin Catalog read and R2 read | `WRANGLER_BASIN_SQL_AUTH_TOKEN` in `fnox.toml` |
+| The catalog sinks and `setup.sh` | a token with Pipelines, Workers R2 Data Catalog and Workers R2 Storage edit, which the sinks write the tables with and the script drops them with | `WRANGLER_BASIN_SQL_AUTH_TOKEN` in `fnox.toml` |
 | Whoever deploys the Worker | a Wrangler login or token with Workers Scripts edit and Queues edit on the robot-loop account | their own Wrangler sign-in |
 
 ## Operating it
 
-- `scripts/cloudflare/setup.sh all` builds everything in the signed-in Wrangler account. `scripts/cloudflare/setup.sh sinks` drops the four `robot.*` tables and recreates the sinks and pipelines, which make the tables again. A change to the pipeline SQL or the catalog token needs it, because neither can be changed in place and a catalog sink can't write to a table that exists. `scripts/cloudflare/setup.sh streams` recreates the streams from `pipeline/schemas/` and then runs `sinks`; its new stream ids go into `pipeline/wrangler.jsonc` before the Worker deploys.
-- After `sinks` or `streams`, `replay_raw` rebuilds every row, and the distinct episodes per source in `robot.episodes` should match the episode manifests under R2 `raw/<source>/`. Reviews are written again by Workers AI, so their text changes.
-- `uv run --env-file .env python -m robot_loop.cmd.upload_bundles FOLDER` uploads bundles saved locally while the network was down.
-- `uv run --env-file .env python -m robot_loop.cmd.replay_raw` sends every raw bundle through the pipeline again, by rewriting each manifest in place. R2 `raw/` is the source of truth, so the tables can always be rebuilt from it.
+- `scripts/cloudflare/setup.sh all` builds everything in the signed-in Wrangler account. `scripts/cloudflare/setup.sh sinks` recreates the sinks and pipelines, which a change to the pipeline SQL or the catalog token needs because neither can be changed in place. `scripts/cloudflare/setup.sh streams` recreates the streams from `pipeline/schemas/` and then runs `sinks`; its new stream ids go into `pipeline/wrangler.jsonc` before the Worker deploys.
+- A catalog sink makes its table and can't write to one that exists. So each of the three stops before deleting anything while a `robot.*` table exists, unless it is given `--drop-tables`, which purges all four tables. It also stops when it can't list the tables or a table fails to drop.
+- R2 `raw/` is the source of truth. After a drop, `uv run python -m robot_loop.cmd.replay_raw` rebuilds every table by rewriting each manifest in place, and the distinct episodes per source in `robot.episodes` should match the episode manifests under R2 `raw/<source>/`, leaving out the `labels/` manifests. Reviews are written again by Workers AI, so their text changes.
+- `uv run python -m robot_loop.cmd.upload_bundles FOLDER` uploads bundles saved locally while the network was down. It and `sync_sim` carry on past a failed bundle, print how many failed, and exit 1 when any did.
 - `pnpm --dir pipeline exec wrangler tail robot-loop-pipeline` shows the Worker processing each batch.
 
 ## Checks

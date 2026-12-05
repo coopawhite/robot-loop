@@ -6,6 +6,8 @@ A FANUC LR Mate 200iC/5L picks and places coloured blocks, and learns from its o
 
 Only Alastair's own Claude, the one working with him at the arm laptop, may move the real arm or talk to the robot at `192.168.1.10`, and only when Alastair asks it to in that session, with the controller in T1 and Alastair at the pendant holding the deadman and the e-stop in reach. No other agent or stream moves the arm or talks to `192.168.1.10`. Alastair starts every unattended (`--auto`) run himself. Agents write and test robot code against `vendor/lr_mate_starter/python/fake_robot.py`, which listens on `127.0.0.1:8080`.
 
+Only Alastair's Claude, on the arm PC, opens camera devices. Every other agent runs `look`, `run_robot` and the arm skills against saved pictures, such as `tests/fixtures/arm/` or a shots folder, and never against a device number, because on a laptop device 0 or 1 is its own webcam. `look` with no `--cameras` opens the devices in the camera files, so always pass picture files.
+
 ## Where code goes
 
 The code is one package, `robot_loop/`, in the ports-and-adapters layers of the Go services in the monorepo. Each layer may import only the layers beneath it, and `tests/test_architecture.py` enforces it.
@@ -30,7 +32,7 @@ To decide where new code goes, ask two questions. Does it talk to the outside wo
 - Write each thing as it is: no dead code, no commented-out code, no "previously" notes, no flags kept for old behaviour.
 - Test the code, not the data. Each rule gets one test, parametrized for its cases. A test that guards a failure must fail when the code it guards is broken. Don't write tests that restate a config or data file.
 - Python 3.12, `uv` for dependencies, `ruff` for lint and format, `pytest` for tests. In `pipeline/`, `pnpm`, `vitest` and `tsc`.
-- Data is append-only. Attempts, labels and reviews are never edited; a correction is a new row. Stream schemas can't change in place, so a schema change goes through `scripts/cloudflare/setup.sh streams`.
+- Data is append-only. Attempts, labels and reviews are never edited; a correction is a new row. Stream schemas can't change in place, so a schema change goes through `scripts/cloudflare/setup.sh streams --drop-tables` and then `replay_raw`.
 - Never commit `.env`, keys or tokens, and never print them.
 
 ## How changes land
@@ -62,7 +64,7 @@ A pull request that adds or changes a command, a scenario, a calibration file, a
 
 ## Running the loops
 
-Each loop below is a list of commands to run in order from the repo root after `uv sync`. Run commands that read `.env` with `uv run --env-file .env`.
+Each loop below is a list of commands to run in order from the repo root after `uv sync`. Commands that publish or query load secrets from `fnox.toml`.
 
 ### The fake arm
 
@@ -84,7 +86,7 @@ uv run antioch session new --idle-timeout 45m
 uv run antioch scenario run lrmate_cell_check --no-stream --session SESSION_ID
 uv run antioch scenario run lrmate_batch --set task=stack --no-stream --timeout 1h --session SESSION_ID
 uv run antioch session release SESSION_ID
-uv run --env-file .env python -m robot_loop.cmd.sync_sim RUN_ID
+uv run python -m robot_loop.cmd.sync_sim RUN_ID
 ```
 
 `lrmate_cell_check` must pass before a batch is worth running. `lrmate_batch` saves its bundles in the run's `bundles.tar.gz`, and `sync_sim` takes the `RUN_ID` of that run, uploads the bundles to R2 and keeps the episode rows in `runs/sim/`. `sim/AGENTS.md` lists the scenarios, and `docs/specs/sim.md` lists their checks.
@@ -101,8 +103,8 @@ uv run antioch scenario run rl_stack_eval --set cycles=10 --set policy=policies/
 Anyone may run it. It reads the attempts' bundles from R2, so the batches must have synced first. `robot.episodes` carries the stack columns only once #17's stream rebuild has run, so stack training reads `--from r2`.
 
 ```bash
-uv run --env-file .env python -m robot_loop.cmd.train --from r2
-uv run --env-file .env python -m robot_loop.cmd.report --from r2
+uv run python -m robot_loop.cmd.train --from r2
+uv run python -m robot_loop.cmd.report --from r2
 ```
 
 `train` writes the next `policies/vN.json`, weighting real attempts above simulated ones. `report --from r2 --chart runs/stack-chart.png` also writes the pitch chart, a PNG with the stack rate per policy version for each source and step success per level for the newest two versions of each source. `report` prints success per source and policy version, then a table of the stack rate and placed steps per level for each version. A version is better when its stack rate beats the one before it from the same source. Commit the new policy file in a pull request. `sim/AGENTS.md` shows how to train from one sim batch's bundles with `--from local`, and how to evaluate the result.
@@ -114,26 +116,26 @@ Only Alastair's Claude, at the arm laptop, runs these, and only when Alastair as
 ```bash
 uv run python -m robot_loop.cmd.look --cameras 1,2
 uv run python -m robot_loop.cmd.camera_pose --camera cam_a
-uv run --env-file .env python -m robot_loop.cmd.run_robot --policy policies/vN.json --suite test --task stack --address 192.168.1.10 --calibration calibration/robot.json --cameras 1,2
+uv run python -m robot_loop.cmd.run_robot --policy policies/vN.json --suite test --task stack --address 192.168.1.10 --calibration calibration/robot.json --cameras 1,2
 ```
 
-`look` prints the blocks the webcams see and never talks to the controller. `camera_pose` refits a camera to the A3 sheet's markers whenever a camera has moved. The `run_robot` command above is the attended run: it shows each attempt's moves and waits for `yes`, then shows the judged outcome. After an attended run goes well, Alastair starts the same command with `--auto` himself, and the arm then resets itself between attempts. An unattended stack run cycles a stack run and an unstack run, and `--n` sets the number of cycles.
+`look` prints the blocks the webcams see and never talks to the controller. Dry runs on any other machine pass pictures instead, as in `--cameras tests/fixtures/arm/scatter/cam_a.jpg,tests/fixtures/arm/scatter/cam_b.jpg`. `camera_pose` refits a camera to the A3 sheet's markers whenever a camera has moved. The `run_robot` command above is the attended run: it shows each attempt's moves and waits for `yes`, then shows the judged outcome. After an attended run goes well, Alastair starts the same command with `--auto` himself, and the arm then resets itself between attempts. An unattended stack run cycles a stack run and an unstack run, and `--n` sets the number of cycles.
 
 Between steps the arm moves to the park pose in `calibration/robot.json`, where it is clear of every camera, so the judge sees the whole table. `uv run python -c "open('runs/robot/STOP', 'w').close()"` ends an unattended run after the current attempt or cycle, and the file must be deleted before the next run. Every command here is one line, so it runs in PowerShell on the arm laptop. Attempts land in `runs/robot/` and are published to R2, or kept in `runs/robot/telemetry/` for `upload_bundles` when the upload fails.
 
 ### Publishing and the tables
 
-Every attempt is a bundle in the `robot-loop` R2 bucket, and the pipeline Worker turns each bundle into rows in `robot.episodes`, `robot.frames` and `robot.reviews`. Commands that publish read `R2_*` and `WRANGLER_BASIN_SQL_AUTH_TOKEN` from `.env`, and `ALLOY_API_KEY` adds a push to Alloy.
+Every attempt is a bundle in the `robot-loop` R2 bucket, and the pipeline Worker turns each bundle into rows in `robot.episodes`, `robot.frames` and `robot.reviews`. Commands that publish read `R2_*`, `WRANGLER_BASIN_SQL_AUTH_TOKEN` and `ALLOY_API_KEY` from `fnox.toml`. `ALLOY_API_KEY` adds a best-effort push to Alloy that never blocks R2 and runs off the arm's attempt loop.
 
 ```bash
-uv run --env-file .env python -m robot_loop.cmd.upload_bundles runs/robot/telemetry
-uv run --env-file .env python -m robot_loop.cmd.query "SELECT outcome, count(*) AS n FROM robot.episodes GROUP BY outcome"
+uv run python -m robot_loop.cmd.upload_bundles runs/robot/telemetry
+uv run python -m robot_loop.cmd.query "SELECT outcome, count(*) AS n FROM robot.episodes GROUP BY outcome"
 ```
 
 Alastair's kit (`realarm`) runs and #37 step folders are turned into one session recording on a laptop with the keys, after the folders are copied over from the arm laptop:
 
 ```bash
-uv run --env-file .env python -m robot_loop.cmd.import_kit FOLDER... [--attach TOUCH2.LS] --upload
+uv run python -m robot_loop.cmd.import_kit FOLDER... [--attach TOUCH2.LS] --upload
 ```
 
 R2 holds the raw bundles, Basin answers SQL over the tables, and Alloy imports the same bundles and explains why failures happen. `docs/specs/pipeline.md` and `docs/specs/query.md` hold the contracts, and the `failure-analysis` skill combines Basin and Alloy.
@@ -144,4 +146,4 @@ Run `uv sync`, then `uv run antioch auth login` and `uv run antioch auth switch 
 
 ## Data and Alloy
 
-Every attempt is published to the `robot-loop` R2 bucket and lands in the `robot.episodes`, `robot.frames` and `robot.reviews` tables (`docs/specs/pipeline.md`). Query them with `uv run --env-file .env python -m robot_loop.cmd.query "<SQL>"`. Alloy imports the same bundles and explains why failures happen; its MCP server, `alloy` in `.mcp.json` and `.codex/config.toml`, needs one sign-in per person (`/mcp` in Claude Code, `codex mcp login alloy` in Codex). The `failure-analysis` skill combines the two.
+Every attempt is published to the `robot-loop` R2 bucket and lands in the `robot.episodes`, `robot.frames` and `robot.reviews` tables (`docs/specs/pipeline.md`). Query them with `uv run python -m robot_loop.cmd.query "<SQL>"`. Secrets come from `fnox.toml`. Alloy imports the same bundles and explains why failures happen; its MCP server, `alloy` in `.mcp.json` and `.codex/config.toml`, needs one sign-in per person (`/mcp` in Claude Code, `codex mcp login alloy` in Codex). The `failure-analysis` skill combines the two.

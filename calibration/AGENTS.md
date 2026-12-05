@@ -13,4 +13,6 @@ Measured facts about the cell, as JSON files that the arm, the pretend arm and t
 
 - Change a file only with a measurement or a command that writes it, and say in the pull request what was measured.
 - A change to the shape of `robot.json` updates `robot.example.json`, `fake.json`, `robot_loop/adapters/robot/calibration.py` and the tests together.
+- A shift of the sheet in WORLD moves `sheet_to_world` in `robot.json` and both camera files' `position_mm` and `look_at_mm` by the same amount, so the cameras keep their place over the sheet.
+- The arm-placed brick shots in `tests/fixtures/arm/` check the sheet against the arm's WORLD to 5 mm. Anyone may run the check: `uv run pytest -q tests/test_vision.py -k measured`.
 - `antioch.yaml` syncs `robot.json` and `cameras/` into the simulator, so a change here changes the next sim run.

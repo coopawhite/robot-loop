@@ -1,34 +1,46 @@
 """Runs a policy version on the arm and publishes every attempt.
 
-uv run --env-file .env python -m robot_loop.cmd.run_robot --policy policies/v0.json --suite test --cameras 0,1 [--auto]
+uv run python -m robot_loop.cmd.run_robot --policy policies/v0.json --suite test --cameras 0,1 [--auto]
     [--task place|stack|unstack]
 The default address is the pretend controller; the operator passes the real controller's address.
 """
 
 import argparse
-import atexit
+import json
 import random
+import time
+from contextlib import ExitStack
 from datetime import UTC, datetime
 from pathlib import Path
 
 from robot_loop.adapters import block_file, local
+from robot_loop.adapters.alloy import upload_recording
 from robot_loop.adapters.robot import calibration
 from robot_loop.adapters.robot.body import CAMERA_NAMES, Camera, RobotBody
-from robot_loop.application.robot_run import run, run_auto, run_stack, run_stack_auto
+from robot_loop.application.attempt import CameraLost
+from robot_loop.application.publish import Later
+from robot_loop.application.robot_run import (
+    Steady,
+    run,
+    run_auto,
+    run_stack,
+    run_stack_auto,
+)
 from robot_loop.cmd import wiring
 from robot_loop.domain import stack
 
 SUITES = {"test": (10, 0.0), "learn": (20, 10.0)}  # attempts and exploration in mm
 LOOPBACK = ("127.", "localhost")
+CLOSE_WAIT = 30  # seconds to let queued Alloy uploads finish at exit
 
 
 def source_for(address: str) -> str:
     return "fake" if address.startswith(LOOPBACK) else "robot"
 
 
-def remote_sink():
+def remote_sink(later):
     try:
-        return wiring.remote()
+        return wiring.remote(later)
     except Exception as e:  # noqa: BLE001 - missing keys or a missing package both mean no upload
         print(f"No R2 upload ({type(e).__name__}); attempts are saved locally.")
         return None
@@ -56,36 +68,58 @@ def main():
     cal = calibration.load(cal_path)
     default_n, explore_mm = SUITES[a.suite]
     body = RobotBody(a.address, cal, [Camera(s, n) for s, n in zip([s for s in a.cameras.split(",") if s], CAMERA_NAMES)], a.out / "images")
-    atexit.register(body.close)
-    policy, source, rng = local.load_policy(a.policy), source_for(a.address), random.Random(a.seed)
-    keep = lambda ep: local.append_rows(a.out / f"{datetime.now(UTC):%Y-%m-%d}.jsonl", [ep])
-    sinks = (remote_sink(), local.Folder(a.out / "telemetry"))
-    batch_id = f"robot-{datetime.now(UTC):%Y%m%d-%H%M%S}"
-    stop = a.out / "STOP"
+    with ExitStack() as exits:
+        exits.callback(body.close)
+        later = Later(upload_recording)
+        exits.callback(later.close, CLOSE_WAIT)
+        policy, source, rng = local.load_policy(a.policy), source_for(a.address), random.Random(a.seed)
+        interrupted = a.out / "interrupted.jsonl"
 
-    if a.task == "place":
-        args = (body, policy, cal.targets, a.n or default_n, explore_mm, source, rng, keep, *sinks)
-        if a.auto:
-            print(f"Create {stop} to stop after the current attempt.")
-            done = run_auto(*args, batch_id=batch_id, stopped=stop.exists)
-        else:
-            done = run(*args, batch_id=batch_id)
-        print(f"\n{sum(ep.reward for ep in done)} of {len(done)} attempts placed.")
-        return
+        def audit(record):
+            interrupted.parent.mkdir(parents=True, exist_ok=True)
+            with interrupted.open("a") as f:
+                f.write(json.dumps(record) + "\n")
+            print(f"  The moves made before the camera was lost are in {interrupted}.")
 
-    if cal.stack is None:
-        ap.error(f"{cal_path} has no stack spot")
-    tower = stack.Tower(stack.ORDER, cal.stack, cal.targets, block_file.load(), cal.park)
-    if a.auto:
-        print(f"Create {stop} to stop after the current stack and unstack cycle.")
-        done = run_stack_auto(body, policy, tower, a.n or 1, explore_mm, source, rng, keep, *sinks,
-                              batch_id=batch_id, stopped=stop.exists)
-    else:
-        placed = stack.ORDER if a.task == "unstack" else ()
-        done = run_stack(body, policy, tower, a.task, placed, explore_mm, source, rng, keep, *sinks, batch_id=batch_id)
-    print(f"\n{sum(ep.reward for ep in done)} of {len(done)} steps placed.")
-    if any(ep.task == "stack" for ep in done):
-        print(f"{stack.stack_rate(done, len(tower.order)):.0%} of stack runs built the tower.")
+        body = Steady(body, input, print, a.auto, time.sleep, audit)
+        kept = []
+
+        def keep(ep):
+            kept.append(ep)
+            local.append_rows(a.out / f"{datetime.now(UTC):%Y-%m-%d}.jsonl", [ep])
+
+        sinks = (remote_sink(later), local.Folder(a.out / "telemetry"))
+        batch_id = f"robot-{datetime.now(UTC):%Y%m%d-%H%M%S}"
+        stop = a.out / "STOP"
+
+        if a.task != "place" and cal.stack is None:
+            ap.error(f"{cal_path} has no stack spot")
+        try:
+            if a.task == "place":
+                args = (body, policy, cal.targets, a.n or default_n, explore_mm, source, rng, keep, *sinks)
+                if a.auto:
+                    print(f"Create {stop} to stop after the current attempt.")
+                    run_auto(*args, batch_id=batch_id, stopped=stop.exists)
+                else:
+                    run(*args, batch_id=batch_id)
+            else:
+                tower = stack.Tower(stack.ORDER, cal.stack, cal.targets, block_file.load(), cal.park)
+                if a.auto:
+                    print(f"Create {stop} to stop after the current stack and unstack cycle.")
+                    run_stack_auto(body, policy, tower, a.n or 1, explore_mm, source, rng, keep, *sinks,
+                                   batch_id=batch_id, stopped=stop.exists)
+                else:
+                    placed = stack.ORDER if a.task == "unstack" else ()
+                    run_stack(body, policy, tower, a.task, placed, explore_mm, source, rng, keep, *sinks, batch_id=batch_id)
+        except CameraLost as e:
+            if e.moved:
+                print(f"\nStopped: {e}. The arm moved during this step, which is left unjudged. The cup may still hold a brick;"
+                      " run CUP_OFF.bat in the arm kit to release it.")
+            else:
+                print(f"\nStopped: {e}. The arm didn't move after the cameras last looked.")
+        print(f"\n{sum(ep.reward for ep in kept)} of {len(kept)} {'attempts' if a.task == 'place' else 'steps'} placed.")
+        if any(ep.task == "stack" for ep in kept):
+            print(f"{stack.stack_rate(kept, len(stack.ORDER)):.0%} of stack runs built the tower.")
 
 
 if __name__ == "__main__":
