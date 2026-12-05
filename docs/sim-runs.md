@@ -34,6 +34,10 @@ One row per `lrmate_batch` stack run on Antioch, in the order the runs started. 
 - v8 is the RL network policy (#149).
 - v9 builds on v7, trained from the seven seed-7 exploration batches. Its pick corrections are (-3.91, -8.07) mm for `khaki_tall_2x4` and (-1.56, -6.16) mm for `yellow_2x4`, and it has the first place correction at yellow level 3.
 
+## What limits the stack rate
+
+Seating, not picking, limits the stack rate. In batch 37336770 (v7, 5 mm exploration), every level-0 step placed its brick and only one pick failed to lift, but 58 of the 61 failures were `not_seated`: the brick came down on the target and rests flat on the studs, 6.8 mm high. Every brick that seated was within 1.0 mm of the brick below it, so the sim seats a brick only inside a window of about 1 mm. Perception measured the real arm's stud capture at about 4.75 mm (#54), and the sim sets each brick down above the studs without the cup's push, so the sim probably understates the success at levels 1 to 3.
+
 ## Changes on main between runs
 
 - #24 (01:44) trains place corrections per `kind@level` with `press`. v1 predates it, and v2 uses it.
