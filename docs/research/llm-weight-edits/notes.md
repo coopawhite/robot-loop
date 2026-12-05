@@ -1,6 +1,16 @@
 # Can an LLM weight edit beat gradient retraining?
 
-The comparison is blocked. There is a trained checkpoint to start from, but the shared Antioch session was serving another run. Issue #159 stopped before sending a proposal or consuming simulator episodes (`n=0` for both new arms). An effect and interval cannot be estimated.
+A single predefined weight edit reached 256/256 analytic grips (95% Wilson 98.5–100%), versus 242/256 for one ordinary PPO update (94.5%, 91.0–96.7%). Starting v8 scored 109/256 (42.6%, 36.7–48.7%). The zero-correction v0 control also reached 256/256. The edit removes the learned lateral pick correction for a camera distribution with zero mean error. Its gain over PPO was 14 paired wins and zero losses (+5.47 percentage points, exact two-sided McNemar p=0.000122). This proxy evaluates grip geometry only. A separate API editor, seating, and complete towers remain untested.
+
+Both arms loaded the same v8 bytes. One batch of 64 sampled v8 actions on development seeds 0–63 supplied the gradient update and failure counts. The edit was fixed from the camera specification without tuning. The 256 held-out seeds 10000–10255 were identical across all four arms. One update and one training seed limit the comparison. The external API call was blocked before sending any data. The proposal was authored in this chat.
+
+Run from the repository root with PyTorch installed:
+
+```bash
+PYTHONPATH=. python docs/research/llm-weight-edits/probe.py
+```
+
+[Per-seed scores, proposal, checkpoint hash and failure counts](probe.json). To prepare an Antioch confirmation, add `--export-dir policies/probe159` to create fresh scratch checkpoints. After slot handoff, use the existing `rl_stack_eval` scenario with camera `look`, seed 159, policy `policies/probe159/edit.json`, and tables `policies/probe159/gradient.json`. It includes v0 automatically. The full-arm placement and tower verdicts remain open.
 
 ## Archived baselines
 
