@@ -73,7 +73,7 @@ def main():
 
     if cal.stack is None:
         ap.error(f"{cal_path} has no stack spot")
-    tower = stack.Tower(stack.ORDER, cal.stack, cal.targets, block_file.load())
+    tower = stack.Tower(stack.ORDER, cal.stack, cal.targets, block_file.load(), cal.park)
     if a.auto:
         print(f"Create {stop} to stop after the current stack and unstack cycle.")
         done = run_stack_auto(body, policy, tower, a.n or 1, explore_mm, source, rng, keep, *sinks,

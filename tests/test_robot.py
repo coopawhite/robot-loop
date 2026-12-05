@@ -676,3 +676,32 @@ def test_a_move_whose_register_write_the_controller_ignores_is_rejected_before_t
         assert bot.get_reg(10) == 0 and bot.position() == start
     finally:
         srv.shutdown()
+
+
+def test_a_stack_run_parks_the_empty_cup_before_every_look(controller):
+    from robot_loop.adapters.fake.body import FakeBody
+    from robot_loop.adapters.fake.world import World
+    from robot_loop.application.stack_run import stack_run
+    from robot_loop.domain import stack
+
+    calls = []
+
+    class Recording(FakeBody):
+        def move(self, *to):
+            calls.append(("move", to[:3]))
+            return super().move(*to)
+
+        def look(self):
+            calls.append(("look",))
+            return super().look()
+
+    rng = random.Random(2)
+    body = Recording(World(blocks=[], rng=rng), controller)
+    tower = stack.Tower(stack.ORDER, CAL.stack, CAL.targets, block_file.load(), CAL.park)
+    body.scatter(tower.free, rng)
+    steps, placed, why = stack_run(body, Policy(version=0), tower, "stack", (), "fake", lambda t: None, rng, say=lambda _: None)
+    assert (placed, why) == (stack.ORDER, "")
+    looks = [i for i, c in enumerate(calls) if c == ("look",)]
+    after_moves = [i for i in looks if i and calls[i - 1][0] == "move"]
+    assert len(after_moves) == len(steps) == 4
+    assert all(calls[i - 1][1][:2] == CAL.park[:2] for i in after_moves)

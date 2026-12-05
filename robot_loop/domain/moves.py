@@ -59,6 +59,15 @@ def plan(
     ]
 
 
+def parked(moves: list[tuple], park: tuple[float, float, float] | None) -> list[tuple]:
+    """The moves, then the empty cup to the park pose, raised to the last move's height when the park is lower."""
+    if park is None:
+        return moves
+    x, y, height = park
+    *_, last_height, _, angle = moves[-1]
+    return [*moves, (x, y, max(height, last_height), CUP_OFF, angle)]
+
+
 def explore(c: Correction, mm: float, rng: random.Random) -> Correction:
     if mm <= 0:
         return c
