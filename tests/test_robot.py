@@ -1174,6 +1174,30 @@ def test_forever_mode_waits_for_the_controller_and_stops_on_the_stop_file_while_
     assert slept == [robot_run.READY_POLL_S] * (stop_after or 3)
 
 
+def test_forever_mode_moves_a_seen_khaki_off_the_spot_of_a_crowded_cell_with_no_record_then_stacks(controller, tmp_path):
+    arm = FakeArm(controller)
+    arm.world.blocks = [  # the cell the cameras saw at the 07:23 restart, where no place kept GAP_MM
+        Block("yellow", "yellow_2x4", -102.0, 371.7, -16.8, 38.4),
+        Block("yellow", "yellow_2x4", -257.0, 480.4, -16.4, 38.4),
+        Block("khaki", "khaki_tall_2x4", -74.1, 480.5, 13.4, 76.8),
+        Block("khaki", "khaki_tall_2x4", -324.0, 335.6, -1.6, 76.8),
+    ]
+    from robot_loop.domain import reset
+
+    step = reset.next_move(arm.world.blocks, *forever_cell(), random.Random(1))
+    assert (step.block, step.level) == (arm.world.blocks[3], 0)
+    done, why = robot_run.run_stack_forever(
+        arm, Policy(version=0), *forever_cell(), 1, 0.0, "fake", random.Random(4), lambda ep: None, None,
+        Folder(tmp_path), say=lambda _: None,
+    )
+    off_spot = [
+        ep for ep in done
+        if ep.task == "reset" and math.dist((ep.block.x, ep.block.y), (CAL.stack.x, CAL.stack.y)) < stack.ON_SPOT_MM
+    ]
+    assert why == "" and [(ep.block.kind, ep.outcome) for ep in off_spot] == [("khaki_tall_2x4", "placed")]
+    assert [ep.task for ep in done if ep.task == "stack"] == ["stack"] * 4
+
+
 class BlindToTheSpot(FakeArm):
     """Cameras that miss every brick within 80 mm of the stack spot."""
 

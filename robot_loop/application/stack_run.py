@@ -188,6 +188,8 @@ def reset_run(
         else:
             step = reset.next_move(seen, tower, area, rng, skip)
             if step is None:
+                for b in reset.out_of_place(seen, tower)[skip:]:
+                    say(f"  reset finds no clear place for the {b.kind} at X {b.x:.0f} Y {b.y:.0f}")
                 break
             block = step.block
         height = stack.body_height(step.block.kind, tower.kinds)
