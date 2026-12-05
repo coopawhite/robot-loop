@@ -80,7 +80,7 @@ The real arm runs `v0`, or a version trained only on real attempts, because the 
 - TODO: steps placed and stack rate of the first attended stack after the grip fix.
 - Real `v0` so far, from #83 (03:20 to 03:57 UTC): 7 steps in 5 stack runs, 0 towers, with placed per level L0 1/5, L1 1/1 and L2 0/1.
 - TODO: the policy file behind the 04:13 UTC run, which built a tower in 1 stack run with 4 of 4 steps placed. #83 asks Alastair to confirm it, because main's `policies/v7.json` was trained on sim attempts only.
-- TODO: the first version trained on real attempts, and its stack rate against `v0`.
+- `v12` is the first version trained only on real attempts: 34 of them, with `trained_on` `r2:robot=34` (#198). Its pick correction for `khaki_tall_2x4` is (-3.29, -6.54) mm. A real attempt has no true pose, so a pick label is the correction of a placed attempt, and 8 of the 10 placed khaki picks ran `v7`, `v9` or `v10` with sim corrections of about (-4, -8.5) mm. So `v12` mostly plays those corrections back rather than measuring the real offset. Runs that alternate `v0` and `v12` give labels that measure it, and `v13` trains from them.
 
 ## What we fixed along the way
 
