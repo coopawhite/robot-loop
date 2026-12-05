@@ -3,7 +3,7 @@ import pytest
 
 from robot_loop.adapters.basin import episode_from_row, episodes_sql
 from robot_loop.adapters.bundles import BundleReader
-from robot_loop.adapters.local import Folder
+from robot_loop.adapters.local import Folder, RowReader, append_rows
 from robot_loop.application.publish import publish_label, publish_telemetry
 from robot_loop.domain.bundle import Telemetry
 from robot_loop.domain.labels import first_label, relabel
@@ -56,10 +56,10 @@ def test_the_bundle_reader_skips_and_counts_bundles_with_an_unknown_task(tmp_pat
     publish(tmp_path, episode("a"), episode("b"), episode("c"))
     for id in ("b", "c"):
         [path] = [p for p in tmp_path.rglob("episode.json") if p.parent.name == id]
-        path.write_text(path.read_text().replace('"task": "place"', '"task": "reset"'))
+        path.write_text(path.read_text().replace('"task": "place"', '"task": "juggle"'))
     said = []
     assert [e.id for e in BundleReader(Folder(tmp_path), say=said.append).episodes()] == ["a"]
-    assert said[-1] == "skipped 2 bundles with task reset"
+    assert said[-1] == "skipped 2 bundles with task juggle"
 
 
 def test_a_label_bundle_never_touches_the_attempts_files(tmp_path):
@@ -148,3 +148,16 @@ def test_report_reads_only_the_named_sources(monkeypatch, capsys):
     monkeypatch.setattr("sys.argv", ["report", "--from", "r2", "--source", "robot"])
     report.main()
     assert asked == [("robot",)]
+
+
+@pytest.mark.parametrize(
+    ("since", "sources", "ids"),
+    [(None, (), {"a", "b"}), (None, ("sim",), {"b"}), ("2026-12-05T12:00:00+00:00", (), {"b"})],
+)
+def test_row_reader_keeps_the_last_row_of_each_attempt_from_dated_files_only(tmp_path, since, sources, ids):
+    append_rows(tmp_path / "2026-12-05.jsonl", [episode("a", outcome="dropped"), episode("a", outcome="placed")])
+    append_rows(tmp_path / "2026-12-06.jsonl", [episode("b", "sim", time="2026-12-06T00:00:00+00:00")])
+    (tmp_path / "interrupted.jsonl").write_text('{"moves": []}\n')
+    found = {ep.id: ep for ep in RowReader(tmp_path).episodes(since, sources)}
+    assert set(found) == ids
+    assert all(ep.outcome == "placed" for ep in found.values())

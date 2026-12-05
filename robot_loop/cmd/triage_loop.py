@@ -62,8 +62,9 @@ def acquire(session: dict, idle_timeout: str) -> None:
 
 
 def ab_owed(a, state: dict, session: dict) -> None:
-    """A/B tests the owed proposal, unless its log already ends in a pull request or comment, then clears it; after
-    ABANDON failed tries it logs the proposal as abandoned, says so on #104 and clears it."""
+    """A/B tests the owed proposal, unless its log already ends in a pull request, comment or abandonment, then clears
+    it. After ABANDON failed tries it logs the proposal as abandoned first, then says so on #104; a failed notice is
+    retried alone."""
     path = Path(state["proposal"])
     if not triage_loop.acted(json.loads(path.read_text())):
         try:
@@ -75,9 +76,13 @@ def ab_owed(a, state: dict, session: dict) -> None:
             save(a.checkpoint, state)
             if state["failures"] < ABANDON:
                 raise
-            path.write_text(json.dumps({**json.loads(path.read_text()), "abandoned": repr(e)}, indent=1) + "\n")
-            github.comment(104, f"A/B for `{path}` failed {ABANDON} times: {e!r}; moving on")
+            save(path, {**json.loads(path.read_text()), "abandoned": repr(e)})
             print(f"abandoned {path} after {ABANDON} failed A/Bs: {e!r}")
+    log = json.loads(path.read_text())
+    if log.get("abandoned") and not log.get("abandon_notice"):
+        log["abandon_notice"] = github.comment(
+            104, f"A/B for `{path}` failed {ABANDON} times: {log['abandoned']}; moving on")
+        save(path, log)
     state["proposal"], state["failures"] = None, 0
     save(a.checkpoint, state)
 

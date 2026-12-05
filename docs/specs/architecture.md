@@ -36,7 +36,7 @@ class Body(Protocol):
     def move(self, x, y, height, cup, angle) -> str: ...   # "arrived" or "arrived:late", "timeout" or "timeout:at target", or "rejected" with an optional ":reason"
     def snapshot(self) -> str: ...                          # path of a saved picture
     def state(self) -> dict: ...                            # tool pose, joints, holding: recorded after every move
-    def images(self) -> dict[str, bytes]: ...               # the last two snapshots as before-/after- JPEGs
+    def images(self) -> dict[str, bytes]: ...               # the last two snapshots as before-/after- JPEGs, and any move<NN>- photos between
     def camera_setups(self) -> tuple[CameraSetup, ...]: ... # the lens and pose of each camera behind images()
 ```
 

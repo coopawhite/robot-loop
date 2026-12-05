@@ -15,7 +15,7 @@ R_FLAG, R_X, R_Y, R_HEIGHT, R_CUP, R_ANGLE = 10, 11, 12, 13, 14, 15
 GO, ARRIVED, REJECTED = 1, 2, 9
 CUP_OFF, CUP_GRIP, CUP_LET_GO = 0, 1, 2
 READBACK_TOLERANCE = 0.01
-_REG = re.compile(r"\[(\d+)\]\s*=\s*(-?\d+(?:\.\d+)?(?:[eE][-+]?\d+)?)")
+_REG = re.compile(r"\[(\d+)\]\s*=\s*(-?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][-+]?\d+)?)")
 _NUM = r"(-?(?:\d+\.?\d*|\.\d+))"
 
 

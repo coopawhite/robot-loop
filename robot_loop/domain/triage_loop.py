@@ -41,5 +41,6 @@ def ready_session(sessions: list[dict]) -> str | None:
 
 
 def acted(log: dict) -> bool:
-    """Whether a triage log's A/B already ended in a pull request or a #104 comment, so a retry would duplicate it."""
-    return bool(log.get("pr") or log.get("comment"))
+    """Whether a triage log's A/B already ended in a pull request, a #104 comment or abandonment, so it never runs
+    again."""
+    return bool(log.get("pr") or log.get("comment") or log.get("abandoned"))

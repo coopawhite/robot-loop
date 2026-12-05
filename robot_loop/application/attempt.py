@@ -2,13 +2,22 @@
 
 import random
 import uuid
-from dataclasses import asdict
+from dataclasses import asdict, replace
 from datetime import UTC, datetime
 
 from robot_loop.domain.judge import judge
 from robot_loop.domain.model import Block, Correction, Episode, Target
-from robot_loop.domain.moves import GRIP_PRESS_MM, carry_height, explore, parked, plan
+from robot_loop.domain.moves import (
+    DEFAULT_CUP,
+    Cup,
+    carry_height,
+    explore,
+    parked,
+    plan,
+    reseat,
+)
 from robot_loop.domain.policy import Policy
+from robot_loop.domain.stack import RESEAT_NOTE
 from robot_loop.ports import Body
 
 
@@ -20,9 +29,9 @@ class CameraLost(Exception):
         self.moved = moved
 
 
-def grip_press_of(body) -> float:
-    """How far the body's cup presses into a block's top to grip it: its own `grip_press_mm`, or the default."""
-    return getattr(body, "grip_press_mm", GRIP_PRESS_MM)
+def cup_of(body) -> Cup:
+    """The body's own cup, with its grip press, hold and push, or the default one."""
+    return getattr(body, "cup", DEFAULT_CUP)
 
 
 def now() -> str:
@@ -43,7 +52,8 @@ def moves_for(
     height: float,
     others: list[Block],
     park: tuple[float, float, float] | None = None,
-    grip_press: float = GRIP_PRESS_MM,
+    cup: Cup = DEFAULT_CUP,
+    clear: float = 0.0,
 ) -> list[tuple]:
     moves = plan(
         block,
@@ -52,9 +62,9 @@ def moves_for(
         pick,
         place,
         policy.hover_mm,
-        carry_height(block, others, target.surface, height),
+        carry_height(block, others, target.surface, height, clear),
         policy.seat_mm,
-        grip_press,
+        cup,
     )
     return parked(moves, park)
 
@@ -70,14 +80,35 @@ def planned(
     others: tuple[Block, ...] = (),
     task: str = "place",
     park: tuple[float, float, float] | None = None,
-    grip_press: float = GRIP_PRESS_MM,
+    cup: Cup = DEFAULT_CUP,
+    clear: float = 0.0,
 ) -> tuple[Correction, list[tuple]]:
     """The pick correction and moves `attempt` will use, found by replaying its random draw on a copy of the generator."""
     probe = random.Random()
     probe.setstate(rng.getstate())
     c = explore(policy.correction(block), explore_mm, probe)
     place = place_for(policy, block.kind, task, level)
-    return c, moves_for(policy, block, target, c, place, block.top if height is None else height, list(others), park, grip_press)
+    return c, moves_for(policy, block, target, c, place, block.top if height is None else height, list(others), park, cup, clear)
+
+
+def run_moves(body: Body, steps: list[tuple]) -> tuple[list[dict], str | None, list[Block]]:
+    """Sends the moves until one doesn't arrive, then looks: the moves as recorded, move_failed or None, and what was seen."""
+    moves, outcome = [], None
+    for step in steps:
+        sent_at = now()
+        answer = body.move(*step)
+        moves.append({"to": [round(v, 2) for v in step], "answer": answer, "sent_at": sent_at, "done_at": now(),
+                      "state": body.state()})
+        if not answer.startswith("arrived"):
+            outcome = "move_failed"
+            break
+    try:
+        seen = body.look()
+    except CameraLost:
+        if outcome is None:
+            raise
+        seen = []
+    return moves, outcome, seen
 
 
 def attempt(
@@ -96,29 +127,19 @@ def attempt(
     task: str = "place",
     stack_id: str = "",
     park: tuple[float, float, float] | None = None,
+    clear: float = 0.0,
 ) -> Episode:
-    """`height` is the block's body height, which is its top when it stands on the plate."""
+    """`height` is the block's body height, which is its top when it stands on the plate, and `clear` the highest top
+    the bricks it doesn't pick could make."""
     rng = rng or random.Random()
     height = block.top if height is None else height
     started = now()
     correction = explore(policy.correction(block), explore_mm, rng)
     place = place_for(policy, block.kind, task, level)
     before = body.snapshot()
-    moves, outcome = [], None
-    for step in moves_for(policy, block, target, correction, place, height, list(others), park, grip_press_of(body)):
-        sent_at = now()
-        answer = body.move(*step)
-        moves.append({"to": [round(v, 2) for v in step], "answer": answer, "sent_at": sent_at, "done_at": now(),
-                      "state": body.state()})
-        if not answer.startswith("arrived"):
-            outcome = "move_failed"
-            break
-    try:
-        seen = body.look()
-    except CameraLost:
-        if outcome is None:
-            raise
-        seen = []
+    moves, outcome, seen = run_moves(
+        body, moves_for(policy, block, target, correction, place, height, list(others), park, cup_of(body), clear)
+    )
     if outcome is None:
         outcome = judge(block, target, seen, height)
     after = body.snapshot()
@@ -142,4 +163,46 @@ def attempt(
         task=task,
         level=level,
         stack_id=stack_id,
+        cup=asdict(cup_of(body)),
+    )
+
+
+def reseat_moves(
+    policy: Policy,
+    block: Block,
+    target: Target,
+    place: Correction,
+    height: float,
+    others: list[Block],
+    park: tuple[float, float, float] | None = None,
+    cup: Cup = DEFAULT_CUP,
+    clear: float = 0.0,
+) -> list[tuple]:
+    carry = carry_height(block, others, target.surface, height, clear)
+    return parked(reseat(block, target, height, place, policy.hover_mm, carry, policy.seat_mm, cup), park)
+
+
+def reseated(
+    body: Body, ep: Episode, block: Block, place: Correction, steps: list[tuple], height: float, truth: dict | None = None
+) -> Episode:
+    """Runs a reseat's moves as a new attempt of the same step, with no pick correction and a note naming the one it reseats."""
+    started, before = now(), body.snapshot()
+    moves, outcome, seen = run_moves(body, steps)
+    return replace(
+        ep,
+        id=uuid.uuid4().hex,
+        time=started,
+        block=block,
+        correction=Correction(),
+        place=place,
+        outcome=outcome or judge(block, ep.target, seen, height),
+        moves=moves,
+        before_image=before,
+        after_image=body.snapshot(),
+        truth=truth,
+        cause="",
+        labelled_by="judge",
+        note=f"{RESEAT_NOTE}{ep.id}",
+        ended_at=now(),
+        seen=[asdict(b) for b in seen],
     )

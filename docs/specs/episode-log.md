@@ -19,8 +19,9 @@ One attempt is one episode, and one episode is one JSON line in `runs/robot/<dat
 | `labelled_by` | string | `judge`, `operator` or `triage-agent`: who set the first label |
 | `batch_id` | string | The batch the attempt belongs to: `robot-<time>`, `sim-<antioch run id>` (`sim-real-` for `camera=real`, and `regression-` before either on a regression-bank seed) or `fake-<time>-v<n>-<eval or learn>` |
 | `ended_at` | ISO 8601 | When the attempt finished |
-| `note` | string | Free text from the operator |
+| `note` | string | Free text from the operator. A reseat attempt's note starts `reseat of <id>`, naming the attempt it sets down again, and an operator's note is added after it |
 | `seen` | list | The blocks the cameras saw after the moves, which the judge used |
+| `cup` | object | The cup the moves were planned for, in mm: `grip_press`, `hold` (how far above the cup height a held brick's top rides) and `push`. Empty in rows written before it existed. It is in the bundle's `episode.json` and the rows files, not yet in `robot.episodes` |
 
 `outcome` is the reward: `placed` is 1 and everything else is 0.
 
@@ -36,7 +37,7 @@ Every bundle holds `episode.mcap`, the attempt's recording in the open [MCAP](ht
 | `/arm/joints` | `sensor_msgs/msg/JointState`, in radians | CDR (ROS 2) | move, when the arm reports its joints |
 | `/seen` | `robot_loop.Seen` | JSON | attempt, at its end |
 | `/label` | `robot_loop.Label` | JSON | attempt: its first label |
-| `/camera/<camera>` | `foxglove.CompressedImage` | JSON | picture, before and after |
+| `/camera/<camera>` | `foxglove.CompressedImage` | JSON | picture: before at the start, `move<NN>` when move NN ends, after at the end |
 | `/camera/<camera>/calibration` | `foxglove.CameraCalibration`, scaled to the pictures' width, plus the camera's `pose` and, from a webcam, the `fps` it granted | JSON | camera, at the start |
 | `/tf` | `foxglove.FrameTransforms`, in metres, parent `world` | JSON | second for the cameras (`world` to `cam_a`, `cam_b`, with OpenCV axes) from start to end; move for the tool (`world` to `tool`, the same pose as `/arm/tool_pose`) |
 

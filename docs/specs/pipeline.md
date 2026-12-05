@@ -18,13 +18,15 @@ Alloy receives `run.mcap` and `metadata.json` at a stable `robot-loop/run-<id>` 
 
 R2 gets each attempt as it finishes. When a live command stops, it saves a `runs/<source>/run-<id>/run.json` inventory of every recorded attempt alongside the local bundles. A completed sim artifact supplies the inventory for sync. The publisher copies the inventory to R2 once every listed attempt manifest is present, then publishes the run to Alloy. Retry from the saved folder if R2 is missing a bundle. SDK and S3 requests use a 10-second timeout and at most two attempts. When retrying after an upload conflict, the publisher verifies the content of each existing file before reusing or repairing the recording.
 
+On the real arm, `run_robot` hands each bundle to `Behind`, which on a background thread, in order, sends it to R2 and the run's local telemetry folder, or only to the folder when R2 fails, so the arm never waits on an upload. `run_robot` waits for every queued bundle before it closes the cameras and publishes the run. Pictures are never queued. [query.md](query.md) covers both readers.
+
 ## The bundle
 
 An attempt's bundle sits under `raw/<source>/<date>/<episode_id>/`:
 
 - `episode.json` is the attempt's row as `robot_loop.domain.log.to_line` writes it, including `batch_id`, `started_at`, `ended_at` and every move with its `sent_at` and `done_at`.
 - `episode.mcap` is the same attempt as one MCAP recording, with the topics `/episode`, `/moves`, `/label` and `/camera/<name>`, and `episode_id` and `batch_id` in its metadata. The run publisher uses that MCAP as an input.
-- `images/` holds before and after pictures named `<before|after>-<camera>.jpg`, 640 px wide.
+- `images/` holds before and after pictures named `<before|after>-<camera>.jpg`, 640 px wide. The real arm adds one picture per camera after each move, named `move<NN>-<camera>.jpg` with NN the move's number from 01, as in the plan the operator approves. The grip and the hold at the let-go height, the moves that lower or hold the gripping cup where the last move left it, are full size (1920 px), taken before the next move starts, so they show how far the plunger gives on the grip and where the held brick's bottom is before it is let go. A bundle without them is still complete, and the review still uses the `after` picture.
 - `manifest.json` has `kind: "episode"`, lists the bundle's files, and is uploaded last. Its arrival is the signal that the bundle is complete.
 
 A session recording from Alastair's kit sits under `raw/<source>/<date>/session-<HHMMSS>/`, by its local start time, as `session.mcap` and `metadata.json`. It has no `manifest.json`, so it never triggers the Worker and adds no table rows; `import_kit --upload` writes it and refuses to overwrite one that exists. Alloy receives the same two files at `robot-loop/<date>-session-<HHMMSS>`; the session's `metadata.json` has `recording: session`.

@@ -24,9 +24,14 @@ MARKER_MM, PITCH_MM = 25.0, 65.0
 FIRST_CENTRE_MM = (47.5, 51.0)  # from the left and top edges
 MIN_MARKERS = 2
 
-BANDS = {  # colour: OpenCV HSV low and high, hue 0 to 179; a tie between bands goes to the first
-    "khaki": ((10, 32, 80), (24, 120, 175)),
-    "yellow": ((12, 105, 140), (21, 255, 255)),
+BANDS = {  # colour: OpenCV HSV (low, high) boxes, hue 0 to 179; a tie between bands goes to the first
+    "khaki": (
+        ((10, 32, 80), (24, 120, 175)),
+        ((8, 32, 80), (9, 90, 175)),  # a khaki top in red light off a nearby box
+        # a khaki top in shade; lit kraft card reads S 125 to 140 at V 130 and up
+        ((8, 121, 65), (20, 150, 100)),
+    ),
+    "yellow": (((12, 105, 140), (21, 255, 255)),),
 }
 PLATE_MARGIN_MM = 200.0  # a tall tower's top lands this far past the sheet on the plate
 MIN_BLOB_MM2 = 1500.0
@@ -47,7 +52,6 @@ NEIGHBOURHOOD_PX = (
 BEST_STARTS = (
     3  # the fit refines only this many of its scored starting guesses at each top
 )
-SURFACES = (0.0, 38.4, 76.8, 115.2, 153.6, 192.0)
 
 
 @dataclass(frozen=True)
@@ -169,7 +173,15 @@ def on_sheet(cal: Calibration, x: float, y: float, margin: float = 0.0) -> bool:
     )
 
 
-def colour_mask(frame: np.ndarray, band: tuple[tuple, tuple]) -> np.ndarray:
+def in_band(hsv: np.ndarray, band: tuple) -> np.ndarray:
+    """The pixels inside any of a band's HSV boxes."""
+    mask = np.zeros(hsv.shape[:2], np.uint8)
+    for lo, hi in band:
+        mask = cv2.bitwise_or(mask, cv2.inRange(hsv, lo, hi))
+    return mask
+
+
+def colour_mask(frame: np.ndarray, band: tuple) -> np.ndarray:
     return colour_masks(frame, {"band": band})["band"]
 
 
@@ -179,7 +191,7 @@ def colour_masks(frame: np.ndarray, bands: dict) -> dict[str, np.ndarray]:
     order = sorted(
         bands, key=lambda c: list(BANDS).index(c) if c in BANDS else len(BANDS)
     )
-    raw = {c: cv2.inRange(hsv, *bands[c]) for c in order}
+    raw = {c: in_band(hsv, bands[c]) for c in order}
     pure = {}
     for c in order:
         other = np.zeros_like(raw[c])
@@ -340,9 +352,21 @@ def fold_angle(angle: float, period: float) -> float:
     return a - period if a > period / 2 else a
 
 
-def tops(kind: BlockKind) -> list[float]:
-    """The heights a brick's top can stand at: its own height above a surface that bricks make."""
-    return [s + kind.height for s in SURFACES]
+def tops(kind: BlockKind, kinds: list[BlockKind]) -> list[float]:
+    """The heights a brick's top can stand at: on the plate, or on a tower of known bricks each at least as tall as it."""
+    under = [k.height for k in kinds if k.height >= kind.height - 0.5]
+    surfaces = {0.0}
+    while (
+        grown := {
+            round(s + h, 1)
+            for s in surfaces
+            for h in under
+            if s + h + kind.height <= TALLEST_MM
+        }
+        - surfaces
+    ):
+        surfaces |= grown
+    return sorted(round(s + kind.height, 1) for s in surfaces)
 
 
 def start_points(
@@ -381,13 +405,12 @@ def fit_brick(
     kind: BlockKind,
     cal: Calibration,
     grid: Grid,
-    levels: list[float] | None = None,
+    levels: list[float],
 ) -> Fit | None:
     """The brick whose outline best matches the colour in every view, starting from one blob, or None when a view lacks it.
 
-    Its top stands at one of `levels`, tops(kind) by default; below the top, as much of the box shows as the colour covers.
+    Its top stands at one of levels; below the top, as much of the box shows as the colour covers.
     """
-    levels = levels or tops(kind)
     plate_z = cal.plate_z
     starts = [
         Fit(
@@ -460,13 +483,20 @@ def coverage(outline: np.ndarray, mask: np.ndarray, grid: Grid) -> float:
 
 
 def one_view_fit(
-    seed: np.ndarray, i: int, left: list[View], views: list[View], kind: BlockKind, cal: Calibration, grid: Grid
+    seed: np.ndarray,
+    i: int,
+    left: list[View],
+    views: list[View],
+    kind: BlockKind,
+    cal: Calibration,
+    grid: Grid,
+    levels: list[float],
 ) -> Fit | None:
-    """The brick view i sees alone: standing on the plate, or a tower top on the stack spot, when the other view sees
-    no other colour over it."""
+    """The brick view i sees alone: standing on the plate, or a tower top at one of `levels` on the stack spot, when
+    the other view sees no other colour over it."""
     fits = [fit_brick(seed, left[i].eye, [left[i]], kind.colour, kind, cal, grid, [kind.height])]
     if cal.stack is not None:
-        f = fit_brick(seed, left[i].eye, [left[i]], kind.colour, kind, cal, grid, tops(kind)[1:])
+        f = fit_brick(seed, left[i].eye, [left[i]], kind.colour, kind, cal, grid, levels[1:])
         if f is not None and math.dist((f.x, f.y), (cal.stack.x, cal.stack.y)) <= ON_SPOT_MM:
             fits.append(f)
     fits = [f for f in fits if f is not None and f.iou >= MIN_IOU and on_sheet(cal, f.x, f.y)]
@@ -500,7 +530,11 @@ def erase(image: np.ndarray, outline: np.ndarray, value: int) -> None:
 
 
 def find_kind(
-    views: list[View], kind: BlockKind, cal: Calibration, grid: Grid
+    views: list[View],
+    kind: BlockKind,
+    cal: Calibration,
+    grid: Grid,
+    kinds: list[BlockKind] | None = None,
 ) -> list[Fit]:
     """Every brick of one kind: fits the largest blob left, then erases what it explains from every view.
 
@@ -513,6 +547,7 @@ def find_kind(
         )
         for v in views
     ]
+    levels = tops(kind, kinds or [kind])
     fits = []
     while seeds := [
         (cv2.contourArea(b), i, b)
@@ -523,12 +558,17 @@ def find_kind(
         if not reaches_sheet(blob, left[i].eye, cal, grid):
             erase(left[i].masks[kind.colour], blob, 0)
             continue
-        f = fit_brick(blob, left[i].eye, left, kind.colour, kind, cal, grid)
+        f = fit_brick(blob, left[i].eye, left, kind.colour, kind, cal, grid, levels)
         if f is None and len(left) == 2:
-            f = one_view_fit(blob, i, left, views, kind, cal, grid)
+            f = one_view_fit(blob, i, left, views, kind, cal, grid, levels)
             if f is not None and any(math.dist((f.x, f.y), (g.x, g.y)) < UNDER_MM for g in fits):
                 f = None
-        if f is None or f.iou < MIN_IOU or not on_sheet(cal, f.x, f.y):
+        if (
+            f is None
+            or f.iou < MIN_IOU
+            or not on_sheet(cal, f.x, f.y)
+            or any(overlaps(f, g) for g in fits)
+        ):
             erase(left[i].masks[kind.colour], blob, 0)
             continue
         fits.append(f)
@@ -537,6 +577,11 @@ def find_kind(
             erase(v.masks[kind.colour], outline, 0)
             erase(v.unknown, outline, 255)
     return split_squares(fits, views, kind, cal.plate_z, grid)
+
+
+def overlaps(f: Fit, g: Fit) -> bool:
+    """Whether two fits would be bricks sharing space: tops at one level and centres closer than UNDER_MM."""
+    return abs(f.top - g.top) < 1.0 and math.dist((f.x, f.y), (g.x, g.y)) < UNDER_MM
 
 
 def reaches_sheet(blob: np.ndarray, eye: Vec, cal: Calibration, grid: Grid) -> bool:
@@ -620,7 +665,7 @@ def find_bricks(
     views: list[View], kinds: list[BlockKind], cal: Calibration, grid: Grid
 ) -> list[tuple[BlockKind, Fit]]:
     """Every brick in the views, with the lower bricks of a tower left out, and one kind at each place."""
-    found = [(k, f) for k in kinds for f in find_kind(views, k, cal, grid)]
+    found = [(k, f) for k in kinds for f in find_kind(views, k, cal, grid, kinds)]
 
     def near(f: Fit, g: Fit) -> bool:
         return math.dist((g.x, g.y), (f.x, f.y)) < UNDER_MM

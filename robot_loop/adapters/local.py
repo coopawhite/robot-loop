@@ -5,7 +5,7 @@ import logging
 from pathlib import Path
 
 from robot_loop.domain import log
-from robot_loop.domain.model import Episode
+from robot_loop.domain.model import Episode, Review
 from robot_loop.domain.policy import Policy, from_json, to_json
 
 logger = logging.getLogger(__name__)
@@ -28,7 +28,7 @@ class Folder:
 
     def keys(self, prefix: str, name: str) -> list[str]:
         base = self.root / prefix
-        return sorted(str(p.relative_to(self.root)) for p in base.rglob(name)) if base.exists() else []
+        return sorted(p.relative_to(self.root).as_posix() for p in base.rglob(name)) if base.exists() else []
 
 
 def append_rows(path, episodes: list[Episode]) -> None:
@@ -41,6 +41,29 @@ def append_rows(path, episodes: list[Episode]) -> None:
 
 def read_rows(folder) -> list[Episode]:
     return [log.from_line(line) for p in sorted(Path(folder).rglob("*.jsonl")) for line in p.read_text().splitlines() if line]
+
+
+class RowReader:
+    """Attempts from the dated rows files a run keeps in a folder, such as `runs/robot/2026-12-05.jsonl`.
+
+    The last row of an attempt wins, and other JSON-lines files, such as `interrupted.jsonl`, are left out."""
+
+    def __init__(self, folder="runs/robot"):
+        self.folder = Path(folder)
+
+    def episodes(self, since=None, sources=(), episode_id=None) -> list[Episode]:
+        lines = [line for p in sorted(self.folder.glob("*-*-*.jsonl")) for line in p.read_text().splitlines() if line]
+        rows = {ep.id: ep for ep in map(log.from_line, lines)}
+        return [
+            ep
+            for ep in rows.values()
+            if (not since or ep.time >= since)
+            and (not sources or ep.source in sources)
+            and (not episode_id or ep.id == episode_id)
+        ]
+
+    def reviews(self, since=None) -> list[Review]:
+        return []
 
 
 def is_network(path) -> bool:
@@ -66,6 +89,12 @@ def latest_policy(folder) -> Path:
     if not files:
         raise FileNotFoundError(f"no policy files in {folder}")
     return files[-1]
+
+
+def latest_network(folder) -> Path | None:
+    """The highest version of the network policies in folder, or None when it has none."""
+    files = [p for p in policy_files(folder) if is_network(p)]
+    return files[-1] if files else None
 
 
 def next_version(folder) -> int:

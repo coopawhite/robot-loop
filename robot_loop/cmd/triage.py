@@ -136,7 +136,7 @@ def ab(a, log: dict, top: dict, candidate: Path, version: int) -> None:
 def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--from", dest="kind", choices=wiring.READERS, default="basin")
-    ap.add_argument("--root", default="outputs/telemetry", help="folder for --from local")
+    ap.add_argument("--root", default="outputs/telemetry", help="folder for --from local, or of dated rows files for --from rows")
     ap.add_argument("--since", help="ISO 8601 time; by default the checkpoint, or today")
     ap.add_argument("--model", help="an OpenAI model; by default the newest one the key can use")
     ap.add_argument("--policies", default="policies")
