@@ -324,7 +324,7 @@ def lrmate_batch(
 
     started = time.time()
     if task == "stack":
-        cal = calibration.load("calibration/fake.json")
+        cal = calibration.load("calibration/robot.json")
         tower = stack.Tower(stack.ORDER, cal.stack, cal.targets, block_file.load())
 
         def publish(t):

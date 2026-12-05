@@ -23,8 +23,8 @@ services:
         target: /workspace/project/parts
       - source: calibration/cameras
         target: /workspace/project/calibration/cameras
-      - source: calibration/fake.json
-        target: /workspace/project/calibration/fake.json
+      - source: calibration/robot.json
+        target: /workspace/project/calibration/robot.json
       - source: vendor/lr_mate_starter/cell_model/blocks
         target: /workspace/project/vendor/lr_mate_starter/cell_model/blocks
       - source: vendor/lr_mate_starter/event_2026-12-05/cad

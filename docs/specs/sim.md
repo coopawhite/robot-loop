@@ -43,7 +43,7 @@ Adds the bricks from `blocks.json`, suction as a rule (the cup grips the highest
 Runs a batch through the simulated body and uploads every step's bundle and the episode rows as the run's artifact. The body hides a camera error from the cameras: a random direction, with a size between the smallest and largest marker-to-cup bias in `cell/noise_model.json` (7.7 to 12.2 mm), plus that file's per-camera noise on each look.
 
 - With `task=place`, it runs N single-brick attempts, each with a random brick, pose, lighting and camera offset, all kept on the sheet.
-- With `task=stack`, it runs N cycles of a stack run followed by an unstack run through `run_cycles`, from the bricks standing on the free spots in `calibration/fake.json`. It scatters the bricks and varies the lighting and camera offset at the start and whenever a run stops early. It reports the stack rate and the steps placed at each level.
+- With `task=stack`, it runs N cycles of a stack run followed by an unstack run through `run_cycles`, from the bricks standing on the free spots in `calibration/robot.json`, around its stack spot. It scatters the bricks and varies the lighting and camera offset at the start and whenever a run stops early. It reports the stack rate and the steps placed at each level.
 - `look` reports every brick on the table that no other brick hides. Each step records the true pose of every brick.
 - The cup drives a gripped brick as a kinematic body. The held brick never goes below the stud tops of a brick under it, and the cup releases it 0.5 mm above them, so gravity and the contact offsets decide whether it seats.
 - Every step is published as a row, and every row passes the episode-log checks.
