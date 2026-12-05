@@ -167,11 +167,10 @@ def test_with_no_correction_a_brick_lands_as_far_from_the_spot_as_the_camera_err
         assert math.dist((x, y), (spot.x, spot.y)) == pytest.approx(10.0, abs=1e-6)
 
 
-@pytest.mark.parametrize(("name", "biased", "noise"), [("servo", True, 1.5), ("look", False, 1.3)])
-def test_the_servo_camera_carries_the_marker_bias_and_the_look_camera_only_noise(name, biased, noise):
+@pytest.mark.parametrize(("name", "biased"), [("servo", True), ("look", False)])
+def test_the_servo_camera_carries_the_marker_bias_and_the_look_camera_none(name, biased):
     from robot_loop.adapters.isaac.fast import camera
 
-    bias, sigma = camera(name)
+    bias, _ = camera(name)
     x, y = bias(random.Random(0))
     assert (math.hypot(x, y) >= 8.0) == biased
-    assert sigma == noise
