@@ -84,7 +84,7 @@ def stack_rate(episodes: list[Episode], levels: int) -> float:
 ## Policy
 
 - Pick corrections are keyed by block kind. Place corrections are keyed by `kind@level`, such as `yellow_2x4@3`. A missing key falls back to `default`. An unstack step sets its block down on the plate, so it uses the correction for level 0 and records its own level on the episode.
-- A correction has `dx`, `dy` and `angle`. A place correction also has `press`, in millimetres.
+- A correction has `dx`, `dy` and `angle`. A place correction also has `press`, in millimetres. A pick correction may also have a slope, so its `dx` and `dy` change with where the block is seen (`docs/specs/policy.md`).
 - Version 0 has no corrections. A version reaches the arm only when its stack rate beats the current version's on the same starting layouts.
 
 ## Sim
