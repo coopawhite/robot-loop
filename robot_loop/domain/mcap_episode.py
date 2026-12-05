@@ -102,7 +102,9 @@ SESSION_SCHEMAS = {
     "/label": {
         "title": "robot_loop.StepLabel",
         "type": "object",
-        "properties": {"shot": STR, "arm": STR, "bricks": {"type": "array", "description": "the commanded poses"}},
+        "properties": {"shot": STR, "arm": STR, "bricks": {"type": "array", "description": "the commanded poses"},
+                       "step": {"type": "integer"}, "plan": STR, "run_exit": {"type": ["integer", "null"]},
+                       "from": {"type": ["object", "null"]}, "note": STR},
     },
     "/arm/registers": {
         "title": "robot_loop.Registers",
