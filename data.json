@@ -1,12 +1,12 @@
 {
   "health": "ok",
-  "last_attempt": "2026-12-05T07:28:54Z",
-  "last_success": "2026-12-05T07:29:17Z",
+  "last_attempt": "2026-12-05T07:34:54Z",
+  "last_success": "2026-12-05T07:35:18Z",
   "error": null,
   "data": {
     "repo": "coopawhite/robot-loop",
-    "main_sha": "f5150b1e099aacdb1e41d219ef35e143cdc0a368",
-    "collected_at": "2026-12-05T07:29:17Z",
+    "main_sha": "09343a765958100600148fe5ad295bb40aa37fff",
+    "collected_at": "2026-12-05T07:35:18Z",
     "issues": [
       {
         "number": 83,
@@ -1398,6 +1398,92 @@
     ],
     "pulls": [
       {
+        "number": 278,
+        "title": "feat: photoreal sim frames from an image model (experiment)",
+        "kind": "PR",
+        "url": "https://github.com/coopawhite/robot-loop/pull/278",
+        "author": "Hommus",
+        "assignees": [],
+        "labels": [
+          "stream:sim"
+        ],
+        "state": "open",
+        "created_at": "2026-12-05T07:34:35Z",
+        "updated_at": "2026-12-05T07:34:37Z",
+        "closed_at": null,
+        "merged_at": null,
+        "summary": "## Why Paul's idea: instead of making Antioch render realistic photos, repaint the sim's camera frames with an OpenAI image model, using real cell photos as references, and train on what `look` sees in the repainted frames. That only helps if the model keeps the bricks exactly where they are, so this PR measures that. ## What - `robot_loop/adapters/openai_image.py` picks the newest GPT image model the key lists (`gpt…",
+        "references": [
+          273
+        ],
+        "requested_mentions": [],
+        "files": [
+          "AGENTS.md",
+          "docs/research/imagegen-sim2real/README.md",
+          "docs/research/imagegen-sim2real/grid.py",
+          "docs/research/imagegen-sim2real/judge.py",
+          "docs/research/imagegen-sim2real/masks.py",
+          "docs/research/imagegen-sim2real/measure.py",
+          "docs/research/imagegen-sim2real/null.py",
+          "docs/research/imagegen-sim2real/realcheck.py",
+          "docs/research/imagegen-sim2real/scale.py",
+          "docs/research/imagegen-sim2real/spend.py",
+          "docs/research/imagegen-sim2real/stats.py",
+          "docs/research/imagegen-sim2real/summ.py",
+          "robot_loop/adapters/AGENTS.md",
+          "robot_loop/adapters/openai_image.py",
+          "robot_loop/cmd/AGENTS.md",
+          "robot_loop/cmd/photoreal.py",
+          "robot_loop/domain/sim2real.py",
+          "tests/test_sim2real.py"
+        ],
+        "files_complete": true,
+        "mergeability": "mergeable",
+        "mergeable_state": "clean",
+        "draft": true,
+        "head": "explore/imagegen-sim2real",
+        "base": "main",
+        "head_sha": "c2d2794a96cd8dca654974a4fe0b3c572def6c12"
+      },
+      {
+        "number": 265,
+        "title": "feat(sim): stand each local cycle somewhere new",
+        "kind": "PR",
+        "url": "https://github.com/coopawhite/robot-loop/pull/265",
+        "author": "micahvdk",
+        "assignees": [
+          "micahvdk"
+        ],
+        "labels": [],
+        "state": "open",
+        "created_at": "2026-12-05T06:57:29Z",
+        "updated_at": "2026-12-05T07:31:17Z",
+        "closed_at": null,
+        "merged_at": null,
+        "summary": "## Why `policies/v16.json` built 30 of 30 towers on one arrangement of the free spots, with a release that snaps a brick onto the studs. The arm's bricks do not stand there twice, and its measured landings scatter by about 6.5 mm. ## Changes - Each MuJoCo cycle stands the bricks somewhere new on the sheet. The seed draws that sequence once, so every policy faces the same layouts, and a miss does not move the next cyc…",
+        "references": [],
+        "requested_mentions": [],
+        "files": [
+          "AGENTS.md",
+          "docs/local-cell-progress.md",
+          "robot_loop/adapters/AGENTS.md",
+          "robot_loop/adapters/isaac/body.py",
+          "robot_loop/adapters/mujoco/body.py",
+          "robot_loop/adapters/mujoco/cell.py",
+          "robot_loop/cmd/AGENTS.md",
+          "robot_loop/cmd/run_mujoco.py",
+          "tests/test_mujoco.py",
+          "vendor/lr_mate_starter/event_2026-12-05/cell/noise_model.json"
+        ],
+        "files_complete": true,
+        "mergeability": "mergeable",
+        "mergeable_state": "clean",
+        "draft": true,
+        "head": "feat/arm-landing",
+        "base": "main",
+        "head_sha": "a93869e4f65eb4af900f3d916bcfd932273c447b"
+      },
+      {
         "number": 167,
         "title": "feat: coarse VLA planner and a closed improve loop",
         "kind": "PR",
@@ -1440,49 +1526,12 @@
           "tests/test_robot.py"
         ],
         "files_complete": true,
-        "mergeability": "unknown",
-        "mergeable_state": "unknown",
+        "mergeability": "conflicting",
+        "mergeable_state": "dirty",
         "draft": false,
         "head": "feat/vla-planner",
         "base": "main",
         "head_sha": "a4cca27ba9e0a852a11201b384731904f21d2841"
-      },
-      {
-        "number": 265,
-        "title": "feat(sim): stand each local cycle somewhere new",
-        "kind": "PR",
-        "url": "https://github.com/coopawhite/robot-loop/pull/265",
-        "author": "micahvdk",
-        "assignees": [
-          "micahvdk"
-        ],
-        "labels": [],
-        "state": "open",
-        "created_at": "2026-12-05T06:57:29Z",
-        "updated_at": "2026-12-05T07:18:26Z",
-        "closed_at": null,
-        "merged_at": null,
-        "summary": "## Why `policies/v16.json` built 30 of 30 towers on one arrangement of the free spots, with a release that snaps a brick onto the studs. The arm's bricks do not stand there twice, and its measured landings scatter by about 6.5 mm. ## Changes - Each MuJoCo cycle stands the bricks somewhere new on the sheet. The seed draws that sequence once, so every policy faces the same layouts, and a miss does not move the next cyc…",
-        "references": [],
-        "requested_mentions": [],
-        "files": [
-          "AGENTS.md",
-          "docs/local-cell-progress.md",
-          "robot_loop/adapters/AGENTS.md",
-          "robot_loop/adapters/isaac/body.py",
-          "robot_loop/adapters/mujoco/body.py",
-          "robot_loop/adapters/mujoco/cell.py",
-          "robot_loop/cmd/AGENTS.md",
-          "robot_loop/cmd/run_mujoco.py",
-          "tests/test_mujoco.py"
-        ],
-        "files_complete": true,
-        "mergeability": "mergeable",
-        "mergeable_state": "clean",
-        "draft": true,
-        "head": "feat/arm-landing",
-        "base": "main",
-        "head_sha": "aeae18982fdabbe4ab8320223226e581e81245d8"
       },
       {
         "number": 247,
@@ -1530,8 +1579,8 @@
           "tests/test_suite.py"
         ],
         "files_complete": true,
-        "mergeability": "unknown",
-        "mergeable_state": "unknown",
+        "mergeability": "conflicting",
+        "mergeable_state": "dirty",
         "draft": false,
         "head": "feat/sim-physics-randomisation",
         "base": "main",
@@ -1582,8 +1631,8 @@
           "tests/test_teaching_candidates.py"
         ],
         "files_complete": true,
-        "mergeability": "unknown",
-        "mergeable_state": "unknown",
+        "mergeability": "conflicting",
+        "mergeable_state": "dirty",
         "draft": false,
         "head": "codex/teaching-candidates",
         "base": "main",
@@ -1617,8 +1666,8 @@
           "site/public/timeline.json"
         ],
         "files_complete": true,
-        "mergeability": "unknown",
-        "mergeable_state": "unknown",
+        "mergeability": "mergeable",
+        "mergeable_state": "clean",
         "draft": true,
         "head": "feat/timeline-readable",
         "base": "main",
@@ -1721,8 +1770,8 @@
           "tests/test_stack.py"
         ],
         "files_complete": true,
-        "mergeability": "unknown",
-        "mergeable_state": "unknown",
+        "mergeability": "conflicting",
+        "mergeable_state": "dirty",
         "draft": true,
         "head": "reseat-parallel",
         "base": "main",
@@ -1750,8 +1799,8 @@
           "calibration/robot.json"
         ],
         "files_complete": true,
-        "mergeability": "unknown",
-        "mergeable_state": "unknown",
+        "mergeability": "mergeable",
+        "mergeable_state": "clean",
         "draft": true,
         "head": "data/spots-follow-sheet",
         "base": "main",
@@ -1802,8 +1851,8 @@
           "tests/test_sim.py"
         ],
         "files_complete": true,
-        "mergeability": "unknown",
-        "mergeable_state": "unknown",
+        "mergeability": "mergeable",
+        "mergeable_state": "clean",
         "draft": false,
         "head": "codex/sorting-rgb",
         "base": "main",
@@ -1845,8 +1894,8 @@
           "tests/test_bandit.py"
         ],
         "files_complete": true,
-        "mergeability": "unknown",
-        "mergeable_state": "unknown",
+        "mergeability": "conflicting",
+        "mergeable_state": "dirty",
         "draft": false,
         "head": "feat/rl-place-penalty",
         "base": "main",
@@ -1919,8 +1968,8 @@
           "sim/rl.py"
         ],
         "files_complete": true,
-        "mergeability": "unknown",
-        "mergeable_state": "unknown",
+        "mergeability": "mergeable",
+        "mergeable_state": "clean",
         "draft": true,
         "head": "explore/153-near-miss-margins",
         "base": "main",
@@ -1966,8 +2015,8 @@
           "tests/test_reliability.py"
         ],
         "files_complete": true,
-        "mergeability": "unknown",
-        "mergeable_state": "unknown",
+        "mergeability": "conflicting",
+        "mergeable_state": "dirty",
         "draft": false,
         "head": "explore/152-honest-nines",
         "base": "main",
@@ -1995,8 +2044,8 @@
           "tests/test_stack.py"
         ],
         "files_complete": true,
-        "mergeability": "unknown",
-        "mergeable_state": "unknown",
+        "mergeability": "conflicting",
+        "mergeable_state": "dirty",
         "draft": true,
         "head": "fix/aim-at-brick-below",
         "base": "main",
@@ -2035,8 +2084,8 @@
           "tests/test_stack.py"
         ],
         "files_complete": true,
-        "mergeability": "unknown",
-        "mergeable_state": "unknown",
+        "mergeability": "conflicting",
+        "mergeable_state": "dirty",
         "draft": false,
         "head": "fix/place-turns-with-grip",
         "base": "main",
@@ -2077,8 +2126,8 @@
           "tests/test_fault_study.py"
         ],
         "files_complete": true,
-        "mergeability": "unknown",
-        "mergeable_state": "unknown",
+        "mergeability": "conflicting",
+        "mergeable_state": "dirty",
         "draft": true,
         "head": "explore/154-fault-injection",
         "base": "main",
@@ -2287,8 +2336,8 @@
           "tests/test_sync_sim.py"
         ],
         "files_complete": true,
-        "mergeability": "conflicting",
-        "mergeable_state": "dirty",
+        "mergeability": "unknown",
+        "mergeable_state": "unknown",
         "draft": false,
         "head": "feat/alloy-delivery-audit",
         "base": "main",
@@ -2337,8 +2386,8 @@
           "tests/test_stack.py"
         ],
         "files_complete": true,
-        "mergeability": "conflicting",
-        "mergeable_state": "dirty",
+        "mergeability": "unknown",
+        "mergeable_state": "unknown",
         "draft": false,
         "head": "feat/collision-guard",
         "base": "main",
@@ -2681,8 +2730,8 @@
           "vendor/lr_mate_starter/event_2026-12-05/arm_log_midday/realarm_runs/README.md"
         ],
         "files_complete": true,
-        "mergeability": "conflicting",
-        "mergeable_state": "dirty",
+        "mergeability": "unknown",
+        "mergeable_state": "unknown",
         "draft": true,
         "head": "data/arm-log-2026-12-05",
         "base": "main",
@@ -2748,8 +2797,8 @@
           "vendor/lr_mate_starter/event_2026-12-05/buildloop/tests/test_buildloop_perception.py"
         ],
         "files_complete": true,
-        "mergeability": "mergeable",
-        "mergeable_state": "clean",
+        "mergeability": "unknown",
+        "mergeable_state": "unknown",
         "draft": true,
         "head": "feat/buildloop-kit",
         "base": "main",
@@ -2941,6 +2990,43 @@
       }
     ],
     "recent": [
+      {
+        "number": 277,
+        "title": "feat(arm): the arm laptop's tested forever-mode and robot fixes",
+        "kind": "PR",
+        "url": "https://github.com/coopawhite/robot-loop/pull/277",
+        "author": "apilley1",
+        "assignees": [],
+        "labels": [],
+        "state": "merged",
+        "created_at": "2026-12-05T07:29:02Z",
+        "updated_at": "2026-12-05T07:29:21Z",
+        "closed_at": "2026-12-05T07:29:20Z",
+        "merged_at": "2026-12-05T07:29:20Z",
+        "summary": "The arm laptop's tested build (`arm-laptop-fixes`, head 55f7349) and `fix/placement-heights` (62c0741, #266), merged onto `main`. ## Commits from arm-laptop-fixes - a044408 fix(robot): never hand out the frame DirectShow held since the last read - dd84fe2 fix(local): keys use forward slashes on Windows too - 88aa675 feat(stack): reseat a brick left on its studs onto the brick under it - 115019e fix(robot): read regis…",
+        "references": [
+          211,
+          220,
+          223,
+          226,
+          229,
+          236,
+          251,
+          257,
+          266,
+          267,
+          270
+        ],
+        "requested_mentions": [],
+        "files": [],
+        "files_complete": true,
+        "mergeability": "unknown",
+        "mergeable_state": "unknown",
+        "draft": false,
+        "head": "merge/arm-laptop-fixes",
+        "base": "main",
+        "head_sha": "f4c209ec19f315a50d4f8b11ff6816abf7ad8dbf"
+      },
       {
         "number": 274,
         "title": "data: regression suite on v0 and a v16 seed-7 rerun",
@@ -9487,6 +9573,20 @@
     "comment_count": 675,
     "activity": [
       {
+        "kind": "PR opened",
+        "author": "Hommus",
+        "timestamp": "2026-12-05T07:34:35Z",
+        "summary": "#278 feat: photoreal sim frames from an image model (experiment)",
+        "url": "https://github.com/coopawhite/robot-loop/pull/278"
+      },
+      {
+        "kind": "PR opened",
+        "author": "apilley1",
+        "timestamp": "2026-12-05T07:29:02Z",
+        "summary": "#277 feat(arm): the arm laptop's tested forever-mode and robot fixes",
+        "url": "https://github.com/coopawhite/robot-loop/pull/277"
+      },
+      {
         "kind": "Issue/PR comment",
         "author": "SamualAllan",
         "timestamp": "2026-12-05T07:28:46Z",
@@ -10171,30 +10271,272 @@
         "timestamp": "2026-12-05T06:22:05Z",
         "summary": "Two executed gate findings at `fba6e79` (`domain/suite.py:result/pooled/gate`; 15 existing suite checks pass, two additional regressions fail): 1. **No trials can pass.** `result(..., {})` produces towers=0/0 and L0=0/0. Against an incumbent with 0/10 towers and 0/30 L0, `gate` says pass and `promote` returns True because both Wilson lower bounds are zero. The CLI drops an entirely empty results object, but accepts a…",
         "url": "https://github.com/coopawhite/robot-loop/pull/244#issuecomment-7433298367"
-      },
-      {
-        "kind": "Issue/PR comment",
-        "author": "Hommus",
-        "timestamp": "2026-12-05T06:21:31Z",
-        "summary": "The requested camera-matching check has finished and the visual stream has handed back the slot. Matched before/final frames are saved under docs/research/camera-match/b957a1aee0e24090ba1c4b2015118210/ on #228. Session ses-4FZKKRCSD3QSBM1050BD8P8Q54 is serving an existing batch and a queued evaluation; please coordinate with those holders before dispatch or release.",
-        "url": "https://github.com/coopawhite/robot-loop/issues/153#issuecomment-7433291305"
-      },
-      {
-        "kind": "Issue/PR comment",
-        "author": "Hommus",
-        "timestamp": "2026-12-05T06:21:29Z",
-        "summary": "Visual GPU reservation handed back. Both comparisons and fresh sorting are saved and SHA-256 verified: docs/research/camera-match/b957a1aee0e24090ba1c4b2015118210/ on #228, https://console.antioch.com/scenarios/b957a1aee0e24090ba1c4b2015118210?org_id=org_HnzN6KJUhcYpReO2 . Twelve original two-camera JPEGs. All 8/10 tags recovered, paired RMS 2.70/2.34 px; yellow RGB MAE 5.33/6.00. Both fresh policies failed the whole…",
-        "url": "https://github.com/coopawhite/robot-loop/issues/210#issuecomment-7433291028"
       }
     ],
     "overlaps": [
       {
-        "left": 167,
+        "left": 278,
         "right": 265,
         "files": [
           "AGENTS.md",
           "robot_loop/adapters/AGENTS.md",
           "robot_loop/cmd/AGENTS.md"
+        ]
+      },
+      {
+        "left": 278,
+        "right": 167,
+        "files": [
+          "AGENTS.md",
+          "robot_loop/adapters/AGENTS.md",
+          "robot_loop/cmd/AGENTS.md"
+        ]
+      },
+      {
+        "left": 278,
+        "right": 247,
+        "files": [
+          "AGENTS.md"
+        ]
+      },
+      {
+        "left": 278,
+        "right": 216,
+        "files": [
+          "AGENTS.md",
+          "robot_loop/adapters/AGENTS.md",
+          "robot_loop/cmd/AGENTS.md"
+        ]
+      },
+      {
+        "left": 278,
+        "right": 228,
+        "files": [
+          "AGENTS.md"
+        ]
+      },
+      {
+        "left": 278,
+        "right": 212,
+        "files": [
+          "AGENTS.md"
+        ]
+      },
+      {
+        "left": 278,
+        "right": 227,
+        "files": [
+          "AGENTS.md",
+          "robot_loop/adapters/AGENTS.md"
+        ]
+      },
+      {
+        "left": 278,
+        "right": 184,
+        "files": [
+          "AGENTS.md"
+        ]
+      },
+      {
+        "left": 278,
+        "right": 182,
+        "files": [
+          "AGENTS.md",
+          "robot_loop/adapters/AGENTS.md",
+          "robot_loop/cmd/AGENTS.md"
+        ]
+      },
+      {
+        "left": 278,
+        "right": 187,
+        "files": [
+          "AGENTS.md",
+          "robot_loop/adapters/AGENTS.md"
+        ]
+      },
+      {
+        "left": 278,
+        "right": 176,
+        "files": [
+          "AGENTS.md"
+        ]
+      },
+      {
+        "left": 278,
+        "right": 142,
+        "files": [
+          "AGENTS.md",
+          "robot_loop/cmd/AGENTS.md"
+        ]
+      },
+      {
+        "left": 278,
+        "right": 148,
+        "files": [
+          "AGENTS.md",
+          "robot_loop/adapters/AGENTS.md",
+          "robot_loop/cmd/AGENTS.md"
+        ]
+      },
+      {
+        "left": 278,
+        "right": 100,
+        "files": [
+          "AGENTS.md",
+          "robot_loop/adapters/AGENTS.md",
+          "robot_loop/cmd/AGENTS.md"
+        ]
+      },
+      {
+        "left": 278,
+        "right": 80,
+        "files": [
+          "AGENTS.md",
+          "robot_loop/cmd/AGENTS.md"
+        ]
+      },
+      {
+        "left": 278,
+        "right": 50,
+        "files": [
+          "robot_loop/adapters/AGENTS.md"
+        ]
+      },
+      {
+        "left": 265,
+        "right": 167,
+        "files": [
+          "AGENTS.md",
+          "robot_loop/adapters/AGENTS.md",
+          "robot_loop/cmd/AGENTS.md"
+        ]
+      },
+      {
+        "left": 265,
+        "right": 247,
+        "files": [
+          "AGENTS.md",
+          "robot_loop/adapters/isaac/body.py"
+        ]
+      },
+      {
+        "left": 265,
+        "right": 216,
+        "files": [
+          "AGENTS.md",
+          "robot_loop/adapters/AGENTS.md",
+          "robot_loop/cmd/AGENTS.md"
+        ]
+      },
+      {
+        "left": 265,
+        "right": 228,
+        "files": [
+          "AGENTS.md"
+        ]
+      },
+      {
+        "left": 265,
+        "right": 246,
+        "files": [
+          "robot_loop/adapters/isaac/body.py"
+        ]
+      },
+      {
+        "left": 265,
+        "right": 212,
+        "files": [
+          "AGENTS.md"
+        ]
+      },
+      {
+        "left": 265,
+        "right": 227,
+        "files": [
+          "AGENTS.md",
+          "robot_loop/adapters/AGENTS.md"
+        ]
+      },
+      {
+        "left": 265,
+        "right": 184,
+        "files": [
+          "AGENTS.md"
+        ]
+      },
+      {
+        "left": 265,
+        "right": 182,
+        "files": [
+          "AGENTS.md",
+          "robot_loop/adapters/AGENTS.md",
+          "robot_loop/cmd/AGENTS.md"
+        ]
+      },
+      {
+        "left": 265,
+        "right": 187,
+        "files": [
+          "AGENTS.md",
+          "robot_loop/adapters/AGENTS.md",
+          "robot_loop/adapters/isaac/body.py"
+        ]
+      },
+      {
+        "left": 265,
+        "right": 107,
+        "files": [
+          "robot_loop/adapters/isaac/body.py"
+        ]
+      },
+      {
+        "left": 265,
+        "right": 176,
+        "files": [
+          "AGENTS.md"
+        ]
+      },
+      {
+        "left": 265,
+        "right": 142,
+        "files": [
+          "AGENTS.md",
+          "robot_loop/adapters/isaac/body.py",
+          "robot_loop/cmd/AGENTS.md"
+        ]
+      },
+      {
+        "left": 265,
+        "right": 148,
+        "files": [
+          "AGENTS.md",
+          "robot_loop/adapters/AGENTS.md",
+          "robot_loop/cmd/AGENTS.md"
+        ]
+      },
+      {
+        "left": 265,
+        "right": 100,
+        "files": [
+          "AGENTS.md",
+          "robot_loop/adapters/AGENTS.md",
+          "robot_loop/cmd/AGENTS.md"
+        ]
+      },
+      {
+        "left": 265,
+        "right": 80,
+        "files": [
+          "AGENTS.md",
+          "robot_loop/cmd/AGENTS.md"
+        ]
+      },
+      {
+        "left": 265,
+        "right": 50,
+        "files": [
+          "robot_loop/adapters/AGENTS.md",
+          "robot_loop/adapters/isaac/body.py"
         ]
       },
       {
@@ -10397,134 +10739,6 @@
         "right": 38,
         "files": [
           "tests/test_robot.py"
-        ]
-      },
-      {
-        "left": 265,
-        "right": 247,
-        "files": [
-          "AGENTS.md",
-          "robot_loop/adapters/isaac/body.py"
-        ]
-      },
-      {
-        "left": 265,
-        "right": 216,
-        "files": [
-          "AGENTS.md",
-          "robot_loop/adapters/AGENTS.md",
-          "robot_loop/cmd/AGENTS.md"
-        ]
-      },
-      {
-        "left": 265,
-        "right": 228,
-        "files": [
-          "AGENTS.md"
-        ]
-      },
-      {
-        "left": 265,
-        "right": 246,
-        "files": [
-          "robot_loop/adapters/isaac/body.py"
-        ]
-      },
-      {
-        "left": 265,
-        "right": 212,
-        "files": [
-          "AGENTS.md"
-        ]
-      },
-      {
-        "left": 265,
-        "right": 227,
-        "files": [
-          "AGENTS.md",
-          "robot_loop/adapters/AGENTS.md"
-        ]
-      },
-      {
-        "left": 265,
-        "right": 184,
-        "files": [
-          "AGENTS.md"
-        ]
-      },
-      {
-        "left": 265,
-        "right": 182,
-        "files": [
-          "AGENTS.md",
-          "robot_loop/adapters/AGENTS.md",
-          "robot_loop/cmd/AGENTS.md"
-        ]
-      },
-      {
-        "left": 265,
-        "right": 187,
-        "files": [
-          "AGENTS.md",
-          "robot_loop/adapters/AGENTS.md",
-          "robot_loop/adapters/isaac/body.py"
-        ]
-      },
-      {
-        "left": 265,
-        "right": 107,
-        "files": [
-          "robot_loop/adapters/isaac/body.py"
-        ]
-      },
-      {
-        "left": 265,
-        "right": 176,
-        "files": [
-          "AGENTS.md"
-        ]
-      },
-      {
-        "left": 265,
-        "right": 142,
-        "files": [
-          "AGENTS.md",
-          "robot_loop/adapters/isaac/body.py",
-          "robot_loop/cmd/AGENTS.md"
-        ]
-      },
-      {
-        "left": 265,
-        "right": 148,
-        "files": [
-          "AGENTS.md",
-          "robot_loop/adapters/AGENTS.md",
-          "robot_loop/cmd/AGENTS.md"
-        ]
-      },
-      {
-        "left": 265,
-        "right": 100,
-        "files": [
-          "AGENTS.md",
-          "robot_loop/adapters/AGENTS.md",
-          "robot_loop/cmd/AGENTS.md"
-        ]
-      },
-      {
-        "left": 265,
-        "right": 80,
-        "files": [
-          "AGENTS.md",
-          "robot_loop/cmd/AGENTS.md"
-        ]
-      },
-      {
-        "left": 265,
-        "right": 50,
-        "files": [
-          "robot_loop/adapters/AGENTS.md",
-          "robot_loop/adapters/isaac/body.py"
         ]
       },
       {
@@ -12798,6 +13012,7 @@
           266
         ],
         "prs": [
+          277,
           270,
           267,
           250,
@@ -13412,6 +13627,7 @@
           173
         ],
         "prs": [
+          278,
           247,
           255,
           212,
@@ -13458,6 +13674,7 @@
           23
         ],
         "open_prs": [
+          278,
           247,
           212,
           227,
