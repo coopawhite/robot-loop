@@ -1,15 +1,21 @@
 import itertools
 import math
+import random
+from collections import defaultdict
 from dataclasses import replace
+from pathlib import Path
 
 import pytest
 
 from robot_loop.adapters import block_file
+from robot_loop.adapters.fake.world import World
+from robot_loop.adapters.robot import calibration
 from robot_loop.application.attempt import attempt
+from robot_loop.application.stack_run import run_cycles
 from robot_loop.domain import log, stack
 from robot_loop.domain.judge import judge
 from robot_loop.domain.learn import train
-from robot_loop.domain.model import Block, Correction, Episode, Target
+from robot_loop.domain.model import Block, BlockKind, Correction, Episode, Target
 from robot_loop.domain.moves import (
     CUP_LET_GO,
     CUP_OFF,
@@ -21,6 +27,7 @@ from robot_loop.domain.moves import (
 from robot_loop.domain.policy import Policy, from_json, to_json
 
 KINDS = block_file.load()
+FAKE_CALIBRATION = Path(__file__).resolve().parents[1] / "calibration/fake.json"
 SPOT = Target(-200.0, 440.0)
 FREE = (Target(-400.0, 280.0), Target(0.0, 280.0))
 KHAKI, YELLOW = "khaki_tall_2x4", "yellow_2x4"
@@ -44,7 +51,31 @@ def top_of(placed):
 def test_next_step_takes_the_next_kind_onto_the_tower(placed, kind, surface):
     step = stack.next_step(LOOSE + top_of(placed), placed, stack.ORDER, SPOT, KINDS)
     assert (step.block.kind, step.target.surface, step.level) == (kind, pytest.approx(surface), len(placed))
-    assert (step.target.x, step.target.y) == (SPOT.x, SPOT.y)
+    assert (step.target.x, step.target.y) == ((-201, 441) if placed else (SPOT.x, SPOT.y))
+
+
+SQUARE = BlockKind("red_cube_1", "red", (60.0, 60.0), 60.0, 0.0, 0.0, 0.0, 10.0, "", "")
+
+
+@pytest.mark.parametrize(
+    ("kind", "spot_angle", "seen_angle", "angle"),
+    [
+        (KHAKI, 0.0, 2.0, 2.0),
+        (KHAKI, 90.0, -88.0, 92.0),
+        (KHAKI, -90.0, 89.0, -91.0),
+        ("red_cube", 0.0, 80.0, -10.0),
+        ("red_cube", 90.0, 44.0, 134.0),
+    ],
+)
+def test_a_step_aims_at_the_brick_seen_on_the_tower_turned_nearest_the_spot(kind, spot_angle, seen_angle, angle):
+    """The tower's top is seen 3 mm and -2 mm off the spot; a 2x4 repeats every 180 degrees, a square every 90."""
+    kinds = {**KINDS, SQUARE.name: SQUARE}
+    spot = replace(SPOT, angle=spot_angle)
+    under = replace(brick(KHAKI, SPOT.x + 3, SPOT.y - 2, 76.8), kind=kind, angle=seen_angle,
+                    top=stack.body_height(kind, kinds))
+    order = (kind, KHAKI)
+    step = stack.next_step([under, brick(KHAKI, -400, 280, 76.8)], (kind,), order, spot, kinds)
+    assert step.target == Target(SPOT.x + 3, SPOT.y - 2, pytest.approx(angle), stack.body_height(kind, kinds))
 
 
 @pytest.mark.parametrize(
@@ -204,3 +235,68 @@ def test_plan_pushes_the_placed_brick_home_only_when_the_policy_seats(seat, push
     let_go = [m[3] for m in moves].index(CUP_LET_GO)
     after = moves[let_go + 1:-1]
     assert [pytest.approx(m[2]) for m in after] == pushes and all(m[3] == CUP_OFF for m in after)
+
+
+class WorldBody:
+    """The pretend table without the pretend controller: every move arrives."""
+
+    def __init__(self, world):
+        self.world, self.events = world, []
+
+    def look(self):
+        self.events.append("look")
+        return self.world.seen()
+
+    def move(self, x, y, height, cup, angle):
+        self.events.append((x, y, height, cup, angle))
+        self.world.arrived(x, y, height, cup)
+        return "arrived"
+
+    def snapshot(self):
+        return ""
+
+    def state(self):
+        return {}
+
+    def images(self):
+        return {}
+
+
+@pytest.mark.parametrize(
+    ("park", "last"),
+    [(None, (-200, 440, 230, CUP_OFF, 0)), ((100, 190, 50, 10), (100, 190, 230, CUP_OFF, 10)),
+     ((100, 190, 280, 10), (100, 190, 280, CUP_OFF, 10))],
+)
+def test_plan_ends_at_the_park_no_lower_than_the_carry_height(park, last):
+    moves = plan(brick(YELLOW, 0, 280, 38.4), Target(-200, 440, surface=153.6), 38.4, Correction(), Correction(), 50, 230,
+                 park=park)
+    assert moves[-1] == last and moves[-2 if park else -1][:2] == (-200, 440)
+
+
+def test_a_stack_run_parks_the_cup_before_every_look_after_a_step():
+    rng = random.Random(4)
+    world = World(blocks=[], rng=rng)
+    cal = calibration.load(FAKE_CALIBRATION)
+    world.scatter(cal.targets, rng)
+    body = WorldBody(world)
+    eps = run_cycles(body, Policy(0), stack.Tower(stack.ORDER, cal.stack, cal.targets, KINDS), 1, "fake",
+                     lambda t: None, rng, lambda _: False, say=lambda _: None, park=cal.park)
+    before_looks = [body.events[i - 1] for i, e in enumerate(body.events) if e == "look" and i > 0]
+    assert len(eps) == 8 and len(before_looks) == 2 * len(eps) - 1
+    assert all(m == "look" or m[:2] == cal.park[:2] for m in before_looks)
+
+
+def test_stack_runs_explore_at_most_2_mm_where_a_brick_goes_onto_studs():
+    rng = random.Random(4)
+    world = World(blocks=[], rng=rng)
+    spots = tuple(calibration.load(FAKE_CALIBRATION).targets)
+    world.scatter(spots, rng)
+    tower = stack.Tower(stack.ORDER, calibration.load(FAKE_CALIBRATION).stack, spots, KINDS)
+    eps = run_cycles(WorldBody(world), Policy(0), tower, 3, "fake", lambda t: None, rng, lambda _: False, 10.0,
+                     say=lambda _: None)
+    drawn = defaultdict(float)
+    for ep in eps:
+        key = (ep.task, ep.level > 0)
+        drawn[key] = max(drawn[key], abs(ep.correction.dx), abs(ep.correction.dy))
+    assert 0.0 < drawn[("stack", True)] <= 2.0
+    assert drawn[("stack", False)] > 2.0 and drawn[("unstack", True)] > 2.0

@@ -29,6 +29,7 @@ def stack_run(
     label=lambda ep: ep,
     cancelled=lambda: None,
     truth=lambda: None,
+    park: tuple[float, float, float, float] | None = None,
 ) -> tuple[list[Episode], tuple[str, ...], str]:
     """Runs one stack or unstack run from `placed`: its steps, the tower's kinds after it, and why it stopped early or ''.
 
@@ -45,12 +46,13 @@ def stack_run(
         if step is None:
             return steps, placed, "the tower or the next block isn't where the step needs it"
         height, others = stack.body_height(step.block.kind, tower.kinds), tuple(b for b in seen if b != step.block)
-        stop = check(step, *planned(policy, step.block, step.target, explore_mm, rng, height, step.level, others))
+        mm = stack.exploration(task, step.level, explore_mm)
+        stop = check(step, *planned(policy, step.block, step.target, mm, rng, height, step.level, others, park))
         if stop:
             return steps, placed, stop
         ep = label(attempt(
-            body, policy, step.block, step.target, source, explore_mm, rng, truth=truth(), batch_id=batch_id,
-            height=height, others=others, level=step.level, task=task, stack_id=stack_id,
+            body, policy, step.block, step.target, source, mm, rng, truth=truth(), batch_id=batch_id,
+            height=height, others=others, level=step.level, task=task, stack_id=stack_id, park=park,
         ))
         publish(with_images(ep, body.images()))
         steps.append(ep)
@@ -81,6 +83,7 @@ def run_cycles(
     stopped=lambda: False,
     cancelled=lambda: None,
     truth=lambda: None,
+    park: tuple[float, float, float, float] | None = None,
 ) -> list[Episode]:
     """Builds and takes down the tower `cycles` times from scattered blocks; `reset(reason)` scatters them again, or answers False to stop."""
     episodes = []
@@ -91,7 +94,7 @@ def run_cycles(
         for task in ("stack", "unstack"):
             steps, placed, why = stack_run(
                 body, policy, tower, task, placed, source, publish, rng, explore_mm, batch_id, say,
-                check=check, label=label, cancelled=cancelled, truth=truth,
+                check=check, label=label, cancelled=cancelled, truth=truth, park=park,
             )
             episodes += steps
             if why:

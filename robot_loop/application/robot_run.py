@@ -1,6 +1,7 @@
 """Runs a policy version on an arm, attended or unattended, publishing every attempt.
 
-`body` is a Body that also has `limits` (a box with `allows(x, y, height, angle)`) and `ready()`.
+`body` is a Body that also has `limits` (a box with `allows(x, y, height, angle)`), `park` (x, y, height, angle
+clear of the cameras, or None) and `ready()`.
 """
 
 import random
@@ -262,7 +263,7 @@ def run_stack(
 
     steps, placed, why = stack_run(
         body, policy, tower, task, placed, source, publish, rng, explore_mm, batch_id, say,
-        check=check, label=operator_label(ask, say),
+        check=check, label=operator_label(ask, say), park=body.park,
     )
     say(f"\n{task.capitalize()} run {'finished' if not why else 'stopped: ' + why}, tower {list(placed)}.")
     return steps
@@ -290,5 +291,5 @@ def run_stack_auto(
 
     return run_cycles(
         body, policy, tower, cycles, source, publish, rng, reset, explore_mm, batch_id, say,
-        check=check, label=lambda ep: replace(ep, cause=cause_for(ep.moves)), stopped=stopped,
+        check=check, label=lambda ep: replace(ep, cause=cause_for(ep.moves)), stopped=stopped, park=body.park,
     )

@@ -144,6 +144,17 @@ def test_square_footprints_take_the_calibrated_kind():
     assert vision.classify(300.0, 20.0, "cube") is None
 
 
+@pytest.mark.parametrize(
+    ("park", "pose"),
+    [({}, None), ({"park": {"x": 100, "y": 190, "height": 250}}, (100, 190, 250, 0.0)),
+     ({"park": {"x": 100, "y": 190, "height": 250, "angle": 30}}, (100, 190, 250, 30))],
+)
+def test_the_park_is_read_from_the_calibration_file(park, pose):
+    d = json.loads((ROOT / "calibration/robot.example.json").read_text())
+    d.pop("park", None)
+    assert calibration.from_dict({**d, **park}).park == pose
+
+
 def test_limits_box_is_inclusive():
     box = Limits((0, 10), (0, 10), (0, 10), (-90, 90))
     assert box.allows(0, 10, 5, 90)
@@ -546,13 +557,14 @@ def test_the_fake_arm_builds_and_takes_down_the_tower_with_version_0(controller)
 
 
 class FakeArm:
-    """The fake body with the limit box and readiness check that runs on an arm need."""
+    """The fake body with the limit box, park and readiness check that runs on an arm need."""
 
     def __init__(self, controller, limits=CAL.limits, problem=""):
         from robot_loop.adapters.fake.body import FakeBody
         from robot_loop.adapters.fake.world import World
 
         self.body, self.limits, self.problem = FakeBody(World(blocks=[], rng=random.Random(2)), controller), limits, problem
+        self.park = CAL.park
         self.sent = []
 
     def __getattr__(self, name):
