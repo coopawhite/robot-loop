@@ -278,3 +278,11 @@ def test_the_real_khaki_offset_is_what_a_real_pick_cancels():
         round(truth.x, 2),
         round(truth.y, 2),
     )
+
+
+def test_the_local_cell_presses_as_far_as_the_arm():
+    from robot_loop.adapters.robot import calibration
+    from robot_loop.application.attempt import grip_press_of
+
+    body = MuJoCoBody(speed=5)
+    assert grip_press_of(body) == calibration.load("calibration/robot.json").grip_press

@@ -98,6 +98,9 @@ class MuJoCoBody:
         self.land_bias_mm = (0.0, 0.0)
         self.land_sigma_mm = (0.0, 0.0)
         self.pick_offset: dict[str, tuple[float, float]] = {}
+        from robot_loop.adapters.robot.calibration import load as load_calibration
+
+        self.grip_press_mm = load_calibration("calibration/robot.json").grip_press
         self.vision = None
         self.light = 1000.0
         self.camera_shift = (0.0, 0.0, 0.0)
