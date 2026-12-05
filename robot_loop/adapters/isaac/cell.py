@@ -1,11 +1,11 @@
-"""The LR Mate cell on the Isaac Sim stage: URDF import, frames, a table to stand blocks on, and box blocks."""
+"""The measured LR Mate cell on the Isaac Sim stage: URDF import, frames, and the CAD blocks."""
 
 from pathlib import Path
 
-URDF = "cell_model/urdf/lrmate200ic5l_cell.urdf"
+URDF = "vendor/lr_mate_starter/event_2026-12-05/cell/urdf/lrmate200ic5l_cell.urdf"
 CELL = "/World/cell"
-BASE = "Geometry/cell_floor/base_link"
-PLATE_TOP_M = 0.8  # stage Z of the plate's top: base_link is 0.8 m up and the plate top is 0.33 m below fanuc_world
+SURFACES = ("plate", "sheet")  # the only cell links blocks collide with
+CONTACT_OFFSET_M = 0.0002  # the parts' stud fit has 0.3 mm of clearance
 
 
 def import_cell(stage, prim_path=CELL):
@@ -27,29 +27,33 @@ def import_cell(stage, prim_path=CELL):
         robot_type="Manipulator",
     )
     usd = URDFImporter(config).import_urdf()
-    root_at_base(str(usd))
+    root_at_fixed_joint(str(usd))
     add_reference_to_stage(usd_path=str(usd), prim_path=prim_path)
     return stage.GetPrimAtPath(prim_path)
 
 
-def root_at_base(usd_path):
-    """Moves the articulation root from cell_floor, which has no rigid body, to base_link, in the asset's own layers."""
+def root_at_fixed_joint(usd_path):
+    """Puts the articulation root on the importer's root_joint, which fixes base_link to the world, in the asset's own layers."""
     from pxr import Usd, UsdPhysics
 
     asset = Usd.Stage.Open(usd_path)
-    floor = next(p for p in asset.Traverse() if p.GetName() == "cell_floor")
-    for spec in floor.GetPrimStack():
-        schemas = spec.GetInfo("apiSchemas")
-        for field in ("explicitItems", "prependedItems", "appendedItems"):
-            items = list(getattr(schemas, field))
-            # The importer prepends NewtonArticulationRootAPI, which brings PhysicsArticulationRootAPI with it.
-            if any("ArticulationRootAPI" in i for i in items):
-                setattr(
-                    schemas, field, [i for i in items if "ArticulationRootAPI" not in i]
-                )
-        spec.SetInfo("apiSchemas", schemas)
-        spec.layer.Save()
-    UsdPhysics.ArticulationRootAPI.Apply(floor.GetChild("base_link"))
+    for prim in asset.Traverse():
+        for spec in prim.GetPrimStack():
+            schemas = spec.GetInfo("apiSchemas")
+            for field in ("explicitItems", "prependedItems", "appendedItems"):
+                items = list(getattr(schemas, field))
+                # The importer prepends NewtonArticulationRootAPI, which brings PhysicsArticulationRootAPI with it.
+                if any("ArticulationRootAPI" in i for i in items):
+                    setattr(
+                        schemas,
+                        field,
+                        [i for i in items if "ArticulationRootAPI" not in i],
+                    )
+                    spec.SetInfo("apiSchemas", schemas)
+                    spec.layer.Save()
+    # PhysX makes the base fixed only when the root is on the fixed joint; on base_link the base floats.
+    joint = next(p for p in asset.Traverse() if p.GetName() == "root_joint")
+    UsdPhysics.ArticulationRootAPI.Apply(joint)
     asset.Save()
 
 
@@ -75,45 +79,29 @@ def position_in(prim, frame):
 
 
 def disable_collisions(stage, under=CELL):
-    """Turns off every collider in the cell, so the arm and cup pass through blocks and only the table holds them up."""
+    """Turns off every collider in the cell but the plate and sheet, so the arm and cup pass through blocks."""
     from pxr import Usd, UsdPhysics
 
+    keep = [find_prim(stage, name).GetPath() for name in SURFACES]
     for prim in Usd.PrimRange(stage.GetPrimAtPath(under)):
-        if prim.HasAPI(UsdPhysics.CollisionAPI):
+        if prim.HasAPI(UsdPhysics.CollisionAPI) and not any(
+            prim.GetPath().HasPrefix(k) for k in keep
+        ):
             UsdPhysics.CollisionAPI(prim).CreateCollisionEnabledAttr(False)
 
 
-def add_table(stage, path="/World/table"):
-    """A static box whose top is the plate's top, for blocks to rest on."""
-    from pxr import Gf, UsdGeom, UsdPhysics
+def add_block(stage, path, mesh, at):
+    """A CAD part's .usda, its bottom face centred at stage position at, with tight contact offsets."""
+    from pxr import Gf, PhysxSchema, Usd, UsdGeom, UsdPhysics
 
-    box = UsdGeom.Cube.Define(stage, path)
-    box.CreateSizeAttr(1.0)
-    box.AddTranslateOp().Set(Gf.Vec3d(-0.175, 0.285, PLATE_TOP_M - 0.005))
-    box.AddScaleOp().Set(Gf.Vec3f(0.55, 0.81, 0.01))
-    box.CreateVisibilityAttr("invisible")
-    UsdPhysics.CollisionAPI.Apply(box.GetPrim())
-    return box
-
-
-def add_block(stage, path, size_m, rgb, at):
-    """A dynamic box block of size_m (x, y, z) in metres and colour rgb, standing at stage position at."""
-    from pxr import Gf, Sdf, UsdGeom, UsdPhysics, UsdShade
-
-    box = UsdGeom.Cube.Define(stage, path)
-    box.CreateSizeAttr(1.0)
-    box.AddTranslateOp().Set(Gf.Vec3d(*at))
-    box.AddOrientOp().Set(Gf.Quatf(1, 0, 0, 0))
-    box.AddScaleOp().Set(Gf.Vec3f(*size_m))
-    prim = box.GetPrim()
-    UsdPhysics.RigidBodyAPI.Apply(prim)
-    UsdPhysics.CollisionAPI.Apply(prim)
-    UsdPhysics.MassAPI.Apply(prim).CreateMassAttr(0.05)
-    material = UsdShade.Material.Define(stage, f"{path}_look")
-    shader = UsdShade.Shader.Define(stage, f"{path}_look/shader")
-    shader.CreateIdAttr("UsdPreviewSurface")
-    shader.CreateInput("diffuseColor", Sdf.ValueTypeNames.Color3f).Set(Gf.Vec3f(*rgb))
-    shader.CreateInput("roughness", Sdf.ValueTypeNames.Float).Set(0.6)
-    material.CreateSurfaceOutput().ConnectToSource(shader.ConnectableAPI(), "surface")
-    UsdShade.MaterialBindingAPI.Apply(prim).Bind(material)
+    prim = stage.DefinePrim(path)
+    prim.GetReferences().AddReference(str(Path(mesh).resolve()))
+    xf = UsdGeom.Xformable(prim)
+    xf.AddTranslateOp().Set(Gf.Vec3d(*at))
+    xf.AddOrientOp().Set(Gf.Quatf(1, 0, 0, 0))
+    for p in Usd.PrimRange(prim):
+        if p.HasAPI(UsdPhysics.CollisionAPI):
+            c = PhysxSchema.PhysxCollisionAPI.Apply(p)
+            c.CreateContactOffsetAttr(CONTACT_OFFSET_M)
+            c.CreateRestOffsetAttr(0.0)
     return prim

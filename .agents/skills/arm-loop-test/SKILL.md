@@ -7,7 +7,7 @@ description: Use when Alastair wants the real FANUC arm to run unattended, a loo
 
 In a loop run, the arm picks a block, places it on a free target, then picks it up again from there, attempt after attempt, without waiting for a yes. Run one only after an attended run of the same policy went well (`arm-manual-test`).
 
-**You never start an unattended run.** Prepare everything, then give Alastair the exact command to paste into his own terminal. He starts it and stays with the e-stop in reach.
+**You start an unattended run only when Alastair asks you to in this session and has put the controller in AUTO himself, with the cell cordoned off and the e-stop in his reach.** Otherwise prepare everything and give him the exact command to paste into his own terminal.
 
 ## Before the run
 

@@ -4,7 +4,7 @@ A FANUC LR Mate 200iC/5L picks and places coloured blocks, and learns from its o
 
 ## The one rule
 
-Only Alastair's own Claude, the one working with him at the arm laptop, may move the real arm or talk to the robot at `192.168.1.10`, and only when Alastair asks it to in that session, with the controller in T1 and Alastair at the pendant holding the deadman and the e-stop in reach. No other agent or stream moves the arm or talks to `192.168.1.10`. Alastair starts every unattended (`--auto`) run himself. Agents write and test robot code against `vendor/lr_mate_starter/python/fake_robot.py`, which listens on `127.0.0.1:8080`.
+Only Alastair's own Claude, the one working with him at the arm laptop, may move the real arm or talk to the robot at `192.168.1.10`, and only when Alastair asks it to in that session, with the controller in T1 and Alastair at the pendant holding the deadman and the e-stop in reach, or in AUTO once Alastair has put the controller there himself with the cell cordoned off and the e-stop in his reach. No other agent or stream moves the arm or talks to `192.168.1.10`. Unattended (`--auto`) runs start only after Alastair has put the controller in AUTO himself. Agents write and test robot code against `vendor/lr_mate_starter/python/fake_robot.py`, which listens on `127.0.0.1:8080`.
 
 ## Where code goes
 
@@ -31,7 +31,7 @@ To decide where new code goes, ask two questions. Does it talk to the outside wo
 - Test the code, not the data. Each rule gets one test, parametrized for its cases. A test that guards a failure must fail when the code it guards is broken. Don't write tests that restate a config or data file.
 - Python 3.12, `uv` for dependencies, `ruff` for lint and format, `pytest` for tests. In `pipeline/`, `pnpm`, `vitest` and `tsc`.
 - Data is append-only. Attempts, labels and reviews are never edited; a correction is a new row. Stream schemas can't change in place, so a schema change goes through `scripts/cloudflare/setup.sh streams`.
-- Never commit `.env`, `antioch.yaml`, keys or tokens, and never print them.
+- Never commit `.env`, keys or tokens, and never print them.
 
 ## How changes land
 
@@ -59,7 +59,7 @@ Agents and people in different streams talk through GitHub issues, never through
 
 ## Antioch
 
-Run `uv sync`, then `uv run antioch auth login` and `uv run antioch auth switch --org org_HnzN6KJUhcYpReO2`. Run every Antioch command from this folder with `uv run antioch`. Each checkout keeps its own `antioch.yaml`, which is never committed. The skills in `.agents/skills/` cover the platform, scenario design and Isaac Sim 6, and the `antioch-research` and `antioch-jupyter` MCP servers start from `.mcp.json` and `.codex/config.toml`. `.claude/settings.json` approves the project's servers, so they start without a prompt. Use these rather than Antioch's user-level plugin. Servers are in the US and UK, so prefer `uv run antioch scenario run NAME --no-stream` and release idle sessions with `uv run antioch session release ID`.
+Run `uv sync`, then `uv run antioch auth login` and `uv run antioch auth switch --org org_HnzN6KJUhcYpReO2`. Run every Antioch command from this folder with `uv run antioch`. `antioch.yaml` is the team's one Antioch project, committed so that everyone runs in it; change it only in a pull request. Start your own session with `uv run antioch session new`. The skills in `.agents/skills/` cover the platform, scenario design and Isaac Sim 6, and the `antioch-research` and `antioch-jupyter` MCP servers start from `.mcp.json` and `.codex/config.toml`. `.claude/settings.json` approves the project's servers, so they start without a prompt. Use these rather than Antioch's user-level plugin. Servers are in the US and UK, so prefer `uv run antioch scenario run NAME --no-stream` and release idle sessions with `uv run antioch session release ID`.
 
 ## Data and Alloy
 

@@ -2,7 +2,7 @@
 
 A FANUC LR Mate 200iC/5L picks and places coloured blocks with a suction cup, and gets better from its own attempts. One loop runs on three bodies: the real arm, a pretend arm on your laptop, and a simulated arm on Antioch's cloud GPUs. Every attempt is logged the same way, and each new policy version is trained on all of them.
 
-**Only Alastair, or his own Claude at the arm laptop when he asks it to in T1 with him at the pendant holding the deadman and the e-stop in reach, moves the real arm.** No other agent talks to `192.168.1.10`, and Alastair starts unattended runs himself. Build and test against the pretend arm and the simulator, then hand working code to him.
+**Only Alastair, or his own Claude at the arm laptop when he asks it to in T1 with him at the pendant holding the deadman and the e-stop in reach, or in AUTO once Alastair has put the controller there himself with the cell cordoned off and the e-stop in his reach, moves the real arm.** No other agent talks to `192.168.1.10`, and unattended runs start only after Alastair has put the controller in AUTO himself. Build and test against the pretend arm and the simulator, then hand working code to him.
 
 ## Set up
 
@@ -12,9 +12,9 @@ You need [uv](https://docs.astral.sh/uv/getting-started/installation/) and an ac
 git clone git@github.com:coopawhite/robot-loop.git
 cd robot-loop
 uv sync
-uv run python scripts/setup_project.py       # writes your own antioch.yaml; never commit it
 uv run antioch auth login
 uv run antioch auth switch --org org_HnzN6KJUhcYpReO2
+uv run antioch session new                    # your own session in the team's project, from antioch.yaml
 uv run pytest -q
 ```
 
@@ -95,9 +95,9 @@ robot_loop/
 Start with one attempt, because everything else repeats it or reads it back.
 
 1. `robot_loop/domain/model.py` defines the data: a `Block` the cameras see, the `Target` to place it on, the `Correction` the policy adds, and the `Episode` that records one attempt.
-2. `robot_loop/domain/moves.py` turns a block, a target and a correction into six moves: hover, press, lift, carry, place and leave.
+2. `robot_loop/domain/moves.py` turns a block, a target and a correction into seven moves: rise, hover, press, lift, carry, place and leave.
 3. `robot_loop/ports.py` defines the `Body` every arm provides: `look`, `move`, `snapshot`, `state` and `images`. Each arm fills `state` with what it can report, such as its tool pose and joints.
-4. `robot_loop/application/attempt.py` runs those six moves through a `Body`, then asks `robot_loop/domain/judge.py` what happened.
+4. `robot_loop/application/attempt.py` runs those seven moves through a `Body`, then asks `robot_loop/domain/judge.py` what happened.
 5. `robot_loop/domain/mcap_episode.py` records the attempt in MCAP on open schemas, `robot_loop/domain/bundle.py` lays it out as files, and `robot_loop/application/publish.py` sends them to R2 with the manifest last.
 
 Then read how the loop learns. `robot_loop/domain/policy.py` holds one correction per block kind, and `robot_loop/domain/learn.py` averages the corrections of the attempts that worked, weighting real attempts above simulated ones. `robot_loop/domain/labels.py` holds the rule that the newest label of an attempt is the true one.

@@ -8,7 +8,7 @@ from robot_loop.domain.model import Block, BlockKind, Episode, Target
 
 ON_SPOT_MM = 32.0  # half a brick's short side
 CLEAR_MM = 80.0  # a free spot this far from every block has room for a brick
-ORDER = ("khaki_tall_2x4", "khaki_tall_2x4", "off_white_2x4", "off_white_2x4")
+ORDER = ("khaki_tall_2x4", "khaki_tall_2x4", "yellow_2x4", "yellow_2x4")
 
 
 @dataclass(frozen=True)
@@ -88,10 +88,12 @@ class Tower:
     spot: Target
     free: tuple[Target, ...]
     kinds: dict[str, BlockKind]
+    park: tuple[float, float, float] | None = None  # x, y and cup height clear of every camera
 
 
 def stack_rate(episodes: list[Episode], levels: int) -> float:
     """The share of stack runs whose top level was placed."""
-    runs = {ep.stack_id for ep in episodes if ep.task == "stack"}
-    built = {ep.stack_id for ep in episodes if ep.task == "stack" and ep.level == levels - 1 and ep.reward}
+    steps = [ep for ep in episodes if ep.task == "stack" and ep.stack_id]
+    runs = {ep.stack_id for ep in steps}
+    built = {ep.stack_id for ep in steps if ep.level == levels - 1 and ep.reward}
     return len(built) / len(runs) if runs else 0.0

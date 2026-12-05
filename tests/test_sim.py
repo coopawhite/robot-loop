@@ -21,7 +21,8 @@ from robot_loop.adapters.isaac.touch import (
 from robot_loop.adapters.local import upload
 
 ROOT = Path(__file__).resolve().parents[1]
-CELL = ROOT / "vendor/lr_mate_starter/cell_model/urdf/lrmate200ic5l_cell.urdf"
+MEASURED = ROOT / "vendor/lr_mate_starter/event_2026-12-05/cell"
+CELL = MEASURED / "urdf/lrmate200ic5l_cell.urdf"
 
 
 @pytest.fixture(scope="module")
@@ -40,11 +41,12 @@ def home(arm):
     )
 
 
-def test_forward_kinematics_matches_the_urdf_poses(arm):
+def test_forward_kinematics_puts_the_cup_on_pr21(arm):
     import json
 
-    for pose in json.loads((ROOT / "sim/expected_poses.json").read_text())["poses"]:
-        assert np.linalg.norm(arm.fk(pose["joints"])[:3, 3] - pose["cup_tip"]) < 1e-5
+    for s in json.loads((MEASURED / "fk_check.json").read_text())["solutions"]:
+        tip_mm = arm.fk(np.radians(s["q_urdf_deg"]))[:3, 3] * 1000
+        assert np.linalg.norm(tip_mm - s["cup_tip_fk_mm"]) < 0.01
 
 
 def test_ik_points_the_cup_down_at_the_target(arm, home):
@@ -66,7 +68,7 @@ def test_a_square_is_reachable_and_an_outside_target_is_not(arm, home):
         assert path is not None
         q = path[-1]
     assert np.allclose(arm.fk(q)[:3, 3] * 1000, corners[0], atol=0.01)
-    assert straight_line(arm, corners[0], 0, lip_world(-470, 760, 250), 0, q) is None
+    assert straight_line(arm, corners[0], 0, lip_world(-505, 695, 300), 0, q) is None
 
 
 def test_limit_box_matches_the_pretend_controller():
@@ -118,12 +120,25 @@ def test_sync_uploads_each_bundle_with_its_manifest_last(tmp_path):
 
 @pytest.mark.parametrize("name, key", [("cam_a", "A"), ("cam_b", "B")])
 def test_sim_camera_points_where_the_measured_cell_points_it(name, key):
+    import xml.etree.ElementTree as ET
+
     from scipy.spatial.transform import Rotation
 
-    from robot_loop.adapters.isaac.body import usd_orientation
-    from robot_loop.adapters.robot import cameras
-
+    joints = {j.find("child").get("link"): j for j in ET.parse(CELL).getroot().iter("joint")}
+    turn, link = Rotation.identity(), f"{name}_usd"
+    while link != "fanuc_world":
+        joint = joints[link]
+        turn = Rotation.from_euler("xyz", [float(v) for v in joint.find("origin").get("rpy").split()]) * turn
+        link = joint.find("parent").get("link")
     measured = json.loads((ROOT / "vendor/lr_mate_starter/event_2026-12-05/cell/cell_measured.json").read_text())
-    ew, ex, ey, ez = measured["cameras"][key]["extrinsics"]["usd_camera"]["quat_wxyz_world_from_cam_usd"]
-    w, x, y, z = usd_orientation(cameras.load(ROOT / "calibration/cameras" / f"{name}.json").pose)
-    assert (Rotation.from_quat([x, y, z, w]).inv() * Rotation.from_quat([ex, ey, ez, ew])).magnitude() < 1e-3
+    w, x, y, z = measured["cameras"][key]["extrinsics"]["usd_camera"]["quat_wxyz_world_from_cam_usd"]
+    assert (turn.inv() * Rotation.from_quat([x, y, z, w])).magnitude() < 1e-3
+
+
+def test_sim_camera_error_is_as_large_as_the_measured_marker_to_cup_bias():
+    import random
+
+    from robot_loop.adapters.isaac.body import camera_error
+
+    sizes = [math.hypot(*camera_error(random.Random(seed))) for seed in range(200)]
+    assert 7.6 <= min(sizes) and max(sizes) <= 12.2 and max(sizes) - min(sizes) > 3

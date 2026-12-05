@@ -7,7 +7,7 @@ description: Use when Alastair wants to run attended or manual tests on the real
 
 In an attended run, the arm waits for Alastair's `yes` before every attempt, and he confirms or corrects the judged outcome after it. Use this to check a new policy, new code or a new calibration before any unattended run.
 
-**You start the arm only when Alastair asks you to in this session**, with the controller in T1 and Alastair at the pendant holding the deadman and the e-stop in reach; then you may run the command below and read the controller yourself. Otherwise prepare everything and give him the exact command to paste into his own terminal.
+**You start the arm only when Alastair asks you to in this session**, with the controller in T1 and Alastair at the pendant holding the deadman and the e-stop in reach, or in AUTO once Alastair has put the controller there himself with the cell cordoned off and the e-stop in his reach; then you may run the command below and read the controller yourself. Otherwise prepare everything and give him the exact command to paste into his own terminal.
 
 ## Before the run
 
@@ -31,7 +31,7 @@ uv run --env-file .env python -m robot_loop.cmd.run_robot --policy policies/vN.j
   --address 192.168.1.10 --calibration calibration/robot.json --cameras 0,1
 ```
 
-Tell him what he will see. For each attempt, it prints the block it found, the correction and the six moves. He types `yes` to move, `s` to skip, or `q` to stop. After the moves it prints the judged outcome. He presses Enter to accept it, or types the true outcome, then optionally a cause and a note, such as `dropped drop_in_carry fell off near the target`. The outcomes are `placed`, `not_lifted`, `dropped`, `not_seated` and `move_failed`. The causes are listed in `docs/specs/episode-log.md`.
+Tell him what he will see. For each attempt, it prints the block it found, the correction and the seven moves. He types `yes` to move, `s` to skip, or `q` to stop. After the moves it prints the judged outcome. He presses Enter to accept it, or types the true outcome, then optionally a cause and a note, such as `dropped drop_in_carry fell off near the target`. The outcomes are `placed`, `not_lifted`, `dropped`, `not_seated` and `move_failed`. The causes are listed in `docs/specs/episode-log.md`.
 
 The `test` suite is 10 attempts with no exploration. For air picks, add `--n 1` and ask him to watch that the cup stops over the block's centre.
 

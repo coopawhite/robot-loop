@@ -34,11 +34,11 @@ The task is `docs/specs/stacking.md`, and `docs/workstreams/README.md` lists the
 
 ## Running workers
 
-The lead runs in Rex and spawns each worker with the `general-tools:spawn-session` skill, in its own worktree at `~/projects/robot-loop-wt-<name>` cut from `origin/main`. Copy `.env` and `antioch.yaml` into the worktree, never into git. A worker opens a pull request, marks it ready and squash-merges it, then reports with the pull request URL and closes. The lead confirms each merge on `main` with the tests before telling anyone it landed.
+The lead runs in Rex and spawns each worker with the `general-tools:spawn-session` skill, in its own worktree at `~/projects/robot-loop-wt-<name>` cut from `origin/main`. Copy `.env` into the worktree, never into git. A worker opens a pull request, marks it ready and squash-merges it, then reports with the pull request URL and closes. The lead confirms each merge on `main` with the tests before telling anyone it landed.
 
 ## Rules for every agent
 
-- Only Alastair's own Claude at the arm laptop may start runs on the real arm or read the controller at `192.168.1.10`, when Alastair asks it to in that session, in T1 with him at the pendant holding the deadman and the e-stop in reach. No other agent moves the arm or talks to `192.168.1.10`, and Alastair starts unattended runs himself.
+- Only Alastair's own Claude at the arm laptop may start runs on the real arm or read the controller at `192.168.1.10`, when Alastair asks it to in that session, in T1 with him at the pendant holding the deadman and the e-stop in reach, or in AUTO once Alastair has put the controller there himself with the cell cordoned off and the e-stop in his reach. No other agent moves the arm or talks to `192.168.1.10`.
 - Ask Cooper before any Antioch session or scenario run. Antioch runs under his login, the organisers watch usage, and the account has one session at a time.
 - Data is append-only. Attempts, labels and reviews are never edited.
 - Secrets live in `.env` and are never committed or printed. Antioch's secrets are shared with every team, so R2 keys never go there.
@@ -54,5 +54,5 @@ The lead runs in Rex and spawns each worker with the `general-tools:spawn-sessio
 | Queue | `robot-loop-episodes`, with dead letters in `robot-loop-episodes-dlq`; fed by an R2 notification on `raw/**/manifest.json` |
 | Worker | `robot-loop-pipeline`; watch it with `pnpm --dir pipeline exec wrangler tail robot-loop-pipeline` |
 | Team site | https://robot-loop-plan.cooperjwhite0.workers.dev: the process, onboarding and the plan, from `site/`; deploy with `site/deploy.sh` |
-| Antioch | Organisation `org_HnzN6KJUhcYpReO2`; the project id is in each checkout's `antioch.yaml` |
+| Antioch | Organisation `org_HnzN6KJUhcYpReO2`; the team's project is in the committed `antioch.yaml` |
 | Robot link | Controller 192.168.1.10, laptop 192.168.1.20, direct Ethernet; internet by phone tether |

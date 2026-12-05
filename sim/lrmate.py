@@ -86,9 +86,7 @@ def lrmate_model_check(run: antioch.ScenarioRun) -> None:
         all(r["cup_error_mm"] < 1 for r in report),
     )
 
-    plate_top_mm = (
-        cell.position_in(frames["plate"], frames["fanuc_world"])[2] + 0.005
-    ) * 1000
+    plate_top_mm = cell.position_in(frames["plate"], frames["fanuc_world"])[2] * 1000
     run.add_results({"plate_top_world_z_mm": plate_top_mm})
     run.check("plate top at WORLD Z -330 mm", abs(plate_top_mm + 330) < 1)
 
@@ -107,22 +105,100 @@ def lrmate_model_check(run: antioch.ScenarioRun) -> None:
     run.add_artifact(path, description="The arm at zero pose from camera A")
 
 
+@antioch.scenario(tags=["lrmate", "validation"], capture=False, config=CONFIG)
+def lrmate_cell_check(run: antioch.ScenarioRun) -> None:
+    import json
+    from pathlib import Path
+
+    import numpy as np
+
+    from robot_loop.adapters.isaac.touch import SHEET_Z
+
+    body = build("outputs/cell-check")
+    sim = body.sim
+
+    fk = json.loads(
+        Path("vendor/lr_mate_starter/event_2026-12-05/cell/fk_check.json").read_text()
+    )
+    q = np.radians(fk["solutions"][0]["q_urdf_deg"])
+    sim.robot.set_dof_positions([q])
+    sim.robot.set_dof_position_targets([q])
+    body.settle(60)
+    cup = body.cup_tip_mm()
+    pr21 = np.array(fk["summary"]["pr21_cup_tip_fk_mm"])
+    run.add_result("cup_tip_at_pr21_mm", [round(float(v), 3) for v in cup])
+    run.check(
+        "cup tip at the PR[21] joints lands on PR[21] within 1 mm",
+        np.linalg.norm(cup - pr21) < 1,
+        detail=f"{np.linalg.norm(cup - pr21):.3f} mm",
+    )
+
+    tall = body.sim.kinds["khaki_tall_2x4_1"].height
+    laid = {  # the tower's two joints: a D7 on a D7, and a D2 on top
+        "khaki_tall_2x4_1": (-250.0, 420.0, SHEET_Z),
+        "khaki_tall_2x4_2": (-250.0, 420.0, SHEET_Z + tall),
+        "yellow_2x4_1": (-250.0, 420.0, SHEET_Z + 2 * tall),
+        "yellow_2x4_2": (-100.0, 520.0, SHEET_Z),
+    }
+    body.on_table = tuple(sorted(laid))
+    for name, (x, y, z) in laid.items():
+        body.place(name, x, y, z + 1.0, 0.0)
+    body.settle(240)
+
+    report = {}
+    for name, (x, y, z) in laid.items():
+        bottom, _, tilt = body.pose(name)
+        report[name] = {
+            "bottom_mm": [round(float(v), 2) for v in bottom],
+            "drift_mm": round(float(np.linalg.norm(bottom[:2] - (x, y))), 2),
+            "height_error_mm": round(float(bottom[2] - z), 2),
+            "tilt_deg": round(tilt, 2),
+        }
+    run.add_results({"bricks": report})
+    run.check(
+        "each brick rests upright within 1 mm of where it was set",
+        all(
+            r["drift_mm"] < 1 and abs(r["height_error_mm"]) < 1 and r["tilt_deg"] < 2
+            for r in report.values()
+        ),
+    )
+    for name, joint in (
+        ("khaki_tall_2x4_2", "a D7 on a D7"),
+        ("yellow_2x4_1", "a D2 on a D7"),
+    ):
+        run.check(
+            f"{joint} seats on the studs instead of resting on them",
+            abs(report[name]["height_error_mm"]) < 1,
+            detail=f"{report[name]['height_error_mm']} mm above seated",
+        )
+
+    body.snapshot()
+    for name, path in body.shots[-1].items():
+        run.add_artifact(
+            path,
+            name=f"cell-{name}.jpg",
+            description=f"The four bricks from {name}; compare with cell/validation/overlay_{name[-1].upper()}.jpg",
+        )
+
+
 @antioch.scenario(tags=["lrmate", "touch"], capture=False, config=CONFIG)
 def lrmate_touch_moves(run: antioch.ScenarioRun) -> None:
     import numpy as np
 
+    from robot_loop.adapters.isaac.touch import lip_world
+
     body = build("outputs/touch-moves")
-    start = (-175.0, 300.0, 100.0)
+    start = (-240.0, 420.0, 100.0)
     corners = [
         start,
-        (-75.0, 300.0, 100.0),
-        (-75.0, 400.0, 100.0),
-        (-175.0, 400.0, 100.0),
+        (-140.0, 420.0, 100.0),
+        (-140.0, 520.0, 100.0),
+        (-240.0, 520.0, 100.0),
         start,
     ]
     answers = [body.move(*start, 0, 0)]
     before = body.cup_tip_mm()
-    expected = np.array([start[0], start[1], -300.0 + start[2]])
+    expected = np.array(lip_world(*start))
     square = [body.move(*c, 0, 0) for c in corners[1:]]
     after = body.cup_tip_mm()
     drift = float(np.linalg.norm(after - before))
@@ -145,7 +221,7 @@ def lrmate_touch_moves(run: antioch.ScenarioRun) -> None:
         detail=f"{drift:.3f} mm drift, {error:.3f} mm from target",
     )
 
-    outside = body.move(200.0, 300.0, 100.0, 0, 0)
+    outside = body.move(200.0, 420.0, 100.0, 0, 0)
     run.add_result("outside_box_answer", outside)
     run.check(
         "target outside the limit box answers rejected",
@@ -153,7 +229,7 @@ def lrmate_touch_moves(run: antioch.ScenarioRun) -> None:
         detail=outside,
     )
 
-    unreachable = body.move(-470.0, 760.0, 250.0, 0, 0)
+    unreachable = body.move(-505.0, 695.0, 300.0, 0, 0)
     run.add_result("out_of_reach_answer", unreachable)
     run.check(
         "target inside the box but out of reach answers timeout",
@@ -164,7 +240,7 @@ def lrmate_touch_moves(run: antioch.ScenarioRun) -> None:
 
 @antioch.scenario(tags=["lrmate", "pick"], capture=False, config=CONFIG)
 def lrmate_pick_place(run: antioch.ScenarioRun) -> None:
-    from dataclasses import asdict, replace
+    from dataclasses import replace
 
     from PIL import Image
 
@@ -175,26 +251,11 @@ def lrmate_pick_place(run: antioch.ScenarioRun) -> None:
     body = build("outputs/pick-place")
     policy = Policy(version=0)
 
-    body.set_block("cube", "red", -200.0, 300.0, 10.0)
-    centred = attempt(
-        body,
-        policy,
-        body.look()[0],
-        Target(-200.0, 600.0),
-        "sim",
-        truth=asdict(body.truth()),
-    )
-    run.add_results(
-        {
-            "centred": {
-                "outcome": centred.outcome,
-                "moves": centred.moves,
-                "after": asdict(body.truth()),
-            }
-        }
-    )
+    body.set_scene([("yellow_2x4_1", -200.0, 300.0, 10.0)])
+    centred = attempt(body, policy, body.look()[0], Target(-200.0, 600.0), "sim", truth=body.truth())
+    run.add_results({"centred": {"outcome": centred.outcome, "moves": centred.moves, "after": body.truth()}})
     run.check(
-        "a cube under the cup is placed",
+        "a brick under the cup is placed",
         centred.outcome == "placed",
         detail=centred.outcome,
     )
@@ -208,28 +269,13 @@ def lrmate_pick_place(run: antioch.ScenarioRun) -> None:
     )
     for name, path in shots.items():
         run.add_artifact(
-            path, name=f"placed-{name}.jpg", description=f"The placed cube from {name}"
+            path, name=f"placed-{name}.jpg", description=f"The placed brick from {name}"
         )
 
-    body.set_block("cube", "blue", -150.0, 350.0, 0.0)
-    truth = body.truth()
-    off = attempt(
-        body,
-        policy,
-        replace(truth, x=truth.x + 12.0),
-        Target(-200.0, 600.0),
-        "sim",
-        truth=asdict(truth),
-    )
-    run.add_results(
-        {
-            "off_centre": {
-                "outcome": off.outcome,
-                "cup_offset_mm": 12.0,
-                "after": asdict(body.truth()),
-            }
-        }
-    )
+    body.set_scene([("khaki_tall_2x4_1", -150.0, 350.0, 0.0)])
+    truth = body.truth_of("khaki_tall_2x4_1")
+    off = attempt(body, policy, replace(truth, x=truth.x + 12.0), Target(-200.0, 600.0), "sim", truth=body.truth())
+    run.add_results({"off_centre": {"outcome": off.outcome, "cup_offset_mm": 12.0, "after": body.truth()}})
     run.check(
         "a cup landing outside the cup room gives not_lifted",
         off.outcome == "not_lifted",
@@ -240,8 +286,9 @@ def lrmate_pick_place(run: antioch.ScenarioRun) -> None:
 @antioch.scenario(tags=["lrmate", "batch"], capture=False, config=CONFIG)
 def lrmate_batch(
     run: antioch.ScenarioRun,
+    task: str = "place",
     attempts: int = antioch.param(
-        200, ge=1, le=2000, description="Attempts in the batch"
+        200, ge=1, le=2000, description="Attempts in a place batch, or stack runs in a stack batch"
     ),
     seed: int = 1,
     explore_mm: float = antioch.param(
@@ -251,59 +298,88 @@ def lrmate_batch(
         5.0, ge=0.5, le=10.0, description="Move speed as a multiple of 100 mm/s"
     ),
 ) -> None:
+    """A batch of single-brick attempts (task place), or of stack runs each followed by an unstack run (task stack)."""
     import random
     import tarfile
     import time
-    from collections import Counter
+    from collections import Counter, defaultdict
     from pathlib import Path
 
-    from robot_loop.adapters import local
+    from robot_loop.adapters import block_file, local
+    from robot_loop.adapters.isaac.body import camera_error
+    from robot_loop.adapters.robot import calibration
     from robot_loop.application.batch import run_batch
-    from robot_loop.domain import log
+    from robot_loop.application.publish import publish_telemetry
+    from robot_loop.application.stack_run import run_cycles
+    from robot_loop.domain import log, stack
     from robot_loop.domain.policy import Policy
 
+    if task not in ("place", "stack"):
+        raise ValueError(f"task must be place or stack, not {task!r}")
     out = Path("outputs/batch") / run.scenario_run_id
-    body = build(out / "shots", speed=speed, seed=seed)
+    body = build(out / "shots", speed=speed, seed=seed + 1)
     rng = random.Random(seed)
     try:
         policy = local.load_policy(local.latest_policy("policies"))
     except FileNotFoundError:
         policy = Policy(version=0)
-    body.camera_error = (round(rng.uniform(-8, 8), 2), round(rng.uniform(-8, 8), 2))
+    body.camera_error = camera_error(rng)
     rows = out / "runs" / "sim" / f"{run.scenario_run_id}.jsonl"
+    sink = local.Folder(out / "telemetry")
+    batch_id = f"sim-{run.scenario_run_id}"
 
     started = time.time()
-    episodes = run_batch(
-        body,
-        policy,
-        attempts,
-        rng,
-        explore_mm,
-        local.Folder(out / "telemetry"),
-        "sim",
-        keep=lambda ep: local.append_rows(rows, [ep]),
-        cancelled=run.raise_if_cancelled,
-        batch_id=f"sim-{run.scenario_run_id}",
-    )
+    if task == "stack":
+        cal = calibration.load("calibration/robot.json")
+        tower = stack.Tower(stack.ORDER, cal.stack, cal.targets, block_file.load())
+
+        def publish(t):
+            publish_telemetry(sink, t)
+            local.append_rows(rows, [t.episode])
+
+        def reset(why: str) -> bool:
+            print(f"  reset: {why}", flush=True)
+            body.scatter(tower.free, rng)
+            body.vary(rng)
+            return True
+
+        body.scatter(tower.free, rng)
+        body.vary(rng)
+        episodes = run_cycles(
+            body, policy, tower, attempts, "sim", publish, rng, reset, explore_mm, batch_id,
+            say=lambda line: print(line, flush=True), cancelled=run.raise_if_cancelled, truth=body.truth,
+        )
+    else:
+        episodes = run_batch(
+            body, policy, attempts, rng, explore_mm, sink, "sim",
+            keep=lambda ep: local.append_rows(rows, [ep]), cancelled=run.raise_if_cancelled, batch_id=batch_id,
+        )
     wall = time.time() - started
 
     read_back = local.read_rows(rows.parent)
     round_trips = all(log.from_line(log.to_line(ep)) == ep for ep in read_back)
     outcomes = Counter(ep.outcome for ep in episodes)
-    run.add_results(
-        {
-            "attempts": len(episodes),
-            "policy_version": policy.version,
-            "camera_error_mm": list(body.camera_error),
-            "outcomes": dict(outcomes),
-            "success_rate": outcomes["placed"] / max(1, len(episodes)),
-            "seconds_per_attempt": wall / max(1, len(episodes)),
-        }
-    )
-    run.check(
-        f"{attempts} attempts complete in one run",
-        len(episodes) == attempts and len(read_back) == attempts,
-    )
+    results = {
+        "task": task,
+        "steps": len(episodes),
+        "policy_version": policy.version,
+        "camera_error_mm": list(body.camera_error),
+        "outcomes": dict(outcomes),
+        "success_rate": outcomes["placed"] / max(1, len(episodes)),
+        "seconds_per_step": wall / max(1, len(episodes)),
+    }
+    if task == "stack":
+        by_level = defaultdict(list)
+        for ep in episodes:
+            by_level[f"{ep.task}@{ep.level}"].append(ep.reward)
+        results["stack_rate"] = stack.stack_rate(episodes, len(stack.ORDER))
+        results["stack_runs"] = len({ep.stack_id for ep in episodes if ep.task == "stack"})
+        results["placed_by_level"] = {k: f"{sum(v)}/{len(v)}" for k, v in sorted(by_level.items())}
+        run.check(f"{attempts} stack runs start", results["stack_runs"] == attempts)
+    else:
+        run.check(f"{attempts} attempts complete in one run", len(episodes) == attempts)
+    run.add_results(results)
+    run.check("every step is published as a row", len(read_back) == len(episodes))
     run.check("every row passes the episode-log checks", round_trips)
 
     archive = out / "bundles.tar.gz"
@@ -313,5 +389,5 @@ def lrmate_batch(
     run.add_artifact(
         archive,
         name="bundles.tar.gz",
-        description="Every attempt's telemetry bundle and the episode rows",
+        description="Every step's telemetry bundle and the episode rows",
     )

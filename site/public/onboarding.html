@@ -98,7 +98,7 @@ uv run pytest -q</pre>
 <section class="band">
 <div class="wrap">
 <h2>One attempt travels a loop, and the loop is the whole project</h2>
-<p>A command picks a policy and an arm. The application plans six moves, the arm makes them, and the judge decides what happened. The attempt is published to R2, a Cloudflare Worker turns it into table rows, and training reads the tables to write the next policy, which the next attempt uses.</p>
+<p>A command picks a policy and an arm. The application plans seven moves, the arm makes them, and the judge decides what happened. The attempt is published to R2, a Cloudflare Worker turns it into table rows, and training reads the tables to write the next policy, which the next attempt uses.</p>
 <figure id="loop">
 <div class="scroll">
 <svg viewBox="0 0 1000 330" role="img" aria-label="An attempt runs from a command through the arm and judge, is published to R2 and the tables, and trains the next policy that the next attempt uses.">
@@ -114,7 +114,7 @@ uv run pytest -q</pre>
 <rect class="st" x="10" y="226" width="170" height="74" rx="6"/><text class="t" x="24" y="256">Next policy</text><text class="f" x="24" y="280">policies/v1.json</text>
 </g>
 <path class="e" d="M180 67H256" marker-end="url(#ah)"/><text class="lab" x="190" y="58">loads policy</text>
-<path class="e" d="M460 67H536" marker-end="url(#ah)"/><text class="lab" x="468" y="58">six moves</text>
+<path class="e" d="M460 67H536" marker-end="url(#ah)"/><text class="lab" x="468" y="58">seven moves</text>
 <path class="e" d="M730 67H806" marker-end="url(#ah)"/><text class="lab" x="740" y="58">what it sees</text>
 <path class="e" d="M900 104V222" marker-end="url(#ah)"/><text class="lab" x="910" y="168">publish</text>
 <path class="e" d="M810 263H734" marker-end="url(#ah)"/><text class="lab" x="744" y="254">queue</text>
@@ -143,7 +143,7 @@ uv run pytest -q</pre>
 <div class="L"><h3>adapters/</h3><p>The outside world: the three arms, R2, local files, Basin, Antioch.</p><p class="im">Imports ports, domain and libraries.</p></div>
 </div>
 <div class="L"><h3>ports.py</h3><p><code>Body</code>, <code>Scene</code>, <code>TelemetrySink</code>, <code>EpisodeReader</code>.</p><p class="im">Imports domain.</p></div>
-<div class="L core"><h3>domain/</h3><p>Blocks, the six-move plan, the judge, the policy and learner, labels, bundle layouts. Pure functions on frozen data.</p><p class="im">Imports nothing else in the repo.</p></div>
+<div class="L core"><h3>domain/</h3><p>Blocks, the seven-move plan, the judge, the policy and learner, labels, bundle layouts. Pure functions on frozen data.</p><p class="im">Imports nothing else in the repo.</p></div>
 </div>
 <figcaption>Layers higher up depend on the ones below, and the domain at the bottom depends on nothing.</figcaption>
 </figure>
@@ -156,9 +156,9 @@ uv run pytest -q</pre>
 <h2>Read one attempt from the bottom up</h2>
 <ol class="walk">
 <li><h3>The data</h3><p><code>domain/model.py</code> defines a <code>Block</code> the cameras see, the <code>Target</code> to place it on, the <code>Correction</code> the policy adds, and the <code>Episode</code> that records one attempt.</p></li>
-<li><h3>The plan</h3><p><code>domain/moves.py</code> turns a block, a target and a correction into six moves: hover, press, lift, carry, place and leave. Each move is the five numbers the arm's TOUCH program reads: x, y, height, cup and angle.</p></li>
+<li><h3>The plan</h3><p><code>domain/moves.py</code> turns a block, a target and a correction into seven moves: rise, hover, press, lift, carry, place and leave. Each move is the five numbers the arm's TOUCH program reads: x, y, height, cup and angle.</p></li>
 <li><h3>The port</h3><p><code>ports.py</code> defines the <code>Body</code> every arm provides: <code>look</code>, <code>move</code>, <code>snapshot</code>, <code>state</code> and <code>images</code>. The arm's state after every move goes into the attempt's MCAP recording on the open Foxglove and ROS 2 schemas.</p></li>
-<li><h3>The attempt</h3><p><code>application/attempt.py</code> sends the six moves through a <code>Body</code> and asks <code>domain/judge.py</code> whether the block was placed, not lifted, dropped or not seated.</p></li>
+<li><h3>The attempt</h3><p><code>application/attempt.py</code> sends the seven moves through a <code>Body</code> and asks <code>domain/judge.py</code> whether the block was placed, not lifted, dropped or not seated.</p></li>
 <li><h3>The learning</h3><p><code>domain/policy.py</code> keeps one correction per block kind. <code>domain/learn.py</code> averages the corrections of attempts that worked, and counts a real attempt five times as much as a simulated one.</p></li>
 </ol>
 <p>Then read <code>application/batch.py</code> and <code>application/robot_run.py</code>, which repeat the attempt many times, and only the one adapter you are working on.</p>

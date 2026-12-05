@@ -4,9 +4,9 @@ The challenge task. The arm stacks four Lego-style blocks into one tower, and it
 
 ## The problem
 
-- There are four blocks. Two are off-white 2x4 bricks (D2, 128 x 64 x 38.4 mm), and two are khaki tall 2x4 bricks (D7, 128 x 64 x 76.8 mm). All four have the same footprint, so the cameras tell the pairs apart by colour, and the two blocks in a pair are interchangeable. `vendor/lr_mate_starter/cell_model/blocks/blocks.json` gives each block's name, colour, footprint, body height, stud size, mass, cup room, and the paths of its CAD model and USD mesh in `vendor/lr_mate_starter/event_2026-12-05/cad/parts/`. `robot_loop.adapters.block_file.load()` reads it into `BlockKind` values, keyed by name.
+- There are four blocks. Two are yellow 2x4 bricks (D2, 128 x 64 x 38.4 mm), and two are khaki tall 2x4 bricks (D7, 128 x 64 x 76.8 mm). All four have the same footprint, so the cameras tell the pairs apart by colour, and the two blocks in a pair are interchangeable. `vendor/lr_mate_starter/cell_model/blocks/blocks.json` gives each block's name, colour, footprint, body height, stud size, mass, cup room, and the paths of its CAD model and USD mesh in `vendor/lr_mate_starter/event_2026-12-05/cad/parts/`. `robot_loop.adapters.block_file.load()` reads it into `BlockKind` values, keyed by name.
 - The blocks start upright, each on one of the free spots. The organisers' rules, recorded in the measurements form, override this and the stack order.
-- The goal is one tower at the stack spot. The default order is the two khaki tall bricks at the bottom and the two off-white bricks on top, which keeps the heavy bricks low. The tower is 230.4 mm tall. Bricks of one colour look the same to the cameras, so `placed` and `order` hold kinds such as `khaki_tall_2x4`, and a kind can appear twice. Each brick's studs sit inside the brick above.
+- The goal is one tower at the stack spot. The default order is the two khaki tall bricks at the bottom and the two yellow bricks on top, which keeps the heavy bricks low. The tower is 230.4 mm tall. Bricks of one colour look the same to the cameras, so `placed` and `order` hold kinds such as `khaki_tall_2x4`, and a kind can appear twice. Each brick's studs sit inside the brick above.
 - The arm picks with a suction cup and moves in x, y, height and an angle about the vertical. It can't turn a block over.
 
 ## Words
@@ -15,7 +15,7 @@ The challenge task. The arm stacks four Lego-style blocks into one tower, and it
 - **Surface.** This is the height above the plate that a block's bottom rests on. At level n, it is the sum of the body heights of the n blocks below. Studs don't add height, because they go inside the block above.
 - **Step.** A step is one attempt: one pick and one place. Every step is one episode.
 - **Stack run.** A stack run is the steps that build one tower from scattered blocks. They share a `stack_id`. An unstack run puts the blocks back on free spots, one step at a time, and its steps are episodes too.
-- **Stack rate.** This is the share of stack runs that end with all four blocks in the tower. It is the number the pitch shows, per policy version, on the real arm.
+- **Stack rate.** This is the share of stack runs that end with all four blocks in the tower. Only steps with a `stack_id` count. It is the number the pitch shows, per policy version, on the real arm.
 
 ## The contract
 
@@ -30,11 +30,11 @@ class Target:
     angle: float = 0.0
     surface: float = 0.0  # mm above the plate that the block's bottom rests on
 
-# Correction gains press (mm). Episode gains task ("stack" or "unstack"), level (int), stack_id (str)
+# Correction gains press (mm). Episode gains task ("place", the default, "stack" or "unstack"), level (int), stack_id (str)
 # and place (the place correction used for the block's kind and level).
 
 # robot_loop/domain/stack.py
-ORDER = ("khaki_tall_2x4", "khaki_tall_2x4", "off_white_2x4", "off_white_2x4")
+ORDER = ("khaki_tall_2x4", "khaki_tall_2x4", "yellow_2x4", "yellow_2x4")
 
 @dataclass(frozen=True)
 class Step:
@@ -66,9 +66,13 @@ def stack_rate(episodes: list[Episode], levels: int) -> float:
 - `next_step` checks the tower first. The cameras must see one block on the stack spot, of the last kind in `placed`, with its top within 5 mm of the surface; with nothing placed, the spot must be empty. `next_unstack` only takes a block from the stack spot.
 - When the tower isn't as placed, or the next step needs a block the cameras can't find, the step functions return None and the loop pauses for a reset. It never guesses. A run also pauses after three failed steps in a row. After a reset, the blocks stand scattered and `placed` is empty.
 - `robot_loop/application/stack_run.py` holds the loop. `stack_run` runs one stack or unstack run, and `run_cycles` alternates a stack run with an unstack run.
-- Heights are millimetres of the cup lip above PR[21], which is the cup tip touching the sheet at WORLD z -325. The limit box, including its height, comes from the calibration file, and so do the stack spot (`stack`) and the free spots (`targets`).
+- Heights are millimetres of the cup lip above PR[21], which is the cup tip touching the sheet at WORLD z -325. The limit box, including its height, comes from the calibration file, and so do the stack spot (`stack`), the free spots (`targets`) and the park pose (`park`).
 - The place height is `target.surface` plus the block's body height. The place correction's `press` sets how far below that the cup lets go.
 - The carry height is the highest of the target's surface, the surface the held block rests on and the tops of the other blocks seen, plus the held block's body height, plus 25 mm. The plan carries the block at that height, so it depends on the level.
+- A step's moves are: rise to the carry height over the block, drop to the hover height, grip, rise to the carry height, carry to the target, let go at the place height, and rise to the carry height. Each step ends and starts at its carry height, so the empty cup never crosses the tower lower than its top plus 25 mm.
+- When the calibration file has a `park` pose (`x`, `y` and `height`), each stack and unstack step ends with the empty cup at that pose, so that neither camera sees the arm when they look. The park move never goes lower than the step's last move. Without `park`, the cameras look with the cup over the target.
+- When the policy's `seat_mm` is above 0, the empty cup pushes the placed block down to `seat_mm` below the let-go height after letting go.
+- A 2x4 brick looks the same turned 180 degrees, so the plan turns every pick and place angle into -90 to 90 degrees, the wrist's range, after adding the corrections.
 - The judge calls a step `placed` when a block of that kind is within 10 mm of the target and its top is within 5 mm of `surface` plus its body height. A step whose block sits more than 5 mm too high, such as one resting on its studs, is `not_seated`. When the block of that kind at the target sits more than 5 mm too low, or none is there, the step is `not_lifted` if a block of that kind is still within 15 mm of where the picked block stood, and `dropped` otherwise.
 
 ## Perception
@@ -76,12 +80,12 @@ def stack_rate(episodes: list[Episode], levels: int) -> float:
 - `Body.look()` returns every block it can see, named from `blocks.json` by its colour and footprint.
 - The cameras are Logitech C920s at 1920 x 1080. Their focus is fixed. Each camera has a file `calibration/cameras/<name>.json` holding its lens settings and its pose in robot WORLD. The pose is solved from the ArUco sheet by the `camera_pose` command, and `robot_loop.adapters.robot.cameras.load` reads the file.
 - A block's x and y are corrected for its height with `robot_loop.domain.camera.lift`. Its `top` is measured, not assumed from its name, so that the judge can tell a seated block from one resting on its studs. The top must be within 5 mm when two cameras see the block.
-- Off-white blocks must be found on the white sheet. Colour alone can't do that.
+- Yellow blocks are found on the white sheet by colour, with the yellow hue band kept clear of the khaki bricks at H 17 to 18.
 
 ## Policy
 
-- Pick corrections are keyed by block kind. Place corrections are keyed by `kind@level`, such as `off_white_2x4@3`. A missing key falls back to `default`.
-- A correction has `dx`, `dy` and `angle`. A place correction also has `press`, in millimetres.
+- Pick corrections are keyed by block kind. Place corrections are keyed by `kind@level`, such as `yellow_2x4@3`. A missing key falls back to `default`. An unstack step sets its block down on the plate, so it uses the correction for level 0 and records its own level on the episode.
+- A correction has `dx`, `dy` and `angle`. A place correction also has `press`, in millimetres. A pick correction may also have a slope, so its `dx` and `dy` change with where the block is seen (`docs/specs/policy.md`).
 - Version 0 has no corrections. A version reaches the arm only when its stack rate beats the current version's on the same starting layouts.
 
 ## Sim

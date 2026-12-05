@@ -1,5 +1,5 @@
 schema_version: 6
-id: robot-loop-REPLACE-WITH-UNIQUE-ID
+id: robot-loop-1ff070e9587d4129985da8c7d93202ad
 name: robot-loop
 organization_id: org_HnzN6KJUhcYpReO2
 scenario_paths: [sim]
@@ -17,10 +17,12 @@ services:
         target: /workspace/project/robot_loop
       - source: policies
         target: /workspace/project/policies
-      - source: vendor/lr_mate_starter/cell_model
-        target: /workspace/project/cell_model
       - source: calibration/cameras
         target: /workspace/project/calibration/cameras
+      - source: calibration/robot.json
+        target: /workspace/project/calibration/robot.json
+      - source: vendor/lr_mate_starter/cell_model/blocks
+        target: /workspace/project/vendor/lr_mate_starter/cell_model/blocks
       - source: vendor/lr_mate_starter/event_2026-12-05/cad
         target: /workspace/project/vendor/lr_mate_starter/event_2026-12-05/cad
       - source: vendor/lr_mate_starter/event_2026-12-05/cell
