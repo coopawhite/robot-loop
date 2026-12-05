@@ -67,3 +67,4 @@ Runs the full arm through one stack run and one unstack run per cycle, with vers
 - Every version runs every cycle.
 - It reports each version's stack rate and the steps placed at each level.
 - The network policy stacks at least as often as version 0.
+- The run uploads `bundles.tar.gz`, which holds each version's telemetry bundles, with their 640 px before and after pictures from both cameras, and its episode rows, under a folder named for the version.
