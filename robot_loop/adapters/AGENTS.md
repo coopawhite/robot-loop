@@ -34,6 +34,8 @@ One module or folder per outside thing. Each adapter provides a port from `robot
 - `Camera` reads each webcam on its own thread and returns only a frame taken after the time asked for. `RobotBody.look` asks for frames from 0.25 s after the last move.
 - `tests/test_vision.py` tests it on synthetic pictures from `tests/scene.py` and on the real shots in `tests/fixtures/arm/`. Run them with `uv run pytest -q tests/test_vision.py`.
 
+`isaac/body.py` restores the simulated arm pose between the two arms of a paired recovery benchmark.
+
 ## Rules
 
 - Import `robot_loop.domain`, `robot_loop.ports`, other adapters and the outside library. Never import `robot_loop.application` or `robot_loop.cmd`.

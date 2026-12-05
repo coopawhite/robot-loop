@@ -87,6 +87,9 @@ class Episode:
     stack_id: str = ""
     place: Correction = field(default_factory=Correction)  # the place correction for the block's kind and level
 
+    retry_of: str = ""
+    recovery: str = ""
+
     def __post_init__(self):
         if self.outcome not in OUTCOMES:
             raise ValueError(f"unknown outcome {self.outcome!r}")

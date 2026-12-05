@@ -52,6 +52,12 @@ Runs a batch through the simulated body and uploads every step's bundle and the 
 - The cup drives a gripped brick as a kinematic body. The held brick never goes below the stud tops of a brick under it, and the cup releases it 0.5 mm above them, so gravity and the contact offsets decide whether it seats.
 - Every step is published as a row, and every row passes the episode-log checks.
 
+### Paired recovery mode
+
+`lrmate_batch` accepts `paired_recovery=true` with `task=stack`, `explore_mm=0` and `policy=policies/v0.json`. Each scheduled pair restores the starting scene and arm pose, repeats the same camera error and look noise seed, and alternates which arm runs first. Each builds the stack and, on completion, uses the standard unstack loop. The run checks the number of recorded pairs and start-pose agreement within 1 mm and 1 degree.
+
+`recovery-pairs.json` records cycle seeds, starts, step outcomes, retry links and reasons for stopping. Rates use all scheduled cycles, including any that stop before an episode. The metrics are full-stack completion, first-try full-stack completion and reset requests per cycle after either phase. The candidate probes a fresh offset for a failed lift, re-observes after a drop, and stops on unsupported actions, tower mismatch, uncertain tool state or exhausted retries. The Isaac cell disables cup contact, so this mode requests a reset on a seating failure.
+
 ## 5. `rl_train`
 
 Trains the network policy in `robot_loop/adapters/net_policy.py` on one-step stack episodes from `robot_loop/adapters/isaac/fast.py`, which skip the arm's motion. Each episode picks a random level, stands the bricks below it where the policy itself places the bottom brick, and stands the next brick near a free spot or anywhere on the sheet clear of the stack spot. Every brick above level 0 sits on that base, offset from it only by random jitter with a standard deviation of 1 mm and 1 degree. With `camera=servo`, the default, the cameras see the next brick with a camera error of 8 to 12 mm, pointing within 10 degrees of the mean direction of the measured marker-to-cup bias in `cell/noise_model.json`, plus the per-camera noise. With `camera=look`, they see it with no bias and the noise model's 1.3 mm sheet-to-robot offset as look noise. The policy's pick correction decides whether the cup grips, by the cup-room rule. A gripped brick is set where the grip offset carries it, at the height `SimBody` lets it go over the tower, and the physics decides whether it seats. The judge scores the step from what the cameras see.

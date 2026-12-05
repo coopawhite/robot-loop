@@ -225,6 +225,7 @@ class SimBody:
             tool_down(0.0),
             [j1, -0.1, -1.0, 0.0, -0.68, -j1],
         )
+        self._cycle_home = self.lip.copy(), self.q.copy()
         self._teleport(self.q)
 
     # The Body port.
@@ -308,6 +309,14 @@ class SimBody:
         """Stands every brick on its own free spot, in a random order."""
         names = sorted(self.sim.blocks)
         self.set_scene([(n, s.x, s.y, s.angle) for n, s in zip(names, rng.sample(list(spots), len(names)))])
+
+    def reset_cycle_pose(self) -> None:
+        """Restore the initial arm pose after scattering paired benchmark scenes."""
+        if self.held is not None:
+            raise RuntimeError("scatter the scene before resetting the arm pose")
+        lip, q = self._cycle_home
+        self.lip, self.angle, self.q = lip.copy(), 0.0, q.copy()
+        self._teleport(self.q)
 
     def vary(self, rng: random.Random) -> None:
         """Sets a random light and camera pose."""

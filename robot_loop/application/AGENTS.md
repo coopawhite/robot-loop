@@ -6,6 +6,7 @@ The use cases: the loops that drive a body and publish what happened. They reach
 - `batch.py` runs a batch of randomised single-block attempts on the pretend or simulated arm, publishing each as it ends.
 - `robot_run.py` runs a policy on an arm for the place task, attended (`run`) or unattended (`run_auto`).
 - `stack_run.py` runs stack and unstack runs, one attempt per block, attended (`run_stack`) or unattended in cycles (`run_stack_auto`, `run_cycles`).
+- `recovery_benchmark.py` pairs baseline and bounded-recovery simulation cycles, including early stops and reset requests.
 - `cell_check.py` looks at the cell before a stack or unstack run's first move, printing each problem until the cell is set up or the operator stops.
 - `train_bandit.py` trains a policy on one-step episodes, one batch at a time.
 - `publish.py` sends a bundle or a label to a sink, with its manifest last.

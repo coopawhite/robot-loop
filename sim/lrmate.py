@@ -300,8 +300,10 @@ def lrmate_batch(
         5.0, ge=0.5, le=10.0, description="Move speed as a multiple of 100 mm/s"
     ),
     policy: str = "",
+    paired_recovery: bool = False,
 ) -> None:
     """A batch of single-brick attempts (task place), or of stack runs each followed by an unstack run (task stack)."""
+    import json
     import random
     import tarfile
     import time
@@ -313,12 +315,15 @@ def lrmate_batch(
     from robot_loop.adapters.robot import calibration
     from robot_loop.application.batch import run_batch
     from robot_loop.application.publish import publish_telemetry
+    from robot_loop.application.recovery_benchmark import paired_cycles, summarise
     from robot_loop.application.stack_run import run_cycles
     from robot_loop.domain import log, stack
     from robot_loop.domain.policy import Policy
 
     if task not in ("place", "stack"):
         raise ValueError(f"task must be place or stack, not {task!r}")
+    if paired_recovery and (task != "stack" or explore_mm != 0 or policy != "policies/v0.json"):
+        raise ValueError("paired recovery requires task=stack, explore_mm=0 and policy=policies/v0.json")
     out = Path("outputs/batch") / run.scenario_run_id
     body = build(out / "shots", speed=speed, seed=seed + 1)
     rng = random.Random(seed)
@@ -338,6 +343,33 @@ def lrmate_batch(
     if task == "stack":
         cal = calibration.load("calibration/robot.json")
         tower = stack.Tower(stack.ORDER, cal.stack, cal.targets, block_file.load())
+
+        if paired_recovery:
+            def prepare(cycle_seed):
+                scene_rng = random.Random(cycle_seed)
+                body.rng = random.Random(cycle_seed ^ (1 << 63))
+                body.camera_error = camera_error(scene_rng)
+                body.scatter(tower.free, scene_rng)
+                body.reset_cycle_pose()
+                body.vary(scene_rng)
+                return body, {
+                    "camera_error_mm": list(body.camera_error),
+                    "initial_scene": body.truth(),
+                    "initial_tool": body.state()["tool"],
+                }
+
+            pairs = paired_cycles(tower, policy, attempts, seed, prepare, run.raise_if_cancelled)
+            summary = summarise(pairs)
+            report = out / "recovery-pairs.json"
+            report.write_text(json.dumps({"seed": seed, "summary": summary, "rows": pairs}) + "\n")
+            run.add_results(summary)
+            run.check("every scheduled pair is recorded", len(pairs) == 2 * attempts)
+            run.check(
+                "paired scene and arm starts agree within 1 mm and 1 degree",
+                all(_matching_recovery_starts(a["inputs"], b["inputs"]) for a, b in zip(pairs[::2], pairs[1::2])),
+            )
+            run.add_artifact(report, description="Matched recovery cycles with per-step outcomes and reset reasons")
+            return
 
         def publish(t):
             publish_telemetry(sink, t)
@@ -396,4 +428,18 @@ def lrmate_batch(
         archive,
         name="bundles.tar.gz",
         description="Every step's telemetry bundle and the episode rows",
+    )
+
+
+def _matching_recovery_starts(a: dict, b: dict) -> bool:
+    first, second = a["initial_scene"], b["initial_scene"]
+    return (
+        a["camera_error_mm"] == b["camera_error_mm"]
+        and a["initial_tool"] == b["initial_tool"]
+        and first.keys() == second.keys()
+        and all(
+            abs(first[name][key] - second[name][key]) <= 1.0
+            for name in first for key in ("x", "y", "top")
+        )
+        and all(abs((first[name]["angle"] - second[name]["angle"] + 90) % 180 - 90) <= 1.0 for name in first)
     )

@@ -26,6 +26,17 @@ Run one from the repo root with `uv run antioch scenario run NAME --no-stream`, 
 - A new or changed scenario updates this table, `docs/specs/sim.md` and the root's "Running the loops".
 - The JSON learner and the network policy share one series of versions in `policies/`. A new policy takes the next number that is free on main, and it runs on Antioch or the arm only once its pull request has merged, so each number names one policy.
 
+## Paired recovery benchmark
+
+Run `uv run python -m sim.recovery_trace --output /tmp/recovery-pairs.json` to reproduce the local scripted study. Once assigned a simulation slot, use the pinned v0 policy and no exploration:
+
+```bash
+uv run antioch scenario run lrmate_batch --set task=stack --set paired_recovery=true --set attempts=8 --set explore_mm=0 --set policy=policies/v0.json --set seed=7 --timeout 90m --no-stream --session SESSION_ID
+uv run antioch scenario download RUN_ID --artifact recovery-pairs.json -o outputs/recovery-151
+```
+
+Start with eight pairs as a smoke run. The saved artifact includes the two starts and all episode outcomes per cycle, stop reasons, and 95% Wilson intervals. The current Isaac cell disables tool contact, so a seating failure asks for a reset. This mode writes a comparison artifact without producing training bundles.
+
 ## Kit's shader cache
 
 A new session compiles shaders for about five minutes before its first camera frame, unless the image holds Kit's cache. The `Dockerfile` copies `kit-cache/` to `/opt/kit-cache`; git tracks only its `.keep` and ignores the tar, and scenarios with `kit_cache=KIT_CACHE` load the save made on their engine, GPU and driver; with none that matches, Kit compiles as usual. The `robot-loop` R2 bucket keeps the current save under `kit-cache/`. Fetch it before `session new`, or the session's image is built without it:

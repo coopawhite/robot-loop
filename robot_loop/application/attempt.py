@@ -96,16 +96,22 @@ def attempt(
     task: str = "place",
     stack_id: str = "",
     park: tuple[float, float, float] | None = None,
+    *,
+    pick_override: Correction | None = None,
+    move_override: list[tuple] | None = None,
 ) -> Episode:
     """`height` is the block's body height, which is its top when it stands on the plate."""
     rng = rng or random.Random()
     height = block.top if height is None else height
     started = now()
-    correction = explore(policy.correction(block), explore_mm, rng)
+    correction = pick_override if pick_override is not None else explore(policy.correction(block), explore_mm, rng)
     place = place_for(policy, block.kind, task, level)
     before = body.snapshot()
     moves, outcome = [], None
-    for step in moves_for(policy, block, target, correction, place, height, list(others), park, grip_press_of(body)):
+    plan = move_override if move_override is not None else moves_for(
+        policy, block, target, correction, place, height, list(others), park, grip_press_of(body),
+    )
+    for step in plan:
         sent_at = now()
         answer = body.move(*step)
         moves.append({"to": [round(v, 2) for v in step], "answer": answer, "sent_at": sent_at, "done_at": now(),
