@@ -12,13 +12,13 @@ import time
 from contextlib import ExitStack
 from datetime import UTC, datetime
 from pathlib import Path
+from uuid import uuid4
 
 from robot_loop.adapters import block_file, local
-from robot_loop.adapters.alloy import upload_recording
 from robot_loop.adapters.robot import calibration, vision
 from robot_loop.adapters.robot.body import CAMERA_NAMES, Camera, RobotBody
 from robot_loop.application.attempt import CameraLost
-from robot_loop.application.publish import Later
+from robot_loop.application.publish import Fanout
 from robot_loop.application.robot_run import (
     Steady,
     run,
@@ -31,16 +31,15 @@ from robot_loop.domain import stack
 
 SUITES = {"test": (10, 0.0), "learn": (20, 10.0)}  # attempts and exploration in mm
 LOOPBACK = ("127.", "localhost")
-CLOSE_WAIT = 30  # seconds to let queued Alloy uploads finish at exit
 
 
 def source_for(address: str) -> str:
     return "fake" if address.startswith(LOOPBACK) else "robot"
 
 
-def remote_sink(later):
+def remote_sink():
     try:
-        return wiring.remote(later)
+        return wiring.r2()
     except Exception as e:  # noqa: BLE001 - missing keys or a missing package both mean no upload
         print(f"No R2 upload ({type(e).__name__}); attempts are saved locally.")
         return None
@@ -68,10 +67,8 @@ def main():
     cal = calibration.load(cal_path)
     default_n, explore_mm = SUITES[a.suite]
     body = RobotBody(a.address, cal, [Camera(s, n) for s, n in zip([s for s in a.cameras.split(",") if s], CAMERA_NAMES)], a.out / "images")
-    with ExitStack() as exits:
+    with ExitStack() as uploads, ExitStack() as exits:
         exits.callback(body.close)
-        later = Later(upload_recording)
-        exits.callback(later.close, CLOSE_WAIT)
         policy, source, rng = local.load_policy(a.policy), source_for(a.address), random.Random(a.seed)
         interrupted = a.out / "interrupted.jsonl"
 
@@ -88,8 +85,12 @@ def main():
             kept.append(ep)
             local.append_rows(a.out / f"{datetime.now(UTC):%Y-%m-%d}.jsonl", [ep])
 
-        sinks = (remote_sink(later), local.Folder(a.out / "telemetry"))
-        batch_id = f"robot-{datetime.now(UTC):%Y%m%d-%H%M%S}"
+        telemetry = local.Folder(a.out / "telemetry")
+        remote = remote_sink()
+        sink = Fanout((remote, telemetry)) if remote is not None else None
+        sinks = (sink, telemetry)
+        uploads.callback(wiring.finish_run, telemetry, kept, remote)
+        batch_id = f"robot-{datetime.now(UTC):%Y%m%d-%H%M%S}-{uuid4().hex[:8]}"
         stop = a.out / "STOP"
 
         if a.task != "place" and cal.stack is None:

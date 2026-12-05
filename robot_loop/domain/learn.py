@@ -9,7 +9,7 @@ from statistics import fmean
 
 from robot_loop.domain.judge import SEATED_MM
 from robot_loop.domain.model import Correction, Episode
-from robot_loop.domain.policy import SHARED, Policy, Slope
+from robot_loop.domain.policy import PLACE, SHARED, Policy, Slope
 
 MIN_SUCCESSES = 3
 MIN_FIT = 10
@@ -151,7 +151,7 @@ def train(
     corrections = {**old.corrections, **picks, **train_places(episodes, old, weight)}
     return Policy(
         version=old.version + 1,
-        corrections={k: v for k, v in corrections.items() if k != SHARED},
+        corrections={k: v for k, v in corrections.items() if k not in (SHARED, PLACE)},
         default=old.default,
         hover_mm=old.hover_mm,
         seat_mm=old.seat_mm,
