@@ -27,7 +27,7 @@ CAMS = [
     cameras.load(ROOT / f"calibration/cameras/{n}.json") for n in ("cam_a", "cam_b")
 ]
 KINDS = block_file.load()
-FIT_RMS_MM = 1.25  # the cup offset fit's rms over the arm-placed shots
+FIT_RMS_MM = 1.35  # the flange's rms over the arm-placed shots, for the bricks look finds
 LOOK = vision.make_vision(CAL, CAMS, KINDS)
 KHAKI, YELLOW = 76.8, 38.4
 STACK = (-325.0, 333.0)
@@ -198,7 +198,7 @@ def test_the_cube_in_the_real_pictures_is_where_the_kit_found_it():
         "cube", "orange", (56.0, 56.0), 60.0, 0, 0, 0, 0, 0, 0, "", ""
     )  # the flat top inside rounded edges
     grid = vision.plate_grid(CAL)
-    bands = {"orange": ((12, 100, 120), (21, 255, 255))}
+    bands = {"orange": (((12, 100, 120), (21, 255, 255)),)}
     pictures = [cv2.imread(str(REAL / f"find_1053_cubes_{s}_raw.jpg")) for s in "AB"]
     views = [vision.view(p, c, CAL, grid, bands) for p, c in zip(pictures, CAMS)]
     ((_, fit),) = vision.find_bricks(views, [cube], CAL, grid)
@@ -436,3 +436,54 @@ def test_a_seeing_world_reports_the_tower_top_that_vision_finds_in_its_pictures(
     for truth in (top, alone):
         b = nearest(seen, truth.x, truth.y)
         assert math.dist((b.x, b.y), (truth.x, truth.y)) < 2.0
+
+
+STACK_SPOT = ROOT / "tests/fixtures/stack_spot"
+STACK_LABELS = json.loads((STACK_SPOT / "labels.json").read_text())["pairs"]
+
+
+@pytest.mark.parametrize("stamp", sorted(STACK_LABELS))
+def test_each_labelled_stack_spot_frame_shows_the_khaki_tower_the_cup_left(stamp):
+    label = STACK_LABELS[stamp]
+    frames = [cv2.imread(str(STACK_SPOT / f"{stamp}-{c.name}.jpg")) for c in CAMS]
+    near = [
+        b
+        for b in LOOK(frames)
+        if b.colour == "khaki"
+        and math.dist((b.x, b.y), (label["x"], label["y"])) < 40.0
+    ]
+    if label.get("empty"):
+        assert near == []
+    else:
+        (tower,) = near
+        assert math.dist((tower.x, tower.y), (label["x"], label["y"])) < 15.0
+        assert tower.top == pytest.approx(label["top"])
+
+
+@pytest.mark.parametrize(
+    "colour, levels",
+    [
+        ("khaki", [76.8, 153.6, 230.4]),
+        ("yellow", [38.4, 76.8, 115.2, 153.6, 192.0, 230.4]),
+    ],
+)
+def test_a_brick_stands_on_the_plate_or_on_bricks_at_least_as_tall(colour, levels):
+    kinds = list({k.colour: k for k in KINDS.values()}.values())
+    kind = next(k for k in kinds if k.colour == colour)
+    assert vision.tops(kind, kinds) == pytest.approx(levels)
+
+
+@pytest.mark.parametrize(
+    "hsv, khaki",
+    [
+        ((15, 80, 120), True),
+        ((12, 130, 80), True),
+        ((9, 60, 100), True),
+        ((12, 135, 135), False),
+        ((9, 130, 140), False),
+    ],
+    ids=["lit_top", "shaded_top", "red_light_top", "lit_kraft", "red_kraft"],
+)
+def test_the_khaki_band_takes_a_shaded_top_but_not_lit_kraft_card(hsv, khaki):
+    pixel = np.array([[hsv]], np.uint8)
+    assert bool(vision.in_band(pixel, vision.BANDS["khaki"]).any()) is khaki
