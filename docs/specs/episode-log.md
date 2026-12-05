@@ -37,8 +37,10 @@ Every bundle holds `episode.mcap`, the attempt's recording in the open [MCAP](ht
 | `/seen` | `robot_loop.Seen` | JSON | attempt, at its end |
 | `/label` | `robot_loop.Label` | JSON | attempt: its first label |
 | `/camera/<camera>` | `foxglove.CompressedImage` | JSON | picture, before and after |
+| `/camera/<camera>/calibration` | `foxglove.CameraCalibration`, scaled to the pictures' width, plus the camera's `pose` and, from a webcam, the `fps` it granted | JSON | camera, at the start |
+| `/tf` | `foxglove.FrameTransforms`, in metres, parent `world` | JSON | second for the cameras (`world` to `cam_a`, `cam_b`, with OpenCV axes) from start to end; move for the tool (`world` to `tool`, the same pose as `/arm/tool_pose`) |
 
-Each body fills `state` through `Body.state()`: the real arm reports its tool pose from the controller, the simulated arm its tool pose, joints and whether it holds a block, and the pretend arm whether it holds a block. The file's metadata record `robot-loop` carries the attempt id, batch id, source and policy version.
+Each body names its cameras' lens and pose through `Body.camera_setups()`, from `calibration/cameras/`, and the pretend arm has none, so its recordings have no calibration or camera frames. Each body fills `state` through `Body.state()`: the real arm reports its tool pose from the controller, the simulated arm its tool pose, joints and whether it holds a block, and the pretend arm whether it holds a block. The file's metadata record `robot-loop` carries the attempt's mission filters as strings, the ones `metadata.json` carries to Alloy ([pipeline.md](pipeline.md)), with `block.kind` and `block.colour` flattened.
 
 ### Session recording
 
@@ -48,6 +50,7 @@ Each body fills `state` through `Body.state()`: the real arm reports its tool po
 |---|---|---|
 | `/camera/<camera>` | `foxglove.CompressedImage` (JPEG) | capture-session video frames and full-size stills at their `t_wall`; #37 step pictures at their `camera_log` time |
 | `/camera/<camera>/calibration` | `foxglove.CameraCalibration`, plus the camera's `pose` | `calibration/cameras/*.json`, once at the start |
+| `/tf` | `foxglove.FrameTransforms`, as in an attempt's recording | the cameras once a second from start to end, and `world` to `tool` with each `/arm/tool_pose` |
 | `/arm/tool_pose` | `foxglove.PoseInFrame` | run-log `readback` and `live_precheck` poses, capture `robot.jsonl` polls, read-out `curpos` |
 | `/arm/joints` | `sensor_msgs/msg/JointState`, radians, CDR | read-out joint angles (the kit logs no measured joints in runs) |
 | `/arm/registers` | `robot_loop.Registers`: `kind` write, readback, poll or readout, and `R<n>` / `PR<n>` values | run-log `send` and `readback`, capture polls, read-out `NUMREG` and `POSREG` |
@@ -59,7 +62,7 @@ Each body fills `state` through `Body.state()`: the real arm reports its tool po
 | `/label` | `robot_loop.StepLabel`: the commanded brick poses, and for a shuffle record its step, plan, exit code, start pose and note | the brick shuffle's `records.jsonl`, else a #37 step folder's `positions.json` |
 | `/kit/log` | `robot_loop.KitEvent` | every run-log and capture `events.jsonl` line as written |
 
-Attachments are the inputs' JSON, JSONL, Markdown, text, CSV and `.LS` files under their folder paths, plus `robot.json`, `blocks.json`, the camera files, `commit.txt` and any `--attach` file such as the TOUCH2 listing. The metadata record `robot-loop` carries the session id, start and end and the inputs. The command prints which #61 topics have no messages.
+Attachments are the inputs' JSON, JSONL, Markdown, text, CSV and `.LS` files under their folder paths, plus `robot.json`, `blocks.json`, the camera files, `commit.txt` and any `--attach` file such as the TOUCH2 listing. The metadata record `robot-loop` carries `recording: session`, the session id, start and end and the inputs. The command prints which #61 topics have no messages.
 
 ## Causes
 

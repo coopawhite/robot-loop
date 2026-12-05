@@ -37,6 +37,7 @@ class Body(Protocol):
     def snapshot(self) -> str: ...                          # path of a saved picture
     def state(self) -> dict: ...                            # tool pose, joints, holding: recorded after every move
     def images(self) -> dict[str, bytes]: ...               # the last two snapshots as before-/after- JPEGs
+    def camera_setups(self) -> tuple[CameraSetup, ...]: ... # the lens and pose of each camera behind images()
 ```
 
 `move` takes the same five numbers as the TOUCH program's registers R[11] to R[15]: X and Y in WORLD millimetres, height in millimetres above the taught point PR[21] (the cup tip touching the sheet), cup (0 off, 1 grip, 2 let go) and tool angle in degrees. The cup switches after the arm arrives. A `Scene` is a body whose table the code can set, which the pretend and simulated arms are.

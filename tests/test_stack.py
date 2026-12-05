@@ -164,6 +164,17 @@ def test_place_training_presses_harder_when_blocks_sit_high(outcomes, press):
     assert train(eps, Policy(0)).place(YELLOW, 2).press == press
 
 
+def test_bricks_that_landed_off_the_studs_never_raise_the_press():
+    eps = [stacked("placed", (0.5, -0.5)) for _ in range(3)] + [stacked("not_seated", (8.0, 0.0)) for _ in range(3)]
+    assert train(eps, Policy(0)).place(YELLOW, 2).press == 0.0
+
+
+def test_press_stops_at_its_cap():
+    eps = [stacked("not_seated", (0.0, 0.0)) for _ in range(3)]
+    old = Policy(0, {f"{YELLOW}@2": Correction(press=2.0)})
+    assert train(eps, old).place(YELLOW, 2).press == 2.0
+
+
 @pytest.mark.parametrize("outcome", ["placed", "not_lifted", "dropped", "move_failed"])
 def test_place_training_never_learns_from_the_brick_underneath(outcome):
     target = Target(-200, 440, surface=76.8)
@@ -301,3 +312,61 @@ SET_UP = [brick(KHAKI, -350, 550, 76.8), brick(KHAKI, -150, 550, 76.8), brick(YE
 def test_the_cell_check_says_in_plain_words_what_stops_a_run_starting(task, seen, problems):
     tower = stack.Tower(stack.ORDER, SPOT, FREE, KINDS, sheet=SHEET)
     assert cell.problems(seen, tower, task) == problems
+
+
+@pytest.mark.parametrize(("body_press", "grip"), [(None, 33.4), (12.0, 26.4)])
+def test_an_attempt_grips_as_deep_as_the_body_presses(body_press, grip):
+    class Still:
+        def look(self):
+            return []
+
+        def move(self, *_):
+            return "arrived"
+
+        def snapshot(self):
+            return ""
+
+        def state(self):
+            return {}
+
+    body = Still()
+    if body_press is not None:
+        body.grip_press_mm = body_press
+    ep = attempt(body, Policy(0), brick(YELLOW, 0, 280, 38.4), SPOT, "fake")
+    assert next(m["to"][2] for m in ep.moves if m["to"][3] == 1) == pytest.approx(grip)
+
+
+def train_with(tmp_path, monkeypatch, *args):
+    from robot_loop.adapters import local
+    from robot_loop.cmd import train as train_cmd
+
+    policies = tmp_path / "policies"
+    local.save_policy(policies, Policy(0))
+    local.save_policy(policies, Policy(5, {KHAKI: Correction(dx=9.0)}, trained_on=("r2:sim=500",)))
+
+    def placed(source, dx):
+        return Episode(f"{source}-{dx}", source, 0, "2026-12-05T03:00:00+00:00", brick(YELLOW, 0, 280, 38.4), SPOT,
+                       Correction(dx=dx), "placed")
+
+    rows = [placed("robot", 1.0), placed("robot", 2.0), placed("robot", 3.0), *(placed("sim", 20.0 + i) for i in range(5))]
+
+    class Reader:
+        def episodes(self, since=None, sources=()):
+            return rows
+
+    monkeypatch.setattr(train_cmd.wiring, "open_reader", lambda kind, root: Reader())
+    monkeypatch.setattr("sys.argv", ["train", "--from", "r2", "--policies", str(policies), *args])
+    train_cmd.main()
+    return local.load_policy(policies / "v6.json"), policies
+
+
+def test_train_on_the_robot_source_and_the_v0_base_learns_only_from_real_attempts(tmp_path, monkeypatch):
+    new, _ = train_with(tmp_path, monkeypatch, "--source", "robot", "--base", str(tmp_path / "policies" / "v0.json"))
+    assert new.trained_on == ("r2:robot=3",)
+    assert new.correction(brick(YELLOW, 0, 0, 38.4)).dx == pytest.approx(2.0)
+    assert KHAKI not in new.corrections
+
+
+def test_train_without_a_base_builds_on_the_newest_policy(tmp_path, monkeypatch):
+    new, _ = train_with(tmp_path, monkeypatch, "--source", "robot")
+    assert new.correction(brick(KHAKI, 0, 0, 76.8)).dx == 9.0

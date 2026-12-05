@@ -33,6 +33,7 @@
     "y": 440.0,
     "height": 300.0
   },
+  "grip_press_mm": 12.0,
   "cup_offset_mm": {"x": 0.53, "y": -4.47},
   "targets": [
     {

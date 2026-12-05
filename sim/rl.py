@@ -39,6 +39,7 @@ def rl_train(
         ge=0,
         description="Episodes each for version 0 and the trained mean policy afterwards",
     ),
+    camera: str = antioch.param("servo", description="The camera error: servo for the 8 to 12 mm marker bias, look for the look pipeline's 1.3 mm noise"),
 ) -> None:
     """Trains the Gaussian policy with clipped policy gradients on FastStack, then tests its mean against no corrections."""
     import json
@@ -49,6 +50,7 @@ def rl_train(
 
     from robot_loop.adapters import net_policy
     from robot_loop.adapters.isaac.fast import FastStack
+    from robot_loop.adapters.isaac.fast import camera as camera_model
     from robot_loop.adapters.robot import calibration
     from robot_loop.application.train_bandit import train
     from robot_loop.domain import bandit
@@ -56,7 +58,10 @@ def rl_train(
     out = Path("outputs/rl") / run.scenario_run_id
     out.mkdir(parents=True, exist_ok=True)
     cal = calibration.load("calibration/robot.json")
-    env = FastStack(build(out / "shots", seed=seed + 1), cal.stack, cal.targets, random.Random(seed))
+    bias, noise = camera_model(camera)
+    body = build(out / "shots", seed=seed + 1)
+    body.noise_mm = noise
+    env = FastStack(body, cal.stack, cal.targets, random.Random(seed), bias=bias)
     learner = net_policy.Learner(seed=seed)
     rows_path = out / "episodes.jsonl"
 
@@ -66,7 +71,7 @@ def rl_train(
 
     started = time.time()
     curve = train(
-        env.episode,
+        lambda act: env.episode(act, learner.net.mean),
         learner.act,
         learner.learn,
         episodes,
@@ -100,6 +105,7 @@ def rl_train(
         json.dumps(
             {
                 "version": version,
+                "camera": camera,
                 "trained_on": [f"antioch:{run.scenario_run_id}"],
                 "hover_mm": 50.0,
                 "default": {"dx": 0.0, "dy": 0.0, "angle": 0.0, "press": 0.0},
@@ -115,6 +121,7 @@ def rl_train(
     run.add_results(
         {
             "episodes": episodes,
+            "camera": camera,
             "seconds_per_episode": wall / episodes,
             "curve": curve,
             "test_version_0": zero,
@@ -142,14 +149,16 @@ def rl_stack_eval(
     ),
     tables: str = antioch.param("", description="Comma-separated table policy files to compare as well, such as policies/v3.json"),
     speed: float = antioch.param(5.0, ge=0.5, le=10.0, description="Move speed as a multiple of 100 mm/s"),
+    camera: str = antioch.param("servo", description="The camera error: servo for the 8 to 12 mm marker bias, look for the look pipeline's 1.3 mm noise"),
 ) -> None:
     """The full arm builds towers with version 0, any table policies and the network policy, each cycle from the same layout and camera error."""
     import random
+    import tarfile
     from collections import defaultdict
     from pathlib import Path
 
     from robot_loop.adapters import block_file, local, net_policy
-    from robot_loop.adapters.isaac.fast import measured_bias
+    from robot_loop.adapters.isaac.fast import camera as camera_model
     from robot_loop.adapters.robot import calibration
     from robot_loop.application.publish import publish_telemetry
     from robot_loop.application.stack_run import run_cycles
@@ -157,6 +166,7 @@ def rl_stack_eval(
     from robot_loop.domain.policy import Policy
 
     out = Path("outputs/rl-eval") / run.scenario_run_id
+    bias, noise = camera_model(camera)
     body = build(out / "shots", speed=speed, seed=seed)
     cal = calibration.load("calibration/robot.json")
     tower = stack.Tower(stack.ORDER, cal.stack, cal.targets, block_file.load())
@@ -175,7 +185,8 @@ def rl_stack_eval(
         for name, p in versions.items():
             rng = random.Random(seed * 1000 + cycle)
             body.rng = random.Random(seed * 1000 + cycle + 500)
-            body.camera_error = measured_bias(rng)
+            body.camera_error = bias(rng)
+            body.noise_mm = noise
             body.scatter(tower.free, rng)
             rows = out / name / "runs" / "sim" / f"{run.scenario_run_id}.jsonl"
             sink = local.Folder(out / name / "telemetry")
@@ -207,4 +218,12 @@ def rl_stack_eval(
         "the network policy stacks at least as often as version 0",
         trained["stack_rate"] >= zero["stack_rate"],
         detail=f"{trained['stack_rate']:.2f} against {zero['stack_rate']:.2f}",
+    )
+
+    archive = out / "bundles.tar.gz"
+    with tarfile.open(archive, "w:gz") as tar:
+        for name in versions:
+            tar.add(out / name, arcname=name)
+    run.add_artifact(
+        archive, name="bundles.tar.gz", description="Each version's telemetry bundles, with their pictures, and episode rows"
     )

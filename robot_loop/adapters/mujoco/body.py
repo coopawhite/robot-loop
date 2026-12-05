@@ -155,6 +155,9 @@ class MuJoCoBody:
     def images(self) -> dict:
         return {}
 
+    def camera_setups(self):
+        return ()
+
     def cup_tip_mm(self) -> np.ndarray:
         return self.cell.frame_m("cup_tip") * 1000.0
 

@@ -71,6 +71,7 @@ th{font-weight:600}
 <p class="lead">Builders change the code on branches and merge it to <code>main</code>. Alastair pulls <code>main</code> onto the arm laptop, tests each version by hand, then lets the arm loop. Every attempt lands in the tables within two minutes, and the learning owner trains the next version from them. A version only runs in loops after it beats the one before.</p>
 <p>New to the code? Start with the <a href="onboarding.html">onboarding guide</a>.</p>
 <p><strong>Before starting or handing off work:</strong> people and agents read the <a href="/dashboard/">shared roadmap and activity dashboard</a>, check its last-success timestamp, then follow their linked GitHub issues. Keep assignees, stream labels, blockers and outcome evidence current there. Agents can read the <a href="https://raw.githubusercontent.com/coopawhite/robot-loop/dashboard-data/data.json">JSON snapshot</a> directly.</p>
+<p>Repository activity requests collection, backed by a five-minute schedule; bursts are coalesced to one full attempt per five minutes. If the snapshot is stale, check the <a href="https://github.com/coopawhite/robot-loop/actions/workflows/dashboard.yml">collection workflow</a> and request a refresh when no run is active.</p>
 </div>
 <ul class="times">
 <li><b>10:00</b><span>Kick-off. Claim a workstream.</span></li>
@@ -210,6 +211,7 @@ Surprises: anything the code didn't expect</pre></div>
 <div class="next">
 <a href="/dashboard/">Roadmap &amp; activity dashboard</a>
 <a href="progress.html">Progress</a>
+<a href="models.html">Policy versions</a>
 <a href="measure.html">Measure the cell</a>
 <a href="onboarding.html">Onboarding guide</a>
 <a href="plan.html">The plan</a>

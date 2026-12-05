@@ -14,6 +14,7 @@ The team site, a Cloudflare Worker at https://robot-loop-plan.cooperjwhite0.work
 | `public/progress.html` | The progress page, with live GitHub counts per stream | The orchestration agent |
 | `public/progress.json` | The stages, each stream's owner and its next step, which the progress page shows | The orchestration agent, when a stream's next step changes |
 | `public/dashboard/` | The shared roadmap and activity UI at `/dashboard/` | The dashboard/pitch stream |
+| `public/models.html` | Every policy version and its evaluations, from `public/models.json`, which `scripts/make_models_json.py` writes from the Versions table in `docs/results.md` and `policies/` | The pitch stream; rerun the script after a new version or evaluation |
 | `public/_headers` | Response headers for the dashboard assets | The dashboard/pitch stream |
 | `dashboard.py` | Read-only GitHub collector and local dashboard preview server | The dashboard/pitch stream |
 | `dashboard_browser_check.py` | Optional real-Firefox desktop/mobile checks | The dashboard/pitch stream |
@@ -27,7 +28,10 @@ The team site, a Cloudflare Worker at https://robot-loop-plan.cooperjwhite0.work
 
 People use https://robot-loop-plan.cooperjwhite0.workers.dev/dashboard/. Agents can read https://raw.githubusercontent.com/coopawhite/robot-loop/dashboard-data/data.json and check `health`, `last_success`, `data.roadmap`, `data.issues` and `data.pulls`. The contract is `docs/specs/dashboard.md`.
 
-- `.github/workflows/dashboard.yml` collects every five minutes, on dashboard changes merged to `main`, or with `gh workflow run dashboard.yml`. It publishes only `data.json` to the `dashboard-data` branch using the repository's Actions token. No Cloudflare secret is needed for snapshot updates.
+- `.github/workflows/dashboard.yml` collects on main pushes, issue/conversation-comment updates, PR changes/reviews, a five-minute schedule and `gh workflow run dashboard.yml`. PR activity uses the no-permission `dashboard-pr-event.yml` notifier; its completion triggers collection via `workflow_run`. The publisher always executes trusted `main`, never consumes notifier artifacts/code, and publishes only `data.json` to the `dashboard-data` branch. No Cloudflare secret is needed for snapshot updates.
+- Verify the PR notification path with `gh workflow run dashboard-pr-event.yml`, then check that its completion starts a successful `Dashboard snapshot` run with event `workflow_run`.
+- If `last_success` is stale, check the workflow runs; dispatch a refresh only when none is already queued/running, then verify the public timestamp advances. The workflow remains serialized when activity produces several triggers.
+- The workflow runs `collect --min-interval 300`: recent attempts are reused without API collection calls or timestamp changes. Errors report sanitized HTTP/rate-limit categories or a fetch/build failure type; raw API stderr is never published.
 - Deploy UI changes from reviewed `main` with `site/deploy.sh`. Verify `/dashboard/`, its assets, and the linked JSON after deployment. The site link and the snapshot have independent deployment/collection timestamps.
 - Keep generated `public/dashboard/data.json`, `.collect.lock` and `dashboard-preview.png` out of `main`. `public/.assetsignore` also excludes local snapshots and locks from deployment. Never put credentials in the browser or the published snapshot.
 - Local Linux preview: `python3 site/dashboard.py collect`, then `python3 site/dashboard.py serve --port 8765`; open `http://127.0.0.1:8765/?source=local`.

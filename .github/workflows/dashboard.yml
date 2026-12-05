@@ -6,11 +6,13 @@ on:
     - cron: '*/5 * * * *'
   push:
     branches: [main]
-    paths:
-      - site/dashboard.py
-      - site/public/dashboard/**
-      - tests/test_dashboard.py
-      - .github/workflows/dashboard.yml
+  issues:
+    types: [opened, edited, deleted, closed, reopened, labeled, unlabeled, assigned, unassigned]
+  issue_comment:
+    types: [created, edited, deleted]
+  workflow_run:
+    workflows: [Dashboard PR activity]
+    types: [completed]
 
 concurrency:
   group: dashboard-snapshot
@@ -45,7 +47,7 @@ jobs:
       - name: Collect public repository evidence
         id: collect
         continue-on-error: true
-        run: python3 site/dashboard.py collect
+        run: python3 site/dashboard.py collect --min-interval 300
       - name: Publish snapshot and collection health
         run: |
           cp site/public/dashboard/data.json "$RUNNER_TEMP/dashboard-data.json"

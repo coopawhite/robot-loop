@@ -8,7 +8,13 @@ import math
 import random
 from dataclasses import replace
 
-from robot_loop.adapters.isaac.body import NOISE_MODEL, SHEET_X, SHEET_Y, SimBody
+from robot_loop.adapters.isaac.body import (
+    NOISE_MODEL,
+    SHEET_X,
+    SHEET_Y,
+    SimBody,
+    seen_angle,
+)
 from robot_loop.adapters.isaac.touch import SHEET_Z, in_cup_room
 from robot_loop.domain import bandit, stack
 from robot_loop.domain.judge import judge
@@ -30,6 +36,20 @@ def measured_bias(rng: random.Random, path=NOISE_MODEL) -> tuple[float, float]:
     )
     size, heading = rng.uniform(8.0, 12.0), heading + math.radians(rng.uniform(-10, 10))
     return round(size * math.cos(heading), 2), round(size * math.sin(heading), 2)
+
+
+def no_bias(rng: random.Random) -> tuple[float, float]:
+    return 0.0, 0.0
+
+
+def camera(name: str, path=NOISE_MODEL):
+    """The camera error to draw per episode and the look noise in mm: the servo's marker bias, or the look pipeline's offset alone."""
+    model = json.loads(path.read_text())
+    if name == "servo":
+        return measured_bias, model["cube_find"]["randomise"]["per_camera_xy_mm_sigma"]
+    if name == "look":
+        return no_bias, model["sheet2robot"]["randomise"]["xy_offset_mm_sigma"]
+    raise ValueError(f"camera must be servo or look, not {name!r}")
 
 
 def names_for(order: tuple[str, ...]) -> list[str]:
@@ -60,22 +80,43 @@ def loose_pose(rng: random.Random, spot: Target, free: tuple[Target, ...]) -> tu
 class FastStack:
     """Runs one random stack step as a bandit episode on a SimBody."""
 
-    def __init__(self, body: SimBody, spot: Target, free: tuple[Target, ...], rng: random.Random, order=stack.ORDER):
-        self.body, self.spot, self.free, self.rng, self.order = body, spot, free, rng, order
+    def __init__(
+        self, body: SimBody, spot: Target, free: tuple[Target, ...], rng: random.Random, order=stack.ORDER, bias=measured_bias
+    ):
+        self.body, self.spot, self.free, self.rng, self.order, self.bias = body, spot, free, rng, order, bias
         self.names = names_for(order)
 
-    def episode(self, act) -> dict:
+    def landing(self, act, name: str, level: int, bias: tuple[float, float]) -> tuple[float, float, float]:
+        """Where a brick from a random loose pose lands at a level when the policy places it, as its centre and yaw."""
+        rng, kind = self.rng, self.body.sim.kinds[name]
+        x, y, yaw = loose_pose(rng, self.spot, self.free)
+        noise = self.body.noise_mm
+        seen = Block(
+            kind.colour, stack.kind_of(name), x + bias[0] + rng.gauss(0, noise), y + bias[1] + rng.gauss(0, noise),
+            seen_angle(kind, yaw), kind.height,
+        )
+        pick, place = bandit.corrections(act(bandit.observe(seen, level)), seen.angle, self.spot.angle)
+        lip = (seen.x + pick.dx, seen.y + pick.dy)
+        lx, ly, spin = bandit.carried(
+            replace(seen, x=x, y=y), lip, wrist(seen.angle + pick.angle),
+            (self.spot.x + place.dx, self.spot.y + place.dy), wrist(self.spot.angle + place.angle),
+        )
+        return lx, ly, yaw + spin
+
+    def episode(self, act, tower_act=None) -> dict:
+        """One step at a random level, on a tower standing where `tower_act`, or else `act`, places the bottom brick."""
         rng, body, kinds = self.rng, self.body, self.body.sim.kinds
         level = rng.randrange(len(self.order))
-        bias = measured_bias(rng)
+        bias = self.bias(rng)
         body.camera_error = bias
         target = replace(self.spot, surface=stack.surface(self.order[:level], kinds))
         tower, mover = self.names[:level], self.names[level]
-        cx, cy = self.spot.x - bias[0], self.spot.y - bias[1]  # where the cameras see the spot
+        base = self.landing(tower_act or act, tower[0], 0, bias) if tower else None
         body.set_scene([(mover, *loose_pose(rng, self.spot, self.free))])
         for i, name in enumerate(tower):
-            x, y = cx + rng.gauss(0, TOWER_JITTER_MM), cy + rng.gauss(0, TOWER_JITTER_MM)
-            body.place(name, x, y, SHEET_Z + stack.surface(self.order[:i], kinds) + 0.2, rng.gauss(0, TOWER_JITTER_DEG))
+            x, y = base[0] + rng.gauss(0, TOWER_JITTER_MM), base[1] + rng.gauss(0, TOWER_JITTER_MM)
+            yaw = base[2] + rng.gauss(0, TOWER_JITTER_DEG)
+            body.place(name, x, y, SHEET_Z + stack.surface(self.order[:i], kinds) + 0.2, yaw)
         body.on_table = tuple(sorted([mover, *tower]))
         body.settle(30)
 

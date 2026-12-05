@@ -195,6 +195,23 @@ def test_sim_camera_points_where_the_measured_cell_points_it(name, key):
     assert (turn.inv() * Rotation.from_quat([x, y, z, w])).magnitude() < 1e-3
 
 
+def test_a_sim_attempt_publishes_both_cameras_calibration_and_frames():
+    from types import SimpleNamespace
+
+    from robot_loop.adapters.isaac.body import SimBody
+    from robot_loop.adapters.kit import cameras
+    from robot_loop.domain.bundle import files, with_images
+    from robot_loop.domain.mcap_episode import topics
+    from robot_loop.domain.model import Block, Correction, Episode, Target
+
+    body = SimBody.__new__(SimBody)
+    body.sim = SimpleNamespace(setups={c.name: c for c in cameras(ROOT / "calibration/cameras")})
+    ep = Episode("e", "sim", 0, "2026-12-05T00:00:00+00:00", Block("red", "cube", 0, 0, 0, 0), Target(0, 0),
+                 Correction(), "placed")
+    [mcap] = [body for key, body, _ in files(with_images(ep, {}, body.camera_setups())) if key.endswith(".mcap")]
+    assert {"/camera/cam_a/calibration", "/camera/cam_b/calibration", "/tf"} <= set(topics(mcap))
+
+
 def test_sim_camera_error_is_as_large_as_the_measured_marker_to_cup_bias():
     import random
 

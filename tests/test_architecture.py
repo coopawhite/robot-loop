@@ -11,24 +11,8 @@ MAY_IMPORT = {
     "adapters": {"adapters", "domain", "ports"},
 }
 OUTSIDE_WORLD = {
-    "os",
-    "pathlib",
-    "socket",
-    "urllib",
-    "subprocess",
-    "shutil",
-    "tarfile",
-    "boto3",
-    "cv2",
-    "PIL",
-    "numpy",
-    "mujoco",
-    "antioch",
-    "isaacsim",
-    "omni",
-    "pxr",
-    "robot_client",
-    "alloy",
+    "os", "pathlib", "socket", "urllib", "subprocess", "shutil", "tarfile",
+    "boto3", "cv2", "PIL", "numpy", "mujoco", "antioch", "isaacsim", "omni", "pxr", "robot_client", "alloy", "openai",
 }
 PURE = {"domain", "ports", "application"}
 FILES = [

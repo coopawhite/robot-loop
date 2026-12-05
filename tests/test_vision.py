@@ -1,5 +1,6 @@
 import json
 import math
+import random
 import re
 import threading
 import time
@@ -9,12 +10,14 @@ from pathlib import Path
 import cv2
 import numpy as np
 import pytest
-from scene import Brick, render
 
+import robot_loop.adapters.fake.camera as scene
 from robot_loop.adapters import block_file
+from robot_loop.adapters.fake.camera import Brick, make_eyes, render
+from robot_loop.adapters.fake.world import World
 from robot_loop.adapters.robot import calibration, cameras, vision
 from robot_loop.adapters.robot.body import COLOUR_LOCK, Camera
-from robot_loop.domain.model import BlockKind
+from robot_loop.domain.model import Block, BlockKind
 from robot_loop.domain.tool import flange_for
 from robot_loop.ports import NoSheet
 
@@ -140,6 +143,12 @@ def test_two_bricks_side_by_side_come_back_split_right_or_not_at_all(bricks):
         assert_matches(nearest(blocks, brick.x, brick.y), brick)
 
 
+def test_a_brick_whose_colour_sits_in_both_bands_comes_back_as_one_kind(monkeypatch):
+    monkeypatch.setitem(scene.COLOURS_HSV, "khaki", ((18, 110, 160), (30, 6, 100)))
+    blocks = seen([khaki(-189.5, 514)])
+    assert [b.kind for b in blocks] == ["khaki_tall_2x4"]
+
+
 def test_four_scattered_bricks_are_each_found_once():
     scatter = [
         khaki(-54, 333),
@@ -241,21 +250,15 @@ def test_the_real_scatter_shows_two_bricks_of_each_kind_standing_on_the_sheet():
     )
 
 
-CUP_MM = (
-    -2.41,
-    -3.80,
-)  # the cup tip from the flange axis, in the flange frame at R 0 (#58)
-
-
 def centre(brick: dict) -> tuple[float, float]:
-    """A measured brick's centre: its x and y, plus the cup's offset turned by R when they are the flange's."""
+    """A measured brick's centre: its x and y, or the cup tip's place when they are the flange's (it has an `r`)."""
     if "r" not in brick:
         return brick["x"], brick["y"]
-    r = math.radians(brick["r"])
-    c, s = math.cos(r), math.sin(r)
-    return brick["x"] + c * CUP_MM[0] - s * CUP_MM[1], brick["y"] + s * CUP_MM[
-        0
-    ] + c * CUP_MM[1]
+    a = math.radians(brick["angle"])
+    cx, cy = CAL.cup_offset
+    return brick["x"] + math.cos(a) * cx - math.sin(a) * cy, brick["y"] + math.sin(
+        a
+    ) * cx + math.cos(a) * cy
 
 
 def expected(bricks: list[dict]) -> list[dict]:
@@ -321,6 +324,9 @@ class QueuedWebcam:
         self.settings[prop] = value
         return True
 
+    def get(self, prop):
+        return self.settings.get(prop, 0)
+
     def release(self):
         self.released_while_grabbing = self.lock.locked()
 
@@ -356,6 +362,43 @@ def test_a_webcam_with_no_colour_lock_keeps_its_focus_lock(capsys):
     assert "cam_c has no colour lock" in capsys.readouterr().err
 
 
+def test_a_webcam_asks_for_mjpg_before_its_size_and_for_30_fps(capsys):
+    webcam = QueuedWebcam()
+    cam = Camera("0", capture=webcam)
+    cam.close()
+    asked = list(webcam.settings)
+    assert webcam.settings[cv2.CAP_PROP_FOURCC] == cv2.VideoWriter_fourcc(*"MJPG")
+    assert asked.index(cv2.CAP_PROP_FOURCC) < min(asked.index(cv2.CAP_PROP_FRAME_WIDTH), asked.index(cv2.CAP_PROP_FRAME_HEIGHT))
+    assert webcam.settings[cv2.CAP_PROP_FPS] == 30 and cam.fps == 30
+    assert "Warning" not in capsys.readouterr().err
+
+
+class StubbornWebcam(QueuedWebcam):
+    """A webcam whose driver keeps some settings at its own values, as DirectShow does while reporting success."""
+
+    def __init__(self, kept: dict):
+        super().__init__()
+        self.kept = kept
+
+    def get(self, prop):
+        return self.kept.get(prop, super().get(prop))
+
+
+@pytest.mark.parametrize(
+    ("kept", "fps", "says"),
+    [
+        ({cv2.CAP_PROP_FOURCC: cv2.VideoWriter_fourcc(*"YUY2"), cv2.CAP_PROP_FPS: 5}, 5, "'YUY2' at 1920x1080 and 5 fps"),
+        ({cv2.CAP_PROP_FPS: 15}, 15, "'MJPG' at 1920x1080 and 15 fps"),
+        ({cv2.CAP_PROP_FRAME_WIDTH: 640, cv2.CAP_PROP_FRAME_HEIGHT: 480}, 30, "'MJPG' at 640x480 and 30 fps"),
+    ],
+)
+def test_a_webcam_that_grants_less_than_asked_warns_and_reports_its_fps(kept, fps, says, capsys):
+    cam = Camera("0", capture=StubbornWebcam(kept))
+    cam.close()
+    assert cam.fps == fps
+    assert f"Warning: camera 0 runs {says}, not MJPG at 1920x1080 and 30 fps." in capsys.readouterr().err
+
+
 def test_closing_a_webcam_stops_its_reader_before_releasing_it():
     webcam = QueuedWebcam()
     cam = Camera("0", capture=webcam)
@@ -375,3 +418,19 @@ def test_flange_for_puts_the_cup_on_each_brick_the_arm_placed():
                 errors.append(math.dist(flange, (b["x"], b["y"])))
     assert len(errors) >= 8
     assert math.sqrt(sum(e * e for e in errors) / len(errors)) < FIT_RMS_MM
+
+
+def test_a_seeing_world_reports_the_tower_top_that_vision_finds_in_its_pictures():
+    under = Block("khaki", "khaki_tall_2x4", *STACK, 0.0, KHAKI)
+    top = Block("yellow", "yellow_2x4", *STACK, 0.0, KHAKI + YELLOW)
+    alone = Block("yellow", "yellow_2x4", -54.0, 333.0, 90.0, YELLOW)
+    world = World(
+        [under, top, alone],
+        eyes=make_eyes(CAL, CAMS, KINDS, random.Random(0), noise=2.0),
+    )
+    seen = world.seen()
+    assert [b.kind for b in seen] == ["yellow_2x4", "yellow_2x4"]
+    assert sorted(b.top for b in seen) == pytest.approx([alone.top, top.top])
+    for truth in (top, alone):
+        b = nearest(seen, truth.x, truth.y)
+        assert math.dist((b.x, b.y), (truth.x, truth.y)) < 2.0

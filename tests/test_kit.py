@@ -12,8 +12,7 @@ from mcap_ros2.decoder import DecoderFactory
 from robot_loop.adapters import kit as kit_files
 from robot_loop.adapters.local import Folder
 from robot_loop.cmd.import_kit import upload
-from robot_loop.domain.kit import calibration
-from robot_loop.domain.mcap_episode import encode_session
+from robot_loop.domain.mcap_episode import calibration, camera_frames, encode_session
 
 FIXTURES = Path(__file__).parent / "fixtures/kit"
 T = 1796440000.0
@@ -49,8 +48,10 @@ def test_kit_folders_become_one_session_recording_with_the_61_topics(tmp_path):
     for folder in (FIXTURES / "run", FIXTURES / "from_robot", FIXTURES / "shuffle_02", capture_session(tmp_path / "s")):
         m, f, a = kit_files.read(folder)
         messages, frames, attachments = messages + m, frames + f, attachments | a
-    camera = json.loads((Path(__file__).parents[1] / "calibration/cameras/cam_a.json").read_text())
-    messages.append(calibration(camera, min(t for _, t, _ in messages)))
+    [camera] = [c for c in kit_files.cameras(Path(__file__).parents[1] / "calibration/cameras") if c.name == "cam_a"]
+    start, end = min(t for _, t, _ in messages), max(t for _, t, _ in messages)
+    messages.append(("/camera/cam_a/calibration", start, calibration(camera, start)))
+    messages += [("/tf", t, frames) for t, frames in camera_frames([camera], start, end)]
     out = io.BytesIO()
     stream = sorted(messages, key=lambda m: m[1]) + [m for f in frames for m in f]
     encode_session(out, stream, attachments, {"session_id": "test"})
@@ -66,6 +67,7 @@ def test_kit_folders_become_one_session_recording_with_the_61_topics(tmp_path):
         "/label": "robot_loop.StepLabel", "/camera/cam_a": "foxglove.CompressedImage",
         "/camera/cam_b": "foxglove.CompressedImage", "/camera/cam_a/calibration": "foxglove.CameraCalibration",
         "/frame_timing": "robot_loop.FrameTiming", "/operator": "robot_loop.OperatorNote",
+        "/tf": "foxglove.FrameTransforms",
     }
     assert (counts["/moves"], counts["/arm/io"], counts["/camera/cam_a"], counts["/frame_timing"]) == (11, 2, 5, 4)
     joints = [m.position for _, _, _, m in reader.iter_decoded_messages(topics=["/arm/joints"])]

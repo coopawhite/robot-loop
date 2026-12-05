@@ -16,7 +16,7 @@ Every command here is one line, runs from `~/robot-loop` in PowerShell, and work
 1. Run the `arm-update` skill.
 2. Ask Alastair to confirm the same checks as in `arm-manual-test`, and check that `calibration/robot.json` has a `park` pose.
 3. Ask him to stand each of the four bricks upright on its own free spot, with the stack spot empty and the arm clear. Run `uv run python -m robot_loop.cmd.look --cameras 1,2` and check that it sees two `khaki_tall_2x4` and two `yellow_2x4`.
-4. Pick the policy file the learning owner named. Choose the suite:
+4. Use `policies/v0.json`. Run v0 until real attempts train the next version. Never load a policy trained in the sim on the real arm. Choose the suite:
    - `learn` explores small random corrections, which is what training needs. Stack steps above the bottom level never explore.
    - `test` explores nothing, which measures a version.
 
@@ -26,9 +26,9 @@ Every command here is one line, runs from `~/robot-loop` in PowerShell, and work
 
 ## The run
 
-Give Alastair this command, with the policy, suite and cycles filled in:
+Give Alastair this command, with the suite and cycles filled in:
 
-`uv run python -m robot_loop.cmd.run_robot --policy policies/vN.json --suite learn --n 5 --task stack --auto --address 192.168.1.10 --calibration calibration/robot.json --cameras 1,2`
+`uv run python -m robot_loop.cmd.run_robot --policy policies/v0.json --suite learn --n 5 --task stack --auto --address 192.168.1.10 --calibration calibration/robot.json --cameras 1,2`
 
 It asks once for Enter to start. It then looks once and checks the cell: every brick of the tower is seen the right number of times, every brick is on the sheet, no two bricks are closer than 80 mm, and the stack spot is clear for a stack run or holds the full tower for an unstack run. If anything is wrong, it prints one line per problem and stops before moving. Read the lines to Alastair, and start the run again once he has fixed the bricks. Once the check passes, it prints one line per step with its level, brick and outcome. Before each step it checks that the controller is ready. It moves the empty cup to the park pose after every step, before the cameras look.
 
@@ -45,7 +45,23 @@ When a camera gives no picture of the sheet, the run prints `Camera problem:` wi
 
 ## After the run
 
-1. Delete the stop file with `uv run python -c "import pathlib; pathlib.Path('runs/robot/STOP').unlink(missing_ok=True)"`.
-2. If any upload failed, run `uv run python -m robot_loop.cmd.upload_bundles runs/robot/telemetry` once the internet is back.
-3. Run `uv run python -m robot_loop.cmd.report --from r2 --since START` and read him the `robot` rows: the stack rate per policy version and the steps placed at each level.
-4. Comment on the stack issue with these: the policy file, the suite, the cycles, the stack rate, the main failure causes, and that the steps are in R2. The learning owner then trains the next version with `uv run python -m robot_loop.cmd.train --from r2 --since START`. Training reads R2, because the tables only carry the stack columns once #17's stream rebuild has run.
+The arm laptop has no R2 keys, so its attempts stay in `runs/robot/telemetry` until Paul publishes them. Each line is one PowerShell command, run in the robot-loop folder in the laptop's venv.
+
+1. `python -c "import pathlib; pathlib.Path('runs/robot/STOP').unlink(missing_ok=True)"`
+2. `python -m zipfile -c telemetry.zip runs\robot\telemetry`
+3. Send `telemetry.zip` to Paul, on a USB stick or attached to a comment on the stack issue.
+4. Until Paul has uploaded it, `python -m robot_loop.cmd.report --from local --root runs/robot/telemetry --since START` reads the results. Read him the `robot` rows: the stack rate per policy version and the steps placed at each level.
+5. Comment on the stack issue with these: the policy file, the suite, the cycles, the stack rate, the main failure causes, and that `telemetry.zip` is with Paul.
+
+## Training the next real version
+
+Paul publishes the zip from his laptop and trains the next version from real attempts alone, in robot-loop on `main`:
+
+1. `python3 -m zipfile -e telemetry.zip runs/arm/DATE`
+2. `uv run python -m robot_loop.cmd.upload_bundles runs/arm/DATE/telemetry`. It skips the bundles R2 already holds (#140), so the whole folder can go up every time.
+3. `uv run python -m robot_loop.cmd.train --from r2 --source robot --base policies/v0.json`
+4. `uv run python -m robot_loop.cmd.report --from r2 --source robot`. With `--source robot` it reads only the arm's bundles, which takes seconds; without it, it reads every sim bundle in R2.
+
+`docs/specs/pipeline.md`, under "Real attempts from the arm laptop", has the same steps with the key wrapper Paul's laptop uses.
+
+Step 3 writes the next `policies/vN.json`, built on v0 from the `robot` attempts only, and its `trained_on` lists only `r2:robot`. On later rounds, `--base` is the newest version trained this way. Commit the new file in a pull request, and name it on the stack issue before any run uses it.

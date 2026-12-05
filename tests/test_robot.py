@@ -796,3 +796,21 @@ def test_an_attended_stack_run_names_the_missing_bricks_and_stops_before_moving(
                                lambda ep: None, None, Folder(tmp_path), ask=scripted(["q"]), say=said.append)
     assert done == [] and body.bot.position() == start
     assert "  Missing: khaki_tall_2x4 (saw 0 of 2)" in said and "  Missing: yellow_2x4 (saw 1 of 2)" in said
+
+
+@pytest.mark.parametrize(("angle", "flange"), [(0.0, (-201.0, 400.0)), (90.0, (-200.0, 399.0))])
+def test_the_robot_body_sends_the_flange_that_puts_the_cup_on_the_target(controller, tmp_path, angle, flange):
+    body = RobotBody(controller, replace(CAL, cup_offset=(1.0, 0.0)), [], tmp_path)
+    assert body.move(-200.0, 400.0, 100.0, 0, angle) == "arrived"
+    assert (body.bot.get_reg(11), body.bot.get_reg(12)) == pytest.approx(flange)
+
+
+def test_the_robot_body_checks_the_limits_on_the_flange_it_sends(controller, tmp_path):
+    body = RobotBody(controller, replace(CAL, cup_offset=(-1.0, 0.0)), [], tmp_path)
+    assert body.move(CAL.limits.x[1], 400.0, 100.0, 0, 0.0) == "rejected"
+
+
+@pytest.mark.parametrize(("extra", "press"), [({}, 5.0), ({"grip_press_mm": 12.0}, 12.0)])
+def test_the_calibration_gives_the_grip_press_or_the_default(extra, press):
+    d = json.loads((ROOT / "calibration/fake.json").read_text())
+    assert calibration.from_dict({**d, **extra}).grip_press == press

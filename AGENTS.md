@@ -43,6 +43,8 @@ When the pull request is ready, mark it ready with `gh pr ready` and add the `ne
 
 A pull request that adds or changes a command, a scenario, a calibration file, a skill or a team process also updates the `AGENTS.md` of each folder it touches, and the root's "Running the loops", in the same pull request.
 
+A pull request changes `uv.lock` only when it changes the dependencies in `pyproject.toml`. Some machines' uv settings rewrite `uv.lock` with `exclude-newer` and older package versions on any `uv run`, so run uv with `UV_FROZEN=1`, stage files by name and never with `git commit -a`, and run `git checkout origin/main -- uv.lock` before committing.
+
 ## Team process
 
 - Streams talk through GitHub issues labelled `stream:<name>`, never through chat or by editing each other's files.
@@ -71,7 +73,7 @@ Each loop below is a list of commands to run in order from the repo root after `
 
 ### The shared roadmap
 
-Anyone can view https://robot-loop-plan.cooperjwhite0.workers.dev/dashboard/ and its linked JSON without credentials. `.github/workflows/dashboard.yml` refreshes the `dashboard-data` branch on a five-minute schedule, on dashboard changes to `main`, and on manual dispatch. GitHub schedules can be delayed; use the snapshot's timestamps. To collect and preview locally on Linux with an authenticated `gh`:
+Anyone can view https://robot-loop-plan.cooperjwhite0.workers.dev/dashboard/ and its linked JSON without credentials. `.github/workflows/dashboard.yml` refreshes the `dashboard-data` branch on main pushes, issue/conversation-comment updates, PR changes, a five-minute schedule and manual dispatch. GitHub schedules can be delayed; use the snapshot's timestamps. If data is stale and no collection is running, use `gh workflow run dashboard.yml` and verify `last_success` advances. To collect and preview locally on Linux with an authenticated `gh`:
 
 ```bash
 python3 site/dashboard.py collect
@@ -79,6 +81,10 @@ python3 site/dashboard.py serve --port 8765
 ```
 
 Open `http://127.0.0.1:8765/?source=local`. Publish UI changes with `site/deploy.sh`; snapshot-only refreshes need no Cloudflare deployment. `site/AGENTS.md` lists the checks and publishing procedure.
+
+The shared workflow uses `collect --min-interval 300` to coalesce requests within five minutes of the last attempt. A skipped request preserves the snapshot's health and timestamps. Local `collect` without that option always attempts collection.
+
+PR activity passes through `.github/workflows/dashboard-pr-event.yml`, a no-permission notifier; its completion requests a fresh collection from trusted `main`. `gh workflow run dashboard-pr-event.yml` checks that notification path.
 
 ### The fake arm
 
@@ -89,7 +95,13 @@ python3 vendor/lr_mate_starter/python/fake_robot.py --speed 50    # in one termi
 uv run python -m robot_loop.cmd.run_fake --task stack              # in another
 ```
 
-It prints the stack rate for each policy version as it learns. Add `--publish r2` to send the attempts to R2. `robot_loop/cmd/AGENTS.md` lists every option.
+It prints the stack rate for each policy version as it learns. Add `--foundation` to share one camera correction across block kinds, and `--camera-error measured` for the arm's tool offset. Add `--publish r2` to send the attempts to R2. Add `--see` to find the blocks with the real vision in drawn pictures of both cameras, instead of reading their true places. `robot_loop/cmd/AGENTS.md` lists every option.
+
+`look_eval` scores that vision on drawn pictures of random tables, and needs no fake arm:
+
+```bash
+uv run python -m robot_loop.cmd.look_eval --scenes 20 --noise 3
+```
 
 ### The local cell
 
@@ -99,7 +111,7 @@ Anyone may run it. MuJoCo loads the measured cell on this machine. It needs no A
 uv run python -m robot_loop.cmd.run_mujoco
 ```
 
-It prints the cup tip against the URDF at each pose in `sim/expected_poses.json`, the plate height, the drift of a 100 mm square, and how far a tower of a D7 on a D7 with a D2 on top settles from seated. `--stack` scatters the four bricks and builds towers with policy v0, through the same stack run as the arm. The hidden camera error is the measured marker-to-cup bias for `--seed` (seed 7 is 5.32, 7.41 mm) plus 1.5 mm of look noise. `--policy` selects a policy file and `--explore` adds a random poke to each pick. `--anywhere` stands the bricks at random spots on the sheet. `--view` opens the MuJoCo window on the finished pose. `--stack --view` plays the attempt in the window, and the dome light and both measured cameras take the same nudge as an Isaac batch. `robot_loop/cmd/AGENTS.md` lists the options.
+It prints the cup tip against the URDF at each pose in `sim/expected_poses.json`, the plate height, the drift of a 100 mm square, and how far a tower of a D7 on a D7 with a D2 on top settles from seated. `--stack` scatters the four bricks and builds towers through the same stack run as the arm, with policy v0 unless `--policy` names one. `policies/v10.json` is the newest sim stack policy. The hidden camera error is the measured marker-to-cup bias for `--seed` (seed 7 is 5.32, 7.41 mm) plus 1.5 mm of look noise. `--policy` selects a policy file and `--explore` adds a random poke to each pick. `--anywhere` stands the bricks at random spots on the sheet. `--view` opens the MuJoCo window on the finished pose. `--stack --view` plays the attempt in the window, and the dome light and both measured cameras take the same nudge as an Isaac batch. `robot_loop/cmd/AGENTS.md` lists the options.
 
 ### The sim on Antioch
 
@@ -119,7 +131,16 @@ The network policy trains and is evaluated in the sim too. `rl_train` saves `v1.
 
 ```bash
 uv run antioch scenario run rl_train --set episodes=3000 --set seed=1 --timeout 1h --no-stream --session SESSION_ID
-uv run antioch scenario run rl_stack_eval --set cycles=10 --set policy=policies/v1.json --timeout 45m --no-stream --session SESSION_ID
+uv run antioch scenario run rl_stack_eval --set seed=7 --set cycles=30 --set policy=policies/v4.json --timeout 75m --no-stream --session SESSION_ID
+```
+
+### Triage with an OpenAI model
+
+The fast failure loop; Alloy's daily digest on #104 is the backstop. `triage` clusters the failed attempts since its checkpoint in `runs/triage/`, sends them with the known causes and the rules to the newest GPT model the key can use, and writes the validated proposal to `runs/triage/TIME.json`. With `--antioch-session` it A/B tests the top policy fix on `lrmate_batch` against the base policy, then opens a draft pull request when the change wins beyond the noise, or comments the result on #104.
+
+```bash
+OPENAI_API_KEY=$(security find-generic-password -s robot-loop-openai -w) uv run python -m robot_loop.cmd.triage
+uv run python -m robot_loop.cmd.triage --proposal runs/triage/TIME.json --antioch-session SESSION_ID
 ```
 
 ### Training
@@ -128,10 +149,13 @@ Anyone may run it. It reads the attempts' bundles from R2, so the batches must h
 
 ```bash
 uv run python -m robot_loop.cmd.train --from r2
-uv run python -m robot_loop.cmd.report --from r2
+uv run python -m robot_loop.cmd.report --from r2 --source sim
+uv run python -m robot_loop.cmd.report --from basin
 ```
 
-`train` writes the next `policies/vN.json`, weighting real attempts above simulated ones. `report --from r2 --chart runs/stack-chart.png` also writes the pitch chart, a PNG with the stack rate per policy version for each source and step success per level for the newest two versions of each source. `report` prints success per source and policy version, then a table of the stack rate and placed steps per level for each version. A version is better when its stack rate beats the one before it from the same source. Commit the new policy file in a pull request. `sim/AGENTS.md` shows how to train from one sim batch's bundles with `--from local`, and how to evaluate the result.
+`report --from r2` reads every bundle in R2, one by one, and prints how many it will read first. `--source` limits it to one source's bundles. `report --from basin` reads the tables in seconds.
+
+`train` writes the next `policies/vN.json`, weighting real attempts above simulated ones. `--foundation` shares one camera correction across block kinds, so a kind with too few attempts of its own starts from what the others taught. The real arm's versions come from `train --from r2 --source robot --base policies/v0.json`, and later rounds use the newest real-only version as `--base`. `--base` also keeps a sim version from building on a network policy. `report --from r2 --chart runs/stack-chart.png` also writes the pitch chart, a PNG with the stack rate per policy version for each source and step success per level for the newest two versions of each source. `report` prints success per source and policy version, then a table of the stack rate and placed steps per level for each version. A version is better when its stack rate beats the one before it from the same source. Commit the new policy file in a pull request, following `policies/AGENTS.md`, which says which versions the real arm may run. `sim/AGENTS.md` shows how to train from one sim batch's bundles with `--from local`, and how to evaluate the result.
 
 ### The real arm
 
@@ -140,10 +164,10 @@ Only Alastair's Claude, at the arm laptop, runs these, and only when Alastair as
 ```bash
 uv run python -m robot_loop.cmd.look --cameras 1,2
 uv run python -m robot_loop.cmd.camera_pose --camera cam_a
-uv run python -m robot_loop.cmd.run_robot --policy policies/vN.json --suite test --task stack --address 192.168.1.10 --calibration calibration/robot.json --cameras 1,2
+uv run python -m robot_loop.cmd.run_robot --policy policies/v0.json --suite test --task stack --address 192.168.1.10 --calibration calibration/robot.json --cameras 1,2
 ```
 
-`look` prints the blocks the webcams see and never talks to the controller. Dry runs on any other machine pass pictures instead, as in `--cameras tests/fixtures/arm/scatter/cam_a.jpg,tests/fixtures/arm/scatter/cam_b.jpg`. `camera_pose` refits a camera to the A3 sheet's markers whenever a camera has moved. The `run_robot` command above is the attended run: it shows each attempt's moves and waits for `yes`, then shows the judged outcome. After an attended run goes well, Alastair starts the same command with `--auto` himself, and the arm then resets itself between attempts. An unattended stack run cycles a stack run and an unstack run, and `--n` sets the number of cycles.
+The real arm runs `policies/v0.json` until real attempts train the next version, and never loads a policy trained in the sim (`policies/AGENTS.md`). `look` prints the blocks the webcams see and never talks to the controller. Dry runs on any other machine pass pictures instead, as in `--cameras tests/fixtures/arm/scatter/cam_a.jpg,tests/fixtures/arm/scatter/cam_b.jpg`. `camera_pose` refits a camera to the A3 sheet's markers whenever a camera has moved. The `run_robot` command above is the attended run: it shows each attempt's moves and waits for `yes`, then shows the judged outcome. After an attended run goes well, Alastair starts the same command with `--auto` himself, and the arm then resets itself between attempts. An unattended stack run cycles a stack run and an unstack run, and `--n` sets the number of cycles.
 
 Between steps the arm moves to the park pose in `calibration/robot.json`, where it is clear of every camera, so the judge sees the whole table. `uv run python -c "open('runs/robot/STOP', 'w').close()"` ends an unattended run after the current attempt or cycle, and the file must be deleted before the next run. Every command here is one line, so it runs in PowerShell on the arm laptop. Attempts land in `runs/robot/` and are published to R2, or kept in `runs/robot/telemetry/` for `upload_bundles` when the upload fails.
 
