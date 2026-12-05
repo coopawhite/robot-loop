@@ -126,7 +126,7 @@ uv run python -m robot_loop.cmd.query "SELECT outcome, count(*) AS n FROM robot.
 Alastair's kit (`realarm`) runs and #37 step folders are turned into one session recording on a laptop with the keys, after the folders are copied over from the arm laptop:
 
 ```bash
-uv run --env-file .env python -m robot_loop.cmd.import_kit FOLDER... [--attach TOUCH2.LS] --upload
+uv run python -m robot_loop.cmd.import_kit FOLDER... [--attach TOUCH2.LS] --upload
 ```
 
 R2 holds the raw bundles, Basin answers SQL over the tables, and Alloy imports the same bundles and explains why failures happen. `docs/specs/pipeline.md` and `docs/specs/query.md` hold the contracts, and the `failure-analysis` skill combines Basin and Alloy.

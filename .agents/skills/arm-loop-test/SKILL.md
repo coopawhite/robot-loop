@@ -32,7 +32,7 @@ Give Alastair this command, with the policy, suite and cycles filled in:
 
 It asks once for Enter to start, then prints one line per step with its level, brick and outcome. Before each step it checks that the controller is ready. It moves the empty cup to the park pose after every step, before the cameras look.
 
-The cameras report every top at a whole brick's height, so a brick left on its studs is judged `placed` and the next brick goes on top of it. Ask Alastair to watch each brick land. If one isn't sitting flat, create the stop file, and after the run label that step with `uv run --env-file .env python -m robot_loop.cmd.relabel ID place_offset --by operator --outcome not_seated --from r2`, taking the ID from the end of that step's `published raw/robot/DATE/ID/` line.
+The cameras report every top at a whole brick's height, so a brick left on its studs is judged `placed` and the next brick goes on top of it. Ask Alastair to watch each brick land. If one isn't sitting flat, create the stop file, and after the run label that step with `uv run python -m robot_loop.cmd.relabel ID place_offset --by operator --outcome not_seated --from r2`, taking the ID from the end of that step's `published raw/robot/DATE/ID/` line.
 
 It pauses and asks for a reset in three cases: when the controller needs attention, when the tower or the next brick isn't where the step needs it, and after three steps in a row fail. For a reset, he takes any part tower down by hand, stands the four bricks on the free spots again, and presses Enter. The next cycle then starts from an empty stack spot. Typing `q` ends the run.
 
