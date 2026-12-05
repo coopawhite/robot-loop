@@ -397,3 +397,56 @@ def lrmate_batch(
         name="bundles.tar.gz",
         description="Every step's telemetry bundle and the episode rows",
     )
+
+
+@antioch.scenario(tags=["lrmate", "reliability"], capture=False, config=CONFIG, kit_cache=KIT_CACHE)
+def lrmate_fault_study(
+    run: antioch.ScenarioRun,
+    fault: str = "move_timeout",
+    samples: int = antioch.param(8, ge=1, le=100),
+    seed: int = 1,
+    rate: float = antioch.param(1.0, ge=0.0, le=1.0),
+    bias_mm: float = 12.0,
+) -> None:
+    """Compare v0 with and without a fault on matched one-brick scenes."""
+    import json
+    import random
+    from pathlib import Path
+
+    from robot_loop.adapters.local import load_policy
+    from robot_loop.domain.model import Target
+    from sim.fault_study import FAULTS, scores, trial
+
+    if fault not in FAULTS:
+        raise ValueError(f"fault must be one of {FAULTS}")
+    out = Path("outputs/fault-study") / run.scenario_run_id
+    body = build(out / "shots", speed=5)
+    policy = load_policy("policies/v0.json")
+    body.camera_error = (6.0, 0.0)
+    name = next(name for name in sorted(body.sim.blocks) if name.startswith("yellow"))
+
+    start_q, start_lip, start_angle = body.q.copy(), body.lip.copy(), body.angle
+
+    def reset(case_seed):
+        rng = random.Random(case_seed)
+        body.rng.seed(case_seed)
+        body.set_scene([(name, rng.uniform(-270, -200), rng.uniform(365, 400), 0)])
+        body._teleport(start_q)
+        body.q, body.lip, body.angle = start_q, start_lip, start_angle
+        body.shots.clear()
+        return Target(-165.0, 480.0), body.truth_of(name)
+
+    pairs = []
+    for case_seed in range(seed, seed + samples):
+        run.raise_if_cancelled()
+        body.out = out / f"shots-{case_seed}-baseline"
+        body.out.mkdir()
+        baseline = trial(body, policy, case_seed, fault, 0.0, bias_mm, reset, lambda: body.truth_of(name))
+        body.out = out / f"shots-{case_seed}-faulted"
+        body.out.mkdir()
+        faulted = trial(body, policy, case_seed, fault, rate, bias_mm, reset, lambda: body.truth_of(name))
+        pairs.append((baseline, faulted))
+    report = out / "fault-study.json"
+    report.write_text(json.dumps({"scores": scores(pairs), "pairs": pairs}, indent=2))
+    run.add_results(scores(pairs))
+    run.add_artifact(report, description="Paired episode records and Wilson intervals")

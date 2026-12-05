@@ -11,6 +11,7 @@ Run one from the repo root with `uv run antioch scenario run NAME --no-stream`, 
 | `lrmate_touch_moves` | Checks straight-line moves, the limit box and out-of-reach moves |
 | `lrmate_pick_place` | Checks that suction picks a brick and places it, and that a cup landing outside the cup room does not lift |
 | `lrmate_batch` | Runs a batch of attempts: `--set task=place` for single bricks, `--set task=stack` for stack runs each followed by an unstack run; other options are `attempts`, `seed`, `explore_mm` and `speed` |
+| `lrmate_fault_study` | Runs paired v0 one-brick attempts and scores injected faults against the simulator oracle |
 | `rl_train` | Trains the network policy on fast one-step stack episodes and tests it against version 0; see below |
 | `rl_stack_eval` | Runs the full arm through stack cycles with version 0 and with a network policy, each cycle from the same layout and camera error; see below |
 
@@ -120,3 +121,6 @@ Whoever holds a free Antioch login runs these from the repo root, on one warm se
    ```
 
 5. Open a pull request with `policies/v1.pt` and `policies/v1.json`. Put the run ids, the training curve and both versions' stack rates in its description.
+
+
+The fault study accepts `fault=seal_leak|carry_drop|camera_dropout|move_timeout|camera_bias`, `samples`, `seed`, `rate` and `bias_mm`. Run each fault separately. It saves the paired records and scores in `fault-study.json`.

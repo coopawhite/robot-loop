@@ -210,6 +210,7 @@ class SimBody:
         self.out = Path(out)
         self.out.mkdir(parents=True, exist_ok=True)
         self.speed = speed
+        self.fault = None
         self.rng = rng or random.Random(0)
         self.camera_error = (0.0, 0.0)
         self.noise_mm = look_noise_mm()
@@ -247,17 +248,20 @@ class SimBody:
         ]
 
     def move(self, x, y, height, cup, angle) -> str:
+        if self.fault and self.fault.inject("move_timeout"):
+            return "timeout"
         if not inside_limits(x, y, height, angle):
             return "rejected"
         end = np.array(lip_world(x, y, height))
         path = straight_line(self.sim.arm, self.lip, self.angle, end, angle, self.q)
         if path is None:
             return "timeout"
+        was_holding = self.held is not None
         self._drive(path)
         self.lip, self.angle, self.q = end, float(angle), path[-1]
         if self.held is not None and cup != CUP_GRIP:
             self._release()
-        elif self.held is None and cup == CUP_GRIP:
+        elif not was_holding and cup == CUP_GRIP:
             self._try_grip()
         return "arrived"
 
@@ -415,10 +419,17 @@ class SimBody:
             MOVE_MM_S * self.speed * DT / 2.0
         )  # path points per physics step; points are 2 mm apart
         k = 0.0
+        can_drop = self.fault is not None and self.fault.kind == "carry_drop" and self.held is not None and self.lip[2] + self.held.press_mm > self._floor(
+            self.held.name, *self.lip[:2]
+        ) + self.sim.kinds[self.held.name].height + 10
         while k < len(path) - 1:
             k = min(k + stride, len(path) - 1)
             self.sim.robot.set_dof_position_targets([path[round(k)]])
             self._step()
+            if can_drop and k >= (len(path) - 1) / 2 and self.fault:
+                can_drop = False
+                if self.fault.inject("carry_drop"):
+                    self._release()
         target = path[-1]
         for _ in range(240):
             self._step()
@@ -462,7 +473,10 @@ class SimBody:
         if not found:
             return
         top, name, centre, yaw = max(found, key=lambda f: f[0])
-        self.held = Held(name, centre[:2] - lip[:2], min(top - lip[2], 35.0), angle, yaw)
+        offset = centre[:2] - lip[:2]
+        if self.fault and self.fault.inject("seal_leak", min(1.0, math.hypot(*offset) / self.sim.kinds[name].cup_room)):
+            return
+        self.held = Held(name, offset, min(top - lip[2], 35.0), angle, yaw)
         self._kinematic(name, True)
 
     def _floor(self, name, x, y) -> float:

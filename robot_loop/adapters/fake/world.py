@@ -64,13 +64,18 @@ class World:
             default=0.0,
         )
 
-    def arrived(self, x: float, y: float, height: float, cup: int) -> None:
+    def arrived(self, x: float, y: float, height: float, cup: int, fault=None) -> None:
         if self.held is not None:
             b = replace(self.blocks[self.held], x=x + self.grab[0], y=y + self.grab[1])
-            if cup in (CUP_LET_GO, CUP_OFF):
+            previous = self.blocks[self.held]
+            dropped = cup == CUP_GRIP and fault and math.dist((previous.x, previous.y), (b.x, b.y)) > 0 and fault.inject("carry_drop")
+            if dropped:
+                b = replace(b, x=(previous.x + b.x) / 2, y=(previous.y + b.y) / 2)
+            released = dropped or cup in (CUP_LET_GO, CUP_OFF)
+            if released:
                 b = replace(b, top=self.resting_surface(b.x, b.y) + self.kinds[b.kind].height)
             self.blocks[self.held] = b
-            if cup in (CUP_LET_GO, CUP_OFF):
+            if released:
                 self.held = None
             return
         if cup != CUP_GRIP:
@@ -78,7 +83,10 @@ class World:
         for i in self.visible():
             b = self.blocks[i]
             if math.dist((x, y), (b.x, b.y)) <= self.kinds[b.kind].cup_room and b.top - PLUNGER_MM <= height <= b.top + 2:
-                self.held, self.grab = i, (b.x - x, b.y - y)
+                offset = (b.x - x, b.y - y)
+                if fault and fault.inject("seal_leak", min(1.0, math.hypot(*offset) / self.kinds[b.kind].cup_room)):
+                    return
+                self.held, self.grab = i, offset
                 return
 
     def scatter(self, spots: tuple[Target, ...], rng: random.Random) -> None:

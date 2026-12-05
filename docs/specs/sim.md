@@ -68,3 +68,9 @@ Runs the full arm through one stack run and one unstack run per cycle, with vers
 - It reports each version's stack rate and the steps placed at each level.
 - The network policy stacks at least as often as version 0.
 - The run uploads `bundles.tar.gz`, which holds each version's telemetry bundles, with their 640 px before and after pictures from both cameras, and its episode rows, under a folder named for the version.
+
+## 7. `lrmate_fault_study`
+
+Each seed runs v0 from the same initial scene and arm pose with injection off and with one selected fault enabled. Both use a fixed 6 mm x bias to exercise off-centre seals. A configured rate applies per eligible event until the first injection. Seal leak scales this rate by the radial cup offset divided by cup room, capped at one. Carry drop releases the held block halfway through an eligible elevated carry move. Camera dropout raises NoSheet on an observation, camera bias adds a persistent x offset to observations in that trial, and move timeout returns before dispatching a move.
+
+The oracle reads the final true block pose and applies the placement thresholds. The artifact records the requested and injected fault, the reported outcome, and the oracle outcome per trial, including pre-motion camera aborts where no application episode exists. Detection and silent-failure denominators are injected trials that placed in the matched baseline and failed the oracle with the fault enabled. The single attempt has no post-detection retry, so recovery counts are zero by construction. Report Wilson 95% intervals and denominators, including undefined rates when there are no qualifying cases. These scenario settings are stress inputs and have no physical incidence calibration.
