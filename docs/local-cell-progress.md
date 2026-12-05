@@ -41,6 +41,8 @@ Alloy's report on the 22 real v16 episodes ([rpt_Y6dGK8uJAfLY](https://aus.useal
 
 Aiming every brick back on the shifted khaki made the second khaki land 6.3 mm off, so the yellow was never reached. Aiming only a brick that has no pick offset of its own, on these same five layouts: v0's first brick stays dropped, 5 of 5, and v12 places every level, 5 towers of 5.
 
-The jittered batch on the Antioch session used a camera error of (5.32, 7.41) mm and built no towers: 28 of 47 level-0 steps placed, 4 of 34 level 1, and 0 of 6 level 2. That run is the session's revision, not the yellow-aim commit. `feat/move-handshake` and `feat/khaki-relook` have no commits of their own yet.
+The jittered batch on the Antioch session used a camera error of (5.32, 7.41) mm and built no towers: 28 of 47 level-0 steps placed, 4 of 34 level 1, and 0 of 6 level 2. That run is the session's revision, not the yellow-aim commit.
+
+`feat/khaki-relook` at `fd94f35` looks once more before a real stack step is called dropped, and keeps the second look only when that look says the brick is placed. The judge itself does not look again. The branch is unmerged. `feat/move-handshake` still has no commit of its own.
 
 Next: a move handshake that records accepted, ran, completed or faulted, and a second look before a khaki tower is called dropped. A −1.05 mm place on v16 cannot help a run that never picks the first brick.
