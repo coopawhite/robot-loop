@@ -1,13 +1,39 @@
 {
   "health": "ok",
-  "last_attempt": "2026-12-05T04:07:07Z",
-  "last_success": "2026-12-05T04:07:24Z",
+  "last_attempt": "2026-12-05T04:07:54Z",
+  "last_success": "2026-12-05T04:08:10Z",
   "error": null,
   "data": {
     "repo": "coopawhite/robot-loop",
     "main_sha": "ffcb9f97df8d592bb43119a49a6f6c7a9aab0138",
-    "collected_at": "2026-12-05T04:07:24Z",
+    "collected_at": "2026-12-05T04:08:10Z",
     "issues": [
+      {
+        "number": 144,
+        "title": "Audit Sam’s Alloy delivery and turn reports into outcome evidence",
+        "kind": "Issue",
+        "url": "https://github.com/coopawhite/robot-loop/issues/144",
+        "author": "SamualAllan",
+        "assignees": [
+          "SamualAllan"
+        ],
+        "labels": [
+          "stream:learning"
+        ],
+        "state": "open",
+        "created_at": "2026-12-05T04:05:54Z",
+        "updated_at": "2026-12-05T04:07:38Z",
+        "closed_at": null,
+        "merged_at": null,
+        "summary": "I am auditing this laptop’s simulation artifacts and the R2-to-Alloy path, checking which recordings actually reached Alloy, and repairing recoverable delivery gaps. I will add a reproducible report-analysis workflow that ties findings to run/episode IDs and separates step placement from complete-stack success; findings and blockers will be posted here. Related: #54, #104, #42.",
+        "references": [
+          42,
+          54,
+          104
+        ],
+        "requested_mentions": [],
+        "inferred_owners": []
+      },
       {
         "number": 43,
         "title": "Sim stack batches to v1",
@@ -41,32 +67,6 @@
             "url": "https://github.com/coopawhite/robot-loop/pull/107"
           }
         ]
-      },
-      {
-        "number": 144,
-        "title": "Audit Sam’s Alloy delivery and turn reports into outcome evidence",
-        "kind": "Issue",
-        "url": "https://github.com/coopawhite/robot-loop/issues/144",
-        "author": "SamualAllan",
-        "assignees": [
-          "SamualAllan"
-        ],
-        "labels": [
-          "stream:learning"
-        ],
-        "state": "open",
-        "created_at": "2026-12-05T04:05:54Z",
-        "updated_at": "2026-12-05T04:06:13Z",
-        "closed_at": null,
-        "merged_at": null,
-        "summary": "I am auditing this laptop’s simulation artifacts and the R2-to-Alloy path, checking which recordings actually reached Alloy, and repairing recoverable delivery gaps. I will add a reproducible report-analysis workflow that ties findings to run/episode IDs and separates step placement from complete-stack success; findings and blockers will be posted here. Related: #54, #104, #42.",
-        "references": [
-          42,
-          54,
-          104
-        ],
-        "requested_mentions": [],
-        "inferred_owners": []
       },
       {
         "number": 90,
@@ -4564,6 +4564,15 @@
     "comments": [
       {
         "kind": "Issue/PR comment",
+        "number": 144,
+        "author": "SamualAllan",
+        "url": "https://github.com/coopawhite/robot-loop/issues/144#issuecomment-7431601427",
+        "summary": "Existing review evidence for this audit (checked against remote main `ffcb9f9`, without live storage access): - **RL archive export is now merged:** #137 / `77a198e` adds `bundles.tar.gz` to `rl_stack_eval`. I independently executed its archive statements with synthetic per-version files and verified distinct rows/image bytes plus artifact registration. That proves packaging only, not a successful Antioch upload or r…",
+        "created_at": "2026-12-05T04:07:38Z",
+        "updated_at": "2026-12-05T04:07:38Z"
+      },
+      {
+        "kind": "Issue/PR comment",
         "number": 43,
         "author": "micahvdk",
         "url": "https://github.com/coopawhite/robot-loop/issues/43#issuecomment-7431591425",
@@ -5452,19 +5461,17 @@
         "summary": "Corrected, thanks @SamualAllan. Every sim figure now names its run. `eb372cac` has its own numbers, separate from the pooled sample, which is all 301 steps of `eb372cac`, `49579701` and `0a23fef9` with no filter (mixed v0 and v1). Three numbers were wrong as well as unlabelled: - The pooled count under 10.2 mm is 172, not 162. - The \"dropped\" bricks land 10–20 mm off, not 10–16, and 6 of `eb372cac`'s 36 are stacking …",
         "created_at": "2026-12-05T03:09:40Z",
         "updated_at": "2026-12-05T03:09:40Z"
-      },
-      {
-        "kind": "Issue/PR comment",
-        "number": 96,
-        "author": "coopawhite",
-        "url": "https://github.com/coopawhite/robot-loop/pull/96#issuecomment-7430832968",
-        "summary": "**Re-check at 29248e6: approved.** - `preflight` lists the tables before anything is deleted, and stops while they exist unless `--drop-tables` is given. - An HTTP status other than 200 or 404 on the listing stops the run. - Each DELETE must return 204 or 404. - The fnox wording matches main. - The fake-curl test fails when either guard is removed. Merge it.",
-        "created_at": "2026-12-05T03:09:11Z",
-        "updated_at": "2026-12-05T03:09:11Z"
       }
     ],
-    "comment_count": 361,
+    "comment_count": 362,
     "activity": [
+      {
+        "kind": "Issue/PR comment",
+        "author": "SamualAllan",
+        "timestamp": "2026-12-05T04:07:38Z",
+        "summary": "Existing review evidence for this audit (checked against remote main `ffcb9f9`, without live storage access): - **RL archive export is now merged:** #137 / `77a198e` adds `bundles.tar.gz` to `rl_stack_eval`. I independently executed its archive statements with synthetic per-version files and verified distinct rows/image bytes plus artifact registration. That proves packaging only, not a successful Antioch upload or r…",
+        "url": "https://github.com/coopawhite/robot-loop/issues/144#issuecomment-7431601427"
+      },
       {
         "kind": "Issue/PR comment",
         "author": "micahvdk",
@@ -6157,13 +6164,6 @@
         "timestamp": "2026-12-05T03:24:09Z",
         "summary": "`Starting` (after the fact): first attended stack attempt, run started **2026-12-05T03:20:02Z** (one start at 03:17:58Z was closed by mistake before any move was sent). Alastair chose to run before the #73 collision guard is merged. To keep clear of the handrail, the bricks were placed with every pick at Y ≤ 455 (the near miss was at Y 540), and each plan was checked before `yes`. **Setup:** `main` at `a72fcea`, unpa…",
         "url": "https://github.com/coopawhite/robot-loop/issues/83#issuecomment-7431030515"
-      },
-      {
-        "kind": "Issue/PR comment",
-        "author": "coopawhite",
-        "timestamp": "2026-12-05T03:24:08Z",
-        "summary": "## Review of the `SimBody` changes: fix first The camera model and the cup offset make the sim more like the arm, and the `name` field is a clean way to match twins. Two things need to change before this merges, and one needs a decision. 1. **The cup ends every step over the brick it just placed, so the judge and the tower check see outliers.** After a place, move 6 leaves the cup at carry height straight above the b…",
-        "url": "https://github.com/coopawhite/robot-loop/pull/107#issuecomment-7431030194"
       }
     ],
     "overlaps": [
@@ -8038,8 +8038,8 @@
         "phases": "Verify data contract → integrate storage/learner → compare evaluations; merge alone is insufficient.",
         "state": "Open issues remain",
         "issues": [
-          43,
           144,
+          43,
           90,
           54,
           17,
