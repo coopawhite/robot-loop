@@ -486,27 +486,34 @@ def collect(path=PUBLIC / "data.json", min_interval=0):
         return snapshot["health"] == "ok"
 
 
+ROBOT_ASSETS = {
+    "/robot/panel.js",
+    "/robot/panel.css",
+    "/robot/model.js",
+    "/robot/state.js",
+    "/robot/vendor/three.module.js",
+    "/robot/vendor/OrbitControls.js",
+    "/robot/vendor/STLLoader.js",
+    "/robot/model/cell.urdf",
+    "/robot/model/meshes/base_link.stl",
+    *(f"/robot/model/meshes/link_{index}.stl" for index in range(1, 7)),
+}
+ASSETS = {"/", "/index.html", "/app.js", "/style.css", "/data.json"} | ROBOT_ASSETS
+
+
 class Handler(SimpleHTTPRequestHandler):
     def do_GET(self):
-        if urlsplit(self.path).path not in [
-            "/",
-            "/index.html",
-            "/app.js",
-            "/style.css",
-            "/data.json",
-        ]:
+        if urlsplit(self.path).path == "/api/robot-state":
+            self.send_response(204)
+            self.end_headers()
+            return
+        if urlsplit(self.path).path not in ASSETS:
             self.send_error(404)
             return
         super().do_GET()
 
     def do_HEAD(self):
-        if urlsplit(self.path).path not in [
-            "/",
-            "/index.html",
-            "/app.js",
-            "/style.css",
-            "/data.json",
-        ]:
+        if urlsplit(self.path).path not in ASSETS:
             self.send_error(404)
             return
         super().do_HEAD()
@@ -517,7 +524,8 @@ class Handler(SimpleHTTPRequestHandler):
         self.send_header(
             "Content-Security-Policy",
             "default-src 'self'; script-src 'self'; style-src 'self'; "
-            "connect-src 'self'; img-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'",
+            "connect-src 'self' https://raw.githubusercontent.com; img-src 'self'; "
+            "object-src 'none'; base-uri 'none'; frame-ancestors 'none'",
         )
         super().end_headers()
 

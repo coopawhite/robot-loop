@@ -84,6 +84,8 @@ Open `http://127.0.0.1:8765/?source=local`. Publish UI changes with `site/deploy
 
 The shared workflow uses `collect --min-interval 300` to coalesce requests within five minutes of the last attempt. A skipped request preserves the snapshot's health and timestamps. Local `collect` without that option always attempts collection.
 
+The dashboard's **Live robot** panel uses a separate `/api/robot-state` joint feed. Local preview starts with a labelled reference pose; **Preview model** animates synthetic joints. The publisher contract and Worker secret setup are in `docs/specs/dashboard.md#live-robot-panel`. Only the arm laptop may supply real-controller readings under the rule above.
+
 PR activity passes through `.github/workflows/dashboard-pr-event.yml`, a no-permission notifier; its completion requests a fresh collection from trusted `main`. `gh workflow run dashboard-pr-event.yml` checks that notification path.
 
 ### The fake arm

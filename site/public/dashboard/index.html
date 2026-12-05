@@ -5,7 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Robot Loop · Shared roadmap and activity</title>
   <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="robot/panel.css">
   <script src="app.js" defer></script>
+  <script src="robot/panel.js" type="module"></script>
 </head>
 <body>
   <header>
@@ -17,12 +19,32 @@
     <div class="meta" id="snapshot-meta"></div>
   </header>
   <nav aria-label="Dashboard sections">
-    <a href="#roadmap">Roadmap</a><a href="#people">People</a><a href="#pulls">Open PRs</a><a href="#issues">Issues</a>
+    <a href="#live-robot">Live robot</a><a href="#roadmap">Roadmap</a><a href="#people">People</a><a href="#pulls">Open PRs</a><a href="#issues">Issues</a>
     <a href="#integration">Integration</a><a href="#activity">Activity</a>
   </nav>
   <main>
     <noscript>This dashboard needs JavaScript. Agents can read the JSON snapshot linked above.</noscript>
     <div class="metrics" id="metrics"></div>
+    <section id="live-robot" aria-labelledby="robot-title">
+      <div class="section-head"><h2 id="robot-title">Live robot</h2><span id="robot-status" role="status" aria-live="polite">Waiting for telemetry</span></div>
+      <div class="robot-panel">
+        <div class="robot-layout">
+          <div id="robot-viewport"><div id="robot-overlay">REFERENCE POSE · NO TELEMETRY</div></div>
+          <div class="robot-readings">
+            <h3>FANUC LR Mate 200iC/5L · joints</h3>
+            <dl class="robot-joints">
+              <div><dt>J1</dt><dd id="robot-j1">—</dd></div><div><dt>J2</dt><dd id="robot-j2">—</dd></div>
+              <div><dt>J3</dt><dd id="robot-j3">—</dd></div><div><dt>J4</dt><dd id="robot-j4">—</dd></div>
+              <div><dt>J5</dt><dd id="robot-j5">—</dd></div><div><dt>J6</dt><dd id="robot-j6">—</dd></div>
+            </dl>
+            <h3>Cup tip · model-derived WORLD</h3><p id="robot-cup">—</p>
+            <p id="robot-age">No measured pose received</p>
+          </div>
+        </div>
+        <div class="robot-controls"><button id="robot-reset" type="button">Reset view</button><button id="robot-preview" type="button" aria-pressed="false">Preview model</button><span>Drag to orbit · scroll / pinch to zoom</span></div>
+        <div class="robot-caption"><p id="robot-note">Reference pose only. Waiting for the arm laptop’s measured joint feed.</p><p>Cell geometry includes inferred dimensions. Blocks are not tracked in this view. <a href="https://github.com/coopawhite/robot-loop/blob/main/docs/specs/dashboard.md#live-robot-panel">Telemetry setup ↗</a></p></div>
+      </div>
+    </section>
     <aside class="evidence"><strong>Read the evidence, not a presence indicator.</strong> PR author ≠ currently working. A request or mention ≠ accepted ownership. Updated timestamps may reflect edits or automation. Merged ≠ deployed or hardware verified.</aside>
     <section id="roadmap"><div class="section-head"><h2>Proposed roadmap</h2><span>Live open gates and related pull requests</span></div>
       <div class="phases"><div><b>01 / Establish facts</b><p>Resolve measurements, fixtures and explicit blockers.</p></div><div><b>02 / Integrate</b><p>Reconcile overlapping PRs and validate contracts offline.</p></div><div><b>03 / Verify & demonstrate</b><p>Record deployment, evaluation and operator-reported outcomes.</p></div></div>

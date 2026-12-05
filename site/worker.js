@@ -1,4 +1,5 @@
 // The team site Worker: static files from public/, plus the measurements API backed by R2.
+import { robotState } from "./robot_state.js";
 const SECTIONS = ["controller", "sheet", "stack", "cameras", "blocks", "rules", "lighting"];
 const PHOTO_TYPES = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp", "image/heic": "heic" };
 const MAX_JSON = 100_000;
@@ -63,6 +64,13 @@ export default {
   async fetch(request, env) {
     const { pathname } = new URL(request.url);
     const post = request.method === "POST";
+    if (pathname === "/api/robot-state") {
+      try {
+        return await robotState(request, env);
+      } catch {
+        return json({ error: "telemetry storage unavailable" }, 503);
+      }
+    }
     if (pathname === "/api/measurements" && request.method === "GET") {
       const entries = await Promise.all(SECTIONS.map(async (s) => [s, await newest(env.BUCKET, s)]));
       return json(Object.fromEntries(entries));
