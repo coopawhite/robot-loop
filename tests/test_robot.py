@@ -164,8 +164,8 @@ def scene_png(tmp_path):
 
 def test_a_move_outside_the_box_is_refused_before_any_request(tmp_path):
     body = RobotBody("127.0.0.1:9", CAL, [], tmp_path)  # nothing listens on port 9
-    assert body.move(999, 300, 50, 0, 0) == "rejected"
-    assert body.move(-175, 300, 600, 0, 0) == "rejected"
+    assert body.move(999, 300, 50, 0, 0) == "rejected:limits"
+    assert body.move(-175, 300, 600, 0, 0) == "rejected:limits"
 
 
 def test_the_body_moves_the_pretend_arm_and_saves_pictures(
@@ -644,7 +644,7 @@ def test_a_move_whose_register_write_the_controller_ignores_is_rejected_before_t
     try:
         bot = Robot(f"127.0.0.1:{port}")
         start = bot.position()
-        assert bot.move_to(-175.0, 400.0, 120.0, cup=1, angle=30.0) == "rejected"
+        assert bot.move_to(-175.0, 400.0, 120.0, cup=1, angle=30.0) == f"rejected:readback R{ignored}"
         assert bot.get_reg(10) == 0 and bot.position() == start
     finally:
         srv.shutdown()
@@ -808,7 +808,7 @@ def test_the_robot_body_sends_the_flange_that_puts_the_cup_on_the_target(control
 
 def test_the_robot_body_checks_the_limits_on_the_flange_it_sends(controller, tmp_path):
     body = RobotBody(controller, replace(CAL, cup_offset=(-1.0, 0.0)), [], tmp_path)
-    assert body.move(CAL.limits.x[1], 400.0, 100.0, 0, 0.0) == "rejected"
+    assert body.move(CAL.limits.x[1], 400.0, 100.0, 0, 0.0) == "rejected:limits"
 
 
 @pytest.mark.parametrize(("extra", "press"), [({}, 5.0), ({"grip_press_mm": 12.0}, 12.0)])
@@ -892,3 +892,23 @@ def test_an_operator_labels_every_failed_step_with_a_cause(answers, outcome, cau
     )(judged)
     assert (labelled.outcome, labelled.cause) == (outcome, cause)
     assert queue == [] and sum("Cause" in p for p in asked) == len(answers) - 1
+
+
+def test_a_move_the_controller_refuses_answers_with_its_code(controller):
+    from robot_client import Robot
+
+    assert Robot(controller).move_to(-600.0, 400.0, 120.0) == "rejected:R10=9"
+
+
+@pytest.mark.parametrize(
+    ("answers", "cause"),
+    [
+        (["arrived", "rejected:R10=9"], "move_rejected"),
+        (["rejected:readback R11"], "move_rejected"),
+        (["rejected:limits"], "move_rejected"),
+        (["arrived", "timeout"], "out_of_reach"),
+        (["arrived"], ""),
+    ],
+)
+def test_a_rejected_move_of_any_kind_is_a_move_rejected_cause(answers, cause):
+    assert robot_run.cause_for([{"answer": a} for a in answers]) == cause
