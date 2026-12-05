@@ -29,9 +29,9 @@ PYTHONPATH=. UV_FROZEN=1 uv run python docs/research/near-miss-margins/measure.p
 
 The archived rows support judge-margin replay. They do not capture the actual cup contact position needed to verify cup-room margins. Episode and pipeline instrumentation and the learner were outside this stopped experiment. A hardware decision requires a held-out simulation comparison and Alastair's attended verification of the camera height residual against known seated and unseated bricks and of the suction boundary against actual pickup outcomes.
 
-## Held-out local experiment
+## Historical brick-specific experiment
 
-The in-memory fake world completed **94 additional two-step stacks per 2,000 trials** at 2 mm camera noise when near-miss placements received double weight. At 0.5 mm camera noise both learned policies completed every trial. The verdict remains **pitch-slide only pending Antioch confirmation**.
+The in-memory fake world completed **94 additional two-step stacks per 2,000 trials** at 2 mm camera noise when near-miss placements received double weight. At 0.5 mm camera noise both learned policies completed every trial. The 20% threshold and double weight are retired as proposed solutions. The following results are historical.
 
 Both learners used the same 1,470 exploratory steps from 1,200 v0 training stacks (seeds 0–1199, 2 mm per-axis Gaussian observation noise and uniform pick exploration of ±8 mm per axis). The current learner uses equal weights within this single-source dataset. The candidate doubles the weight of successful placements whose measured remaining tolerance is below 20%. It preserves the learned pick policy, press rule and all other weights. Both policies pass through the production JSON serializer before evaluation. The three arms share held-out layouts and camera draws within each observation phase. The first block starts at y=230 mm and the second at y=400 mm to keep the sources outside the stack. The test ends at the first failed step or after two placed steps. Seeds 10000–11999 use 0.5 mm per-axis noise, and seeds 12000–13999 use 2 mm. Both regimes use the fake world's measured-bias approximation. Pick targets use the fake world's observations, selected using the known source position so block selection is outside the experiment.
 
@@ -50,13 +50,25 @@ The fake world uses a broad support radius and has no stud contact dynamics. Onl
 PYTHONPATH=. UV_FROZEN=1 uv run python docs/research/near-miss-margins/local_trial.py
 ```
 
-### Queued Antioch transfer check
+## Optional graded teaching feedback
 
-After the coordinator hands #153 a slot, export the exact replayed policy JSONs and run the existing paired scenario on seed 23. Twelve paired cycles exercise full-stack transfer and expose large regressions. They are a smoke check with coarse uncertainty for a local effect of 4.7 percentage points.
+**Verdict: pitch-slide only.** Optional task feedback improved binary success on both synthetic tasks at a fixed episode budget. Keep the teaching hypothesis and retire the brick threshold, weight multiplier and their queued simulator check.
+
+| Task | Binary training | Optional graded training | Paired change, 95% CI |
+|---|---:|---:|---:|
+| Servo docking | 11,735/48,000 (24.45%) | 13,837/48,000 (28.83%) | +4.38 pp [+3.05, +5.79] |
+| Mobile route selection | 26,796/48,000 (55.83%) | 30,338/48,000 (63.20%) | +7.38 pp [+6.14, +8.72] |
+| Missing feedback | 11,735/48,000 (24.45%) | 11,735/48,000 (24.45%) | 0 pp [0, 0] |
+| Constant feedback | 11,735/48,000 (24.45%) | 11,735/48,000 (24.45%) | 0 pp [0, 0] |
+
+Each task has six observations and five allowed actions. The docking fixture returns terminal alignment error and a binary tolerance check. The route fixture returns clearance, while success requires both positive clearance and arrival before the deadline. A high clearance can therefore still yield failure. Task code supplies observations, actions, binary outcomes and optional feedback. The learner sees no geometry, units, tolerance, deadlines or task identity. Both learners use the same tabular averaging and action order.
+
+For each of 40 independent replications per task, both learners receive the same 60 logged training episodes, two repetitions for every observation-action pair. Both have access to one fixed 720-episode development log. The optional learner uses development **binary** success to choose between the binary policy, using grades to break ties in binary action scores, or ranking actions by average grade. No mode earns extra collection or sees holdout outcomes before selection. Equal development scores select binary. Missing or non-finite grades leave that observation's policy at binary. A constant grade contributes no tie-breaking information. The binary controls used the same outcomes as docking and selected binary in 40/40 replications each (95% Wilson CI 91.2–100%).
+
+Each fixed holdout provides 1,200 matched case draws per replicate. Both policies see the same observation and disturbance, and each is scored on the binary outcome of its selected action. Docking yielded 3,396 candidate-only successes and 1,294 binary-only successes. Navigation yielded 4,469 and 927 respectively. Intervals in the table resample whole training/development/holdout replicates 5,000 times. They reflect sampling variation in these fixtures. A transfer claim would require independent task fixtures or robot simulations with new layouts or observations. These tasks share a balanced, tabular action log and held-out disturbances on known contexts. The study does not measure transfer to unseen maps, real suction, continuous actions, or feedback that is costly to collect.
+
+The docking gate selected tie-breaking in 17/40 replications, grade-only in 13/40, and binary in 10/40. The route gate selected tie-breaking in 37/40 (95% Wilson CI 80.1–97.4%), binary in 3/40 (2.6–19.9%), and grade-only in 0/40 (0–8.8%). Binary development outcomes rejected the clearance-only ranking in every route replicate. No simulator job was submitted.
 
 ```sh
-PYTHONPATH=. UV_FROZEN=1 uv run python docs/research/near-miss-margins/local_trial.py --export policies
-UV_FROZEN=1 uv run antioch scenario run rl_stack_eval --rows '[{"seed":23,"cycles":12,"camera":"servo","policy":"untrained","tables":"policies/153-current.json,policies/153-margin.json"}]' --timeout 75m --no-stream --session SESSION_ID
+PYTHONPATH=. UV_FROZEN=1 uv run python docs/research/near-miss-margins/graded_trial.py
 ```
-
-Compare `json_v1` and `json_v2` within cycle, and report paired completion counts, discordances with Wilson intervals, per-level results and the fraction of failures immediately after a near miss. `version_0` provides a reference and `net_v-1` is incidental to the existing scenario. The scenario's global verdict checks the network against v0, so inspect the two table arms in the resulting artifacts. Verify cycle pairing from the ordered stack groups, including starts with missing steps, before drawing a conclusion. A larger confirmation requires a held-out cycle count chosen from observed discordance, plus a separate simulation-side capture of executed cup contact geometry if cup-room margins are still in scope. No simulator files have been uploaded and no job has been submitted for this check.
