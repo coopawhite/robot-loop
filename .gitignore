@@ -3,3 +3,4 @@ __pycache__/
 outputs/
 .env
 runs/
+kit-cache/*.tar

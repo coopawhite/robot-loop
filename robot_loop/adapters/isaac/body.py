@@ -173,7 +173,8 @@ class SimCell:
     def render(self, timeout_s=RENDER_TIMEOUT_S):
         """One fresh RGB frame from each camera, as uint8 arrays."""
         frames, stamps = {}, {}
-        deadline = time.monotonic() + timeout_s
+        started = time.monotonic()
+        deadline = started + timeout_s
         while time.monotonic() < deadline:
             self.world.step(render=True)
             for name, (_, sensor) in self.cameras.items():
@@ -184,6 +185,8 @@ class SimCell:
                         frames[name] = a[..., :3].copy()
                         stamps[name] = stamps.get(name, 0) + 1
             if len(frames) == len(self.cameras) and min(stamps.values()) >= 2:
+                if time.monotonic() - started > 5:
+                    print(f"render waited {time.monotonic() - started:.0f} s for the cameras' frames", flush=True)
                 return frames
         raise TimeoutError(f"no rendered frame from the cameras in {timeout_s:.0f} s")
 
