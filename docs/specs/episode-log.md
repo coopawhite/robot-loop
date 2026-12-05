@@ -17,7 +17,7 @@ One attempt is one episode, and one episode is one JSON line in `runs/robot/<dat
 | `truth` | object | Simulation only: the true pose of every brick on the table before the step, keyed by its name in `blocks.json`, for measuring camera error |
 | `cause` | string | Why it failed, from the cause list below. Empty for `placed` |
 | `labelled_by` | string | `judge`, `operator` or `triage-agent`: who set the first label |
-| `batch_id` | string | The batch the attempt belongs to: `robot-<time>`, `sim-<antioch run id>` or `fake-<time>-v<n>-<eval or learn>` |
+| `batch_id` | string | The batch the attempt belongs to: `robot-<time>`, `sim-<antioch run id>` (`sim-real-` for `camera=real`, and `regression-` before either on a regression-bank seed) or `fake-<time>-v<n>-<eval or learn>` |
 | `ended_at` | ISO 8601 | When the attempt finished |
 | `note` | string | Free text from the operator |
 | `seen` | list | The blocks the cameras saw after the moves, which the judge used |
