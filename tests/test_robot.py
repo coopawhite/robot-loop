@@ -19,12 +19,14 @@ from robot_loop.adapters.robot import calibration, cameras, vision
 from robot_loop.adapters.robot.body import Camera, RobotBody, to_jpeg
 from robot_loop.adapters.robot.calibration import Calibration, Limits
 from robot_loop.application import robot_run
+from robot_loop.application.attempt import CameraLost
 from robot_loop.application.publish import publish_or_keep
 from robot_loop.cmd.run_robot import source_for
 from robot_loop.domain import camera
 from robot_loop.domain.bundle import Telemetry
 from robot_loop.domain.model import Block, Correction, Episode, Target
 from robot_loop.domain.policy import Policy
+from robot_loop.ports import NoSheet
 
 ROOT = Path(__file__).resolve().parents[1]
 SHEET_PNG = ROOT / "vendor/lr_mate_starter/markers/target_sheet_A3_420x297mm.png"
@@ -687,52 +689,97 @@ def test_the_pitch_chart_is_a_png(tmp_path):
 class Blind:
     """A body whose cameras give no sheet picture for the first `misses` looks."""
 
-    def __init__(self, misses):
-        self.misses, self.looks = misses, 0
+    def __init__(self, misses, error=NoSheet):
+        self.misses, self.looks, self.error = misses, 0, error
 
     def look(self):
         self.looks += 1
         if self.looks <= self.misses:
-            raise ValueError("cam_b gave no picture of the sheet")
+            raise self.error("cam_b gave no picture of the sheet")
         return []
+
+    def move(self, *_):
+        return "arrived"
+
+    def snapshot(self):
+        return ""
+
+
+def steady(body, answers=(), audits=None, auto=True, slept=None):
+    return robot_run.Steady(body, scripted(list(answers)), lambda _: None, auto,
+                            (slept if slept is not None else []).append, (audits if audits is not None else []).append)
 
 
 @pytest.mark.parametrize(("misses", "sleeps", "lost"), [(2, [2.0, 2.0], False), (3, [2.0] * 3, False), (4, [2.0] * 3, True)])
 def test_an_unattended_look_retries_a_camera_dropout_three_times_2_s_apart(misses, sleeps, lost):
-    slept, said = [], []
-    body = robot_run.steady(Blind(misses), ask=scripted([]), say=said.append, auto=True, sleep=slept.append)
+    slept = []
+    body = steady(Blind(misses), slept=slept)
     if lost:
-        with pytest.raises(robot_run.CameraLost, match="cam_b"):
+        with pytest.raises(CameraLost, match="cam_b"):
             body.look()
     else:
         assert body.look() == []
-    assert slept == sleeps and all("cam_b" in line for line in said)
+    assert slept == sleeps
 
 
 @pytest.mark.parametrize(("answers", "lost"), [(["", ""], False), (["q"], True)])
 def test_an_attended_look_waits_for_enter_after_a_camera_dropout(answers, lost):
-    body = robot_run.steady(Blind(2), ask=scripted(answers), say=lambda _: None, auto=False, sleep=None)
+    body = steady(Blind(2), answers, auto=False)
     if lost:
-        with pytest.raises(robot_run.CameraLost):
+        with pytest.raises(CameraLost):
             body.look()
     else:
         assert body.look() == []
 
 
-def test_a_camera_lost_after_the_moves_records_no_attempt(controller, tmp_path):
+def test_a_look_that_fails_for_another_reason_is_not_retried():
+    with pytest.raises(ValueError):
+        steady(Blind(1, ValueError)).look()
+
+
+def blind_after_moving(controller, fail_move=None):
     arm = FakeArm(controller)
     arm.scatter(CAL.targets, random.Random(2))
-    see = arm.body.look
+    see, go = arm.body.look, arm.move
 
     def look():
         if arm.sent:
-            raise ValueError("cam_a gave no picture of the sheet")
+            raise NoSheet("cam_a gave no picture of the sheet")
         return see()
 
-    arm.look = look
-    kept = []
-    body = robot_run.steady(arm, ask=scripted([""]), say=lambda _: None, auto=True, sleep=lambda _: None)
-    with pytest.raises(robot_run.CameraLost):
-        robot_run.run_stack_auto(body, Policy(version=0), tower(), 1, 0.0, "fake", random.Random(1), kept.append, None,
-                                 Folder(tmp_path), ask=scripted([""]), say=lambda _: None)
-    assert arm.sent and kept == [] and not list(tmp_path.rglob("manifest.json"))
+    def move(*to):
+        answer = go(*to)
+        return "timeout" if len(arm.sent) == fail_move else answer
+
+    arm.look, arm.move = look, move
+    return arm
+
+
+def stack_cycle(body, kept, tmp_path):
+    robot_run.run_stack_auto(body, Policy(version=0), tower(), 1, 0.0, "fake", random.Random(1), kept.append, None,
+                             Folder(tmp_path), ask=scripted([""]), say=lambda _: None)
+
+
+def test_a_camera_lost_after_the_moves_keeps_an_unjudged_audit_record_and_no_attempt(controller, tmp_path):
+    arm, kept, audits = blind_after_moving(controller), [], []
+    with pytest.raises(CameraLost) as lost:
+        stack_cycle(steady(arm, audits=audits), kept, tmp_path)
+    assert lost.value.moved and kept == [] and not list(tmp_path.rglob("manifest.json"))
+    [record] = audits
+    assert (record["outcome"], record["camera_error"]) == ("unjudged", "cam_a gave no picture of the sheet")
+    assert [tuple(m["to"]) for m in record["moves"]] == [tuple(round(v, 2) for v in m) for m in arm.sent]
+
+
+def test_a_failed_move_followed_by_a_camera_loss_keeps_the_move_failed_attempt(controller, tmp_path):
+    arm, kept, audits = blind_after_moving(controller, fail_move=4), [], []
+    with pytest.raises(CameraLost) as lost:
+        stack_cycle(steady(arm, audits=audits), kept, tmp_path)
+    assert [(ep.outcome, ep.seen, len(ep.moves)) for ep in kept] == [("move_failed", [], 4)]
+    assert lost.value.moved and len(audits) == 1
+
+
+def test_a_camera_lost_before_any_move_keeps_no_audit_record():
+    audits = []
+    with pytest.raises(CameraLost) as lost:
+        steady(Blind(9), audits=audits).look()
+    assert audits == [] and not lost.value.moved

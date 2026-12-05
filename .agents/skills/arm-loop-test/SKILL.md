@@ -36,7 +36,7 @@ The cameras report every top at a whole brick's height, so a brick left on its s
 
 It pauses and asks for a reset in three cases: when the controller needs attention, when the tower or the next brick isn't where the step needs it, and after three steps in a row fail. For a reset, he takes any part tower down by hand, stands the four bricks on the free spots again, and presses Enter. The next cycle then starts from an empty stack spot. Typing `q` ends the run.
 
-When a camera gives no picture of the sheet, the run prints `Camera problem:` with the camera's name and looks again three times, 2 s apart. If the camera is still out, the run stops with `Stopped:`, and the step in progress is neither judged nor recorded. Check that camera's cable and view, then start the run again.
+When a camera gives no picture of the sheet, the run prints `Camera problem:` with the camera's name and looks again three times, 2 s apart. If the camera is still out, the run stops with `Stopped:`. If the arm moved during that step, the run says so, and the cup may still hold a brick: Alastair runs `CUP_OFF.bat` from the arm kit to release it. The moves of an unjudged step are in `runs/robot/interrupted.jsonl`. Check that camera's cable and view, then start the run again.
 
 ## While it runs
 
