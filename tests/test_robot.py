@@ -775,7 +775,7 @@ def test_a_failed_move_followed_by_a_camera_loss_keeps_the_move_failed_attempt(c
     with pytest.raises(CameraLost) as lost:
         stack_cycle(steady(arm, audits=audits), kept, tmp_path)
     assert [(ep.outcome, ep.seen, len(ep.moves)) for ep in kept] == [("move_failed", [], 4)]
-    assert lost.value.moved and len(audits) == 1
+    assert lost.value.moved and audits == []
 
 
 def test_a_camera_lost_before_any_move_keeps_no_audit_record():

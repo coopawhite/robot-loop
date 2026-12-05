@@ -23,7 +23,7 @@ RETRY_S = 2.0
 class Steady:
     """A body whose look waits out a camera dropout: Enter to look again when attended, three more looks 2 s apart when not.
 
-    When it gives up after the arm moved, `audit(record)` gets the moves since the last look, unjudged."""
+    When it gives up after every move since the last look arrived, `audit(record)` gets those moves, unjudged."""
 
     def __init__(self, body, ask, say, auto: bool, sleep, audit=lambda record: None):
         self.body, self.ask, self.say, self.auto, self.sleep, self.audit = body, ask, say, auto, sleep, audit
@@ -58,7 +58,7 @@ class Steady:
                     raise self.give_up(e) from e
 
     def give_up(self, e: NoSheet) -> CameraLost:
-        if len(self.moves) > self.audited:
+        if len(self.moves) > self.audited and all(m["answer"] == "arrived" for m in self.moves):
             self.audit({"stopped_at": now(), "camera_error": str(e), "outcome": "unjudged",
                         "moves": self.moves, "before_image": self.before_image})
             self.audited = len(self.moves)
