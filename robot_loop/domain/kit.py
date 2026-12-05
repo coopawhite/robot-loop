@@ -103,6 +103,20 @@ def step_messages(positions: dict, images: dict[str, bytes]) -> list[Message]:
     return out
 
 
+def shuffle_messages(records: list[dict]) -> list[Message]:
+    """The brick shuffle's records: each step's commanded place pose as its label, or why the step did not count."""
+    return [("/label", local_ns(r["t"]), {
+        "step": r["k"], "plan": r.get("plan", ""), "run_exit": r.get("run_exit"), "from": r.get("from"),
+        "shot": r.get("shot", ""), "bricks": [r["truth"]] if "truth" in r else [], "note": r.get("note", ""),
+    }) for r in records]
+
+
+def one_label_per_shot(messages: list[Message]) -> list[Message]:
+    """Drops a step folder's label when the shuffle records label the same shot."""
+    recorded = {m["shot"] for topic, _, m in messages if topic == "/label" and "step" in m}
+    return [msg for msg in messages if not (msg[0] == "/label" and "step" not in msg[2] and msg[2]["shot"] in recorded)]
+
+
 def readout_messages(text: str) -> list[Message]:
     """A robot read-out text file: the tool pose, the joint angles and the numeric and position registers."""
     t = local_ns(re.search(r"robot read-out (\S+ \S+)", text)[1])

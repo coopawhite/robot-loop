@@ -67,6 +67,8 @@ def read(folder: Path) -> tuple[list[kit.Message], list[Iterator[kit.Message]], 
         elif path.name == "robot.jsonl":
             messages += kit.poll_messages(_jsonl(path))
             used.add(path)
+        elif path.name.endswith("records.jsonl"):
+            messages += kit.shuffle_messages(_jsonl(path))
         elif path.name == "events.jsonl":
             messages += [("/kit/log", round(e["t_wall"] * 10**9), e) for e in _jsonl(path)]
         elif path.name.startswith("index_") and path.suffix == ".csv":

@@ -56,7 +56,7 @@ Each body fills `state` through `Body.state()`: the real arm reports its tool po
 | `/servo` | `robot_loop.ServoEvent` | every run-log `servo_*` line |
 | `/frame_timing` | `robot_loop.FrameTiming` | each capture index row: grab time, wall time, grab count, drops and queue length |
 | `/operator` | `robot_loop.OperatorNote` | a capture session's `NOTES.txt` |
-| `/label` | `robot_loop.StepLabel`: the commanded brick poses | a #37 step folder's `positions.json` |
+| `/label` | `robot_loop.StepLabel`: the commanded brick poses, and for a shuffle record its step, plan, exit code, start pose and note | the brick shuffle's `records.jsonl`, else a #37 step folder's `positions.json` |
 | `/kit/log` | `robot_loop.KitEvent` | every run-log and capture `events.jsonl` line as written |
 
 Attachments are the inputs' JSON, JSONL, Markdown, text, CSV and `.LS` files under their folder paths, plus `robot.json`, `blocks.json`, the camera files, `commit.txt` and any `--attach` file such as the TOUCH2 listing. The metadata record `robot-loop` carries the session id, start and end and the inputs. The command prints which #61 topics have no messages.
