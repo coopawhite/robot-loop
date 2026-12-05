@@ -33,7 +33,7 @@ The sink is a port. `robot_loop/adapters/r2.py` uploads to R2 through its S3-com
 
 | Table | One row per | Holds |
 |---|---|---|
-| `robot.episodes` | attempt | the attempt's facts: batch, source, policy version, start and end times, block, target, correction, move count, pictures, MCAP and raw prefix |
+| `robot.episodes` | attempt | the attempt's facts: batch, source, policy version, start and end times, block, target with its surface, pick correction, task, level, stack id, place correction with its press, the blocks seen after the moves, move count, pictures, MCAP and raw prefix |
 | `robot.frames` | move | `frame_index`, `timestamp` in seconds from the start, `sent_at`, `done_at`, `observation_state`, `action`, `answer` and `next_done`, following LeRobot's column names |
 | `robot.labels` | label | `outcome`, `reward`, `cause`, `labelled_by`, `labelled_at` and `note`; appended only, with the newest per attempt taken as true |
 | `robot.reviews` | failed attempt | `suggested_cause`, `confidence`, `observations`, `other_issues`, `model` and `used_image` |

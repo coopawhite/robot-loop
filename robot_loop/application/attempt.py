@@ -16,18 +16,43 @@ def now() -> str:
     return datetime.now(UTC).isoformat()
 
 
+def place_for(policy: Policy, kind: str, task: str, level: int) -> Correction:
+    """The place correction for a step: a stack step's level, and level 0 for every block set down on the plate."""
+    return policy.place(kind, level if task == "stack" else 0)
+
+
 def moves_for(
-    policy: Policy, block: Block, target: Target, pick: Correction, height: float, level: int, others: list[Block]
+    policy: Policy, block: Block, target: Target, pick: Correction, place: Correction, height: float, others: list[Block]
 ) -> list[tuple]:
     return plan(
         block,
         target,
         height,
         pick,
-        policy.place(block.kind, level),
+        place,
         policy.hover_mm,
         carry_height(block, others, target.surface, height),
+        policy.seat_mm,
     )
+
+
+def planned(
+    policy: Policy,
+    block: Block,
+    target: Target,
+    explore_mm: float,
+    rng: random.Random,
+    height: float | None = None,
+    level: int = 0,
+    others: tuple[Block, ...] = (),
+    task: str = "place",
+) -> tuple[Correction, list[tuple]]:
+    """The pick correction and moves `attempt` will use, found by replaying its random draw on a copy of the generator."""
+    probe = random.Random()
+    probe.setstate(rng.getstate())
+    c = explore(policy.correction(block), explore_mm, probe)
+    place = place_for(policy, block.kind, task, level)
+    return c, moves_for(policy, block, target, c, place, block.top if height is None else height, list(others))
 
 
 def attempt(
@@ -43,7 +68,7 @@ def attempt(
     height: float | None = None,
     others: tuple[Block, ...] = (),
     level: int = 0,
-    task: str = "stack",
+    task: str = "place",
     stack_id: str = "",
 ) -> Episode:
     """`height` is the block's body height, which is its top when it stands on the plate."""
@@ -51,10 +76,10 @@ def attempt(
     height = block.top if height is None else height
     started = now()
     correction = explore(policy.correction(block), explore_mm, rng)
-    place = policy.place(block.kind, level)
+    place = place_for(policy, block.kind, task, level)
     before = body.snapshot()
     moves, outcome = [], None
-    for step in moves_for(policy, block, target, correction, height, level, list(others)):
+    for step in moves_for(policy, block, target, correction, place, height, list(others)):
         sent_at = now()
         answer = body.move(*step)
         moves.append({"to": [round(v, 2) for v in step], "answer": answer, "sent_at": sent_at, "done_at": now(),

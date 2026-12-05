@@ -12,7 +12,7 @@ from pathlib import Path
 
 from robot_loop.adapters import block_file, local
 from robot_loop.adapters.fake.body import FakeBody
-from robot_loop.adapters.fake.world import World
+from robot_loop.adapters.fake.world import MEASURED_BIAS, MEASURED_SLOPE, World
 from robot_loop.adapters.robot import calibration
 from robot_loop.application.batch import run_batch
 from robot_loop.application.publish import publish_telemetry
@@ -56,6 +56,12 @@ def main():
     ap.add_argument("--out", default="outputs/fake")
     ap.add_argument("--seed", type=int, default=1)
     ap.add_argument("--publish", choices=["local", "r2"], default="local")
+    ap.add_argument(
+        "--camera-error",
+        choices=["constant", "measured"],
+        default="constant",
+        help="measured adds the arm's tool offset and an error that varies with where the block is",
+    )
     a = ap.parse_args()
 
     out = Path(a.out)
@@ -63,7 +69,10 @@ def main():
     if not list(policies.glob("v*.json")):
         local.save_policy(policies, Policy(version=0))
     rng = random.Random(a.seed)
-    body = FakeBody(World(blocks=[], rng=rng), a.address)
+    world = World(blocks=[], rng=rng)
+    if a.camera_error == "measured":
+        world.bias, world.slope = MEASURED_BIAS, MEASURED_SLOPE
+    body = FakeBody(world, a.address)
     sink = wiring.remote() if a.publish == "r2" else local.Folder(out / "telemetry")
     cal = calibration.load(CALIBRATION)
     tower = stack.Tower(stack.ORDER, cal.stack, cal.targets, block_file.load())

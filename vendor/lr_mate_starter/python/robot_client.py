@@ -14,6 +14,7 @@ import re, time, urllib.error, urllib.parse, urllib.request
 R_FLAG, R_X, R_Y, R_HEIGHT, R_CUP, R_ANGLE = 10, 11, 12, 13, 14, 15
 GO, ARRIVED, REJECTED = 1, 2, 9
 CUP_OFF, CUP_GRIP, CUP_LET_GO = 0, 1, 2
+READBACK_TOLERANCE = 0.01
 _REG = re.compile(r"\[(\d+)\]\s*=\s*(-?\d+(?:\.\d+)?(?:[eE][-+]?\d+)?)")
 _NUM = r"(-?\d+(?:\.\d+)?)"
 
@@ -74,11 +75,16 @@ class Robot:
         The cup switches after the arm arrives. Returns "arrived", "rejected" or "timeout".
         "timeout" usually means the robot raised an alarm (for example MOTN-018, out of reach) and paused:
         the request is taken back, and the program stays paused until the alarm is reset at the robot.
-        Values are sent to 4 decimal places."""
+        Values are sent to 4 decimal places and read back before R[10] is set; any that differ by more than
+        0.01 make the move "rejected" without the arm moving."""
         if int(round(self.get_reg(R_FLAG))) == GO:
             raise RobotLinkError("a request is already waiting in R[10]; not sending another")
-        self.set_reg(R_X, float(x)); self.set_reg(R_Y, float(y)); self.set_reg(R_HEIGHT, float(height))
-        self.set_reg(R_CUP, int(cup)); self.set_reg(R_ANGLE, float(angle))
+        sent = {R_X: float(x), R_Y: float(y), R_HEIGHT: float(height), R_CUP: int(cup), R_ANGLE: float(angle)}
+        for index, value in sent.items():
+            self.set_reg(index, value)
+        regs = self.read_regs()
+        if any(i not in regs or abs(regs[i] - v) > READBACK_TOLERANCE for i, v in sent.items()):
+            return "rejected"                          # the controller can ignore a write without an error
         self.set_reg(R_FLAG, GO)                       # always written last
         t = time.time()
         while time.time() - t < self.timeout_s:

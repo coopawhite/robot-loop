@@ -1,4 +1,4 @@
-"""The six moves of one pick and place, and the exploration added to a correction.
+"""The moves of one pick and place, and the exploration added to a correction.
 
 Heights are millimetres of the cup lip above PR[21], the cup tip touching the sheet.
 """
@@ -26,17 +26,35 @@ def carry_height(block: Block, others: list[Block], surface: float, height: floa
     return max([surface, block.top - height, *(b.top for b in others)]) + height + CARRY_CLEAR_MM
 
 
+def wrist(angle: float) -> float:
+    """The same 2x4 heading within -90 to 90 degrees, turning it by 180 where needed."""
+    return (angle + 90.0) % 180.0 - 90.0
+
+
 def plan(
-    block: Block, target: Target, height: float, pick: Correction, place: Correction, hover: float, carry: float
+    block: Block,
+    target: Target,
+    height: float,
+    pick: Correction,
+    place: Correction,
+    hover: float,
+    carry: float,
+    seat: float = 0.0,
 ) -> list[tuple]:
-    x, y, a = block.x + pick.dx, block.y + pick.dy, block.angle + pick.angle
-    tx, ty, ta = target.x + place.dx, target.y + place.dy, target.angle + place.angle
+    """Rise to carry height, pick, carry, let go, and, when `seat` is above 0, push the block `seat` below the let-go height."""
+    x, y, a = block.x + pick.dx, block.y + pick.dy, wrist(block.angle + pick.angle)
+    tx, ty, ta = target.x + place.dx, target.y + place.dy, wrist(target.angle + place.angle)
+    above = grip_height(block) + hover
+    let_go = place_height(target, height, place.press)
+    pushed = [(tx, ty, max(0.0, let_go - seat), CUP_OFF, ta)] if seat > 0 else []
     return [
-        (x, y, grip_height(block) + hover, CUP_OFF, a),
+        (x, y, max(carry, above), CUP_OFF, a),
+        (x, y, above, CUP_OFF, a),
         (x, y, grip_height(block), CUP_GRIP, a),
         (x, y, carry, CUP_GRIP, a),
         (tx, ty, carry, CUP_GRIP, ta),
-        (tx, ty, place_height(target, height, place.press), CUP_LET_GO, ta),
+        (tx, ty, let_go, CUP_LET_GO, ta),
+        *pushed,
         (tx, ty, carry, CUP_OFF, ta),
     ]
 

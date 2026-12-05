@@ -11,6 +11,11 @@ from robot_loop.domain.stack import kind_of
 
 PLUNGER_MM = 35.0
 COVER_MM = 32.0  # a block this close under another one carries it and is hidden by it
+CENTRE = (-205.0, 310.0)  # the middle of where random_block puts blocks
+# The arm's camera on 5 Dec: about 10 mm of fixed tool offset and about 4 mm that varies with position
+# (vendor/lr_mate_starter/event_2026-12-05/cell/noise_model.json, servo.marker_to_cup_bias).
+MEASURED_BIAS = (-8.0, -6.0)
+MEASURED_SLOPE = ((0.02, 0.02), (-0.015, 0.025))
 
 
 def by_kind(kinds: dict[str, BlockKind]) -> dict[str, BlockKind]:
@@ -22,6 +27,7 @@ class World:
     blocks: list[Block]
     kinds: dict[str, BlockKind] = field(default_factory=lambda: by_kind(block_file.load()))
     bias: tuple[float, float] = (6.0, -3.0)
+    slope: tuple[tuple[float, float], tuple[float, float]] = ((0.0, 0.0), (0.0, 0.0))  # x and y error per mm from CENTRE
     noise_mm: float = 0.5
     held: int | None = None
     grab: tuple[float, float] = (0.0, 0.0)
@@ -37,12 +43,17 @@ class World:
     def visible(self) -> list[int]:
         return [i for i in range(len(self.blocks)) if i != self.held and not self.covered(i)]
 
+    def error(self, b: Block) -> tuple[float, float]:
+        x, y = b.x - CENTRE[0], b.y - CENTRE[1]
+        (xx, xy), (yx, yy) = self.slope
+        return self.bias[0] + xx * x + xy * y, self.bias[1] + yx * x + yy * y
+
     def seen(self) -> list[Block]:
         return [
             replace(
                 b,
-                x=b.x + self.bias[0] + self.rng.gauss(0, self.noise_mm),
-                y=b.y + self.bias[1] + self.rng.gauss(0, self.noise_mm),
+                x=b.x + self.error(b)[0] + self.rng.gauss(0, self.noise_mm),
+                y=b.y + self.error(b)[1] + self.rng.gauss(0, self.noise_mm),
             )
             for b in (self.blocks[i] for i in self.visible())
         ]

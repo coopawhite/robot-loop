@@ -87,6 +87,23 @@ def test_table_row_becomes_an_episode():
     }
     ep = episode_from_row(row)
     assert (ep.reward, ep.correction.dx, ep.cause, ep.truth) == (1, 1.5, "", {"x": 1})
+    assert (ep.task, ep.level, ep.place, ep.seen) == ("place", 0, Correction(), [])
+
+
+def test_a_stack_step_row_keeps_its_level_surface_place_correction_and_what_was_seen():
+    row = {
+        "episode_id": "a", "source": "sim", "policy_version": 0, "started_at": "2026-12-05 00:00:00",
+        "block_colour": "yellow", "block_kind": "yellow_2x4", "block_x": 0, "block_y": 280, "block_angle": 0,
+        "block_top": 38.4, "target_x": -200, "target_y": 440, "target_angle": 0, "target_surface": 153.6,
+        "correction_dx": 0, "correction_dy": 0, "correction_angle": 0, "place_dx": 1.0, "place_dy": -1.0,
+        "place_angle": 0.0, "place_press": 2.0, "task": "stack", "level": 2, "stack_id": "s1",
+        "seen": '[{"kind": "yellow_2x4", "x": -199.0, "y": 441.0}]',
+        "outcome": "placed", "cause": None, "labelled_by": "judge", "note": None, "truth": None,
+    }
+    ep = episode_from_row(row)
+    assert (ep.task, ep.level, ep.stack_id, ep.target.surface) == ("stack", 2, "s1", 153.6)
+    assert ep.place == Correction(1.0, -1.0, 0.0, 2.0)
+    assert ep.seen == [{"kind": "yellow_2x4", "x": -199.0, "y": 441.0}]
 
 
 def test_basin_sql_quotes_values():
