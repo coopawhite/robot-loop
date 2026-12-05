@@ -1,0 +1,140 @@
+robot read-out 2026-12-05 13:22:35
+=== curpos  (/KCL/show curpos)
+<XMP>
+   1 SHOW CURPOS
+
+  Group: 1   Config: N U T, 0, 0, 0
+  X:  -188.541   Y:   354.745   Z:    -6.478
+  W:   179.993   P:     -.017   R:   -40.885
+=== tool number  (/KCL/show var $MNUTOOLNUM[1])
+<XMP>
+   1 SHOW VAR $MNUTOOLNUM[1]
+
+[*SYSTEM*] $MNUTOOLNUM[1]  Storage: CMOS  Access: RW  : BYTE = 1
+=== user frame number  (/KCL/show var $MNUFRAMENUM[1])
+<XMP>
+   1 SHOW VAR $MNUFRAMENUM[1]
+
+[*SYSTEM*] $MNUFRAMENUM[1]  Storage: CMOS  Access: RW  : BYTE = 0
+=== tool 1  (/KCL/show var $MNUTOOL[1,1])
+<XMP>
+   1 SHOW VAR $MNUTOOL[1,1]
+
+[*SYSTEM*] $MNUTOOL[1,1]  Storage: CMOS  Access: RW  : POSITION = 
+  Group: 1   Config: N D B, 0, 0, 0
+  X:     0.000   Y:     0.000   Z:     0.000
+  W:     0.000   P:     0.000   R:     0.000
+=== tool 2  (/KCL/show var $MNUTOOL[1,2])
+<XMP>
+   1 SHOW VAR $MNUTOOL[1,2]
+
+[*SYSTEM*] $MNUTOOL[1,2]  Storage: CMOS  Access: RW  : POSITION = 
+  Group: 1   Config: N D B, 0, 0, 0
+  X:     0.000   Y:     0.000   Z:     0.000
+  W:     0.000   P:     0.000   R:     0.000
+=== override  (/KCL/show var $MCR.$GENOVERRIDE)
+<XMP>
+   1 SHOW VAR $MCR.$GENOVERRIDE
+
+[*SYSTEM*] $MCR.$GENOVERRIDE  Storage: SHADOW  Access: RW  : INTEGER = 25
+=== step mode  (/KCL/show var $SSR.$SINGLESTEP)
+<XMP>
+   1 SHOW VAR $SSR.$SINGLESTEP
+
+[*SYSTEM*] $SSR.$SINGLESTEP  Storage: CMOS  Access: RW  : BYTE = 0
+=== joints  (/KCL/show var $SCR_GRP[1].$MCH_ANG)
+<XMP>
+   1 SHOW VAR $SCR_GRP[1].$MCH_ANG
+
+[*SYSTEM*] $SCR_GRP[1].$MCH_ANG  Storage: SHADOW  Access: RW  : ARRAY[9] OF REAL = 
+  [1]  1.179467e+02
+  [2]  8.953568e+00
+  [3]  -6.084069e+01
+  [4]  -3.668805e-04
+  [5]  -2.915792e+01
+  [6]  -1.588212e+02
+  [7]  0.000000e+00
+  [8]  0.000000e+00
+  [9]  0.000000e+00
+=== tasks  (/KCL/show tasks)
+<XMP>
+   1 SHOW TASKS
+  1  Task:    ATCELLIO                               Line: 596   Status:ABORTED
+     Routine: ATCELLIO                            
+     Program: ATCELLIO                            
+  2  Task:    PSCOLD                                 Line: 93    Status:ABORTED
+     Routine: PSCOLD                              
+     Program: PSCOLD                              
+  3  Task:    SYRSRUTL                               Line: 63    Status:ABORTED
+     Routine: SYRSRUTL                            
+     Program: SYRSRUTL                            
+  4  Task:    ATSHELL                                Line: 1060  Status:RUNNING
+     Routine: ATSHELL                             
+     Program: ATSHELL                             
+  5  Task:    SWIMSET                                Line: 348   Status:ABORTED
+     Routine: SWIMSET                             
+     Program: SWIMSET                             
+  6  Task:    TOUCH2                                 Line: 3     Status:PAUSED
+     Routine: TOUCH2                              
+     Program: TOUCH2                              
+  7  Task:    COMSET                                 Line: 790   Status:ABORTED
+     Routine: COMSET                              
+     Program: COMSET
+=== NUMREG  (/MD/NUMREG.VA)
+  [10] = 0  '' 
+  [11] = -190  '' 
+  [12] = 540  '' 
+  [13] = 28.340000  '' 
+  [14] = 2  '' 
+  [15] = -80  '' 
+  [16] = 0  '' 
+  [17] = 0  '' 
+  [18] = 0  '' 
+  [19] = 0  '' 
+  [20] = 0  '' 
+=== POSREG  (/MD/POSREG.VA)
+[1,20] =   '' 
+  Group: 1   Config: N U T, 0, 0, 0
+  X:  -190.000   Y:   540.000   Z:     3.623
+  W:  -180.000   P:     0.000   R:   -40.875
+    [1,21] =   '' 
+  Group: 1   Config: N U T, 0, 0, 0
+  X:  -189.485   Y:   473.568   Z:   -74.717
+  W:  -180.000   P:     0.000   R:    39.125
+    
+=== active alarms  (/MD/ERRACT.LS)
+<XMP>
+ERRACT.LS      Robot Name ROBOT 05-DEC-26 10:48     
+
+4354" 05-DEC-26 10:44 " SRVO-003 Deadman switch released                  " " SERVO                         00110110"
+=== alarm history  (/MD/ERRALL.LS)
+<XMP>
+ERRALL.LS      Robot Name ROBOT 05-DEC-26 10:48     
+
+4354" 05-DEC-26 10:44 " SRVO-003 Deadman switch released                  " " SERVO                         00110110" act"
+4355" 05-DEC-26 10:44 " MCTL-014 Waiting for Servo ready                  " MCTL-014 Waiting for Servo ready                  " WARN                          00000000"    "
+4356" 05-DEC-26 10:44 " R E S E T                                         " "                               00000000"    "
+4357" 05-DEC-26 10:44 " MCTL-003 system is in error status                " MCTL-003 system is in error status                " WARN                          00000000"    "
+4358" 05-DEC-26 10:44 " MCTL-003 system is in error status                " MCTL-003 system is in error status                " WARN                          00000000"    "
+4359" 05-DEC-26 10:43 " SRVO-003 Deadman switch released                  " " SERVO                         00110110"    "
+4360" 05-DEC-26 10:43 " PROG-048 Shift released while running (TOUCH2)    " " WARN                          00000100"    "
+4361" 05-DEC-26 10:43 " MOTN-231 T1 speed limit (G:1)                     " DATA     0   3   0    0   0        0              " WARN                          00000000"    "
+4362" 05-DEC-26 10:42 " MOTN-231 T1 speed limit (G:1)                     " DATA     0   3   0    0   0        0              " WARN                          00000000"    "
+4363" 05-DEC-26 10:34 " R E S E T                                         " "                               00000000"    "
+4364" 05-DEC-26 10:33 " SRVO-003 Deadman switch released                  " " SERVO                         00110110"    "
+4365" 05-DEC-26 10:33 " SRVO-233 TP OFF in T1,T2/Door open                " " SERVO                         00110110"    "
+4366" 05-DEC-26 10:33 " SYST-043 TP disabled in T1/T2 mode                " " STOP.L                        00000110"    "
+4367" 05-DEC-26 10:33 " R E S E T                                         " "                               00000000"    "
+4368" 05-DEC-26 10:33 " SYST-043 TP disabled in T1/T2 mode                " " STOP.L                        00000110"    "
+4369" 05-DEC-26 10:33 " R E S E T                                         " "                               00000000"    "
+4370" 05-DEC-26 10:33 " SYST-043 TP disabled in T1/T2 mode                " " STOP.L                        00000110"    "
+4371" 05-DEC-26 10:33 " R E S E T                                         " "                      
+=== io state  (/MD/IOSTATE.DG)
+RO[   1] OFF  
+RO[   2] OFF  
+RO[   3]  ON  
+RO[   4] OFF  
+RO[   5] OFF  
+RO[   6] OFF  
+RO[   7] OFF  
+RO[   8] OFF  
