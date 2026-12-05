@@ -153,6 +153,7 @@ def rl_stack_eval(
 ) -> None:
     """The full arm builds towers with version 0, any table policies and the network policy, each cycle from the same layout and camera error."""
     import random
+    import tarfile
     from collections import defaultdict
     from pathlib import Path
 
@@ -217,4 +218,12 @@ def rl_stack_eval(
         "the network policy stacks at least as often as version 0",
         trained["stack_rate"] >= zero["stack_rate"],
         detail=f"{trained['stack_rate']:.2f} against {zero['stack_rate']:.2f}",
+    )
+
+    archive = out / "bundles.tar.gz"
+    with tarfile.open(archive, "w:gz") as tar:
+        for name in versions:
+            tar.add(out / name, arcname=name)
+    run.add_artifact(
+        archive, name="bundles.tar.gz", description="Each version's telemetry bundles, with their pictures, and episode rows"
     )
