@@ -190,3 +190,7 @@ Every attempt is published to the `robot-loop` R2 bucket and lands in the `robot
 ### Local colour sorting study
 
 Run `PYTHONPATH=. UV_FROZEN=1 uv run python docs/research/colour-sort/study.py runs/colour-sort` from the repo root to regenerate the four-brick fake-world comparison. The fixed protocol, policy and evidence are in `docs/research/colour-sort/`.
+
+### Two-task teaching experiment
+
+Run `PYTHONPATH=. UV_FROZEN=1 uv run python docs/research/task-teaching/study.py runs/task-teaching` to train fresh sorting and reach-and-hold value tables and measure them on paired nominal and shifted trials. See `docs/research/task-teaching/protocol.md` for the task contracts and held-out metric.

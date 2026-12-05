@@ -50,3 +50,7 @@ A later policy may be a small network saved beside its JSON as `v<version>.pt`. 
 
 - Loading `v0.json` and asking for any block's correction returns zero.
 - A version is promoted only if its success rate on the fixed test set beats the current version's.
+
+## Local task-teaching research
+
+The two-task experiment starts each task with an empty state-action value table. The goal and observation define a discrete state, and the environment exposes its allowed actions and scalar feedback. Training updates values by one-step Q-learning and evaluation freezes them. A separate scorer verifies terminal state against the requested goal. The fixed trial protocol and fixture-specific definitions live in [the teaching study](../research/task-teaching/protocol.md). The learned tables belong to the research evidence.

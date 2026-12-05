@@ -1,0 +1,124 @@
+{
+  "sorting": {
+    "training_steps": 8000,
+    "learned_entries": 48,
+    "nominal_baseline": {
+      "completed": 33,
+      "ci95": [
+        0.11996784122663977,
+        0.22265898273863527
+      ],
+      "steps": 800,
+      "verdicts": {
+        "wrong_colour_zone": 167,
+        "complete": 33
+      }
+    },
+    "nominal_trained": {
+      "completed": 200,
+      "ci95": [
+        0.9811539940816791,
+        1.0
+      ],
+      "steps": 800,
+      "verdicts": {
+        "complete": 200
+      }
+    },
+    "nominal_pairs": [
+      167,
+      0
+    ],
+    "shifted_baseline": {
+      "completed": 3,
+      "ci95": [
+        0.005114145184492387,
+        0.043166480556278884
+      ],
+      "steps": 800,
+      "verdicts": {
+        "wrong_colour_zone": 69,
+        "outside_zone": 128,
+        "complete": 3
+      }
+    },
+    "shifted_trained": {
+      "completed": 12,
+      "ci95": [
+        0.0346518499012715,
+        0.10193263530685089
+      ],
+      "steps": 800,
+      "verdicts": {
+        "outside_zone": 188,
+        "complete": 12
+      }
+    },
+    "shifted_pairs": [
+      9,
+      0
+    ]
+  },
+  "reach": {
+    "training_steps": 40952,
+    "learned_entries": 455,
+    "nominal_baseline": {
+      "completed": 12,
+      "ci95": [
+        0.0346518499012715,
+        0.10193263530685089
+      ],
+      "steps": 5896,
+      "verdicts": {
+        "deadline": 188,
+        "complete": 12
+      }
+    },
+    "nominal_trained": {
+      "completed": 20,
+      "ci95": [
+        0.06566994117157123,
+        0.14940686356308552
+      ],
+      "steps": 5485,
+      "verdicts": {
+        "deadline": 162,
+        "complete": 20,
+        "hold_unverified": 18
+      }
+    },
+    "nominal_pairs": [
+      20,
+      12
+    ],
+    "shifted_baseline": {
+      "completed": 6,
+      "ci95": [
+        0.013820125830748327,
+        0.06389511973247333
+      ],
+      "steps": 5966,
+      "verdicts": {
+        "deadline": 194,
+        "complete": 6
+      }
+    },
+    "shifted_trained": {
+      "completed": 126,
+      "ci95": [
+        0.5612250134987606,
+        0.6938750249624759
+      ],
+      "steps": 4294,
+      "verdicts": {
+        "complete": 126,
+        "hold_unverified": 31,
+        "deadline": 43
+      }
+    },
+    "shifted_pairs": [
+      122,
+      2
+    ]
+  }
+}
