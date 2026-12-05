@@ -87,6 +87,8 @@ The sim stream runs these from the repo root, signed in to Antioch with your own
 
 ## Training and evaluating the network policy
 
+`rl_train --set place_penalty=COEFFICIENT` subtracts `COEFFICIENT * (place_dx² + place_dy²) / 100` from training reward, using bounded applied millimetres. It defaults to zero and leaves test placement scoring unchanged. Training rows and curve points retain `task_reward` and `place_cost`; results and policy metadata record the coefficient. Compare coefficients with the same seed and episode count before increasing training length.
+
 Whoever holds a free Antioch login runs these from the repo root, on one warm session for the whole sitting.
 
 0. Start the session. It prints its id, and the first run on it waits about five minutes for its first camera frame.

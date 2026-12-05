@@ -53,6 +53,12 @@ def corrections(action: list[float], block_angle: float, target_angle: float) ->
     return bounded(pdx, pdy, pa, block_angle), bounded(qdx, qdy, qa, target_angle)
 
 
+def place_cost(action: list[float]) -> float:
+    """Squared applied place displacement in units of 10 mm; pick and angle are not penalized."""
+    place = bounded(*action[3:], 0.0)
+    return (place.dx**2 + place.dy**2) / MM**2
+
+
 def carried(
     true: Block, lip: tuple[float, float], grip_angle: float, place: tuple[float, float], place_angle: float
 ) -> tuple[float, float, float]:

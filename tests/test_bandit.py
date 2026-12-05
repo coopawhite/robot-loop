@@ -61,6 +61,53 @@ def test_reward_is_one_for_placed_plus_a_share_for_ending_near_and_seated(outcom
     assert bandit.reward(outcome, after, TARGET, 38.4) == pytest.approx(expected)
 
 
+@pytest.mark.parametrize(
+    ("action", "cost"),
+    [
+        ([2, -2, 2, 0, 0, 2], 0.0),
+        ([0, 0, 0, 0.3, 0.4, 0], 0.25),
+        ([0, 0, 0, 3, 4, 0], 4.0),
+        ([0, 0, 0, math.nan, 1, 0], 0.0),
+    ],
+)
+def test_place_cost_uses_only_the_bounded_applied_xy_displacement(action, cost):
+    assert bandit.place_cost(action) == pytest.approx(cost)
+
+
+@pytest.mark.parametrize("penalty", [0.0, 1.0])
+def test_training_penalizes_the_learner_reward_but_preserves_task_reward(penalty):
+    raw = {"action": [0, 0, 0, 0.3, 0.4, 0], "reward": 1.5, "outcome": "placed"}
+    learned, kept = [], []
+
+    def learn(rows):
+        learned.extend(rows)
+        return {}
+
+    curve = train(
+        lambda act: raw, lambda obs: [], learn, 2, 2,
+        keep=kept.append, say=lambda line: None, place_penalty=penalty,
+    )
+    assert raw["reward"] == 1.5
+    assert learned == kept
+    assert [r["reward"] for r in learned] == pytest.approx([1.5 - penalty * 0.25] * 2)
+    assert [r["task_reward"] for r in kept] == [1.5, 1.5]
+    assert curve[0]["reward"] == pytest.approx(1.5 - penalty * 0.25)
+    assert curve[0]["task_reward"] == 1.5
+    assert curve[0]["place_cost"] == 0.25
+    assert curve[0]["placed"] == 1.0
+
+
+def test_learner_seed_controls_initial_weights_and_the_first_sample():
+    first = net_policy.Learner(seed=17)
+    first_action = first.act(bandit.observe(brick(), 1))
+    other = net_policy.Learner(seed=18)
+    repeated = net_policy.Learner(seed=17)
+    for a, b in zip(first.net.parameters(), repeated.net.parameters()):
+        assert bool((a == b).all())
+    assert first_action == repeated.act(bandit.observe(brick(), 1))
+    assert any(not bool((a == b).all()) for a, b in zip(first.net.parameters(), other.net.parameters()))
+
+
 def test_the_shaped_reward_ignores_a_twin_in_the_tower_below():
     twin_below = brick(-325.0, 333.0, top=76.8)
     assert bandit.placed_brick([twin_below], "yellow_2x4", TARGET) is None
