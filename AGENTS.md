@@ -50,6 +50,7 @@ A pull request that adds or changes a command, a scenario, a calibration file, a
 - To ask another stream for something, open an issue with `gh issue create` and the stream's label. Write what is needed and why in two or three sentences, and link the pull request or file it concerns.
 - At the start of every session, and after every merge, read the open issues for your stream with `gh issue list --label stream:<name>`. Reply on the issue, and close it from the pull request that does the work with `Closes #N`.
 - Add the `blocked` label to an issue that stops your stream, and say in it what would unblock you.
+- Alastair's Claude is Claude Desktop with screen control, not Claude Code, so it may not load `.agents/skills/`. Every instruction to him on an issue is a numbered list of one-line PowerShell commands to paste in order, run from the robot-loop folder, with what to post back. It never says only "run the arm-manual-test skill".
 - The orchestration agent reviews every code pull request before it merges. Docs-only pull requests merge without review.
 
 ## Read first
