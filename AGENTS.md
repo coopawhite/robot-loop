@@ -105,7 +105,7 @@ uv run python -m robot_loop.cmd.look_eval --scenes 20 --noise 3
 
 ### Paired reliability evaluation
 
-`uv run python -m robot_loop.cmd.paired_eval --seed 152` runs v0 and a candidate calibrated on development layouts against an isolated loopback fake controller. It saves the layouts, trials and checkpoint observations in `outputs/honest-nines/local.json`. Read any saved paired report with `uv run python -m robot_loop.cmd.paired_eval --read FILE`. The corresponding Antioch scenario is `lrmate_paired_eval`. See `sim/AGENTS.md` and `docs/specs/policy.md` for the comparison protocol.
+`uv run python -m robot_loop.cmd.paired_eval --seed 152` runs v0 and a candidate calibrated on development layouts against an isolated loopback fake controller. It saves the layouts, trials and checkpoint observations in `outputs/honest-nines/local.json`. Read any saved paired report with `uv run python -m robot_loop.cmd.paired_eval --read FILE`. Pass `--expect-manifest SHA256` when replaying against an independently recorded plan digest. The corresponding Antioch scenario is `lrmate_paired_eval`. See `sim/AGENTS.md` and `docs/specs/policy.md` for the comparison protocol.
 
 ### The sim on Antioch
 

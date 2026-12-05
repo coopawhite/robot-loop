@@ -9,11 +9,11 @@ from robot_loop.domain.model import Block, Correction, Episode, Target
 from robot_loop.domain.reliability import (
     Pair,
     paired_gate,
-    stage_counts,
     wilson,
     zero_failure_runs,
 )
 from robot_loop.domain.stack import Tower
+from robot_loop.domain.stack_reliability import stage_counts
 from robot_loop.ports import NoSheet
 
 LAYOUTS = tuple(str(i) for i in range(16))
@@ -95,7 +95,7 @@ def test_each_trial_resets_in_plan_order_and_counts_zero_moves(monkeypatch):
 
     monkeypatch.setattr(paired_stack, "stack_run", run)
     rows = list(
-        paired_stack.paired_trials(
+        paired_stack.stack_trials(
             None, tower, [layout], "baseline", "candidate", seen.append, "fake"
         )
     )

@@ -2,6 +2,8 @@
 
 Can fixed paired layouts support an honest promotion decision? On the held-out fake-arm test, the gate promoted a calibrated candidate and correctly abstained or rejected under controls. The archived Antioch runs still support descriptive intervals only. Verdict **ship the local evaluation tooling; keep the policy gate experimental pending the paired Antioch run**.
 
+[Cross-task validation](transfer.md) covers sorting replay and synthetic inspection with the same gate.
+
 ## Held-out fake-arm result
 
 The fake runs use seed 152. The trial controller runs on loopback and resets to the same park pose before each arm. Two brick-kind assignments supply eight development layouts and 32 labelled camera observations. Four different assignments supply 16 held-out layouts, with independently seeded noise and small pose perturbations. Each held-out reset gives both policy arms identical setup and noise seeds. The candidate is a shared linear camera correction fitted on development observations. The fake camera uses a synthetic (+8, −5) mm bias with the existing measured slope. The test intentionally gives the calibrated policy a correctable error.

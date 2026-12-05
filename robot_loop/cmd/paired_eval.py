@@ -7,15 +7,15 @@ import random
 from dataclasses import asdict
 from pathlib import Path
 
-from robot_loop.adapters import block_file, paired_report
+from robot_loop.adapters import block_file, paired_report, stack_report
 from robot_loop.adapters.fake.body import FakeBody
 from robot_loop.adapters.fake.world import MEASURED_SLOPE, World
 from robot_loop.adapters.robot import calibration
 from robot_loop.application.paired_stack import (
     camera_policy,
     layout_targets,
-    paired_trials,
     split_layouts,
+    stack_trials,
 )
 from robot_loop.domain import stack
 from robot_loop.domain.model import Block
@@ -75,13 +75,17 @@ def local_evaluation(args, port):
         "identical": (v0, v0),
         "reversed": (calibrated, v0),
     }[args.control]
-    trials = paired_trials(body, tower, holdout, baseline, candidate, reset_trial, "fake")
+    trials = stack_trials(
+        body, tower, holdout, baseline, candidate, reset_trial, "fake"
+    )
     paired_report.evaluate(
         args.out,
         holdout,
         (8, 16),
         trials,
-        source="fake",
+        task="stack",
+        signal="complete-tower/v1",
+        source="loopback fake",
         seed=args.seed,
         control=args.control,
         development=[asdict(layout) for layout in dev],
@@ -89,6 +93,12 @@ def local_evaluation(args, port):
         baseline=asdict(baseline),
         candidate=asdict(candidate),
     )
+
+
+def show(path, expected_digest=None):
+    trials, manifest = paired_report.show(path, expected_digest)
+    if trials and manifest.get("task", "stack") == "stack":
+        stack_report.show(trials)
 
 
 def main():
@@ -105,9 +115,12 @@ def main():
     parser.add_argument(
         "--read", type=Path, help="report saved paired evidence without running a body"
     )
+    parser.add_argument(
+        "--expect-manifest", help="require this independently recorded manifest SHA-256"
+    )
     args = parser.parse_args()
     if args.read:
-        paired_report.show(args.read)
+        show(args.read, args.expect_manifest)
     else:
         from fake_robot import serve
 
@@ -116,7 +129,7 @@ def main():
                 local_evaluation(args, server.server_port)
             finally:
                 server.shutdown()
-        paired_report.show(args.out)
+        show(args.out)
 
 
 if __name__ == "__main__":

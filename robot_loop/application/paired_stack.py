@@ -1,14 +1,15 @@
 """Run paired stack trials using preassigned reset seeds and brick layouts."""
 
 import random
-from dataclasses import dataclass, replace
+from dataclasses import asdict, dataclass, replace
 from itertools import permutations
 
 from robot_loop.application.attempt import CameraLost
+from robot_loop.application.paired import Trial, paired_trials
 from robot_loop.application.stack_run import stack_run
 from robot_loop.domain import stack
 from robot_loop.domain.learn import fit
-from robot_loop.domain.model import Correction, Episode
+from robot_loop.domain.model import Correction
 from robot_loop.domain.policy import SHARED, Policy
 from robot_loop.ports import NoSheet
 
@@ -72,41 +73,31 @@ def camera_policy(samples) -> Policy:
     )
 
 
-@dataclass(frozen=True)
-class Trial:
-    completed: bool | None
-    reason: str
-    episodes: list[Episode]
-
-
-def paired_trials(
+def stack_trials(
     body, tower, plan, baseline, candidate, reset, source, cancelled=lambda: None
 ):
-    """Yield each layout with a result per arm, even when there were no moves."""
-    for layout in plan:
-        arms = (("baseline", baseline), ("candidate", candidate))
-        results = {}
-        for name, policy in reversed(arms) if layout.candidate_first else arms:
-            cancelled()
-            recorded = []
-            try:
-                reset(layout)
-                _, placed, reason = stack_run(
-                    body,
-                    policy,
-                    tower,
-                    "stack",
-                    (),
-                    source,
-                    lambda t, recorded=recorded: recorded.append(t.episode),
-                    random.Random(layout.seed),
-                    say=lambda _: None,
-                    cancelled=cancelled,
-                )
-            except (NoSheet, CameraLost) as error:
-                results[name] = Trial(None, str(error), recorded)
-            else:
-                results[name] = Trial(
-                    stack.done("stack", placed, tower.order), reason, recorded
-                )
-        yield layout, results
+    """Supply full-tower completion and optional checkpoints to the shared evaluator."""
+
+    def observe(layout, policy):
+        recorded = []
+        setup = asdict(layout)
+        try:
+            reset(layout)
+            _, placed, reason = stack_run(
+                body,
+                policy,
+                tower,
+                "stack",
+                (),
+                source,
+                lambda t: recorded.append(asdict(t.episode)),
+                random.Random(layout.seed),
+                say=lambda _: None,
+                cancelled=cancelled,
+            )
+            completed = stack.done("stack", placed, tower.order)
+        except (NoSheet, CameraLost) as error:
+            completed, reason = None, str(error)
+        return Trial(completed, reason, {"episodes": recorded}, setup)
+
+    return paired_trials(plan, baseline, candidate, observe, cancelled)

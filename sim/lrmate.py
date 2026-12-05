@@ -417,8 +417,8 @@ def lrmate_paired_eval(
     from robot_loop.application.paired_stack import (
         camera_policy,
         layout_targets,
-        paired_trials,
         split_layouts,
+        stack_trials,
     )
     from robot_loop.domain import stack
     from robot_loop.domain.policy import Policy
@@ -462,13 +462,15 @@ def lrmate_paired_eval(
     baseline, candidate = Policy(version=0), camera_policy(samples)
 
     evidence = out / "paired.json"
-    trials = paired_trials(body, tower, holdout, baseline, candidate, reset, "sim", run.raise_if_cancelled)
+    trials = stack_trials(body, tower, holdout, baseline, candidate, reset, "sim", run.raise_if_cancelled)
     paired_report.evaluate(
-        evidence, holdout, (8, 16), trials, source="sim", seed=seed,
+        evidence, holdout, (8, 16), trials, task="stack", signal="complete-tower/v1",
+        source="Antioch simulation", seed=seed,
         development=[asdict(layout) for layout in dev], calibration_samples=samples,
         baseline=asdict(baseline), candidate=asdict(candidate),
     )
-    gate, rows, planned = paired_report.read_evaluation(evidence)
+    gate, rows, manifest = paired_report.read_evaluation(evidence)
+    planned = len(manifest["holdout"])
     observed = {
         arm: sum(row[arm]["completed"] is not None for row in rows)
         for arm in ("baseline", "candidate")

@@ -1,98 +1,147 @@
-"""Save paired trial evidence and render its reliability report."""
+"""Persist paired task evidence and check that observations match the manifest."""
 
 import json
-from collections import defaultdict
 from dataclasses import asdict
+from hashlib import sha256
 from pathlib import Path
 
-from robot_loop.domain.log import from_line
 from robot_loop.domain.reliability import (
+    Gate,
     Pair,
     paired_gate,
     rate,
-    stage_counts,
     zero_failure_runs,
 )
 
+ARMS = ("baseline", "candidate")
 
-def evaluate(path: Path, plan, looks, trials, **metadata):
+
+def fingerprint(value) -> str:
+    canonical = json.dumps(
+        value, sort_keys=True, separators=(",", ":"), allow_nan=False
+    )
+    return sha256(canonical.encode()).hexdigest()
+
+
+def evaluate(
+    path: Path,
+    plan,
+    looks,
+    trials,
+    *,
+    task,
+    signal,
+    source,
+    baseline,
+    candidate,
+    **metadata,
+):
+    manifest = {
+        "task": task,
+        "signal": signal,
+        "source": source,
+        "policies": {"baseline": baseline, "candidate": candidate},
+        "holdout": [asdict(case) for case in plan],
+        "looks": looks,
+        "metadata": metadata,
+    }
+    digest = fingerprint(manifest)
+    records = []
+    for case, arms in trials:
+        row = {"layout": case.id}
+        for arm, trial in arms.items():
+            observation = {
+                "completed": trial.completed,
+                "reason": trial.reason,
+                "evidence": trial.evidence,
+                "manifest": digest,
+                "setup": fingerprint(trial.setup),
+                "policy": fingerprint(manifest["policies"][arm]),
+            }
+            row[arm] = {**observation, "digest": fingerprint(observation)}
+        records.append(row)
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(
         json.dumps(
-            {
-                "metadata": metadata,
-                "holdout": [asdict(layout) for layout in plan],
-                "looks": looks,
-                "trials": [
-                    dict(
-                        layout=layout.id,
-                        **{name: asdict(trial) for name, trial in arms.items()},
-                    )
-                    for layout, arms in trials
-                ],
-            },
-            indent=2,
+            {"manifest": manifest, "digest": digest, "trials": records}, indent=2
         )
         + "\n"
     )
 
 
-def read_evaluation(path: Path):
+def read_evaluation(path: Path, expected_digest: str | None = None):
     data = json.loads(path.read_text())
-    expected = tuple(layout["id"] for layout in data["holdout"])
     trials = data["trials"]
-    pairs = [
-        Pair(
-            row["layout"],
-            *(
-                (row.get(name) or {}).get("completed")
-                for name in ("baseline", "candidate")
-            ),
+    manifest = data.get("manifest")
+    if manifest is None:
+        return (
+            Gate("abstain", (), "legacy evidence has no bound manifest"),
+            trials,
+            data,
         )
+    expected = {case["id"]: fingerprint(case) for case in manifest["holdout"]}
+    digest = fingerprint(manifest)
+    if data.get("digest") != digest or (
+        expected_digest is not None and expected_digest != digest
+    ):
+        return Gate("abstain", (), "manifest digest mismatch"), [], manifest
+    for row in trials:
+        for arm in ARMS:
+            trial = row.get(arm)
+            if trial is None or row["layout"] not in expected:
+                continue
+            if (
+                trial.get("digest")
+                != fingerprint({k: v for k, v in trial.items() if k != "digest"})
+                or trial.get("manifest") != digest
+                or trial.get("setup") != expected[row["layout"]]
+                or trial.get("policy") != fingerprint(manifest["policies"][arm])
+            ):
+                return (
+                    Gate(
+                        "abstain", (), f"provenance mismatch for {row['layout']} {arm}"
+                    ),
+                    [],
+                    manifest,
+                )
+    pairs = [
+        Pair(row["layout"], *((row.get(arm) or {}).get("completed") for arm in ARMS))
         for row in trials
     ]
-    return paired_gate(expected, pairs, tuple(data["looks"])), trials, len(expected)
+    gate = paired_gate(
+        tuple(case["id"] for case in manifest["holdout"]),
+        pairs,
+        tuple(manifest["looks"]),
+    )
+    if gate.reason == "duplicate or unplanned layouts":
+        trials = []
+    return gate, trials, manifest
 
 
-def show(path: Path):
-    gate, trials, planned = read_evaluation(path)
+def show(path: Path, expected_digest: str | None = None):
+    gate, trials, manifest = read_evaluation(path, expected_digest)
+    planned = len(manifest["holdout"])
+    if "task" in manifest:
+        print(f"{manifest['task']} | {manifest['signal']} | {manifest['source']}")
+        print(f"manifest sha256 {fingerprint(manifest)}")
     print(f"{gate.decision}: {gate.reason} ({planned} planned pairs)")
     for look in gate.looks:
         print(
             f"  n={look.pairs}: {look.candidate_only} candidate-only, {look.baseline_only} baseline-only; "
             f"adjusted 95% discordant-win bounds [{look.lower:.1%}, {look.upper:.1%}]"
         )
-    if gate.reason == "duplicate or unplanned layouts":
-        return
-    for name in ("baseline", "candidate"):
-        arms = [r[name] for r in trials if r.get(name) is not None]
+    for arm in ARMS:
         observed = [
-            arm["completed"] for arm in arms if type(arm.get("completed")) is bool
+            trial["completed"]
+            for row in trials
+            if (trial := row.get(arm)) is not None
+            and type(trial.get("completed")) is bool
         ]
         print(
-            f"{name} | full stack: {rate(sum(observed), len(observed))} | observed/planned {len(observed)}/{planned}"
+            f"{arm} | full task: {rate(sum(observed), len(observed))} | observed/planned {len(observed)}/{planned}"
         )
-        first_stacks = sum(
-            arm["completed"] is True
-            and bool(arm.get("episodes"))
-            and all(ep["outcome"] == "placed" for ep in arm["episodes"])
-            for arm in arms
-        )
-        print(f"  full stack without retry: {rate(first_stacks, len(observed))}")
-        steps = []
-        for arm in arms:
-            by_level = defaultdict(list)
-            for ep in sorted(arm.get("episodes", ()), key=lambda row: row["time"]):
-                by_level[ep["level"]].append(from_line(json.dumps(ep)))
-            steps.extend(by_level.values())
-        for retries in (False, True):
-            metrics = stage_counts(steps, retries)
-            text = " | ".join(
-                f"{s} {rate(p, p + f)} ({u} unknown)"
-                for s, (p, f, u) in metrics.items()
-            )
-            print(f"  {'with retry' if retries else 'first try'} | {text}")
     targets = ", ".join(
         f"{t:.3g} → {zero_failure_runs(t / 100)}" for t in (90, 99, 99.9)
     )
     print(f"Fixed-run zero-failure targets (one-sided 95%): {targets}")
+    return trials, manifest
