@@ -77,11 +77,13 @@ It prints the stack rate for each policy version as it learns. Add `--publish r2
 
 ### The sim on Antioch
 
-Anyone may run it. Everyone uses their own Antioch login and their own session, in the team's one project in `antioch.yaml`, and releases the session when the run ends.
+Anyone may run it. Everyone uses their own Antioch login and one session of their own for the sitting, in the team's one project in `antioch.yaml`, and releases it when their runs end. A new session's first run spends about five minutes compiling shaders, and later runs on it skip that.
 
 ```bash
-uv run antioch scenario run lrmate_cell_check --no-stream
-uv run antioch scenario run lrmate_batch --set task=stack --no-stream --timeout 1h
+uv run antioch session new --idle-timeout 45m
+uv run antioch scenario run lrmate_cell_check --no-stream --session SESSION_ID
+uv run antioch scenario run lrmate_batch --set task=stack --no-stream --timeout 1h --session SESSION_ID
+uv run antioch session release SESSION_ID
 uv run --env-file .env python -m robot_loop.cmd.sync_sim RUN_ID
 ```
 

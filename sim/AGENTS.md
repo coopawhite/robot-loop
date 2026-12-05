@@ -18,23 +18,28 @@ Run one from the repo root with `uv run antioch scenario run NAME --no-stream`, 
 
 - Keep scenarios to wiring and checks. The simulated arm lives in `robot_loop/adapters/isaac/`, and the attempt loop in `robot_loop/application/`.
 - Import Isaac Sim and Antioch modules inside the scenario function, so tests and discovery work on a laptop.
-- Use your own Antioch login and session in the project in `antioch.yaml`, prefer `--no-stream`, and release the session with `uv run antioch session release ID` when the run ends.
+- Use your own Antioch login and session in the project in `antioch.yaml`, prefer `--no-stream`, and release the session with `uv run antioch session release ID` when your runs end.
+- A new session spends about five minutes compiling shaders before its first camera frame; later runs on it render at once. So start one session per sitting and queue every run on it with `--session ID`, as below. Each run carries its own copy of the synced folders, so code and policy edits reach a warm session; only a `Dockerfile` or `antioch.yaml` change needs a new one.
 - A batch keeps R2 credentials off Antioch: it saves bundles in the run's `bundles.tar.gz`, and `uv run --env-file .env python -m robot_loop.cmd.sync_sim RUN_ID` uploads them.
 - A new or changed scenario updates this table, `docs/specs/sim.md` and the root's "Running the loops".
 
 ## From a stack batch to the next policy
 
-The sim stream runs these from the repo root, signed in to Antioch with your own login, in your own session. Release each session as soon as its run ends.
+The sim stream runs these from the repo root, signed in to Antioch with your own login, on one warm session for the whole sitting.
+
+0. Start the session. It prints its id; the 45 minute idle window covers training between runs.
+
+   ```bash
+   uv run antioch session new --idle-timeout 45m
+   ```
 
 1. Run an exploration batch. Each of its `attempts` is a stack run followed by an unstack run around the stack spot and free spots in `calibration/robot.json`, and it uses the newest policy in `policies/`. The seed sets the hidden camera error.
 
    ```bash
-   uv run antioch scenario run lrmate_batch --set task=stack --set attempts=60 --set explore_mm=10 --set seed=7 --timeout 75m --no-stream
-   uv run antioch session list
-   uv run antioch session release SESSION_ID
+   uv run antioch scenario run lrmate_batch --set task=stack --set attempts=60 --set explore_mm=10 --set seed=7 --timeout 75m --no-stream --session SESSION_ID
    ```
 
-   A new session takes several minutes to render its first camera frame, and `render` waits up to ten.
+   The first run on the session waits about five minutes for its first camera frame, and `render` waits up to ten.
 
 2. Publish the batch and keep its rows. This uploads every bundle to R2 and writes `runs/sim/RUN_ID.jsonl`.
 
@@ -51,7 +56,13 @@ The sim stream runs these from the repo root, signed in to Antioch with your own
 4. Evaluate the new version with the same seed and no exploration, so that it faces the same camera error.
 
    ```bash
-   uv run antioch scenario run lrmate_batch --set task=stack --set attempts=30 --set explore_mm=0 --set seed=7 --timeout 60m --no-stream
+   uv run antioch scenario run lrmate_batch --set task=stack --set attempts=30 --set explore_mm=0 --set seed=7 --timeout 60m --no-stream --session SESSION_ID
    ```
 
-5. Open a pull request with `policies/vN.json` and `runs/sim/RUN_ID.jsonl`. Put the run ids, and the stack rate and steps placed at each level for both versions, in its description.
+5. Release the session once its last run ends.
+
+   ```bash
+   uv run antioch session release SESSION_ID
+   ```
+
+6. Open a pull request with `policies/vN.json` and `runs/sim/RUN_ID.jsonl`. Put the run ids, and the stack rate and steps placed at each level for both versions, in its description.
