@@ -1,0 +1,83 @@
+{
+  "version": 10,
+  "trained_on": [
+    "local:sim=1232"
+  ],
+  "hover_mm": 50.0,
+  "seat_mm": 0.0,
+  "default": {
+    "dx": 0.0,
+    "dy": 0.0,
+    "angle": 0.0,
+    "press": 0.0
+  },
+  "corrections": {
+    "khaki_tall_2x4": {
+      "dx": -4.09,
+      "dy": -8.17,
+      "angle": 0.0,
+      "press": 0.0
+    },
+    "khaki_tall_2x4@0": {
+      "dx": -3.51,
+      "dy": -5.8,
+      "angle": 0.0,
+      "press": 0.0
+    },
+    "khaki_tall_2x4@1": {
+      "dx": -4.99,
+      "dy": -5.81,
+      "angle": 0.0,
+      "press": 2.0
+    },
+    "yellow_2x4": {
+      "dx": -1.48,
+      "dy": -6.33,
+      "angle": 0.0,
+      "press": 0.0
+    },
+    "yellow_2x4@2": {
+      "dx": -5.13,
+      "dy": -3.9,
+      "angle": 0.0,
+      "press": 2.0
+    },
+    "yellow_2x4@3": {
+      "dx": -4.19,
+      "dy": -2.55,
+      "angle": 0.0,
+      "press": 2.0
+    }
+  },
+  "slopes": {
+    "khaki_tall_2x4": {
+      "at": [
+        -202.9,
+        479.2
+      ],
+      "dx": [
+        0.0007,
+        -0.0031
+      ],
+      "dy": [
+        0.0038,
+        -0.0137
+      ]
+    },
+    "yellow_2x4": {
+      "at": [
+        -244.3,
+        449.0
+      ],
+      "dx": [
+        0.0079,
+        0.0157
+      ],
+      "dy": [
+        -0.0026,
+        -0.0296
+      ]
+    }
+  },
+  "shared": []
+}
