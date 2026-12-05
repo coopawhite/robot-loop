@@ -9,6 +9,7 @@ import time
 import urllib.request
 from dataclasses import replace
 from pathlib import Path
+from statistics import fmean
 
 import cv2
 import numpy as np
@@ -26,6 +27,7 @@ from robot_loop.cmd.run_robot import source_for
 from robot_loop.domain import camera, stack
 from robot_loop.domain.bundle import Telemetry
 from robot_loop.domain.model import Block, Correction, Episode, Target
+from robot_loop.domain.perception import Noise
 from robot_loop.domain.policy import Policy
 from robot_loop.ports import NoSheet
 
@@ -209,7 +211,7 @@ def test_planned_moves_are_the_moves_attempted(controller, scene_png, tmp_path):
     c, moves = robot_run.planned(policy, block, target, 10.0, rng)
     ep = robot_run.attempt(body, policy, block, target, "fake", 10.0, rng)
     assert ep.correction == c
-    assert {"x", "y", "z"} <= set(ep.moves[0]["state"]["tool"])
+    assert {"x", "y", "z"} <= set(next(m for m in ep.moves if m["to"][3] == 1)["state"]["tool"])
     assert ep.seen and ep.seen[0]["colour"] == "red"
     assert [tuple(m["to"]) for m in ep.moves] == [
         tuple(round(v, 2) for v in m) for m in moves
@@ -701,11 +703,18 @@ def test_a_stack_run_parks_the_empty_cup_before_every_look(controller):
     assert all(calls[i - 1][1][:2] == CAL.park[:2] for i in after_moves)
 
 
-def test_the_pitch_chart_is_a_png(tmp_path):
+@pytest.mark.parametrize(
+    ("rates", "levels"),
+    [
+        ({"sim": [(0, 1, 10), (1, 4, 10)], "robot": [(1, 1, 4)]},
+         {("robot", 1): {0: (2, 4)}, ("sim", 0): {0: (5, 10), 1: (1, 4)}, ("sim", 1): {0: (8, 10), 1: (3, 5), 2: (1, 2)}}),
+        ({"sim": [(0, 6, 6), (1, 0, 11)]}, {("sim", 0): {0: (6, 6)}, ("sim", 1): {0: (0, 11)}}),
+    ],
+)
+def test_the_pitch_chart_is_a_png(tmp_path, rates, levels):
     from robot_loop.adapters import chart
 
-    chart.write(tmp_path / "chart.png", {"sim": [(0, 0.1), (1, 0.4)], "robot": [(1, 0.25)]},
-                {("robot", 1): {0: (2, 4)}, ("sim", 0): {0: (5, 10), 1: (1, 4)}, ("sim", 1): {0: (8, 10), 1: (3, 5), 2: (1, 2)}})
+    chart.write(tmp_path / "chart.png", rates, levels)
     assert (tmp_path / "chart.png").read_bytes()[:8] == b"\x89PNG\r\n\x1a\n"
 
 
@@ -934,3 +943,29 @@ def test_a_move_the_controller_refuses_answers_with_its_code(controller):
 )
 def test_a_rejected_move_of_any_kind_is_a_move_rejected_cause(answers, cause):
     assert robot_run.cause_for([{"answer": a} for a in answers]) == cause
+
+
+def test_the_robot_body_reads_the_pose_only_after_a_grip_a_let_go_or_a_move_that_did_not_arrive(controller, tmp_path):
+    body = RobotBody(controller, CAL, [], tmp_path)
+    reported = []
+    for cup in (0, 0, 1, 1, 1, 2, 0, 0):
+        assert body.move(-200.0, 400.0, 100.0, cup, 0.0) == "arrived"
+        reported.append(bool(body.state()))
+    assert reported == [False, False, True, False, False, True, False, False]
+    body.bot.move_to = lambda *a, **k: "timeout"
+    body.move(-200.0, 400.0, 100.0, 0, 0.0)
+    assert body.state()["tool"]
+
+
+@pytest.mark.parametrize("miss, seen", [(0.0, 400), (1.0, 0)], ids=["always_seen", "never_seen"])
+def test_a_world_with_measured_vision_noise_strays_by_its_bias_and_misses_at_its_rate(miss, seen):
+    from robot_loop.adapters.fake.world import World
+
+    truth = Block("yellow", "yellow_2x4", -200.0, 300.0, 0.0, 38.4)
+    noise = Noise((2.0, -1.0), 0.5, miss)
+    world = World(blocks=[truth], bias=(0.0, 0.0), rng=random.Random(3), vision_noise={truth.kind: noise})
+    looks = [b for _ in range(400) for b in world.seen()]
+    assert len(looks) == seen
+    if looks:
+        assert fmean(b.x - truth.x for b in looks) == pytest.approx(noise.bias[0], abs=0.1)
+        assert fmean(b.y - truth.y for b in looks) == pytest.approx(noise.bias[1], abs=0.1)

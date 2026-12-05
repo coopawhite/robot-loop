@@ -18,6 +18,7 @@ from robot_loop.adapters.robot import cameras as camera_files
 from robot_loop.adapters.robot.calibration import Calibration
 from robot_loop.adapters.robot.vision import Vision, make_vision
 from robot_loop.domain.model import Block
+from robot_loop.domain.moves import CUP_OFF
 from robot_loop.domain.tool import flange_for
 
 sys.path.insert(
@@ -205,6 +206,7 @@ class RobotBody:
         )
         self.vision = vision or make_vision(calibration, list(self.setups), block_file.load())
         self.arrived: float | None = None
+        self.cup, self.pose_due = CUP_OFF, True
         self.looked: tuple[list[np.ndarray | None] | None, float] = (None, 0.0)  # the last look's frames and when they came
         self.picture_dir = Path(picture_dir)
         self.shots: list[dict[str, Path]] = []
@@ -244,12 +246,14 @@ class RobotBody:
 
     def move(self, x, y, height, cup, angle) -> str:
         """Sends the flange where the cup tip lands on x and y."""
+        self.pose_due, self.cup = cup not in (self.cup, CUP_OFF), cup
         x, y = flange_for(x, y, angle, self.cup_offset)
         if not self.limits.allows(x, y, height, angle):
             return "rejected:limits"
         try:
             answer = self.bot.move_to(x, y, height, cup=cup, angle=angle)
             self.arrived = time.monotonic()
+            self.pose_due = self.pose_due or answer != "arrived"
             return answer
         except RobotLinkError:
             try:
@@ -258,9 +262,13 @@ class RobotBody:
                 )  # take the request back if the link still allows it
             except RobotLinkError:
                 pass
+            self.pose_due = True
             return "timeout"
 
     def state(self) -> dict:
+        """The arm's pose after a move that gripped, let go or didn't arrive, and nothing after any other move."""
+        if not self.pose_due:
+            return {}
         try:
             return {"tool": self.bot.position()}
         except RobotLinkError:

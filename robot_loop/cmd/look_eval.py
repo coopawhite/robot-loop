@@ -1,9 +1,10 @@
 """Scores the real vision on rendered pictures of random tables: how far what it reports is from the true blocks.
 
-uv run python -m robot_loop.cmd.look_eval [--scenes 20] [--moved-mm 0] [--noise 3] [--light 1] [--seed 1]
+uv run python -m robot_loop.cmd.look_eval [--scenes 20] [--moved-mm 0] [--noise 3] [--light 1] [--seed 1] [--save noise.json]
 """
 
 import argparse
+import json
 import random
 import time
 from dataclasses import replace
@@ -54,6 +55,7 @@ def main():
         help="brightness against what the colour bands were measured under",
     )
     ap.add_argument("--seed", type=int, default=1)
+    ap.add_argument("--save", type=Path, help="a JSON file to write each kind's measured noise to, for run_fake --vision-noise")
     a = ap.parse_args()
 
     rng = random.Random(a.seed)
@@ -86,12 +88,18 @@ def main():
     print(
         f"{'kind':<16}{'found':>6}{'missed':>7}{'extra':>6}{'bias x,y mm':>14}{'xy rms':>8}{'xy max':>8}{'top max':>8}{'yaw max':>8}"
     )
-    for r in perception.summarise(sightings, extras):
+    errors = perception.summarise(sightings, extras)
+    for r in errors:
         bias = f"{r.bias[0]:+.1f},{r.bias[1]:+.1f}"
         print(
             f"{r.kind:<16}{r.found:>6}{r.missed:>7}{r.extra:>6}{bias:>14}"
             f"{r.xy_rms:>8.1f}{r.xy_max:>8.1f}{r.top_max:>8.1f}{r.angle_max:>8.1f}"
         )
+
+    if a.save:
+        noise = {e.kind: perception.noise_of(e) for e in errors}
+        a.save.write_text(json.dumps(perception.to_dict(noise), indent=2) + "\n")
+        print(f"wrote {a.save}")
 
 
 if __name__ == "__main__":
