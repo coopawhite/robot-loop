@@ -7,6 +7,7 @@ import io
 import json
 import math
 import random
+import time
 from dataclasses import asdict, dataclass, replace
 from pathlib import Path
 
@@ -168,10 +169,12 @@ class SimCell:
     def world_mm(self, stage_m):
         return (np.asarray(stage_m, float) - self.origin) * 1000.0
 
-    def render(self, max_frames=600):
+    def render(self, timeout_s=300.0):
         """One fresh RGB frame from each camera, as uint8 arrays."""
         frames, stamps = {}, {}
-        for _ in range(max_frames):
+        # A new Isaac process can take minutes to compile shaders before its first frame.
+        deadline = time.monotonic() + timeout_s
+        while time.monotonic() < deadline:
             self.world.step(render=True)
             for name, (_, sensor) in self.cameras.items():
                 data, _ = sensor.get_data("rgb")
@@ -182,7 +185,7 @@ class SimCell:
                         stamps[name] = stamps.get(name, 0) + 1
             if len(frames) == len(self.cameras) and min(stamps.values()) >= 2:
                 return frames
-        raise TimeoutError("no rendered frame from the cameras")
+        raise TimeoutError(f"no rendered frame from the cameras in {timeout_s:.0f} s")
 
 
 def small_jpeg(path, width=640) -> bytes:
