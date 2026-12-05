@@ -1,22 +1,50 @@
 # robot_loop/cmd/
 
-Command-line entry points. Each one parses its arguments, builds the adapters it needs, and calls the application or the domain. Run one with `uv run python -m robot_loop.cmd.NAME`.
+Command-line entry points. Each one parses its arguments, builds the adapters it needs, and calls the application or the domain.
 
-- `run_robot` runs a policy on the real or pretend arm, attended or unattended (`--auto`).
-- `look` prints the bricks the webcams see without talking to the controller. Anyone may run it, on the arm laptop's webcams or on saved pictures.
-  - `uv run python -m robot_loop.cmd.look` reads the devices named in `calibration/cameras/cam_a.json` and `cam_b.json`.
-  - `--cameras 1,2` picks other webcam numbers, in the order cam_a, cam_b.
-  - `--cameras tests/fixtures/arm/scatter/cam_a.jpg,tests/fixtures/arm/scatter/cam_b.jpg` runs it on a saved shot.
-  - `--save DIR` also writes one full-size frame per camera into DIR.
-  - `--calibration` picks the calibration file, by default `calibration/robot.json`.
-  - A real shot becomes a test when its folder, holding `cam_a.jpg`, `cam_b.jpg` and a `positions.json` with a `bricks` list, goes into `tests/fixtures/arm/`.
-- `run_fake` runs evaluate, learn and train rounds against the pretend arm.
-- `train` writes the next policy from the stored attempts, and `report` prints success per source and version.
-- `query` runs read-only SQL against the tables, and `relabel` publishes a new label.
-- `sync_sim`, `upload_bundles` and `replay_raw` move bundles into R2 and through the pipeline.
-- `wiring.py` loads `.env` and builds the reader and sinks the commands share.
+Run one from the repo root with `uv run python -m robot_loop.cmd.NAME`. A command that reads R2, Basin or Alloy needs `uv run --env-file .env python -m robot_loop.cmd.NAME`. Every command takes `--help`.
+
+| Command | What it does | Usage |
+|---|---|---|
+| `run_fake` | Runs rounds of evaluate, learn and retrain against the pretend arm and prints success per version | `run_fake --task stack --rounds 4` after starting `fake_robot.py` |
+| `run_robot` | Runs a policy version on the arm and publishes every attempt; attended unless `--auto` | `run_robot --policy policies/v1.json --suite test --task stack --address 192.168.1.10 --calibration calibration/robot.json --cameras 1,2 [--auto]` |
+| `look` | Prints the bricks the webcams see in robot WORLD millimetres, without talking to the controller | `look [--cameras 1,2] [--save DIR]` |
+| `camera_pose` | Fits a camera's pose to the A3 sheet's markers and writes its file | `camera_pose --camera cam_a [--device 0 \| --image shot.jpg]` |
+| `camera_lens` | Fits a camera's lens to pictures of the tilted A3 sheet and writes its file | `camera_lens --camera cam_a [--images a.jpg b.jpg]` |
+| `train` | Reads attempts and writes the next `policies/vN.json`, weighting real attempts above simulated ones | `train [--from basin\|r2\|local] [--since TIME] [--weight robot=1 --weight sim=0.2]` |
+| `report` | Prints success per source and version, the stack rate and placed steps per level, and the top causes | `report [--from basin\|r2\|local] [--since TIME]` |
+| `query` | Runs one read-only SQL query against the robot tables | `query [--json] "SELECT ... FROM robot.episodes"` |
+| `relabel` | Publishes a new label for an attempt; the newest label is the true one | `relabel ID CAUSE --by operator\|triage-agent [--outcome OUTCOME] [--note TEXT]` |
+| `sync_sim` | Downloads a batch run's bundles from Antioch, uploads them to R2 and keeps its episode rows in `runs/sim/` | `sync_sim RUN_ID` |
+| `upload_bundles` | Uploads bundles saved in a local folder to R2, each manifest last | `upload_bundles runs/robot/telemetry` |
+| `replay_raw` | Sends every raw bundle in R2 through the pipeline again | `replay_raw [--source robot] [--since 2026-12-05]` |
+| `measurements` | Prints the newest saved version of each measurements section from R2 as JSON | `measurements` |
+
+`wiring.py` is not a command. It loads `.env` and builds the reader and sinks the commands share.
+
+## Looking at the bricks
+
+Anyone may run `look`, on the arm laptop's webcams or on saved pictures, because it never talks to the controller.
+
+- `uv run python -m robot_loop.cmd.look` reads the devices named in `calibration/cameras/cam_a.json` and `cam_b.json`. `--cameras 1,2` picks other webcam numbers, in the order cam_a, cam_b.
+- `uv run python -m robot_loop.cmd.look --cameras tests/fixtures/arm/scatter/cam_a.jpg,tests/fixtures/arm/scatter/cam_b.jpg` runs it on a saved shot.
+- `--save DIR` also writes one full-size frame per camera into DIR, and `--calibration` picks the calibration file, by default `calibration/robot.json`.
+- A real shot becomes a test when its folder, holding `cam_a.jpg`, `cam_b.jpg` and a `positions.json` with a `bricks` list, goes into `tests/fixtures/arm/`.
+
+## Running on the real arm
+
+Alastair starts every command that moves the real arm, at the arm, with the e-stop in reach. His Claude follows the `arm-manual-test` and `arm-loop-test` skills in `.agents/skills/`, which hold the exact commands and checks. Each command is one line and runs from the repo root in PowerShell or a Unix shell.
+
+- An attended stack run builds the tower from bricks standing on the free spots, and Alastair types `yes` before each step: `uv run --env-file .env python -m robot_loop.cmd.run_robot --policy policies/vN.json --suite test --task stack --address 192.168.1.10 --calibration calibration/robot.json --cameras 1,2`. `--task unstack` takes a full tower down onto the free spots.
+- An unattended run adds `--auto` and runs `--n` cycles of a stack run and an unstack run. It checks that the controller is ready before each step, and pauses for Alastair to stand the bricks on the free spots when a run stops early.
+- The stack spot, the free spots and the park pose come from `stack`, `targets` and `park` in the calibration file. With a park pose, each step ends with the empty cup there, clear of both cameras, before they look.
+- Creating `runs/robot/STOP` ends an unattended run after the current stack and unstack cycle: `uv run python -c "open('runs/robot/STOP', 'w').close()"`. Anyone may create it, because it never moves the arm.
+- `report` and `train` read the stack steps from the R2 bundles with `--from r2`. The tables carry the stack columns only once #17's stream rebuild has run.
+- Against the pretend arm, run `python vendor/lr_mate_starter/python/fake_robot.py --port 18080` and pass `--address 127.0.0.1:18080`. Pass picture files to `--cameras` in place of webcam numbers. Anyone may do this. Its attempts go to R2 as source `fake` whenever `.env` holds the R2 keys.
 
 ## Rules
 
 - Keep commands to wiring. A loop worth testing goes in `robot_loop/application/`, and a rule goes in `robot_loop/domain/`.
 - Every command opens with a docstring of at most two lines plus one usage line, and reads secrets only from `.env`.
+- `run_robot` is the only command that talks to the real arm. Only Alastair's Claude runs it against `192.168.1.10`, and Alastair starts `--auto` himself.
+- A new or changed command updates its row here and the root's "Running the loops".
