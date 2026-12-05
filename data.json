@@ -1,13 +1,35 @@
 {
   "health": "ok",
-  "last_attempt": "2026-12-05T03:54:11Z",
-  "last_success": "2026-12-05T03:54:24Z",
+  "last_attempt": "2026-12-05T03:54:42Z",
+  "last_success": "2026-12-05T03:54:54Z",
   "error": null,
   "data": {
     "repo": "coopawhite/robot-loop",
     "main_sha": "77a198e9555a07da4280b4f8064ae2e5a70de99d",
-    "collected_at": "2026-12-05T03:54:24Z",
+    "collected_at": "2026-12-05T03:54:54Z",
     "issues": [
+      {
+        "number": 129,
+        "title": "Refresh the shared dashboard on repository activity and detect stale collection",
+        "kind": "Issue",
+        "url": "https://github.com/coopawhite/robot-loop/issues/129",
+        "author": "SamualAllan",
+        "assignees": [
+          "SamualAllan"
+        ],
+        "labels": [
+          "stream:pitch"
+        ],
+        "state": "open",
+        "created_at": "2026-12-05T03:46:08Z",
+        "updated_at": "2026-12-05T03:54:11Z",
+        "closed_at": null,
+        "merged_at": null,
+        "summary": "The first dashboard workflow succeeded, but GitHub cron has not fired again after 17 minutes, leaving the public snapshot stale. I am adding activity-driven refreshes (main pushes, issue/comment and PR changes) while retaining the five-minute schedule, plus an external freshness watchdog that requests a refresh only when data is stale and no collection is running. Manual recovery has already been dispatched; I will v…",
+        "references": [],
+        "requested_mentions": [],
+        "inferred_owners": []
+      },
       {
         "number": 43,
         "title": "Sim stack batches to v1",
@@ -41,28 +63,6 @@
             "url": "https://github.com/coopawhite/robot-loop/pull/107"
           }
         ]
-      },
-      {
-        "number": 129,
-        "title": "Refresh the shared dashboard on repository activity and detect stale collection",
-        "kind": "Issue",
-        "url": "https://github.com/coopawhite/robot-loop/issues/129",
-        "author": "SamualAllan",
-        "assignees": [
-          "SamualAllan"
-        ],
-        "labels": [
-          "stream:pitch"
-        ],
-        "state": "open",
-        "created_at": "2026-12-05T03:46:08Z",
-        "updated_at": "2026-12-05T03:54:11Z",
-        "closed_at": null,
-        "merged_at": null,
-        "summary": "The first dashboard workflow succeeded, but GitHub cron has not fired again after 17 minutes, leaving the public snapshot stale. I am adding activity-driven refreshes (main pushes, issue/comment and PR changes) while retaining the five-minute schedule, plus an external freshness watchdog that requests a refresh only when data is stale and no collection is running. Manual recovery has already been dispatched; I will v…",
-        "references": [],
-        "requested_mentions": [],
-        "inferred_owners": []
       },
       {
         "number": 54,
@@ -698,8 +698,8 @@
           "tests/test_sim.py"
         ],
         "files_complete": true,
-        "mergeability": "unknown",
-        "mergeable_state": "unknown",
+        "mergeability": "conflicting",
+        "mergeable_state": "dirty",
         "draft": true,
         "head": "perf/sim-steps",
         "base": "main",
@@ -748,8 +748,8 @@
           "tests/test_stack.py"
         ],
         "files_complete": true,
-        "mergeability": "unknown",
-        "mergeable_state": "unknown",
+        "mergeability": "conflicting",
+        "mergeable_state": "dirty",
         "draft": false,
         "head": "feat/collision-guard",
         "base": "main",
@@ -803,8 +803,8 @@
           "tests/test_sim.py"
         ],
         "files_complete": true,
-        "mergeability": "unknown",
-        "mergeable_state": "unknown",
+        "mergeability": "mergeable",
+        "mergeable_state": "clean",
         "draft": false,
         "head": "feat/sim-seen-error",
         "base": "main",
@@ -1147,8 +1147,8 @@
           "vendor/lr_mate_starter/event_2026-12-05/arm_log_midday/realarm_runs/README.md"
         ],
         "files_complete": true,
-        "mergeability": "unknown",
-        "mergeable_state": "unknown",
+        "mergeability": "conflicting",
+        "mergeable_state": "dirty",
         "draft": true,
         "head": "data/arm-log-2026-12-05",
         "base": "main",
@@ -1214,8 +1214,8 @@
           "vendor/lr_mate_starter/event_2026-12-05/buildloop/tests/test_buildloop_perception.py"
         ],
         "files_complete": true,
-        "mergeability": "unknown",
-        "mergeable_state": "unknown",
+        "mergeability": "mergeable",
+        "mergeable_state": "clean",
         "draft": true,
         "head": "feat/buildloop-kit",
         "base": "main",
@@ -1301,8 +1301,8 @@
           "tests/test_stack.py"
         ],
         "files_complete": true,
-        "mergeability": "unknown",
-        "mergeable_state": "unknown",
+        "mergeability": "conflicting",
+        "mergeable_state": "dirty",
         "draft": true,
         "head": "fix/stack-aim-park",
         "base": "main",
@@ -1361,8 +1361,8 @@
           "tests/test_stack.py"
         ],
         "files_complete": true,
-        "mergeability": "unknown",
-        "mergeable_state": "unknown",
+        "mergeability": "conflicting",
+        "mergeable_state": "dirty",
         "draft": true,
         "head": "feat/camera-correction-loop",
         "base": "main",
@@ -1398,8 +1398,8 @@
           "vendor/lr_mate_starter/python/robot_client.py"
         ],
         "files_complete": true,
-        "mergeability": "unknown",
-        "mergeable_state": "unknown",
+        "mergeability": "conflicting",
+        "mergeable_state": "dirty",
         "draft": true,
         "head": "fix/read-back-target-registers",
         "base": "main",
