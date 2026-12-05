@@ -1,5 +1,5 @@
-"""Runs a policy through every regression-suite cell on one Antioch session, appends the results to the suite table and
-prints the promotion gate against the incumbent.
+"""Runs a policy through every regression-suite cell on one Antioch session, appends the results to the suite table,
+publishes the training-bank runs and prints the promotion gate against the incumbent.
 
 uv run python -m robot_loop.cmd.suite POLICY [--antioch-session ID] [--seeds 7,12,13] [--n 10] [--incumbent N]
 """
@@ -10,6 +10,7 @@ import shlex
 from pathlib import Path
 
 from robot_loop.adapters import antioch, local
+from robot_loop.cmd.sync_sim import sync_all
 from robot_loop.domain import suite
 
 TABLE = Path("docs/suite.md")
@@ -65,10 +66,7 @@ def main():
             if rec.get("results"):
                 done.append(r)
         append(a.table, done)
-        print("training-bank runs to publish:")
-        for r in done:
-            if not suite.cell_of(r.cell).regression:
-                print(f"  uv run python -m robot_loop.cmd.sync_sim {r.run_id}")
+        sync_all(r.run_id for r in done if not suite.cell_of(r.cell).regression)
     if version != incumbent:
         verdict(a.table, version, incumbent)
     return 0

@@ -145,7 +145,7 @@ def triage_run(tmp_path, monkeypatch):
     monkeypatch.chdir(tmp_path)
     Path("policies").mkdir()
     Path("policies/v9.json").write_text(to_json(Policy(version=9)))
-    sent = {"commands": [], "prs": []}
+    sent = {"commands": [], "prs": [], "synced": []}
     main_has = {9}
     results = {
         "base": {"stack_runs": 10, "stack_rate": 0.1, "placed_by_level": {"stack@0": "10/10", "stack@1": "3/10"}},
@@ -156,6 +156,7 @@ def triage_run(tmp_path, monkeypatch):
     monkeypatch.setattr(antioch, "results", results.get)
     monkeypatch.setattr(github, "main_versions", lambda folder: set(main_has))
     monkeypatch.setattr(github, "draft_pr", lambda *args: sent["prs"].append(args) or "https://pr")
+    monkeypatch.setattr(triage_cmd, "sync_all", lambda ids: sent["synced"].extend(ids) or [])
     log = {"model": "gpt", "since": "2026-12-05", "base_policy": "policies/v9.json",
            "proposal": triage.validate(proposal(fix(corrections=[CORRECTION])), KINDS)}
     Path("runs/triage").mkdir(parents=True)
@@ -168,6 +169,11 @@ def triage_run(tmp_path, monkeypatch):
 
     run.main_has = main_has
     return run
+
+
+@pytest.mark.parametrize(("seed", "synced"), [("7", ["base", "change"]), ("12", [])])
+def test_triage_publishes_both_arms_unless_they_ran_on_a_regression_seed(triage_run, seed, synced):
+    assert triage_run("--antioch-session", "ses", "--seed", seed)["synced"] == synced
 
 
 def test_triage_sends_the_candidate_itself_not_its_unsynced_path(triage_run):

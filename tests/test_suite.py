@@ -97,6 +97,8 @@ def test_suite_runs_one_row_per_cell_appends_the_table_and_gates(tmp_path, monke
     ids = [f"{i:032x}" for i in range(len(cells))]
     results = {"stack_runs": 5, "stack_rate": 0.4, "placed_by_level": {"stack@0": "5/5"}}
     monkeypatch.setattr(antioch, "run_all", lambda c: sent.append(c) or ids)
+    synced = []
+    monkeypatch.setattr(suite_cmd, "sync_all", lambda run_ids: synced.extend(run_ids) or [])
     monkeypatch.setattr(antioch, "record", lambda run_id: {
         "params": suite.row(cells[ids.index(run_id)], "{}", 5), "results": results, "outcome": "succeeded"})
     for policy in ("policies/v14.json", "v15.json"):
@@ -109,4 +111,4 @@ def test_suite_runs_one_row_per_cell_appends_the_table_and_gates(tmp_path, monke
     assert [r.version for r in suite.parse(table.read_text())] == [14] * 4 + [15] * 4
     out = capsys.readouterr().out
     assert "v15 against v14: promote" in out
-    assert out.count("sync_sim") == 4 and f"sync_sim {ids[2]}" not in out
+    assert synced == [ids[0], ids[1]] * 2
