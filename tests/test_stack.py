@@ -21,6 +21,7 @@ from robot_loop.domain.moves import (
     plan,
 )
 from robot_loop.domain.policy import Policy, from_json, to_json
+from robot_loop.domain.tool import turned
 
 KINDS = block_file.load()
 SPOT = Target(-200.0, 440.0)
@@ -138,8 +139,8 @@ def test_stack_rate_counts_runs_whose_top_level_was_placed():
     assert stack.stack_rate(eps, 4) == 0.5
 
 
-def stacked(outcome, landed, stack_id="s1"):
-    target = Target(-200, 440, surface=153.6)
+def stacked(outcome, landed, stack_id="s1", angle=0.0):
+    target = Target(-200, 440, angle, surface=153.6)
     seen = [{"colour": "yellow", "kind": YELLOW, "x": target.x + landed[0], "y": target.y + landed[1],
              "angle": 0.0, "top": 192.0}]
     return Episode("i", "robot", 0, "t", brick(YELLOW, 0, 280, 38.4), target, Correction(), outcome,
@@ -151,6 +152,17 @@ def test_place_training_cancels_where_blocks_landed_per_kind_and_level():
     learned = train(eps, Policy(0)).place(YELLOW, 2)
     assert (learned.dx, learned.dy) == (pytest.approx(-3.0), pytest.approx(2.0))
     assert train(eps, Policy(0)).place(YELLOW, 3) == Correction()
+
+
+def test_a_learned_place_correction_turns_with_the_wrist_like_the_brick_held_off_centre():
+    grip = (6.0, 2.0)
+    eps = [stacked("placed", turned((-grip[0], -grip[1]), angle), angle=angle) for angle in (0.0, 75.0, -45.0)]
+    place = train(eps, Policy(0)).place(YELLOW, 2)
+    target = Target(-200, 440, 30.0, surface=153.6)
+    moves = plan(brick(YELLOW, 0, 280, 38.4), target, 38.4, Correction(), place, 50, 250)
+    tx, ty, *_ = next(m for m in moves if m[3] == CUP_LET_GO)
+    held = turned((-grip[0], -grip[1]), 30.0)
+    assert (tx + held[0], ty + held[1]) == (pytest.approx(target.x), pytest.approx(target.y))
 
 
 def test_place_training_skips_stack_steps_without_a_stack_id():

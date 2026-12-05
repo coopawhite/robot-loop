@@ -9,7 +9,9 @@ from statistics import fmean
 
 from robot_loop.domain.judge import SEATED_MM
 from robot_loop.domain.model import Correction, Episode
+from robot_loop.domain.moves import turn
 from robot_loop.domain.policy import SHARED, Policy, Slope
+from robot_loop.domain.tool import turned
 
 MIN_SUCCESSES = 3
 MIN_FIT = 10
@@ -106,14 +108,15 @@ def landing_error(ep: Episode) -> tuple[float, float] | None:
 
 
 def train_places(episodes, old: Policy, weight) -> dict[str, Correction]:
-    """Per kind@level, the place correction that cancels the mean landing error.
+    """Per kind@level, the place correction that cancels the mean landing error, turned back into the block's frame at the pick.
 
     Press grows when bricks that landed over the studs still sit high; a brick that landed off them sits high at any press."""
     landed = defaultdict(list)
     for ep in episodes:
         error = landing_error(ep)
         if error is not None:
-            landed[(ep.block.kind, ep.level)].append((ep, error, weight(ep)))
+            held = turned(error, -turn(ep.block, ep.target, ep.correction, ep.place))
+            landed[(ep.block.kind, ep.level)].append((ep, held, weight(ep)))
     out = {}
     for (kind, level), steps in landed.items():
         if len(steps) < MIN_SUCCESSES:

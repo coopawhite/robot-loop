@@ -8,3 +8,9 @@ def flange_for(x: float, y: float, angle: float, cup: tuple[float, float]) -> tu
     a = math.radians(angle)
     cx, cy = cup
     return x - (math.cos(a) * cx - math.sin(a) * cy), y - (math.sin(a) * cx + math.cos(a) * cy)
+
+
+def turned(v: tuple[float, float], angle: float) -> tuple[float, float]:
+    """The x and y of `v` turned by `angle` degrees about the vertical."""
+    a = math.radians(angle)
+    return math.cos(a) * v[0] - math.sin(a) * v[1], math.sin(a) * v[0] + math.cos(a) * v[1]
