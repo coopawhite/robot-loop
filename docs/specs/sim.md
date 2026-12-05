@@ -68,3 +68,11 @@ Runs the full arm through one stack run and one unstack run per cycle, with vers
 - It reports each version's stack rate and the steps placed at each level.
 - The network policy stacks at least as often as version 0.
 - The run uploads `bundles.tar.gz`, which holds each version's telemetry bundles, with their 640 px before and after pictures from both cameras, and its episode rows, under a folder named for the version.
+
+## `rl_feedback_eval`
+
+Compare the simulator's current graded reward with binary-only training using the same network, optimizer, seed and episode budget. Each arm collects its own sampled actions on the same seeded cases. Development binary completion selects the policy, with binary-only training winning a tie. Compare both policies and v0 on disjoint matched holdout cases. Use a fixed v0 tower base for every case. Save the case seeds, phase, arm, raw simulator reward and binary outcome to JSONL and report paired wins and losses. The scenario measures one-step completion and serves as a screen before full-stack evaluation.
+
+```sh
+UV_FROZEN=1 uv run antioch scenario run rl_feedback_eval --set seed=23 --set episodes=512 --set development=96 --set holdout=192 --timeout 60m --no-stream --session SESSION_ID
+```
