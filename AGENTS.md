@@ -120,7 +120,7 @@ uv run antioch scenario run rl_stack_eval --set seed=7 --set cycles=30 --set pol
 
 ### Fault injection study
 
-Run `uv run antioch scenario run lrmate_fault_study --set fault=move_timeout --no-stream --session SESSION_ID` in your own session. The paired v0 study writes fault events, camera judgments, truth judgments and Wilson intervals to `fault-study.json`. See `sim/AGENTS.md` for the available faults. With `fake_robot.py` running on loopback, `uv run python -m sim.fault_study --samples 24` prints the paired fake-controller report.
+Run `uv run antioch scenario run lrmate_fault_study --set fault=move_timeout --no-stream --session SESSION_ID` in your own session. The paired v0 study writes fault events, camera judgments, truth judgments and Wilson intervals to `fault-study.json`. See `sim/AGENTS.md` for the available faults. With `fake_robot.py` running on loopback, `uv run python -m sim.fault_study --samples 24` prints the paired fake-controller report. `uv run python -m sim.paired_tasks --samples 8` compares stop and bounded retry on stacking and placement with the same injected timeout.
 
 ### Triage with an OpenAI model
 

@@ -124,3 +124,5 @@ Whoever holds a free Antioch login runs these from the repo root, on one warm se
 
 
 The fault study accepts `fault=seal_leak|carry_drop|camera_dropout|move_timeout|camera_bias`, `samples`, `seed`, `rate` and `bias_mm`. Run each fault separately. It saves the paired records and scores in `fault-study.json`.
+
+With the fake controller on loopback, `uv run python -m sim.paired_tasks --samples 8` records matched clean, stop and retry runs for stacking and placement.
