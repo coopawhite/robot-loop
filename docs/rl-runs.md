@@ -26,7 +26,8 @@ These policies are sim results and never run on the real arm. With `camera=servo
 | `088aea44` | 03:23 | `1e39eaa` | Sam | 10 | 1 | `v4` | 2/16, 0/2 | 0/10 | none | 9/10, 5/10, 1/5, 0/1 | 0/10 |
 | `3fa694ee` | 03:26 | `44e3908` | Sam | 30 | 7 | `v4` | 10/49, 3/16, 1/3, 0/1 | 0/30 | `v2` and `v3`: 0/90 at level 0 each, 0/30 | 28/30, 11/36, 4/11, 1/4 | 1/30 |
 | `7ff44c27` | 04:33 | `47b118c` | Paul | 30 | 7 | `v8`, with `v4` in `tables` | 9/49, 2/14, 1/2, 0/1 | 0/30 | `v4` (network): 27/30, 12/34, 5/13, 3/5, 3/30 | 28/30, 5/28, 1/5, 0/1 | 0/30 |
-| `16f0c1db` | 04:37 | `e097a4e`, look camera | Sam | 30 | 7 | seed-4 look network from `a02f5989` | 30/30, 26/30, 24/26, 22/24 | 22/30 | none | 30/30, 16/30, 3/16, 2/3 | 2/30 |
+| `30ce6114` | 04:35 | `a79cb7f` | Paul | 20 | 11 | `v8`, with `v4` and `v9` in `tables` | 3/38, 0/8 | 0/20 | `v4` (network): 19/20, 5/27, 2/5, 1/2, 1/20; `v9`: 0/60 at level 0, 0/20 | 20/20, 6/20, 1/6, 0/1 | 0/20 |
+| `16f0c1db` | 04:37 | `e097a4e`, look camera | Sam | 30 | 7 | `a02f5989`'s network, not committed | 30/30, 26/30, 24/26, 22/24 | 22/30 | none | 30/30, 16/30, 3/16, 2/3 | 2/30 |
 
 ## What differs between runs
 
@@ -42,6 +43,9 @@ These policies are sim results and never run on the real arm. With `camera=servo
 - `7ff44c27` compares version 0 with networks `v4` and `v8` on the full arm. `v4` builds 3 of 30 towers and version 0 none. Both networks place level 0 in 27 or more of 30 tries, against 9 of 49 for version 0. `v8` ends 18 of its 28 level-1 steps `not_seated` on its own base, so training on the policy's own base has not yet improved seating on the full arm.
 
 - `a02f5989` trains with `camera=look`: no marker bias and the real arm's 1.3 mm look noise. Version 0 places 90% of test steps and the policy 60%. The policy learns place corrections of 1 to 6 mm that change with the brick's kind, angle and level. Those cost nothing on the plate, where the judge allows 10 mm, but they put each upper brick a few millimetres off its own base, and 102 of its 300 test steps end `not_seated` against 20 for version 0. The policy cannot see where the base stands, so without a bias to cancel it has nothing to gain and drifts. Its policy is not committed.
+
+- `30ce6114` evaluates on seed 11, which no policy trained on. Both networks place level 0 in 19 or 20 of 20 tries, against 3 of 38 for version 0, so the level-0 gain holds beyond seed 7. Table policy `v9` misses every pick for the same reason as `v2` and `v3` in `3fa694ee`.
+- `16f0c1db` runs the full arm with `camera=look`. Version 0 builds 22 of 30 towers and the look-trained network 2 of 30, which confirms on full towers the drift that `a02f5989` shows in its test.
 
 ## Sam's run records and artifacts
 
