@@ -203,7 +203,8 @@ def expected(bricks: list[dict]) -> list[dict]:
 
 
 TOUCHED_WITH_THE_FLANGE = {
-    "yellow_1"
+    "yellow_1",
+    "shuffle_00",
 }  # #58: touched x and y may carry the cup's offset from the flange
 MEASURED = [
     pytest.param(s, marks=pytest.mark.xfail(strict=True, reason="#58"))

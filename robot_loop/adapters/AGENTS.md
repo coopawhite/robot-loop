@@ -15,6 +15,18 @@ One module or folder per outside thing. Each adapter provides a port from `robot
 | `basin.py` | The Iceberg tables through Basin SQL | `EpisodeReader` |
 | `antioch.py` | Downloading a batch run's archive | none; `sync_sim` calls it |
 
+## Vision
+
+`robot/vision.py` turns one frame from each camera into the bricks on the sheet, and `RobotBody.look` calls it.
+
+- It returns one `Block` per brick it sees: the kind and colour from `blocks.json`, x and y in robot WORLD millimetres, the angle of the long side counter-clockwise from WORLD +x, and the top. A tower comes back as its top brick.
+- The top is a level, not a free measurement. It is the kind's height above a surface that whole bricks make, such as 38.4, 76.8, 153.6, 192.0 or 230.4. A brick resting on its studs comes back at the seated level.
+- It needs a frame from both cameras, and each must show the sheet. Otherwise `look` raises `ValueError` naming the camera.
+- It finds bricks by colour. `BANDS` in `vision.py` holds the khaki and yellow bands, measured on the real bricks. A kind whose colour has no band makes `make_vision` raise.
+- `robot/body.py` locks every webcam at focus 0, white balance 4100 K, exposure -6 and gain 0, with DirectShow on Windows. The bands hold only at these settings, so pictures for tests are taken with them too.
+- `Camera` reads each webcam on its own thread and returns only a frame taken after the time asked for. `RobotBody.look` asks for frames from 0.25 s after the last move.
+- `tests/test_vision.py` tests it on synthetic pictures from `tests/scene.py` and on the real shots in `tests/fixtures/arm/`. Run them with `uv run pytest -q tests/test_vision.py`.
+
 ## Rules
 
 - Import `robot_loop.domain`, `robot_loop.ports`, other adapters and the outside library. Never import `robot_loop.application` or `robot_loop.cmd`.
