@@ -12,7 +12,8 @@ from pathlib import Path
 
 from robot_loop.adapters import antioch, block_file, github, local, openai_llm
 from robot_loop.cmd import wiring
-from robot_loop.domain import judge, moves, stack, triage
+from robot_loop.cmd.sync_sim import sync_all
+from robot_loop.domain import judge, moves, stack, suite, triage
 from robot_loop.domain.policy import to_json
 
 NOISE_MODEL = Path("vendor/lr_mate_starter/event_2026-12-05/cell/noise_model.json")
@@ -85,6 +86,8 @@ def ab(a, log: dict, top: dict, candidate: Path, version: int) -> None:
         run_id = antioch.run(antioch.batch_command(a.antioch_session, policy, a.seed, a.attempts))
         print(f"{name}: run {run_id}")
         sides.append(triage.arm(run_id, name, antioch.results(run_id)))
+    if a.seed not in suite.REGRESSION_SEEDS:
+        sync_all(s.run_id for s in sides)
     base, change = sides
     table = triage.ab_table(base, change)
     win = triage.better(base, change)
