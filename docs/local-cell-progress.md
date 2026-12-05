@@ -29,6 +29,7 @@ The camera column says whether the arm looked at a picture. `numeric` adds the m
 | 07:51 | same layouts | v16 | fixed free spots | numeric, error (5.32, 7.41) mm, no noise | no | none | 0/5, level 0 not lifted |
 | 07:52 | MuJoCo, same five layouts as the 07:42 v12 row | v10 | fixed free spots | numeric, no noise | no | none | 0/5, levels 5/5, 5/5, then dropped |
 | 07:52 | same layouts | v13 | fixed free spots | same | no | none | 0/5, level 0 dropped |
+| 07:53 | same layouts | v15 | fixed free spots | same | no | none | 0/5, level 0 placed, level 1 not seated |
 
 The jittered Antioch batch placed 30/30, 29/30, 29/29, 28/29 and missed twice with `not_seated`. On the local cell both policies place about 63 of 111 level-0 bricks and then rest on the studs when the 6.5 mm landing spread is on. v16's −1.05 mm shift does not beat v0 there, so it stays as it is.
 
@@ -48,7 +49,7 @@ Aiming every brick back on the shifted khaki made the second khaki land 6.3 mm o
 
 The jittered batch on the Antioch session used a camera error of (5.32, 7.41) mm and built no towers: 28 of 47 level-0 steps placed, 4 of 34 level 1, and 0 of 6 level 2. That run is the session's revision, not the yellow-aim commit. The same revision with the real camera at seed 7, error (−0.17, 1.05) mm, built 28 of 30, the same level counts as the earlier jittered batch. The two misses are `not_seated`. On this branch, with the khaki offset on, that small error still drops v16's first brick, 5 of 5, and the 5 mm error means the cup never lifts it. The session's 28/30 is code without this offset. `feat/move-handshake` has uncommitted edits and no commit yet, so it stays off this branch.
 
-On the five layouts where v12 builds 5 of 5 and v0 builds none, v10 places both khaki levels and then drops the yellow, and v13 drops the first brick. v12 is above v10 and v13. The cell is unchanged.
+On the five layouts where v12 builds 5 of 5 and v0 builds none, v10 places both khaki levels and then drops the yellow, and v13 drops the first brick. v15 places the first khaki and the second lands on the shifted aim, 8.8 mm from the brick under it, one stud high. v12 is above v10, v13 and v15. The cell is unchanged.
 
 `feat/khaki-relook` at `fd94f35` looks once more before a real stack step is called dropped, and keeps the second look only when that look says the brick is placed. The judge itself does not look again. The branch is unmerged. `feat/move-handshake` still has no commit of its own.
 
