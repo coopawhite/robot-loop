@@ -1,12 +1,12 @@
 {
   "health": "ok",
-  "last_attempt": "2026-12-05T08:14:31Z",
-  "last_success": "2026-12-05T08:15:02Z",
+  "last_attempt": "2026-12-05T08:19:48Z",
+  "last_success": "2026-12-05T08:20:16Z",
   "error": null,
   "data": {
     "repo": "coopawhite/robot-loop",
-    "main_sha": "99211e3aac21ae20ff54cbbef11f2cae0a892bb5",
-    "collected_at": "2026-12-05T08:15:02Z",
+    "main_sha": "b524e42b6fda9e13117f43f872053ab45ecb8efd",
+    "collected_at": "2026-12-05T08:20:16Z",
     "issues": [
       {
         "number": 281,
@@ -1421,6 +1421,34 @@
     ],
     "pulls": [
       {
+        "number": 282,
+        "title": "docs(site): animated pitch of the robot loop",
+        "kind": "PR",
+        "url": "https://github.com/coopawhite/robot-loop/pull/282",
+        "author": "coopawhite",
+        "assignees": [],
+        "labels": [],
+        "state": "open",
+        "created_at": "2026-12-05T08:04:21Z",
+        "updated_at": "2026-12-05T08:19:22Z",
+        "closed_at": null,
+        "merged_at": null,
+        "summary": "Adds `site/public/loop.html`, a seven-scene animated pitch: one attempt loop behind ports and adapters for the sim and the real arm, every attempt logged to Alloy and Cloudflare R2, a Worker and Workers AI writing Iceberg tables, agents closing the loop, and the results. 🤖 Generated with [Claude Code](https://claude.com/claude-code)",
+        "references": [],
+        "requested_mentions": [],
+        "files": [
+          "site/public/arm-stack.mp4",
+          "site/public/loop.html"
+        ],
+        "files_complete": true,
+        "mergeability": "mergeable",
+        "mergeable_state": "clean",
+        "draft": true,
+        "head": "docs/site-loop-pitch",
+        "base": "main",
+        "head_sha": "e0f7105717f8f2be84e53d5f13b0a13895fb4594"
+      },
+      {
         "number": 279,
         "title": "feat(learning): policy v17 from photoreal-relabelled sim attempts, with relabel and real-check tools",
         "kind": "PR",
@@ -1433,7 +1461,7 @@
         ],
         "state": "open",
         "created_at": "2026-12-05T07:37:27Z",
-        "updated_at": "2026-12-05T08:14:22Z",
+        "updated_at": "2026-12-05T08:14:55Z",
         "closed_at": null,
         "merged_at": null,
         "summary": "Adds `policies/v17.json`, a table policy for the real arm whose pick corrections come from sim attempts relabelled on photoreal composite frames, together with the relabel, train and offline real-check tools that made it. Places stay at v0's zero. It also brings #278's photoreal experiment code (all new files) that this builds on. Additive only, for the demo freeze: new files plus two small changes, both off by defau…",
@@ -1465,8 +1493,8 @@
           "tests/test_stack.py"
         ],
         "files_complete": true,
-        "mergeability": "mergeable",
-        "mergeable_state": "clean",
+        "mergeability": "unknown",
+        "mergeable_state": "unknown",
         "draft": false,
         "head": "explore/imagegen-train",
         "base": "main",
@@ -1507,33 +1535,6 @@
         "head_sha": "0115749cf8d525fdb540870ffdc6dd7da14418a6"
       },
       {
-        "number": 282,
-        "title": "docs(site): animated pitch of the robot loop",
-        "kind": "PR",
-        "url": "https://github.com/coopawhite/robot-loop/pull/282",
-        "author": "coopawhite",
-        "assignees": [],
-        "labels": [],
-        "state": "open",
-        "created_at": "2026-12-05T08:04:21Z",
-        "updated_at": "2026-12-05T08:04:21Z",
-        "closed_at": null,
-        "merged_at": null,
-        "summary": "Adds `site/public/loop.html`, a seven-scene animated pitch: one attempt loop behind ports and adapters for the sim and the real arm, every attempt logged to Alloy and Cloudflare R2, a Worker and Workers AI writing Iceberg tables, agents closing the loop, and the results. 🤖 Generated with [Claude Code](https://claude.com/claude-code)",
-        "references": [],
-        "requested_mentions": [],
-        "files": [
-          "site/public/loop.html"
-        ],
-        "files_complete": true,
-        "mergeability": "mergeable",
-        "mergeable_state": "clean",
-        "draft": true,
-        "head": "docs/site-loop-pitch",
-        "base": "main",
-        "head_sha": "ae33e0f147d0eece23132a1223eb06256d02929b"
-      },
-      {
         "number": 265,
         "title": "feat(sim): stand each local cycle somewhere new",
         "kind": "PR",
@@ -1567,8 +1568,8 @@
           "vendor/lr_mate_starter/event_2026-12-05/cell/noise_model.json"
         ],
         "files_complete": true,
-        "mergeability": "conflicting",
-        "mergeable_state": "dirty",
+        "mergeability": "unknown",
+        "mergeable_state": "unknown",
         "draft": true,
         "head": "feat/arm-landing",
         "base": "main",
@@ -1615,8 +1616,8 @@
           "tests/test_sim2real.py"
         ],
         "files_complete": true,
-        "mergeability": "mergeable",
-        "mergeable_state": "clean",
+        "mergeability": "unknown",
+        "mergeable_state": "unknown",
         "draft": true,
         "head": "explore/imagegen-sim2real",
         "base": "main",
@@ -1665,8 +1666,8 @@
           "tests/test_robot.py"
         ],
         "files_complete": true,
-        "mergeability": "conflicting",
-        "mergeable_state": "dirty",
+        "mergeability": "unknown",
+        "mergeable_state": "unknown",
         "draft": false,
         "head": "feat/vla-planner",
         "base": "main",
@@ -1718,8 +1719,8 @@
           "tests/test_suite.py"
         ],
         "files_complete": true,
-        "mergeability": "conflicting",
-        "mergeable_state": "dirty",
+        "mergeability": "unknown",
+        "mergeable_state": "unknown",
         "draft": false,
         "head": "feat/sim-physics-randomisation",
         "base": "main",
@@ -1770,8 +1771,8 @@
           "tests/test_teaching_candidates.py"
         ],
         "files_complete": true,
-        "mergeability": "conflicting",
-        "mergeable_state": "dirty",
+        "mergeability": "unknown",
+        "mergeable_state": "unknown",
         "draft": false,
         "head": "codex/teaching-candidates",
         "base": "main",
@@ -1805,8 +1806,8 @@
           "site/public/timeline.json"
         ],
         "files_complete": true,
-        "mergeability": "mergeable",
-        "mergeable_state": "clean",
+        "mergeability": "unknown",
+        "mergeable_state": "unknown",
         "draft": true,
         "head": "feat/timeline-readable",
         "base": "main",
@@ -1909,8 +1910,8 @@
           "tests/test_stack.py"
         ],
         "files_complete": true,
-        "mergeability": "conflicting",
-        "mergeable_state": "dirty",
+        "mergeability": "unknown",
+        "mergeable_state": "unknown",
         "draft": true,
         "head": "reseat-parallel",
         "base": "main",
@@ -1938,8 +1939,8 @@
           "calibration/robot.json"
         ],
         "files_complete": true,
-        "mergeability": "mergeable",
-        "mergeable_state": "clean",
+        "mergeability": "unknown",
+        "mergeable_state": "unknown",
         "draft": true,
         "head": "data/spots-follow-sheet",
         "base": "main",
@@ -1990,8 +1991,8 @@
           "tests/test_sim.py"
         ],
         "files_complete": true,
-        "mergeability": "mergeable",
-        "mergeable_state": "clean",
+        "mergeability": "unknown",
+        "mergeable_state": "unknown",
         "draft": false,
         "head": "codex/sorting-rgb",
         "base": "main",
@@ -2033,8 +2034,8 @@
           "tests/test_bandit.py"
         ],
         "files_complete": true,
-        "mergeability": "conflicting",
-        "mergeable_state": "dirty",
+        "mergeability": "unknown",
+        "mergeable_state": "unknown",
         "draft": false,
         "head": "feat/rl-place-penalty",
         "base": "main",
@@ -2107,8 +2108,8 @@
           "sim/rl.py"
         ],
         "files_complete": true,
-        "mergeability": "mergeable",
-        "mergeable_state": "clean",
+        "mergeability": "unknown",
+        "mergeable_state": "unknown",
         "draft": true,
         "head": "explore/153-near-miss-margins",
         "base": "main",
@@ -2154,8 +2155,8 @@
           "tests/test_reliability.py"
         ],
         "files_complete": true,
-        "mergeability": "conflicting",
-        "mergeable_state": "dirty",
+        "mergeability": "unknown",
+        "mergeable_state": "unknown",
         "draft": false,
         "head": "explore/152-honest-nines",
         "base": "main",
@@ -2183,8 +2184,8 @@
           "tests/test_stack.py"
         ],
         "files_complete": true,
-        "mergeability": "conflicting",
-        "mergeable_state": "dirty",
+        "mergeability": "unknown",
+        "mergeable_state": "unknown",
         "draft": true,
         "head": "fix/aim-at-brick-below",
         "base": "main",
@@ -2223,8 +2224,8 @@
           "tests/test_stack.py"
         ],
         "files_complete": true,
-        "mergeability": "conflicting",
-        "mergeable_state": "dirty",
+        "mergeability": "unknown",
+        "mergeable_state": "unknown",
         "draft": false,
         "head": "fix/place-turns-with-grip",
         "base": "main",
@@ -2475,8 +2476,8 @@
           "tests/test_sync_sim.py"
         ],
         "files_complete": true,
-        "mergeability": "conflicting",
-        "mergeable_state": "dirty",
+        "mergeability": "unknown",
+        "mergeable_state": "unknown",
         "draft": false,
         "head": "feat/alloy-delivery-audit",
         "base": "main",
@@ -2525,8 +2526,8 @@
           "tests/test_stack.py"
         ],
         "files_complete": true,
-        "mergeability": "conflicting",
-        "mergeable_state": "dirty",
+        "mergeability": "unknown",
+        "mergeable_state": "unknown",
         "draft": false,
         "head": "feat/collision-guard",
         "base": "main",
@@ -2869,8 +2870,8 @@
           "vendor/lr_mate_starter/event_2026-12-05/arm_log_midday/realarm_runs/README.md"
         ],
         "files_complete": true,
-        "mergeability": "conflicting",
-        "mergeable_state": "dirty",
+        "mergeability": "unknown",
+        "mergeable_state": "unknown",
         "draft": true,
         "head": "data/arm-log-2026-12-05",
         "base": "main",
@@ -2936,8 +2937,8 @@
           "vendor/lr_mate_starter/event_2026-12-05/buildloop/tests/test_buildloop_perception.py"
         ],
         "files_complete": true,
-        "mergeability": "mergeable",
-        "mergeable_state": "clean",
+        "mergeability": "unknown",
+        "mergeable_state": "unknown",
         "draft": true,
         "head": "feat/buildloop-kit",
         "base": "main",
@@ -2979,8 +2980,8 @@
           "tests/test_reliability.py"
         ],
         "files_complete": true,
-        "mergeability": "conflicting",
-        "mergeable_state": "dirty",
+        "mergeability": "unknown",
+        "mergeable_state": "unknown",
         "draft": true,
         "head": "micah/issue-42-reliability-dashboard",
         "base": "main",
@@ -3023,8 +3024,8 @@
           "tests/test_stack.py"
         ],
         "files_complete": true,
-        "mergeability": "conflicting",
-        "mergeable_state": "dirty",
+        "mergeability": "unknown",
+        "mergeable_state": "unknown",
         "draft": true,
         "head": "fix/stack-aim-park",
         "base": "main",
@@ -3083,8 +3084,8 @@
           "tests/test_stack.py"
         ],
         "files_complete": true,
-        "mergeability": "conflicting",
-        "mergeable_state": "dirty",
+        "mergeability": "unknown",
+        "mergeable_state": "unknown",
         "draft": true,
         "head": "feat/camera-correction-loop",
         "base": "main",
@@ -3120,8 +3121,8 @@
           "vendor/lr_mate_starter/python/robot_client.py"
         ],
         "files_complete": true,
-        "mergeability": "conflicting",
-        "mergeable_state": "dirty",
+        "mergeability": "unknown",
+        "mergeable_state": "unknown",
         "draft": true,
         "head": "fix/read-back-target-registers",
         "base": "main",
@@ -3129,6 +3130,65 @@
       }
     ],
     "recent": [
+      {
+        "number": 285,
+        "title": "data: policy v18, pick corrections from photoreal sim and real attempts",
+        "kind": "PR",
+        "url": "https://github.com/coopawhite/robot-loop/pull/285",
+        "author": "Hommus",
+        "assignees": [],
+        "labels": [
+          "stream:learning"
+        ],
+        "state": "merged",
+        "created_at": "2026-12-05T08:18:33Z",
+        "updated_at": "2026-12-05T08:19:06Z",
+        "closed_at": "2026-12-05T08:19:01Z",
+        "merged_at": "2026-12-05T08:19:01Z",
+        "summary": "Adds only `policies/v18.json`, so it's safe during the demo freeze. It follows v17 (#284), and the pipeline is #279. - **Trained on:** the 638 b0 photoreal-relabelled sim attempts plus all 235 real-arm attempts in R2 (`local:robot=235, local:sim/photoreal=638`). `train` weights real attempts at 1 and sim at 0.2. Picks only (`--picks-only`), so places stay at v0's zero. Base v0. - **Corrections:** khaki pick (-0.79, -…",
+        "references": [
+          279,
+          284
+        ],
+        "requested_mentions": [],
+        "files": [],
+        "files_complete": true,
+        "mergeability": "unknown",
+        "mergeable_state": "unknown",
+        "draft": false,
+        "head": "data/policy-v18",
+        "base": "main",
+        "head_sha": "9e8b934f7caf39183ac43032f5a88031c530d670"
+      },
+      {
+        "number": 284,
+        "title": "data: policy v17, pick corrections from photoreal sim frames",
+        "kind": "PR",
+        "url": "https://github.com/coopawhite/robot-loop/pull/284",
+        "author": "Hommus",
+        "assignees": [],
+        "labels": [
+          "stream:learning"
+        ],
+        "state": "merged",
+        "created_at": "2026-12-05T08:15:36Z",
+        "updated_at": "2026-12-05T08:15:53Z",
+        "closed_at": "2026-12-05T08:15:46Z",
+        "merged_at": "2026-12-05T08:15:46Z",
+        "summary": "Adds only `policies/v17.json`, so it's safe during the demo freeze. The pipeline that made it is #279. - **Trained on:** 638 sim attempts relabelled from `look` on b0 composite frames. Each frame is the sim's sheet and bricks pasted over a real webcam frame, recoloured to real brick statistics. Picks only (`--picks-only`); places stay at v0's zero. - **Corrections:** khaki pick (-0.37, -3.56) mm, yellow pick (-0.81, …",
+        "references": [
+          279
+        ],
+        "requested_mentions": [],
+        "files": [],
+        "files_complete": true,
+        "mergeability": "unknown",
+        "mergeable_state": "unknown",
+        "draft": false,
+        "head": "data/policy-v17",
+        "base": "main",
+        "head_sha": "3062f6b6c88b0e3284ff3a5ca40f663c4c340800"
+      },
       {
         "number": 280,
         "title": "fix(arm): trust the record, see khaki towers, and push 3 mm onto a brick",
@@ -8848,6 +8908,15 @@
     "comments": [
       {
         "kind": "Issue/PR comment",
+        "number": 279,
+        "author": "Hommus",
+        "url": "https://github.com/coopawhite/robot-loop/pull/279#issuecomment-7434734378",
+        "summary": "Regression suite for v17 against incumbent 14 is running on Antioch session ses-0DJ76KRMVHPBS2H5M11R51V4KG. The gate verdict will follow. - seed 12 seeded: https://console.antioch.com/scenarios/11d3f3cc1ad8413e944088ba2a3dd71e?org_id=org_HnzN6KJUhcYpReO2 - seed 12 real: https://console.antioch.com/scenarios/a1933009376b442d928ccadaab73abc3?org_id=org_HnzN6KJUhcYpReO2 - seed 13 seeded: https://console.antioch.com/scen…",
+        "created_at": "2026-12-05T08:14:55Z",
+        "updated_at": "2026-12-05T08:14:55Z"
+      },
+      {
+        "kind": "Issue/PR comment",
         "number": 167,
         "author": "SamualAllan",
         "url": "https://github.com/coopawhite/robot-loop/pull/167#issuecomment-7434163242",
@@ -9736,19 +9805,31 @@
         "summary": "First short training result: coefficient 1.0 finished first (scheduler order differs from submission order), run 0a4058f9e2324445800390524b3e29b1 at 9027d99. All 640 training episodes and 100 test episodes/policy completed. Test v0 placed 94/100 vs network 71/100; network per-level 32/32,17/23,12/22,10/23 vs v0 32/32,19/23,22/22,21/23. Network failures: 21 not_seated,8 dropped. Improvement check failed; artifact-size…",
         "created_at": "2026-12-05T06:03:53Z",
         "updated_at": "2026-12-05T06:03:53Z"
+      }
+    ],
+    "comment_count": 676,
+    "activity": [
+      {
+        "kind": "PR opened",
+        "author": "Hommus",
+        "timestamp": "2026-12-05T08:18:33Z",
+        "summary": "#285 data: policy v18, pick corrections from photoreal sim and real attempts",
+        "url": "https://github.com/coopawhite/robot-loop/pull/285"
+      },
+      {
+        "kind": "PR opened",
+        "author": "Hommus",
+        "timestamp": "2026-12-05T08:15:36Z",
+        "summary": "#284 data: policy v17, pick corrections from photoreal sim frames",
+        "url": "https://github.com/coopawhite/robot-loop/pull/284"
       },
       {
         "kind": "Issue/PR comment",
-        "number": 83,
-        "author": "coopawhite",
-        "url": "https://github.com/coopawhite/robot-loop/issues/83#issuecomment-7433075794",
-        "summary": "**v15 for the real arm (#240).** It has one correction: the khaki pick at (−3.8, −7.9) mm. Every other correction is 0. I wrote it from all 56 real stack and unstack attempts in R2, leaving out reset steps, without running `train`. **The pick correction clears the noise bar.** - On small wrist turns, the 11 khaki steps that picked at about (−4, −8) (v7, v9, v10 and v12) all placed. v15's number is their mean. - The k…",
-        "created_at": "2026-12-05T06:03:50Z",
-        "updated_at": "2026-12-05T06:03:50Z"
-      }
-    ],
-    "comment_count": 675,
-    "activity": [
+        "author": "Hommus",
+        "timestamp": "2026-12-05T08:14:55Z",
+        "summary": "Regression suite for v17 against incumbent 14 is running on Antioch session ses-0DJ76KRMVHPBS2H5M11R51V4KG. The gate verdict will follow. - seed 12 seeded: https://console.antioch.com/scenarios/11d3f3cc1ad8413e944088ba2a3dd71e?org_id=org_HnzN6KJUhcYpReO2 - seed 12 real: https://console.antioch.com/scenarios/a1933009376b442d928ccadaab73abc3?org_id=org_HnzN6KJUhcYpReO2 - seed 13 seeded: https://console.antioch.com/scen…",
+        "url": "https://github.com/coopawhite/robot-loop/pull/279#issuecomment-7434734378"
+      },
       {
         "kind": "PR opened",
         "author": "Hommus",
@@ -10427,27 +10508,6 @@
         "timestamp": "2026-12-05T06:23:39Z",
         "summary": "#249 feat: publish every training-bank attempt from triage and the suite",
         "url": "https://github.com/coopawhite/robot-loop/pull/249"
-      },
-      {
-        "kind": "Issue/PR comment",
-        "author": "SamualAllan",
-        "timestamp": "2026-12-05T06:23:14Z",
-        "summary": "Penalty=1 full-stack archive/log SHA256 verified (100 MCAPs,400 images; archive 66e1397bd24bb4c8555b4d938c05c756c1b6221b4e7a72772c2d8c458061bb65). All cycles completed. Stack placements by level: network 10/10,5/12,2/5,2/2 vs v0 10/10,8/10,7/8,7/7. The network has 2 dropped + 2 not_lifted + 3 not_seated attempts at level 1 and 3 not_seated at level 2; the denominator 12 includes retries, not 12 towers. All attempted …",
-        "url": "https://github.com/coopawhite/robot-loop/issues/54#issuecomment-7433312480"
-      },
-      {
-        "kind": "PR opened",
-        "author": "Hommus",
-        "timestamp": "2026-12-05T06:22:55Z",
-        "summary": "#248 feat(triage): memory of earlier rounds and suite verdicts",
-        "url": "https://github.com/coopawhite/robot-loop/pull/248"
-      },
-      {
-        "kind": "Issue/PR comment",
-        "author": "Hommus",
-        "timestamp": "2026-12-05T06:22:22Z",
-        "summary": "The fresh current-main compatibility run with the (x,y) noise pair has completed: https://console.antioch.com/scenarios/b957a1aee0e24090ba1c4b2015118210?org_id=org_HnzN6KJUhcYpReO2 . Independent final containment is 1/4 for v0 and 3/4 for the experimental correction; both observed and true full-cycle verdicts remained outside_zone. Twelve original JPEGs and signed-by-content hashes are archived in #228 under docs/res…",
-        "url": "https://github.com/coopawhite/robot-loop/pull/212#issuecomment-7433301700"
       }
     ],
     "overlaps": [
@@ -14238,6 +14298,8 @@
           258
         ],
         "prs": [
+          285,
+          284,
           279,
           274,
           275,
