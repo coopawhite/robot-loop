@@ -42,7 +42,7 @@ scoop install fnox
 $env:FNOX_AGE_KEY_FILE = "$env:USERPROFILE\.ssh\id_ed25519"
 ```
 
-`mise use -g fnox` installs the same program on either system. Add `ALLOY_API_KEY` from Alloy's Data → API keys page. With that key set, each attempt is written to R2 and pushed to Alloy.
+`mise use -g fnox` installs the same program on either system. Commands that publish or query read `fnox.toml`, including `ALLOY_API_KEY`. With that key set, each attempt is written to R2 and pushed to Alloy.
 
 ## Run the loop on your laptop
 
@@ -67,7 +67,7 @@ The lens starts as the C920's published one. If `camera_pose` reports the marker
 ## Run the real arm (Alastair only)
 
 ```bash
-uv run --env-file .env python -m robot_loop.cmd.run_robot --policy policies/v0.json --suite test \
+uv run python -m robot_loop.cmd.run_robot --policy policies/v0.json --suite test \
   --address 192.168.1.10 --calibration calibration/robot.json --cameras 0,1 --auto
 ```
 
@@ -78,7 +78,7 @@ uv run --env-file .env python -m robot_loop.cmd.run_robot --policy policies/v0.j
 ```bash
 uv run antioch scenario run lrmate_model_check lrmate_touch_moves lrmate_pick_place --no-stream
 uv run antioch scenario run lrmate_batch --set attempts=200 --no-stream --timeout 1h
-uv run --env-file .env python -m robot_loop.cmd.sync_sim RUN_ID      # the batch's bundles to R2, its rows to runs/sim/
+uv run python -m robot_loop.cmd.sync_sim RUN_ID      # the batch's bundles to R2 and Alloy, its rows to runs/sim/
 ```
 
 `lrmate_batch` runs `robot_loop.application.attempt.attempt` through the simulated arm with a random block, colour, pose, light, camera pose and a hidden camera error, at about 1.7 s an attempt. It saves every attempt's bundle in the run's `bundles.tar.gz`; R2 credentials stay on your laptop because Antioch's secrets are shared with every team.

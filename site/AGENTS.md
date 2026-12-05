@@ -20,7 +20,7 @@ The team site, a Cloudflare Worker at https://robot-loop-plan.cooperjwhite0.work
 
 ## Rules
 
-- Deploy with `site/deploy.sh` after a change that should go live. `uv run --env-file .env python -m robot_loop.cmd.measurements` prints what the form saved.
+- Deploy with `site/deploy.sh` after a change that should go live. `uv run python -m robot_loop.cmd.measurements` prints what the form saved.
 - A change to the team process updates `public/index.html`, the root `AGENTS.md` and `docs/workstreams/README.md` together.
 
 ## Shared roadmap and activity
@@ -29,6 +29,6 @@ People use https://robot-loop-plan.cooperjwhite0.workers.dev/dashboard/. Agents 
 
 - `.github/workflows/dashboard.yml` collects every five minutes, on dashboard changes merged to `main`, or with `gh workflow run dashboard.yml`. It publishes only `data.json` to the `dashboard-data` branch using the repository's Actions token. No Cloudflare secret is needed for snapshot updates.
 - Deploy UI changes from reviewed `main` with `site/deploy.sh`. Verify `/dashboard/`, its assets, and the linked JSON after deployment. The site link and the snapshot have independent deployment/collection timestamps.
-- Keep generated `public/dashboard/data.json`, `.collect.lock` and `dashboard-preview.png` out of `main`. Never put credentials in the browser or the published snapshot.
+- Keep generated `public/dashboard/data.json`, `.collect.lock` and `dashboard-preview.png` out of `main`. `public/.assetsignore` also excludes local snapshots and locks from deployment. Never put credentials in the browser or the published snapshot.
 - Local Linux preview: `python3 site/dashboard.py collect`, then `python3 site/dashboard.py serve --port 8765`; open `http://127.0.0.1:8765/?source=local`.
 - Checks: `uv run pytest -q`, `uv run ruff check .`, and optionally `python3 site/dashboard_browser_check.py` after collection when Firefox is installed. The browser check uses a temporary server/profile and saves `site/dashboard-preview.png`.

@@ -343,7 +343,7 @@ footer{color:var(--mute);font-size:14px}
 <li>Write <code>calibration/robot.json</code> from the example: the marker sheet's offset and rotation from the arm, the real limit box, and the drop spots.</li>
 <li>Check that a positive wrist angle in the run script turns the same way as R[15] on the arm.</li>
 <li>Tune the block colour ranges in <code>robot_loop/adapters/robot/vision.py</code> on real webcam frames, or swap in his own vision function in its one place.</li>
-<li>Start <code>uv run --env-file .env python -m robot_loop.cmd.run_robot --address 192.168.1.10 --auto</code> himself once the table is reset, with the e-stop in reach. Creating <code>runs/robot/STOP</code> ends the run after the current attempt.</li>
+<li>Start <code>uv run python -m robot_loop.cmd.run_robot --address 192.168.1.10 --auto</code> himself once the table is reset, with the e-stop in reach. Creating <code>runs/robot/STOP</code> ends the run after the current attempt.</li>
 </ul>
 </div>
 </section>

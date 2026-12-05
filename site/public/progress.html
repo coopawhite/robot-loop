@@ -101,7 +101,7 @@ function render(notes,gh){
  $('stage').textContent=`Stage ${notes.stage} of ${notes.stages.length}: ${notes.stages[notes.stage-1]}`;
  $('stages').innerHTML=notes.stages.map((s,i)=>`<li class="${i+1<notes.stage?'done':i+1===notes.stage?'now':''}"><b>Stage ${i+1}</b>${esc(s)}</li>`).join('');
  if(!gh)return;
- const items=gh.items,open=items.filter(it=>it.state==='open'),today=day(Date.now());
+ const items=gh.pages.flatMap(p=>p.items),open=items.filter(it=>it.state==='open'),today=day(Date.now());
  $('merged').textContent=items.filter(it=>it.pull_request?.merged_at&&day(it.pull_request.merged_at)===today).length;
  $('prs').textContent=open.filter(it=>it.pull_request).length;
  $('issues').textContent=open.filter(it=>!it.pull_request).length;
@@ -114,13 +114,19 @@ function render(notes,gh){
 
 async function load(){
  const notes=await fetch('progress.json',{cache:'no-cache'}).then(r=>r.json());
- let gh=JSON.parse(localStorage.getItem('progress-gh')||'null');
+ let gh=JSON.parse(localStorage.getItem('progress-gh-pages')||'null');
  try{
-  const r=await fetch(API,{headers:gh?{'If-None-Match':gh.etag}:{}});
-  if(r.status===200)gh={items:(await r.json()).map(({number,title,state,labels,pull_request})=>({number,title,state,labels:labels.map(({name})=>({name})),pull_request:pull_request&&{merged_at:pull_request.merged_at}})),etag:r.headers.get('ETag'),at:Date.now()};
-  else if(r.status===304)gh.at=Date.now();
-  else throw r.status;
-  localStorage.setItem('progress-gh',JSON.stringify(gh));
+  const pages=[];
+  for(let n=1;;n++){
+   const prev=gh?.pages[n-1];
+   const r=await fetch(`${API}&page=${n}`,{headers:prev?{'If-None-Match':prev.etag}:{}});
+   if(r.status===200)pages.push({etag:r.headers.get('ETag'),items:(await r.json()).map(({number,title,state,labels,pull_request})=>({number,title,state,labels:labels.map(({name})=>({name})),pull_request:pull_request&&{merged_at:pull_request.merged_at}}))});
+   else if(r.status===304)pages.push(prev);
+   else throw r.status;
+   if(pages[n-1].items.length<100)break;
+  }
+  gh={pages,at:Date.now()};
+  localStorage.setItem('progress-gh-pages',JSON.stringify(gh));
  }catch{if(gh)gh.stale=true}
  render(notes,gh);
  if(!gh)$('stamp').textContent='GitHub did not answer. Trying again in a few minutes.';

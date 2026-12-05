@@ -28,13 +28,15 @@ Every command here is one line, runs from `~/robot-loop` in PowerShell, and work
 
 Give Alastair this command, with the policy, suite and cycles filled in:
 
-`uv run --env-file .env python -m robot_loop.cmd.run_robot --policy policies/vN.json --suite learn --n 5 --task stack --auto --address 192.168.1.10 --calibration calibration/robot.json --cameras 1,2`
+`uv run python -m robot_loop.cmd.run_robot --policy policies/vN.json --suite learn --n 5 --task stack --auto --address 192.168.1.10 --calibration calibration/robot.json --cameras 1,2`
 
 It asks once for Enter to start, then prints one line per step with its level, brick and outcome. Before each step it checks that the controller is ready. It moves the empty cup to the park pose after every step, before the cameras look.
 
-The cameras report every top at a whole brick's height, so a brick left on its studs is judged `placed` and the next brick goes on top of it. Ask Alastair to watch each brick land. If one isn't sitting flat, create the stop file, and after the run label that step with `uv run --env-file .env python -m robot_loop.cmd.relabel ID place_offset --by operator --outcome not_seated --from r2`, taking the ID from the end of that step's `published raw/robot/DATE/ID/` line.
+The cameras report every top at a whole brick's height, so a brick left on its studs is judged `placed` and the next brick goes on top of it. Ask Alastair to watch each brick land. If one isn't sitting flat, create the stop file, and after the run label that step with `uv run python -m robot_loop.cmd.relabel ID place_offset --by operator --outcome not_seated --from r2`, taking the ID from the end of that step's `published raw/robot/DATE/ID/` line.
 
 It pauses and asks for a reset in three cases: when the controller needs attention, when the tower or the next brick isn't where the step needs it, and after three steps in a row fail. For a reset, he takes any part tower down by hand, stands the four bricks on the free spots again, and presses Enter. The next cycle then starts from an empty stack spot. Typing `q` ends the run.
+
+When a camera gives no picture of the sheet, the run prints `Camera problem:` with the camera's name and looks again three times, 2 s apart. If the camera is still out, the run stops with `Stopped:`. If the arm moved during that step, the run says so, and the cup may still hold a brick: Alastair runs `CUP_OFF.bat` from the arm kit to release it. The moves of an unjudged step are in `runs/robot/interrupted.jsonl`. Check that camera's cable and view, then start the run again.
 
 ## While it runs
 
@@ -44,6 +46,6 @@ It pauses and asks for a reset in three cases: when the controller needs attenti
 ## After the run
 
 1. Delete the stop file with `uv run python -c "import pathlib; pathlib.Path('runs/robot/STOP').unlink(missing_ok=True)"`.
-2. If any upload failed, run `uv run --env-file .env python -m robot_loop.cmd.upload_bundles runs/robot/telemetry` once the internet is back.
-3. Run `uv run --env-file .env python -m robot_loop.cmd.report --from r2 --since START` and read him the `robot` rows: the stack rate per policy version and the steps placed at each level.
-4. Comment on the stack issue with these: the policy file, the suite, the cycles, the stack rate, the main failure causes, and that the steps are in R2. The learning owner then trains the next version with `uv run --env-file .env python -m robot_loop.cmd.train --from r2 --since START`. Training reads R2, because the tables only carry the stack columns once #17's stream rebuild has run.
+2. If any upload failed, run `uv run python -m robot_loop.cmd.upload_bundles runs/robot/telemetry` once the internet is back.
+3. Run `uv run python -m robot_loop.cmd.report --from r2 --since START` and read him the `robot` rows: the stack rate per policy version and the steps placed at each level.
+4. Comment on the stack issue with these: the policy file, the suite, the cycles, the stack rate, the main failure causes, and that the steps are in R2. The learning owner then trains the next version with `uv run python -m robot_loop.cmd.train --from r2 --since START`. Training reads R2, because the tables only carry the stack columns once #17's stream rebuild has run.

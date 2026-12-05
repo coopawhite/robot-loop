@@ -1,8 +1,14 @@
 """Publishing bundles to a sink, each manifest last because its arrival marks the bundle complete."""
 
+import logging
+import queue
+import threading
+
 from robot_loop.domain.bundle import Telemetry, files, label_files
 from robot_loop.domain.model import Episode, Label
 from robot_loop.ports import TelemetrySink
+
+log = logging.getLogger(__name__)
 
 
 def publish(sink: TelemetrySink, bundle: list[tuple[str, bytes, str]]) -> str:
@@ -20,10 +26,11 @@ def publish_label(sink: TelemetrySink, ep: Episode, label: Label) -> str:
 
 
 class Fanout:
-    """Delivers each whole bundle to every sink, and still tries the rest when one fails."""
+    """Delivers each whole bundle to the first sink, which must succeed, and then to the rest, whose failures are logged."""
 
     def __init__(self, sinks):
         self.sinks = tuple(sinks)
+        self.primary = self.sinks[0]
         self._pending = []
 
     def put(self, key, body, content_type):
@@ -32,15 +39,54 @@ class Fanout:
             return
         bundle = self._pending
         self._pending = []
-        errors = []
         for sink in self.sinks:
             try:
                 for item in bundle:
                     sink.put(*item)
-            except Exception as e:  # noqa: BLE001 - one sink must not block the others
-                errors.append(e)
-        if errors:
-            raise errors[0]
+            except Exception as e:
+                if sink is self.primary:
+                    raise
+                log.warning("%s failed for %s: %r", type(sink).__name__, key, e)
+
+
+class Later:
+    """Runs fn(files, episode_id) on a background thread, in order, from a queue that drops what does not fit."""
+
+    def __init__(self, fn, size: int = 8):
+        self._fn = fn
+        self._queue = queue.Queue(size)
+        self._current = None
+        self._closing = threading.Event()
+        self._thread = threading.Thread(target=self._work, daemon=True)
+        self._thread.start()
+
+    def __call__(self, files, episode_id: str) -> None:
+        try:
+            self._queue.put_nowait((files, episode_id))
+        except queue.Full:
+            log.warning("Dropped episode %s: the background queue is full", episode_id)
+
+    def close(self, timeout: float) -> None:
+        """Waits up to timeout seconds for the queued calls to finish, then logs the episodes still unsent."""
+        self._closing.set()
+        self._thread.join(timeout)
+        unsent = [self._current, *self._queue.queue]
+        if ids := [job[1] for job in unsent if job]:
+            log.warning("Episodes still unsent after %ss: %s", timeout, ", ".join(ids))
+
+    def _work(self):
+        while True:
+            try:
+                self._current = self._queue.get(timeout=0.1)
+            except queue.Empty:
+                if self._closing.is_set():
+                    return
+                continue
+            try:
+                self._fn(*self._current)
+            except Exception as e:  # noqa: BLE001 - a failed call must not stop the next
+                log.warning("Episode %s failed: %r", self._current[1], e)
+            self._current = None
 
 
 def publish_or_keep(
@@ -51,5 +97,6 @@ def publish_or_keep(
         try:
             return publish_telemetry(remote, t)
         except Exception as e:  # noqa: BLE001 - any upload failure falls back to the local sink
-            say(f"  upload failed ({type(e).__name__}); saved locally instead")
+            name = type(getattr(remote, "primary", remote)).__name__
+            say(f"  {name} upload failed ({type(e).__name__}); saved locally instead")
     return publish_telemetry(local, t)

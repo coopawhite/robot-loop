@@ -1,13 +1,14 @@
 """Runs one read-only SQL query against the robot tables and prints the rows.
 
-    uv run --env-file .env python -m robot_loop.cmd.query "SELECT outcome, count(*) AS n FROM robot.episodes GROUP BY outcome"
-    uv run --env-file .env python -m robot_loop.cmd.query --json "SELECT * FROM robot.reviews LIMIT 5"
+    uv run python -m robot_loop.cmd.query "SELECT outcome, count(*) AS n FROM robot.episodes GROUP BY outcome"
+    uv run python -m robot_loop.cmd.query --json "SELECT * FROM robot.reviews LIMIT 5"
 """
 
 import argparse
 import json
 
 from robot_loop.adapters.basin import BasinReader
+from robot_loop.cmd import wiring
 
 
 def table(rows: list[dict]) -> str:
@@ -25,6 +26,7 @@ def main():
     ap.add_argument("sql")
     ap.add_argument("--json", action="store_true")
     a = ap.parse_args()
+    wiring.load_env()
     rows = BasinReader().query(a.sql)
     print(json.dumps(rows, indent=2, default=str) if a.json else table(rows))
 

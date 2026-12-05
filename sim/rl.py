@@ -140,9 +140,10 @@ def rl_stack_eval(
     policy: str = antioch.param(
         "policies/v1.json", description="The network policy file to compare with version 0, or 'untrained'"
     ),
+    tables: str = antioch.param("", description="Comma-separated table policy files to compare as well, such as policies/v3.json"),
     speed: float = antioch.param(5.0, ge=0.5, le=10.0, description="Move speed as a multiple of 100 mm/s"),
 ) -> None:
-    """The full arm builds towers with version 0 and with the network policy, each cycle from the same layout and camera error."""
+    """The full arm builds towers with version 0, any table policies and the network policy, each cycle from the same layout and camera error."""
     import random
     from collections import defaultdict
     from pathlib import Path
@@ -164,7 +165,11 @@ def rl_stack_eval(
         if policy == "untrained"
         else net_policy.load(policy)
     )
-    versions = {"version_0": Policy(version=0), f"version_{net.version}": net}
+    versions = {"version_0": Policy(version=0)}
+    for path in filter(None, (t.strip() for t in tables.split(","))):
+        table = local.load_policy(path)
+        versions[f"json_v{table.version}"] = table
+    versions[f"net_v{net.version}"] = net
     episodes = {name: [] for name in versions}
     for cycle in range(cycles):
         for name, p in versions.items():
@@ -196,8 +201,8 @@ def rl_stack_eval(
             "placed_by_level": {k: f"{sum(r)}/{len(r)}" for k, r in sorted(by_level.items())},
         }
     run.add_results(results)
-    zero, trained = results["version_0"], results[f"version_{net.version}"]
-    run.check("both versions run every cycle", zero["stack_runs"] == trained["stack_runs"] == cycles)
+    zero, trained = results["version_0"], results[f"net_v{net.version}"]
+    run.check("every version runs every cycle", all(r["stack_runs"] == cycles for r in results.values()))
     run.check(
         "the network policy stacks at least as often as version 0",
         trained["stack_rate"] >= zero["stack_rate"],
