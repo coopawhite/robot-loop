@@ -205,9 +205,18 @@ def test_plan_turns_the_wrist_by_half_a_turn_to_stay_within_90_degrees(seen, cor
     assert [m[4] for m in moves] == pytest.approx([angle] * len(moves))
 
 
-@pytest.mark.parametrize(("press", "seat", "pushes"), [(0.0, 0.0, []), (0.0, 2.0, [190.0]), (4.0, 2.0, [186.0])])
-def test_plan_pushes_the_placed_brick_below_its_place_height_only_when_the_policy_seats(press, seat, pushes):
-    target, place = Target(-200, 440, surface=153.6), Correction(press=press)
+@pytest.mark.parametrize(
+    ("surface", "press", "seat", "pushes"),
+    [
+        (0.0, 0.0, 0.0, []),
+        (0.0, 0.0, 2.0, [36.4]),
+        (153.6, 0.0, 0.0, [192.0]),
+        (153.6, 0.0, 2.0, [190.0]),
+        (153.6, 4.0, 2.0, [186.0]),
+    ],
+)
+def test_plan_pushes_the_placed_brick_seat_below_its_place_height_when_dropped_or_seated(surface, press, seat, pushes):
+    target, place = Target(-200, 440, surface=surface), Correction(press=press)
     moves = plan(brick(YELLOW, 0, 280, 38.4), target, 38.4, Correction(), place, 50, 230, seat)
     let_go = [m[3] for m in moves].index(CUP_LET_GO)
     after = moves[let_go + 1:-1]
