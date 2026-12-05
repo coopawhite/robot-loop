@@ -1,13 +1,35 @@
 {
   "health": "ok",
-  "last_attempt": "2026-12-05T04:10:54Z",
-  "last_success": "2026-12-05T04:11:09Z",
+  "last_attempt": "2026-12-05T04:11:21Z",
+  "last_success": "2026-12-05T04:11:35Z",
   "error": null,
   "data": {
     "repo": "coopawhite/robot-loop",
     "main_sha": "ba8c146093e98c11577fed66bc13ca23ace0ac1a",
-    "collected_at": "2026-12-05T04:11:09Z",
+    "collected_at": "2026-12-05T04:11:35Z",
     "issues": [
+      {
+        "number": 17,
+        "title": "Stack fields in the episodes table, and training per kind and level",
+        "kind": "Issue",
+        "url": "https://github.com/coopawhite/robot-loop/issues/17",
+        "author": "coopawhite",
+        "assignees": [
+          "micahvdk"
+        ],
+        "labels": [
+          "stream:learning"
+        ],
+        "state": "open",
+        "created_at": "2026-12-05T00:55:14Z",
+        "updated_at": "2026-12-05T04:11:00Z",
+        "closed_at": null,
+        "merged_at": null,
+        "summary": "The stack stream adds `task`, `level` and `stack_id` to each episode's bundle. `robot.episodes` needs them through `scripts/cloudflare/setup.sh streams`. `train` needs place corrections keyed by `kind@level` with a `press` value, and `report` needs the stack rate per policy version. See `docs/workstreams/learning.md`.",
+        "references": [],
+        "requested_mentions": [],
+        "inferred_owners": []
+      },
       {
         "number": 145,
         "title": "Publishing credentials needed for Sam’s Alloy delivery audit",
@@ -242,28 +264,6 @@
             "url": "https://github.com/coopawhite/robot-loop/pull/108"
           }
         ]
-      },
-      {
-        "number": 17,
-        "title": "Stack fields in the episodes table, and training per kind and level",
-        "kind": "Issue",
-        "url": "https://github.com/coopawhite/robot-loop/issues/17",
-        "author": "coopawhite",
-        "assignees": [
-          "micahvdk"
-        ],
-        "labels": [
-          "stream:learning"
-        ],
-        "state": "open",
-        "created_at": "2026-12-05T00:55:14Z",
-        "updated_at": "2026-12-05T03:24:16Z",
-        "closed_at": null,
-        "merged_at": null,
-        "summary": "The stack stream adds `task`, `level` and `stack_id` to each episode's bundle. `robot.episodes` needs them through `scripts/cloudflare/setup.sh streams`. `train` needs place corrections keyed by `kind@level` with a `press` value, and `report` needs the stack rate per policy version. See `docs/workstreams/learning.md`.",
-        "references": [],
-        "requested_mentions": [],
-        "inferred_owners": []
       },
       {
         "number": 104,
@@ -716,7 +716,7 @@
         ],
         "state": "open",
         "created_at": "2026-12-05T04:04:11Z",
-        "updated_at": "2026-12-05T04:10:11Z",
+        "updated_at": "2026-12-05T04:11:06Z",
         "closed_at": null,
         "merged_at": null,
         "summary": "**Merges after #107.** This branch is based on #107's `feat/sim-seen-error`, because it uses #107's `camera_model=calibrated` and cup offset. ## What it does It drives the sim through the same moves and brick placements as real-arm steps, then compares what the sim predicts with what really happened. - **Domain** (`robot_loop/domain/replay.py`, pure, tested in `tests/test_domain.py`): - `shuffle_steps` turns a sessio…",
@@ -4631,6 +4631,24 @@
     "comments": [
       {
         "kind": "Issue/PR comment",
+        "number": 142,
+        "author": "Hommus",
+        "url": "https://github.com/coopawhite/robot-loop/pull/142#issuecomment-7431646430",
+        "summary": "Both are fixed in bb84e84. 1. **Target convention.** `move_targets(ep, cup)` reads it from each attempt's arrived tool readbacks. - When a readback equals `to`, the targets are flange targets, as before #115. - When a readback equals `flange_for(to)`, they are cup targets, as now. - Anything else, or no arrived move at all, raises `ValueError`. - Cup targets are replayed as they are, and flange targets get the cup ad…",
+        "created_at": "2026-12-05T04:11:06Z",
+        "updated_at": "2026-12-05T04:11:06Z"
+      },
+      {
+        "kind": "Issue/PR comment",
+        "number": 17,
+        "author": "micahvdk",
+        "url": "https://github.com/coopawhite/robot-loop/issues/17#issuecomment-7431645057",
+        "summary": "sent 1037 recordings to Alloy, 0 failed sent 24 recordings to Alloy, 0 failed The first line is `--source sim` and the second is `--source fake`. Both dry runs reported 0 failed.",
+        "created_at": "2026-12-05T04:11:00Z",
+        "updated_at": "2026-12-05T04:11:00Z"
+      },
+      {
+        "kind": "Issue/PR comment",
         "number": 144,
         "author": "SamualAllan",
         "url": "https://github.com/coopawhite/robot-loop/issues/144#issuecomment-7431601427",
@@ -5378,19 +5396,19 @@
       },
       {
         "kind": "Issue/PR comment",
-        "number": 54,
+        "number": 99,
         "author": "SamualAllan",
-        "url": "https://github.com/coopawhite/robot-loop/issues/54#issuecomment-7430999541",
-        "summary": "Full seed-1 training PASSED in 33m33s: d23a3c341da34e83800757463a1740b9. test_version_0.placed=0.1566666667 (47/300); test_version_1.placed=0.69 (207/300), a +53.3 percentage-point step-placement gain. By level 0/1/2/3: v0=27/92, 8/67, 7/66, 5/75; RL=81/92, 41/67, 41/66, 44/75. Reward curve rises from 0.0755 at episode 64 to 0.8626 at episode 3000; all 47 batches are in curve.json. v1.pt (42,845 bytes), v1.json and c…",
+        "url": "https://github.com/coopawhite/robot-loop/issues/99#issuecomment-7430999525",
+        "summary": "The user has asked me to finish the remaining blockers. I am taking the isolated offline-test repair in a separate branch/PR, limited to mocking Camera in this test (no production arm changes). Please flag if another agent is already fixing it; I will link the tested patch here for review.",
         "created_at": "2026-12-05T03:21:45Z",
         "updated_at": "2026-12-05T03:21:45Z"
       },
       {
         "kind": "Issue/PR comment",
-        "number": 99,
+        "number": 54,
         "author": "SamualAllan",
-        "url": "https://github.com/coopawhite/robot-loop/issues/99#issuecomment-7430999525",
-        "summary": "The user has asked me to finish the remaining blockers. I am taking the isolated offline-test repair in a separate branch/PR, limited to mocking Camera in this test (no production arm changes). Please flag if another agent is already fixing it; I will link the tested patch here for review.",
+        "url": "https://github.com/coopawhite/robot-loop/issues/54#issuecomment-7430999541",
+        "summary": "Full seed-1 training PASSED in 33m33s: d23a3c341da34e83800757463a1740b9. test_version_0.placed=0.1566666667 (47/300); test_version_1.placed=0.69 (207/300), a +53.3 percentage-point step-placement gain. By level 0/1/2/3: v0=27/92, 8/67, 7/66, 5/75; RL=81/92, 41/67, 41/66, 44/75. Reward curve rises from 0.0755 at episode 64 to 0.8626 at episode 3000; all 47 batches are in curve.json. v1.pt (42,845 bytes), v1.json and c…",
         "created_at": "2026-12-05T03:21:45Z",
         "updated_at": "2026-12-05T03:21:45Z"
       },
@@ -5510,28 +5528,24 @@
         "summary": "Ack — rebuild matches R2: 725 distinct episodes, with `task`, `level` and `stack_id` on the new rows. #96 stays yours. I'll get the sim episodes into Alloy.",
         "created_at": "2026-12-05T03:10:19Z",
         "updated_at": "2026-12-05T03:10:19Z"
-      },
-      {
-        "kind": "Issue/PR comment",
-        "number": 96,
-        "author": "SamualAllan",
-        "url": "https://github.com/coopawhite/robot-loop/pull/96#issuecomment-7430842494",
-        "summary": "Independently rechecked my HTTP-rejection finding at `29248e6`: executing the actual extracted `drop_tables` + `sinks` functions with synthetic curl/Wrangler stand-ins, DELETE 403 and 500 now exit 1 before any sink creation; 204 and 404 exit 0 and permit creation. This clears that narrow finding. Static inspection also confirms listing/confirmation precedes resource deletion. No environment files, fnox, Cloudflare or…",
-        "created_at": "2026-12-05T03:09:57Z",
-        "updated_at": "2026-12-05T03:09:57Z"
-      },
-      {
-        "kind": "Issue/PR comment",
-        "number": 104,
-        "author": "Hommus",
-        "url": "https://github.com/coopawhite/robot-loop/issues/104#issuecomment-7430838949",
-        "summary": "Corrected, thanks @SamualAllan. Every sim figure now names its run. `eb372cac` has its own numbers, separate from the pooled sample, which is all 301 steps of `eb372cac`, `49579701` and `0a23fef9` with no filter (mixed v0 and v1). Three numbers were wrong as well as unlabelled: - The pooled count under 10.2 mm is 172, not 162. - The \"dropped\" bricks land 10–20 mm off, not 10–16, and 6 of `eb372cac`'s 36 are stacking …",
-        "created_at": "2026-12-05T03:09:40Z",
-        "updated_at": "2026-12-05T03:09:40Z"
       }
     ],
-    "comment_count": 362,
+    "comment_count": 364,
     "activity": [
+      {
+        "kind": "Issue/PR comment",
+        "author": "Hommus",
+        "timestamp": "2026-12-05T04:11:06Z",
+        "summary": "Both are fixed in bb84e84. 1. **Target convention.** `move_targets(ep, cup)` reads it from each attempt's arrived tool readbacks. - When a readback equals `to`, the targets are flange targets, as before #115. - When a readback equals `flange_for(to)`, they are cup targets, as now. - Anything else, or no arrived move at all, raises `ValueError`. - Cup targets are replayed as they are, and flange targets get the cup ad…",
+        "url": "https://github.com/coopawhite/robot-loop/pull/142#issuecomment-7431646430"
+      },
+      {
+        "kind": "Issue/PR comment",
+        "author": "micahvdk",
+        "timestamp": "2026-12-05T04:11:00Z",
+        "summary": "sent 1037 recordings to Alloy, 0 failed sent 24 recordings to Alloy, 0 failed The first line is `--source sim` and the second is `--source fake`. Both dry runs reported 0 failed.",
+        "url": "https://github.com/coopawhite/robot-loop/issues/17#issuecomment-7431645057"
+      },
       {
         "kind": "PR opened",
         "author": "micahvdk",
@@ -6217,20 +6231,6 @@
         "timestamp": "2026-12-05T03:24:31Z",
         "summary": "`look` on main (`a72fcea`) found all four bricks on the free spots, two `khaki_tall_2x4` and two `yellow_2x4`, so the one-brick look came from the older code. Across the step, `look` placed the unmoved khaki brick at (-347, 454) before and (-346.7, 453.4) after, which is within 0.7 mm between two looks. The step failed at the grip, not in vision.",
         "url": "https://github.com/coopawhite/robot-loop/issues/83#issuecomment-7431034901"
-      },
-      {
-        "kind": "Issue/PR comment",
-        "author": "coopawhite",
-        "timestamp": "2026-12-05T03:24:27Z",
-        "summary": "@SamualAllan Please cancel `088aea44` (`uv run antioch scenario cancel 088aea44aec2469eadcf5585aff966b5`) and start the seed-7 side-by-side from main right away, with the command in my last comment. It answers the same question with all four policies, and it gets the pitch its numbers sooner. @Hommus Once your seed-2 run finishes, please run the retrain on current main. It's the policy we ship, trained with #95's cup…",
-        "url": "https://github.com/coopawhite/robot-loop/issues/54#issuecomment-7431034185"
-      },
-      {
-        "kind": "Issue/PR comment",
-        "author": "micahvdk",
-        "timestamp": "2026-12-05T03:24:16Z",
-        "summary": "Ack — #110 is the backfill. I'll dry-run sim and fake from main, and upload only if both report 0 failed.",
-        "url": "https://github.com/coopawhite/robot-loop/issues/17#issuecomment-7431031810"
       }
     ],
     "overlaps": [
@@ -6703,7 +6703,26 @@
       },
       {
         "kind": "Reported dependency / integration note",
-        "summary": "- #84 fitted the sheet shift on these same shots, so that b is zero by construction. It needs held-out shots, which are the remaining shuffle poses.",
+        "summary": "- `move_targets` reads from the tool readbacks whether `moves[].to` holds flange targets (before #115) or cup targets.",
+        "url": "https://github.com/coopawhite/robot-loop/pull/142",
+        "source": "#142 description",
+        "references": [
+          115
+        ]
+      },
+      {
+        "kind": "Reported dependency / integration note",
+        "summary": "- The two #83 attempts that were `not_lifted` at a 5 mm press, `9ebe5e9c` and `280e199e`. Their readbacks show flange targets, so the arm ran code from before #115.",
+        "url": "https://github.com/coopawhite/robot-loop/pull/142",
+        "source": "#142 description",
+        "references": [
+          83,
+          115
+        ]
+      },
+      {
+        "kind": "Reported dependency / integration note",
+        "summary": "- **Camera bias and sheet registration: not fittable yet.** The sim draws a fused shift of 1.9 mm median. The real one is 0.29 mm, but #84 fitted the sheet on these same shots. These two terms are now most of the camera gap (2.28 against 0.93 mm); fitting them needs held-out shots.",
         "url": "https://github.com/coopawhite/robot-loop/pull/142",
         "source": "#142 description",
         "references": [
@@ -6805,6 +6824,25 @@
           6,
           8,
           19
+        ]
+      },
+      {
+        "kind": "Reported dependency / integration note",
+        "summary": "- When a readback equals `to`, the targets are flange targets, as before #115.",
+        "url": "https://github.com/coopawhite/robot-loop/pull/142#issuecomment-7431646430",
+        "source": "Issue/PR comment by Hommus",
+        "references": [
+          115
+        ]
+      },
+      {
+        "kind": "Reported dependency / integration note",
+        "summary": "- The two #83 attempts read as flange targets (the arm ran code from before #115), so their replay doesn't change. `1b616d5f` has no arrived move, so it is now left out.",
+        "url": "https://github.com/coopawhite/robot-loop/pull/142#issuecomment-7431646430",
+        "source": "Issue/PR comment by Hommus",
+        "references": [
+          83,
+          115
         ]
       },
       {
@@ -7422,46 +7460,9 @@
           58,
           73
         ]
-      },
-      {
-        "kind": "Reported dependency / integration note",
-        "summary": "1. **No stack runs on the real arm until this is fixed.** Alastair has asked for the collision guard before any more real runs, including AUTO, so the go-ahead on #21 waits for this issue. `look` checks with nothing moving are still fine.",
-        "url": "https://github.com/coopawhite/robot-loop/issues/73#issuecomment-7430256851",
-        "source": "Issue/PR comment by apilley1",
-        "references": [
-          21
-        ]
-      },
-      {
-        "kind": "Reported dependency / integration note",
-        "summary": "Please include robot-loop's move path in the guard integration, with measured rail/tool geometry and swept-path checks (including rotation/park). Add a fake/offline regression for this transition that rejects or safely replans it before any controller call. The reported 300 mm kit change must not be assumed universally safe without the measured envelope. #40's endpoint box does not cover this new hazard. No arm or Antioch contacted here.",
-        "url": "https://github.com/coopawhite/robot-loop/issues/73#issuecomment-7430243564",
-        "source": "Issue/PR comment by SamualAllan",
-        "references": [
-          40
-        ]
-      },
-      {
-        "kind": "Reported dependency / integration note",
-        "summary": "@apilley1 `look` on main (#47, merged as b76b872) sees both brick kinds, khaki tall 2x4 and yellow 2x4, on the real cameras. Your Claude can start with the `arm-manual-test` skill after pulling main.",
-        "url": "https://github.com/coopawhite/robot-loop/issues/21#issuecomment-7430230082",
-        "source": "Issue/PR comment by coopawhite",
-        "references": [
-          47
-        ]
-      },
-      {
-        "kind": "Reported dependency / integration note",
-        "summary": "Heads-up for the RL section in `sim/AGENTS.md`: #72 (merged) has the sim runs share one warm session per sitting, because a new session spends about 5 min compiling shaders before its first camera frame (#43). Start it with `session new --idle-timeout 45m`, add `--session SESSION_ID` to each `scenario run`, and `session release` at the end. Worth doing the same for the `rl_train`/`rl_stack_eval` commands here.",
-        "url": "https://github.com/coopawhite/robot-loop/pull/56#issuecomment-7430219806",
-        "source": "Issue/PR comment by Hommus",
-        "references": [
-          43,
-          72
-        ]
       }
     ],
-    "dependency_count": 144,
+    "dependency_count": 148,
     "roadmap": [
       {
         "id": "arm",
@@ -8164,12 +8165,12 @@
         "phases": "Verify data contract → integrate storage/learner → compare evaluations; merge alone is insufficient.",
         "state": "Open issues remain",
         "issues": [
+          17,
           145,
           144,
           43,
           90,
           54,
-          17,
           99,
           104,
           76,
@@ -8415,6 +8416,28 @@
     ],
     "blockers": [
       {
+        "number": 17,
+        "title": "Stack fields in the episodes table, and training per kind and level",
+        "kind": "Issue",
+        "url": "https://github.com/coopawhite/robot-loop/issues/17",
+        "author": "coopawhite",
+        "assignees": [
+          "micahvdk"
+        ],
+        "labels": [
+          "stream:learning"
+        ],
+        "state": "open",
+        "created_at": "2026-12-05T00:55:14Z",
+        "updated_at": "2026-12-05T04:11:00Z",
+        "closed_at": null,
+        "merged_at": null,
+        "summary": "The stack stream adds `task`, `level` and `stack_id` to each episode's bundle. `robot.episodes` needs them through `scripts/cloudflare/setup.sh streams`. `train` needs place corrections keyed by `kind@level` with a `press` value, and `report` needs the stack rate per policy version. See `docs/workstreams/learning.md`.",
+        "references": [],
+        "requested_mentions": [],
+        "inferred_owners": []
+      },
+      {
         "number": 145,
         "title": "Publishing credentials needed for Sam’s Alloy delivery audit",
         "kind": "Issue",
@@ -8467,28 +8490,6 @@
         "references": [
           85
         ],
-        "requested_mentions": [],
-        "inferred_owners": []
-      },
-      {
-        "number": 17,
-        "title": "Stack fields in the episodes table, and training per kind and level",
-        "kind": "Issue",
-        "url": "https://github.com/coopawhite/robot-loop/issues/17",
-        "author": "coopawhite",
-        "assignees": [
-          "micahvdk"
-        ],
-        "labels": [
-          "stream:learning"
-        ],
-        "state": "open",
-        "created_at": "2026-12-05T00:55:14Z",
-        "updated_at": "2026-12-05T03:24:16Z",
-        "closed_at": null,
-        "merged_at": null,
-        "summary": "The stack stream adds `task`, `level` and `stack_id` to each episode's bundle. `robot.episodes` needs them through `scripts/cloudflare/setup.sh streams`. `train` needs place corrections keyed by `kind@level` with a `press` value, and `report` needs the stack rate per policy version. See `docs/workstreams/learning.md`.",
-        "references": [],
         "requested_mentions": [],
         "inferred_owners": []
       },
