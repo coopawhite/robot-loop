@@ -1,0 +1,15 @@
+{
+  "version": 8,
+  "trained_on": [
+    "antioch:bfdb47fa542044689a74c51f10bb9950"
+  ],
+  "hover_mm": 50.0,
+  "default": {
+    "dx": 0.0,
+    "dy": 0.0,
+    "angle": 0.0,
+    "press": 0.0
+  },
+  "corrections": {},
+  "network": "v8.pt"
+}
