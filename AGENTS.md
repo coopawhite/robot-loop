@@ -16,8 +16,8 @@ The code is one package, `robot_loop/`, in the ports-and-adapters layers of the 
 |---|---|---|
 | `robot_loop/domain/` | The rules: blocks, attempts, labels, the move plan, the judge, the policy and learner, bundle layouts | The standard library, the domain, and pure helpers such as `mcap` |
 | `robot_loop/application/` | The loops: one attempt, a batch, a run on the arm, publishing | The domain and the ports |
-| `robot_loop/ports.py` | What the application needs from outside: `Body`, `Scene`, `TelemetrySink`, `EpisodeReader` | The domain |
-| `robot_loop/adapters/` | One module or folder per outside thing: `robot/`, `isaac/`, `fake/`, `r2.py`, `local.py`, `bundles.py`, `basin.py`, `antioch.py` | The domain, the ports, other adapters and that thing's library |
+| `robot_loop/ports.py` | What the application needs from outside: `Body`, `Scene`, `VisionModel`, `TelemetrySink`, `EpisodeReader` | The domain |
+| `robot_loop/adapters/` | One module or folder per outside thing: `robot/`, `isaac/`, `fake/`, `r2.py`, `local.py`, `bundles.py`, `basin.py`, `antioch.py`, `vla.py` | The domain, the ports, other adapters and that thing's library |
 | `robot_loop/cmd/` | Command-line entry points that wire adapters into the application | Anything |
 | `sim/` | Antioch scenarios, which are entry points like `cmd/` | Anything |
 | `pipeline/` | The Cloudflare Worker and the table schemas, in TypeScript | Its own packages |
@@ -94,6 +94,17 @@ uv run python -m robot_loop.cmd.run_fake --task stack              # in another
 ```
 
 It prints the stack rate for each policy version as it learns. Add `--publish r2` to send the attempts to R2. `robot_loop/cmd/AGENTS.md` lists every option.
+
+### The closed loop
+
+Anyone may run it. Each round explores, trains a candidate, evaluates both versions on the same layouts and keeps the candidate only when it beats the current version (`docs/specs/planner.md`). On the pretend arm, with `fake_robot.py` running:
+
+```bash
+uv run python -m robot_loop.cmd.improve --rounds 3 --camera-error measured
+uv run python -m robot_loop.cmd.improve --rounds 3 --planner vla --instruction "two tall khaki bricks, then two yellow"
+```
+
+`--planner vla` makes a vision model the task layer: it reads the tower order from the instruction and picks each next brick, and the stack rules check each choice. It needs `VLA_MODEL` and `VLA_API_KEY`, and `VLA_BASE_URL` for an endpoint other than OpenAI's. In the sim, `lrmate_improve` runs the same rounds with the rule planner; `sim/AGENTS.md` gives its parameters.
 
 ### The sim on Antioch
 

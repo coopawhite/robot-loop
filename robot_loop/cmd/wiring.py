@@ -14,6 +14,9 @@ SECRETS = (
     "R2_BUCKET",
     "WRANGLER_BASIN_SQL_AUTH_TOKEN",
     "ALLOY_API_KEY",
+    "VLA_API_KEY",
+    "VLA_MODEL",
+    "VLA_BASE_URL",
 )
 
 

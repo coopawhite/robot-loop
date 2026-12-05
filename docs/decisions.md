@@ -8,7 +8,7 @@ The R-30iA Mate controller has no direct PC control feed. Software writes five n
 
 ## No frame-level VLA
 
-A vision-language-action model nudges an arm many times a second and learns from smoothly recorded demonstrations. This arm takes one move every few seconds and has no teleoperation device. A coarse VLA is possible: a vision model reads the camera picture and an instruction and proposes the next block and target. That is the stretch goal, and a candidate for the OpenAI award.
+A vision-language-action model nudges an arm many times a second and learns from smoothly recorded demonstrations. This arm takes one move every few seconds and has no teleoperation device. A coarse VLA is the task layer instead: a vision model reads the instruction for the tower order, and the camera pictures for each next brick, and the stack rules check every choice (`docs/specs/planner.md`).
 
 ## The task is written, and the skill is learned
 

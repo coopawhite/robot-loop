@@ -18,6 +18,9 @@ from robot_loop.cmd.wiring import SECRETS, load_env
                 "R2_SECRET_ACCESS_KEY",
                 "WRANGLER_BASIN_SQL_AUTH_TOKEN",
                 "ALLOY_API_KEY",
+                "VLA_API_KEY",
+                "VLA_MODEL",
+                "VLA_BASE_URL",
             ],
         ),
         (

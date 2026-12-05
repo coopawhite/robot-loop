@@ -100,6 +100,15 @@ def stack_rate(episodes: list[Episode], levels: int) -> float:
     return len(built) / len(runs) if runs else 0.0
 
 
+def beats(candidate: list[Episode], current: list[Episode], levels: int) -> bool:
+    """A candidate version beats the current one on the same layouts by its stack rate, or on a tie by its share of placed steps."""
+    def score(eps):
+        steps = [ep for ep in eps if ep.task == "stack"]
+        return stack_rate(eps, levels), sum(ep.reward for ep in steps) / max(1, len(steps))
+
+    return score(candidate) > score(current)
+
+
 def stack_steps(episodes: list[Episode]) -> dict[tuple[str, int], list[Episode]]:
     """The stack steps that belong to a stack run, by source and policy version."""
     out: dict[tuple[str, int], list[Episode]] = {}

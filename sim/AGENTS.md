@@ -11,6 +11,7 @@ Run one from the repo root with `uv run antioch scenario run NAME --no-stream`, 
 | `lrmate_touch_moves` | Checks straight-line moves, the limit box and out-of-reach moves |
 | `lrmate_pick_place` | Checks that suction picks a brick and places it, and that a cup landing outside the cup room does not lift |
 | `lrmate_batch` | Runs a batch of attempts: `--set task=place` for single bricks, `--set task=stack` for stack runs each followed by an unstack run; other options are `attempts`, `seed`, `explore_mm` and `speed` |
+| `lrmate_improve` | Runs rounds of the closed loop: explore, train, evaluate both versions on the same layouts, keep the better; options are `rounds`, `explore`, `eval`, `seed`, `explore_mm` and `speed` |
 | `rl_train` | Trains the network policy on fast one-step stack episodes and tests it against version 0; see below |
 | `rl_stack_eval` | Runs the full arm through stack cycles with version 0 and with a network policy, each cycle from the same layout and camera error; see below |
 
@@ -84,6 +85,18 @@ The sim stream runs these from the repo root, signed in to Antioch with your own
    ```
 
 6. Open a pull request with `policies/vN.json` and `runs/sim/RUN_ID.jsonl`. Put the run ids, and the stack rate and steps placed at each level for both versions, in its description, and add each run's row to `docs/sim-runs.md`.
+
+## The closed loop in one run
+
+`lrmate_improve` does steps 1 to 4 above with no one between them, for `rounds` rounds on one hidden camera error set by `seed`. Each round explores for `explore` cycles, trains a candidate from every attempt so far, evaluates both versions for `eval` cycles from the same seed, and keeps the candidate only when its stack rate is higher, or on a tie its share of placed steps. It uploads each kept version and `bundles.tar.gz`.
+
+```bash
+uv run antioch scenario run lrmate_improve --set rounds=2 --set explore=20 --set eval=10 --set seed=7 --timeout 3h --no-stream --session SESSION_ID
+uv run antioch scenario download RUN_ID --artifact vN.json -o outputs/improve
+uv run python -m robot_loop.cmd.sync_sim RUN_ID
+```
+
+A kept version goes into `policies/` under the next free number in a pull request, with the run id and each round's two stack rates.
 
 ## Training and evaluating the network policy
 

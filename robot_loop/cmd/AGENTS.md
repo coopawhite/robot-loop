@@ -7,6 +7,7 @@ Run one from the repo root with `uv run python -m robot_loop.cmd.NAME`. A comman
 | Command | What it does | Usage |
 |---|---|---|
 | `run_fake` | Runs rounds of evaluate, learn and retrain against the pretend arm and prints success per version | `run_fake --task stack --rounds 4` after starting `fake_robot.py` |
+| `improve` | Runs rounds of the closed loop on the pretend arm: explore, train, evaluate both versions on the same layouts, keep the better. `--planner vla` makes a vision model pick the tower order and each next brick | `improve --rounds 3 [--camera-error measured] [--planner vla --instruction TEXT]` after starting `fake_robot.py` |
 | `run_robot` | Runs a policy version on the arm and publishes every attempt; attended unless `--auto` | `run_robot --policy policies/v1.json --suite test --task stack --cameras tests/fixtures/arm/scatter/cam_a.jpg,tests/fixtures/arm/scatter/cam_b.jpg` against `fake_robot.py`; Alastair's Claude adds `--address 192.168.1.10 --calibration calibration/robot.json --cameras 1,2` on the arm PC |
 | `look` | Prints the bricks the webcams see in robot WORLD millimetres, without talking to the controller | `look --cameras tests/fixtures/arm/scatter/cam_a.jpg,tests/fixtures/arm/scatter/cam_b.jpg [--save DIR]` |
 | `camera_pose` | Fits a camera's pose to the A3 sheet's markers and writes its file | `camera_pose --camera cam_a [--device 0 \| --image shot.jpg]` |
@@ -22,7 +23,7 @@ Run one from the repo root with `uv run python -m robot_loop.cmd.NAME`. A comman
 | `replay_raw` | Sends every raw bundle in R2 through the pipeline again | `replay_raw [--source robot] [--since 2026-12-05]` |
 | `measurements` | Prints the newest saved version of each measurements section from R2 as JSON | `measurements` |
 
-`wiring.py` is not a command. It loads secrets from the environment, an optional `.env`, then fnox, and builds the reader and sinks the commands share.
+`wiring.py` is not a command. It loads secrets, including the `VLA_*` settings, from the environment, an optional `.env`, then fnox, and builds the reader and sinks the commands share.
 
 ## Looking at the bricks
 

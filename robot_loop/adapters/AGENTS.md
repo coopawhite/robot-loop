@@ -16,6 +16,7 @@ One module or folder per outside thing. Each adapter provides a port from `robot
 | `basin.py` | The Iceberg tables through Basin SQL | `EpisodeReader` |
 | `antioch.py` | Downloading a batch run's archive and unpacking its bundles and rows | none; `sync_sim` calls it |
 | `chart.py` | The pitch chart as a PNG: the stack rate per version for each source, and step success per level | none; `report --chart` calls it |
+| `vla.py` | A vision model behind an OpenAI-compatible chat completions endpoint, named by `VLA_MODEL`, `VLA_API_KEY` and `VLA_BASE_URL`. Calls time out after 30 s | `VisionModel` |
 | `net_policy.py` | The network policy in PyTorch, its training step, and loading `policies/v<N>.pt` | none; `local.load_policy` and `sim/rl.py` call it |
 
 ## Vision

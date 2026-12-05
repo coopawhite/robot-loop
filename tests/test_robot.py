@@ -814,3 +814,75 @@ def test_the_robot_body_checks_the_limits_on_the_flange_it_sends(controller, tmp
 def test_the_calibration_gives_the_grip_press_or_the_default(extra, press):
     d = json.loads((ROOT / "calibration/fake.json").read_text())
     assert calibration.from_dict({**d, **extra}).grip_press == press
+
+
+class Picks:
+    """A vision model that names the brick of the wanted kind furthest from the stack spot, or fails."""
+
+    def __init__(self, fail=False):
+        self.fail, self.images = fail, []
+
+    def answer(self, prompt, images):
+        if self.fail:
+            raise OSError("unreachable")
+        self.images.append(sorted(images))
+
+        def xy(text):
+            return float(text.split("x=")[1].split()[0]), float(text.split("y=")[1].split()[0])
+
+        spot = xy(prompt.split("The tower stands at ")[1])
+        placed = prompt.split("Placed so far: ")[1].split(".")[0]
+        order = prompt.split("bottom first: ")[1].split(".")[0].split(", ")
+        wanted = order[0 if placed == "nothing" else len(placed.split(", "))]
+        bricks = [ln for ln in prompt.splitlines() if ln[:1].isdigit() and ln.split(": ")[1].startswith(wanted + " ")]
+        far = max(bricks, key=lambda ln: math.dist(xy(ln), spot))
+        return json.dumps({"block": int(far.split(":")[0]), "reason": "furthest"})
+
+
+@pytest.mark.parametrize("fail", [False, True])
+def test_a_vla_planned_stack_run_builds_the_tower_and_notes_who_chose_each_step(controller, fail):
+    from robot_loop.adapters.fake.body import FakeBody
+    from robot_loop.adapters.fake.world import World
+    from robot_loop.application.plan import vla_choice
+    from robot_loop.application.stack_run import run_cycles
+
+    rng = random.Random(2)
+    body = FakeBody(World(blocks=[], rng=rng), controller)
+    tower = stack.Tower(stack.ORDER, CAL.stack, CAL.targets, block_file.load())
+    body.scatter(tower.free, rng)
+    model = Picks(fail)
+    eps = run_cycles(
+        body, Policy(version=0), tower, 1, "fake", lambda t: None, rng, lambda _: False,
+        say=lambda _: None, choose=vla_choice(model, "build it", tower, say=lambda _: None),
+    )
+    stacked = [ep for ep in eps if ep.task == "stack"]
+    assert stack.stack_rate(eps, 4) == 1.0
+    assert all(ep.note.startswith("planner rule" if fail else "planner vla") for ep in stacked)
+    assert all(ep.note == "" for ep in eps if ep.task == "unstack")
+    assert fail or all(name.startswith("after-") for names in model.images for name in names)
+
+
+OFF = Policy(version=0, default=Correction(dx=40.0, dy=40.0))
+
+
+@pytest.mark.parametrize(("current", "candidate", "promoted"), [(OFF, Policy(version=1), True), (Policy(version=0), replace(OFF, version=1), False)])
+def test_an_improve_round_keeps_a_candidate_only_when_it_beats_the_current_version(controller, current, candidate, promoted):
+    from robot_loop.adapters.fake.body import FakeBody
+    from robot_loop.adapters.fake.world import World
+    from robot_loop.application.improve import improve_round
+
+    rng = random.Random(3)
+    body = FakeBody(World(blocks=[], rng=rng), controller)
+    tower = stack.Tower(stack.ORDER, CAL.stack, CAL.targets, block_file.load())
+    learned_from = []
+
+    def learn(explored, old):
+        learned_from.append((len(explored), old))
+        return candidate
+
+    r = improve_round(
+        body, current, tower, learn, lambda g: body.scatter(tower.free, g), lambda t: None, 5, 1, 2, 10.0, "fake", "t",
+        say=lambda _: None,
+    )
+    assert learned_from == [(len(r.explored), current)] and r.explored
+    assert r.promoted is promoted and r.kept is (candidate if promoted else current)

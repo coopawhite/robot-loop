@@ -1,0 +1,38 @@
+# The coarse VLA and the closed loop
+
+The task layer can be a vision model: it reads an instruction for the tower order, and the table's pictures and the bricks the cameras see for each next brick. The stack rules stay in charge of every step, and the learned policy still corrects every pick and place. The closed loop then explores, trains, evaluates and keeps a version with no person in the loop, on the pretend arm and in the sim.
+
+## The model
+
+`robot_loop/ports.py` holds `VisionModel.answer(prompt, images) -> str`. `robot_loop/adapters/vla.py` provides it through any OpenAI-compatible `chat/completions` endpoint, sending the prompt and each JPEG as a data URL in one user message.
+
+| Variable | Meaning |
+|---|---|
+| `VLA_MODEL` | The model name, required |
+| `VLA_API_KEY` | The bearer key, required |
+| `VLA_BASE_URL` | The endpoint, `https://api.openai.com/v1` by default. Workers AI's is `https://api.cloudflare.com/client/v4/accounts/<ACCOUNT_ID>/ai/v1` with a vision model such as `@cf/meta/llama-3.2-11b-vision-instruct` |
+
+The commands read them from the environment, an optional `.env`, then fnox. The key never goes to Antioch, whose secrets every team shares, so the sim runs the rule planner.
+
+## The tower order
+
+At the start of a run the model gets the instruction and the kinds on the table with their counts, and answers `{"order": [kinds, bottom first]}`. The order is used only when it is non-empty and asks for no kind more often than the table holds it. Otherwise the run doesn't start.
+
+## Each stack step
+
+Before each stack step the rules find their own step. When they find none, the run stops as it does without a model. Otherwise the model gets the instruction, the order, what is placed, the stack spot, the numbered bricks the cameras see and the pictures taken after the last move, and answers `{"block": n, "reason": "..."}`.
+
+- The step takes brick `n` when it is of the kind the tower takes next and stands more than 32 mm from the stack spot. The target and level stay the rules'.
+- Any other answer, an unreadable one, or a model that fails or times out (30 s) gives the rules' step.
+- Each stack step records who chose it in the attempt's `note`: `planner vla: brick n: <reason>`, or `planner rule: <why>`. Unstack steps have one legal brick, so the model isn't asked and the note stays empty. The tables already carry `note`, so no schema changes.
+
+## The closed loop
+
+`robot_loop/application/improve.py` runs one round on any scene:
+
+1. Explore: `explore` stack and unstack cycles with the current version and `explore_mm` of exploration.
+2. Train the candidate from the explored attempts and every earlier one in the run.
+3. Evaluate the current version and the candidate for `eval` cycles each, with no exploration, each from the same seed, so both face the same layouts.
+4. Keep the candidate when `stack.beats` says so: a higher stack rate, or on a tie, a higher share of placed stack steps. Otherwise keep the current version.
+
+`cmd/improve` runs rounds on the pretend arm, with `--planner vla` for the model. The `lrmate_improve` scenario runs rounds on the simulated arm and uploads each kept version. A kept version reaches `policies/` only in a pull request, and the real arm runs only what `policies/AGENTS.md` allows.
