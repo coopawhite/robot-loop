@@ -11,7 +11,7 @@ attempt ─┬─▶ R2 raw/ ─▶ Worker and Workers AI ─▶ robot.episodes,
 ## The tables
 
 - `robot_loop/cmd/query.py "<SQL>"` runs one read-only Basin SQL query and prints the rows, or JSON with `--json`.
-- `robot_loop/ports.py` and `robot_loop/adapters/bundles.py` and `robot_loop/adapters/basin.py` give the trainer and `robot_loop/cmd/report.py` typed episodes and reviews from Basin, from raw bundles in R2, or from a local folder.
+- `robot_loop/ports.py` and `robot_loop/adapters/bundles.py` and `robot_loop/adapters/basin.py` give the trainer and `robot_loop/cmd/report.py` typed episodes and reviews from Basin, from raw bundles in R2, from a local folder of bundles, or from the dated rows files a run keeps (`local.RowReader`).
 - Relabels append rows, so every query takes the newest row per `episode_id`.
 
 ## Alloy

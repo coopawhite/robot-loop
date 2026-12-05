@@ -293,6 +293,17 @@ def _image(camera: str, t: int, body: bytes, fmt: str = "jpeg") -> dict:
     return {"timestamp": stamp(t), "frame_id": camera, "format": fmt, "data": base64.b64encode(body).decode()}
 
 
+def picture_time(name: str, ep: Episode) -> int:
+    """When a bundle picture was taken: a before picture at the start, move<NN> when move NN ended, others at the end."""
+    when = name.split("-", 1)[0]
+    if when == "before":
+        return ns(ep.time)
+    n = when.removeprefix("move")
+    if when.startswith("move") and n.isdigit() and 0 < int(n) <= len(ep.moves):
+        return ns(ep.moves[int(n) - 1].get("done_at") or ep.time)
+    return ns(ep.ended_at or ep.time)
+
+
 def encode(ep: Episode, images: dict[str, bytes], cameras: tuple[CameraSetup, ...] = ()) -> bytes:
     out = io.BytesIO()
     w, channel = _recorder(out)
@@ -316,7 +327,7 @@ def encode(ep: Episode, images: dict[str, bytes], cameras: tuple[CameraSetup, ..
         t = ns(m.get("done_at") or ep.time)
         put("/moves", t, {"index": i, **m}, i)
         state = m.get("state") or {}
-        if "tool" in state:
+        if all(k in state.get("tool", {}) for k in "xyz"):
             put("/arm/tool_pose", t, tool_pose(state["tool"], t), i, POSE)
             put("/tf", t, {"transforms": [tool_frame(state["tool"], t)]}, i, TRANSFORMS)
         if "joints" in state:
@@ -326,7 +337,7 @@ def encode(ep: Episode, images: dict[str, bytes], cameras: tuple[CameraSetup, ..
     put("/label", end, vars(first_label(ep)))
     for name, body in sorted(images.items()):
         camera = name.rsplit(".", 1)[0].split("-", 1)[-1]
-        t = start if name.startswith("before") else end
+        t = picture_time(name, ep)
         msg = _image(camera, t, body)
         w.add_message(channel(f"/camera/{camera}", IMAGE), t, json.dumps(msg).encode(), t, 0)
     w.add_metadata(name="robot-loop", data=flat(mission_metadata(asdict(ep))))

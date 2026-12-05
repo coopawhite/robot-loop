@@ -5,7 +5,7 @@ import shutil
 import subprocess
 from pathlib import Path
 
-READERS = ("basin", "r2", "local")
+READERS = ("basin", "r2", "local", "rows")
 # fnox.toml holds these. A .env file may fill gaps. Neither overrides the environment.
 SECRETS = (
     "R2_ACCOUNT_ID",
@@ -58,6 +58,10 @@ def open_reader(kind: str, root: str = "outputs/telemetry"):
         from robot_loop.adapters.basin import BasinReader
 
         return BasinReader()
+    if kind == "rows":
+        from robot_loop.adapters.local import RowReader
+
+        return RowReader(root)
     from robot_loop.adapters.bundles import BundleReader
 
     return BundleReader(r2() if kind == "r2" else local(root))

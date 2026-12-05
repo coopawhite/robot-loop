@@ -1,14 +1,22 @@
-"""Stack and unstack runs: one attempt per block until the tower stands or is taken down, and cycles of both."""
+"""Stack and unstack runs: one attempt per block until the tower stands or is taken down, cycles of both, and the
+loop of a self-reset and a stack run that never waits for a person."""
 
 import random
 import uuid
 from collections.abc import Callable
 from dataclasses import replace
 
-from robot_loop.application.attempt import CameraLost, attempt, grip_press_of, planned
-from robot_loop.domain import stack
+from robot_loop.application.attempt import (
+    CameraLost,
+    attempt,
+    cup_of,
+    planned,
+    reseat_moves,
+    reseated,
+)
+from robot_loop.domain import cell, reset, stack
 from robot_loop.domain.bundle import Telemetry, with_images
-from robot_loop.domain.model import Episode
+from robot_loop.domain.model import Block, Correction, Episode
 from robot_loop.domain.policy import Policy
 from robot_loop.ports import Body
 
@@ -32,6 +40,8 @@ def stack_run(
     label=lambda ep: ep,
     cancelled=lambda: None,
     truth=lambda: None,
+    reseats: int = 0,
+    seen: list[Block] | None = None,
     unjudged: bool = False,
 ) -> tuple[list[Episode], tuple[str, ...], str]:
     """Runs one stack or unstack run from `placed`: its steps, the tower's kinds after it, and why it stopped early or ''.
@@ -41,13 +51,19 @@ def stack_run(
     when the tower shows it.
 
     `check(step, correction, moves)` answers why the planned step must not move, or ''; `label(ep)` gives the episode
-    as published; `cancelled()` raises to end the run before a step; `truth()` gives the true scene recorded with each step."""
+    as published; `cancelled()` raises to end the run before a step; `truth()` gives the true scene recorded with each step.
+    With `reseats` above 0, a step onto a brick that the cup let go off its studs is not_seated, and a not_seated step
+    is picked up and set down on the brick under it, where its step let it go, up to `reseats` more times.
+    With `unjudged`, a step whose after-look loses the cameras isn't published, and the next look counts it as placed
+    when the tower shows it.
+    `seen` is what the cameras saw since the arm last moved; a step that moved looks again, and the next step plans from it."""
     stack_id, steps, failures, cell, pending = uuid.uuid4().hex, [], 0, (), ""
     while not stack.done(task, placed, tower.order):
         cancelled()
         step, note = None, ""
-        for _ in range(1 + RELOOKS if task == "stack" else 1):
-            seen = body.look()
+        for n in range(1 + RELOOKS if task == "stack" else 1):
+            if seen is None or n:
+                seen = body.look()
             cell = stack.remember(cell, seen, tower.spot)
             if pending and stack.tower_stands(seen, stack.after(task, placed, pending), tower.spot, tower.kinds):
                 placed, failures = stack.after(task, placed, pending), 0
@@ -73,26 +89,45 @@ def stack_run(
             say(f"  {note}")
         height = stack.body_height(step.block.kind, tower.kinds)
         others = tuple(b for b in (*seen, *cell) if b != step.block)
-        stop = check(step, *planned(policy, step.block, step.target, explore_mm, rng, height, step.level, others, task, tower.park, grip_press_of(body)))
+        clear = stack.clear_of(tower.order, tower.kinds, step.block.kind)
+        stop = check(step, *planned(
+            policy, step.block, step.target, explore_mm, rng, height, step.level, others, task, tower.park, cup_of(body), clear
+        ))
         if stop:
             return steps, placed, stop
+        under = stack.below(seen, step, task, steps, tower.kinds) if reseats else None
         try:
-            ep = label(replace(attempt(
+            ep = replace(attempt(
                 body, policy, step.block, step.target, source, explore_mm, rng, truth=truth(), batch_id=batch_id,
-                height=height, others=others, level=step.level, task=task, stack_id=stack_id, park=tower.park,
-            ), note=note))
+                height=height, others=others, level=step.level, task=task, stack_id=stack_id, park=tower.park, clear=clear,
+            ), note=note)
         except CameraLost as e:
             if not (unjudged and e.moved):
                 raise
-            cell, pending, failures = stack.forget(cell, step.block), step.block.kind, failures + 1
+            cell, pending, failures, seen = stack.forget(cell, step.block), step.block.kind, failures + 1, None
             say(f"  {task} level {step.level} {step.block.kind}: unjudged, {e}")
             if failures >= max_failures:
                 return steps, placed, f"{failures} steps in a row failed"
             continue
+        ep = label(stack.on_studs(ep, under) if under else ep)
         cell = stack.forget(cell, step.block)
         publish(with_images(ep, body.images(), body.camera_setups()))
         steps.append(ep)
         say(f"  {task} level {step.level} {step.block.kind}: {ep.outcome}")
+        for n in range(reseats if under else 0):
+            if ep.outcome != "not_seated" or stack.let_go(ep.moves) is None:
+                break
+            block, place = stack.reseat_step(ep, under, height)
+            moves = reseat_moves(policy, block, step.target, place, height, list(others), tower.park, cup_of(body), clear)
+            say(f"  reseat {n + 1} of {reseats}: the {block.kind} goes onto the brick under it at X {under.x:.1f} Y {under.y:.1f}")
+            stop = check(stack.Step(block, step.target, step.level), Correction(), moves)
+            if stop:
+                return steps, placed, stop
+            ep = label(stack.on_studs(reseated(body, ep, block, place, moves, height, truth()), under))
+            publish(with_images(ep, body.images(), body.camera_setups()))
+            steps.append(ep)
+            say(f"  {task} level {step.level} {step.block.kind}, reseat {n + 1}: {ep.outcome}")
+        seen = None if ep.outcome == "move_failed" else [Block(**b) for b in ep.seen]
         if ep.reward:
             placed, failures = stack.after(task, placed, step.block.kind), 0
         else:
@@ -119,9 +154,13 @@ def run_cycles(
     stopped=lambda: False,
     cancelled=lambda: None,
     truth=lambda: None,
+    reseats: int = 0,
+    seen: list[Block] | None = None,
     unjudged: bool = False,
 ) -> list[Episode]:
-    """Builds and takes down the tower `cycles` times from scattered blocks; `reset(reason)` scatters them again, or answers False to stop."""
+    """Builds and takes down the tower `cycles` times from scattered blocks; `reset(reason)` scatters them again, or answers False to stop.
+
+    `seen` is what the cameras saw before the first step, when the arm hasn't moved since."""
     episodes = []
     for _ in range(cycles):
         if stopped():
@@ -130,11 +169,139 @@ def run_cycles(
         for task in ("stack", "unstack"):
             steps, placed, why = stack_run(
                 body, policy, tower, task, placed, source, publish, rng, explore_mm, batch_id, say,
-                check=check, label=label, cancelled=cancelled, truth=truth, unjudged=unjudged,
+                check=check, label=label, cancelled=cancelled, truth=truth, reseats=reseats, seen=seen,
+                unjudged=unjudged,
             )
+            seen = None
             episodes += steps
             if why:
                 if not reset(why):
                     return episodes
                 break
     return episodes
+
+
+RESET_STEPS = 12  # steps one reset may take
+BAD_RESETS = 5  # resets in a row that leave the cell unusable before the loop stops
+
+
+def reset_run(
+    body: Body,
+    policy: Policy,
+    tower: stack.Tower,
+    area: reset.Area,
+    source: str,
+    publish: Callable[[Telemetry], None],
+    rng: random.Random,
+    note: str,
+    batch_id: str = "",
+    say=print,
+    check=lambda step, correction, moves: "",
+    label=lambda ep: ep,
+    truth=lambda: None,
+    seen: list[Block] | None = None,
+    record: list[stack.Step] = (),
+) -> tuple[list[Episode], list[Block] | None]:
+    """Moves each brick out of place, highest first, to a random clear place: the reset steps, each noted `note`, and the last look.
+
+    `record` is the tower the last stack run left, bottom up; its bricks the cameras miss come off first, top first and
+    blind, gripped where their step let them go, until one isn't placed. A step `check` refuses leaves its brick where
+    it is for the next one; the last look is None after a failed move."""
+    steps, skip, pending = [], 0, list(record)
+    for _ in range(RESET_STEPS):
+        if seen is None:
+            seen = body.look()
+        hidden = reset.unseen(pending, seen, tower.spot)
+        if hidden:
+            pending.remove(hidden[0])
+            step = reset.blind(hidden[0], seen, tower, area, rng)
+            if step is None:
+                say(f"  reset finds no clear place for the unseen {hidden[0].block.kind} at level {hidden[0].level}")
+                pending = []
+                continue
+            block = reset.uncorrected(step.block, policy.correction(step.block))
+        else:
+            pending = []
+            step = reset.next_move(seen, tower, area, rng, skip)
+            if step is None:
+                break
+            block = step.block
+        height = stack.body_height(step.block.kind, tower.kinds)
+        others = tuple(b for b in seen if b != step.block) + tuple(s.block for s in pending)
+        clear = stack.clear_of(tower.order, tower.kinds, step.block.kind)
+        _, moves = planned(
+            policy, block, step.target, 0.0, rng, height, step.level, others, "reset", tower.park, cup_of(body), clear
+        )
+        stop = check(step, Correction(), moves)
+        if stop:
+            say(f"  reset leaves the {step.block.kind} at X {step.block.x:.0f} Y {step.block.y:.0f}: {stop}")
+            skip, pending = skip + (not hidden), []
+            continue
+        ep = attempt(
+            body, policy, block, step.target, source, rng=rng, truth=truth(), batch_id=batch_id,
+            height=height, others=others, level=step.level, task="reset", park=tower.park, clear=clear,
+        )
+        ep = label(replace(ep, note=f"{note} blind" if hidden else note))
+        publish(with_images(ep, body.images(), body.camera_setups()))
+        steps.append(ep)
+        say(f"  reset {'unseen ' if hidden else ''}{step.block.kind} from level {step.level} to X {step.target.x:.0f}"
+            f" Y {step.target.y:.0f}: {ep.outcome}")
+        if ep.outcome != "placed":
+            pending = []
+        seen, skip = (None if ep.outcome == "move_failed" else [Block(**b) for b in ep.seen]), 0
+    return steps, seen
+
+
+def run_forever(
+    body: Body,
+    policy: Policy,
+    tower: stack.Tower,
+    area: reset.Area,
+    source: str,
+    publish: Callable[[Telemetry], None],
+    rng: random.Random,
+    explore_mm: float = 0.0,
+    batch_id: str = "",
+    say=print,
+    check=lambda step, correction, moves: "",
+    label=lambda ep: ep,
+    stopped=lambda: False,
+    truth=lambda: None,
+    reseats: int = 0,
+    cycles: int | None = None,
+) -> tuple[list[Episode], str]:
+    """Resets the cell from whatever the cameras see, then runs a stack run, `cycles` times or until `stopped()`: the
+    steps, and why the loop stopped early or ''.
+
+    Each reset draws its own seed from `rng` and notes it on its steps, and takes off first, blind, any brick the stack
+    run before it recorded on the stack spot that the cameras miss. The loop stops early when BAD_RESETS resets
+    in a row leave a cell that a stack run can't start from."""
+    episodes, bad, done, seen, record = [], 0, 0, None, []
+    while not stopped() and (cycles is None or done < cycles):
+        seed = rng.randrange(2**32)
+        say(f"\nReset, seed {seed}")
+        steps, seen = reset_run(
+            body, policy, tower, area, source, publish, random.Random(seed), f"reset seed {seed}", batch_id, say,
+            check=check, label=label, truth=truth, seen=seen, record=record,
+        )
+        episodes, record = episodes + steps, []
+        if seen is None:
+            seen = body.look()
+        if problems := cell.problems(seen, tower, "stack"):
+            bad += 1
+            for problem in problems:
+                say(f"  {problem}")
+            say(f"  The cell isn't ready after reset {bad} of {BAD_RESETS} in a row.")
+            if bad >= BAD_RESETS:
+                return episodes, f"{bad} resets in a row left the cell unusable"
+            continue
+        bad = 0
+        say(f"\nStack run {done + 1}" + (f" of {cycles}" if cycles else ""))
+        steps, placed, why = stack_run(
+            body, policy, tower, "stack", (), source, publish, rng, explore_mm, batch_id, say,
+            check=check, label=label, truth=truth, reseats=reseats, seen=seen,
+        )
+        episodes, record = episodes + steps, reset.stacked(steps, tower.kinds)
+        done, seen = done + 1, None
+        say(f"  Stack run {'built the tower' if not why else 'ended: ' + why}, tower {list(placed)}.")
+    return episodes, ""

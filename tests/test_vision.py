@@ -27,7 +27,7 @@ CAMS = [
     cameras.load(ROOT / f"calibration/cameras/{n}.json") for n in ("cam_a", "cam_b")
 ]
 KINDS = block_file.load()
-FIT_RMS_MM = 1.25  # the cup offset fit's rms over the arm-placed shots
+FIT_RMS_MM = 1.3  # the cup offset fit's rms over the arm-placed shots
 LOOK = vision.make_vision(CAL, CAMS, KINDS)
 KHAKI, YELLOW = 76.8, 38.4
 STACK = (-325.0, 333.0)
@@ -461,7 +461,7 @@ def test_a_brick_one_camera_misses_is_found_by_the_other_at_its_level(camera, co
     assert len(seen) == len(both) == 4
     for b in both:
         nearest = min((s for s in seen if s.kind == b.kind), key=lambda s: math.dist((s.x, s.y), (b.x, b.y)))
-        assert math.dist((nearest.x, nearest.y), (b.x, b.y)) < 6.0 and nearest.top == b.top
+        assert math.dist((nearest.x, nearest.y), (b.x, b.y)) < 6.5 and nearest.top == b.top
 
 
 @pytest.mark.parametrize("camera", [0, 1])

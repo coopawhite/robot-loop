@@ -13,7 +13,7 @@ from robot_loop.domain.foundation import train_foundation
 from robot_loop.domain.judge import judge, near_miss, pick_margin, place_margins
 from robot_loop.domain.learn import train
 from robot_loop.domain.model import Block, Correction, Episode, Target
-from robot_loop.domain.moves import CUP_LET_GO, plan
+from robot_loop.domain.moves import CUP_GRIP, CUP_LET_GO, Cup, plan
 from robot_loop.domain.policy import Policy, Slope, from_json, to_json
 from robot_loop.domain.tool import flange_for
 
@@ -87,9 +87,9 @@ def test_pick_margin(lip, yaw, along, across, margin, room):
 @pytest.mark.parametrize(
     ("after", "margins"),
     [
-        ([Block("red", "cube", -203.0, 604.0, 0.0, 62.0)], (5.0, 3.0)),
-        ([Block("red", "cube", -203.0, 604.0, 0.0, 54.0)], (5.0, -1.0)),
-        ([Block("red", "cube", -200.0, 612.0, 0.0, 60.0)], (-2.0, None)),
+        ([Block("red", "cube", -203.0, 604.0, 0.0, 62.0)], (15.0, 3.0)),
+        ([Block("red", "cube", -203.0, 604.0, 0.0, 54.0)], (15.0, -1.0)),
+        ([Block("red", "cube", -200.0, 622.0, 0.0, 60.0)], (-2.0, None)),
         ([], (None, None)),
     ],
 )
@@ -478,6 +478,18 @@ def test_metadata_records_hold_flat_strings(meta, record):
     assert flat(meta) == record
 
 
+@pytest.mark.parametrize("tool", [{}, {"w": 180.0}, {"x": 500.0, "y": -150.0, "w": 180.0, "p": 0.0, "r": 0.0}])
+def test_mcap_skips_a_tool_pose_without_x_y_and_z(tool):
+    from mcap.reader import make_reader
+
+    from robot_loop.domain.mcap_episode import encode
+
+    moves = [{"to": [1, 2, 3, 0, 0], "answer": "arrived", "done_at": "2026-12-05T00:00:02+00:00", "state": {"tool": tool}}]
+    ep = Episode(**{**episode("placed").__dict__, "moves": moves, "ended_at": "2026-12-05T00:00:03+00:00"})
+    topics = {ch.topic for _, ch, _ in make_reader(io.BytesIO(encode(ep, {}, ()))).iter_messages()}
+    assert "/moves" in topics and "/arm/tool_pose" not in topics
+
+
 def test_mcap_holds_every_move_its_state_what_was_seen_the_label_and_pictures():
     from mcap.reader import make_reader
     from mcap_ros2.decoder import DecoderFactory
@@ -511,6 +523,19 @@ def test_mcap_holds_every_move_its_state_what_was_seen_the_label_and_pictures():
     assert len(messages["/camera/cam_a"]) == 2
     assert messages["/moves"][0] == ("robot_loop.Move", {"index": 0, **moves[0]})
     assert messages["/seen"][0][1] == {"blocks": seen}
+
+
+@pytest.mark.parametrize(
+    ("name", "second"),
+    [("before-cam_a.jpg", 0), ("move01-cam_a.jpg", 2), ("move02-cam_b.jpg", 4), ("move03-cam_a.jpg", 9),
+     ("after-cam_a.jpg", 9)],
+)
+def test_each_picture_is_timed_when_it_was_taken(name, second):
+    from robot_loop.domain.mcap_episode import ns, picture_time
+
+    moves = [{"done_at": f"2026-12-05T00:00:0{s}+00:00"} for s in (2, 4)]
+    ep = replace(episode("placed"), time="2026-12-05T00:00:00+00:00", moves=moves, ended_at="2026-12-05T00:00:09+00:00")
+    assert picture_time(name, ep) == ns("2026-12-05T00:00:00+00:00") + second * 10**9
 
 
 def test_upload_sends_each_manifest_last(tmp_path):
@@ -598,11 +623,16 @@ def test_lift_puts_a_point_seen_on_the_plate_back_at_its_height(height):
     assert math.dist(camera.lift(seen, eye, plate_z, height), top) < 1e-9
 
 
-@pytest.mark.parametrize(("surface", "let_go"), [(0.0, 36.4), (153.6, 190.0 + 6.8 + 1.0)])
-def test_the_cup_lets_a_brick_go_1_mm_above_the_studs_it_lands_on(surface, let_go):
+@pytest.mark.parametrize(
+    ("surface", "hold", "let_go"),
+    [(0.0, 0.0, 36.4 + 1.0), (0.0, 5.0, 36.4 + 1.0 - 5.0), (153.6, 0.0, 190.0 + 6.8 + 1.0), (153.6, 5.0, 190.0 + 6.8 + 1.0 - 5.0)],
+)
+def test_the_cup_lets_a_held_brick_go_1_mm_above_the_plate_or_the_studs_it_lands_on(surface, hold, let_go):
     brick = Block("yellow", "yellow_2x4", 0, 280, 0.0, 38.4)
-    moves = plan(brick, Target(-200, 440, surface=surface), 38.4, Correction(), Correction(press=2.0), 50, 240)
-    assert next(m[2] for m in moves if m[3] == CUP_LET_GO) == pytest.approx(let_go)
+    moves = plan(brick, Target(-200, 440, surface=surface), 38.4, Correction(), Correction(press=2.0), 50, 240, cup=Cup(hold=hold))
+    at = [m[3] for m in moves].index(CUP_LET_GO)
+    assert moves[at][2] == pytest.approx(let_go)
+    assert moves[at - 1] == (*moves[at][:3], CUP_GRIP, moves[at][4])
 
 
 @pytest.mark.parametrize(("seen", "target"), [(-38.5, 0.0), (-38.5, 90.0), (89.0, -89.0), (170.0, 10.0), (0.0, 0.0)])

@@ -25,7 +25,7 @@ FIRST_CENTRE_MM = (47.5, 51.0)  # from the left and top edges
 MIN_MARKERS = 2
 
 BANDS = {  # colour: OpenCV HSV low and high, hue 0 to 179; a tie between bands goes to the first
-    "khaki": ((10, 32, 80), (24, 120, 175)),
+    "khaki": ((10, 32, 60), (24, 120, 175)),
     "yellow": ((12, 105, 140), (21, 255, 255)),
 }
 PLATE_MARGIN_MM = 200.0  # a tall tower's top lands this far past the sheet on the plate

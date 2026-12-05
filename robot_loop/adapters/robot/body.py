@@ -7,6 +7,7 @@ import math
 import sys
 import threading
 import time
+from concurrent.futures import Future, ThreadPoolExecutor
 from dataclasses import replace
 from datetime import datetime
 from pathlib import Path
@@ -19,7 +20,7 @@ from robot_loop.adapters.robot import cameras as camera_files
 from robot_loop.adapters.robot.calibration import Calibration
 from robot_loop.adapters.robot.vision import Vision, make_vision
 from robot_loop.domain.model import Block
-from robot_loop.domain.moves import CUP_OFF
+from robot_loop.domain.moves import CUP_GRIP, CUP_OFF
 from robot_loop.domain.tool import flange_for
 
 sys.path.insert(
@@ -36,13 +37,26 @@ COLOUR_LOCK = {  # white balance in K and DirectShow exposure (log2 seconds), at
 }
 TOUCH_WAIT_LINE = 3  # TOUCH2's WAIT R[10]=1 line, where it waits for the next request
 REACHED_MM, REACHED_DEG = 1.0, 0.5
-SETTLE_S = 0.25  # the arm still shakes, and the Windows driver still serves older frames, this long after arrival
+SETTLE_S = 0.25  # the arm still shakes this long after arrival
 FRESH_TIMEOUT_S = 1.5
 LATENCY_S = (
     0.15  # a webcam frame reaches the program up to this long after it was taken
 )
-WAITED_S = 0.01  # a grab that returns sooner took a frame the driver already held
 FORMAT = ("MJPG", 1920, 1080, 30)  # a C920 at 1080p gives about 5 fps in DirectShow's default YUY2, and 30 in MJPG
+IDLE_S = 0.005  # a grab that returns sooner than this didn't wait for a frame, so the thread rests this long
+
+
+class Shot:
+    """A frame asked for from one camera: taken after `after` in time.monotonic() seconds, or None if none came in time."""
+
+    def __init__(self, after: float, frame: np.ndarray | None = None):
+        self.after, self.frame, self.done = after, frame, threading.Event()
+        if frame is not None:
+            self.done.set()
+
+    def wait(self) -> np.ndarray | None:
+        self.done.wait(FRESH_TIMEOUT_S + max(0.0, self.after - time.monotonic()))
+        return self.frame
 
 
 class Camera:
@@ -64,9 +78,8 @@ class Camera:
         self.cap = capture or open_webcam(int(source))
         self.fps = set_format(self.cap, source)
         lock_settings(self.cap, source, name)
-        self.ready = threading.Condition()
-        self.wanted: float | None = None
-        self.frame: np.ndarray | None = None
+        self.lock = threading.Lock()
+        self.pending: list[Shot] = []
         self.running = True
         self.thread = threading.Thread(target=self.keep_grabbing, daemon=True)
         self.thread.start()
@@ -78,32 +91,37 @@ class Camera:
             if not self.cap.grab():
                 time.sleep(0.01)
                 continue
-            waited = time.monotonic() - started >= WAITED_S
-            with self.ready:
-                if (
-                    self.wanted is not None
-                    and waited
-                    and started >= self.wanted + LATENCY_S
-                ):
-                    ok, frame = self.cap.retrieve()
-                    self.frame, self.wanted = (frame if ok else None), None
-                    self.ready.notify_all()
+            if time.monotonic() - started < IDLE_S:
+                time.sleep(IDLE_S)
+            with self.lock:
+                due = [s for s in self.pending if started >= s.after + LATENCY_S]
+                self.pending = [s for s in self.pending if s not in due]
+            if due:
+                frame = self.fresh()
+                for shot in due:
+                    shot.frame = frame
+                    shot.done.set()
         self.cap.release()
 
-    def read(self, after: float | None = None) -> np.ndarray | None:
-        """A frame taken after `after` in time.monotonic() seconds, by default now, or None if none comes in time.
+    def fresh(self) -> np.ndarray | None:
+        """The second of two retrieves: DirectShow's grab waits for nothing, and its first retrieve returns the frame it
+        has held since the previous retrieve, which can be minutes old; the second waits for a frame that came after."""
+        self.cap.retrieve()
+        ok, frame = self.cap.retrieve()
+        return frame if ok else None
 
-        It comes from a grab that waited for a new frame and started LATENCY_S after `after`.
-        """
+    def request(self, after: float | None = None) -> Shot:
+        """Asks for a frame taken after `after`, by default now, without waiting for it."""
         if self.cap is None:
-            return self.still
-        with self.ready:
-            self.frame = None
-            self.wanted = time.monotonic() if after is None else after
-            wait = FRESH_TIMEOUT_S + max(0.0, self.wanted - time.monotonic())
-            if not self.ready.wait_for(lambda: self.wanted is None, wait):
-                self.wanted = None
-            return self.frame
+            return Shot(0.0, self.still)
+        shot = Shot(time.monotonic() if after is None else after)
+        with self.lock:
+            self.pending.append(shot)
+        return shot
+
+    def read(self, after: float | None = None) -> np.ndarray | None:
+        """A frame taken after `after` in time.monotonic() seconds, by default now, or None if none comes in time."""
+        return self.request(after).wait()
 
     def close(self) -> None:
         if self.cap is not None:
@@ -174,13 +192,25 @@ def lock_settings(cap, source: str, name: str | None) -> None:
         )
 
 
+def held_still(previous: tuple[float, float, float] | None, x: float, y: float, height: float, cup: int) -> bool:
+    """Whether a move lowers the gripping cup straight down, or holds it, where the last move left it: the grip and
+    the held brick at its let-go height, whose photos are taken at full size before the next move."""
+    return (
+        cup == CUP_GRIP
+        and previous is not None
+        and math.dist(previous[:2], (x, y)) < 0.01
+        and height <= previous[2]
+    )
+
+
 def timings(took: list[float]) -> str:
     return ", ".join(f"{name} {t:.2f} s" for name, t in zip(CAMERA_NAMES, took))
 
 
-def to_jpeg(frame: np.ndarray, width: int = SNAPSHOT_WIDTH) -> bytes:
+def to_jpeg(frame: np.ndarray, width: int | None = SNAPSHOT_WIDTH) -> bytes:
+    """The frame as a JPEG `width` pixels wide, or at full size when width is None."""
     h, w = frame.shape[:2]
-    small = cv2.resize(
+    small = frame if width is None else cv2.resize(
         frame, (width, round(h * width / w)), interpolation=cv2.INTER_AREA
     )
     ok, buf = cv2.imencode(".jpg", small, [cv2.IMWRITE_JPEG_QUALITY, 85])
@@ -201,7 +231,7 @@ class RobotBody:
     ):
         self.bot = Robot(address, timeout_s=timeout_s)
         self.limits = calibration.limits
-        self.cup_offset, self.grip_press_mm = calibration.cup_offset, calibration.grip_press
+        self.cup_offset, self.cup = calibration.cup_offset, calibration.cup
         self.cameras = list(cameras)
         self.setups = tuple(
             camera_files.load(camera_files.path_for(n))
@@ -209,15 +239,33 @@ class RobotBody:
         )
         self.vision = vision or make_vision(calibration, list(self.setups), block_file.load())
         self.arrived: float | None = None
-        self.cup, self.pose_due = CUP_OFF, True
+        self.suction, self.pose_due = CUP_OFF, True  # the cup command of the last move sent
         self.reached: tuple[float, float, float, float] | None = None  # the flange pose of the last move that arrived
+        self.last: tuple[float, float, float] | None = None  # the cup's x, y and height after the last move sent
         self.looked: tuple[list[np.ndarray | None] | None, float] = (None, 0.0)  # the last look's frames and when they came
         self.picture_dir = Path(picture_dir)
         self.shots: list[dict[str, Path]] = []
+        self.encoder = ThreadPoolExecutor(max_workers=1)
+        self.moved: list[Future] = []  # a photo per move since the last snapshot, each {camera: JPEG}
+        self.between: list[Future] = []  # the photos of the moves between the last two snapshots
 
     def close(self) -> None:
+        self.encoder.shutdown(wait=True)
         for c in self.cameras:
             c.close()
+
+    def photograph(self, after: float, full: bool = False) -> None:
+        """Asks every camera for a frame taken after `after` and encodes it off the caller's thread.
+
+        A full photo is full size, and the call waits for its frames, so the arm holds still until they are taken."""
+        shots = [(name, c.request(after)) for name, c in zip(CAMERA_NAMES, self.cameras)]
+        width = None if full else SNAPSHOT_WIDTH
+        if full:
+            for _, shot in shots:
+                shot.wait()
+        self.moved.append(self.encoder.submit(
+            lambda: {name: to_jpeg(frame, width) for name, shot in shots if (frame := shot.wait()) is not None}
+        ))
 
     def frames(self, after: float | None = None) -> tuple[list[np.ndarray | None], list[float]]:
         """Each camera's frame, read from all cameras at once, and how long each read took in seconds."""
@@ -225,9 +273,9 @@ class RobotBody:
         took = [0.0] * len(self.cameras)
 
         def read(i: int, camera) -> None:
-            started = time.monotonic()
+            started = time.perf_counter()
             frames[i] = camera.read(after)
-            took[i] = time.monotonic() - started
+            took[i] = time.perf_counter() - started
 
         readers = [threading.Thread(target=read, args=(i, c)) for i, c in enumerate(self.cameras)]
         for r in readers:
@@ -250,7 +298,8 @@ class RobotBody:
 
     def move(self, x, y, height, cup, angle) -> str:
         """Sends the flange where the cup tip lands on x and y."""
-        self.pose_due, self.cup = cup not in (self.cup, CUP_OFF), cup
+        self.pose_due, self.suction = cup not in (self.suction, CUP_OFF), cup
+        full, self.last = held_still(self.last, x, y, height, cup), (x, y, height)
         x, y = flange_for(x, y, angle, self.cup_offset)
         if not self.limits.allows(x, y, height, angle):
             return "rejected:limits"
@@ -262,8 +311,10 @@ class RobotBody:
                 self.reached = (x, y, height, angle)
             self.arrived = time.monotonic()
             self.pose_due = self.pose_due or answer != "arrived"
+            self.photograph(self.arrived + SETTLE_S, full)
             return answer
         except RobotLinkError:
+            self.photograph(time.monotonic())
             try:
                 self.bot.set_reg(
                     10, 0
@@ -278,9 +329,10 @@ class RobotBody:
         if not self.pose_due:
             return {}
         try:
-            return {"tool": self.bot.position()}
+            tool = self.bot.position()
         except RobotLinkError:
             return {}
+        return {"tool": tool} if all(k in tool for k in "xyzwpr") else {}
 
     def at(self, x: float, y: float, height: float, angle: float) -> bool:
         """Whether the flange stands within 1 mm and 0.5 degrees of the pose a move sent."""
@@ -335,6 +387,7 @@ class RobotBody:
             path.write_bytes(to_jpeg(frame))
             saved[name] = path
         self.shots.append(saved)
+        self.between, self.moved = self.moved, []
         frames_from = timings(took) if took else "the last look's frames"
         print(f"snapshot: {frames_from}, total {time.monotonic() - started:.2f} s", file=sys.stderr)
         return str(next(iter(saved.values()), ""))
@@ -343,7 +396,13 @@ class RobotBody:
         return tuple(replace(s, fps=c.fps) for s, c in zip(self.setups, self.cameras))
 
     def images(self) -> dict[str, bytes]:
-        return {
+        """The last two snapshots, and a photo after each move between them named move<NN>-<camera>.jpg from 01."""
+        moves = {
+            f"move{i:02d}-{cam}.jpg": jpeg
+            for i, photo in enumerate(self.between, 1)
+            for cam, jpeg in photo.result().items()
+        }
+        return moves | {
             f"{when}-{cam}.jpg": path.read_bytes()
             for when, shot in zip(("before", "after"), self.shots[-2:])
             for cam, path in shot.items()
