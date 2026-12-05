@@ -8,26 +8,22 @@ import math
 import random
 from dataclasses import replace
 
-from robot_loop.adapters.isaac.body import NOISE_MODEL, SimBody
+from robot_loop.adapters.isaac.body import NOISE_MODEL, SHEET_X, SHEET_Y, SimBody
 from robot_loop.adapters.isaac.touch import SHEET_Z
 from robot_loop.domain import bandit, stack
 from robot_loop.domain.judge import judge
 from robot_loop.domain.model import Block, Target
-from robot_loop.domain.moves import GRIP_PRESS_MM, wrist
+from robot_loop.domain.moves import GRIP_PRESS_MM, drop_height, wrist
 
-LOOSE_X, LOOSE_Y = (
-    (-250.0, -40.0),
-    (440.0, 528.0),
-)  # sheet centres clear of the stack spot
+SPOT_CLEAR_MM = 110.0  # a loose brick's centre stays this far from the stack spot
+FREE_JITTER_MM, FREE_JITTER_DEG = 15.0, 15.0
 TOWER_JITTER_MM, TOWER_JITTER_DEG = 1.0, 1.0
 SETTLE_STEPS = 90
 
 
 def measured_bias(rng: random.Random, path=NOISE_MODEL) -> tuple[float, float]:
     """A camera error of 8 to 12 mm, within 10 degrees of the mean direction of the measured bias in robot WORLD."""
-    parts = json.loads(path.read_text())["servo"]["measured"]["marker_to_cup_bias"][
-        "per_part_stale_corrected"
-    ]
+    parts = json.loads(path.read_text())["servo"]["measured"]["marker_to_cup_bias"]["per_part_stale_corrected"]
     heading = math.atan2(
         sum(p["robot_xy_mean"][1] / p["magnitude_mm"] for p in parts.values()),
         sum(p["robot_xy_mean"][0] / p["magnitude_mm"] for p in parts.values()),
@@ -46,13 +42,26 @@ def names_for(order: tuple[str, ...]) -> list[str]:
     return names
 
 
+def loose_pose(rng: random.Random, spot: Target, free: tuple[Target, ...]) -> tuple[float, float, float]:
+    """Half the time near a free spot, otherwise anywhere on the sheet clear of the stack spot."""
+    if rng.random() < 0.5:
+        s = rng.choice(free)
+        return (
+            s.x + rng.uniform(-FREE_JITTER_MM, FREE_JITTER_MM),
+            s.y + rng.uniform(-FREE_JITTER_MM, FREE_JITTER_MM),
+            s.angle + rng.uniform(-FREE_JITTER_DEG, FREE_JITTER_DEG),
+        )
+    while True:
+        x, y = rng.uniform(*SHEET_X), rng.uniform(*SHEET_Y)
+        if math.dist((x, y), (spot.x, spot.y)) >= SPOT_CLEAR_MM:
+            return x, y, rng.uniform(-30, 30) + rng.choice((0.0, 90.0))
+
+
 class FastStack:
     """Runs one random stack step as a bandit episode on a SimBody."""
 
-    def __init__(
-        self, body: SimBody, spot: Target, rng: random.Random, order=stack.ORDER
-    ):
-        self.body, self.spot, self.rng, self.order = body, spot, rng, order
+    def __init__(self, body: SimBody, spot: Target, free: tuple[Target, ...], rng: random.Random, order=stack.ORDER):
+        self.body, self.spot, self.free, self.rng, self.order = body, spot, free, rng, order
         self.names = names_for(order)
 
     def episode(self, act) -> dict:
@@ -60,28 +69,13 @@ class FastStack:
         level = rng.randrange(len(self.order))
         bias = measured_bias(rng)
         body.camera_error = bias
-        surface = stack.surface(self.order[:level], kinds)
-        tower = self.names[:level]
-        mover = self.names[level]
-        cx, cy = (
-            self.spot.x - bias[0],
-            self.spot.y - bias[1],
-        )  # where the cameras see the spot
-        bricks = [
-            (
-                name,
-                cx + rng.gauss(0, TOWER_JITTER_MM),
-                cy + rng.gauss(0, TOWER_JITTER_MM),
-                rng.gauss(0, TOWER_JITTER_DEG),
-            )
-            for name in tower
-        ]
-        angle = rng.uniform(-30, 30) + rng.choice((0.0, 90.0))
-        body.set_scene([(mover, rng.uniform(*LOOSE_X), rng.uniform(*LOOSE_Y), angle)])
-        for i, (name, x, y, a) in enumerate(bricks):
-            body.place(
-                name, x, y, SHEET_Z + stack.surface(self.order[:i], kinds) + 0.2, a
-            )
+        target = replace(self.spot, surface=stack.surface(self.order[:level], kinds))
+        tower, mover = self.names[:level], self.names[level]
+        cx, cy = self.spot.x - bias[0], self.spot.y - bias[1]  # where the cameras see the spot
+        body.set_scene([(mover, *loose_pose(rng, self.spot, self.free))])
+        for i, name in enumerate(tower):
+            x, y = cx + rng.gauss(0, TOWER_JITTER_MM), cy + rng.gauss(0, TOWER_JITTER_MM)
+            body.place(name, x, y, SHEET_Z + stack.surface(self.order[:i], kinds) + 0.2, rng.gauss(0, TOWER_JITTER_DEG))
         body.on_table = tuple(sorted([mover, *tower]))
         body.settle(30)
 
@@ -91,9 +85,7 @@ class FastStack:
             true,
             x=round(true.x + bias[0] + rng.gauss(0, body.noise_mm), 2),
             y=round(true.y + bias[1] + rng.gauss(0, body.noise_mm), 2),
-            angle=round(true.angle + rng.gauss(0, 3.0), 2),
         )
-        target = replace(self.spot, surface=surface)
         height = kinds[mover].height
         obs = bandit.observe(seen, level)
         action = act(obs)
@@ -108,20 +100,15 @@ class FastStack:
                 (target.x + place.dx, target.y + place.dy),
                 wrist(target.angle + place.angle),
             )
-            bottom = max(
-                SHEET_Z + surface + GRIP_PRESS_MM - place.press,
-                body._floor(mover, x, y) + 0.5,
-            )
-            body.place(mover, x, y, bottom, true_yaw + spin)
+            let_go = SHEET_Z + target.surface + drop_height(target) + GRIP_PRESS_MM  # the held brick's bottom, as SimBody carries it
+            body.place(mover, x, y, max(let_go, body._floor(mover, x, y) + 0.5), true_yaw + spin)
             body.settle(SETTLE_STEPS)
         after = body.look()
         outcome = judge(seen, target, after, height)
         return {
             "obs": obs,
             "action": action,
-            "reward": bandit.reward(
-                outcome, bandit.nearest(after, seen.kind, target), target, height
-            ),
+            "reward": bandit.reward(outcome, bandit.placed_brick(after, seen.kind, target), target, height),
             "outcome": outcome,
             "level": level,
             "kind": seen.kind,

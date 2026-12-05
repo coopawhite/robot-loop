@@ -50,7 +50,7 @@ Runs a batch through the simulated body and uploads every step's bundle and the 
 
 ## 5. `rl_train`
 
-Trains the network policy in `robot_loop/adapters/net_policy.py` on one-step stack episodes from `robot_loop/adapters/isaac/fast.py`, which skip the arm's motion. Each episode picks a random level, seats the bricks below it where the cameras see the stack spot, and stands the next brick at a random pose on the sheet. The cameras see that brick with a camera error of 8 to 12 mm, pointing within 10 degrees of the mean direction of the measured marker-to-cup bias in `cell/noise_model.json`, plus the per-camera noise. The policy's pick correction decides whether the cup grips, by the cup-room rule. A gripped brick is set where the grip offset carries it over the tower and released above the studs, and the physics decides whether it seats. The judge scores the step from what the cameras see.
+Trains the network policy in `robot_loop/adapters/net_policy.py` on one-step stack episodes from `robot_loop/adapters/isaac/fast.py`, which skip the arm's motion. Each episode picks a random level, seats the bricks below it where the cameras see the stack spot, and stands the next brick near a free spot or anywhere on the sheet clear of the stack spot. The cameras see that brick with a camera error of 8 to 12 mm, pointing within 10 degrees of the mean direction of the measured marker-to-cup bias in `cell/noise_model.json`, plus the per-camera noise. The policy's pick correction decides whether the cup grips, by the cup-room rule. A gripped brick is set where the grip offset carries it, at the height `SimBody` lets it go over the tower, and the physics decides whether it seats. The judge scores the step from what the cameras see.
 
 - The policy file fits in 500 kB.
 - After training, the mean policy places more test steps than version 0 does, on the same seeds.
@@ -58,7 +58,8 @@ Trains the network policy in `robot_loop/adapters/net_policy.py` on one-step sta
 
 ## 6. `rl_stack_eval`
 
-Runs the full arm through `run_cycles` twice in one session, once with version 0 and once with a network policy from `policies/`. Both runs start from the same layouts and the same camera errors, drawn as in `rl_train`, with no exploration.
+Runs the full arm through one stack run and one unstack run per cycle, first with version 0 and then with a network policy file, or with an untrained network when `policy` is `untrained`. In each cycle both versions start from the layout, camera error and look noise drawn from `seed * 1000 + cycle`, with no exploration.
 
+- Both versions run every cycle.
 - It reports each version's stack rate and the steps placed at each level.
 - The network policy stacks at least as often as version 0.

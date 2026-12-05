@@ -36,7 +36,7 @@ class Gaussian(nn.Module):
         super().__init__()
         inputs = len(bandit.observe(Block("", "", 0, 0, 0, 0), 0))
         self.pick = mlp(bandit.PICK_INPUTS, 3)
-        self.place = mlp(inputs, bandit.ACTIONS - 3)
+        self.place = mlp(inputs, bandit.ACTIONS - 3)  # the place head returns dx, dy and angle
         self.log_std = nn.Parameter(
             torch.full((bandit.ACTIONS,), float(torch.log(torch.tensor(std))))
         )
@@ -75,6 +75,13 @@ class Learner:
             )
 
     def learn(self, rows: list[dict]) -> dict:
+        """One clipped update from a batch; a batch of fewer than two rows has no spread and is skipped."""
+        if len(rows) < 2:
+            return {
+                "reward": rows[0]["reward"] if rows else 0.0,
+                "loss": None,
+                "std": [round(float(s), 3) for s in self.net.log_std.detach().exp()],
+            }
         obs = torch.tensor([r["obs"] for r in rows], dtype=torch.float32)
         act = torch.tensor([r["action"] for r in rows], dtype=torch.float32)
         rew = torch.tensor([r["reward"] for r in rows], dtype=torch.float32)

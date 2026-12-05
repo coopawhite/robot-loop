@@ -11,8 +11,8 @@ from robot_loop.domain.model import Block, Target
 TARGET = Target(-325.0, 333.0, 0.0, 76.8)
 
 
-def brick(x=-200.0, y=450.0, angle=0.0, top=38.4, kind="off_white_2x4"):
-    return Block("off_white", kind, x, y, angle, top)
+def brick(x=-200.0, y=450.0, angle=0.0, top=38.4, kind="yellow_2x4"):
+    return Block("yellow", kind, x, y, angle, top)
 
 
 @pytest.mark.parametrize(
@@ -20,13 +20,22 @@ def brick(x=-200.0, y=450.0, angle=0.0, top=38.4, kind="off_white_2x4"):
     [(0.0, (10.0, 0.0)), (90.0, (0.0, 10.0)), (-90.0, (0.0, -10.0)), (180.0, (-10.0, 0.0))],
 )
 def test_a_pick_offset_turns_with_the_brick(angle, world):
-    pick, _ = bandit.corrections([1, 0, 0, 0, 0, 0, 0], angle, 0.0)
+    pick, _ = bandit.corrections([1, 0, 0, 0, 0, 0], angle, 0.0)
     assert (pick.dx, pick.dy) == pytest.approx(world, abs=1e-9)
 
 
-@pytest.mark.parametrize(("press", "mm"), [(0.0, 0.0), (1.0, 3.0), (100.0, 10.0), (-100.0, -5.0)])
-def test_press_is_scaled_and_kept_in_range(press, mm):
-    assert bandit.corrections([0, 0, 0, 0, 0, 0, press], 0.0, 0.0)[1].press == mm
+@pytest.mark.parametrize(
+    ("action", "pick"),
+    [
+        ([8.0, 0.0, 8.0, 0, 0, 0], (20.0, 0.0, 10.0)),
+        ([3.0, 4.0, -8.0, 0, 0, 0], (12.0, 16.0, -10.0)),
+        ([math.nan, 0.0, 0.0, 0, 0, 0], (0.0, 0.0, 0.0)),
+        ([0.0, math.inf, 1.0, 0, 0, 0], (0.0, 0.0, 0.0)),
+    ],
+)
+def test_corrections_are_at_most_20_mm_and_10_degrees_and_none_when_not_finite(action, pick):
+    c, _ = bandit.corrections(action, 0.0, 0.0)
+    assert (c.dx, c.dy, c.angle) == pytest.approx(pick)
 
 
 @pytest.mark.parametrize(
@@ -52,6 +61,13 @@ def test_reward_is_one_for_placed_plus_a_share_for_ending_near_and_seated(outcom
     assert bandit.reward(outcome, after, TARGET, 38.4) == pytest.approx(expected)
 
 
+def test_the_shaped_reward_ignores_a_twin_in_the_tower_below():
+    twin_below = brick(-325.0, 333.0, top=76.8)
+    assert bandit.placed_brick([twin_below], "yellow_2x4", TARGET) is None
+    on_top = brick(-330.0, 333.0, top=115.2)
+    assert bandit.placed_brick([twin_below, on_top], "yellow_2x4", TARGET) == on_top
+
+
 def test_the_level_is_the_only_input_the_pick_does_not_see():
     obs = bandit.observe(brick(), 3)
     assert len(obs) == bandit.PICK_INPUTS + 1
@@ -63,7 +79,7 @@ def test_an_untrained_network_policy_gives_no_correction(tmp_path):
     (tmp_path / "v1.json").write_text('{"version": 1, "trained_on": [], "hover_mm": 50, "default": {}, "corrections": {}}')
     policy = net_policy.load(tmp_path / "v1.json")
     assert policy.correction(brick()) == net_policy.Correction()
-    assert policy.place("off_white_2x4", 2) == net_policy.Correction()
+    assert policy.place("yellow_2x4", 2) == net_policy.Correction()
     assert policy.version == 1
 
 
@@ -94,10 +110,10 @@ def test_the_fast_camera_error_is_8_to_12_mm_along_the_measured_bias():
 def test_twins_in_the_order_get_their_own_names():
     from robot_loop.adapters.isaac.fast import names_for
 
-    assert names_for(("khaki_tall_2x4", "khaki_tall_2x4", "off_white_2x4")) == [
+    assert names_for(("khaki_tall_2x4", "khaki_tall_2x4", "yellow_2x4")) == [
         "khaki_tall_2x4_1",
         "khaki_tall_2x4_2",
-        "off_white_2x4_1",
+        "yellow_2x4_1",
     ]
 
 
@@ -109,3 +125,29 @@ def test_a_policy_file_that_names_a_network_loads_the_network(tmp_path):
         '{"version": 2, "trained_on": [], "hover_mm": 50, "default": {}, "corrections": {}, "network": "v2.pt"}'
     )
     assert isinstance(local.load_policy(tmp_path / "v2.json"), net_policy.NetPolicy)
+
+
+def test_a_last_batch_of_one_row_leaves_the_policy_finite():
+    rng = random.Random(1)
+
+    def episode(act):
+        obs = bandit.observe(brick(), rng.randrange(4))
+        action = act(obs)
+        return {"obs": obs, "action": action, "reward": rng.random(), "outcome": ""}
+
+    learner = net_policy.Learner()
+    curve = train(episode, learner.act, learner.learn, 65, 64, say=lambda line: None)
+    assert [p["episodes"] for p in curve] == [64, 65]
+    assert all(bool(t.isfinite().all()) for t in learner.net.parameters())
+    assert all(math.isfinite(v) for v in learner.act(bandit.observe(brick(), 0)))
+
+
+def test_network_policies_stay_out_of_the_table_learner_and_its_numbering_counts_them(tmp_path):
+    from robot_loop.adapters import local
+
+    (tmp_path / "v0.json").write_text('{"version": 0, "trained_on": [], "hover_mm": 50, "default": {}, "corrections": {}}')
+    (tmp_path / "v1.json").write_text(
+        '{"version": 1, "trained_on": [], "hover_mm": 50, "default": {}, "corrections": {}, "network": "v1.pt"}'
+    )
+    assert local.latest_policy(tmp_path).name == "v0.json"
+    assert local.next_version(tmp_path) == 2

@@ -55,11 +55,8 @@ def rl_train(
 
     out = Path("outputs/rl") / run.scenario_run_id
     out.mkdir(parents=True, exist_ok=True)
-    env = FastStack(
-        build(out / "shots", seed=seed + 1),
-        calibration.load("calibration/robot.json").stack,
-        random.Random(seed),
-    )
+    cal = calibration.load("calibration/robot.json")
+    env = FastStack(build(out / "shots", seed=seed + 1), cal.stack, cal.targets, random.Random(seed))
     learner = net_policy.Learner(seed=seed)
     rows_path = out / "episodes.jsonl"
 
@@ -138,21 +135,14 @@ def rl_train(
 @antioch.scenario(tags=["lrmate", "rl"], capture=False, config=CONFIG)
 def rl_stack_eval(
     run: antioch.ScenarioRun,
-    cycles: int = antioch.param(
-        10,
-        ge=1,
-        le=200,
-        description="Stack runs per policy, each followed by an unstack run",
-    ),
+    cycles: int = antioch.param(10, ge=1, le=200, description="Stack runs per policy, each followed by an unstack run"),
     seed: int = 1,
-    version: int = antioch.param(
-        1, ge=1, description="The network policy in policies/ to compare with version 0"
+    policy: str = antioch.param(
+        "policies/v1.json", description="The network policy file to compare with version 0, or 'untrained'"
     ),
-    speed: float = antioch.param(
-        5.0, ge=0.5, le=10.0, description="Move speed as a multiple of 100 mm/s"
-    ),
+    speed: float = antioch.param(5.0, ge=0.5, le=10.0, description="Move speed as a multiple of 100 mm/s"),
 ) -> None:
-    """The full arm builds towers with version 0 and with the network policy, from the same layouts and camera errors."""
+    """The full arm builds towers with version 0 and with the network policy, each cycle from the same layout and camera error."""
     import random
     from collections import defaultdict
     from pathlib import Path
@@ -160,70 +150,56 @@ def rl_stack_eval(
     from robot_loop.adapters import block_file, local, net_policy
     from robot_loop.adapters.isaac.fast import measured_bias
     from robot_loop.adapters.robot import calibration
+    from robot_loop.application.publish import publish_telemetry
     from robot_loop.application.stack_run import run_cycles
     from robot_loop.domain import stack
     from robot_loop.domain.policy import Policy
 
     out = Path("outputs/rl-eval") / run.scenario_run_id
-    body = build(out / "shots", speed=speed, seed=seed + 1)
+    body = build(out / "shots", speed=speed, seed=seed)
     cal = calibration.load("calibration/robot.json")
     tower = stack.Tower(stack.ORDER, cal.stack, cal.targets, block_file.load())
-    policies = {
-        0: Policy(version=0),
-        version: net_policy.load(f"policies/v{version}.json"),
-    }
-    results = {}
-    for v, policy in policies.items():
-        rng = random.Random(seed)
-        body.rng = random.Random(seed + 1)
-        body.camera_error = measured_bias(rng)
-        rows = out / f"v{v}" / "runs" / "sim" / f"{run.scenario_run_id}.jsonl"
-        sink = local.Folder(out / f"v{v}" / "telemetry")
-
-        def publish(t, rows=rows, sink=sink):
-            from robot_loop.application.publish import publish_telemetry
-
-            publish_telemetry(sink, t)
-            local.append_rows(rows, [t.episode])
-
-        def reset(why: str, rng=rng) -> bool:
-            print(f"  reset: {why}", flush=True)
-            body.scatter(tower.free, rng)
+    net = (
+        net_policy.NetPolicy(version=-1, net=net_policy.Gaussian())
+        if policy == "untrained"
+        else net_policy.load(policy)
+    )
+    versions = {"version_0": Policy(version=0), f"version_{net.version}": net}
+    episodes = {name: [] for name in versions}
+    for cycle in range(cycles):
+        for name, p in versions.items():
+            rng = random.Random(seed * 1000 + cycle)
+            body.rng = random.Random(seed * 1000 + cycle + 500)
             body.camera_error = measured_bias(rng)
-            return True
+            body.scatter(tower.free, rng)
+            rows = out / name / "runs" / "sim" / f"{run.scenario_run_id}.jsonl"
+            sink = local.Folder(out / name / "telemetry")
 
-        body.scatter(tower.free, rng)
-        print(f"version {v}", flush=True)
-        episodes = run_cycles(
-            body,
-            policy,
-            tower,
-            cycles,
-            "sim",
-            publish,
-            rng,
-            reset,
-            0.0,
-            f"sim-{run.scenario_run_id}-v{v}",
-            say=lambda line: print(line, flush=True),
-            cancelled=run.raise_if_cancelled,
-            truth=body.truth,
-        )
+            def publish(t, rows=rows, sink=sink):
+                publish_telemetry(sink, t)
+                local.append_rows(rows, [t.episode])
+
+            print(f"cycle {cycle} {name}", flush=True)
+            episodes[name] += run_cycles(
+                body, p, tower, 1, "sim", publish, rng, lambda why: False, 0.0, f"sim-{run.scenario_run_id}-{name}",
+                say=lambda line: print(line, flush=True), cancelled=run.raise_if_cancelled, truth=body.truth,
+            )
+    results = {}
+    for name, eps in episodes.items():
         by_level = defaultdict(list)
-        for ep in episodes:
+        for ep in eps:
             by_level[f"{ep.task}@{ep.level}"].append(ep.reward)
-        results[f"version_{v}"] = {
-            "stack_rate": stack.stack_rate(episodes, len(stack.ORDER)),
-            "stack_runs": len({ep.stack_id for ep in episodes if ep.task == "stack"}),
-            "steps": len(episodes),
-            "placed_by_level": {
-                k: f"{sum(r)}/{len(r)}" for k, r in sorted(by_level.items())
-            },
+        results[name] = {
+            "stack_rate": stack.stack_rate(eps, len(stack.ORDER)),
+            "stack_runs": len({ep.stack_id for ep in eps if ep.task == "stack"}),
+            "steps": len(eps),
+            "placed_by_level": {k: f"{sum(r)}/{len(r)}" for k, r in sorted(by_level.items())},
         }
     run.add_results(results)
+    zero, trained = results["version_0"], results[f"version_{net.version}"]
+    run.check("both versions run every cycle", zero["stack_runs"] == trained["stack_runs"] == cycles)
     run.check(
-        f"version {version} stacks at least as often as version 0",
-        results[f"version_{version}"]["stack_rate"]
-        >= results["version_0"]["stack_rate"],
-        detail=f"{results[f'version_{version}']['stack_rate']:.2f} against {results['version_0']['stack_rate']:.2f}",
+        "the network policy stacks at least as often as version 0",
+        trained["stack_rate"] >= zero["stack_rate"],
+        detail=f"{trained['stack_rate']:.2f} against {zero['stack_rate']:.2f}",
     )
