@@ -51,7 +51,7 @@ Runs a batch through the simulated body and uploads every step's bundle and the 
 - The sheet is registered off by what is left after #84's correction, from `sheet2robot` in the noise model: shifted by 1.3 mm in each of x and y (one sigma), turned by 0.2 degrees (one sigma) and scaled by 0.994 to 1.002 about its centre.
 - Each camera has its own bias of 0 to 3 mm, and noise of 1.5 mm on each look. A brick within 40 mm of the cup is seen 15 to 40 mm off by each camera half the time. The two cameras are averaged.
 - The error comes out at about 2 mm (median; 4 mm at the 90th percentile), like the 0.7 to 2.4 mm residuals #84 left on the arm. Within a batch it changes by 1 to 3 mm with where the brick is and its top, and the cameras disagree by about 2 mm.
-- The seed also draws the cup tip's offset from the flange axis: 4.2 to 4.9 mm, as the fits on #58 put the arm's, in a random direction at wrist angle 0. It turns with the commanded wrist angle, so `move` sends the cup there from the commanded x and y, as the real arm does until #36 applies the offset.
+- The sim's cup sits off the flange axis like the arm's. `move` aims the flange with `flange_for` and `cup_offset_mm` from `calibration/robot.json`, as the real body does, and checks the limit box on that flange. The seed draws where the cup really sits: the measured offset plus 0.5 mm per axis (one sigma), how closely the fits on #58 agree. So the cup lands within about 0.5 to 1 mm of its target, off in a direction that turns with the wrist.
 - `look` names each brick from `blocks.json`, so the learner reads each twin's own true pose.
 
 - With `task=place`, it runs N single-brick attempts, each with a random brick, pose, lighting and camera offset, all kept on the sheet.

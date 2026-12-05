@@ -315,8 +315,8 @@ def lrmate_batch(
     from robot_loop.application.publish import publish_telemetry
     from robot_loop.application.stack_run import run_cycles
     from robot_loop.domain import log, stack
-    from robot_loop.domain.moves import cup_offset
     from robot_loop.domain.policy import Policy
+    from robot_loop.domain.tool import real_cup
 
     if task not in ("place", "stack"):
         raise ValueError(f"task must be place or stack, not {task!r}")
@@ -331,7 +331,7 @@ def lrmate_batch(
         except FileNotFoundError:
             policy = Policy(version=0)
     body.sight = sight(body.sim.setups, rng)
-    body.cup_offset = cup_offset(rng)
+    body.real_cup = real_cup(rng, body.cup)
     rows = out / "runs" / "sim" / f"{run.scenario_run_id}.jsonl"
     sink = local.Folder(out / "telemetry")
     batch_id = f"sim-{run.scenario_run_id}"
@@ -372,7 +372,7 @@ def lrmate_batch(
         "steps": len(episodes),
         "policy_version": policy.version,
         "sheet_shift_mm": [round(v, 2) for v in body.sight.shift],
-        "cup_offset_mm": [round(v, 2) for v in body.cup_offset],
+        "cup_error_mm": [round(r - c, 2) for r, c in zip(body.real_cup, body.cup)],
         "outcomes": dict(outcomes),
         "success_rate": outcomes["placed"] / max(1, len(episodes)),
         "seconds_per_step": wall / max(1, len(episodes)),

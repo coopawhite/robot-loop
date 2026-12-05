@@ -28,8 +28,9 @@ from robot_loop.adapters.robot import calibration
 from robot_loop.adapters.robot.vision import marker_corners
 from robot_loop.domain import camera
 from robot_loop.domain.model import Block, BlockKind, Target
-from robot_loop.domain.moves import CUP_GRIP, turned
+from robot_loop.domain.moves import CUP_GRIP
 from robot_loop.domain.stack import ON_SPOT_MM, kind_of
+from robot_loop.domain.tool import flange_for, turned
 
 NOISE_MODEL = Path("vendor/lr_mate_starter/event_2026-12-05/cell/noise_model.json")
 COLOURS = {"yellow": (0.96, 0.8, 0.1), "khaki": (0.627, 0.494, 0.306)}
@@ -210,7 +211,7 @@ def small_jpeg(path, width=640) -> bytes:
 
 
 class SimBody:
-    """The Body port on a SimCell: TOUCH moves with a cup off the flange axis, the suction rule, and cameras that see through a Sight."""
+    """The Body port on a SimCell: TOUCH moves aimed through flange_for with a cup off the flange axis, the suction rule, and cameras that see through a Sight."""
 
     def __init__(self, sim: SimCell, out="outputs/sim", speed=1.0, rng=None):
         self.sim = sim
@@ -219,7 +220,8 @@ class SimBody:
         self.speed = speed
         self.rng = rng or random.Random(0)
         self.sight = sight(sim.setups)
-        self.cup_offset = (0.0, 0.0)  # the cup tip from the flange axis at wrist angle 0, WORLD mm
+        self.cup = calibration.load(CALIBRATION).cup_offset  # the cup offset the body aims with, as the real arm does
+        self.real_cup = self.cup  # where the cup tip really sits from the flange axis at angle 0, WORLD mm
         self.on_table: tuple[str, ...] = ()
         self.held: Held | None = None
         self.shots: list[dict[str, Path]] = []
@@ -251,10 +253,11 @@ class SimBody:
         ]
 
     def move(self, x, y, height, cup, angle) -> str:
-        if not inside_limits(x, y, height, angle):
+        fx, fy = flange_for(x, y, angle, self.cup)
+        if not inside_limits(fx, fy, height, angle):
             return "rejected"
-        ox, oy = turned(self.cup_offset, angle)
-        end = np.array(lip_world(x + ox, y + oy, height))
+        ox, oy = turned(self.real_cup, angle)
+        end = np.array(lip_world(fx + ox, fy + oy, height))
         path = straight_line(self.sim.arm, self.lip, self.angle, end, angle, self.q)
         if path is None:
             return "timeout"

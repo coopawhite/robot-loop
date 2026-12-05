@@ -12,9 +12,9 @@ from robot_loop.domain import camera, kit, log
 from robot_loop.domain.judge import judge
 from robot_loop.domain.learn import train
 from robot_loop.domain.model import Block, Correction, Episode, Target
-from robot_loop.domain.moves import CUP_LET_GO, CUP_OFFSET_MM, cup_offset, plan, turned
+from robot_loop.domain.moves import CUP_LET_GO, plan
 from robot_loop.domain.policy import Policy, Slope, from_json, to_json
-from robot_loop.domain.tool import flange_for
+from robot_loop.domain.tool import CUP_OFFSET_SIGMA_MM, flange_for, real_cup, turned
 
 CUBE = Block("red", "cube", -200.0, 300.0, 0.0, 60.0)
 TARGET = Target(-200.0, 600.0)
@@ -500,16 +500,19 @@ def test_one_seed_draws_one_sight(a, b, same):
     assert (draw(a) == draw(b)) == same
 
 
-@pytest.mark.parametrize(("angle", "want"), [(0.0, (3.0, 4.0)), (90.0, (-4.0, 3.0)), (-90.0, (4.0, -3.0)), (180.0, (-3.0, -4.0))])
-def test_the_cup_offset_turns_with_the_wrist(angle, want):
-    assert turned((3.0, 4.0), angle) == pytest.approx(want)
+@pytest.mark.parametrize("angle", [-90.0, -21.0, 0.0, 45.0, 90.0])
+def test_a_flange_aimed_for_the_measured_cup_puts_that_cup_on_the_target(angle):
+    cup = (0.53, -4.47)
+    fx, fy = flange_for(-200.0, 400.0, angle, cup)
+    cx, cy = turned(cup, angle)
+    assert (fx + cx, fy + cy) == pytest.approx((-200.0, 400.0))
 
 
-def test_a_drawn_cup_offset_is_as_far_off_the_flange_axis_as_the_arms():
-    offsets = [cup_offset(random.Random(seed)) for seed in range(200)]
-    sizes = [math.hypot(*o) for o in offsets]
-    assert CUP_OFFSET_MM[0] <= min(sizes) and max(sizes) <= CUP_OFFSET_MM[1]
-    assert {(x > 0, y > 0) for x, y in offsets} == {(True, True), (True, False), (False, True), (False, False)}
+def test_the_real_cup_sits_within_the_measured_offsets_uncertainty():
+    measured = (0.53, -4.47)
+    errors = [r - m for seed in range(400) for r, m in zip(real_cup(random.Random(seed), measured), measured)]
+    assert abs(fmean(errors)) < 0.1
+    assert math.sqrt(fmean(e * e for e in errors)) == pytest.approx(CUP_OFFSET_SIGMA_MM, rel=0.15)
 
 
 @pytest.mark.parametrize(("surface", "let_go"), [(0.0, 36.4), (153.6, 190.0 + 6.8 + 1.0)])
