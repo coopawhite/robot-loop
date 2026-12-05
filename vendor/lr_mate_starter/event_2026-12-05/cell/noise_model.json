@@ -921,5 +921,105 @@
    ],
    "note": "index_0..2 mean brightness 106-126; A and B have different white balance (warm vs cool) in the real images, wb/exposure are on auto (cams.json null)"
   }
+ },
+ "real_arm": {
+  "camera_bias_mm": {
+   "x": -0.04,
+   "y": 0.03
+  },
+  "camera_bias_sigma_mm": {
+   "x": 0.5,
+   "y": 2.0
+  },
+  "look_noise_sigma_mm": {
+   "x": 0.76,
+   "y": 1.05
+  },
+  "samples": 8,
+  "source": [
+   "shuffle_00",
+   "shuffle_01",
+   "shuffle_02",
+   "shuffle_03",
+   "shuffle_04",
+   "shuffle_05",
+   "shuffle_06",
+   "yellow_1"
+  ],
+  "calibration_commit": "9608362",
+  "how": "look on tests/fixtures/arm/<shot>/ against the commanded flange plus calibration/robot.json cup_offset_mm turned by R[15], in robot WORLD mm, with sheet_to_world and the camera files from e9f2d4b and the cup offset from 9608362",
+  "note": "camera_bias_mm is in-sample: the sheet shift and the cup offset were fitted on the same 8 shots, so it is near 0 by construction. camera_bias_sigma_mm is the uncertainty of that bias: x from the standard error of the mean, y from the 1.9 mm by which two independent fits of the shift disagree (look and the kit's realcam). look_noise_sigma_mm is the per-shot spread of look against the cup, which also holds the brick's slip on the cup, so it is an upper bound on per-look noise; two looks at an unmoved brick agreed to 0.7 mm.",
+  "placed_steps": {
+   "what": "where the cameras saw each placed brick after its step, minus target plus place correction, for real stack and unstack steps whose brick was seen at its level within 40 mm of its aim, in robot WORLD mm",
+   "all": {
+    "n": 13,
+    "mean": [
+     1.68,
+     -1.6
+    ],
+    "sigma": [
+     6.39,
+     6.73
+    ],
+    "rms_distance": 9.22,
+    "episodes": [
+     "bb97fc1c08ab4d7ea7a079ff7335718e",
+     "27c28dfad0e54573824ed81958282fd1",
+     "78d970527dcc4b1382efb3ffd83223d0",
+     "df706716a5f4454f9453c5760564464e",
+     "64ba7a7572134a4eb660a15bfade0ea7",
+     "d8844af672304907a19a5fdda8a427d4",
+     "bd77550165b44c75a5d1137aebe072e9",
+     "744140f65431477e8685016e9326b163",
+     "f4c7db91f4a64a23b2779a4868ae7588",
+     "a0c78339245d4f11931db89dbf7d49a1",
+     "d6943ee449cb417fa4f9a12046469b95",
+     "1a82bad93f17493686acd11d1ead5367",
+     "1570c079a5c549f4a50d4e75cfa2451b"
+    ]
+   },
+   "wrist_turn_up_to_15_deg": {
+    "n": 6,
+    "mean": [
+     0.74,
+     0.69
+    ],
+    "sigma": [
+     2.12,
+     3.25
+    ],
+    "rms_distance": 3.68,
+    "episodes": [
+     "bb97fc1c08ab4d7ea7a079ff7335718e",
+     "27c28dfad0e54573824ed81958282fd1",
+     "78d970527dcc4b1382efb3ffd83223d0",
+     "df706716a5f4454f9453c5760564464e",
+     "d6943ee449cb417fa4f9a12046469b95",
+     "1a82bad93f17493686acd11d1ead5367"
+    ]
+   },
+   "wrist_turn_over_15_deg": {
+    "n": 7,
+    "mean": [
+     2.48,
+     -3.55
+    ],
+    "sigma": [
+     8.74,
+     8.5
+    ],
+    "rms_distance": 12.09,
+    "episodes": [
+     "64ba7a7572134a4eb660a15bfade0ea7",
+     "d8844af672304907a19a5fdda8a427d4",
+     "bd77550165b44c75a5d1137aebe072e9",
+     "744140f65431477e8685016e9326b163",
+     "f4c7db91f4a64a23b2779a4868ae7588",
+     "a0c78339245d4f11931db89dbf7d49a1",
+     "1570c079a5c549f4a50d4e75cfa2451b"
+    ]
+   },
+   "note": "These are several mm, not the camera's 1 mm: sigma 6.4 to 6.7 mm per axis over all 13 steps. A constant camera bias cancels here, because the brick is picked off-centre and placed off-centre by the same amount and seen with the same bias. The spread follows the wrist's turn between pick and place: 3.7 mm rms for turns up to 15 degrees and 12.1 mm rms for turns near 90 degrees. That points at the cup's offset from the wrist axis, which turns with the wrist (cup_offset_mm), or the brick slipping on the cup while it turns, rather than at the cameras. Whether each run's laptop had 9608362's cup offset live is not recorded per episode. Episodes are robot.episodes rows with source robot, 2026-12-05 04:44 to 05:10 UTC."
+  }
  }
 }
