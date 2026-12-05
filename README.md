@@ -22,10 +22,21 @@ uv run pytest -q
 
 `fnox.toml` encrypts secrets with age to the GitHub SSH keys named in that file. Install [fnox](https://fnox.jdx.dev/guide/installation.html) 1.51 or newer, and point it at the matching private key. The private key must have no passphrase.
 
+macOS:
+
 ```bash
-mise use -g fnox
+brew install fnox
 export FNOX_AGE_KEY_FILE=~/.ssh/id_ed25519
 ```
+
+Windows, in PowerShell:
+
+```powershell
+scoop install fnox
+$env:FNOX_AGE_KEY_FILE = "$env:USERPROFILE\.ssh\id_ed25519"
+```
+
+`mise use -g fnox` installs the same program on either system.
 
 ## Run the loop on your laptop
 
