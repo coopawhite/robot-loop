@@ -1,12 +1,12 @@
 {
   "health": "ok",
-  "last_attempt": "2026-12-05T03:52:54Z",
-  "last_success": "2026-12-05T03:53:06Z",
+  "last_attempt": "2026-12-05T03:54:11Z",
+  "last_success": "2026-12-05T03:54:24Z",
   "error": null,
   "data": {
     "repo": "coopawhite/robot-loop",
-    "main_sha": "4569bed5f3556f0d2e891404e9e6cef1ac21110d",
-    "collected_at": "2026-12-05T03:53:06Z",
+    "main_sha": "77a198e9555a07da4280b4f8064ae2e5a70de99d",
+    "collected_at": "2026-12-05T03:54:24Z",
     "issues": [
       {
         "number": 43,
@@ -41,6 +41,28 @@
             "url": "https://github.com/coopawhite/robot-loop/pull/107"
           }
         ]
+      },
+      {
+        "number": 129,
+        "title": "Refresh the shared dashboard on repository activity and detect stale collection",
+        "kind": "Issue",
+        "url": "https://github.com/coopawhite/robot-loop/issues/129",
+        "author": "SamualAllan",
+        "assignees": [
+          "SamualAllan"
+        ],
+        "labels": [
+          "stream:pitch"
+        ],
+        "state": "open",
+        "created_at": "2026-12-05T03:46:08Z",
+        "updated_at": "2026-12-05T03:54:11Z",
+        "closed_at": null,
+        "merged_at": null,
+        "summary": "The first dashboard workflow succeeded, but GitHub cron has not fired again after 17 minutes, leaving the public snapshot stale. I am adding activity-driven refreshes (main pushes, issue/comment and PR changes) while retaining the five-minute schedule, plus an external freshness watchdog that requests a refresh only when data is stale and no collection is running. Manual recovery has already been dispatched; I will v…",
+        "references": [],
+        "requested_mentions": [],
+        "inferred_owners": []
       },
       {
         "number": 54,
@@ -676,8 +698,8 @@
           "tests/test_sim.py"
         ],
         "files_complete": true,
-        "mergeability": "conflicting",
-        "mergeable_state": "dirty",
+        "mergeability": "unknown",
+        "mergeable_state": "unknown",
         "draft": true,
         "head": "perf/sim-steps",
         "base": "main",
@@ -726,8 +748,8 @@
           "tests/test_stack.py"
         ],
         "files_complete": true,
-        "mergeability": "conflicting",
-        "mergeable_state": "dirty",
+        "mergeability": "unknown",
+        "mergeable_state": "unknown",
         "draft": false,
         "head": "feat/collision-guard",
         "base": "main",
@@ -781,8 +803,8 @@
           "tests/test_sim.py"
         ],
         "files_complete": true,
-        "mergeability": "mergeable",
-        "mergeable_state": "clean",
+        "mergeability": "unknown",
+        "mergeable_state": "unknown",
         "draft": false,
         "head": "feat/sim-seen-error",
         "base": "main",
@@ -1125,8 +1147,8 @@
           "vendor/lr_mate_starter/event_2026-12-05/arm_log_midday/realarm_runs/README.md"
         ],
         "files_complete": true,
-        "mergeability": "conflicting",
-        "mergeable_state": "dirty",
+        "mergeability": "unknown",
+        "mergeable_state": "unknown",
         "draft": true,
         "head": "data/arm-log-2026-12-05",
         "base": "main",
@@ -1192,8 +1214,8 @@
           "vendor/lr_mate_starter/event_2026-12-05/buildloop/tests/test_buildloop_perception.py"
         ],
         "files_complete": true,
-        "mergeability": "mergeable",
-        "mergeable_state": "clean",
+        "mergeability": "unknown",
+        "mergeable_state": "unknown",
         "draft": true,
         "head": "feat/buildloop-kit",
         "base": "main",
@@ -1279,8 +1301,8 @@
           "tests/test_stack.py"
         ],
         "files_complete": true,
-        "mergeability": "conflicting",
-        "mergeable_state": "dirty",
+        "mergeability": "unknown",
+        "mergeable_state": "unknown",
         "draft": true,
         "head": "fix/stack-aim-park",
         "base": "main",
@@ -1339,8 +1361,8 @@
           "tests/test_stack.py"
         ],
         "files_complete": true,
-        "mergeability": "conflicting",
-        "mergeable_state": "dirty",
+        "mergeability": "unknown",
+        "mergeable_state": "unknown",
         "draft": true,
         "head": "feat/camera-correction-loop",
         "base": "main",
@@ -1376,8 +1398,8 @@
           "vendor/lr_mate_starter/python/robot_client.py"
         ],
         "files_complete": true,
-        "mergeability": "conflicting",
-        "mergeable_state": "dirty",
+        "mergeability": "unknown",
+        "mergeable_state": "unknown",
         "draft": true,
         "head": "fix/read-back-target-registers",
         "base": "main",
@@ -1385,6 +1407,35 @@
       }
     ],
     "recent": [
+      {
+        "number": 137,
+        "title": "feat(sim): rl_stack_eval uploads its bundles and pictures",
+        "kind": "PR",
+        "url": "https://github.com/coopawhite/robot-loop/pull/137",
+        "author": "Hommus",
+        "assignees": [],
+        "labels": [
+          "stream:sim"
+        ],
+        "state": "merged",
+        "created_at": "2026-12-05T03:53:16Z",
+        "updated_at": "2026-12-05T03:53:54Z",
+        "closed_at": "2026-12-05T03:53:54Z",
+        "merged_at": "2026-12-05T03:53:53Z",
+        "summary": "## What `rl_stack_eval` now tars `outputs/rl-eval/<run>/<version>/` (that version's `telemetry/` bundles and `runs/sim/<run>.jsonl` rows) into one `bundles.tar.gz` run artifact, with one top-level folder per version (`version_0/`, `json_vN/`, `net_vN/`). This is the same artifact `lrmate_batch` uploads. Each step's bundle carries `images/before-cam_a.jpg`, `before-cam_b.jpg`, `after-cam_a.jpg` and `after-cam_b.jpg` a…",
+        "references": [
+          131
+        ],
+        "requested_mentions": [],
+        "files": [],
+        "files_complete": true,
+        "mergeability": "unknown",
+        "mergeable_state": "unknown",
+        "draft": false,
+        "head": "feat/rl-eval-bundles",
+        "base": "main",
+        "head_sha": "9ef386b116d35f3d18f4f87f7adffe377e0874e2"
+      },
       {
         "number": 136,
         "title": "docs: agents run uv frozen and stage files by name",
@@ -1438,28 +1489,6 @@
         "head": "feat/model-history",
         "base": "main",
         "head_sha": "359783b03453c6c218e6db1ce50acadf37c35007"
-      },
-      {
-        "number": 129,
-        "title": "Refresh the shared dashboard on repository activity and detect stale collection",
-        "kind": "Issue",
-        "url": "https://github.com/coopawhite/robot-loop/issues/129",
-        "author": "SamualAllan",
-        "assignees": [
-          "SamualAllan"
-        ],
-        "labels": [
-          "stream:pitch"
-        ],
-        "state": "closed",
-        "created_at": "2026-12-05T03:46:08Z",
-        "updated_at": "2026-12-05T03:52:00Z",
-        "closed_at": "2026-12-05T03:51:34Z",
-        "merged_at": null,
-        "summary": "The first dashboard workflow succeeded, but GitHub cron has not fired again after 17 minutes, leaving the public snapshot stale. I am adding activity-driven refreshes (main pushes, issue/comment and PR changes) while retaining the five-minute schedule, plus an external freshness watchdog that requests a refresh only when data is stale and no collection is running. Manual recovery has already been dispatched; I will v…",
-        "references": [],
-        "requested_mentions": [],
-        "inferred_owners": []
       },
       {
         "number": 134,
@@ -4313,6 +4342,15 @@
     "comments": [
       {
         "kind": "Issue/PR comment",
+        "number": 129,
+        "author": "SamualAllan",
+        "url": "https://github.com/coopawhite/robot-loop/issues/129#issuecomment-7431426189",
+        "summary": "Live verification found a platform policy blocker for pull_request_target: GitHub rejects that event on public repositories unless an admin changes Actions policy (run 47475540289). Main-push and issue-comment collections succeed and advance timestamps. I am replacing only the PR event path with a no-permission notification workflow feeding the trusted-main publisher via workflow_run; no policy change or PR-head exec…",
+        "created_at": "2026-12-05T03:54:10Z",
+        "updated_at": "2026-12-05T03:54:10Z"
+      },
+      {
+        "kind": "Issue/PR comment",
         "number": 43,
         "author": "micahvdk",
         "url": "https://github.com/coopawhite/robot-loop/issues/43#issuecomment-7431404847",
@@ -5201,19 +5239,24 @@
         "summary": "**Review: approved, merge after #84.** The sign and the pre-rotation are right and guarded: Rot(+39.125°)·(-2.41, -3.80) = (0.528, -4.469). A pre-rotation the wrong way, an unrotated c, a zero offset, a negated offset and a flipped rotation sign each fail a test. `tool.py` is pure, and neither `moves.py` nor `body.py` is touched. Nits, fine for a follow-up: 1. `FIT_RMS_MM = 1.25` is only 0.023 mm above the measured 1…",
         "created_at": "2026-12-05T03:02:23Z",
         "updated_at": "2026-12-05T03:02:23Z"
-      },
-      {
-        "kind": "Issue/PR comment",
-        "number": 84,
-        "author": "coopawhite",
-        "url": "https://github.com/coopawhite/robot-loop/pull/84#issuecomment-7430742408",
-        "summary": "**Re-check at 3922762: approved.** All three fixes check out. - The cup offset is on #36, and the PR links it. - The orange-cube test is kept, with its expected point shifted. - The URDF sheet and camera joints move by exactly the same shift in metres, and the sheet origin matches `sheet_to_world` to within 0.005 mm. The sim renders its cameras from the camera files only, so it has a single source for each camera. Ni…",
-        "created_at": "2026-12-05T03:02:22Z",
-        "updated_at": "2026-12-05T03:02:22Z"
       }
     ],
-    "comment_count": 349,
+    "comment_count": 350,
     "activity": [
+      {
+        "kind": "Issue/PR comment",
+        "author": "SamualAllan",
+        "timestamp": "2026-12-05T03:54:10Z",
+        "summary": "Live verification found a platform policy blocker for pull_request_target: GitHub rejects that event on public repositories unless an admin changes Actions policy (run 47475540289). Main-push and issue-comment collections succeed and advance timestamps. I am replacing only the PR event path with a no-permission notification workflow feeding the trusted-main publisher via workflow_run; no policy change or PR-head exec…",
+        "url": "https://github.com/coopawhite/robot-loop/issues/129#issuecomment-7431426189"
+      },
+      {
+        "kind": "PR opened",
+        "author": "Hommus",
+        "timestamp": "2026-12-05T03:53:16Z",
+        "summary": "#137 feat(sim): rl_stack_eval uploads its bundles and pictures",
+        "url": "https://github.com/coopawhite/robot-loop/pull/137"
+      },
       {
         "kind": "Issue/PR comment",
         "author": "micahvdk",
@@ -5899,20 +5942,6 @@
         "timestamp": "2026-12-05T03:20:18Z",
         "summary": "**Review: fix first, one small item.** - Idempotence, failure counting, memory use and docs all hold. - The MCAP made for an old bundle is byte-identical to the one `files()` writes. **Must-fix** 1. Add `--dry-run` (`backfill_alloy.py:41-51`). `upload_recording` uses `overwrite=False`, so a bad upload can't be replaced. The key holder needs a built-in check first. Pass a no-op upload, have the summary say \"would send…",
         "url": "https://github.com/coopawhite/robot-loop/pull/110#issuecomment-7430979668"
-      },
-      {
-        "kind": "Issue/PR comment",
-        "author": "SamualAllan",
-        "timestamp": "2026-12-05T03:20:05Z",
-        "summary": "Payload/completeness check for the Alloy backfill: I executed main `a3ed45d`'s actual bundle → Fanout → Alloy adapter with synthetic episode data and decoded the resulting MCAP. The exact R2 MCAP and episode JSON sidecar reach the mocked uploader; source/policy/task/level/IDs and all four before/after camera byte payloads survive. No live stores or credentials used. One inherited completion gap affects this command's…",
-        "url": "https://github.com/coopawhite/robot-loop/pull/110#issuecomment-7430976373"
-      },
-      {
-        "kind": "Issue/PR comment",
-        "author": "coopawhite",
-        "timestamp": "2026-12-05T03:19:39Z",
-        "summary": "The `look` from the data branch reproduces the one-brick look on saved pictures. Run on the real `scatter` frames, `21a36a7`'s `look` finds one of the four bricks: a yellow brick, reported as `orange brick_2x4`. It misses both khaki bricks, because the old finder needs saturation of at least 100. The rest of what it prints, red cubes and blue bricks, lies off the sheet. `look` from main finds all four on the same fra…",
-        "url": "https://github.com/coopawhite/robot-loop/issues/83#issuecomment-7430969624"
       }
     ],
     "overlaps": [
@@ -7610,6 +7639,7 @@
           90
         ],
         "prs": [
+          137,
           133,
           131,
           107,
@@ -7829,7 +7859,8 @@
         "open_issues": [
           42,
           90,
-          94
+          94,
+          129
         ],
         "prs": [
           130,
@@ -7843,28 +7874,6 @@
           80
         ],
         "closed_issues": [
-          {
-            "number": 129,
-            "title": "Refresh the shared dashboard on repository activity and detect stale collection",
-            "kind": "Issue",
-            "url": "https://github.com/coopawhite/robot-loop/issues/129",
-            "author": "SamualAllan",
-            "assignees": [
-              "SamualAllan"
-            ],
-            "labels": [
-              "stream:pitch"
-            ],
-            "state": "closed",
-            "created_at": "2026-12-05T03:46:08Z",
-            "updated_at": "2026-12-05T03:52:00Z",
-            "closed_at": "2026-12-05T03:51:34Z",
-            "merged_at": null,
-            "summary": "The first dashboard workflow succeeded, but GitHub cron has not fired again after 17 minutes, leaving the public snapshot stale. I am adding activity-driven refreshes (main pushes, issue/comment and PR changes) while retaining the five-minute schedule, plus an external freshness watchdog that requests a refresh only when data is stale and no collection is running. Manual recovery has already been dispatched; I will v…",
-            "references": [],
-            "requested_mentions": [],
-            "inferred_owners": []
-          },
           {
             "number": 85,
             "title": "Publish the shared roadmap and activity dashboard for people and agents",
@@ -7892,6 +7901,7 @@
         ],
         "assignees": [
           "Hommus",
+          "SamualAllan",
           "coopawhite",
           "micahvdk"
         ]
