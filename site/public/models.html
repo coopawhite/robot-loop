@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Robot-loop models</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Semi+Condensed:wght@600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE the same plain numbers as the progress page
+   PICTURE each policy version, its headline stack rate and level-0 placed, then every evaluation
+   LAYOUT the best result on the plate, one chart, the version table full width beneath */
+:root{color-scheme:light;--bg:#fff;--ink:#141414;--soft:#5b5b57;--line:#d9d7cf;--y:#ffc600;--panel:#f6f5f0}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Barlow Semi Condensed",Barlow,sans-serif;line-height:1.05;letter-spacing:-.01em;margin:0}
+h1{font-size:clamp(34px,5vw,52px)}
+h2{font-size:clamp(26px,3.4vw,34px);margin-bottom:14px}
+p{margin:0 0 12px;max-width:70ch}
+a{color:inherit;text-decoration-color:var(--y);text-decoration-thickness:3px;text-underline-offset:3px}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+.plate{background:var(--y)}
+.wrap{max-width:1240px;margin:0 auto}
+.nums{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin:22px 0 0;padding:0;list-style:none}
+.nums li{border-top:2px solid var(--ink);padding-top:6px}
+.nums b{display:block;font:700 64px/1 "Barlow Semi Condensed",sans-serif;font-variant-numeric:tabular-nums}
+.nums span{font-size:15px}
+.key{display:flex;gap:22px;font-size:15px;margin:0 0 8px}
+.key i{display:inline-block;width:12px;height:12px;margin-right:6px;vertical-align:-1px}
+svg{display:block;width:100%;height:auto;font:14px Barlow,sans-serif}
+svg .v{font:700 16px "Barlow Semi Condensed",sans-serif}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600;border-bottom:2px solid var(--ink)}
+th:first-child,td:first-child{padding-left:0}
+tbody.ver td:first-child{font-weight:600}
+tbody.ver tr:first-child td{border-top:2px solid var(--line)}
+.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.soft{color:var(--soft)}
+.alt{background:var(--panel)}
+code{font-size:14px}
+footer{font-size:14px;color:var(--soft)}
+</style>
+</head>
+<body>
+
+<section class="band plate">
+<div class="wrap">
+<h1>Every policy version, and what it did</h1>
+<p>The table policies learn corrections from sim batches; the RL networks learn on fast one-step episodes. Each version is kept in <code>policies/</code> with its evaluations.</p>
+<ul class="nums">
+<li><b id="count">–</b><span>Versions in <code>policies/</code></span></li>
+<li><b id="best-stack">–</b><span id="best-stack-l">Best stack rate</span></li>
+<li><b id="best-l0">–</b><span id="best-l0-l">Best level-0 placed</span></li>
+<li><b id="pending">–</b><span>Trained, no version number yet</span></li>
+</ul>
+</div>
+</section>
+
+<section class="band">
+<div class="wrap">
+<h2>Stack rate and level-0 placed, by version</h2>
+<p class="soft">Each version's headline evaluation, the first row of its table below. Versions 0 to 3 face the fixed seed-7 camera error, version 4 the measured marker-to-cup bias. Version 3 has only an explore run.</p>
+<div class="key"><span><i style="background:var(--ink)"></i>Stack rate: whole towers built</span><span><i style="background:var(--y)"></i>Level 0 placed</span></div>
+<svg id="chart" viewBox="0 0 1240 340" role="img" aria-label="Stack rate and level-0 placed by version"></svg>
+</div>
+</section>
+
+<section class="band alt">
+<div class="wrap">
+<h2>Versions</h2>
+<table>
+<thead><tr><th>Version</th><th>Type</th><th>Trained from</th><th>Evaluation</th><th>Camera error</th><th class="n">L0</th><th class="n">L1</th><th class="n">L2</th><th class="n">L3</th><th class="n">Stack rate</th></tr></thead>
+<tbody id="rows"></tbody>
+</table>
+</div>
+</section>
+
+<footer class="band">
+<div class="wrap">
+<p>Placed is steps placed out of tried at each stack level. The numbers come from the Versions table in <code>docs/results.md</code> and <code>policies/*.json</code>, through <code>scripts/make_models_json.py</code> into <code>site/public/models.json</code>. Back to <a href="index.html">the team process</a>.</p>
+</div>
+</footer>
+
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const pct=(a,b)=>b?Math.round(100*a/b):0;
+const frac=x=>x?`${x[0]}/${x[1]}`:'';
+
+function render({versions}){
+ const landed=versions.filter(v=>v.landed),evals=versions.flatMap(v=>v.evals.map(e=>({v,e})));
+ $('count').textContent=landed.length;
+ $('pending').textContent=versions.length-landed.length;
+ const stacks=evals.filter(x=>x.e.stack).sort((a,b)=>b.e.stack[0]/b.e.stack[1]-a.e.stack[0]/a.e.stack[1]);
+ const s=stacks[0];
+ $('best-stack').textContent=`${s.e.stack[0]} of ${s.e.stack[1]}`;
+ $('best-stack-l').textContent=`Best stack rate: ${s.v.name}, run ${s.e.run}`;
+ const l0=stacks.filter(x=>x.e.levels[0]).sort((a,b)=>pct(...b.e.levels[0])-pct(...a.e.levels[0]))[0];
+ $('best-l0').textContent=`${pct(...l0.e.levels[0])}%`;
+ $('best-l0-l').textContent=`Best level-0 placed: ${l0.v.name}, run ${l0.e.run}`;
+
+ const shown=versions.filter(v=>v.evals[0]?.stack),W=1240,H=340,top=24,base=270,slot=W/shown.length,bw=54;
+ const y=p=>base-(base-top)*p/100;
+ let svg=[0,25,50,75,100].map(p=>`<line x1="0" x2="${W}" y1="${y(p)}" y2="${y(p)}" stroke="#d9d7cf"/><text x="0" y="${y(p)-5}" fill="#5b5b57">${p}%</text>`).join('');
+ shown.forEach((v,i)=>{
+  const e=v.evals[0],cx=slot*i+slot/2,sr=pct(...e.stack),l=pct(...e.levels[0]);
+  [[sr,'#141414',`${e.stack[0]} of ${e.stack[1]}`,cx-bw-3],[l,'#ffc600',`${l}%`,cx+3]].forEach(([p,c,label,x])=>{
+   svg+=`<rect x="${x}" y="${y(p)}" width="${bw}" height="${Math.max(base-y(p),1)}" fill="${c}"/><text class="v" x="${x+bw/2}" y="${y(p)-7}" text-anchor="middle">${label}</text>`;
+  });
+  svg+=`<text class="v" x="${cx}" y="${base+24}" text-anchor="middle">${esc(v.name)}</text><text x="${cx}" y="${base+44}" text-anchor="middle" fill="#5b5b57">${esc(e.run)}, ${esc(e.camera)}</text>`;
+ });
+ $('chart').innerHTML=svg;
+
+ $('rows').outerHTML=versions.map(v=>{
+  const evs=v.evals.length?v.evals:[null];
+  return `<tbody class="ver">`+evs.map((e,i)=>`<tr>${i?'<td></td><td></td><td></td>':`<td>${esc(v.name)}</td><td>${esc(v.type)}</td><td>${esc(v.trained_from)}${v.trained_on.length?`<br><span class="soft">${v.trained_on.map(esc).join(', ')}</span>`:''}</td>`}`+
+   (e?`<td><code>${esc(e.run)}</code> <span class="soft">${esc(e.scenario)}, seed ${e.seed}</span></td><td>${esc(e.camera)}</td>`+[0,1,2,3].map(k=>`<td class="n">${frac(e.levels[k])}</td>`).join('')+`<td class="n">${e.stack?`${e.stack[0]} of ${e.stack[1]}`:'<span class="soft">one-step</span>'}</td>`
+    :`<td class="soft" colspan="7">Not evaluated yet</td>`)+`</tr>`).join('')+`</tbody>`;
+ }).join('');
+}
+fetch('models.json',{cache:'no-cache'}).then(r=>r.json()).then(render);
+</script>
+</body>
+</html>

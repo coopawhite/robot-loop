@@ -35,6 +35,29 @@ Two caveats apply.
 - The JSON policies `v2` and `v3` were fitted to the seed-7 camera error, which points in a random direction. The same run drew its error along the servo's marker-to-cup bias instead, so they missed every pick, and that run does not measure them fairly.
 - The retrain is pending. `v4` trained before the sim's cell moved to the arm's WORLD (#84), and its upper steps end `not_seated` because training seated the lower bricks at a fixed spot. #116 trains on the policy's own base. TODO: the retrained network's run id and its stack rate.
 
+## Versions
+
+Every policy version in `policies/` and every evaluation of it, the headline evaluation first, from `docs/sim-runs.md` and `docs/rl-runs.md`. A network that trained but has no number yet is named by its run; it takes a number when its pull request opens (`policies/AGENTS.md`). `lrmate_batch` draws a fixed camera error from the seed, (5.32, 7.41) mm for seed 7; `rl_train` and `rl_stack_eval` draw 8 to 12 mm along the measured marker-to-cup bias. An `rl_train` test counts one-step episodes, so it has no stack rate. `scripts/make_models_json.py` turns this table and `policies/*.json` into `site/public/models.json`, which the site's `models.html` charts.
+
+| Version | Type | Trained from | Evaluation | Scenario | Seed | Camera error | Placed by level | Stack rate |
+|---|---|---|---|---|---|---|---|---|
+| v0 | table JSON | nothing, no corrections | `49579701` | `lrmate_batch` | 7 | fixed | L0 6/38, L1 0/6 | 0 of 30 |
+| v0 | | | `eb372cac` | `lrmate_batch` explore | 7 | fixed | L0 17/116, L1 3/27, L2 0/7 | 0 of 60 |
+| v0 | | | `3fa694ee` | `rl_stack_eval` | 7 | measured bias | L0 10/49, L1 3/16, L2 1/3, L3 0/1 | 0 of 30 |
+| v0 | | | `088aea44` | `rl_stack_eval` | 1 | measured bias | L0 2/16, L1 0/2 | 0 of 10 |
+| v1 | table JSON | `eb372cac`, seed 7 | `36bb04f3` | `lrmate_batch` | 7 | fixed | L0 24/30, L1 15/24, L2 1/17, L3 0/3 | 0 of 30 |
+| v1 | | | `0a23fef9` | `lrmate_batch` explore | 7 | fixed | L0 17/82, L1 0/25 | 0 of 60 |
+| v2 | table JSON | `eb372cac` and `0a23fef9`, seed 7 | `18751a7f` | `lrmate_batch` | 7 | fixed | L0 30/30, L1 24/30, L2 4/29, L3 0/4 | 0 of 30 |
+| v2 | | | `21c84187` | `lrmate_batch` explore | 7 | fixed | L0 50/77, L1 8/73, L2 2/19, L3 1/2 | 1 of 60 |
+| v2 | | | `3fa694ee` | `rl_stack_eval` | 7 | measured bias | L0 0/90 | 0 of 30 |
+| v3 | table JSON | `eb372cac`, `0a23fef9` and `21c84187`, seed 7 | `c5ed80f1` | `lrmate_batch` explore | 7 | fixed | L0 48/76, L1 7/68, L2 0/13 | 0 of 60 |
+| v3 | | | `3fa694ee` | `rl_stack_eval` | 7 | measured bias | L0 0/90 | 0 of 30 |
+| v4 | RL network | `d23a3c34`, `rl_train` seed 1, 3000 episodes | `3fa694ee` | `rl_stack_eval` | 7 | measured bias | L0 28/30, L1 11/36, L2 4/11, L3 1/4 | 1 of 30 |
+| v4 | | | `088aea44` | `rl_stack_eval` | 1 | measured bias | L0 9/10, L1 5/10, L2 1/5, L3 0/1 | 0 of 10 |
+| v4 | | | `d23a3c34` | `rl_train` test | 1 | measured bias | L0 81/92, L1 41/67, L2 41/66, L3 44/75 | |
+| v5 | table JSON | `eb372cac`, `0a23fef9`, `21c84187` and `c5ed80f1`, seed 7 | not yet | | | | | |
+| `33dcddb5`, no number yet | RL network | `33dcddb5`, `rl_train` seed 2, 3000 episodes | `33dcddb5` | `rl_train` test | 2 | measured bias | L0 66/67, L1 55/81, L2 39/71, L3 44/81 | |
+
 ## Real arm
 
 The first attended stack on the real arm is #83, with policy `v0`. Calibration moved the sheet and the cameras by (+11.28, -2.82) mm to meet the arm's WORLD (#84), and `look` is now about 1 to 2 mm from where the arm puts a brick (#54). On the first step, a khaki tall brick from (-347, 455) to the stack spot, all 8 moves answered `arrived`, including the park. The judge said `not_lifted`, because the cup pressed only 5 mm into the brick's top and did not seal. The bundle is `9ebe5e9c65b14d57bd196ec9e13fe2fb`.
