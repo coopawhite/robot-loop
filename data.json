@@ -1,12 +1,12 @@
 {
   "health": "ok",
-  "last_attempt": "2026-12-05T06:47:58Z",
-  "last_success": "2026-12-05T06:48:21Z",
+  "last_attempt": "2026-12-05T06:53:33Z",
+  "last_success": "2026-12-05T06:54:06Z",
   "error": null,
   "data": {
     "repo": "coopawhite/robot-loop",
     "main_sha": "9b5764fced6994fa715bbc950bd1043a6d812a87",
-    "collected_at": "2026-12-05T06:48:21Z",
+    "collected_at": "2026-12-05T06:54:06Z",
     "issues": [
       {
         "number": 54,
@@ -133,6 +133,11 @@
         ],
         "requested_mentions": [],
         "inferred_owners": [
+          {
+            "login": "Hommus",
+            "basis": "Author of referencing open PR #264",
+            "url": "https://github.com/coopawhite/robot-loop/pull/264"
+          },
           {
             "login": "Hommus",
             "basis": "Author of referencing open PR #107",
@@ -378,13 +383,18 @@
         "inferred_owners": [
           {
             "login": "Hommus",
-            "basis": "Author of referencing open PR #247",
-            "url": "https://github.com/coopawhite/robot-loop/pull/247"
+            "basis": "Author of referencing open PR #264",
+            "url": "https://github.com/coopawhite/robot-loop/pull/264"
           },
           {
             "login": "Hommus",
             "basis": "Author of referencing open PR #262",
             "url": "https://github.com/coopawhite/robot-loop/pull/262"
+          },
+          {
+            "login": "Hommus",
+            "basis": "Author of referencing open PR #247",
+            "url": "https://github.com/coopawhite/robot-loop/pull/247"
           }
         ]
       },
@@ -1325,6 +1335,167 @@
     ],
     "pulls": [
       {
+        "number": 264,
+        "title": "feat: triage after every finished run",
+        "kind": "PR",
+        "url": "https://github.com/coopawhite/robot-loop/pull/264",
+        "author": "Hommus",
+        "assignees": [],
+        "labels": [
+          "stream:learning"
+        ],
+        "state": "open",
+        "created_at": "2026-12-05T06:51:06Z",
+        "updated_at": "2026-12-05T06:53:23Z",
+        "closed_at": null,
+        "merged_at": null,
+        "summary": "Refs #242 The failure loop now runs after every finished run instead of on demand: new finished run → publish it (R2 + Alloy, as `sync_sim` does) → OpenAI triage on the new failures → A/B of the top fix on Antioch → regression suite gate (#244) → draft PR for a winning policy, or a comment on #104. ## What it does - **`robot_loop/cmd/triage_loop.py`** is a watcher. Every 60 s it lists the team's completed `lrmate_bat…",
+        "references": [
+          104,
+          242,
+          244,
+          248,
+          259
+        ],
+        "requested_mentions": [],
+        "files": [
+          "AGENTS.md",
+          "docs/specs/sim.md",
+          "robot_loop/adapters/antioch.py",
+          "robot_loop/cmd/AGENTS.md",
+          "robot_loop/cmd/suite.py",
+          "robot_loop/cmd/triage.py",
+          "robot_loop/cmd/triage_loop.py",
+          "robot_loop/domain/suite.py",
+          "robot_loop/domain/triage_loop.py",
+          "sim/AGENTS.md",
+          "sim/lrmate.py",
+          "tests/test_suite.py",
+          "tests/test_triage.py",
+          "tests/test_triage_loop.py"
+        ],
+        "files_complete": true,
+        "mergeability": "mergeable",
+        "mergeable_state": "clean",
+        "draft": false,
+        "head": "feat/triage-after-every-run",
+        "base": "main",
+        "head_sha": "ec5c17d32b2bd8f0ccbc44311a70497843a1e766"
+      },
+      {
+        "number": 262,
+        "title": "data: first regression suite on v14",
+        "kind": "PR",
+        "url": "https://github.com/coopawhite/robot-loop/pull/262",
+        "author": "Hommus",
+        "assignees": [],
+        "labels": [
+          "stream:learning"
+        ],
+        "state": "open",
+        "created_at": "2026-12-05T06:45:15Z",
+        "updated_at": "2026-12-05T06:53:17Z",
+        "closed_at": null,
+        "merged_at": null,
+        "summary": "Refs #242 The first `robot_loop.cmd.suite` run, on the incumbent `policies/v14.json`, so later candidates have a gate to beat. Each of the six cells ran 5 stack runs (`--n 5 --timeout 30m`) on one session. The suite appended these rows to `docs/suite.md` itself, reading the records through #259's `record()` fix, with no manual edits. It published the two seed-7 (training-bank) runs to R2 and Alloy: 6 and 8 bundles, 0…",
+        "references": [
+          242,
+          252,
+          259
+        ],
+        "requested_mentions": [],
+        "files": [
+          "docs/suite.md"
+        ],
+        "files_complete": true,
+        "mergeability": "mergeable",
+        "mergeable_state": "clean",
+        "draft": false,
+        "head": "data/suite-v14",
+        "base": "main",
+        "head_sha": "2ee02f2bbc1127b7e0097376d52b0612bbb912b6"
+      },
+      {
+        "number": 263,
+        "title": "feat(site): pitch with real results to v16 and the sim-to-real story",
+        "kind": "PR",
+        "url": "https://github.com/coopawhite/robot-loop/pull/263",
+        "author": "coopawhite",
+        "assignees": [],
+        "labels": [],
+        "state": "open",
+        "created_at": "2026-12-05T06:46:59Z",
+        "updated_at": "2026-12-05T06:52:16Z",
+        "closed_at": null,
+        "merged_at": null,
+        "summary": "The pitch page shows every real-arm result up to v16, grouped by what each policy trained on: sim only (v7, v8, v9, v10, v16), hybrid (v13) and real only (v12, v15). v12 leads with 3 of 8 towers. A section explains why moving between sim and real was hard. The hero is an SVG animation of the goal, and two Antioch renders from run `68f5d8ac` show a full sim tower. Numbers come from `report --from r2 --source robot` an…",
+        "references": [],
+        "requested_mentions": [],
+        "files": [
+          "docs/results.md",
+          "site/public/media/antioch-tower-cam-b.jpg",
+          "site/public/media/antioch-tower.gif",
+          "site/public/pitch.html"
+        ],
+        "files_complete": true,
+        "mergeability": "mergeable",
+        "mergeable_state": "clean",
+        "draft": true,
+        "head": "feat/pitch-v2",
+        "base": "main",
+        "head_sha": "79942179c22db7eb67fc29eba385bae061afbed3"
+      },
+      {
+        "number": 167,
+        "title": "feat: coarse VLA planner and a closed improve loop",
+        "kind": "PR",
+        "url": "https://github.com/coopawhite/robot-loop/pull/167",
+        "author": "micahvdk",
+        "assignees": [],
+        "labels": [],
+        "state": "open",
+        "created_at": "2026-12-05T04:34:54Z",
+        "updated_at": "2026-12-05T06:50:22Z",
+        "closed_at": null,
+        "merged_at": null,
+        "summary": "## Why `docs/decisions.md` named a coarse VLA as the stretch goal, and moving from batch to train to eval to promote was still manual. This PR adds both: a vision model as the task layer, and a loop that improves the policy with no one in between, on the pretend arm and in the sim. ## What - `domain/planner.py`, `ports.VisionModel` and `adapters/vla.py` (any OpenAI-compatible endpoint, configured by `VLA_MODEL`, `VLA…",
+        "references": [],
+        "requested_mentions": [],
+        "files": [
+          "AGENTS.md",
+          "docs/decisions.md",
+          "docs/specs/planner.md",
+          "docs/specs/sim.md",
+          "robot_loop/adapters/AGENTS.md",
+          "robot_loop/adapters/fake/body.py",
+          "robot_loop/adapters/fake/world.py",
+          "robot_loop/adapters/local.py",
+          "robot_loop/adapters/vla.py",
+          "robot_loop/application/AGENTS.md",
+          "robot_loop/application/improve.py",
+          "robot_loop/application/plan.py",
+          "robot_loop/application/stack_run.py",
+          "robot_loop/cmd/AGENTS.md",
+          "robot_loop/cmd/improve.py",
+          "robot_loop/domain/AGENTS.md",
+          "robot_loop/domain/planner.py",
+          "robot_loop/domain/stack.py",
+          "robot_loop/ports.py",
+          "scripts/improve_parallel.sh",
+          "sim/AGENTS.md",
+          "sim/lrmate.py",
+          "tests/test_planner.py",
+          "tests/test_robot.py"
+        ],
+        "files_complete": true,
+        "mergeability": "mergeable",
+        "mergeable_state": "clean",
+        "draft": false,
+        "head": "feat/vla-planner",
+        "base": "main",
+        "head_sha": "a4cca27ba9e0a852a11201b384731904f21d2841"
+      },
+      {
         "number": 247,
         "title": "feat(sim): randomise brick mass, friction, cup room and per-grip press by default",
         "kind": "PR",
@@ -1378,69 +1549,6 @@
         "head_sha": "dc3492b85c25e5676537238e7fc424e2194600a5"
       },
       {
-        "number": 263,
-        "title": "feat(site): pitch with real results to v16 and the sim-to-real story",
-        "kind": "PR",
-        "url": "https://github.com/coopawhite/robot-loop/pull/263",
-        "author": "coopawhite",
-        "assignees": [],
-        "labels": [],
-        "state": "open",
-        "created_at": "2026-12-05T06:46:59Z",
-        "updated_at": "2026-12-05T06:46:59Z",
-        "closed_at": null,
-        "merged_at": null,
-        "summary": "The pitch page shows every real-arm result up to v16, grouped by what each policy trained on: sim only (v7, v8, v9, v10, v16), hybrid (v13) and real only (v12, v15). v12 leads with 3 of 8 towers. A section explains why moving between sim and real was hard. The hero is an SVG animation of the goal, and two Antioch renders from run `68f5d8ac` show a full sim tower. Numbers come from `report --from r2 --source robot` an…",
-        "references": [],
-        "requested_mentions": [],
-        "files": [
-          "docs/results.md",
-          "site/public/media/antioch-tower-cam-b.jpg",
-          "site/public/media/antioch-tower.gif",
-          "site/public/pitch.html"
-        ],
-        "files_complete": true,
-        "mergeability": "mergeable",
-        "mergeable_state": "clean",
-        "draft": true,
-        "head": "feat/pitch-v2",
-        "base": "main",
-        "head_sha": "79942179c22db7eb67fc29eba385bae061afbed3"
-      },
-      {
-        "number": 262,
-        "title": "data: first regression suite on v14",
-        "kind": "PR",
-        "url": "https://github.com/coopawhite/robot-loop/pull/262",
-        "author": "Hommus",
-        "assignees": [],
-        "labels": [
-          "stream:learning"
-        ],
-        "state": "open",
-        "created_at": "2026-12-05T06:45:15Z",
-        "updated_at": "2026-12-05T06:45:16Z",
-        "closed_at": null,
-        "merged_at": null,
-        "summary": "Refs #242 The first `robot_loop.cmd.suite` run, on the incumbent `policies/v14.json`, so later candidates have a gate to beat. Each of the six cells ran 5 stack runs (`--n 5 --timeout 30m`) on one session. The suite appended these rows to `docs/suite.md` itself, reading the records through #259's `record()` fix, with no manual edits. It published the two seed-7 (training-bank) runs to R2 and Alloy: 6 and 8 bundles, 0…",
-        "references": [
-          242,
-          252,
-          259
-        ],
-        "requested_mentions": [],
-        "files": [
-          "docs/suite.md"
-        ],
-        "files_complete": true,
-        "mergeability": "mergeable",
-        "mergeable_state": "clean",
-        "draft": false,
-        "head": "data/suite-v14",
-        "base": "main",
-        "head_sha": "36e7daa9839be644a07ba6cd4181f14fe923d05f"
-      },
-      {
         "number": 216,
         "title": "feat: persist and replay task-scoped teaching candidates",
         "kind": "PR",
@@ -1491,56 +1599,6 @@
         "head": "codex/teaching-candidates",
         "base": "main",
         "head_sha": "0a469193d6fa89a3e4bd707ff24eee4b2b31df35"
-      },
-      {
-        "number": 167,
-        "title": "feat: coarse VLA planner and a closed improve loop",
-        "kind": "PR",
-        "url": "https://github.com/coopawhite/robot-loop/pull/167",
-        "author": "micahvdk",
-        "assignees": [],
-        "labels": [],
-        "state": "open",
-        "created_at": "2026-12-05T04:34:54Z",
-        "updated_at": "2026-12-05T06:42:25Z",
-        "closed_at": null,
-        "merged_at": null,
-        "summary": "## Why `docs/decisions.md` named a coarse VLA as the stretch goal, and moving from batch to train to eval to promote was still manual. This PR adds both: a vision model as the task layer, and a loop that improves the policy with no one in between, on the pretend arm and in the sim. ## What - `domain/planner.py`, `ports.VisionModel` and `adapters/vla.py` (any OpenAI-compatible endpoint, configured by `VLA_MODEL`, `VLA…",
-        "references": [],
-        "requested_mentions": [],
-        "files": [
-          "AGENTS.md",
-          "docs/decisions.md",
-          "docs/specs/planner.md",
-          "docs/specs/sim.md",
-          "robot_loop/adapters/AGENTS.md",
-          "robot_loop/adapters/fake/body.py",
-          "robot_loop/adapters/fake/world.py",
-          "robot_loop/adapters/local.py",
-          "robot_loop/adapters/vla.py",
-          "robot_loop/application/AGENTS.md",
-          "robot_loop/application/improve.py",
-          "robot_loop/application/plan.py",
-          "robot_loop/application/stack_run.py",
-          "robot_loop/cmd/AGENTS.md",
-          "robot_loop/cmd/improve.py",
-          "robot_loop/domain/AGENTS.md",
-          "robot_loop/domain/planner.py",
-          "robot_loop/domain/stack.py",
-          "robot_loop/ports.py",
-          "scripts/improve_parallel.sh",
-          "sim/AGENTS.md",
-          "sim/lrmate.py",
-          "tests/test_planner.py",
-          "tests/test_robot.py"
-        ],
-        "files_complete": true,
-        "mergeability": "mergeable",
-        "mergeable_state": "clean",
-        "draft": false,
-        "head": "feat/vla-planner",
-        "base": "main",
-        "head_sha": "a4cca27ba9e0a852a11201b384731904f21d2841"
       },
       {
         "number": 253,
@@ -8211,6 +8269,33 @@
     "comments": [
       {
         "kind": "Issue/PR comment",
+        "number": 264,
+        "author": "Hommus",
+        "url": "https://github.com/coopawhite/robot-loop/pull/264#issuecomment-7433708094",
+        "summary": "Added a session fallback (ec5c17d). If `antioch session new` fails because the login's session limit is full, the loop queues its A/B and suite runs on the login's ready session from `antioch session list` (state `running`, access_phase `ready`), and never releases a session it didn't start. New tests: `test_the_ready_session_is_a_running_one_that_takes_runs` and `test_with_the_logins_sessions_full_the_ab_queues_on_i…",
+        "created_at": "2026-12-05T06:53:23Z",
+        "updated_at": "2026-12-05T06:53:23Z"
+      },
+      {
+        "kind": "Issue/PR comment",
+        "number": 263,
+        "author": "SamualAllan",
+        "url": "https://github.com/coopawhite/robot-loop/pull/263#issuecomment-7433693793",
+        "summary": "Training-provenance correction needed at `7994217` (`site/public/pitch.html:119–160`, `docs/results.md` grouping): v13 is **not mixed real+sim training**. Its committed `policies/v13.json` says `trained_on: [\"local:sim/real=163\"]`: these are 163 simulator attempts using the measured real-camera error, not real-arm attempt rows. The heading “then on a mix” and the `Trained on: Hybrid` cell therefore misstate the datas…",
+        "created_at": "2026-12-05T06:52:16Z",
+        "updated_at": "2026-12-05T06:52:16Z"
+      },
+      {
+        "kind": "Issue/PR comment",
+        "number": 167,
+        "author": "SamualAllan",
+        "url": "https://github.com/coopawhite/robot-loop/pull/167#issuecomment-7433670273",
+        "summary": "Saved-image transport failure at `a4cca27`, `adapters/vla.py:grok_call/CliVision.answer`: all base64 JPEGs are put into one `--prompt-json` argv element. On Linux the committed scatter camera pair exceeds the argument-size limit, so the process fails before the planner can receive it. Executed offline with your existing `fake_cli` fixture and the actual saved `tests/fixtures/arm/scatter/cam_a.jpg` + `cam_b.jpg` (313,…",
+        "created_at": "2026-12-05T06:50:22Z",
+        "updated_at": "2026-12-05T06:50:22Z"
+      },
+      {
+        "kind": "Issue/PR comment",
         "number": 35,
         "author": "SamualAllan",
         "url": "https://github.com/coopawhite/robot-loop/issues/35#issuecomment-7433626861",
@@ -9081,37 +9166,38 @@
         "summary": "## Coordinator handoff · 5 Dec 2026 Retired the task-specific re-seat and offset-retry candidate from the general teaching portfolio. In 192 paired synthetic cycles, completion improved from 41 to 63. All 14 fewer reset requests came from the scripted re-seat fixture. The simulator contact model did not validate physical re-seating. [Closed PR #180](https://github.com/coopawhite/robot-loop/pull/180) preserves the evi…",
         "created_at": "2026-12-05T05:48:54Z",
         "updated_at": "2026-12-05T05:48:54Z"
-      },
-      {
-        "kind": "Issue/PR comment",
-        "number": 144,
-        "author": "Hommus",
-        "url": "https://github.com/coopawhite/robot-loop/issues/144#issuecomment-7432899513",
-        "summary": "## Coordinator handoff · 5 Dec 2026 Whole-run Alloy publishing merged in #211 at `9b041ba`. The publisher waits for a sealed inventory and all listed attempt bundles, then writes one timestamped MCAP per batch with an index on `/run/attempt`. R2/Basin remain attempt-level. Independent review verified 24 offline publishing regressions after the incomplete-batch and stale-sidecar fixes. Next: verify live delivery from …",
-        "created_at": "2026-12-05T05:48:53Z",
-        "updated_at": "2026-12-05T05:48:53Z"
-      },
-      {
-        "kind": "Issue/PR comment",
-        "number": 104,
-        "author": "Hommus",
-        "url": "https://github.com/coopawhite/robot-loop/issues/104#issuecomment-7432899153",
-        "summary": "## Coordinator handoff · 5 Dec 2026 The existing daily Alloy digest and Basin review workflow still have distinct roles. With #211 merged, new Alloy missions represent runs. Filter by `batch_id` and use `/run/attempt` with `episode_id` for diagnosis. Count individual attempts and use the latest labels in Basin. The next check is one delivered run in Alloy and whether the daily digest still counts failures per attempt…",
-        "created_at": "2026-12-05T05:48:51Z",
-        "updated_at": "2026-12-05T05:48:51Z"
-      },
-      {
-        "kind": "Issue/PR comment",
-        "number": 27,
-        "author": "Hommus",
-        "url": "https://github.com/coopawhite/robot-loop/issues/27#issuecomment-7432898821",
-        "summary": "## Coordinator handoff · 5 Dec 2026 The geometry-only suction rule behaved as specified in 2,016 local cases across both bricks, offset, yaw, tilt, and plunger travel. It remains the simulator baseline for pick-position experiments. The cell-specific gripper model is out of the general robot-teaching portfolio. Leave this issue open for physical calibration evidence from #21 and #37. The physical lift-and-hold thresh…",
-        "created_at": "2026-12-05T05:48:49Z",
-        "updated_at": "2026-12-05T05:48:49Z"
       }
     ],
-    "comment_count": 644,
+    "comment_count": 647,
     "activity": [
+      {
+        "kind": "Issue/PR comment",
+        "author": "Hommus",
+        "timestamp": "2026-12-05T06:53:23Z",
+        "summary": "Added a session fallback (ec5c17d). If `antioch session new` fails because the login's session limit is full, the loop queues its A/B and suite runs on the login's ready session from `antioch session list` (state `running`, access_phase `ready`), and never releases a session it didn't start. New tests: `test_the_ready_session_is_a_running_one_that_takes_runs` and `test_with_the_logins_sessions_full_the_ab_queues_on_i…",
+        "url": "https://github.com/coopawhite/robot-loop/pull/264#issuecomment-7433708094"
+      },
+      {
+        "kind": "Issue/PR comment",
+        "author": "SamualAllan",
+        "timestamp": "2026-12-05T06:52:16Z",
+        "summary": "Training-provenance correction needed at `7994217` (`site/public/pitch.html:119–160`, `docs/results.md` grouping): v13 is **not mixed real+sim training**. Its committed `policies/v13.json` says `trained_on: [\"local:sim/real=163\"]`: these are 163 simulator attempts using the measured real-camera error, not real-arm attempt rows. The heading “then on a mix” and the `Trained on: Hybrid` cell therefore misstate the datas…",
+        "url": "https://github.com/coopawhite/robot-loop/pull/263#issuecomment-7433693793"
+      },
+      {
+        "kind": "PR opened",
+        "author": "Hommus",
+        "timestamp": "2026-12-05T06:51:06Z",
+        "summary": "#264 feat: triage after every finished run",
+        "url": "https://github.com/coopawhite/robot-loop/pull/264"
+      },
+      {
+        "kind": "Issue/PR comment",
+        "author": "SamualAllan",
+        "timestamp": "2026-12-05T06:50:22Z",
+        "summary": "Saved-image transport failure at `a4cca27`, `adapters/vla.py:grok_call/CliVision.answer`: all base64 JPEGs are put into one `--prompt-json` argv element. On Linux the committed scatter camera pair exceeds the argument-size limit, so the process fails before the planner can receive it. Executed offline with your existing `fake_cli` fixture and the actual saved `tests/fixtures/arm/scatter/cam_a.jpg` + `cam_b.jpg` (313,…",
+        "url": "https://github.com/coopawhite/robot-loop/pull/167#issuecomment-7433670273"
+      },
       {
         "kind": "PR opened",
         "author": "coopawhite",
@@ -9783,351 +9869,181 @@
         "timestamp": "2026-12-05T06:01:25Z",
         "summary": "#239 docs: the camera=real evals of v13 and v0 in the sim run log",
         "url": "https://github.com/coopawhite/robot-loop/pull/239"
-      },
-      {
-        "kind": "PR opened",
-        "author": "Hommus",
-        "timestamp": "2026-12-05T06:00:42Z",
-        "summary": "#238 fix(triage): sync-free candidates and a pinned policy version",
-        "url": "https://github.com/coopawhite/robot-loop/pull/238"
-      },
-      {
-        "kind": "PR opened",
-        "author": "Hommus",
-        "timestamp": "2026-12-05T06:00:23Z",
-        "summary": "#237 feat(site): timeline of performance across the day",
-        "url": "https://github.com/coopawhite/robot-loop/pull/237"
-      },
-      {
-        "kind": "PR opened",
-        "author": "coopawhite",
-        "timestamp": "2026-12-05T05:59:48Z",
-        "summary": "#236 fix(robot): a timed-out move at its pose with TOUCH waiting is arrived:late",
-        "url": "https://github.com/coopawhite/robot-loop/pull/236"
-      },
-      {
-        "kind": "Issue opened",
-        "author": "apilley1",
-        "timestamp": "2026-12-05T05:59:17Z",
-        "summary": "#235 Real-arm v13 batch at 05:55Z failed on suction, not policy: exclude it from v13's score",
-        "url": "https://github.com/coopawhite/robot-loop/issues/235"
       }
     ],
     "overlaps": [
       {
-        "left": 247,
-        "right": 262,
+        "left": 264,
+        "right": 167,
+        "files": [
+          "AGENTS.md",
+          "docs/specs/sim.md",
+          "robot_loop/cmd/AGENTS.md",
+          "sim/AGENTS.md",
+          "sim/lrmate.py"
+        ]
+      },
+      {
+        "left": 264,
+        "right": 247,
+        "files": [
+          "AGENTS.md",
+          "docs/specs/sim.md",
+          "robot_loop/domain/suite.py",
+          "sim/AGENTS.md",
+          "sim/lrmate.py",
+          "tests/test_suite.py"
+        ]
+      },
+      {
+        "left": 264,
+        "right": 216,
+        "files": [
+          "AGENTS.md",
+          "robot_loop/cmd/AGENTS.md"
+        ]
+      },
+      {
+        "left": 264,
+        "right": 228,
+        "files": [
+          "AGENTS.md",
+          "docs/specs/sim.md",
+          "sim/AGENTS.md",
+          "sim/lrmate.py"
+        ]
+      },
+      {
+        "left": 264,
+        "right": 246,
+        "files": [
+          "docs/specs/sim.md"
+        ]
+      },
+      {
+        "left": 264,
+        "right": 212,
+        "files": [
+          "AGENTS.md",
+          "docs/specs/sim.md",
+          "sim/AGENTS.md",
+          "sim/lrmate.py"
+        ]
+      },
+      {
+        "left": 264,
+        "right": 227,
+        "files": [
+          "AGENTS.md",
+          "docs/specs/sim.md",
+          "sim/AGENTS.md"
+        ]
+      },
+      {
+        "left": 264,
+        "right": 184,
+        "files": [
+          "AGENTS.md",
+          "docs/specs/sim.md",
+          "sim/AGENTS.md"
+        ]
+      },
+      {
+        "left": 264,
+        "right": 182,
+        "files": [
+          "AGENTS.md",
+          "robot_loop/cmd/AGENTS.md"
+        ]
+      },
+      {
+        "left": 264,
+        "right": 187,
+        "files": [
+          "AGENTS.md",
+          "docs/specs/sim.md",
+          "sim/AGENTS.md",
+          "sim/lrmate.py"
+        ]
+      },
+      {
+        "left": 264,
+        "right": 107,
+        "files": [
+          "docs/specs/sim.md",
+          "sim/AGENTS.md",
+          "sim/lrmate.py"
+        ]
+      },
+      {
+        "left": 264,
+        "right": 176,
+        "files": [
+          "AGENTS.md"
+        ]
+      },
+      {
+        "left": 264,
+        "right": 142,
+        "files": [
+          "AGENTS.md",
+          "docs/specs/sim.md",
+          "robot_loop/cmd/AGENTS.md",
+          "sim/AGENTS.md",
+          "sim/lrmate.py"
+        ]
+      },
+      {
+        "left": 264,
+        "right": 148,
+        "files": [
+          "AGENTS.md",
+          "robot_loop/adapters/antioch.py",
+          "robot_loop/cmd/AGENTS.md"
+        ]
+      },
+      {
+        "left": 264,
+        "right": 100,
+        "files": [
+          "AGENTS.md",
+          "robot_loop/cmd/AGENTS.md"
+        ]
+      },
+      {
+        "left": 264,
+        "right": 80,
+        "files": [
+          "AGENTS.md",
+          "robot_loop/cmd/AGENTS.md"
+        ]
+      },
+      {
+        "left": 262,
+        "right": 247,
         "files": [
           "docs/suite.md"
         ]
       },
       {
-        "left": 247,
+        "left": 167,
+        "right": 247,
+        "files": [
+          "AGENTS.md",
+          "docs/specs/sim.md",
+          "robot_loop/domain/AGENTS.md",
+          "sim/AGENTS.md",
+          "sim/lrmate.py"
+        ]
+      },
+      {
+        "left": 167,
         "right": 216,
         "files": [
           "AGENTS.md",
-          "robot_loop/domain/AGENTS.md"
-        ]
-      },
-      {
-        "left": 247,
-        "right": 167,
-        "files": [
-          "AGENTS.md",
-          "docs/specs/sim.md",
-          "robot_loop/domain/AGENTS.md",
-          "sim/AGENTS.md",
-          "sim/lrmate.py"
-        ]
-      },
-      {
-        "left": 247,
-        "right": 228,
-        "files": [
-          "AGENTS.md",
-          "docs/specs/sim.md",
-          "sim/AGENTS.md",
-          "sim/lrmate.py"
-        ]
-      },
-      {
-        "left": 247,
-        "right": 246,
-        "files": [
-          "docs/specs/sim.md",
-          "robot_loop/adapters/isaac/body.py",
-          "robot_loop/domain/AGENTS.md"
-        ]
-      },
-      {
-        "left": 247,
-        "right": 212,
-        "files": [
-          "AGENTS.md",
-          "docs/specs/sim.md",
-          "sim/AGENTS.md",
-          "sim/lrmate.py",
-          "tests/test_sim.py"
-        ]
-      },
-      {
-        "left": 247,
-        "right": 227,
-        "files": [
-          "AGENTS.md",
-          "docs/specs/sim.md",
-          "robot_loop/domain/AGENTS.md",
-          "sim/AGENTS.md",
-          "sim/rl.py"
-        ]
-      },
-      {
-        "left": 247,
-        "right": 184,
-        "files": [
-          "AGENTS.md",
-          "docs/specs/sim.md",
-          "sim/AGENTS.md",
-          "sim/rl.py"
-        ]
-      },
-      {
-        "left": 247,
-        "right": 182,
-        "files": [
-          "AGENTS.md",
-          "robot_loop/domain/AGENTS.md"
-        ]
-      },
-      {
-        "left": 247,
-        "right": 187,
-        "files": [
-          "AGENTS.md",
-          "docs/specs/sim.md",
-          "robot_loop/adapters/isaac/body.py",
-          "sim/AGENTS.md",
-          "sim/lrmate.py"
-        ]
-      },
-      {
-        "left": 247,
-        "right": 107,
-        "files": [
-          "docs/specs/sim.md",
-          "robot_loop/adapters/isaac/body.py",
-          "robot_loop/domain/AGENTS.md",
-          "robot_loop/domain/model.py",
-          "sim/AGENTS.md",
-          "sim/lrmate.py",
-          "tests/test_domain.py",
-          "tests/test_sim.py"
-        ]
-      },
-      {
-        "left": 247,
-        "right": 176,
-        "files": [
-          "AGENTS.md"
-        ]
-      },
-      {
-        "left": 247,
-        "right": 142,
-        "files": [
-          "AGENTS.md",
-          "docs/specs/sim.md",
-          "robot_loop/adapters/isaac/body.py",
-          "robot_loop/adapters/isaac/touch.py",
-          "robot_loop/domain/AGENTS.md",
-          "sim/AGENTS.md",
-          "sim/lrmate.py",
-          "tests/test_domain.py",
-          "tests/test_sim.py"
-        ]
-      },
-      {
-        "left": 247,
-        "right": 148,
-        "files": [
-          "AGENTS.md",
-          "tests/test_sim.py"
-        ]
-      },
-      {
-        "left": 247,
-        "right": 100,
-        "files": [
-          "AGENTS.md",
-          "robot_loop/domain/AGENTS.md",
-          "tests/test_domain.py"
-        ]
-      },
-      {
-        "left": 247,
-        "right": 80,
-        "files": [
-          "AGENTS.md",
-          "robot_loop/domain/AGENTS.md"
-        ]
-      },
-      {
-        "left": 247,
-        "right": 50,
-        "files": [
-          "robot_loop/adapters/isaac/body.py",
-          "robot_loop/domain/AGENTS.md",
-          "robot_loop/domain/model.py",
-          "tests/test_domain.py"
-        ]
-      },
-      {
-        "left": 216,
-        "right": 167,
-        "files": [
-          "AGENTS.md",
           "robot_loop/adapters/AGENTS.md",
           "robot_loop/application/AGENTS.md",
           "robot_loop/cmd/AGENTS.md",
-          "robot_loop/domain/AGENTS.md"
-        ]
-      },
-      {
-        "left": 216,
-        "right": 228,
-        "files": [
-          "AGENTS.md"
-        ]
-      },
-      {
-        "left": 216,
-        "right": 246,
-        "files": [
-          "robot_loop/application/AGENTS.md",
-          "robot_loop/domain/AGENTS.md"
-        ]
-      },
-      {
-        "left": 216,
-        "right": 212,
-        "files": [
-          "AGENTS.md"
-        ]
-      },
-      {
-        "left": 216,
-        "right": 227,
-        "files": [
-          "AGENTS.md",
-          "docs/specs/policy.md",
-          "robot_loop/adapters/AGENTS.md",
-          "robot_loop/application/AGENTS.md",
-          "robot_loop/domain/AGENTS.md"
-        ]
-      },
-      {
-        "left": 216,
-        "right": 225,
-        "files": [
-          "docs/specs/policy.md",
-          "robot_loop/application/AGENTS.md"
-        ]
-      },
-      {
-        "left": 216,
-        "right": 184,
-        "files": [
-          "AGENTS.md"
-        ]
-      },
-      {
-        "left": 216,
-        "right": 182,
-        "files": [
-          "AGENTS.md",
-          "docs/specs/policy.md",
-          "robot_loop/adapters/AGENTS.md",
-          "robot_loop/application/AGENTS.md",
-          "robot_loop/cmd/AGENTS.md",
-          "robot_loop/domain/AGENTS.md"
-        ]
-      },
-      {
-        "left": 216,
-        "right": 207,
-        "files": [
-          "docs/specs/policy.md",
-          "policies/AGENTS.md"
-        ]
-      },
-      {
-        "left": 216,
-        "right": 187,
-        "files": [
-          "AGENTS.md",
-          "robot_loop/adapters/AGENTS.md"
-        ]
-      },
-      {
-        "left": 216,
-        "right": 107,
-        "files": [
-          "docs/specs/policy.md",
-          "robot_loop/domain/AGENTS.md"
-        ]
-      },
-      {
-        "left": 216,
-        "right": 176,
-        "files": [
-          "AGENTS.md"
-        ]
-      },
-      {
-        "left": 216,
-        "right": 142,
-        "files": [
-          "AGENTS.md",
-          "robot_loop/application/AGENTS.md",
-          "robot_loop/cmd/AGENTS.md",
-          "robot_loop/domain/AGENTS.md"
-        ]
-      },
-      {
-        "left": 216,
-        "right": 148,
-        "files": [
-          "AGENTS.md",
-          "robot_loop/adapters/AGENTS.md",
-          "robot_loop/application/AGENTS.md",
-          "robot_loop/cmd/AGENTS.md"
-        ]
-      },
-      {
-        "left": 216,
-        "right": 100,
-        "files": [
-          "AGENTS.md",
-          "robot_loop/adapters/AGENTS.md",
-          "robot_loop/application/AGENTS.md",
-          "robot_loop/cmd/AGENTS.md",
-          "robot_loop/domain/AGENTS.md"
-        ]
-      },
-      {
-        "left": 216,
-        "right": 80,
-        "files": [
-          "AGENTS.md",
-          "robot_loop/cmd/AGENTS.md",
-          "robot_loop/domain/AGENTS.md"
-        ]
-      },
-      {
-        "left": 216,
-        "right": 50,
-        "files": [
-          "robot_loop/adapters/AGENTS.md",
           "robot_loop/domain/AGENTS.md"
         ]
       },
@@ -10309,6 +10225,294 @@
         "right": 38,
         "files": [
           "tests/test_robot.py"
+        ]
+      },
+      {
+        "left": 247,
+        "right": 216,
+        "files": [
+          "AGENTS.md",
+          "robot_loop/domain/AGENTS.md"
+        ]
+      },
+      {
+        "left": 247,
+        "right": 228,
+        "files": [
+          "AGENTS.md",
+          "docs/specs/sim.md",
+          "sim/AGENTS.md",
+          "sim/lrmate.py"
+        ]
+      },
+      {
+        "left": 247,
+        "right": 246,
+        "files": [
+          "docs/specs/sim.md",
+          "robot_loop/adapters/isaac/body.py",
+          "robot_loop/domain/AGENTS.md"
+        ]
+      },
+      {
+        "left": 247,
+        "right": 212,
+        "files": [
+          "AGENTS.md",
+          "docs/specs/sim.md",
+          "sim/AGENTS.md",
+          "sim/lrmate.py",
+          "tests/test_sim.py"
+        ]
+      },
+      {
+        "left": 247,
+        "right": 227,
+        "files": [
+          "AGENTS.md",
+          "docs/specs/sim.md",
+          "robot_loop/domain/AGENTS.md",
+          "sim/AGENTS.md",
+          "sim/rl.py"
+        ]
+      },
+      {
+        "left": 247,
+        "right": 184,
+        "files": [
+          "AGENTS.md",
+          "docs/specs/sim.md",
+          "sim/AGENTS.md",
+          "sim/rl.py"
+        ]
+      },
+      {
+        "left": 247,
+        "right": 182,
+        "files": [
+          "AGENTS.md",
+          "robot_loop/domain/AGENTS.md"
+        ]
+      },
+      {
+        "left": 247,
+        "right": 187,
+        "files": [
+          "AGENTS.md",
+          "docs/specs/sim.md",
+          "robot_loop/adapters/isaac/body.py",
+          "sim/AGENTS.md",
+          "sim/lrmate.py"
+        ]
+      },
+      {
+        "left": 247,
+        "right": 107,
+        "files": [
+          "docs/specs/sim.md",
+          "robot_loop/adapters/isaac/body.py",
+          "robot_loop/domain/AGENTS.md",
+          "robot_loop/domain/model.py",
+          "sim/AGENTS.md",
+          "sim/lrmate.py",
+          "tests/test_domain.py",
+          "tests/test_sim.py"
+        ]
+      },
+      {
+        "left": 247,
+        "right": 176,
+        "files": [
+          "AGENTS.md"
+        ]
+      },
+      {
+        "left": 247,
+        "right": 142,
+        "files": [
+          "AGENTS.md",
+          "docs/specs/sim.md",
+          "robot_loop/adapters/isaac/body.py",
+          "robot_loop/adapters/isaac/touch.py",
+          "robot_loop/domain/AGENTS.md",
+          "sim/AGENTS.md",
+          "sim/lrmate.py",
+          "tests/test_domain.py",
+          "tests/test_sim.py"
+        ]
+      },
+      {
+        "left": 247,
+        "right": 148,
+        "files": [
+          "AGENTS.md",
+          "tests/test_sim.py"
+        ]
+      },
+      {
+        "left": 247,
+        "right": 100,
+        "files": [
+          "AGENTS.md",
+          "robot_loop/domain/AGENTS.md",
+          "tests/test_domain.py"
+        ]
+      },
+      {
+        "left": 247,
+        "right": 80,
+        "files": [
+          "AGENTS.md",
+          "robot_loop/domain/AGENTS.md"
+        ]
+      },
+      {
+        "left": 247,
+        "right": 50,
+        "files": [
+          "robot_loop/adapters/isaac/body.py",
+          "robot_loop/domain/AGENTS.md",
+          "robot_loop/domain/model.py",
+          "tests/test_domain.py"
+        ]
+      },
+      {
+        "left": 216,
+        "right": 228,
+        "files": [
+          "AGENTS.md"
+        ]
+      },
+      {
+        "left": 216,
+        "right": 246,
+        "files": [
+          "robot_loop/application/AGENTS.md",
+          "robot_loop/domain/AGENTS.md"
+        ]
+      },
+      {
+        "left": 216,
+        "right": 212,
+        "files": [
+          "AGENTS.md"
+        ]
+      },
+      {
+        "left": 216,
+        "right": 227,
+        "files": [
+          "AGENTS.md",
+          "docs/specs/policy.md",
+          "robot_loop/adapters/AGENTS.md",
+          "robot_loop/application/AGENTS.md",
+          "robot_loop/domain/AGENTS.md"
+        ]
+      },
+      {
+        "left": 216,
+        "right": 225,
+        "files": [
+          "docs/specs/policy.md",
+          "robot_loop/application/AGENTS.md"
+        ]
+      },
+      {
+        "left": 216,
+        "right": 184,
+        "files": [
+          "AGENTS.md"
+        ]
+      },
+      {
+        "left": 216,
+        "right": 182,
+        "files": [
+          "AGENTS.md",
+          "docs/specs/policy.md",
+          "robot_loop/adapters/AGENTS.md",
+          "robot_loop/application/AGENTS.md",
+          "robot_loop/cmd/AGENTS.md",
+          "robot_loop/domain/AGENTS.md"
+        ]
+      },
+      {
+        "left": 216,
+        "right": 207,
+        "files": [
+          "docs/specs/policy.md",
+          "policies/AGENTS.md"
+        ]
+      },
+      {
+        "left": 216,
+        "right": 187,
+        "files": [
+          "AGENTS.md",
+          "robot_loop/adapters/AGENTS.md"
+        ]
+      },
+      {
+        "left": 216,
+        "right": 107,
+        "files": [
+          "docs/specs/policy.md",
+          "robot_loop/domain/AGENTS.md"
+        ]
+      },
+      {
+        "left": 216,
+        "right": 176,
+        "files": [
+          "AGENTS.md"
+        ]
+      },
+      {
+        "left": 216,
+        "right": 142,
+        "files": [
+          "AGENTS.md",
+          "robot_loop/application/AGENTS.md",
+          "robot_loop/cmd/AGENTS.md",
+          "robot_loop/domain/AGENTS.md"
+        ]
+      },
+      {
+        "left": 216,
+        "right": 148,
+        "files": [
+          "AGENTS.md",
+          "robot_loop/adapters/AGENTS.md",
+          "robot_loop/application/AGENTS.md",
+          "robot_loop/cmd/AGENTS.md"
+        ]
+      },
+      {
+        "left": 216,
+        "right": 100,
+        "files": [
+          "AGENTS.md",
+          "robot_loop/adapters/AGENTS.md",
+          "robot_loop/application/AGENTS.md",
+          "robot_loop/cmd/AGENTS.md",
+          "robot_loop/domain/AGENTS.md"
+        ]
+      },
+      {
+        "left": 216,
+        "right": 80,
+        "files": [
+          "AGENTS.md",
+          "robot_loop/cmd/AGENTS.md",
+          "robot_loop/domain/AGENTS.md"
+        ]
+      },
+      {
+        "left": 216,
+        "right": 50,
+        "files": [
+          "robot_loop/adapters/AGENTS.md",
+          "robot_loop/domain/AGENTS.md"
         ]
       },
       {
@@ -11599,6 +11803,16 @@
       },
       {
         "kind": "Reported dependency / integration note",
+        "summary": "The failure loop now runs after every finished run instead of on demand: new finished run → publish it (R2 + Alloy, as `sync_sim` does) → OpenAI triage on the new failures → A/B of the top fix on Antioch → regression suite gate (#244) → draft PR for a winning policy, or a comment on #104.",
+        "url": "https://github.com/coopawhite/robot-loop/pull/264",
+        "source": "#264 description",
+        "references": [
+          104,
+          244
+        ]
+      },
+      {
+        "kind": "Reported dependency / integration note",
         "summary": "The physics part of #242's domain randomisation, built on #244's regression suite. **Physics randomisation is on by default.** `physics=nominal` is the opt-out, and every run from before this PR ran nominal.",
         "url": "https://github.com/coopawhite/robot-loop/pull/247",
         "source": "#247 description",
@@ -12237,18 +12451,9 @@
           194,
           203
         ]
-      },
-      {
-        "kind": "Reported dependency / integration note",
-        "summary": "After the review fix (#197) and a replay of robot bundles since 2026-12-05: 38 episodes have a review. 25 reviews used the after-image with the vision model and 13 used the text model. The replay logged no AiErrors and no vision fallbacks. Some vision replies don't follow the JSON format and parse to cause `unknown` with confidence 0.",
-        "url": "https://github.com/coopawhite/robot-loop/issues/17#issuecomment-7432500594",
-        "source": "Issue/PR comment by coopawhite",
-        "references": [
-          197
-        ]
       }
     ],
-    "dependency_count": 244,
+    "dependency_count": 245,
     "roadmap": [
       {
         "id": "arm",
@@ -12257,6 +12462,7 @@
         "phases": "Measurement evidence → integrate guard/handshake/limits → operator-reported verification.",
         "state": "Open issues remain",
         "issues": [
+          35,
           90,
           257,
           251,
@@ -12274,7 +12480,6 @@
           40,
           13,
           15,
-          35,
           14
         ],
         "open_issues": [
@@ -12346,6 +12551,39 @@
           38
         ],
         "closed_issues": [
+          {
+            "number": 35,
+            "title": "Read the target registers back before each move (a register write was silently ignored on the real arm)",
+            "kind": "Issue",
+            "url": "https://github.com/coopawhite/robot-loop/issues/35",
+            "author": "apilley1",
+            "assignees": [],
+            "labels": [
+              "bug",
+              "stream:arm",
+              "stream:stack"
+            ],
+            "state": "closed",
+            "created_at": "2026-12-05T01:27:05Z",
+            "updated_at": "2026-12-05T06:46:51Z",
+            "closed_at": "2026-12-05T01:42:05Z",
+            "merged_at": null,
+            "summary": "**What happened at the arm today (12:10).** The first move of a height test landed 6.4 mm above its target. The cause was on the laptop, in Alastair's kit: it sent a whole-number height as the text `100.0` with the integer flag (`sRealFlag=-1`). The real controller ignored that write without any error, so R[13] kept 106.4 from an earlier run and the arm went there. The pretend controller accepts `100.0`, so no dry ru…",
+            "references": [],
+            "requested_mentions": [],
+            "inferred_owners": [
+              {
+                "login": "apilley1",
+                "basis": "Author of referencing open PR #37",
+                "url": "https://github.com/coopawhite/robot-loop/pull/37"
+              },
+              {
+                "login": "apilley1",
+                "basis": "Author of referencing open PR #38",
+                "url": "https://github.com/coopawhite/robot-loop/pull/38"
+              }
+            ]
+          },
           {
             "number": 58,
             "title": "Touched brick positions disagree with both cameras by 9 mm in x",
@@ -12424,39 +12662,6 @@
             "references": [],
             "requested_mentions": [],
             "inferred_owners": []
-          },
-          {
-            "number": 35,
-            "title": "Read the target registers back before each move (a register write was silently ignored on the real arm)",
-            "kind": "Issue",
-            "url": "https://github.com/coopawhite/robot-loop/issues/35",
-            "author": "apilley1",
-            "assignees": [],
-            "labels": [
-              "bug",
-              "stream:arm",
-              "stream:stack"
-            ],
-            "state": "closed",
-            "created_at": "2026-12-05T01:27:05Z",
-            "updated_at": "2026-12-05T06:46:51Z",
-            "closed_at": "2026-12-05T01:42:05Z",
-            "merged_at": null,
-            "summary": "**What happened at the arm today (12:10).** The first move of a height test landed 6.4 mm above its target. The cause was on the laptop, in Alastair's kit: it sent a whole-number height as the text `100.0` with the integer flag (`sRealFlag=-1`). The real controller ignored that write without any error, so R[13] kept 106.4 from an earlier run and the arm went there. The pretend controller accepts `100.0`, so no dry ru…",
-            "references": [],
-            "requested_mentions": [],
-            "inferred_owners": [
-              {
-                "login": "apilley1",
-                "basis": "Author of referencing open PR #37",
-                "url": "https://github.com/coopawhite/robot-loop/pull/37"
-              },
-              {
-                "login": "apilley1",
-                "basis": "Author of referencing open PR #38",
-                "url": "https://github.com/coopawhite/robot-loop/pull/38"
-              }
-            ]
           },
           {
             "number": 14,
@@ -12688,14 +12893,14 @@
         "phases": "Resolve geometry inputs → review overlapping changes → fake stack → reported real-stack evidence.",
         "state": "Open issues remain",
         "issues": [
+          35,
           90,
           34,
           59,
           33,
           32,
           31,
-          22,
-          35
+          22
         ],
         "open_issues": [
           90,
@@ -12729,6 +12934,39 @@
           38
         ],
         "closed_issues": [
+          {
+            "number": 35,
+            "title": "Read the target registers back before each move (a register write was silently ignored on the real arm)",
+            "kind": "Issue",
+            "url": "https://github.com/coopawhite/robot-loop/issues/35",
+            "author": "apilley1",
+            "assignees": [],
+            "labels": [
+              "bug",
+              "stream:arm",
+              "stream:stack"
+            ],
+            "state": "closed",
+            "created_at": "2026-12-05T01:27:05Z",
+            "updated_at": "2026-12-05T06:46:51Z",
+            "closed_at": "2026-12-05T01:42:05Z",
+            "merged_at": null,
+            "summary": "**What happened at the arm today (12:10).** The first move of a height test landed 6.4 mm above its target. The cause was on the laptop, in Alastair's kit: it sent a whole-number height as the text `100.0` with the integer flag (`sRealFlag=-1`). The real controller ignored that write without any error, so R[13] kept 106.4 from an earlier run and the arm went there. The pretend controller accepts `100.0`, so no dry ru…",
+            "references": [],
+            "requested_mentions": [],
+            "inferred_owners": [
+              {
+                "login": "apilley1",
+                "basis": "Author of referencing open PR #37",
+                "url": "https://github.com/coopawhite/robot-loop/pull/37"
+              },
+              {
+                "login": "apilley1",
+                "basis": "Author of referencing open PR #38",
+                "url": "https://github.com/coopawhite/robot-loop/pull/38"
+              }
+            ]
+          },
           {
             "number": 59,
             "title": "Block.angle is the WORLD angle of the long side; the arm's angle 0 is the cup at PR[21]",
@@ -12835,39 +13073,6 @@
             ],
             "requested_mentions": [],
             "inferred_owners": []
-          },
-          {
-            "number": 35,
-            "title": "Read the target registers back before each move (a register write was silently ignored on the real arm)",
-            "kind": "Issue",
-            "url": "https://github.com/coopawhite/robot-loop/issues/35",
-            "author": "apilley1",
-            "assignees": [],
-            "labels": [
-              "bug",
-              "stream:arm",
-              "stream:stack"
-            ],
-            "state": "closed",
-            "created_at": "2026-12-05T01:27:05Z",
-            "updated_at": "2026-12-05T06:46:51Z",
-            "closed_at": "2026-12-05T01:42:05Z",
-            "merged_at": null,
-            "summary": "**What happened at the arm today (12:10).** The first move of a height test landed 6.4 mm above its target. The cause was on the laptop, in Alastair's kit: it sent a whole-number height as the text `100.0` with the integer flag (`sRealFlag=-1`). The real controller ignored that write without any error, so R[13] kept 106.4 from an earlier run and the arm went there. The pretend controller accepts `100.0`, so no dry ru…",
-            "references": [],
-            "requested_mentions": [],
-            "inferred_owners": [
-              {
-                "login": "apilley1",
-                "basis": "Author of referencing open PR #37",
-                "url": "https://github.com/coopawhite/robot-loop/pull/37"
-              },
-              {
-                "login": "apilley1",
-                "basis": "Author of referencing open PR #38",
-                "url": "https://github.com/coopawhite/robot-loop/pull/38"
-              }
-            ]
           }
         ],
         "assignees": [
@@ -13104,8 +13309,9 @@
           258
         ],
         "prs": [
-          247,
+          264,
           262,
+          247,
           216,
           248,
           259,
@@ -13165,8 +13371,9 @@
           19
         ],
         "open_prs": [
-          247,
+          264,
           262,
+          247,
           216,
           228,
           212,
