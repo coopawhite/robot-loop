@@ -69,6 +69,10 @@ def now():
     return datetime.now(UTC).isoformat(timespec="seconds").replace("+00:00", "Z")
 
 
+class GitHubError(RuntimeError):
+    """A sanitized GitHub failure with no response or credential text."""
+
+
 def gh(endpoint, pages=False):
     command = ["gh", "api", "--method", "GET", endpoint]
     if pages:
@@ -78,7 +82,12 @@ def gh(endpoint, pages=False):
     )
     if result.returncode:
         # Never persist stderr, which can contain authentication or local configuration details.
-        raise RuntimeError("GitHub API request failed")
+        if "rate limit" in result.stderr.lower():
+            raise GitHubError("GitHub request was rate-limited.")
+        status = re.search(r"\bHTTP (\d{3})\b", result.stderr)
+        if status:
+            raise GitHubError(f"GitHub API request failed (HTTP {status[1]}).")
+        raise GitHubError("GitHub API request failed.")
     value = json.loads(result.stdout)
     if pages:
         if not isinstance(value, list) or any(
@@ -112,7 +121,7 @@ def fetch_sources():
             if pr["state"] == "open":
                 detail = gh(f"{prefix}/pulls/{number}")
                 if detail["state"] != "open":
-                    raise RuntimeError(
+                    raise GitHubError(
                         "PR changed state during collection; retry next run"
                     )
                 files = gh(f"{prefix}/pulls/{number}/files?per_page=100", True)
@@ -411,7 +420,20 @@ def atomic_json(path, value):
             temporary.unlink()
 
 
-def collect(path=PUBLIC / "data.json"):
+def collection_due(previous, attempted, min_interval):
+    if min_interval <= 0:
+        return True
+    try:
+        age = (
+            datetime.fromisoformat(attempted)
+            - datetime.fromisoformat(previous["last_attempt"])
+        ).total_seconds()
+    except (KeyError, TypeError, ValueError):
+        return True
+    return age < 0 or age >= min_interval
+
+
+def collect(path=PUBLIC / "data.json", min_interval=0):
     path.parent.mkdir(parents=True, exist_ok=True)
     with (path.parent / ".collect.lock").open("a") as lock:
         try:
@@ -420,8 +442,17 @@ def collect(path=PUBLIC / "data.json"):
             return False
         previous = json.loads(path.read_text()) if path.exists() else {}
         attempted = now()
+        if not collection_due(previous, attempted, min_interval):
+            print(
+                "Recent collection attempt reused; activity burst coalesced.",
+                flush=True,
+            )
+            return True
+        stage = "fetch"
         try:
-            data = build_data(fetch_sources(), now())
+            sources = fetch_sources()
+            stage = "build"
+            data = build_data(sources, now())
             snapshot = {
                 "health": "ok",
                 "last_attempt": attempted,
@@ -436,15 +467,21 @@ def collect(path=PUBLIC / "data.json"):
             ValueError,
             KeyError,
             TypeError,
-        ):
+        ) as error:
+            reason = (
+                str(error)
+                if isinstance(error, GitHubError)
+                else f"{type(error).__name__} during {stage}."
+            )
             snapshot = {
                 "health": "error",
                 "last_attempt": attempted,
                 "last_success": previous.get("last_success"),
                 "data": previous.get("data"),
-                "error": "Collection failed (GitHub access, timeout, response or build error). "
+                "error": f"Collection failed: {reason} "
                 "Last good data retained; run collect again to retry.",
             }
+            print(snapshot["error"], flush=True)
         atomic_json(path, snapshot)
         return snapshot["health"] == "ok"
 
@@ -489,13 +526,14 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("command", choices=["collect", "serve"])
     parser.add_argument("--port", type=int, default=8765)
+    parser.add_argument("--min-interval", type=int, default=0)
     args = parser.parse_args()
     if args.command == "collect":
-        success = collect()
+        success = collect(min_interval=args.min_interval)
         print(
-            "Snapshot updated."
+            "Collection command completed."
             if success
-            else "Collection failed or busy; see public/data.json."
+            else "Collection failed or busy; see site/public/dashboard/data.json."
         )
         raise SystemExit(0 if success else 1)
     server = ThreadingHTTPServer(

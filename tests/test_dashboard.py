@@ -33,6 +33,59 @@ def item(number, title="Work", **extra):
 
 
 class DashboardTests(unittest.TestCase):
+    def test_collection_cooldown_handles_missing_invalid_and_future_timestamps(self):
+        at = "2026-12-05T02:00:00Z"
+        for previous, expected in [
+            ({}, True),
+            ({"last_attempt": None}, True),
+            ({"last_attempt": "invalid"}, True),
+            ({"last_attempt": "2026-12-05T02:01:00Z"}, True),
+            ({"last_attempt": "2026-12-05T01:55:00Z"}, True),
+            ({"last_attempt": "2026-12-05T01:59:00Z"}, False),
+        ]:
+            with self.subTest(previous=previous):
+                self.assertEqual(dashboard.collection_due(previous, at, 300), expected)
+
+    def test_activity_burst_keeps_snapshot_and_avoids_api_calls(self):
+        with tempfile.TemporaryDirectory() as directory:
+            target = Path(directory) / "data.json"
+            original = {
+                "health": "error",
+                "last_attempt": "2026-12-05T01:59:00Z",
+                "last_success": "2026-12-05T01:50:00Z",
+                "data": {"retained": True},
+            }
+            target.write_text(json.dumps(original))
+            with (
+                patch.object(dashboard, "now", return_value="2026-12-05T02:00:00Z"),
+                patch.object(dashboard, "fetch_sources") as fetch,
+            ):
+                self.assertTrue(dashboard.collect(target, min_interval=300))
+                fetch.assert_not_called()
+                self.assertEqual(json.loads(target.read_text()), original)
+
+    def test_api_errors_report_only_sanitized_categories(self):
+        cases = [
+            (
+                "API rate limit exceeded (HTTP 403) secret-token",
+                "GitHub request was rate-limited.",
+            ),
+            (
+                "access denied (HTTP 401) secret-token",
+                "GitHub API request failed (HTTP 401).",
+            ),
+            ("configuration failed: secret-token", "GitHub API request failed."),
+        ]
+        for stderr, expected in cases:
+            with self.subTest(stderr=stderr):
+                result = dashboard.subprocess.CompletedProcess([], 1, "", stderr)
+                with (
+                    patch.object(dashboard.subprocess, "run", return_value=result),
+                    self.assertRaises(dashboard.GitHubError) as caught,
+                ):
+                    dashboard.gh("repos/example/repository/issues")
+                self.assertEqual(str(caught.exception), expected)
+
     def raw(self):
         return {
             "issues": [item(16)],

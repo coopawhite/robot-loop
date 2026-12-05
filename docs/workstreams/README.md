@@ -8,6 +8,8 @@ At session start and before a hand-off, people and agents also read the [shared 
 
 Main pushes, issue/conversation-comment updates and PR changes trigger collection, backed by a five-minute schedule. If the snapshot is stale, check the [workflow](https://github.com/coopawhite/robot-loop/actions/workflows/dashboard.yml) before using `gh workflow run dashboard.yml`; avoid duplicating an active run and verify the published `last_success` advances.
 
+Requests within five minutes of the last attempt reuse the same snapshot. A successful skipped workflow does not clear an earlier collection error or advance its timestamps.
+
 | Stream | Owner | Brief | Waits on |
 |---|---|---|---|
 | Arm | Alastair | `arm.md` | Nothing |
