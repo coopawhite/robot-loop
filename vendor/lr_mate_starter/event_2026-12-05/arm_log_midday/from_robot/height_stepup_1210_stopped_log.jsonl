@@ -1,0 +1,9 @@
+{"t": 0.016, "wall": "2026-12-05 12:10:25", "kind": "start", "mode": "real", "host": "192.168.1.10", "plan_sha": "459f918ff4013631", "cfg_hash": "850fe9adc94c86a2", "proof": "2026-12-05 12:10:24", "vacuum": "none"}
+{"t": 1.047, "wall": "2026-12-05 12:10:26", "kind": "live_precheck", "pose": [-81.29, 317.187, 297.58000000000004, 179.999, 0.0, 39.121], "R10": 0.0, "PR21": [-189.485, 473.568, -325.0, -180.0, 0.0, 39.125], "listing_diffs": [], "first_move_mm": 556.1}
+{"t": 6.062, "wall": "2026-12-05 12:10:31", "kind": "approved", "phrase": null, "by": "T1 deadman start (Alastair started the run file; no typing)", "attempts": 1}
+{"t": 6.062, "wall": "2026-12-05 12:10:31", "kind": "attempt_start", "attempt": 1, "of": 1}
+{"t": 6.703, "wall": "2026-12-05 12:10:31", "kind": "send", "step": 0, "label": "move to (-189, 474, -225) (cup tip 100 mm above the sheet centre (R[13] = 100))", "target": [-189.485, 473.568, -225.0, -180.0, 0.0, 39.125], "R11": -189.5, "R12": 473.6, "R13": 100.0, "expected_joints": [111.8, 18.4, -52.5, 0.0, -37.5, -72.7]}
+{"t": 15.078, "wall": "2026-12-05 12:10:40", "kind": "readback", "step": 0, "target": [-189.49, 473.57, -225.0], "readback": [-189.49, 473.57, -218.6, 180.0, 0.0, 39.12], "err_mm": 6.4, "R11": -189.49, "R12": 473.57, "R13": 100.0, "R14": 0, "R15": 0.0}
+{"t": 15.125, "wall": "2026-12-05 12:10:40", "kind": "run_end", "ok": false, "reason": "#1: readback 6.40 mm from the target (limit 2.0 mm): stopped", "completed": 0, "total": 7, "stopped_at": 0, "max_readback_err_mm": 6.4, "seconds": 9.06}
+{"t": 15.125, "wall": "2026-12-05 12:10:40", "kind": "attempt_end", "attempt": 1, "ok": false, "reason": "#1: readback 6.40 mm from the target (limit 2.0 mm): stopped", "completed": 0}
+{"t": 15.125, "wall": "2026-12-05 12:10:40", "kind": "summary", "ok": false, "reason": "#1: readback 6.40 mm from the target (limit 2.0 mm): stopped"}

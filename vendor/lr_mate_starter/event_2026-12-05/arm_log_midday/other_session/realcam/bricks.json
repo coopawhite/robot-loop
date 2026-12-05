@@ -1,0 +1,655 @@
+{
+ "_status": "5 Dec: brick kinds for python -m realcam bricks (4x toy scale: stud pitch 32, course 38.4). Dims, studs and sockets from handover/cad/parts.json (brick frame: centre of the bottom face, length along x). 'find' lists the kinds the cameras try (each extra kind costs time and adds chances of a mix-up).",
+ "pitch_mm": 32.0,
+ "course_mm": 38.4,
+ "baseplate_mm": 9.6,
+ "stud_h_mm": 6.8,
+ "self_align_mm": 4.75,
+ "find": [
+  "D2",
+  "D7",
+  "D7_end"
+ ],
+ "colours": {
+  "tan": [
+   [
+    13,
+    23,
+    126,
+    210,
+    128,
+    225
+   ]
+  ],
+  "white": [
+   [
+    0,
+    180,
+    0,
+    95,
+    215,
+    255
+   ]
+  ],
+  "_tan_note": "camera A 5 Dec: tan top H17-18 S134-158 V138-160. S>=126 and V>=128 keep out the aluminium plate (H16 S119 V123) and most of the orange cube (S100-128): keep cubes off the sheet while finding bricks. Brick sides are darker and drop out, so the top face is fitted and the two cameras' parallax decides the height (D2 vs D7).",
+  "_white_note": "white bricks (H19 S66 V253) look like the A3 sheet (H20 S50 V254): colour cannot separate them. OFF by default; --white turns it on for white bricks on a DARK mat (a mat that leaves the sheet's markers uncovered)."
+ },
+ "colours_on": [
+  "tan"
+ ],
+ "_min_area_px": 400,
+ "kinds": {
+  "D1": {
+   "part": "D1_brick_2x3",
+   "L": 96.0,
+   "W": 64.0,
+   "H": 38.4,
+   "colours": [
+    "tan",
+    "white"
+   ],
+   "sym_deg": 180.0,
+   "studs": [
+    [
+     -32.0,
+     -16.0
+    ],
+    [
+     -32.0,
+     16.0
+    ],
+    [
+     32.0,
+     -16.0
+    ],
+    [
+     32.0,
+     16.0
+    ]
+   ],
+   "sockets": [
+    [
+     -32.0,
+     -16.0
+    ],
+    [
+     -32.0,
+     16.0
+    ],
+    [
+     0.0,
+     -16.0
+    ],
+    [
+     0.0,
+     16.0
+    ],
+    [
+     32.0,
+     -16.0
+    ],
+    [
+     32.0,
+     16.0
+    ]
+   ],
+   "stud_h": 6.8,
+   "cup_room_mm": 5.18,
+   "note": "D1_brick_2x3: brick on the 32 mm stud system (Fusion make())",
+   "mass_kg": 0.061,
+   "pickable": true,
+   "stackable": true
+  },
+  "D2": {
+   "part": "D2_brick_2x4",
+   "L": 128.0,
+   "W": 64.0,
+   "H": 38.4,
+   "colours": [
+    "tan",
+    "white"
+   ],
+   "sym_deg": 180.0,
+   "studs": [
+    [
+     -48.0,
+     -16.0
+    ],
+    [
+     -48.0,
+     16.0
+    ],
+    [
+     48.0,
+     -16.0
+    ],
+    [
+     48.0,
+     16.0
+    ]
+   ],
+   "sockets": [
+    [
+     -48.0,
+     -16.0
+    ],
+    [
+     -48.0,
+     16.0
+    ],
+    [
+     -16.0,
+     -16.0
+    ],
+    [
+     -16.0,
+     16.0
+    ],
+    [
+     16.0,
+     -16.0
+    ],
+    [
+     16.0,
+     16.0
+    ],
+    [
+     48.0,
+     -16.0
+    ],
+    [
+     48.0,
+     16.0
+    ]
+   ],
+   "stud_h": 6.8,
+   "cup_room_mm": 10.2,
+   "note": "2x4 brick: 4 end studs, flat middle for the cup (the 5 Dec table bricks, tan and white)",
+   "mass_kg": 0.079,
+   "pickable": true,
+   "stackable": true
+  },
+  "D3": {
+   "part": "D3_round_arch_2x6",
+   "L": 192.0,
+   "W": 64.0,
+   "H": 76.8,
+   "colours": [
+    "tan"
+   ],
+   "sym_deg": 180.0,
+   "studs": [
+    [
+     -80.0,
+     -16.0
+    ],
+    [
+     -80.0,
+     16.0
+    ],
+    [
+     -48.0,
+     -16.0
+    ],
+    [
+     -48.0,
+     16.0
+    ],
+    [
+     48.0,
+     -16.0
+    ],
+    [
+     48.0,
+     16.0
+    ],
+    [
+     80.0,
+     -16.0
+    ],
+    [
+     80.0,
+     16.0
+    ]
+   ],
+   "sockets": [
+    [
+     -80.0,
+     -16.0
+    ],
+    [
+     -80.0,
+     16.0
+    ],
+    [
+     80.0,
+     -16.0
+    ],
+    [
+     80.0,
+     16.0
+    ]
+   ],
+   "stud_h": 6.8,
+   "cup_room_mm": 10.2,
+   "note": "D3 round arch 2x6: 192 x 64 x 76.8, half-circle opening R64, 8 studs, 4 sockets (feet).",
+   "mass_kg": 0.136,
+   "pickable": true,
+   "stackable": true
+  },
+  "D4": {
+   "part": "D4_cap_2x2",
+   "L": 64.0,
+   "W": 64.0,
+   "H": 38.4,
+   "colours": [
+    "tan",
+    "white"
+   ],
+   "sym_deg": 90.0,
+   "studs": [],
+   "sockets": [
+    [
+     -16.0,
+     -16.0
+    ],
+    [
+     -16.0,
+     16.0
+    ],
+    [
+     16.0,
+     -16.0
+    ],
+    [
+     16.0,
+     16.0
+    ]
+   ],
+   "stud_h": 0.0,
+   "cup_room_mm": 10.2,
+   "note": "D4_cap_2x2: brick on the 32 mm stud system (Fusion make())",
+   "mass_kg": 0.041,
+   "pickable": true,
+   "stackable": true
+  },
+  "D7": {
+   "part": "D7_tall_brick_2x4",
+   "L": 128.0,
+   "W": 64.0,
+   "H": 76.8,
+   "colours": [
+    "tan",
+    "white"
+   ],
+   "sym_deg": 180.0,
+   "studs": [
+    [
+     -48.0,
+     -16.0
+    ],
+    [
+     -48.0,
+     16.0
+    ],
+    [
+     48.0,
+     -16.0
+    ],
+    [
+     48.0,
+     16.0
+    ]
+   ],
+   "sockets": [
+    [
+     -48.0,
+     -16.0
+    ],
+    [
+     -48.0,
+     16.0
+    ],
+    [
+     -16.0,
+     -16.0
+    ],
+    [
+     -16.0,
+     16.0
+    ],
+    [
+     16.0,
+     -16.0
+    ],
+    [
+     16.0,
+     16.0
+    ],
+    [
+     48.0,
+     -16.0
+    ],
+    [
+     48.0,
+     16.0
+    ]
+   ],
+   "stud_h": 6.8,
+   "cup_room_mm": 10.2,
+   "note": "tall 2x4 brick lying flat (course 76.8)",
+   "mass_kg": 0.137,
+   "pickable": true,
+   "stackable": true
+  },
+  "E1": {
+   "part": "E1_robot_legs",
+   "L": 128.0,
+   "W": 64.0,
+   "H": 38.4,
+   "colours": [
+    "white"
+   ],
+   "sym_deg": 180.0,
+   "studs": [
+    [
+     -48.0,
+     -16.0
+    ],
+    [
+     -48.0,
+     16.0
+    ],
+    [
+     48.0,
+     -16.0
+    ],
+    [
+     48.0,
+     16.0
+    ]
+   ],
+   "sockets": [
+    [
+     -48.0,
+     -16.0
+    ],
+    [
+     -48.0,
+     16.0
+    ],
+    [
+     48.0,
+     -16.0
+    ],
+    [
+     48.0,
+     16.0
+    ]
+   ],
+   "stud_h": 6.8,
+   "cup_room_mm": 10.2,
+   "note": "E1 robot legs: 2x4 block, pointed gap between the legs cut right through (front to back).; front = -Y face: the cameras cannot tell front from back (yaw is mod 180)",
+   "front_back_matters": true,
+   "mass_kg": 0.075,
+   "pickable": true,
+   "stackable": true
+  },
+  "E2": {
+   "part": "E2_robot_body",
+   "L": 156.0,
+   "W": 64.0,
+   "H": 38.4,
+   "colours": [
+    "white"
+   ],
+   "sym_deg": 180.0,
+   "studs": [
+    [
+     -48.0,
+     -16.0
+    ],
+    [
+     -48.0,
+     16.0
+    ],
+    [
+     48.0,
+     -16.0
+    ],
+    [
+     48.0,
+     16.0
+    ]
+   ],
+   "sockets": [
+    [
+     -48.0,
+     -16.0
+    ],
+    [
+     -48.0,
+     16.0
+    ],
+    [
+     -16.0,
+     -16.0
+    ],
+    [
+     -16.0,
+     16.0
+    ],
+    [
+     16.0,
+     -16.0
+    ],
+    [
+     16.0,
+     16.0
+    ],
+    [
+     48.0,
+     -16.0
+    ],
+    [
+     48.0,
+     16.0
+    ]
+   ],
+   "stud_h": 6.8,
+   "cup_room_mm": 10.2,
+   "note": "E2 robot body: 2x4 block + arms (x 63..78, y +-18, 30 tall, 8 mm shoulder chamfer),\n    1.5 mm deep chest panel in the front (-Y) face, 8 sockets, 4 end studs.; arms make the body 156 long; front/back not seen by the cameras",
+   "front_back_matters": true,
+   "mass_kg": 0.086,
+   "pickable": true,
+   "stackable": true
+  },
+  "E3": {
+   "part": "E3_robot_head",
+   "L": 128.0,
+   "W": 64.0,
+   "H": 38.4,
+   "colours": [
+    "white"
+   ],
+   "sym_deg": 180.0,
+   "studs": [],
+   "sockets": [
+    [
+     -48.0,
+     -16.0
+    ],
+    [
+     -48.0,
+     16.0
+    ],
+    [
+     -16.0,
+     -16.0
+    ],
+    [
+     -16.0,
+     16.0
+    ],
+    [
+     16.0,
+     -16.0
+    ],
+    [
+     16.0,
+     16.0
+    ],
+    [
+     48.0,
+     -16.0
+    ],
+    [
+     48.0,
+     16.0
+    ]
+   ],
+   "stud_h": 0.0,
+   "cup_room_mm": 10.2,
+   "note": "E3 robot head: 2x4 block with 10 mm corners, eyes (r 9 at x +-24, z 23) and mouth slot\n    (x -20..20, z 7..12) sunk 2 mm into the front (-Y) face, 8 sockets, smooth top.; front/back not seen by the cameras",
+   "front_back_matters": true,
+   "mass_kg": 0.075,
+   "pickable": true,
+   "stackable": true
+  },
+  "D7_end": {
+   "part": "D7_tall_brick_2x4",
+   "pose": "standing on its -X end",
+   "L": 76.8,
+   "W": 64.0,
+   "H": 128.0,
+   "colours": [
+    "tan",
+    "white"
+   ],
+   "sym_deg": 180.0,
+   "studs": [],
+   "sockets": [],
+   "stud_h": 0.0,
+   "cup_room_mm": 9.0,
+   "stackable": false,
+   "note": "D7 standing on end (seen on the 5 Dec table): cup on the end face (60 x 75 flat, 9 mm room). Nothing stacks on it and it stacks on nothing; 128 tall, so the arm can only carry it 22 mm clear of the sheet (R[13] max 150).",
+   "mass_kg": 0.137,
+   "pickable": true
+  }
+ },
+ "baseplate": {
+  "part": "D5_baseplate_6x4",
+  "L": 192.0,
+  "W": 128.0,
+  "H": 9.6,
+  "colours": [
+   "white"
+  ],
+  "sym_deg": 180.0,
+  "studs": [
+   [
+    -80.0,
+    -48.0
+   ],
+   [
+    -80.0,
+    -16.0
+   ],
+   [
+    -80.0,
+    16.0
+   ],
+   [
+    -80.0,
+    48.0
+   ],
+   [
+    -48.0,
+    -48.0
+   ],
+   [
+    -48.0,
+    -16.0
+   ],
+   [
+    -48.0,
+    16.0
+   ],
+   [
+    -48.0,
+    48.0
+   ],
+   [
+    -16.0,
+    -48.0
+   ],
+   [
+    -16.0,
+    -16.0
+   ],
+   [
+    -16.0,
+    16.0
+   ],
+   [
+    -16.0,
+    48.0
+   ],
+   [
+    16.0,
+    -48.0
+   ],
+   [
+    16.0,
+    -16.0
+   ],
+   [
+    16.0,
+    16.0
+   ],
+   [
+    16.0,
+    48.0
+   ],
+   [
+    48.0,
+    -48.0
+   ],
+   [
+    48.0,
+    -16.0
+   ],
+   [
+    48.0,
+    16.0
+   ],
+   [
+    48.0,
+    48.0
+   ],
+   [
+    80.0,
+    -48.0
+   ],
+   [
+    80.0,
+    -16.0
+   ],
+   [
+    80.0,
+    16.0
+   ],
+   [
+    80.0,
+    48.0
+   ]
+  ],
+  "sockets": [],
+  "stud_h": 6.8,
+  "pickable": false,
+  "stackable": true,
+  "note": "6x4 baseplate: never picked (not seen by the cameras either: give its pose in the build file)"
+ },
+ "wrist_sign": 1,
+ "_wrist_sign_note": "+1: R[15] = +d turns a held brick d degrees counter-clockwise seen from above (robot +X towards +Y). FANUC R is a turn about world Z, so +1 is expected; CHECK on the first rotate (TOUCH_V2.md step 4) and set -1 if the brick turns the other way."
+}

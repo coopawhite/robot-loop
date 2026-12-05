@@ -1,0 +1,25 @@
+{
+ "_notes": "capture/ settings (python -m capture).  READ-ONLY toward the robot: it only reads the controller's web pages.  Env overrides: CAPTURE_TAP=1/0 (tap on/off for one process), CAPTURE_ROOT (session folder root), CAPTURE_CONFIG (another settings file).",
+ "tap": {
+  "enabled": false,
+  "_note": "true = every realarm run --servo / realarm practice / realcam find records its own camera streams into runs/capture/<stamp>_tap-<command>/.  Switch with scripts\\CAPTURE_TAP_ON.bat / CAPTURE_TAP_OFF.bat.",
+  "robot": true,
+  "robot_hz": 2,
+  "regs_every": 0,
+  "screens": true
+ },
+ "video": {
+  "fps": 10,
+  "scale": 0.5,
+  "segment_s": 30,
+  "codecs": [["mp4v", ".mp4"], ["MJPG", ".avi"]],
+  "mjpg_quality": 80,
+  "_note": "continuous video per camera at fps, scaled (0.5 of 1920x1080 = 960x540), cut into segment_s pieces: a video piece is only readable once closed, so a killed window (closed console) loses at most the last 30 s of video (stills, indexes, robot and screens are written as they come).  The first codec that writes AND reads back on this PC is used (the manifest says which)."
+ },
+ "stills": {"every_s": 10, "jpeg_quality": 95},
+ "queue_frames": 48,
+ "robot": {"host": "192.168.1.10", "hz": 4, "regs_every": 2, "timeout_s": 1.0},
+ "screens": {"every_s": 5, "jpeg_quality": 70, "max_width": 2560},
+ "record": {"roles": ["A", "B", "wrist"], "max_minutes": 240, "min_free_gb": 5},
+ "pack": {"max_thumbs": 300, "thumb_width": 240}
+}

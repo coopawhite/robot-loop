@@ -1,0 +1,85 @@
+{
+ "shot": "empty",
+ "taken": "2026-12-05 12:50 (Sydney)",
+ "cameras": {
+  "cam_a": 1,
+  "cam_b": 2
+ },
+ "settings": {
+  "size": [
+   1920,
+   1080
+  ],
+  "focus": 0,
+  "autofocus": "off",
+  "auto_white_balance": "off",
+  "auto_exposure": "off",
+  "white_balance_k": {
+   "cam_a": 4218,
+   "cam_b": 3992
+  },
+  "exposure": {
+   "cam_a": -7,
+   "cam_b": -7
+  },
+  "colour_lock": "tests/fixtures/arm/colour_lock.json: values each camera settled on with auto for 2 s at 12:50, then locked; every later shot uses the same values",
+  "backend": "DSHOW"
+ },
+ "arm": "parked at cup (120, 440) robot WORLD, 300 mm above the sheet, off the sheet's +X side (top left of cam_a)",
+ "sheet": "clear: all 24 markers visible in both cameras",
+ "off_sheet": "the four bricks stand on the bare plate between the robot and the sheet's near edge (top of both pictures); they are not on the sheet",
+ "bricks": [],
+ "camera_log": [
+  {
+   "t": "2026-12-05 12:50:24",
+   "shot": "empty",
+   "label": "cam_a",
+   "device": 1,
+   "backend": "DSHOW",
+   "size": [
+    1920,
+    1080
+   ],
+   "focus_asked": 0.0,
+   "autofocus_off": true,
+   "focus_set": true,
+   "focus_read": 0.0,
+   "sharpness": 88.2,
+   "file": "cam_a.jpg",
+   "lock_made": true,
+   "wb_k_asked": 4218.0,
+   "exposure_asked": -7.0,
+   "auto_wb_read": 0.0,
+   "wb_k_read": 4218.0,
+   "auto_exposure_read": -1.0,
+   "exposure_read": -7.0,
+   "colour_settings_took": true
+  },
+  {
+   "t": "2026-12-05 12:50:32",
+   "shot": "empty",
+   "label": "cam_b",
+   "device": 2,
+   "backend": "DSHOW",
+   "size": [
+    1920,
+    1080
+   ],
+   "focus_asked": 0.0,
+   "autofocus_off": true,
+   "focus_set": true,
+   "focus_read": 0.0,
+   "sharpness": 41.1,
+   "file": "cam_b.jpg",
+   "lock_made": true,
+   "wb_k_asked": 3992.0,
+   "exposure_asked": -7.0,
+   "auto_wb_read": 0.0,
+   "wb_k_read": 3992.0,
+   "auto_exposure_read": -1.0,
+   "exposure_read": -7.0,
+   "colour_settings_took": true
+  }
+ ],
+ "note_exposure": "taken at exposure -7, which shows 100 Hz light flicker bands (8-11 % row-to-row brightness spread between shots). Every shot from yellow_1 on uses exposure -6, gain 0. 'empty' will be retaken at -6."
+}
