@@ -1,0 +1,40 @@
+"""The MuJoCo cell matches the URDF poses and the TOUCH move contract."""
+
+import numpy as np
+import pytest
+
+from robot_loop.adapters.isaac.touch import lip_world
+from robot_loop.adapters.mujoco.body import MuJoCoBody
+from robot_loop.adapters.mujoco.cell import Cell
+from robot_loop.cmd.run_mujoco import SQUARE, pose_report
+
+
+@pytest.fixture(scope="module")
+def cell():
+    return Cell()
+
+
+@pytest.fixture(scope="module")
+def body():
+    return MuJoCoBody(speed=5)
+
+
+def test_poses_and_the_plate_match_the_urdf(cell):
+    report = pose_report(cell)
+    assert all(row["joint_error_rad"] < 0.01 for row in report)
+    assert all(row["flange_error_mm"] < 1 for row in report)
+    assert all(row["cup_error_mm"] < 1 for row in report)
+    assert abs(float(cell.frame_m("plate")[2]) * 1000 + 330) < 1
+
+
+def test_a_square_returns_and_bad_targets_are_refused(body):
+    start = SQUARE[0]
+    answers = [body.move(*start, 100.0, 0, 0)]
+    before = body.cup_tip_mm()
+    answers += [body.move(x, y, 100.0, 0, 0) for x, y in SQUARE[1:]]
+    after = body.cup_tip_mm()
+    assert answers == ["arrived"] * 5
+    assert np.linalg.norm(after - before) < 1
+    assert np.linalg.norm(after - lip_world(*start, 100.0)) < 1
+    assert body.move(200.0, 420.0, 100.0, 0, 0) == "rejected"
+    assert body.move(-505.0, 695.0, 300.0, 0, 0) == "timeout"

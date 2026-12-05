@@ -1,0 +1,98 @@
+"""Checks the measured cell in MuJoCo: the URDF poses, then a square of TOUCH moves.
+
+uv run python -m robot_loop.cmd.run_mujoco [--view]
+"""
+
+import argparse
+import json
+from pathlib import Path
+
+import numpy as np
+
+from robot_loop.adapters.isaac.touch import lip_world
+from robot_loop.adapters.mujoco.body import MuJoCoBody
+from robot_loop.adapters.mujoco.cell import Cell
+
+POSES = Path("sim/expected_poses.json")
+SQUARE = [
+    (-240.0, 420.0),
+    (-140.0, 420.0),
+    (-140.0, 520.0),
+    (-240.0, 520.0),
+    (-240.0, 420.0),
+]
+
+
+def pose_report(cell: Cell) -> list[dict]:
+    report = []
+    for pose in json.loads(POSES.read_text())["poses"]:
+        target = np.array(pose["joints"], dtype=float)
+        cell.set_targets(target)
+        for _ in range(360):
+            cell.step()
+        report.append(
+            {
+                "joint_error_rad": float(np.abs(cell.joints() - target).max()),
+                "flange_error_mm": float(
+                    np.linalg.norm(cell.frame_m("flange") - pose["flange"]) * 1000
+                ),
+                "cup_error_mm": float(
+                    np.linalg.norm(cell.frame_m("cup_tip") - pose["cup_tip"]) * 1000
+                ),
+            }
+        )
+    return report
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument(
+        "--view",
+        action="store_true",
+        help="open the MuJoCo viewer on the finished pose",
+    )
+    ap.add_argument("--speed", type=float, default=5.0)
+    a = ap.parse_args()
+
+    cell = Cell()
+    failed = False
+    for i, row in enumerate(pose_report(cell)):
+        ok = (
+            row["joint_error_rad"] < 0.01
+            and row["flange_error_mm"] < 1
+            and row["cup_error_mm"] < 1
+        )
+        failed |= not ok
+        print(
+            f"pose {i}  joint {row['joint_error_rad']:.5f} rad  "
+            f"flange {row['flange_error_mm']:.3f} mm  cup {row['cup_error_mm']:.3f} mm"
+        )
+    plate_z = float(cell.frame_m("plate")[2] * 1000)
+    plate_ok = abs(plate_z + 330) < 1
+    failed |= not plate_ok
+    print(f"plate top  WORLD Z {plate_z:.2f} mm")
+
+    body = MuJoCoBody(cell, speed=a.speed)
+    start = SQUARE[0]
+    answers = [body.move(*start, 100.0, 0, 0)]
+    before = body.cup_tip_mm()
+    answers += [body.move(x, y, 100.0, 0, 0) for x, y in SQUARE[1:]]
+    drift = float(np.linalg.norm(body.cup_tip_mm() - before))
+    error = float(np.linalg.norm(body.cup_tip_mm() - lip_world(*start, 100.0)))
+    outside = body.move(200.0, 420.0, 100.0, 0, 0)
+    unreachable = body.move(-505.0, 695.0, 300.0, 0, 0)
+    square_ok = all(x == "arrived" for x in answers) and drift < 1 and error < 1
+    failed |= not square_ok or outside != "rejected" or unreachable != "timeout"
+    print(
+        f"square  {drift:.3f} mm drift  {error:.3f} mm from target  "
+        f"outside {outside}  unreachable {unreachable}"
+    )
+    if a.view:
+        import mujoco.viewer
+
+        mujoco.viewer.launch(cell.model, cell.data)
+    raise SystemExit(1 if failed else 0)
+
+
+if __name__ == "__main__":
+    main()

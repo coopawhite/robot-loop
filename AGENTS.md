@@ -91,6 +91,16 @@ uv run python -m robot_loop.cmd.run_fake --task stack              # in another
 
 It prints the stack rate for each policy version as it learns. Add `--publish r2` to send the attempts to R2. `robot_loop/cmd/AGENTS.md` lists every option.
 
+### The local cell
+
+Anyone may run it. MuJoCo loads the measured cell on this machine. It needs no Antioch session and no credentials.
+
+```bash
+uv run python -m robot_loop.cmd.run_mujoco
+```
+
+It prints the cup tip against the URDF at each pose in `sim/expected_poses.json`, the plate height, and the drift of a 100 mm square. `--view` opens the MuJoCo window on the finished pose. `robot_loop/cmd/AGENTS.md` lists the options.
+
 ### The sim on Antioch
 
 Anyone may run it. Everyone uses their own Antioch login and one session of their own for the sitting, in the team's one project in `antioch.yaml`, and releases it when their runs end. A new session's first run spends about five minutes compiling shaders, and later runs on it skip that.
