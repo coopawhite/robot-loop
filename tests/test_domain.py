@@ -1,10 +1,11 @@
 import io
 import json
+import math
 import random
 
 import pytest
 
-from robot_loop.domain import log
+from robot_loop.domain import camera, log
 from robot_loop.domain.judge import judge
 from robot_loop.domain.learn import train
 from robot_loop.domain.model import Block, Correction, Episode, Target
@@ -161,3 +162,34 @@ def test_fanuc_wpr_becomes_a_quaternion(wpr, quat):
 
     q = quaternion(*wpr)
     assert tuple(round(q[k], 4) for k in "xyzw") == pytest.approx(quat, abs=1e-4)
+
+
+def test_c920_lens_matches_its_published_field_of_view():
+    lens = camera.c920("cam_a", 0, camera.Pose((0, 0, 0), (0, 0, -1))).intrinsics
+    assert round(lens.fx) == round(lens.fy) == 1361
+    assert (lens.cx, lens.cy) == (960.0, 540.0)
+
+
+@pytest.mark.parametrize(
+    "pose",
+    [
+        camera.Pose((80.0, 670.0, 570.0), (-175.0, 450.0, -330.0), 0.0),
+        camera.Pose((-430.0, 670.0, 570.0), (-175.0, 450.0, -330.0), 12.5),
+        camera.Pose((-200.0, 300.0, 400.0), (-200.0, 300.0, -330.0), -30.0),
+    ],
+)
+def test_a_pose_survives_its_axes(pose):
+    right, down, forward = camera.axes(pose)
+    assert abs(sum(r * f for r, f in zip(right, forward))) < 1e-9
+    assert abs(sum(d * f for d, f in zip(down, forward))) < 1e-9
+    again = camera.pose_from_axes(pose.position, right, forward, -330.0)
+    assert math.dist(again.look_at, pose.look_at) < 1e-6
+    assert abs(again.roll_deg - pose.roll_deg) < 1e-6
+
+
+@pytest.mark.parametrize("height", [0.0, 19.2, 38.4])
+def test_lift_puts_a_point_seen_on_the_plate_back_at_its_height(height):
+    eye, plate_z, top = (80.0, 670.0, 570.0), -330.0, (-200.0, 320.0)
+    s = (eye[2] - plate_z) / (eye[2] - plate_z - height)
+    seen = (eye[0] + (top[0] - eye[0]) * s, eye[1] + (top[1] - eye[1]) * s)
+    assert math.dist(camera.lift(seen, eye, plate_z, height), top) < 1e-9

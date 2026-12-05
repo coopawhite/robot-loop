@@ -28,7 +28,7 @@ class Limits:
 class Calibration:
     """The sheet's frame has its origin at the sheet's bottom-left corner, x to the right and y up, in millimetres.
 
-    A sheet point maps to WORLD by turning rotation_deg counter-clockwise and then adding the offset.
+    A sheet point maps to WORLD by turning rotation_deg counter-clockwise and then adding the offset; the sheet lies at WORLD z plate_z.
     """
 
     offset: tuple[float, float]
@@ -36,6 +36,7 @@ class Calibration:
     limits: Limits
     targets: tuple[Target, ...]
     square_kind: str = "cube"
+    plate_z: float = -330.0
 
     def to_world(self, x: float, y: float) -> tuple[float, float]:
         c, s = (
@@ -60,6 +61,7 @@ def from_dict(d: dict) -> Calibration:
             Target(t["x"], t["y"], t.get("angle", 0.0)) for t in d["targets"]
         ),
         square_kind=d.get("square_kind", "cube"),
+        plate_z=w["z"],
     )
 
 

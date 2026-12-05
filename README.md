@@ -27,6 +27,17 @@ uv run python -m robot_loop.cmd.run_fake --rounds 4                  # in anothe
 
 It drives Alastair's pretend controller over the real robot's web protocol, with a camera that is secretly 6 mm off, and prints the success rate of each policy version as it learns the correction.
 
+## Set up the cameras
+
+Each webcam has a file, `calibration/cameras/<name>.json`, holding its device number, its lens and its pose in robot WORLD millimetres. The sim's cameras read the same files. With the A3 sheet in place, fit each camera's pose to the sheet's markers:
+
+```bash
+uv run python -m robot_loop.cmd.camera_pose --camera cam_a                # a camera that has a file
+uv run python -m robot_loop.cmd.camera_pose --camera cam_c --device 2     # a new camera
+```
+
+The lens starts as the C920's published one. If `camera_pose` reports the markers more than 2 mm off, fit the lens with `uv run python -m robot_loop.cmd.camera_lens --camera cam_a`, tilting the sheet 30 to 45 degrees a new way for each of about ten pictures, and then fit the pose again. Opening a camera turns its autofocus off and fixes its focus, or warns that the driver would not.
+
 ## Run the real arm (Alastair only)
 
 ```bash

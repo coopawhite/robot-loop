@@ -113,3 +113,15 @@ def test_sync_uploads_each_bundle_with_its_manifest_last(tmp_path):
     assert sink.keys[-1] == "raw/sim/2026-12-04/a/manifest.json"
     assert len(sink.keys) == 3
     assert [p.name for p in keep_rows(folder, tmp_path / "runs")] == ["run1.jsonl"]
+
+
+@pytest.mark.parametrize("name, rpy", [("cam_a", (-2.78352, 0, 2.28264)), ("cam_b", (-2.78352, 0, -2.28264))])
+def test_sim_camera_points_where_the_cell_model_points_it(name, rpy):
+    from scipy.spatial.transform import Rotation
+
+    from robot_loop.adapters.isaac.body import usd_orientation
+    from robot_loop.adapters.robot import cameras
+
+    w, x, y, z = usd_orientation(cameras.load(ROOT / "calibration/cameras" / f"{name}.json").pose)
+    expected = Rotation.from_euler("xyz", rpy) * Rotation.from_euler("x", 180, degrees=True)
+    assert (Rotation.from_quat([x, y, z, w]).inv() * expected).magnitude() < 1e-3

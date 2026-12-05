@@ -6,20 +6,22 @@ import subprocess
 import sys
 import time
 import urllib.request
+from dataclasses import replace
 from pathlib import Path
 
 import cv2
 import numpy as np
 import pytest
 
-from robot_loop.adapters import local
+from robot_loop.adapters import block_file, local
 from robot_loop.adapters.local import Folder
-from robot_loop.adapters.robot import calibration, vision
+from robot_loop.adapters.robot import calibration, cameras, vision
 from robot_loop.adapters.robot.body import Camera, RobotBody, to_jpeg
 from robot_loop.adapters.robot.calibration import Calibration, Limits
 from robot_loop.application import robot_run
 from robot_loop.application.publish import publish_or_keep
 from robot_loop.cmd.run_robot import source_for
+from robot_loop.domain import camera
 from robot_loop.domain.bundle import Telemetry
 from robot_loop.domain.model import Block, Correction, Episode, Target
 from robot_loop.domain.policy import Policy
@@ -423,3 +425,97 @@ def test_a_stop_ends_an_unattended_run(tmp_path):
         Folder(tmp_path), ask=scripted([""]), say=lambda s: None, stopped=lambda: True,
     )
     assert done == []
+
+
+def sheet_seen_by(setup, cal=CAL) -> np.ndarray:
+    """The table image as the pinhole camera in setup sees it, with the sheet lying at the plate's height."""
+    table = table_image([])
+    h, w = table.shape[:2]
+    corners = [(0, 0), (w, 0), (w, h), (0, h)]
+    sheet_mm = [
+        (u / PX_PER_MM - SHEET_AT_MM[0], 297 - (v / PX_PER_MM - SHEET_AT_MM[1]))
+        for u, v in corners
+    ]
+    world = np.array([(*cal.to_world(x, y), cal.plate_z) for x, y in sheet_mm])
+    right, down, forward = camera.axes(setup.pose)
+    r = np.array([right, down, forward])
+    tvec = -r @ np.array(setup.pose.position)
+    px, _ = cv2.projectPoints(
+        world, cv2.Rodrigues(r)[0], tvec, cameras.lens_matrix(setup.intrinsics), None
+    )
+    to_cam = cv2.getPerspectiveTransform(
+        np.float32(corners), np.float32(px.reshape(-1, 2))
+    )
+    return cv2.warpPerspective(
+        table, to_cam, (setup.width, setup.height), borderValue=(255, 255, 255)
+    )
+
+
+SHEET_CENTRE = (-210.0, 298.5, -330.0)
+
+
+@pytest.mark.parametrize(
+    "pose",
+    [
+        camera.Pose((80.0, 670.0, 570.0), SHEET_CENTRE, 0.0),
+        camera.Pose((-500.0, 600.0, 450.0), SHEET_CENTRE, 4.0),
+    ],
+)
+def test_pose_fit_finds_the_camera_from_the_sheet(pose):
+    truth = camera.c920("cam_a", 0, pose)
+    start = replace(truth, pose=camera.Pose((0.0, 0.0, 0.0), (0.0, 0.0, -1.0)))
+    fitted, error_px = cameras.fit_pose(sheet_seen_by(truth), start, CAL)
+    assert error_px < 1.0
+    assert math.dist(fitted.pose.position, pose.position) < 3.0
+    assert math.dist(fitted.pose.look_at, pose.look_at) < 3.0
+    assert abs(fitted.pose.roll_deg - pose.roll_deg) < 0.3
+
+
+def test_lens_fit_finds_the_focal_length_from_tilted_sheets():
+    lens = camera.Intrinsics(1500.0, 1500.0, 940.0, 550.0)
+    views = [
+        replace(
+            camera.c920("cam_a", 0, camera.Pose(eye, SHEET_CENTRE, roll)),
+            intrinsics=lens,
+        )
+        for eye, roll in [
+            ((-210.0, -100.0, 50.0), 0.0),
+            ((250.0, 300.0, 0.0), 10.0),
+            ((-700.0, 400.0, 30.0), -8.0),
+            ((-210.0, 750.0, 40.0), 5.0),
+            ((100.0, 0.0, 100.0), -15.0),
+            ((-210.0, 298.0, 300.0), 30.0),
+        ]
+    ]
+    fitted, rms = cameras.fit_lens(
+        [sheet_seen_by(v) for v in views], camera.c920("cam_a", 0, views[0].pose)
+    )
+    assert rms < 1.0
+    assert abs(fitted.intrinsics.fx - 1500.0) < 15.0
+    assert abs(fitted.intrinsics.cx - 940.0) < 15.0
+
+
+def test_camera_file_round_trips(tmp_path):
+    setup = camera.c920(
+        "cam_b", 1, camera.Pose((-430.0, 670.0, 570.0), (-175.0, 450.0, -330.0), 2.5)
+    )
+    cameras.save(setup, tmp_path / "cam_b.json")
+    assert cameras.load(tmp_path / "cam_b.json") == replace(
+        setup,
+        intrinsics=replace(
+            setup.intrinsics,
+            fx=round(setup.intrinsics.fx, 2),
+            fy=round(setup.intrinsics.fy, 2),
+        ),
+    )
+
+
+def test_block_file_reads_each_block_by_name(tmp_path):
+    entry = {
+        "name": "khaki_2x4", "colour": "khaki", "footprint_mm": [64.0, 32.0], "height_mm": 19.2,
+        "stud_height_mm": 1.7, "stud_diameter_mm": 4.8, "mass_g": 12.0, "cup_room_mm": 8.0,
+        "model": "khaki_2x4.step", "mesh": "khaki_2x4.usd",
+    }
+    (tmp_path / "blocks.json").write_text(json.dumps({"blocks": [entry]}))
+    kind = block_file.load(tmp_path / "blocks.json")["khaki_2x4"]
+    assert (kind.footprint, kind.height, kind.cup_room, kind.mesh) == ((64.0, 32.0), 19.2, 8.0, "khaki_2x4.usd")

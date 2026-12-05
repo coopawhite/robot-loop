@@ -1,9 +1,10 @@
-"""The simulated arm as a Body: the LR Mate cell in Isaac Sim, one box block at a time, two fixed cameras.
+"""The simulated arm as a Body: the LR Mate cell in Isaac Sim, one box block at a time, two cameras set from their camera files.
 
 Build a SimCell once per process, then drive it through its SimBody.
 """
 
 import io
+import json
 import math
 import random
 from dataclasses import asdict, dataclass, replace
@@ -22,6 +23,7 @@ from robot_loop.adapters.isaac.touch import (
     lip_world,
     straight_line,
 )
+from robot_loop.domain import camera
 from robot_loop.domain.model import Block, Target
 from robot_loop.domain.moves import CUP_GRIP
 
@@ -33,8 +35,8 @@ COLOURS = {
     "purple": (0.5, 0.12, 0.7),
 }
 CAMERAS = ("cam_a", "cam_b")
-RESOLUTION = (1080, 1920)  # height, width
-HFOV_DEG = 70.4
+CAMERA_FILES = Path("calibration/cameras")
+APERTURE_M = 0.036
 DT = 1 / 120
 MOVE_MM_S = 100.0
 
@@ -59,6 +61,17 @@ def quat_yaw_tilt(q):
     yaw = math.degrees(math.atan2(2 * (w * z + x * y), 1 - 2 * (y * y + z * z)))
     up_z = 1 - 2 * (x * x + y * y)
     return yaw, math.degrees(math.acos(max(-1.0, min(1.0, up_z))))
+
+
+def usd_orientation(pose: camera.Pose) -> list[float]:
+    """The wxyz quaternion that turns a USD camera, which looks along its -Z with +Y up, to the pose."""
+    from scipy.spatial.transform import Rotation
+
+    right, down, forward = camera.axes(pose)
+    x, y, z, w = Rotation.from_matrix(
+        np.column_stack([right, np.negative(down), np.negative(forward)])
+    ).as_quat()
+    return [float(w), float(x), float(y), float(z)]
 
 
 def parking(i, kind):
@@ -100,29 +113,24 @@ class SimCell:
             )
             for i, (kind, (size, _)) in enumerate(BLOCKS.items())
         }
-        self.camera_poses = {c: self._optical_pose(c) for c in CAMERAS}
-        self.cameras = {c: self._camera(c) for c in CAMERAS}
-        self.world.reset()
-        self.robot = Articulation(f"{cell.CELL}/{cell.BASE}")
-        self.blocks = {kind: RigidPrim(f"/World/blocks/{kind}") for kind in BLOCKS}
         self.origin = np.array(
             cell.world_matrix(
                 cell.find_prim(self.stage, "fanuc_world")
             ).ExtractTranslation()
         )
+        self.setups = {
+            c: camera.from_dict(json.loads((CAMERA_FILES / f"{c}.json").read_text()))
+            for c in CAMERAS
+        }
+        self.camera_poses = {
+            c: (self.stage_point(s.pose.position), np.array(usd_orientation(s.pose)))
+            for c, s in self.setups.items()
+        }
+        self.cameras = {c: self._camera(c) for c in CAMERAS}
+        self.world.reset()
+        self.robot = Articulation(f"{cell.CELL}/{cell.BASE}")
+        self.blocks = {kind: RigidPrim(f"/World/blocks/{kind}") for kind in BLOCKS}
         self.arm = load_arm(urdf)
-
-    def _optical_pose(self, name):
-        """The camera's stage position and its USD orientation (looking along -Z), from the URDF's OpenCV-style frame."""
-        from pxr import Gf
-
-        m = Gf.Matrix4d().SetRotate(
-            Gf.Rotation(Gf.Vec3d(1, 0, 0), 180)
-        ) * cell.world_matrix(cell.find_prim(self.stage, f"{name}_optical"))
-        q = m.ExtractRotationQuat()
-        return np.array(m.ExtractTranslation()), np.array(
-            [q.GetReal(), *q.GetImaginary()]
-        )
 
     def _camera(self, name):
         from isaacsim.sensors.experimental.rtx import CameraSensor, RtxCamera
@@ -131,17 +139,15 @@ class SimCell:
         cam = RtxCamera(
             f"/World/{name}", positions=[pos.tolist()], orientations=[quat.tolist()]
         )
-        aperture = 0.036
-        cam.camera.set_focal_lengths(
-            aperture / 2 / math.tan(math.radians(HFOV_DEG) / 2)
-        )
+        s = self.setups[name]
+        cam.camera.set_focal_lengths(s.intrinsics.fx * APERTURE_M / s.width)
         cam.camera.set_apertures(
-            horizontal_apertures=aperture,
-            vertical_apertures=aperture * RESOLUTION[0] / RESOLUTION[1],
+            horizontal_apertures=APERTURE_M,
+            vertical_apertures=APERTURE_M * s.height * s.intrinsics.fx / (s.intrinsics.fy * s.width),
         )
         # The camera sits inside its pole's top, so near clipping starts past it.
         cam.camera.set_clipping_ranges(0.1, 100.0)
-        return cam, CameraSensor(cam, resolution=RESOLUTION, annotators=["rgb"])
+        return cam, CameraSensor(cam, resolution=(s.height, s.width), annotators=["rgb"])
 
     def stage_point(self, world_mm):
         return self.origin + np.asarray(world_mm, float) / 1000.0

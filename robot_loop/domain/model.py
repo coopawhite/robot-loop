@@ -18,6 +18,22 @@ CAUSES = (
 
 
 @dataclass(frozen=True)
+class BlockKind:
+    """One of the challenge blocks as its CAD model gives it, in millimetres and grams."""
+
+    name: str
+    colour: str
+    footprint: tuple[float, float]  # long side, short side, at the base
+    height: float  # plate to the flat top, without studs
+    stud_height: float
+    stud_diameter: float
+    mass: float
+    cup_room: float  # how far the cup lip can land from the top's centre and still lift the block
+    model: str  # CAD file beside blocks.json
+    mesh: str  # USD file beside blocks.json
+
+
+@dataclass(frozen=True)
 class Block:
     colour: str
     kind: str
