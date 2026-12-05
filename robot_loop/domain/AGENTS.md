@@ -11,6 +11,7 @@ The rules of the pick-and-place loop as plain data and pure functions. Nothing h
 - `tool.py` turns a cup target into the flange target, from the cup's offset from the flange axis, and draws where the sim's cup really sits within that offset's uncertainty.
 - `camera.py` holds a webcam's lens and pose, `lift`, which moves a point seen on the plate to its true place at a block's height, and the sim's `Sight`: cameras and sheet registration drawn within the noise model, and `see`, which puts a brick through them the way the real vision does.
 - `bundle.py` lays an attempt out as the files of a bundle, `log.py` turns episodes and labels into JSON lines and back, and `mcap_episode.py` records an attempt, or a whole session, as an MCAP file.
+- `replay.py` turns a real session's moves, suction and labels, or a robot attempt, into sim setups, and reports the gaps between a replay and the real steps, with the cup offset fitted from the real shots.
 - `kit.py` turns Alastair's kit logs (run logs, capture polls and frames, robot read-outs, #37 step folders) into session messages.
 
 ## Rules

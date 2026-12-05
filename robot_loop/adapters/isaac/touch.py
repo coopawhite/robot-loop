@@ -20,6 +20,7 @@ LINE_STEP_MM = 2.0
 LIP_MM = 42.0  # the cup lip's diameter
 STUD_PITCH_MM = 32.0
 STUD_TOP_SEALS = False  # whether the lip still seals with a stud top under it; #21's suction test will tell
+CALIBRATED_MIN_PRESS_MM = 6.0  # the real cup left bricks at a 5 mm press (#83) and lifted every one at 10 mm (#37)
 MAX_JOINT_JUMP = 0.2  # rad between neighbouring path points; more means the solver changed arm configuration
 
 
@@ -74,11 +75,13 @@ def stud_under_lip(along, across, kind: BlockKind) -> bool:
     )
 
 
-def grips(lip_mm, block_centre_mm, yaw_deg, block_top_mm, kind: BlockKind, tilt_deg) -> bool:
-    """The suction rule: the lip lands within the block's cup room, on its flat top, inside the plunger's travel."""
+def grips(lip_mm, block_centre_mm, yaw_deg, block_top_mm, kind: BlockKind, tilt_deg, min_press_mm=0.0) -> bool:
+    """The suction rule: the lip lands within the block's cup room, on its flat top, inside the plunger's travel,
+    and at least min_press_mm below the top when that is above 0."""
     offset = (lip_mm[0] - block_centre_mm[0], lip_mm[1] - block_centre_mm[1])
+    highest = block_top_mm + 2.0 if min_press_mm == 0 else block_top_mm - min_press_mm
     return (
         in_cup_room(offset, yaw_deg, kind)
         and tilt_deg <= 5.0
-        and block_top_mm - PLUNGER_MM <= lip_mm[2] <= block_top_mm + 2.0
+        and block_top_mm - PLUNGER_MM <= lip_mm[2] <= highest
     )

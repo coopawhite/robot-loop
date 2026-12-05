@@ -406,3 +406,43 @@ def lrmate_batch(
         name="bundles.tar.gz",
         description="Every step's telemetry bundle and the episode rows",
     )
+
+
+@antioch.scenario(tags=["lrmate", "replay"], capture=False, config=CONFIG, kit_cache=KIT_CACHE)
+def lrmate_replay(
+    run: antioch.ScenarioRun,
+    session: str = antioch.param("2026-12-05-session-124350", description="A session whose setups are in sim/replays/"),
+    setups: str = antioch.param("", description="A setups file to replay in place of the session's"),
+    draws: int = antioch.param(3, ge=1, le=50, description="Calibrated camera and cup draws, each replaying every step"),
+    seed: int = 1,
+    speed: float = antioch.param(5.0, ge=0.5, le=10.0, description="Move speed as a multiple of 100 mm/s"),
+) -> None:
+    """Replays a real session's steps with camera_model=calibrated: the same bricks and the same flange poses."""
+    import json
+    import random
+    from pathlib import Path
+
+    from robot_loop.application.replay import replay
+    from robot_loop.domain.replay import gaps, steps_from
+
+    data = json.loads(Path(setups or f"sim/replays/{session}.json").read_text())
+    steps = steps_from(data)
+    out = Path("outputs/replay") / run.scenario_run_id
+    body = build(out / "shots", speed=speed, seed=seed)
+    results = []
+    for d in range(draws):
+        body.calibrate(random.Random(seed * 1000 + d))
+        for step in steps:
+            run.raise_if_cancelled()
+            results.append({**replay(body, step, body.set_scene, body.truth_of, body.cup_tip_mm), "draw": d})
+            print(json.dumps(results[-1]), flush=True)
+    report = gaps(steps, results, tuple(data["cup_offset_mm"]))
+    run.add_results({"gaps": report})
+    run.check("every step replays in every draw", len(results) == draws * len(steps))
+    run.check(
+        "every shuffle step lifts in the sim as on the arm",
+        all(r["lifted"] for r in results if r["step"].startswith("shuffle")),
+    )
+    out.mkdir(parents=True, exist_ok=True)
+    (out / "results.json").write_text(json.dumps({"session": data["session"], "results": results, "gaps": report}, indent=1))
+    run.add_artifact(out / "results.json", name="results.json", description="Each replayed step in each draw, and the gaps")

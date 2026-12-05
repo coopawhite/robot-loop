@@ -17,6 +17,7 @@ from robot_loop.adapters import block_file
 from robot_loop.adapters.isaac import cell
 from robot_loop.adapters.isaac.kinematics import JOINTS, ik, load_arm, tool_down
 from robot_loop.adapters.isaac.touch import (
+    CALIBRATED_MIN_PRESS_MM,
     PR21,
     SHEET_Z,
     grips,
@@ -232,6 +233,7 @@ class SimBody:
         self.sight: camera.Sight | None = None  # the calibrated camera model, when a batch opts in
         self.cup: tuple[float, float] | None = None  # the cup offset the body aims with, when a batch opts in
         self.real_cup = (0.0, 0.0)  # where the cup tip really sits from the flange axis at angle 0, WORLD mm
+        self.min_press_mm = 0.0  # how far below a brick's top the lip must press to lift it, when above 0
         self.on_table: tuple[str, ...] = ()
         self.held: Held | None = None
         self.shots: list[dict[str, Path]] = []
@@ -316,10 +318,15 @@ class SimBody:
     # Scene control for scenarios.
 
     def calibrate(self, rng: random.Random) -> None:
-        """Opts the batch in to the calibrated camera model and a cup aimed through flange_for, drawn from rng."""
+        """Opts the batch in to the calibrated camera model, a cup aimed through flange_for drawn from rng, and the
+        cup's minimum press, gripping with the calibration's press as the real body does."""
+        cal = calibration.load(CALIBRATION)
+        if cal.grip_press < CALIBRATED_MIN_PRESS_MM:
+            raise ValueError(f"grip_press_mm {cal.grip_press} in {CALIBRATION} is under the cup's {CALIBRATED_MIN_PRESS_MM} mm")
         self.sight = sight(self.sim.setups, rng)
-        self.cup = calibration.load(CALIBRATION).cup_offset
+        self.cup, self.grip_press_mm = cal.cup_offset, cal.grip_press
         self.real_cup = real_cup(rng, self.cup)
+        self.min_press_mm = CALIBRATED_MIN_PRESS_MM
 
     def randomise(self, rng: random.Random) -> tuple[Target, dict]:
         """Sets one random brick, light and camera pose, and returns a random target and the true poses."""
@@ -488,7 +495,7 @@ class SimBody:
             yaw, tilt = quat_yaw_tilt(orientations.numpy()[0])
             k = self.sim.kinds[name]
             top = centre[2] + k.height
-            if grips(lip, centre, yaw, top, k, tilt):
+            if grips(lip, centre, yaw, top, k, tilt, self.min_press_mm):
                 found.append((top, name, centre, yaw))
         if not found:
             return
