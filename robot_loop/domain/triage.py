@@ -371,6 +371,12 @@ def apply_fix(policy: Policy, fix: dict, version: int, trained_on: str) -> Polic
     )
 
 
+def free_version(pinned: int, taken) -> int:
+    """The pinned version while it is past every version taken, else the next free one."""
+    top = max(taken, default=-1)
+    return pinned if pinned > top else top + 1
+
+
 def arm(run_id: str, policy: str, results: dict) -> Arm:
     """One A/B side from an lrmate_batch run's results."""
     levels = {}
