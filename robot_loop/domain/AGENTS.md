@@ -9,7 +9,7 @@ The rules of the pick-and-place loop as plain data and pure functions. Nothing h
 - `bandit.py` turns one stack step into a bandit episode: what the network policy sees, how its action becomes bounded corrections, and the reward. Its tests are in `tests/test_bandit.py`.
 - `cell.py` checks the cell before a stack or unstack run's first move, and returns each problem as a plain sentence.
 - `tool.py` turns a cup target into the flange target, from the cup's offset from the flange axis.
-- `perception.py` pairs what the cameras report with the true blocks and sums up the error per kind.
+- `perception.py` pairs what the cameras report with the true blocks, sums up the error per kind, and turns that into each kind's `Noise`: bias, scatter and miss rate.
 - `camera.py` holds a webcam's lens and pose, and `lift`, which moves a point seen on the plate to its true place at a block's height.
 - `bundle.py` lays an attempt out as the files of a bundle, `log.py` turns episodes and labels into JSON lines and back, and `mcap_episode.py` encodes attempts and imported sessions as MCAP files, and assembles attempt recordings into one indexed run.
 - `triage.py` groups failed attempts into clusters with their pick, landing, seat and camera errors, builds the triage model's prompt, validates its proposal, applies a policy fix, and judges an A/B with Wilson and Newcombe intervals. Its tests are in `tests/test_triage.py`.
@@ -20,3 +20,5 @@ The rules of the pick-and-place loop as plain data and pure functions. Nothing h
 - Import only the standard library, `robot_loop.domain` and pure helpers such as `mcap`. `tests/test_architecture.py` enforces this.
 - Functions take values and return values. They never read the clock, the network, files or environment variables.
 - Every rule has a test in `tests/`, in `test_domain.py` or `test_stack.py`.
+
+`sorting.py` assigns four brick destinations and checks colour, complete CAD footprint, inventory and plate height in the final scene.

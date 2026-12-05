@@ -75,3 +75,27 @@ def summarise(sightings: list[Sighting], extras: list[Block]) -> list[Errors]:
             )
         )
     return out
+
+
+@dataclass(frozen=True)
+class Noise:
+    """How one kind's reported place strays from the truth: a fixed bias, per-axis scatter, and how often it goes unseen."""
+
+    bias: tuple[float, float] = (0.0, 0.0)
+    sigma: float = 0.0
+    miss: float = 0.0
+
+
+def noise_of(e: Errors) -> Noise:
+    """The noise that would give these errors: the scatter is what the rms leaves after the bias, split over x and y."""
+    spread = max(0.0, e.xy_rms**2 - e.bias[0] ** 2 - e.bias[1] ** 2)
+    seen = e.found + e.missed
+    return Noise(e.bias, math.sqrt(spread / 2), e.missed / seen if seen else 0.0)
+
+
+def to_dict(noise: dict[str, Noise]) -> dict:
+    return {k: {"bias_mm": list(n.bias), "sigma_mm": n.sigma, "miss": n.miss} for k, n in sorted(noise.items())}
+
+
+def from_dict(d: dict) -> dict[str, Noise]:
+    return {k: Noise(tuple(v["bias_mm"]), v["sigma_mm"], v["miss"]) for k, v in d.items()}

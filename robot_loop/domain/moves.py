@@ -13,6 +13,7 @@ CARRY_CLEAR_MM = 25.0
 STUD_MM = 6.8  # every challenge brick's studs, from the CAD
 STUD_CAPTURE_MM = 4.75  # the chamfer pulls a brick onto the studs from this far, CAD stacking.self_align_capture_mm
 DROP_CLEAR_MM = 1.0  # how far above the stud tips below it a held brick is let go
+SEAT_THROUGH_MM = STUD_MM + DROP_CLEAR_MM  # how far below the place height the empty cup drives a brick off the studs
 
 
 def grip_height(block: Block, press: float = GRIP_PRESS_MM) -> float:
@@ -57,13 +58,15 @@ def plan(
 ) -> list[tuple]:
     """Rise to carry height, pick `grip_press` into the block's top, carry, and let go clear of any studs below.
 
-    The empty cup then pushes the block `seat` below its place height, when it was dropped or `seat` is above 0."""
+    The empty cup then pushes the block home: `seat` below its place height, and, on a brick, another stud
+    plus 1 mm so a brick left on the studs is driven down over them."""
     x, y, a = block.x + pick.dx, block.y + pick.dy, wrist(block.angle + pick.angle)
     tx, ty, ta = target.x + place.dx, target.y + place.dy, wrist(target.angle + place.angle)
     above = grip_height(block, grip_press) + hover
     placed_at = place_height(target, height, place.press)
     drop = drop_height(target)
-    pushed = [(tx, ty, max(0.0, placed_at - seat), CUP_OFF, ta)] if seat > 0 or drop > 0 else []
+    depth = seat + (SEAT_THROUGH_MM if drop > 0 else 0.0)
+    pushed = [(tx, ty, max(0.0, placed_at - depth), CUP_OFF, ta)] if depth > 0 else []
     return [
         (x, y, max(carry, above), CUP_OFF, a),
         (x, y, above, CUP_OFF, a),
