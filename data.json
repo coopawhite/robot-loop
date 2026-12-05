@@ -1,13 +1,37 @@
 {
   "health": "ok",
-  "last_attempt": "2026-12-05T04:28:17Z",
-  "last_success": "2026-12-05T04:28:33Z",
+  "last_attempt": "2026-12-05T04:28:44Z",
+  "last_success": "2026-12-05T04:28:57Z",
   "error": null,
   "data": {
     "repo": "coopawhite/robot-loop",
     "main_sha": "b78c92ece1c7ef4fb7f82a43e8e628d058404764",
-    "collected_at": "2026-12-05T04:28:33Z",
+    "collected_at": "2026-12-05T04:28:57Z",
     "issues": [
+      {
+        "number": 164,
+        "title": "Dashboard: live Three.js robot pose panel",
+        "kind": "Issue",
+        "url": "https://github.com/coopawhite/robot-loop/issues/164",
+        "author": "SamualAllan",
+        "assignees": [
+          "SamualAllan"
+        ],
+        "labels": [
+          "stream:pitch"
+        ],
+        "state": "open",
+        "created_at": "2026-12-05T04:28:21Z",
+        "updated_at": "2026-12-05T04:28:22Z",
+        "closed_at": null,
+        "merged_at": null,
+        "summary": "Adding a Three.js panel to the shared dashboard using the measured cell model, actual FANUC joint-angle input, and explicit waiting/stale/replay states. The panel will consume a documented read-only telemetry feed; development and verification use offline fixtures only. Real-controller feed activation belongs to the arm laptop, and public deployment depends on #90.",
+        "references": [
+          90
+        ],
+        "requested_mentions": [],
+        "inferred_owners": []
+      },
       {
         "number": 54,
         "title": "Sam: run the RL policy training under your Antioch login",
@@ -935,8 +959,8 @@
           "tests/test_vision.py"
         ],
         "files_complete": true,
-        "mergeability": "unknown",
-        "mergeable_state": "unknown",
+        "mergeability": "mergeable",
+        "mergeable_state": "clean",
         "draft": false,
         "head": "fix/vision-colour-ownership",
         "base": "main",
@@ -1030,8 +1054,8 @@
           "tests/test_sync_sim.py"
         ],
         "files_complete": true,
-        "mergeability": "unknown",
-        "mergeable_state": "unknown",
+        "mergeability": "mergeable",
+        "mergeable_state": "clean",
         "draft": false,
         "head": "feat/alloy-delivery-audit",
         "base": "main",
@@ -1059,8 +1083,8 @@
           "tests/test_stack.py"
         ],
         "files_complete": true,
-        "mergeability": "unknown",
-        "mergeable_state": "unknown",
+        "mergeability": "mergeable",
+        "mergeable_state": "clean",
         "draft": true,
         "head": "fix/aim-at-brick-below",
         "base": "main",
@@ -1096,8 +1120,8 @@
           "tests/test_sim.py"
         ],
         "files_complete": true,
-        "mergeability": "unknown",
-        "mergeable_state": "unknown",
+        "mergeability": "conflicting",
+        "mergeable_state": "dirty",
         "draft": true,
         "head": "perf/sim-steps",
         "base": "main",
@@ -1146,8 +1170,8 @@
           "tests/test_stack.py"
         ],
         "files_complete": true,
-        "mergeability": "unknown",
-        "mergeable_state": "unknown",
+        "mergeability": "conflicting",
+        "mergeable_state": "dirty",
         "draft": false,
         "head": "feat/collision-guard",
         "base": "main",
@@ -1201,8 +1225,8 @@
           "tests/test_sim.py"
         ],
         "files_complete": true,
-        "mergeability": "unknown",
-        "mergeable_state": "unknown",
+        "mergeability": "mergeable",
+        "mergeable_state": "clean",
         "draft": false,
         "head": "feat/sim-seen-error",
         "base": "main",
@@ -1545,8 +1569,8 @@
           "vendor/lr_mate_starter/event_2026-12-05/arm_log_midday/realarm_runs/README.md"
         ],
         "files_complete": true,
-        "mergeability": "unknown",
-        "mergeable_state": "unknown",
+        "mergeability": "conflicting",
+        "mergeable_state": "dirty",
         "draft": true,
         "head": "data/arm-log-2026-12-05",
         "base": "main",
@@ -1612,8 +1636,8 @@
           "vendor/lr_mate_starter/event_2026-12-05/buildloop/tests/test_buildloop_perception.py"
         ],
         "files_complete": true,
-        "mergeability": "unknown",
-        "mergeable_state": "unknown",
+        "mergeability": "mergeable",
+        "mergeable_state": "clean",
         "draft": true,
         "head": "feat/buildloop-kit",
         "base": "main",
@@ -1655,8 +1679,8 @@
           "tests/test_reliability.py"
         ],
         "files_complete": true,
-        "mergeability": "unknown",
-        "mergeable_state": "unknown",
+        "mergeability": "conflicting",
+        "mergeable_state": "dirty",
         "draft": true,
         "head": "micah/issue-42-reliability-dashboard",
         "base": "main",
@@ -1699,8 +1723,8 @@
           "tests/test_stack.py"
         ],
         "files_complete": true,
-        "mergeability": "unknown",
-        "mergeable_state": "unknown",
+        "mergeability": "conflicting",
+        "mergeable_state": "dirty",
         "draft": true,
         "head": "fix/stack-aim-park",
         "base": "main",
@@ -1759,8 +1783,8 @@
           "tests/test_stack.py"
         ],
         "files_complete": true,
-        "mergeability": "unknown",
-        "mergeable_state": "unknown",
+        "mergeability": "conflicting",
+        "mergeable_state": "dirty",
         "draft": true,
         "head": "feat/camera-correction-loop",
         "base": "main",
@@ -1796,8 +1820,8 @@
           "vendor/lr_mate_starter/python/robot_client.py"
         ],
         "files_complete": true,
-        "mergeability": "unknown",
-        "mergeable_state": "unknown",
+        "mergeability": "conflicting",
+        "mergeable_state": "dirty",
         "draft": true,
         "head": "fix/read-back-target-registers",
         "base": "main",
@@ -6006,6 +6030,13 @@
     "comment_count": 398,
     "activity": [
       {
+        "kind": "Issue opened",
+        "author": "SamualAllan",
+        "timestamp": "2026-12-05T04:28:21Z",
+        "summary": "#164 Dashboard: live Three.js robot pose panel",
+        "url": "https://github.com/coopawhite/robot-loop/issues/164"
+      },
+      {
         "kind": "PR opened",
         "author": "coopawhite",
         "timestamp": "2026-12-05T04:27:55Z",
@@ -6697,13 +6728,6 @@
         "timestamp": "2026-12-05T03:43:29Z",
         "summary": "Seed-3 retrain of the policy we ship started under Paul's login: bfdb47fa542044689a74c51f10bb9950 https://console.antioch.com/scenarios/bfdb47fa542044689a74c51f10bb9950?org_id=org_HnzN6KJUhcYpReO2 (from main at 2cf935e, which includes 420b87f; episodes=3000, seed=3, version=1, servo bias as it is)",
         "url": "https://github.com/coopawhite/robot-loop/issues/54#issuecomment-7431289587"
-      },
-      {
-        "kind": "Issue/PR comment",
-        "author": "coopawhite",
-        "timestamp": "2026-12-05T03:43:16Z",
-        "summary": "**Review: approved.** `--source` is passed to the reader, which already accepts `sources`, and is filtered again in memory. `--base` replaces only the starting policy, and `trained_on` lists only the sources actually used. Each test fails without its option. Merge it.",
-        "url": "https://github.com/coopawhite/robot-loop/pull/127#issuecomment-7431286754"
       }
     ],
     "overlaps": [
@@ -6991,6 +7015,15 @@
       }
     ],
     "dependencies": [
+      {
+        "kind": "Reported dependency / integration note",
+        "summary": "Adding a Three.js panel to the shared dashboard using the measured cell model, actual FANUC joint-angle input, and explicit waiting/stale/replay states. The panel will consume a documented read-only telemetry feed; development and verification use offline fixtures only. Real-controller feed activation belongs to the arm laptop, and public deployment depends on #90.",
+        "url": "https://github.com/coopawhite/robot-loop/issues/164",
+        "source": "#164 description",
+        "references": [
+          90
+        ]
+      },
       {
         "kind": "Reported dependency / integration note",
         "summary": "Start only after the collision guard from #73 is merged to main and Alastair is happy with it. Until then, the steps below that don't move the arm can still be done.",
@@ -7920,18 +7953,9 @@
         "references": [
           42
         ]
-      },
-      {
-        "kind": "Reported dependency / integration note",
-        "summary": "The page is up with the chart and the snapshot. Sim version 0 has real numbers. The arm column stays empty until a `robot` batch is published, and the stack columns on `robot.episodes` still wait on #17. Not merging.",
-        "url": "https://github.com/coopawhite/robot-loop/issues/42#issuecomment-7430397769",
-        "source": "Issue/PR comment by micahvdk",
-        "references": [
-          17
-        ]
       }
     ],
-    "dependency_count": 160,
+    "dependency_count": 161,
     "roadmap": [
       {
         "id": "arm",
@@ -8775,6 +8799,7 @@
         "phases": "Collect comparable outcomes → explain limitations → present evidence-backed demo.",
         "state": "Open issues remain",
         "issues": [
+          164,
           42,
           129,
           90,
@@ -8784,7 +8809,8 @@
         "open_issues": [
           90,
           42,
-          94
+          94,
+          164
         ],
         "prs": [
           150,
@@ -8849,6 +8875,7 @@
         ],
         "assignees": [
           "Hommus",
+          "SamualAllan",
           "coopawhite",
           "micahvdk"
         ]
