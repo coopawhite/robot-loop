@@ -514,6 +514,88 @@ def test_the_fake_arm_builds_and_takes_down_the_tower_with_version_0(controller)
     assert all(CAL.limits.allows(*m["to"][:3], m["to"][4]) for ep in eps for m in ep.moves)
 
 
+class FakeArm:
+    """The fake body with the limit box and readiness check that runs on an arm need."""
+
+    def __init__(self, controller, limits=CAL.limits, problem=""):
+        from robot_loop.adapters.fake.body import FakeBody
+        from robot_loop.adapters.fake.world import World
+
+        self.body, self.limits, self.problem = FakeBody(World(blocks=[], rng=random.Random(2)), controller), limits, problem
+        self.sent = []
+
+    def __getattr__(self, name):
+        return getattr(self.body, name)
+
+    def move(self, *to):
+        self.sent.append(to)
+        return self.body.move(*to)
+
+    def ready(self):
+        return self.problem
+
+
+def tower():
+    from robot_loop.domain import stack
+
+    return stack.Tower(stack.ORDER, CAL.stack, CAL.targets, block_file.load())
+
+
+def test_an_attended_stack_run_asks_before_each_step_and_builds_the_tower(controller, tmp_path):
+    arm = FakeArm(controller)
+    arm.scatter(CAL.targets, random.Random(2))
+    asked = []
+
+    def ask(prompt):
+        asked.append(prompt)
+        return "yes" if "yes" in prompt else ""
+
+    done = robot_run.run_stack(
+        arm, Policy(version=0), tower(), "stack", (), 0.0, "fake", random.Random(1), lambda ep: None, None,
+        Folder(tmp_path), ask=ask, say=lambda s: None,
+    )
+    assert [(ep.level, ep.outcome, ep.labelled_by) for ep in done] == [(lvl, "placed", "judge") for lvl in range(4)]
+    assert sum("yes" in p for p in asked) == 4
+    assert len(list(tmp_path.rglob("manifest.json"))) == 4
+
+
+def test_a_stack_step_outside_the_box_stops_the_run_before_the_arm_moves(controller, tmp_path):
+    from robot_loop.adapters.robot.calibration import Limits
+
+    low = Limits(CAL.limits.x, CAL.limits.y, (0, 100), CAL.limits.angle)
+    arm = FakeArm(controller, low)
+    arm.scatter(CAL.targets, random.Random(2))
+    said = []
+    done = robot_run.run_stack(
+        arm, Policy(version=0), tower(), "stack", (), 0.0, "fake", random.Random(1), lambda ep: None, None,
+        Folder(tmp_path), ask=scripted([""]), say=said.append,
+    )
+    assert done == [] and any("outside the limit box" in line for line in said)
+
+
+def test_unattended_stack_cycles_publish_every_step(controller, tmp_path):
+    arm = FakeArm(controller)
+    arm.scatter(CAL.targets, random.Random(2))
+    done = robot_run.run_stack_auto(
+        arm, Policy(version=0), tower(), 1, 0.0, "fake", random.Random(1), lambda ep: None, None,
+        Folder(tmp_path), ask=scripted([""]), say=lambda s: None,
+    )
+    assert [ep.task for ep in done] == ["stack"] * 4 + ["unstack"] * 4
+    assert all(ep.reward for ep in done)
+
+
+def test_unattended_stack_cycles_send_no_move_while_the_arm_is_not_ready(controller, tmp_path):
+    arm = FakeArm(controller, problem="TOUCH is stopped")
+    arm.scatter(CAL.targets, random.Random(2))
+    said = []
+    done = robot_run.run_stack_auto(
+        arm, Policy(version=0), tower(), 1, 0.0, "fake", random.Random(1), lambda ep: None, None,
+        Folder(tmp_path), ask=scripted(["", "q"]), say=said.append,
+    )
+    assert (done, arm.sent) == ([], [])
+    assert any("TOUCH is stopped" in line for line in said)
+
+
 def test_a_stack_batch_records_the_truth_and_stops_when_cancelled(controller):
     from robot_loop.adapters.fake.body import FakeBody
     from robot_loop.adapters.fake.world import World
@@ -535,3 +617,31 @@ def test_a_stack_batch_records_the_truth_and_stops_when_cancelled(controller):
         run_cycles(body, Policy(version=0), tower, 1, "fake", published.append, rng, lambda _: False,
                    say=lambda _: None, cancelled=cancelled, truth=lambda: {"n": len(calls)})
     assert [t.episode.truth for t in published] == [{"n": 1}, {"n": 2}, {"n": 3}]
+
+
+@pytest.mark.parametrize("ignored", [11, 12, 13, 14, 15])
+def test_a_move_whose_register_write_the_controller_ignores_is_rejected_before_the_arm_moves(ignored):
+    import importlib.util
+
+    from robot_client import Robot
+
+    spec = importlib.util.spec_from_file_location("fake_robot", FAKE)
+    fake = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(fake)
+
+    class Ignoring(fake.Handler):
+        def do_GET(self):
+            if "comset" in self.path.lower() and f"sIndx={ignored}&" in self.path:
+                return self._send("ComSet done")
+            return super().do_GET()
+
+    fake.Handler = Ignoring
+    port = free_port()
+    srv = fake.serve(port, speed=200)
+    try:
+        bot = Robot(f"127.0.0.1:{port}")
+        start = bot.position()
+        assert bot.move_to(-175.0, 400.0, 120.0, cup=1, angle=30.0) == "rejected"
+        assert bot.get_reg(10) == 0 and bot.position() == start
+    finally:
+        srv.shutdown()

@@ -12,6 +12,7 @@ class Policy:
     corrections: dict[str, Correction] = field(default_factory=dict)
     default: Correction = field(default_factory=Correction)
     hover_mm: float = 50.0
+    seat_mm: float = 0.0  # how far below the let-go height the empty cup pushes a placed block; 0 sends no push
     trained_on: tuple[str, ...] = ()
 
     def correction(self, block: Block) -> Correction:
@@ -34,6 +35,7 @@ def to_json(policy: Policy) -> str:
                 "version": policy.version,
                 "trained_on": list(policy.trained_on),
                 "hover_mm": policy.hover_mm,
+                "seat_mm": policy.seat_mm,
                 "default": c(policy.default),
                 "corrections": {
                     kind: c(k) for kind, k in sorted(policy.corrections.items())
@@ -52,6 +54,7 @@ def from_json(text: str) -> Policy:
         corrections={kind: Correction(**k) for kind, k in d["corrections"].items()},
         default=Correction(**d["default"]),
         hover_mm=d["hover_mm"],
+        seat_mm=d.get("seat_mm", 0.0),
         trained_on=tuple(d["trained_on"]),
     )
 

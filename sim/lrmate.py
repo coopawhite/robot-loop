@@ -137,8 +137,8 @@ def lrmate_cell_check(run: antioch.ScenarioRun) -> None:
     laid = {  # the tower's two joints: a D7 on a D7, and a D2 on top
         "khaki_tall_2x4_1": (-250.0, 420.0, SHEET_Z),
         "khaki_tall_2x4_2": (-250.0, 420.0, SHEET_Z + tall),
-        "off_white_2x4_1": (-250.0, 420.0, SHEET_Z + 2 * tall),
-        "off_white_2x4_2": (-100.0, 520.0, SHEET_Z),
+        "yellow_2x4_1": (-250.0, 420.0, SHEET_Z + 2 * tall),
+        "yellow_2x4_2": (-100.0, 520.0, SHEET_Z),
     }
     body.on_table = tuple(sorted(laid))
     for name, (x, y, z) in laid.items():
@@ -164,7 +164,7 @@ def lrmate_cell_check(run: antioch.ScenarioRun) -> None:
     )
     for name, joint in (
         ("khaki_tall_2x4_2", "a D7 on a D7"),
-        ("off_white_2x4_1", "a D2 on a D7"),
+        ("yellow_2x4_1", "a D2 on a D7"),
     ):
         run.check(
             f"{joint} seats on the studs instead of resting on them",
@@ -251,7 +251,7 @@ def lrmate_pick_place(run: antioch.ScenarioRun) -> None:
     body = build("outputs/pick-place")
     policy = Policy(version=0)
 
-    body.set_scene([("off_white_2x4_1", -200.0, 300.0, 10.0)])
+    body.set_scene([("yellow_2x4_1", -200.0, 300.0, 10.0)])
     centred = attempt(body, policy, body.look()[0], Target(-200.0, 600.0), "sim", truth=body.truth())
     run.add_results({"centred": {"outcome": centred.outcome, "moves": centred.moves, "after": body.truth()}})
     run.check(

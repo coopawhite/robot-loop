@@ -3,7 +3,7 @@
 The rules of the pick-and-place loop as plain data and pure functions. Nothing here knows which arm it drives or where data is stored.
 
 - `model.py` holds the data: block kinds, blocks, targets, corrections, attempts (`Episode`), labels and reviews, as frozen dataclasses.
-- `moves.py` plans the six moves of one attempt, and `judge.py` decides its outcome from what the cameras see afterwards.
+- `moves.py` plans the seven moves of one attempt, and `judge.py` decides its outcome from what the cameras see afterwards.
 - `stack.py` picks the next block for a stack or unstack run, finds the tower's surface under it, and counts the stack rate.
 - `policy.py` holds the pick correction per block kind and the place correction per kind and level, `learn.py` trains the next one, and `labels.py` holds the append-only label rules.
 - `camera.py` holds a webcam's lens and pose, and `lift`, which moves a point seen on the plate to its true place at a block's height.
