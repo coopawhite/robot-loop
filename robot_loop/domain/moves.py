@@ -13,6 +13,7 @@ CARRY_CLEAR_MM = 25.0
 STUD_MM = 6.8  # every challenge brick's studs, from the CAD
 DROP_CLEAR_MM = 1.0  # how far above the stud tips below it a held brick is let go
 RESEAT_LIFT_MM = 10.0  # how far a brick gripped on its studs rises before it moves over the brick below
+LOOK_TURN_DEG = 45.0  # a wrist turned further than this points the tool's side parts at the cameras
 
 
 def grip_height(block: Block, press: float = GRIP_PRESS_MM) -> float:
@@ -108,6 +109,12 @@ def parked(moves: list[tuple], park: tuple[float, float, float] | None) -> list[
     x, y, height = park
     *_, last_height, _, angle = moves[-1]
     return [*moves, (x, y, max(height, last_height), CUP_OFF, angle)]
+
+
+def facing(moves: list[tuple]) -> list[tuple]:
+    """The moves, then the wrist turned to 0 where the last move ended, when it ended turned past LOOK_TURN_DEG."""
+    x, y, height, _, angle = moves[-1]
+    return [*moves, (x, y, height, CUP_OFF, 0.0)] if abs(angle) > LOOK_TURN_DEG else moves
 
 
 def explore(c: Correction, mm: float, rng: random.Random) -> Correction:
