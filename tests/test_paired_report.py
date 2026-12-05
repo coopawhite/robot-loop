@@ -1,10 +1,13 @@
 import json
 from dataclasses import asdict, dataclass
+from hashlib import sha256
 
 import pytest
 
 from robot_loop.adapters.paired_report import evaluate, read_evaluation
 from robot_loop.application.paired import Trial, paired_trials
+from robot_loop.cmd.paired_eval import load_stack_candidate
+from robot_loop.domain.policy import Policy, to_json
 
 
 @dataclass(frozen=True)
@@ -80,3 +83,21 @@ def test_truth_signal_does_not_require_robot_episode_fields(tmp_path):
     assert gate.decision == "promote"
     assert next(iter(rows[1])) == "layout"
     assert list(rows[1])[1:] == ["candidate", "baseline"]
+
+
+def test_stack_candidate_keeps_version_and_artifact_identity(tmp_path):
+    path = tmp_path / "v12.json"
+    path.write_text(to_json(Policy(version=12)))
+    policy, digest = load_stack_candidate(path)
+    assert policy.version == 12
+    assert digest == sha256(path.read_bytes()).hexdigest()
+
+
+@pytest.mark.parametrize(
+    "artifact", ["[]", '{"network": "model.pt", "corrections": {}}']
+)
+def test_stack_candidate_rejects_other_policy_formats(tmp_path, artifact):
+    path = tmp_path / "candidate.json"
+    path.write_text(artifact)
+    with pytest.raises(ValueError, match="stack correction table"):
+        load_stack_candidate(path)

@@ -3,8 +3,10 @@ uv run python -m robot_loop.cmd.paired_eval [--read FILE]
 """
 
 import argparse
+import json
 import random
 from dataclasses import asdict
+from hashlib import sha256
 from pathlib import Path
 
 from robot_loop.adapters import block_file, paired_report, stack_report
@@ -20,7 +22,15 @@ from robot_loop.application.paired_stack import (
 from robot_loop.domain import stack
 from robot_loop.domain.model import Block
 from robot_loop.domain.moves import CUP_OFF
-from robot_loop.domain.policy import Policy
+from robot_loop.domain.policy import Policy, from_json
+
+
+def load_stack_candidate(path):
+    content = path.read_bytes()
+    raw = json.loads(content)
+    if not isinstance(raw, dict) or "network" in raw or "corrections" not in raw:
+        raise ValueError("candidate must be a stack correction table")
+    return from_json(content.decode()), sha256(content).hexdigest()
 
 
 def local_evaluation(args, port):
@@ -56,7 +66,7 @@ def local_evaluation(args, port):
         reset(layout)
 
     samples = []
-    for layout in dev:
+    for layout in dev if args.candidate_policy is None else ():
         reset(layout)
         for actual, observed in zip(world.blocks, world.seen(), strict=True):
             samples.append(
@@ -69,12 +79,18 @@ def local_evaluation(args, port):
                 )
             )
     v0 = Policy(version=0)
-    calibrated = camera_policy(samples)
-    baseline, candidate = {
-        "calibrated": (v0, calibrated),
-        "identical": (v0, v0),
-        "reversed": (calibrated, v0),
-    }[args.control]
+    identity = {}
+    if args.candidate_policy is None:
+        calibrated = camera_policy(samples)
+        baseline, candidate = {
+            "calibrated": (v0, calibrated),
+            "identical": (v0, v0),
+            "reversed": (calibrated, v0),
+        }[args.control]
+    else:
+        candidate, digest = load_stack_candidate(args.candidate_policy)
+        baseline = v0
+        identity = {"artifact_sha256": digest}
     trials = stack_trials(
         body, tower, holdout, baseline, candidate, reset_trial, "fake"
     )
@@ -88,10 +104,10 @@ def local_evaluation(args, port):
         source="loopback fake",
         seed=args.seed,
         control=args.control,
-        development=[asdict(layout) for layout in dev],
+        development=[asdict(layout) for layout in dev] if samples else [],
         calibration_samples=samples,
         baseline=asdict(baseline),
-        candidate=asdict(candidate),
+        candidate={**asdict(candidate), **identity},
     )
 
 
@@ -104,7 +120,13 @@ def show(path, expected_digest=None):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--seed", type=int, default=152)
-    parser.add_argument(
+    choice = parser.add_mutually_exclusive_group()
+    choice.add_argument(
+        "--candidate-policy",
+        type=Path,
+        help="versioned stack correction table to compare with v0",
+    )
+    choice.add_argument(
         "--control",
         choices=("calibrated", "identical", "reversed"),
         default="calibrated",

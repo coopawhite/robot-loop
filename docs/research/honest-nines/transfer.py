@@ -1,6 +1,7 @@
 """Replay a pinned colour-sort experiment and generate synthetic dock traces."""
 
 import argparse
+import gzip
 import json
 from dataclasses import asdict, dataclass
 from hashlib import sha256
@@ -14,6 +15,15 @@ SORT_FILES = {
     "cycles.jsonl": "e0109a83a195ccee4a97c97cff1ac06d602fefcd838068e6e780757ca631933e",
     "protocol.md": "7113fb2b96ba00172bc18f334423505d341ccfbeaf225a6e33a22cac98ec2424",
     "policy.json": "887e31b174598609706215507021ddc57667ea1417f5960fe4a374ab9c023b5a",
+}
+
+
+TEACHING_REVISION = "3fc9b56258f7219901cbbb07d9d2c2fca0c12079"
+TEACHING_FILES = {
+    "trials.jsonl.gz": "e55665a12c695cdb8c8f916326fe3d89dea6ebd986f0f0fd32e037ab1e905ecb",
+    "protocol.md": "8ce7ef5b8df7a47f3eedf10aa276d13fdf1708588ad1583fc88a2ecd3b05fcc5",
+    "sorting-values.json": "733d0100ead829f1f7f04ae4d694e439edef6f610a8cd751e247b8d2c4ce0df9",
+    "reach-values.json": "bdf1541ee63ea2f5bead8343966daea10dbfb5bbebb398e2defb77ff0b214f41",
 }
 
 
@@ -90,6 +100,79 @@ def sort_replay(directory, out):
         paired_report.show(path)
 
 
+def teaching_replay(directory, out):
+    for name, digest in TEACHING_FILES.items():
+        if sha256((directory / name).read_bytes()).hexdigest() != digest:
+            raise ValueError(f"teaching source mismatch: {name}")
+    with gzip.open(directory / "trials.jsonl.gz", "rt") as log:
+        rows = [json.loads(line) for line in log]
+    signals = {
+        "sorting": "all four released footprints match the requested zones/v1",
+        "reach": "three consecutive ticks within position and velocity limits/v1",
+    }
+    arms = ("baseline", "trained")
+    seeds = range(20000, 20200)
+    expected = {
+        (task, shift, seed, arm)
+        for task in signals
+        for shift in (False, True)
+        for seed in seeds
+        for arm in arms
+    }
+    indexed = {(r["task"], r["shift"], r["seed"], r["policy"]): r for r in rows}
+    if len(indexed) != len(rows) or indexed.keys() != expected:
+        raise ValueError(
+            "teaching fixture does not contain exactly the preregistered trials"
+        )
+
+    def setup(row):
+        return {
+            "task": row["task"],
+            "shift": row["shift"],
+            "goal": row["goal"],
+            "seed": row["seed"],
+            "action_seed": row["seed"] + 80000,
+        }
+
+    for task, signal in signals.items():
+        for shift in (False, True):
+            condition = "shifted" if shift else "nominal"
+            plan = [
+                Case(str(seed), setup(indexed[task, shift, seed, arms[0]]))
+                for seed in seeds
+            ]
+
+            def observe(case, arm, task=task, shift=shift):
+                row = indexed[task, shift, int(case.id), arm]
+                return Trial(
+                    row["verdict"] == "complete",
+                    row["verdict"],
+                    row["evidence"],
+                    asdict(Case(case.id, setup(row))),
+                )
+
+            path = out / f"teaching-{task}-{condition}.json"
+            paired_report.evaluate(
+                path,
+                plan,
+                (200,),
+                paired_trials(plan, *arms, observe),
+                task=task,
+                signal=signal,
+                source="replayed local teaching study",
+                baseline={"task": task, "version": "empty-table"},
+                candidate={
+                    "task": task,
+                    "version": TEACHING_REVISION,
+                    "artifact_sha256": TEACHING_FILES[f"{task}-values.json"],
+                },
+                source_revision=TEACHING_REVISION,
+                source_files=TEACHING_FILES,
+                recorded_order="each policy ran all layouts before the other policy",
+            )
+            paired_report.show(path)
+
+
 def dock_replay(out):
     plan = [
         Case(
@@ -145,10 +228,14 @@ def dock_replay(out):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--sort-dir", type=Path, required=True)
+    parser.add_argument("--sort-dir", type=Path)
+    parser.add_argument("--teaching-dir", type=Path)
     parser.add_argument("--out", type=Path, required=True)
     args = parser.parse_args()
-    sort_replay(args.sort_dir, args.out)
+    if args.sort_dir:
+        sort_replay(args.sort_dir, args.out)
+    if args.teaching_dir:
+        teaching_replay(args.teaching_dir, args.out)
     dock_replay(args.out)
 
 

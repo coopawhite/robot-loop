@@ -26,3 +26,25 @@ uv run python -m robot_loop.cmd.paired_eval --seed 152 --out outputs/honest-nine
 ```
 
 Supply `--expect-manifest SHA256` to replay against a saved plan digest. Earlier stack evidence without a bound manifest remains readable for descriptive counts and abstains at the gate.
+
+## Frozen task candidates
+
+The stack command accepts a versioned correction table and records its SHA-256. It fits only in the default calibration experiment. The teaching replay verifies the published protocol, the compressed trial log and each task's frozen value table. A table's identity includes the task and artifact digest, so the reach and sorting policies remain distinct even though both came from the same code revision.
+
+| Candidate and condition | Baseline full task (95% Wilson) | Candidate full task (95% Wilson) | Experimental result |
+|---|---:|---:|---|
+| Stack v10 on the loopback fake fixture | 0/16 [0–19.4%] | 0/16 [0–19.4%] | Abstain, 16 ties |
+| Sorting value table, nominal replay | 33/200 [12.0–22.3%] | 200/200 [98.1–100%] | 167–0 discordances, bounds 97.8–100% |
+| Sorting value table, shifted replay | 3/200 [0.5–4.3%] | 12/200 [3.5–10.2%] | 9–0 discordances, bounds 66.4–100% |
+| Reach-and-hold value table, nominal replay | 12/200 [3.5–10.2%] | 20/200 [6.6–14.9%] | Abstain, 20–12 discordances, bounds 43.7–78.9% |
+| Reach-and-hold value table, shifted replay | 6/200 [1.4–6.4%] | 126/200 [56.1–69.4%] | 122–2 discordances, bounds 94.3–99.8% |
+
+The sort and reach tables are independently fitted research artifacts from [task teaching PR #203](https://github.com/coopawhite/robot-loop/pull/203). Nominal sorting and shifted reach show improvements within their recorded conditions. Shifted sorting still completed just 12 tasks in 200. A paired improvement alone cannot establish an absolute reliability requirement.
+
+Set `TEACHING_DIR` to the study directory at revision `3fc9b56258f7219901cbbb07d9d2c2fca0c12079`. Compare and read back frozen candidates from the repository root.
+
+```sh
+uv run python -m robot_loop.cmd.paired_eval --candidate-policy policies/v10.json --out outputs/honest-nines/stack-v10.json
+PYTHONPATH=. uv run python docs/research/honest-nines/transfer.py --teaching-dir "$TEACHING_DIR" --out outputs/honest-nines/transfer
+uv run python -m robot_loop.cmd.paired_eval --read outputs/honest-nines/transfer/teaching-reach-nominal.json
+```
