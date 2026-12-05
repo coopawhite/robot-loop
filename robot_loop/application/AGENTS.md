@@ -3,11 +3,11 @@
 The use cases: the loops that drive a body and publish what happened. They reach the outside world only through the ports in `robot_loop/ports.py`.
 
 - `attempt.py` runs one attempt through any `Body`.
-- `batch.py` runs a batch of randomised attempts on the pretend or simulated arm.
-- `robot_run.py` runs a policy on an arm, attended or unattended.
-- `stack_run.py` runs stack and unstack runs, one attempt per block, and cycles of both.
-- `train_bandit.py` trains a policy on one-step episodes, a batch at a time.
-- `publish.py` sends a bundle to a sink, with its manifest last.
+- `batch.py` runs a batch of randomised single-block attempts on the pretend or simulated arm, publishing each as it ends.
+- `robot_run.py` runs a policy on an arm for the place task, attended (`run`) or unattended (`run_auto`).
+- `stack_run.py` runs stack and unstack runs, one attempt per block, attended (`run_stack`) or unattended in cycles (`run_stack_auto`, `run_cycles`).
+- `train_bandit.py` trains a policy on one-step episodes, one batch at a time.
+- `publish.py` sends a bundle or a label to a sink, with its manifest last.
 
 ## Rules
 
