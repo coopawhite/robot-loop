@@ -99,7 +99,7 @@ Anyone may run it. MuJoCo loads the measured cell on this machine. It needs no A
 uv run python -m robot_loop.cmd.run_mujoco
 ```
 
-It prints the cup tip against the URDF at each pose in `sim/expected_poses.json`, the plate height, and the drift of a 100 mm square. `--view` opens the MuJoCo window on the finished pose. `robot_loop/cmd/AGENTS.md` lists the options.
+It prints the cup tip against the URDF at each pose in `sim/expected_poses.json`, the plate height, the drift of a 100 mm square, and how far a tower of a D7 on a D7 with a D2 on top settles from seated. `--view` opens the MuJoCo window on the finished pose. `robot_loop/cmd/AGENTS.md` lists the options.
 
 ### The sim on Antioch
 

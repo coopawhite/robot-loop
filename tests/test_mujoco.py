@@ -6,7 +6,7 @@ import pytest
 from robot_loop.adapters.isaac.touch import lip_world
 from robot_loop.adapters.mujoco.body import MuJoCoBody
 from robot_loop.adapters.mujoco.cell import Cell
-from robot_loop.cmd.run_mujoco import SQUARE, pose_report
+from robot_loop.cmd.run_mujoco import SQUARE, pose_report, tower_errors
 
 
 @pytest.fixture(scope="module")
@@ -38,3 +38,11 @@ def test_a_square_returns_and_bad_targets_are_refused(body):
     assert np.linalg.norm(after - lip_world(*start, 100.0)) < 1
     assert body.move(200.0, 420.0, 100.0, 0, 0) == "rejected"
     assert body.move(-505.0, 695.0, 300.0, 0, 0) == "timeout"
+
+
+def test_a_tower_seats_on_the_studs():
+    report = tower_errors(MuJoCoBody())
+    assert all(
+        row["drift_mm"] < 1 and abs(row["height_error_mm"]) < 1 and row["tilt_deg"] < 2
+        for row in report.values()
+    )

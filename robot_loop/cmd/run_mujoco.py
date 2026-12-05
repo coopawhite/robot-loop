@@ -9,7 +9,7 @@ from pathlib import Path
 
 import numpy as np
 
-from robot_loop.adapters.isaac.touch import lip_world
+from robot_loop.adapters.isaac.touch import SHEET_Z, lip_world
 from robot_loop.adapters.mujoco.body import MuJoCoBody
 from robot_loop.adapters.mujoco.cell import Cell
 
@@ -41,6 +41,29 @@ def pose_report(cell: Cell) -> list[dict]:
                 ),
             }
         )
+    return report
+
+
+def tower_errors(body: MuJoCoBody) -> dict:
+    """Height, drift and tilt after a D7 on a D7 with a D2 on top, and a D2 beside it, settle."""
+    tall = body.cell.kinds["khaki_tall_2x4_1"].height
+    laid = {
+        "khaki_tall_2x4_1": (-250.0, 420.0, SHEET_Z),
+        "khaki_tall_2x4_2": (-250.0, 420.0, SHEET_Z + tall),
+        "yellow_2x4_1": (-250.0, 420.0, SHEET_Z + 2 * tall),
+        "yellow_2x4_2": (-100.0, 520.0, SHEET_Z),
+    }
+    for name, (x, y, z) in laid.items():
+        body.place(name, x, y, z + 1.0, 0.0)
+    body.settle(240)
+    report = {}
+    for name, (x, y, z) in laid.items():
+        bottom, _, tilt = body.pose(name)
+        report[name] = {
+            "drift_mm": float(np.linalg.norm(bottom[:2] - (x, y))),
+            "height_error_mm": float(bottom[2] - z),
+            "tilt_deg": float(tilt),
+        }
     return report
 
 
@@ -87,6 +110,19 @@ def main():
         f"square  {drift:.3f} mm drift  {error:.3f} mm from target  "
         f"outside {outside}  unreachable {unreachable}"
     )
+
+    tower = MuJoCoBody(speed=a.speed)
+    for name, row in tower_errors(tower).items():
+        ok = (
+            row["drift_mm"] < 1
+            and abs(row["height_error_mm"]) < 1
+            and row["tilt_deg"] < 2
+        )
+        failed |= not ok
+        print(
+            f"brick {name}  drift {row['drift_mm']:.2f} mm  "
+            f"height {row['height_error_mm']:.2f} mm  tilt {row['tilt_deg']:.2f} deg"
+        )
     if a.view:
         import mujoco.viewer
 

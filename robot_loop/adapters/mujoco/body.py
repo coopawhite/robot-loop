@@ -18,8 +18,21 @@ SETTLE_STEPS = 240
 SETTLE_RAD = 1e-3
 
 
+def yaw_quat(deg):
+    half = math.radians(deg) / 2
+    return [math.cos(half), 0.0, 0.0, math.sin(half)]
+
+
+def quat_yaw_tilt(q):
+    """Yaw in degrees and tilt of the brick's up axis from vertical, for a wxyz quaternion."""
+    w, x, y, z = q
+    yaw = math.degrees(math.atan2(2 * (w * z + x * y), 1 - 2 * (y * y + z * z)))
+    up_z = 1 - 2 * (x * x + y * y)
+    return yaw, math.degrees(math.acos(max(-1.0, min(1.0, up_z))))
+
+
 class MuJoCoBody:
-    """TOUCH moves on the MuJoCo cell. Bricks are not on the table yet, so `look` is empty."""
+    """TOUCH moves on the MuJoCo cell. `place` and `pose` read the bricks."""
 
     def __init__(self, cell: Cell | None = None, speed: float = 1.0):
         self.cell = cell or Cell()
@@ -66,6 +79,21 @@ class MuJoCoBody:
 
     def cup_tip_mm(self) -> np.ndarray:
         return self.cell.frame_m("cup_tip") * 1000.0
+
+    def place(self, name, x, y, bottom_z, angle) -> None:
+        """Puts a brick's bottom face centre at WORLD x, y, bottom_z (mm), turned by angle."""
+        self.cell.set_brick(
+            name, (x / 1000.0, y / 1000.0, bottom_z / 1000.0), yaw_quat(angle)
+        )
+
+    def settle(self, steps) -> None:
+        for _ in range(steps):
+            self.cell.step()
+
+    def pose(self, name):
+        """A brick's bottom face centre in WORLD mm, its yaw and its tilt from upright in degrees."""
+        bottom, quat = self.cell.brick_world_mm(name)
+        return bottom, *quat_yaw_tilt(quat)
 
     def _drive(self, path):
         stride = (
