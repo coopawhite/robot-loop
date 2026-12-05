@@ -1,0 +1,46 @@
+{
+ "_what": "Measured copy of collide.model config (RAIL, 5 Dec 13:xx, pole cams A/B, kit camera model). Not applied to /home/claude/kit.",
+ "TOOL_GEOM_overrides": {
+  "bar_yaw_world_deg": -174.2,
+  "camera": {
+   "u": 210.0,
+   "d": 160.0,
+   "width": 94.0,
+   "r": 22.0
+  },
+  "_notes": "bar yaw from markers 49->48 (48 = ejector/camera end) at R 39.125; camera u +-20, d +-20 from A/B views; markers 48/49 tops at d ~44 (bar likely d ~51, not 66) - not changed here"
+ },
+ "CELL_overrides": {
+  "handle": {
+   "enabled": true,
+   "x": -190.0,
+   "y": 712.1,
+   "size": [
+    540.0,
+    31.1
+   ],
+   "h0": 323.5,
+   "h1": 366.0,
+   "yaw_deg": 0.45,
+   "note": "orange top handrail, measured: axis Y 712.2 / h 344.9 at X -180, rises 1.2 deg to +X, dia 31.1; seen X -304..-44, box extended to -460..80 (ends NOT seen); h0/h1 padded for the slope"
+  }
+ },
+ "rail_axis_world": {
+  "point_X-180": [
+   -180.0,
+   712.19,
+   19.92
+  ],
+  "dir": [
+   0.99976,
+   0.00779,
+   0.02067
+  ],
+  "radius": 15.55,
+  "visible_X": [
+   -304,
+   -44
+  ],
+  "sheet_Z_world": -325.0
+ }
+}
