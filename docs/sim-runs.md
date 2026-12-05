@@ -1,0 +1,22 @@
+# Sim runs
+
+One row per `lrmate_batch` stack run on Antioch, in the order the runs started. Every run so far uses seed 7, which draws a hidden camera error of (5.32, 7.41) mm, so their numbers compare directly. A run marked "explore" adds a random 10 mm to each pick; an eval run adds nothing. Calibration is `sheet_to_world` x and y in `calibration/robot.json`. Levels count the stack steps placed out of those tried.
+
+| Run | Started (UTC) | Commit | Policy | Seed | Explore | Calibration x, y | Placed by level | Stack rate |
+|---|---|---|---|---|---|---|---|---|
+| eb372cacf90c449f8aeb35978a550ee9 | 2026-12-05 01:56 | 80603f9 | v0 | 7 | on | 20.98, 588.15 | L0 17/116, L1 3/27, L2 0/7 | 0 of 60 |
+| 36bb04f3d7334ba99b45a4bcdd251fad | 2026-12-05 02:19 | e145de3 with v1 | v1 | 7 | off | 20.98, 588.15 | L0 24/30, L1 15/24, L2 1/17, L3 0/3 | 0 of 30 |
+| 0a23fef92e234e74b406afbf8914357c | 2026-12-05 02:27 | 1c3af6f with v1 | v1 | 7 | on | 20.98, 588.15 | L0 17/82, L1 0/25 | 0 of 60 |
+| 49579701408e49c68d2482a422583665 | 2026-12-05 02:33 | 4380a4e | v0 | 7 | off | 20.98, 588.15 | L0 6/38, L1 0/6 | 0 of 30 |
+
+## Policies
+
+- v1 comes from eb372. Its pick correction for `khaki_tall_2x4` is (-3.07, -5.25) mm.
+- v2 comes from eb372 and 0a23fef9. Its pick correction for `khaki_tall_2x4` is (-2.78, -7.03) mm. Its place corrections are (-3.26, -3.68) mm at level 0, and (-4.46, -3.61) mm with 1 mm of press at level 1.
+
+## Changes on main between runs
+
+- #24 (01:44) trains place corrections per `kind@level` with `press`. v1 predates it, and v2 uses it.
+- #62 (02:12) makes the cameras wait up to 600 s for a new session's first frame.
+- #72 (02:24) runs a sitting's sim runs on one warm session.
+- #84 (in review) moves the sheet and the cameras by (+11.28, -2.82) mm.
