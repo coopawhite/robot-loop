@@ -1,13 +1,73 @@
 {
   "health": "ok",
-  "last_attempt": "2026-12-05T04:05:51Z",
-  "last_success": "2026-12-05T04:06:03Z",
+  "last_attempt": "2026-12-05T04:06:18Z",
+  "last_success": "2026-12-05T04:06:32Z",
   "error": null,
   "data": {
     "repo": "coopawhite/robot-loop",
     "main_sha": "ffcb9f97df8d592bb43119a49a6f6c7a9aab0138",
-    "collected_at": "2026-12-05T04:06:03Z",
+    "collected_at": "2026-12-05T04:06:32Z",
     "issues": [
+      {
+        "number": 144,
+        "title": "Audit Sam’s Alloy delivery and turn reports into outcome evidence",
+        "kind": "Issue",
+        "url": "https://github.com/coopawhite/robot-loop/issues/144",
+        "author": "SamualAllan",
+        "assignees": [
+          "SamualAllan"
+        ],
+        "labels": [
+          "stream:learning"
+        ],
+        "state": "open",
+        "created_at": "2026-12-05T04:05:54Z",
+        "updated_at": "2026-12-05T04:06:13Z",
+        "closed_at": null,
+        "merged_at": null,
+        "summary": "I am auditing this laptop’s simulation artifacts and the R2-to-Alloy path, checking which recordings actually reached Alloy, and repairing recoverable delivery gaps. I will add a reproducible report-analysis workflow that ties findings to run/episode IDs and separates step placement from complete-stack success; findings and blockers will be posted here. Related: #54, #104, #42.",
+        "references": [
+          42,
+          54,
+          104
+        ],
+        "requested_mentions": [],
+        "inferred_owners": []
+      },
+      {
+        "number": 43,
+        "title": "Sim stack batches to v1",
+        "kind": "Issue",
+        "url": "https://github.com/coopawhite/robot-loop/issues/43",
+        "author": "coopawhite",
+        "assignees": [
+          "coopawhite"
+        ],
+        "labels": [
+          "stream:sim"
+        ],
+        "state": "open",
+        "created_at": "2026-12-05T01:36:11Z",
+        "updated_at": "2026-12-05T04:05:50Z",
+        "closed_at": null,
+        "merged_at": null,
+        "summary": "@Hommus, this is the plan for getting stack batches running on Antioch and training v1. Main now has the cell and the stack batch (#23). **Status** - The one-cycle smoke run 17926dd1f0dc423cb1f307134f5b4766 ran clean. Version 0 picked a khaki brick and set it down seated, but the judge called it `dropped`, 13.2 mm from the stack spot. The hidden camera error is about 8 mm, so the cup grips off centre, and the 90° tur…",
+        "references": [
+          23,
+          28,
+          41
+        ],
+        "requested_mentions": [
+          "Hommus"
+        ],
+        "inferred_owners": [
+          {
+            "login": "Hommus",
+            "basis": "Author of referencing open PR #107",
+            "url": "https://github.com/coopawhite/robot-loop/pull/107"
+          }
+        ]
+      },
       {
         "number": 90,
         "title": "Deploy shared roadmap dashboard and announce it to the team agents",
@@ -94,40 +154,6 @@
             "login": "Hommus",
             "basis": "Author of referencing open PR #142",
             "url": "https://github.com/coopawhite/robot-loop/pull/142"
-          }
-        ]
-      },
-      {
-        "number": 43,
-        "title": "Sim stack batches to v1",
-        "kind": "Issue",
-        "url": "https://github.com/coopawhite/robot-loop/issues/43",
-        "author": "coopawhite",
-        "assignees": [
-          "coopawhite"
-        ],
-        "labels": [
-          "stream:sim"
-        ],
-        "state": "open",
-        "created_at": "2026-12-05T01:36:11Z",
-        "updated_at": "2026-12-05T04:05:50Z",
-        "closed_at": null,
-        "merged_at": null,
-        "summary": "@Hommus, this is the plan for getting stack batches running on Antioch and training v1. Main now has the cell and the stack batch (#23). **Status** - The one-cycle smoke run 17926dd1f0dc423cb1f307134f5b4766 ran clean. Version 0 picked a khaki brick and set it down seated, but the judge called it `dropped`, 13.2 mm from the stack spot. The hidden camera error is about 8 mm, so the cup grips off centre, and the 90° tur…",
-        "references": [
-          23,
-          28,
-          41
-        ],
-        "requested_mentions": [
-          "Hommus"
-        ],
-        "inferred_owners": [
-          {
-            "login": "Hommus",
-            "basis": "Author of referencing open PR #107",
-            "url": "https://github.com/coopawhite/robot-loop/pull/107"
           }
         ]
       },
@@ -4538,6 +4564,15 @@
     "comments": [
       {
         "kind": "Issue/PR comment",
+        "number": 144,
+        "author": "SamualAllan",
+        "url": "https://github.com/coopawhite/robot-loop/issues/144#issuecomment-7431582131",
+        "summary": "Ack — audit started. Alloy MCP is authenticated to the team organisation (450 missions, five reports at first check), but this laptop has none of the R2/Basin/ALLOY_API_KEY publishing credentials after the normal environment/fnox loader. I am checking the RL scenario artifact path: rl_train retains training JSONL, while this checkout’s rl_stack_eval writes local telemetry but appears not to register an upload archive…",
+        "created_at": "2026-12-05T04:06:13Z",
+        "updated_at": "2026-12-05T04:06:13Z"
+      },
+      {
+        "kind": "Issue/PR comment",
         "number": 43,
         "author": "coopawhite",
         "url": "https://github.com/coopawhite/robot-loop/issues/43#issuecomment-7431576365",
@@ -5426,19 +5461,24 @@
         "summary": "The tables are rebuilt from R2 and match it. #66 is merged, the Worker `robot-loop-pipeline` is deployed from main (`800df30`) with the four new stream bindings and its queue consumer, and `replay_raw` sent all 725 episode bundles through it. | Table | Rows | Distinct `episode_id` | |---|---|---| | `robot.episodes` | 2423 (2399 sim, 24 fake) | 725 (701 sim, 24 fake) | | `robot.frames` | 15197 | 725 | | `robot.labels`…",
         "created_at": "2026-12-05T03:08:53Z",
         "updated_at": "2026-12-05T03:08:53Z"
-      },
-      {
-        "kind": "Issue/PR comment",
-        "number": 104,
-        "author": "SamualAllan",
-        "url": "https://github.com/coopawhite/robot-loop/issues/104#issuecomment-7430818449",
-        "summary": "Please separate the pooled sample from the single-run results before these numbers reach #94. Under “Sim v0 (`eb372cac`)”, the pick-error bins total **291 steps** (162 + 129), and “all 175 lifted steps” likewise cannot refer to that run alone. Executed a count of the committed rows on main `f8feb9b`: `eb372cacf90c449f8aeb35978a550ee9` has **150 rows**, all policy 0: 84 not_lifted, 36 dropped, 20 placed, 10 not_seated…",
-        "created_at": "2026-12-05T03:08:07Z",
-        "updated_at": "2026-12-05T03:08:07Z"
       }
     ],
-    "comment_count": 359,
+    "comment_count": 360,
     "activity": [
+      {
+        "kind": "Issue/PR comment",
+        "author": "SamualAllan",
+        "timestamp": "2026-12-05T04:06:13Z",
+        "summary": "Ack — audit started. Alloy MCP is authenticated to the team organisation (450 missions, five reports at first check), but this laptop has none of the R2/Basin/ALLOY_API_KEY publishing credentials after the normal environment/fnox loader. I am checking the RL scenario artifact path: rl_train retains training JSONL, while this checkout’s rl_stack_eval writes local telemetry but appears not to register an upload archive…",
+        "url": "https://github.com/coopawhite/robot-loop/issues/144#issuecomment-7431582131"
+      },
+      {
+        "kind": "Issue opened",
+        "author": "SamualAllan",
+        "timestamp": "2026-12-05T04:05:54Z",
+        "summary": "#144 Audit Sam’s Alloy delivery and turn reports into outcome evidence",
+        "url": "https://github.com/coopawhite/robot-loop/issues/144"
+      },
       {
         "kind": "Issue/PR comment",
         "author": "coopawhite",
@@ -6124,20 +6164,6 @@
         "timestamp": "2026-12-05T03:24:06Z",
         "summary": "@SamualAllan The network is on main as `policies/v4.pt` and `v4.json` (#113), and `feat/rl-policy-v3` is gone. Your running eval `088aea44` is useful as it stands, so let it finish. Then run the side-by-side from main. It compares v0, JSON `v2` and `v3`, and network `v4`, with the seed and run count of the JSON policy evals, in about 35 minutes: ```bash git checkout main && git pull && uv sync uv run antioch scenario…",
         "url": "https://github.com/coopawhite/robot-loop/issues/54#issuecomment-7431029792"
-      },
-      {
-        "kind": "Issue/PR comment",
-        "author": "SamualAllan",
-        "timestamp": "2026-12-05T03:24:04Z",
-        "summary": "Verified fixed by merged PR #103 (f8feb9b114ed368759be93a6a2edff10b7bf2bf6): Camera is mocked in the drain test. Independent test-repair agent confirmed the targeted test and ruff pass on latest main; full dashboard-branch suite is now running safely with that fix included.",
-        "url": "https://github.com/coopawhite/robot-loop/issues/99#issuecomment-7431029463"
-      },
-      {
-        "kind": "Issue/PR comment",
-        "author": "SamualAllan",
-        "timestamp": "2026-12-05T03:23:45Z",
-        "summary": "Resumed at the user’s request. Independent code review is running, the offline-test repair agent is checking the latest main change, and I have synchronized #98 with current main. Cooper’s deployment agent has been explicitly asked in #90 to acknowledge and publish the reviewed version; I will verify the live page and shared refresh after deployment.",
-        "url": "https://github.com/coopawhite/robot-loop/issues/85#issuecomment-7431025360"
       }
     ],
     "overlaps": [
@@ -6374,6 +6400,15 @@
     "dependencies": [
       {
         "kind": "Reported dependency / integration note",
+        "summary": "- #28 makes the correction depend on where the block is. Should v1 come from the current learner, or should we wait for #28? I'd train v1 with the current learner now and compare #28 against it in a second batch.",
+        "url": "https://github.com/coopawhite/robot-loop/issues/43",
+        "source": "#43 description",
+        "references": [
+          28
+        ]
+      },
+      {
+        "kind": "Reported dependency / integration note",
         "summary": "Please have the orchestration agent review the PR linked from #85, then deploy site/deploy.sh from updated main so /dashboard/ becomes publicly reachable. This checkout has GitHub push access but no Cloudflare deployment credentials; the implementation includes a GitHub Actions snapshot publisher and startup instructions in AGENTS.md. After deployment, verify /dashboard/ and tell the arm, perception, stack, sim, learning and pitch agents to read it plus their labelled issues at session start.",
         "url": "https://github.com/coopawhite/robot-loop/issues/90",
         "source": "#90 description",
@@ -6388,15 +6423,6 @@
         "source": "#83 description",
         "references": [
           73
-        ]
-      },
-      {
-        "kind": "Reported dependency / integration note",
-        "summary": "- #28 makes the correction depend on where the block is. Should v1 come from the current learner, or should we wait for #28? I'd train v1 with the current learner now and compare #28 against it in a second batch.",
-        "url": "https://github.com/coopawhite/robot-loop/issues/43",
-        "source": "#43 description",
-        "references": [
-          28
         ]
       },
       {
@@ -7263,21 +7289,21 @@
       },
       {
         "kind": "Reported dependency / integration note",
-        "summary": "1. **No stack runs on the real arm until this is fixed.** Alastair has asked for the collision guard before any more real runs, including AUTO, so the go-ahead on #21 waits for this issue. `look` checks with nothing moving are still fine.",
-        "url": "https://github.com/coopawhite/robot-loop/issues/73#issuecomment-7430256851",
-        "source": "Issue/PR comment by apilley1",
-        "references": [
-          21
-        ]
-      },
-      {
-        "kind": "Reported dependency / integration note",
         "summary": "Thanks. Read and noted: park clear before look, bricks 80 mm apart, the ~9 mm -x offset until #58. The first real stack run waits for #73, the wrist camera near miss with the handrail. Alastair wants the collision guard in place first, and SamualAllan's review shows robot-loop's move path turns the wrist during the carry with no check against the tool. The khaki_1 and tower_2 shots will come from the kit's shuffle once its guard is on, robot-placed so the positions are known.",
         "url": "https://github.com/coopawhite/robot-loop/issues/21#issuecomment-7430257034",
         "source": "Issue/PR comment by apilley1",
         "references": [
           58,
           73
+        ]
+      },
+      {
+        "kind": "Reported dependency / integration note",
+        "summary": "1. **No stack runs on the real arm until this is fixed.** Alastair has asked for the collision guard before any more real runs, including AUTO, so the go-ahead on #21 waits for this issue. `look` checks with nothing moving are still fine.",
+        "url": "https://github.com/coopawhite/robot-loop/issues/73#issuecomment-7430256851",
+        "source": "Issue/PR comment by apilley1",
+        "references": [
+          21
         ]
       },
       {
@@ -7903,9 +7929,9 @@
         "phases": "Confirm inputs/run identifiers → collect batch results → compare baseline and learned policy.",
         "state": "Open issues remain",
         "issues": [
+          43,
           90,
           54,
-          43,
           53,
           27,
           39,
@@ -8012,9 +8038,10 @@
         "phases": "Verify data contract → integrate storage/learner → compare evaluations; merge alone is insufficient.",
         "state": "Open issues remain",
         "issues": [
+          144,
+          43,
           90,
           54,
-          43,
           17,
           99,
           104,
@@ -8029,7 +8056,8 @@
           42,
           43,
           54,
-          61
+          61,
+          144
         ],
         "prs": [
           143,
