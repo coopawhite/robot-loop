@@ -493,7 +493,7 @@ def test_the_judge_suggests_a_cause_for_every_failed_step(outcome, move_cause, c
     assert suggest_cause(outcome, move_cause) == cause
 
 
-@pytest.mark.parametrize(("source", "batch_id", "named"), [("sim", "sim-real-r1", "sim/real"), ("sim", "sim-r1", "sim"), ("robot", "robot-1", "robot")])
+@pytest.mark.parametrize(("source", "batch_id", "named"), [("sim", "sim-real-r1", "sim/real"), ("sim", "sim-photoreal-sim-r1", "sim/photoreal"), ("sim", "sim-r1", "sim"), ("robot", "robot-1", "robot")])
 def test_trained_on_names_the_sims_camera_model(source, batch_id, named):
     from robot_loop.cmd.train import origin
 
