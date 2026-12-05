@@ -1370,7 +1370,11 @@ def test_forever_mode_moves_a_seen_khaki_off_the_spot_of_a_crowded_cell_with_no_
     ]
     from robot_loop.domain import reset
 
-    step = reset.next_move(arm.world.blocks, *forever_cell(), random.Random(1))
+    real = calibration.load(ROOT / "calibration/robot.json")
+    sheet = tuple(tuple(map(float, c)) for c in vision.sheet_corners(real))
+    cell = stack.Tower(stack.ORDER, real.stack, real.targets, block_file.load(), real.park, sheet)
+    area = reset.Area(sheet, real.limits.x, (real.limits.y[0], reset.PLACE_MAX_Y_MM))
+    step = reset.next_move(arm.world.blocks, cell, area, random.Random(1))
     assert (step.block, step.level) == (arm.world.blocks[3], 0)
     done, why = robot_run.run_stack_forever(
         arm, Policy(version=0), *forever_cell(), 1, 0.0, "fake", random.Random(4), lambda ep: None, None,
