@@ -6,6 +6,7 @@ The default address is the pretend controller; the operator passes the real cont
 """
 
 import argparse
+import atexit
 import random
 from datetime import UTC, datetime
 from pathlib import Path
@@ -55,6 +56,7 @@ def main():
     cal = calibration.load(cal_path)
     default_n, explore_mm = SUITES[a.suite]
     body = RobotBody(a.address, cal, [Camera(s) for s in a.cameras.split(",") if s][:3], a.out / "images")
+    atexit.register(body.close)
     policy, source, rng = local.load_policy(a.policy), source_for(a.address), random.Random(a.seed)
     keep = lambda ep: local.append_rows(a.out / f"{datetime.now(UTC):%Y-%m-%d}.jsonl", [ep])
     sinks = (remote_sink(), local.Folder(a.out / "telemetry"))

@@ -1,0 +1,16 @@
+{
+ "cam_a": {
+  "wb_k": 4218.0,
+  "exposure": -6.0,
+  "from": "white balance: auto settled 12:50; exposure -6 / gain 0 chosen 12:59 by test (-7 showed 100 Hz light flicker bands, 8-11 % row spread; -5 clipped the sheet and the yellow brick; -6: 5-9 % spread, no clipping)",
+  "t": "2026-12-05 12:59",
+  "gain": 0.0
+ },
+ "cam_b": {
+  "wb_k": 3992.0,
+  "exposure": -6.0,
+  "from": "white balance: auto settled 12:50; exposure -6 / gain 0 chosen 12:59 by test (-7 showed 100 Hz light flicker bands, 8-11 % row spread; -5 clipped the sheet and the yellow brick; -6: 5-9 % spread, no clipping)",
+  "t": "2026-12-05 12:59",
+  "gain": 0.0
+ }
+}

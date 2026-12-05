@@ -8,7 +8,7 @@ Run one from the repo root with `uv run python -m robot_loop.cmd.NAME`. A comman
 |---|---|---|
 | `run_fake` | Runs rounds of evaluate, learn and retrain against the pretend arm and prints success per version | `run_fake --task stack --rounds 4` after starting `fake_robot.py` |
 | `run_robot` | Runs a policy version on the arm and publishes every attempt; attended unless `--auto` | `run_robot --policy policies/v1.json --suite test --task stack --address 192.168.1.10 --calibration calibration/robot.json --cameras 1,2 [--auto]` |
-| `look` | Prints the blocks the webcams see in robot WORLD millimetres, without talking to the controller | `look --cameras 1,2` |
+| `look` | Prints the bricks the webcams see in robot WORLD millimetres, without talking to the controller | `look [--cameras 1,2] [--save DIR]` |
 | `camera_pose` | Fits a camera's pose to the A3 sheet's markers and writes its file | `camera_pose --camera cam_a [--device 0 \| --image shot.jpg]` |
 | `camera_lens` | Fits a camera's lens to pictures of the tilted A3 sheet and writes its file | `camera_lens --camera cam_a [--images a.jpg b.jpg]` |
 | `train` | Reads attempts and writes the next `policies/vN.json`, weighting real attempts above simulated ones | `train [--from basin\|r2\|local] [--since TIME] [--weight robot=1 --weight sim=0.2]` |
@@ -21,6 +21,15 @@ Run one from the repo root with `uv run python -m robot_loop.cmd.NAME`. A comman
 | `measurements` | Prints the newest saved version of each measurements section from R2 as JSON | `measurements` |
 
 `wiring.py` is not a command. It loads `.env` and builds the reader and sinks the commands share.
+
+## Looking at the bricks
+
+Anyone may run `look`, on the arm laptop's webcams or on saved pictures, because it never talks to the controller.
+
+- `uv run python -m robot_loop.cmd.look` reads the devices named in `calibration/cameras/cam_a.json` and `cam_b.json`. `--cameras 1,2` picks other webcam numbers, in the order cam_a, cam_b.
+- `uv run python -m robot_loop.cmd.look --cameras tests/fixtures/arm/scatter/cam_a.jpg,tests/fixtures/arm/scatter/cam_b.jpg` runs it on a saved shot.
+- `--save DIR` also writes one full-size frame per camera into DIR, and `--calibration` picks the calibration file, by default `calibration/robot.json`.
+- A real shot becomes a test when its folder, holding `cam_a.jpg`, `cam_b.jpg` and a `positions.json` with a `bricks` list, goes into `tests/fixtures/arm/`.
 
 ## Running on the real arm
 
