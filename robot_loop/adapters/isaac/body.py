@@ -24,17 +24,27 @@ from robot_loop.adapters.isaac.touch import (
     lip_world,
     straight_line,
 )
+from robot_loop.adapters.robot import calibration
+from robot_loop.adapters.robot.vision import (
+    SHEET_H_MM,
+    SHEET_W_MM,
+    make_vision,
+    sheet_picture,
+)
 from robot_loop.domain import camera
 from robot_loop.domain.model import Block, BlockKind, Target
 from robot_loop.domain.moves import CUP_GRIP
 from robot_loop.domain.stack import ON_SPOT_MM, kind_of
 
 NOISE_MODEL = Path("vendor/lr_mate_starter/event_2026-12-05/cell/noise_model.json")
-COLOURS = {"yellow": (0.96, 0.8, 0.1), "khaki": (0.627, 0.494, 0.306)}
+COLOURS = {"yellow": (0.702, 0.332, 0.058), "khaki": (0.209, 0.15, 0.09)}  # linear, so the render reads as the real bricks do on camera
 DROP_MM = 1.0  # bricks are set down this far above the sheet
 SHEET_X, SHEET_Y = (-327.0, -52.0), (352.0, 528.0)  # brick centres that keep a brick turned up to 30 degrees on the sheet
 CAMERAS = ("cam_a", "cam_b")
 CAMERA_FILES = Path("calibration/cameras")
+CALIBRATION = Path("calibration/robot.json")
+SHEET_PICTURE = Path("outputs/marker_sheet.png")
+SHEET_LIFT_MM = 0.5  # the marker picture floats this far over the sheet so the two never fight
 APERTURE_M = 0.036
 DT = 1 / 120
 RENDER_TIMEOUT_S = 600.0  # a new session builds its shaders before its first frame, which takes minutes
@@ -126,6 +136,19 @@ class SimCell:
                 cell.find_prim(self.stage, "fanuc_world")
             ).ExtractTranslation()
         )
+        import cv2
+
+        cal = calibration.load(CALIBRATION)
+        SHEET_PICTURE.parent.mkdir(parents=True, exist_ok=True)
+        cv2.imwrite(str(SHEET_PICTURE), sheet_picture())
+        cell.add_marker_sheet(
+            self.stage,
+            [
+                self.stage_point((*cal.to_world(x, y), SHEET_Z + SHEET_LIFT_MM))
+                for x, y in ((0, 0), (SHEET_W_MM, 0), (SHEET_W_MM, SHEET_H_MM), (0, SHEET_H_MM))
+            ],
+            SHEET_PICTURE,
+        )
         self.setups = {
             c: camera.from_dict(json.loads((CAMERA_FILES / f"{c}.json").read_text()))
             for c in CAMERAS
@@ -213,6 +236,7 @@ class SimBody:
         self.rng = rng or random.Random(0)
         self.camera_error = (0.0, 0.0)
         self.noise_mm = look_noise_mm()
+        self.vision = None  # finds the bricks in the rendered frames, once see() is called
         self.on_table: tuple[str, ...] = ()
         self.held: Held | None = None
         self.shots: list[dict[str, Path]] = []
@@ -230,9 +254,10 @@ class SimBody:
     # The Body port.
 
     def look(self) -> list[Block]:
-        """Every brick on the table that no other brick or the cup hides, with the hidden camera error and noise."""
-        held = self.held.name if self.held else None
-        bricks = {n: self.truth_of(n) for n in self.on_table if n != held}
+        """What the real vision finds in the rendered frames after see(), or else every visible brick with the hidden camera error and noise."""
+        if self.vision is not None:
+            frames = self.sim.render()
+            return self.vision([np.ascontiguousarray(frames[c][..., ::-1]) for c in CAMERAS])
         ex, ey = self.camera_error
         return [
             replace(
@@ -240,10 +265,7 @@ class SimBody:
                 x=round(b.x + ex + self.rng.gauss(0, self.noise_mm), 2),
                 y=round(b.y + ey + self.rng.gauss(0, self.noise_mm), 2),
             )
-            for n, b in bricks.items()
-            if not any(
-                o.top > b.top and math.dist((o.x, o.y), (b.x, b.y)) <= ON_SPOT_MM for m, o in bricks.items() if m != n
-            )
+            for b in self.visible()
         ]
 
     def move(self, x, y, height, cup, angle) -> str:
@@ -297,6 +319,22 @@ class SimBody:
 
     # Scene control for scenarios.
 
+    def see(self) -> None:
+        """Makes look find the bricks with the real vision in both cameras' rendered frames, read through the camera files."""
+        self.vision = make_vision(calibration.load(CALIBRATION), [self.sim.setups[c] for c in CAMERAS], self.sim.kinds)
+
+    def visible(self) -> list[Block]:
+        """The true pose of every brick on the table that no other brick or the cup hides."""
+        held = self.held.name if self.held else None
+        bricks = {n: self.truth_of(n) for n in self.on_table if n != held}
+        return [
+            b
+            for n, b in bricks.items()
+            if not any(
+                o.top > b.top and math.dist((o.x, o.y), (b.x, b.y)) <= ON_SPOT_MM for m, o in bricks.items() if m != n
+            )
+        ]
+
     def randomise(self, rng: random.Random) -> tuple[Target, dict]:
         """Sets one random brick, light and camera pose, and returns a random target and the true poses."""
         x, y = SHEET_X, SHEET_Y
@@ -310,8 +348,9 @@ class SimBody:
         self.set_scene([(n, s.x, s.y, s.angle) for n, s in zip(names, rng.sample(list(spots), len(names)))])
 
     def vary(self, rng: random.Random) -> None:
-        """Sets a random light and camera pose."""
-        self.set_lighting(rng.uniform(400, 2000))
+        """Sets a random camera pose, and a random light unless see() has fixed it, as the real cameras' colour lock does."""
+        if self.vision is None:
+            self.set_lighting(rng.uniform(400, 2000))
         self.set_camera_offset([rng.uniform(-10, 10) for _ in range(3)], [rng.uniform(-1, 1) for _ in range(3)])
 
     def set_scene(self, bricks: list[tuple[str, float, float, float]]):

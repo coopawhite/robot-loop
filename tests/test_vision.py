@@ -33,6 +33,7 @@ KHAKI, YELLOW = 76.8, 38.4
 STACK = (-325.0, 333.0)
 REAL = ROOT / "vendor/lr_mate_starter/event_2026-12-05/camera_views"
 ARM = ROOT / "tests/fixtures/arm"
+PX_PER_MM = 4.0
 SHOTS = sorted(p.parent for p in ARM.glob("*/positions.json"))
 
 
@@ -434,3 +435,13 @@ def test_a_seeing_world_reports_the_tower_top_that_vision_finds_in_its_pictures(
     for truth in (top, alone):
         b = nearest(seen, truth.x, truth.y)
         assert math.dist((b.x, b.y), (truth.x, truth.y)) < 2.0
+
+
+def test_the_drawn_sheet_puts_every_marker_where_the_layout_says():
+    picture = vision.sheet_picture(PX_PER_MM)
+    found = vision.detect_markers(picture)
+    assert sorted(found) == list(range(24))
+    to_sheet = vision.pixels_to_sheet(found)
+    for i, corners in found.items():
+        mm = cv2.perspectiveTransform(corners[None].astype(np.float64), to_sheet)[0]
+        assert np.abs(mm - vision.marker_corners(i)).max() < 1 / PX_PER_MM

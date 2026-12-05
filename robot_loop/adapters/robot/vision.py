@@ -101,6 +101,18 @@ def marker_corners(marker_id: int) -> np.ndarray:
     )
 
 
+
+def sheet_picture(px_per_mm: float = 4.0) -> np.ndarray:
+    """The A3 marker sheet as a BGR picture, its top edge first, as the markers' layout gives it."""
+    img = np.full((round(SHEET_H_MM * px_per_mm), round(SHEET_W_MM * px_per_mm)), 255, np.uint8)
+    dictionary = cv2.aruco.getPredefinedDictionary(cv2.aruco.DICT_4X4_50)
+    side = round(MARKER_MM * px_per_mm)
+    for i in range(24):
+        left, top = marker_corners(i)[0]
+        u, v = round(left * px_per_mm), round((SHEET_H_MM - top) * px_per_mm)
+        img[v : v + side, u : u + side] = cv2.aruco.generateImageMarker(dictionary, i, side)
+    return cv2.cvtColor(img, cv2.COLOR_GRAY2BGR)
+
 def pixels_to_sheet(detected: dict[int, np.ndarray]) -> np.ndarray | None:
     """The homography from image pixels to sheet millimetres, or None when too few sheet markers are visible."""
     ids = [i for i in detected if 0 <= i < 24]
