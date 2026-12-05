@@ -273,11 +273,14 @@ class WebRegisterRobot:
     def move_linear(self, pose, speed=None, timeout=60.0, z_ref=None):
         if z_ref is None:
             raise RobotError("pass z_ref = PR[21] Z so the height can be set as R[13]")
+        # Clear R[10] first and confirm it below: a stale 2 or 9 from the last move must never be read as this
+        # move's answer (if the GO write were dropped, the first poll would see the old 2 and report arrival).
+        self._write_reg(10, 0)
         self._write_reg(11, float(pose[0]))
         self._write_reg(12, float(pose[1]))
         self._write_reg(13, float(pose[2]) - float(z_ref))
         # Read the target back BEFORE asking for the move: the arm goes wherever R[11..13] say, not where we meant.
-        want = {11: float(pose[0]), 12: float(pose[1]), 13: float(pose[2]) - float(z_ref)}
+        want = {10: 0.0, 11: float(pose[0]), 12: float(pose[1]), 13: float(pose[2]) - float(z_ref)}
         want.update(getattr(self, "_expect_extra", None) or {})        # TOUCH2: R[14] cup, R[15] wrist angle
         got = self._regs()
         bad = {n: (w, got.get(n)) for n, w in want.items() if got.get(n) is None or abs(got[n] - w) > 0.02}
