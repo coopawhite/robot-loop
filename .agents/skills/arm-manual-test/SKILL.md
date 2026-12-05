@@ -70,3 +70,12 @@ The `test` suite is 10 attempts with no exploration. For an air pick, add `--n 1
 2. If it printed `upload failed`, the laptop had no internet. Once the phone tether is back, run `uv run python -m robot_loop.cmd.upload_bundles runs/robot/telemetry`.
 3. Run `uv run python -m robot_loop.cmd.report --from r2 --since START`, with the start time in place of START, and read him the `robot` rows. The second table gives the stack runs, the stack rate and the steps placed at each level.
 4. Comment on the stack issue: the policy file, the steps, how many were placed, the stack rate, and anything the arm did that the code didn't expect.
+
+## Training the next real version
+
+The learning owner, or Alastair's Claude when he asks, trains the next version from real attempts alone, once they are in R2:
+
+1. `uv run python -m robot_loop.cmd.train --from r2 --source robot --base policies/v0.json`
+2. `uv run python -m robot_loop.cmd.report --from r2`, reading the `robot` rows
+
+Step 1 writes the next `policies/vN.json`, built on v0 from the `robot` attempts only, and its `trained_on` lists only `r2:robot`. On later rounds, `--base` is the newest version trained this way. Commit the new file in a pull request, and name it on the stack issue before any run uses it.
