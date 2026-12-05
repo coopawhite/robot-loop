@@ -86,9 +86,7 @@ def lrmate_model_check(run: antioch.ScenarioRun) -> None:
         all(r["cup_error_mm"] < 1 for r in report),
     )
 
-    plate_top_mm = (
-        cell.position_in(frames["plate"], frames["fanuc_world"])[2] + 0.005
-    ) * 1000
+    plate_top_mm = cell.position_in(frames["plate"], frames["fanuc_world"])[2] * 1000
     run.add_results({"plate_top_world_z_mm": plate_top_mm})
     run.check("plate top at WORLD Z -330 mm", abs(plate_top_mm + 330) < 1)
 
@@ -105,6 +103,77 @@ def lrmate_model_check(run: antioch.ScenarioRun) -> None:
         frame.shape[:2] == (1080, 1920) and float(frame.std()) > 5,
     )
     run.add_artifact(path, description="The arm at zero pose from camera A")
+
+
+@antioch.scenario(tags=["lrmate", "validation"], capture=False, config=CONFIG)
+def lrmate_cell_check(run: antioch.ScenarioRun) -> None:
+    import json
+    from pathlib import Path
+
+    import numpy as np
+
+    from robot_loop.adapters.isaac.touch import BLOCKS
+
+    body = build("outputs/cell-check")
+    sim = body.sim
+
+    fk = json.loads(Path("cell/fk_check.json").read_text())
+    q = np.radians(fk["solutions"][0]["q_urdf_deg"])
+    sim.robot.set_dof_positions([q])
+    sim.robot.set_dof_position_targets([q])
+    body.settle(60)
+    cup = body.cup_tip_mm()
+    pr21 = np.array(fk["summary"]["pr21_cup_tip_fk_mm"])
+    run.add_result("cup_tip_at_pr21_mm", [round(float(v), 3) for v in cup])
+    run.check(
+        "cup tip at the PR[21] joints lands on PR[21] within 1 mm",
+        np.linalg.norm(cup - pr21) < 1,
+        detail=f"{np.linalg.norm(cup - pr21):.3f} mm",
+    )
+
+    sheet_z = -325.0
+    height = {k: size[2] for k, (size, _) in BLOCKS.items()}
+    laid = {
+        "brick_2x4": (-200.0, 450.0, sheet_z),
+        "brick_2x3": (-320.0, 350.0, sheet_z),
+        "cube": (-80.0, 350.0, sheet_z),
+        # Seats over the 2x4's +X end studs: offset 32 mm along X, on the stud grid.
+        "cap_2x2": (-168.0, 450.0, sheet_z + height["brick_2x4"]),
+    }
+    for kind, (x, y, z) in laid.items():
+        body.place(kind, x, y, z + 1.0, 0.0)
+    body.settle(240)
+
+    report = {}
+    for kind, (x, y, z) in laid.items():
+        bottom, _, tilt = body.pose(kind)
+        report[kind] = {
+            "bottom_mm": [round(float(v), 2) for v in bottom],
+            "drift_mm": round(float(np.linalg.norm(bottom[:2] - (x, y))), 2),
+            "height_error_mm": round(float(bottom[2] - z), 2),
+            "tilt_deg": round(tilt, 2),
+        }
+    run.add_results({"blocks": report})
+    run.check(
+        "each block rests upright within 1 mm of where it was set",
+        all(
+            r["drift_mm"] < 1 and abs(r["height_error_mm"]) < 1 and r["tilt_deg"] < 2
+            for r in report.values()
+        ),
+    )
+    run.check(
+        "the cap seats on the brick's studs instead of resting on them",
+        abs(report["cap_2x2"]["height_error_mm"]) < 1,
+        detail=f"{report['cap_2x2']['height_error_mm']} mm above seated",
+    )
+
+    body.snapshot()
+    for name, path in body.shots[-1].items():
+        run.add_artifact(
+            path,
+            name=f"cell-{name}.jpg",
+            description=f"The four blocks from {name}; compare with cell/validation/overlay_{name[-1].upper()}.png",
+        )
 
 
 @antioch.scenario(tags=["lrmate", "touch"], capture=False, config=CONFIG)
@@ -175,7 +244,7 @@ def lrmate_pick_place(run: antioch.ScenarioRun) -> None:
     body = build("outputs/pick-place")
     policy = Policy(version=0)
 
-    body.set_block("cube", "red", -200.0, 300.0, 10.0)
+    body.set_block("cube", "green", -200.0, 300.0, 10.0)
     centred = attempt(
         body,
         policy,
@@ -211,7 +280,7 @@ def lrmate_pick_place(run: antioch.ScenarioRun) -> None:
             path, name=f"placed-{name}.jpg", description=f"The placed cube from {name}"
         )
 
-    body.set_block("cube", "blue", -150.0, 350.0, 0.0)
+    body.set_block("cube", "orange", -150.0, 350.0, 0.0)
     truth = body.truth()
     off = attempt(
         body,
