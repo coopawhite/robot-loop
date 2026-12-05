@@ -1,12 +1,12 @@
 {
   "health": "ok",
-  "last_attempt": "2026-12-05T04:34:47Z",
-  "last_success": "2026-12-05T04:35:07Z",
+  "last_attempt": "2026-12-05T04:35:20Z",
+  "last_success": "2026-12-05T04:35:36Z",
   "error": null,
   "data": {
     "repo": "coopawhite/robot-loop",
-    "main_sha": "60d7f24d69420e045698154ee9657ac620fe734e",
-    "collected_at": "2026-12-05T04:35:07Z",
+    "main_sha": "e097a4e0cec7e6e2e8743252b0d105f4aa6f6da8",
+    "collected_at": "2026-12-05T04:35:36Z",
     "issues": [
       {
         "number": 43,
@@ -952,6 +952,91 @@
     ],
     "pulls": [
       {
+        "number": 131,
+        "title": "perf(sim): in-memory thumbnails, no default viewport, physics flags for lrmate_batch",
+        "kind": "PR",
+        "url": "https://github.com/coopawhite/robot-loop/pull/131",
+        "author": "Hommus",
+        "assignees": [],
+        "labels": [
+          "stream:sim"
+        ],
+        "state": "open",
+        "created_at": "2026-12-05T03:49:37Z",
+        "updated_at": "2026-12-05T04:35:09Z",
+        "closed_at": null,
+        "merged_at": null,
+        "summary": "Makes sim steps cheaper without changing results, and puts every physics setting behind a `lrmate_batch` parameter that keeps today's behaviour until an A/B run shows it's safe. Nothing here has run on Antioch yet: the A/B plan is below. ## What changes by default - **Pictures.** `SimBody.snapshot` keeps the last two renders in memory, and `images()` makes the 640 px thumbnails straight from those arrays instead of r…",
+        "references": [
+          65
+        ],
+        "requested_mentions": [],
+        "files": [
+          "docs/specs/sim.md",
+          "robot_loop/adapters/isaac/body.py",
+          "robot_loop/adapters/isaac/cell.py",
+          "sim/AGENTS.md",
+          "sim/lrmate.py",
+          "sim/rl.py",
+          "tests/test_sim.py"
+        ],
+        "files_complete": true,
+        "mergeability": "unknown",
+        "mergeable_state": "unknown",
+        "draft": true,
+        "head": "perf/sim-steps",
+        "base": "main",
+        "head_sha": "793d4385090a617150d7f166ce10d0bb6c85d349"
+      },
+      {
+        "number": 167,
+        "title": "feat: coarse VLA planner and a closed improve loop",
+        "kind": "PR",
+        "url": "https://github.com/coopawhite/robot-loop/pull/167",
+        "author": "micahvdk",
+        "assignees": [],
+        "labels": [],
+        "state": "open",
+        "created_at": "2026-12-05T04:34:54Z",
+        "updated_at": "2026-12-05T04:34:54Z",
+        "closed_at": null,
+        "merged_at": null,
+        "summary": "## Why `docs/decisions.md` named a coarse VLA as the stretch goal, and moving from batch to train to eval to promote was still manual. This PR adds both: a vision model as the task layer, and a loop that improves the policy with no one in between, on the pretend arm and in the sim. ## What - `domain/planner.py`, `ports.VisionModel` and `adapters/vla.py` (any OpenAI-compatible endpoint, configured by `VLA_MODEL`, `VLA…",
+        "references": [],
+        "requested_mentions": [],
+        "files": [
+          "AGENTS.md",
+          "docs/decisions.md",
+          "docs/specs/planner.md",
+          "docs/specs/sim.md",
+          "robot_loop/adapters/AGENTS.md",
+          "robot_loop/adapters/vla.py",
+          "robot_loop/application/AGENTS.md",
+          "robot_loop/application/improve.py",
+          "robot_loop/application/plan.py",
+          "robot_loop/application/stack_run.py",
+          "robot_loop/cmd/AGENTS.md",
+          "robot_loop/cmd/improve.py",
+          "robot_loop/cmd/wiring.py",
+          "robot_loop/domain/AGENTS.md",
+          "robot_loop/domain/planner.py",
+          "robot_loop/domain/stack.py",
+          "robot_loop/ports.py",
+          "sim/AGENTS.md",
+          "sim/lrmate.py",
+          "tests/test_planner.py",
+          "tests/test_robot.py",
+          "tests/test_wiring.py"
+        ],
+        "files_complete": true,
+        "mergeability": "unknown",
+        "mergeable_state": "unknown",
+        "draft": true,
+        "head": "feat/vla-planner",
+        "base": "main",
+        "head_sha": "7dc1e9f2f8de8c1afa3e2991231b83200cce0f90"
+      },
+      {
         "number": 142,
         "title": "feat(sim): replay real arm steps and measure the sim-to-real gap",
         "kind": "PR",
@@ -1039,8 +1124,8 @@
           "tests/test_sync_sim.py"
         ],
         "files_complete": true,
-        "mergeability": "mergeable",
-        "mergeable_state": "clean",
+        "mergeability": "unknown",
+        "mergeable_state": "unknown",
         "draft": false,
         "head": "feat/alloy-delivery-audit",
         "base": "main",
@@ -1068,49 +1153,12 @@
           "tests/test_stack.py"
         ],
         "files_complete": true,
-        "mergeability": "mergeable",
-        "mergeable_state": "clean",
+        "mergeability": "unknown",
+        "mergeable_state": "unknown",
         "draft": true,
         "head": "fix/aim-at-brick-below",
         "base": "main",
         "head_sha": "e93edc48912af057cbbc475570e12dddb8a3b0d4"
-      },
-      {
-        "number": 131,
-        "title": "perf(sim): in-memory thumbnails, no default viewport, physics flags for lrmate_batch",
-        "kind": "PR",
-        "url": "https://github.com/coopawhite/robot-loop/pull/131",
-        "author": "Hommus",
-        "assignees": [],
-        "labels": [
-          "stream:sim"
-        ],
-        "state": "open",
-        "created_at": "2026-12-05T03:49:37Z",
-        "updated_at": "2026-12-05T03:49:38Z",
-        "closed_at": null,
-        "merged_at": null,
-        "summary": "Makes sim steps cheaper without changing results, and puts every physics setting behind a `lrmate_batch` parameter that keeps today's behaviour until an A/B run shows it's safe. Nothing here has run on Antioch yet: the A/B plan is below. ## What changes by default - **Pictures.** `SimBody.snapshot` keeps the last two renders in memory, and `images()` makes the 640 px thumbnails straight from those arrays instead of r…",
-        "references": [
-          65
-        ],
-        "requested_mentions": [],
-        "files": [
-          "docs/specs/sim.md",
-          "robot_loop/adapters/isaac/body.py",
-          "robot_loop/adapters/isaac/cell.py",
-          "sim/AGENTS.md",
-          "sim/lrmate.py",
-          "sim/rl.py",
-          "tests/test_sim.py"
-        ],
-        "files_complete": true,
-        "mergeability": "conflicting",
-        "mergeable_state": "dirty",
-        "draft": true,
-        "head": "perf/sim-steps",
-        "base": "main",
-        "head_sha": "793d4385090a617150d7f166ce10d0bb6c85d349"
       },
       {
         "number": 100,
@@ -1155,8 +1203,8 @@
           "tests/test_stack.py"
         ],
         "files_complete": true,
-        "mergeability": "conflicting",
-        "mergeable_state": "dirty",
+        "mergeability": "unknown",
+        "mergeable_state": "unknown",
         "draft": false,
         "head": "feat/collision-guard",
         "base": "main",
@@ -1210,8 +1258,8 @@
           "tests/test_sim.py"
         ],
         "files_complete": true,
-        "mergeability": "mergeable",
-        "mergeable_state": "clean",
+        "mergeability": "unknown",
+        "mergeable_state": "unknown",
         "draft": false,
         "head": "feat/sim-seen-error",
         "base": "main",
@@ -1554,8 +1602,8 @@
           "vendor/lr_mate_starter/event_2026-12-05/arm_log_midday/realarm_runs/README.md"
         ],
         "files_complete": true,
-        "mergeability": "conflicting",
-        "mergeable_state": "dirty",
+        "mergeability": "unknown",
+        "mergeable_state": "unknown",
         "draft": true,
         "head": "data/arm-log-2026-12-05",
         "base": "main",
@@ -1621,8 +1669,8 @@
           "vendor/lr_mate_starter/event_2026-12-05/buildloop/tests/test_buildloop_perception.py"
         ],
         "files_complete": true,
-        "mergeability": "mergeable",
-        "mergeable_state": "clean",
+        "mergeability": "unknown",
+        "mergeable_state": "unknown",
         "draft": true,
         "head": "feat/buildloop-kit",
         "base": "main",
@@ -1664,8 +1712,8 @@
           "tests/test_reliability.py"
         ],
         "files_complete": true,
-        "mergeability": "conflicting",
-        "mergeable_state": "dirty",
+        "mergeability": "unknown",
+        "mergeable_state": "unknown",
         "draft": true,
         "head": "micah/issue-42-reliability-dashboard",
         "base": "main",
@@ -1708,8 +1756,8 @@
           "tests/test_stack.py"
         ],
         "files_complete": true,
-        "mergeability": "conflicting",
-        "mergeable_state": "dirty",
+        "mergeability": "unknown",
+        "mergeable_state": "unknown",
         "draft": true,
         "head": "fix/stack-aim-park",
         "base": "main",
@@ -1768,8 +1816,8 @@
           "tests/test_stack.py"
         ],
         "files_complete": true,
-        "mergeability": "conflicting",
-        "mergeable_state": "dirty",
+        "mergeability": "unknown",
+        "mergeable_state": "unknown",
         "draft": true,
         "head": "feat/camera-correction-loop",
         "base": "main",
@@ -1814,6 +1862,35 @@
       }
     ],
     "recent": [
+      {
+        "number": 168,
+        "title": "docs: v8 on the full arm and the real v0 steps on the results page",
+        "kind": "PR",
+        "url": "https://github.com/coopawhite/robot-loop/pull/168",
+        "author": "coopawhite",
+        "assignees": [
+          "coopawhite"
+        ],
+        "labels": [],
+        "state": "merged",
+        "created_at": "2026-12-05T04:35:04Z",
+        "updated_at": "2026-12-05T04:35:13Z",
+        "closed_at": "2026-12-05T04:35:10Z",
+        "merged_at": "2026-12-05T04:35:10Z",
+        "summary": "The results page gains the full-arm evaluation of `v8` (run `7ff44c2762fd43699e4ea0757347b612`) and the real arm's v0 steps from #83, and lists the 04:13 UTC run's policy file as unconfirmed. 🤖 Generated with [Claude Code](https://claude.com/claude-code)",
+        "references": [
+          83
+        ],
+        "requested_mentions": [],
+        "files": [],
+        "files_complete": true,
+        "mergeability": "unknown",
+        "mergeable_state": "unknown",
+        "draft": false,
+        "head": "docs/results-r5",
+        "base": "main",
+        "head_sha": "7c4965efd8b05f3e298aa1464920777d46587a68"
+      },
       {
         "number": 166,
         "title": "docs: the v9 exploration batch in the sim run log",
@@ -5167,6 +5244,15 @@
     "comments": [
       {
         "kind": "Issue/PR comment",
+        "number": 131,
+        "author": "Hommus",
+        "url": "https://github.com/coopawhite/robot-loop/pull/131#issuecomment-7431946671",
+        "summary": "## A/B results (branch at `793d438`, one warm session, `lrmate_batch` stack, 10 attempts, seed 7, explore 0, speed 5, `policies/v0.json`) | Run | Flags | Physics reported | s/step | Outcomes | Placed by level | Stack rate | Rows vs A | |---|---|---|---|---|---|---|---| | A `de681257` | none | cpu, fabric off, 8 threads | 1.818 | 2 placed, 10 dropped, 4 not_lifted | L0 2/14, L1 0/2 | 0/10 | — | | A' `b9d1658b` | none …",
+        "created_at": "2026-12-05T04:35:09Z",
+        "updated_at": "2026-12-05T04:35:09Z"
+      },
+      {
+        "kind": "Issue/PR comment",
         "number": 43,
         "author": "micahvdk",
         "url": "https://github.com/coopawhite/robot-loop/issues/43#issuecomment-7431938757",
@@ -5248,19 +5334,19 @@
       },
       {
         "kind": "Issue/PR comment",
-        "number": 164,
-        "author": "SamualAllan",
-        "url": "https://github.com/coopawhite/robot-loop/issues/164#issuecomment-7431867483",
-        "summary": "Implementation underway on feat/live-robot-panel in an isolated worktree. Reusing the measured cell URDF and STL meshes, with a same-origin telemetry endpoint and explicit stale/offline states. I will post browser verification and the PR here; physical-controller connectivity remains an arm-laptop handoff.",
+        "number": 163,
+        "author": "coopawhite",
+        "url": "https://github.com/coopawhite/robot-loop/pull/163#issuecomment-7431867409",
+        "summary": "**Review: approved. Merge now.** The vision tests pass, 43 of 43, and the test diff only adds a test. None is loosened, so the three failures on main are fixed in the code. Giving each pixel one colour and each place one kind closes the khaki and yellow overlap (#68), and the new test covers it. Post the laptop update lines on #83 once it's merged.",
         "created_at": "2026-12-05T04:28:55Z",
         "updated_at": "2026-12-05T04:28:55Z"
       },
       {
         "kind": "Issue/PR comment",
-        "number": 163,
-        "author": "coopawhite",
-        "url": "https://github.com/coopawhite/robot-loop/pull/163#issuecomment-7431867409",
-        "summary": "**Review: approved. Merge now.** The vision tests pass, 43 of 43, and the test diff only adds a test. None is loosened, so the three failures on main are fixed in the code. Giving each pixel one colour and each place one kind closes the khaki and yellow overlap (#68), and the new test covers it. Post the laptop update lines on #83 once it's merged.",
+        "number": 164,
+        "author": "SamualAllan",
+        "url": "https://github.com/coopawhite/robot-loop/issues/164#issuecomment-7431867483",
+        "summary": "Implementation underway on feat/live-robot-panel in an isolated worktree. Reusing the measured cell URDF and STL meshes, with a same-origin telemetry endpoint and explicit stale/offline states. I will post browser verification and the PR here; physical-controller connectivity remains an arm-laptop handoff.",
         "created_at": "2026-12-05T04:28:55Z",
         "updated_at": "2026-12-05T04:28:55Z"
       },
@@ -6055,19 +6141,31 @@
         "summary": "**Review: approved. Merge now.** - The grip press reaches only `RobotBody`, through `grip_press_of`. `Steady` passes the attribute through, and the sim, `stack_run` with `IsaacBody`, and the fake arm all keep 5 mm. - `RobotBody.move` checks the limits on the flange it actually sends. - `place_height` doesn't depend on the grip press, which is right while the plunger brings the brick's top back to the cup lip after th…",
         "created_at": "2026-12-05T03:29:32Z",
         "updated_at": "2026-12-05T03:29:32Z"
-      },
-      {
-        "kind": "Issue/PR comment",
-        "number": 107,
-        "author": "Hommus",
-        "url": "https://github.com/coopawhite/robot-loop/pull/107#issuecomment-7431097460",
-        "summary": "@coopawhite, thanks for the review. 1. **Clear pose before the looks:** Paul's call is that you make this change in `stack_run` and `attempt`, as you offered. This PR doesn't touch them. Please land it first and say here when it's on main. #107 will merge after it. 2. **Rebase:** done. The branch is on main with #111 (v3) and #113 (v4). `uv run pytest -q` passes 424 tests and `uv run ruff check .` is clean (#103 is o…",
-        "created_at": "2026-12-05T03:29:18Z",
-        "updated_at": "2026-12-05T03:29:18Z"
       }
     ],
-    "comment_count": 409,
+    "comment_count": 410,
     "activity": [
+      {
+        "kind": "Issue/PR comment",
+        "author": "Hommus",
+        "timestamp": "2026-12-05T04:35:09Z",
+        "summary": "## A/B results (branch at `793d438`, one warm session, `lrmate_batch` stack, 10 attempts, seed 7, explore 0, speed 5, `policies/v0.json`) | Run | Flags | Physics reported | s/step | Outcomes | Placed by level | Stack rate | Rows vs A | |---|---|---|---|---|---|---|---| | A `de681257` | none | cpu, fabric off, 8 threads | 1.818 | 2 placed, 10 dropped, 4 not_lifted | L0 2/14, L1 0/2 | 0/10 | — | | A' `b9d1658b` | none …",
+        "url": "https://github.com/coopawhite/robot-loop/pull/131#issuecomment-7431946671"
+      },
+      {
+        "kind": "PR opened",
+        "author": "coopawhite",
+        "timestamp": "2026-12-05T04:35:04Z",
+        "summary": "#168 docs: v8 on the full arm and the real v0 steps on the results page",
+        "url": "https://github.com/coopawhite/robot-loop/pull/168"
+      },
+      {
+        "kind": "PR opened",
+        "author": "micahvdk",
+        "timestamp": "2026-12-05T04:34:54Z",
+        "summary": "#167 feat: coarse VLA planner and a closed improve loop",
+        "url": "https://github.com/coopawhite/robot-loop/pull/167"
+      },
       {
         "kind": "Issue/PR comment",
         "author": "micahvdk",
@@ -6147,17 +6245,17 @@
       },
       {
         "kind": "Issue/PR comment",
-        "author": "SamualAllan",
-        "timestamp": "2026-12-05T04:28:55Z",
-        "summary": "Implementation underway on feat/live-robot-panel in an isolated worktree. Reusing the measured cell URDF and STL meshes, with a same-origin telemetry endpoint and explicit stale/offline states. I will post browser verification and the PR here; physical-controller connectivity remains an arm-laptop handoff.",
-        "url": "https://github.com/coopawhite/robot-loop/issues/164#issuecomment-7431867483"
-      },
-      {
-        "kind": "Issue/PR comment",
         "author": "coopawhite",
         "timestamp": "2026-12-05T04:28:55Z",
         "summary": "**Review: approved. Merge now.** The vision tests pass, 43 of 43, and the test diff only adds a test. None is loosened, so the three failures on main are fixed in the code. Giving each pixel one colour and each place one kind closes the khaki and yellow overlap (#68), and the new test covers it. Post the laptop update lines on #83 once it's merged.",
         "url": "https://github.com/coopawhite/robot-loop/pull/163#issuecomment-7431867409"
+      },
+      {
+        "kind": "Issue/PR comment",
+        "author": "SamualAllan",
+        "timestamp": "2026-12-05T04:28:55Z",
+        "summary": "Implementation underway on feat/live-robot-panel in an isolated worktree. Reusing the measured cell URDF and STL meshes, with a same-origin telemetry endpoint and explicit stale/offline states. I will post browser verification and the PR here; physical-controller connectivity remains an arm-laptop handoff.",
+        "url": "https://github.com/coopawhite/robot-loop/issues/164#issuecomment-7431867483"
       },
       {
         "kind": "Issue opened",
@@ -6746,30 +6844,143 @@
         "timestamp": "2026-12-05T03:51:05Z",
         "summary": "#135 chore: restore uv.lock",
         "url": "https://github.com/coopawhite/robot-loop/pull/135"
-      },
-      {
-        "kind": "PR opened",
-        "author": "SamualAllan",
-        "timestamp": "2026-12-05T03:51:01Z",
-        "summary": "#134 fix(dashboard): refresh snapshots on repository activity",
-        "url": "https://github.com/coopawhite/robot-loop/pull/134"
-      },
-      {
-        "kind": "PR opened",
-        "author": "coopawhite",
-        "timestamp": "2026-12-05T03:50:40Z",
-        "summary": "#133 data: policy v6, on v5, with press counted only from aligned bricks",
-        "url": "https://github.com/coopawhite/robot-loop/pull/133"
-      },
-      {
-        "kind": "PR opened",
-        "author": "coopawhite",
-        "timestamp": "2026-12-05T03:49:57Z",
-        "summary": "#132 docs: v3 evaluation on the results page",
-        "url": "https://github.com/coopawhite/robot-loop/pull/132"
       }
     ],
     "overlaps": [
+      {
+        "left": 131,
+        "right": 167,
+        "files": [
+          "docs/specs/sim.md",
+          "sim/AGENTS.md",
+          "sim/lrmate.py"
+        ]
+      },
+      {
+        "left": 131,
+        "right": 142,
+        "files": [
+          "docs/specs/sim.md",
+          "robot_loop/adapters/isaac/body.py",
+          "sim/AGENTS.md",
+          "sim/lrmate.py",
+          "tests/test_sim.py"
+        ]
+      },
+      {
+        "left": 131,
+        "right": 148,
+        "files": [
+          "tests/test_sim.py"
+        ]
+      },
+      {
+        "left": 131,
+        "right": 107,
+        "files": [
+          "docs/specs/sim.md",
+          "robot_loop/adapters/isaac/body.py",
+          "sim/AGENTS.md",
+          "sim/lrmate.py",
+          "tests/test_sim.py"
+        ]
+      },
+      {
+        "left": 131,
+        "right": 50,
+        "files": [
+          "robot_loop/adapters/isaac/body.py"
+        ]
+      },
+      {
+        "left": 167,
+        "right": 142,
+        "files": [
+          "AGENTS.md",
+          "docs/specs/sim.md",
+          "robot_loop/application/AGENTS.md",
+          "robot_loop/cmd/AGENTS.md",
+          "robot_loop/domain/AGENTS.md",
+          "sim/AGENTS.md",
+          "sim/lrmate.py"
+        ]
+      },
+      {
+        "left": 167,
+        "right": 148,
+        "files": [
+          "AGENTS.md",
+          "robot_loop/adapters/AGENTS.md",
+          "robot_loop/application/AGENTS.md",
+          "robot_loop/cmd/AGENTS.md",
+          "robot_loop/cmd/wiring.py"
+        ]
+      },
+      {
+        "left": 167,
+        "right": 139,
+        "files": [
+          "robot_loop/domain/stack.py"
+        ]
+      },
+      {
+        "left": 167,
+        "right": 100,
+        "files": [
+          "AGENTS.md",
+          "robot_loop/adapters/AGENTS.md",
+          "robot_loop/application/AGENTS.md",
+          "robot_loop/cmd/AGENTS.md",
+          "robot_loop/domain/AGENTS.md",
+          "tests/test_robot.py"
+        ]
+      },
+      {
+        "left": 167,
+        "right": 107,
+        "files": [
+          "docs/specs/sim.md",
+          "robot_loop/domain/AGENTS.md",
+          "sim/AGENTS.md",
+          "sim/lrmate.py"
+        ]
+      },
+      {
+        "left": 167,
+        "right": 80,
+        "files": [
+          "AGENTS.md",
+          "robot_loop/cmd/AGENTS.md",
+          "robot_loop/domain/AGENTS.md"
+        ]
+      },
+      {
+        "left": 167,
+        "right": 48,
+        "files": [
+          "robot_loop/application/stack_run.py",
+          "robot_loop/domain/stack.py",
+          "tests/test_robot.py"
+        ]
+      },
+      {
+        "left": 167,
+        "right": 50,
+        "files": [
+          "robot_loop/adapters/AGENTS.md",
+          "robot_loop/application/stack_run.py",
+          "robot_loop/domain/AGENTS.md",
+          "robot_loop/domain/stack.py",
+          "robot_loop/ports.py"
+        ]
+      },
+      {
+        "left": 167,
+        "right": 38,
+        "files": [
+          "tests/test_robot.py"
+        ]
+      },
       {
         "left": 142,
         "right": 148,
@@ -6777,17 +6988,6 @@
           "AGENTS.md",
           "robot_loop/application/AGENTS.md",
           "robot_loop/cmd/AGENTS.md",
-          "tests/test_sim.py"
-        ]
-      },
-      {
-        "left": 142,
-        "right": 131,
-        "files": [
-          "docs/specs/sim.md",
-          "robot_loop/adapters/isaac/body.py",
-          "sim/AGENTS.md",
-          "sim/lrmate.py",
           "tests/test_sim.py"
         ]
       },
@@ -6832,13 +7032,6 @@
           "robot_loop/adapters/isaac/body.py",
           "robot_loop/domain/AGENTS.md",
           "tests/test_domain.py"
-        ]
-      },
-      {
-        "left": 148,
-        "right": 131,
-        "files": [
-          "tests/test_sim.py"
         ]
       },
       {
@@ -6904,24 +7097,6 @@
           "docs/specs/stacking.md",
           "robot_loop/domain/stack.py",
           "tests/test_stack.py"
-        ]
-      },
-      {
-        "left": 131,
-        "right": 107,
-        "files": [
-          "docs/specs/sim.md",
-          "robot_loop/adapters/isaac/body.py",
-          "sim/AGENTS.md",
-          "sim/lrmate.py",
-          "tests/test_sim.py"
-        ]
-      },
-      {
-        "left": 131,
-        "right": 50,
-        "files": [
-          "robot_loop/adapters/isaac/body.py"
         ]
       },
       {
@@ -7233,6 +7408,15 @@
       },
       {
         "kind": "Reported dependency / integration note",
+        "summary": "- **Pictures.** `SimBody.snapshot` keeps the last two renders in memory, and `images()` makes the 640 px thumbnails straight from those arrays instead of reopening 1080p JPEGs. A new `full_size` argument (default `True`) decides whether 1080p files are still written to `shots`. `lrmate_batch` and `rl_stack_eval` pass `False`, because nothing reads their files: only the `with_images` thumbnails go into bundles, and `before_image`/`after_image` are replaced by bundle paths. `lrmate_model_check`, `lrmate_cell_check` and `lrmate_pick_place` read or attach the 1080p files, so they keep writing them…",
+        "url": "https://github.com/coopawhite/robot-loop/pull/131",
+        "source": "#131 description",
+        "references": [
+          65
+        ]
+      },
+      {
+        "kind": "Reported dependency / integration note",
         "summary": "**Merges after #107.** This branch is based on #107's `feat/sim-seen-error`, because it uses #107's `camera_model=calibrated` and cup offset.",
         "url": "https://github.com/coopawhite/robot-loop/pull/142",
         "source": "#142 description",
@@ -7285,15 +7469,6 @@
         "source": "#148 description",
         "references": [
           145
-        ]
-      },
-      {
-        "kind": "Reported dependency / integration note",
-        "summary": "- **Pictures.** `SimBody.snapshot` keeps the last two renders in memory, and `images()` makes the 640 px thumbnails straight from those arrays instead of reopening 1080p JPEGs. A new `full_size` argument (default `True`) decides whether 1080p files are still written to `shots`. `lrmate_batch` and `rl_stack_eval` pass `False`, because nothing reads their files: only the `with_images` thumbnails go into bundles, and `before_image`/`after_image` are replaced by bundle paths. `lrmate_model_check`, `lrmate_cell_check` and `lrmate_pick_place` read or attach the 1080p files, so they keep writing them…",
-        "url": "https://github.com/coopawhite/robot-loop/pull/131",
-        "source": "#131 description",
-        "references": [
-          65
         ]
       },
       {
@@ -8029,6 +8204,7 @@
           83
         ],
         "prs": [
+          168,
           142,
           147,
           140,
@@ -8607,6 +8783,7 @@
           54
         ],
         "prs": [
+          131,
           142,
           161,
           160,
@@ -8615,7 +8792,6 @@
           143,
           137,
           133,
-          131,
           107,
           126,
           123,
@@ -8638,8 +8814,8 @@
           23
         ],
         "open_prs": [
-          142,
           131,
+          142,
           107
         ],
         "closed_issues": [
