@@ -92,8 +92,8 @@ uv run --env-file .env python -m robot_loop.cmd.sync_sim RUN_ID
 The network policy trains and is evaluated in the sim too. `rl_train` saves `v1.pt` and `v1.json` as the run's artifacts, and `rl_stack_eval` compares version 0 with that policy on the full arm. `sim/AGENTS.md` gives their parameters and how to fetch the files.
 
 ```bash
-uv run antioch scenario run rl_train --set episodes=3000 --set seed=1 --no-stream --session SESSION_ID
-uv run antioch scenario run rl_stack_eval --set cycles=10 --set policy=policies/v1.json --no-stream --session SESSION_ID
+uv run antioch scenario run rl_train --set episodes=3000 --set seed=1 --timeout 1h --no-stream --session SESSION_ID
+uv run antioch scenario run rl_stack_eval --set cycles=10 --set policy=policies/v1.json --timeout 45m --no-stream --session SESSION_ID
 ```
 
 ### Training

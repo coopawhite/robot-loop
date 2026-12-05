@@ -82,7 +82,7 @@ Whoever holds a free Antioch login runs these from the repo root, on one warm se
 1. Train. `rl_train` takes `episodes` (default 3000), `batch` (episodes per update, default 64), `seed` (default 1), `version` (the version it saves, default 1) and `test` (test episodes for each policy, default 300). A full run takes about 30 to 45 minutes. A smoke run with `--set episodes=130 --set test=20` takes a few minutes.
 
    ```bash
-   uv run antioch scenario run rl_train --set episodes=3000 --set seed=1 --no-stream --session SESSION_ID
+   uv run antioch scenario run rl_train --set episodes=3000 --set seed=1 --timeout 1h --no-stream --session SESSION_ID
    ```
 
 2. Fetch the policy and the training curve, and copy `v1.pt` and `v1.json` into `policies/`.
@@ -94,7 +94,7 @@ Whoever holds a free Antioch login runs these from the repo root, on one warm se
 3. Evaluate on the full arm. `rl_stack_eval` takes `cycles` (default 10), `seed` (default 1), `policy` (a policy file such as `policies/v1.json`, or `untrained` for a smoke run) and `speed` (default 5). Each cycle takes about a minute per version. The policy file must be in your local `policies/` folder, which every run syncs.
 
    ```bash
-   uv run antioch scenario run rl_stack_eval --set cycles=10 --set policy=policies/v1.json --no-stream --session SESSION_ID
+   uv run antioch scenario run rl_stack_eval --set cycles=10 --set policy=policies/v1.json --timeout 45m --no-stream --session SESSION_ID
    ```
 
 4. Release the session once its last run ends.
