@@ -13,16 +13,10 @@ LIMITS = {
     "angle": (-90, 90),
 }  # matches fake_robot.py
 PR21 = {"x": -189.485, "y": 473.568, "z": -325.0}  # cup tip on the sheet, WORLD mm
-PLATE_Z = -325.0
+SHEET_Z = -325.0  # the top of the 5 mm sheet, WORLD mm
 PLUNGER_MM = 35.0
 LINE_STEP_MM = 2.0
 MAX_JOINT_JUMP = 0.2  # rad between neighbouring path points; more means the solver changed arm configuration
-BLOCKS = {  # kind: (size x, y, z in mm, cup room in mm), from the handover's block table
-    "cube": ((60.0, 60.0, 60.0), 7.0),
-    "brick_2x4": ((128.0, 64.0, 38.4), 10.0),
-    "brick_2x3": ((96.0, 64.0, 38.4), 5.0),
-    "cap_2x2": ((64.0, 64.0, 38.4), 10.0),
-}
 
 
 def inside_limits(x, y, height, angle) -> bool:

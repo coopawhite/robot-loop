@@ -25,10 +25,15 @@ def stack_run(
     batch_id: str = "",
     say=print,
     max_failures: int = 3,
+    cancelled=lambda: None,
+    truth=lambda: None,
 ) -> tuple[list[Episode], tuple[str, ...], str]:
-    """Runs one stack or unstack run from `placed`: its steps, the tower's kinds after it, and why it stopped early or ''."""
+    """Runs one stack or unstack run from `placed`: its steps, the tower's kinds after it, and why it stopped early or ''.
+
+    `cancelled()` raises to end the run before a step; `truth()` gives the true scene recorded with each step."""
     stack_id, steps, failures = uuid.uuid4().hex, [], 0
     while not stack.done(task, placed, tower.order):
+        cancelled()
         seen = body.look()
         if task == "stack":
             step = stack.next_step(seen, placed, tower.order, tower.spot, tower.kinds)
@@ -37,7 +42,7 @@ def stack_run(
         if step is None:
             return steps, placed, "the tower or the next block isn't where the step needs it"
         ep = attempt(
-            body, policy, step.block, step.target, source, explore_mm, rng, batch_id=batch_id,
+            body, policy, step.block, step.target, source, explore_mm, rng, truth=truth(), batch_id=batch_id,
             height=stack.body_height(step.block.kind, tower.kinds), others=tuple(b for b in seen if b != step.block),
             level=step.level, task=task, stack_id=stack_id,
         )
@@ -65,6 +70,8 @@ def run_cycles(
     explore_mm: float = 0.0,
     batch_id: str = "",
     say=print,
+    cancelled=lambda: None,
+    truth=lambda: None,
 ) -> list[Episode]:
     """Builds and takes down the tower `cycles` times from scattered blocks; `reset(reason)` scatters them again, or answers False to stop."""
     episodes = []
@@ -72,7 +79,8 @@ def run_cycles(
         placed = ()
         for task in ("stack", "unstack"):
             steps, placed, stopped = stack_run(
-                body, policy, tower, task, placed, source, publish, rng, explore_mm, batch_id, say
+                body, policy, tower, task, placed, source, publish, rng, explore_mm, batch_id, say,
+                cancelled=cancelled, truth=truth,
             )
             episodes += steps
             if stopped:

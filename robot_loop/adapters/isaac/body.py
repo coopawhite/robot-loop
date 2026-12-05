@@ -1,4 +1,4 @@
-"""The simulated arm as a Body: the LR Mate cell in Isaac Sim, one box block at a time, two cameras set from their camera files.
+"""The simulated arm as a Body: the measured LR Mate cell in Isaac Sim, the four CAD bricks, two cameras at their measured poses.
 
 Build a SimCell once per process, then drive it through its SimBody.
 """
@@ -12,28 +12,26 @@ from pathlib import Path
 
 import numpy as np
 
+from robot_loop.adapters import block_file
 from robot_loop.adapters.isaac import cell
 from robot_loop.adapters.isaac.kinematics import JOINTS, ik, load_arm, tool_down
 from robot_loop.adapters.isaac.touch import (
-    BLOCKS,
-    PLATE_Z,
     PR21,
+    SHEET_Z,
     grips,
     inside_limits,
     lip_world,
     straight_line,
 )
 from robot_loop.domain import camera
-from robot_loop.domain.model import Block, Target
+from robot_loop.domain.model import Block, BlockKind, Target
 from robot_loop.domain.moves import CUP_GRIP
+from robot_loop.domain.stack import ON_SPOT_MM, kind_of
 
-COLOURS = {
-    "red": (0.85, 0.08, 0.08),
-    "blue": (0.08, 0.2, 0.85),
-    "green": (0.1, 0.7, 0.15),
-    "orange": (0.95, 0.45, 0.05),
-    "purple": (0.5, 0.12, 0.7),
-}
+NOISE_MODEL = Path("vendor/lr_mate_starter/event_2026-12-05/cell/noise_model.json")
+COLOURS = {"off_white": (0.95, 0.94, 0.9), "khaki": (0.627, 0.494, 0.306)}
+DROP_MM = 1.0  # bricks are set down this far above the sheet
+SHEET_X, SHEET_Y = (-327.0, -52.0), (352.0, 528.0)  # brick centres that keep a brick turned up to 30 degrees on the sheet
 CAMERAS = ("cam_a", "cam_b")
 CAMERA_FILES = Path("calibration/cameras")
 APERTURE_M = 0.036
@@ -43,7 +41,7 @@ MOVE_MM_S = 100.0
 
 @dataclass
 class Held:
-    kind: str
+    name: str
     offset: np.ndarray  # block centre minus cup lip, in WORLD mm, at the grip angle
     press_mm: float  # how far the block's top sits above the lip
     angle: float  # tool angle at the grip
@@ -74,45 +72,53 @@ def usd_orientation(pose: camera.Pose) -> list[float]:
     return [float(w), float(x), float(y), float(z)]
 
 
-def parking(i, kind):
-    """A spot on the floor, out of the cameras' view, where block i waits while another is in use."""
-    return [3.0, 0.5 * i, BLOCKS[kind][0][2] / 2000 + 0.001]
+def parking(i):
+    """A spot on the floor, out of the cameras' view, where brick i waits while it is off the table."""
+    return [3.0, 0.5 * i, 0.001]
 
 
-def seen_angle(kind, yaw):
-    """The block's angle as a camera reports it: a cube repeats every 90 degrees, a brick every 180."""
-    period = 90.0 if BLOCKS[kind][0][0] == BLOCKS[kind][0][1] else 180.0
+def seen_angle(kind: BlockKind, yaw):
+    """The brick's angle as a camera reports it: a square footprint repeats every 90 degrees, a brick every 180."""
+    period = 90.0 if kind.footprint[0] == kind.footprint[1] else 180.0
     return (yaw + period / 2) % period - period / 2
 
 
+def camera_error(rng: random.Random, path=NOISE_MODEL) -> tuple[float, float]:
+    """A hidden camera error in a random direction, as large as the measured marker-to-cup bias."""
+    bias = json.loads(Path(path).read_text())["servo"]["measured"]["marker_to_cup_bias"]["per_part_stale_corrected"]
+    sizes = [part["magnitude_mm"] for part in bias.values()]
+    size, turn = rng.uniform(min(sizes), max(sizes)), rng.uniform(0, 2 * math.pi)
+    return round(size * math.cos(turn), 2), round(size * math.sin(turn), 2)
+
+
+def look_noise_mm(path=NOISE_MODEL) -> float:
+    return json.loads(Path(path).read_text())["cube_find"]["randomise"]["per_camera_xy_mm_sigma"]
+
+
 class SimCell:
-    """The stage: cell, table, light, one block per kind, both cameras and the arm's kinematics."""
+    """The stage: cell, table, light, one prim per brick in blocks.json, both cameras and the arm's kinematics."""
 
     def __init__(self, urdf=cell.URDF):
         import antioch
         from isaacsim.core.experimental.prims import Articulation, RigidPrim
-        from pxr import UsdGeom, UsdLux
+        from pxr import Gf, UsdLux, UsdShade
 
         self.world = antioch.world()
         self.world.scene.add_ground_plane()
         self.stage = antioch.stage()
         cell.import_cell(self.stage)
         cell.disable_collisions(self.stage)
-        cell.add_table(self.stage)
-        for name in ("cam_a_body", "cam_b_body"):
-            UsdGeom.Imageable(cell.find_prim(self.stage, name)).MakeInvisible()
         self.light = UsdLux.DomeLight.Define(self.stage, "/World/Light")
         self.light.CreateIntensityAttr(1000)
+        self.kinds = block_file.load()
         self.block_prims = {
-            kind: cell.add_block(
-                self.stage,
-                f"/World/blocks/{kind}",
-                [s / 1000 for s in size],
-                COLOURS["red"],
-                parking(i, kind),
-            )
-            for i, (kind, (size, _)) in enumerate(BLOCKS.items())
+            name: cell.add_block(self.stage, f"/World/blocks/{name}", k.mesh, parking(i))
+            for i, (name, k) in enumerate(sorted(self.kinds.items()))
         }
+        for name, prim in self.block_prims.items():
+            shader = UsdShade.Shader(prim.GetChild("Looks").GetChild("visual").GetChild("shader"))
+            if shader:
+                shader.GetInput("diffuseColor").Set(Gf.Vec3f(*COLOURS[self.kinds[name].colour]))
         self.origin = np.array(
             cell.world_matrix(
                 cell.find_prim(self.stage, "fanuc_world")
@@ -128,8 +134,10 @@ class SimCell:
         }
         self.cameras = {c: self._camera(c) for c in CAMERAS}
         self.world.reset()
-        self.robot = Articulation(f"{cell.CELL}/{cell.BASE}")
-        self.blocks = {kind: RigidPrim(f"/World/blocks/{kind}") for kind in BLOCKS}
+        self.robot = Articulation(
+            str(cell.find_prim(self.stage, "root_joint").GetPath())
+        )
+        self.blocks = {name: RigidPrim(f"/World/blocks/{name}") for name in self.block_prims}
         self.arm = load_arm(urdf)
 
     def _camera(self, name):
@@ -143,11 +151,16 @@ class SimCell:
         cam.camera.set_focal_lengths(s.intrinsics.fx * APERTURE_M / s.width)
         cam.camera.set_apertures(
             horizontal_apertures=APERTURE_M,
-            vertical_apertures=APERTURE_M * s.height * s.intrinsics.fx / (s.intrinsics.fy * s.width),
+            vertical_apertures=APERTURE_M
+            * s.height
+            * s.intrinsics.fx
+            / (s.intrinsics.fy * s.width),
         )
         # The camera sits inside its pole's top, so near clipping starts past it.
         cam.camera.set_clipping_ranges(0.1, 100.0)
-        return cam, CameraSensor(cam, resolution=(s.height, s.width), annotators=["rgb"])
+        return cam, CameraSensor(
+            cam, resolution=(s.height, s.width), annotators=["rgb"]
+        )
 
     def stage_point(self, world_mm):
         return self.origin + np.asarray(world_mm, float) / 1000.0
@@ -177,7 +190,9 @@ def small_jpeg(path, width=640) -> bytes:
 
     im = Image.open(path)
     buf = io.BytesIO()
-    im.resize((width, round(width * im.height / im.width))).save(buf, "JPEG", quality=85)
+    im.resize((width, round(width * im.height / im.width))).save(
+        buf, "JPEG", quality=85
+    )
     return buf.getvalue()
 
 
@@ -191,8 +206,8 @@ class SimBody:
         self.speed = speed
         self.rng = rng or random.Random(0)
         self.camera_error = (0.0, 0.0)
-        self.noise_mm = 0.5
-        self.active = None
+        self.noise_mm = look_noise_mm()
+        self.on_table: tuple[str, ...] = ()
         self.held: Held | None = None
         self.shots: list[dict[str, Path]] = []
         self.lip = np.array(lip_world(PR21["x"], PR21["y"], 100.0))
@@ -209,15 +224,19 @@ class SimBody:
     # The Body port.
 
     def look(self) -> list[Block]:
-        if self.active is None or self.held is not None:
-            return []
-        b = self.truth()
+        """Every brick on the table that no other brick or the cup hides, with the hidden camera error and noise."""
+        held = self.held.name if self.held else None
+        bricks = {n: self.truth_of(n) for n in self.on_table if n != held}
         ex, ey = self.camera_error
         return [
             replace(
                 b,
                 x=round(b.x + ex + self.rng.gauss(0, self.noise_mm), 2),
                 y=round(b.y + ey + self.rng.gauss(0, self.noise_mm), 2),
+            )
+            for n, b in bricks.items()
+            if not any(
+                o.top > b.top and math.dist((o.x, o.y), (b.x, b.y)) <= ON_SPOT_MM for m, o in bricks.items() if m != n
             )
         ]
 
@@ -253,7 +272,10 @@ class SimBody:
         x, y, z = (round(float(v), 2) for v in self.lip)
         return {
             "tool": {"x": x, "y": y, "z": z, "w": 180.0, "p": 0.0, "r": self.angle},
-            "joints": {"name": JOINTS, "position": [round(float(v), 5) for v in self.q]},
+            "joints": {
+                "name": JOINTS,
+                "position": [round(float(v), 5) for v in self.q],
+            },
             "holding": self.held is not None,
         }
 
@@ -267,49 +289,54 @@ class SimBody:
     # Scene control for scenarios.
 
     def randomise(self, rng: random.Random) -> tuple[Target, dict]:
-        """Sets a random block, light and camera pose, and returns a random target and the block's true pose."""
-        self.set_block(
-            rng.choice(list(BLOCKS)), rng.choice(list(COLOURS)), rng.uniform(-330, -80), rng.uniform(220, 400), rng.uniform(-30, 30)
-        )
+        """Sets one random brick, light and camera pose, and returns a random target and the true poses."""
+        x, y = SHEET_X, SHEET_Y
+        self.set_scene([(rng.choice(sorted(self.sim.blocks)), rng.uniform(*x), rng.uniform(*y), rng.uniform(-30, 30))])
+        self.vary(rng)
+        return Target(round(rng.uniform(*x), 1), round(rng.uniform(*y), 1)), self.truth()
+
+    def scatter(self, spots: tuple[Target, ...], rng: random.Random) -> None:
+        """Stands every brick on its own free spot, in a random order."""
+        names = sorted(self.sim.blocks)
+        self.set_scene([(n, s.x, s.y, s.angle) for n, s in zip(names, rng.sample(list(spots), len(names)))])
+
+    def vary(self, rng: random.Random) -> None:
+        """Sets a random light and camera pose."""
         self.set_lighting(rng.uniform(400, 2000))
         self.set_camera_offset([rng.uniform(-10, 10) for _ in range(3)], [rng.uniform(-1, 1) for _ in range(3)])
-        return Target(round(rng.uniform(-330, -80), 1), round(rng.uniform(540, 640), 1)), asdict(self.truth())
 
-    def set_block(self, kind, colour, x, y, angle):
-        """Puts one block of kind on the table at WORLD x, y (mm) turned by angle, and parks the others."""
-        from pxr import Gf, UsdShade
-
+    def set_scene(self, bricks: list[tuple[str, float, float, float]]):
+        """Puts each named brick on the table at WORLD x, y (mm) turned by angle, and parks the rest."""
+        if self.held is not None:
+            self._kinematic(self.held.name, False)
         self.held = None
-        for i, (k, prim) in enumerate(self.sim.blocks.items()):
-            if k == kind:
-                size = BLOCKS[k][0]
-                centre = self.sim.stage_point((x, y, PLATE_Z + size[2] / 2 + 0.5))
-                prim.set_world_poses(
-                    positions=[centre.tolist()], orientations=[yaw_quat(angle)]
-                )
+        at = {name: (x, y, angle) for name, x, y, angle in bricks}
+        for i, name in enumerate(sorted(self.sim.blocks)):
+            if name in at:
+                x, y, angle = at[name]
+                self.place(name, x, y, SHEET_Z + DROP_MM, angle)
             else:
-                prim.set_world_poses(
-                    positions=[parking(i, k)], orientations=[[1, 0, 0, 0]]
-                )
-            prim.set_velocities(
-                linear_velocities=[[0, 0, 0]], angular_velocities=[[0, 0, 0]]
-            )
-            prim.set_enabled_gravities([True])
-        material = UsdShade.MaterialBindingAPI(
-            self.sim.block_prims[kind]
-        ).ComputeBoundMaterial()[0]
-        shader = UsdShade.Shader(
-            material.GetSurfaceOutput().GetConnectedSource()[0].GetPrim()
+                self._put(name, parking(i), [1, 0, 0, 0])
+        self.on_table = tuple(sorted(at))
+        self.settle(60)
+
+    def place(self, name, x, y, bottom_z, angle):
+        """Puts a brick's bottom face centre at WORLD x, y, bottom_z (mm) turned by angle, leaving the others where they are."""
+        self._put(name, self.sim.stage_point((x, y, bottom_z)).tolist(), yaw_quat(angle))
+
+    def pose(self, name):
+        """A brick's bottom face centre in WORLD mm, its yaw and its tilt from upright in degrees."""
+        positions, orientations = self.sim.blocks[name].get_world_poses()
+        return (
+            self.sim.world_mm(positions.numpy()[0]),
+            *quat_yaw_tilt(orientations.numpy()[0]),
         )
-        shader.GetInput("diffuseColor").Set(Gf.Vec3f(*COLOURS[colour]))
-        self.active = (kind, colour)
-        self._settle(60)
 
     def set_lighting(self, intensity):
         self.sim.light.GetIntensityAttr().Set(float(intensity))
 
     def set_camera_offset(self, shift_mm, turn_deg):
-        """Moves both cameras from their URDF poses by shift_mm (x, y, z) and turns them by turn_deg about each axis."""
+        """Moves both cameras from their measured poses by shift_mm (x, y, z) and turns them by turn_deg about each axis."""
         from scipy.spatial.transform import Rotation
 
         for name, (cam, _) in self.sim.cameras.items():
@@ -324,23 +351,23 @@ class SimBody:
                 orientations=[[qw, qx, qy, qz]],
             )
 
-    def truth(self) -> Block:
-        """The active block's true pose, in the same terms the cameras report."""
-        kind, colour = self.active
-        prim = self.sim.blocks[kind]
-        positions, orientations = prim.get_world_poses()
-        centre = self.sim.world_mm(positions.numpy()[0])
-        yaw, tilt = quat_yaw_tilt(orientations.numpy()[0])
-        size = BLOCKS[kind][0]
-        top = centre[2] + size[2] / 2 * math.cos(math.radians(tilt)) - PLATE_Z
+    def truth_of(self, name) -> Block:
+        """A brick's true pose, in the same terms the cameras report."""
+        k = self.sim.kinds[name]
+        bottom, yaw, tilt = self.pose(name)
+        top = bottom[2] + k.height * math.cos(math.radians(tilt)) - SHEET_Z
         return Block(
-            colour,
-            kind,
-            round(float(centre[0]), 2),
-            round(float(centre[1]), 2),
-            round(seen_angle(kind, yaw), 2),
+            k.colour,
+            kind_of(name),
+            round(float(bottom[0]), 2),
+            round(float(bottom[1]), 2),
+            round(seen_angle(k, yaw), 2),
             round(float(top), 2),
         )
+
+    def truth(self) -> dict:
+        """Every brick on the table by its name in blocks.json, which stays the same while twins look alike."""
+        return {name: asdict(self.truth_of(name)) for name in self.on_table}
 
     def cup_tip_mm(self) -> np.ndarray:
         """Where the cup lip is now, from the cup_tip frame on the stage."""
@@ -355,9 +382,17 @@ class SimBody:
     def _teleport(self, q):
         self.sim.robot.set_dof_positions([q])
         self.sim.robot.set_dof_position_targets([q])
-        self._settle(30)
+        self.settle(30)
 
-    def _settle(self, steps):
+    def _put(self, name, position, orientation):
+        prim = self.sim.blocks[name]
+        prim.set_world_poses(positions=[position], orientations=[orientation])
+        prim.set_velocities(
+            linear_velocities=[[0, 0, 0]], angular_velocities=[[0, 0, 0]]
+        )
+        prim.set_enabled_gravities([True])
+
+    def settle(self, steps):
         for _ in range(steps):
             self._step()
 
@@ -395,39 +430,61 @@ class SimBody:
         turn = math.radians(angle - h.angle)
         c, s = math.cos(turn), math.sin(turn)
         dx, dy = h.offset[0] * c - h.offset[1] * s, h.offset[0] * s + h.offset[1] * c
-        size = BLOCKS[h.kind][0]
-        centre = (lip[0] + dx, lip[1] + dy, lip[2] + h.press_mm - size[2] / 2)
-        prim = self.sim.blocks[h.kind]
+        x, y = lip[0] + dx, lip[1] + dy
+        bottom = (x, y, max(lip[2] + h.press_mm - self.sim.kinds[h.name].height, self._floor(h.name, x, y)))
+        prim = self.sim.blocks[h.name]
         prim.set_world_poses(
-            positions=[self.sim.stage_point(centre).tolist()],
+            positions=[self.sim.stage_point(bottom).tolist()],
             orientations=[yaw_quat(h.yaw + angle - h.angle)],
-        )
-        prim.set_velocities(
-            linear_velocities=[[0, 0, 0]], angular_velocities=[[0, 0, 0]]
         )
 
     def _try_grip(self):
-        if self.active is None:
-            return
-        kind = self.active[0]
-        prim = self.sim.blocks[kind]
-        positions, orientations = prim.get_world_poses()
-        centre = self.sim.world_mm(positions.numpy()[0])
-        yaw, tilt = quat_yaw_tilt(orientations.numpy()[0])
-        size, room = BLOCKS[kind]
-        top = centre[2] + size[2] / 2
+        """Grips the highest brick on the table whose flat top the lip lands on within its cup room."""
         lip, angle = self._tool()
-        if grips(lip, centre, top, room, tilt):
-            self.held = Held(
-                kind, centre[:2] - lip[:2], min(top - lip[2], 35.0), angle, yaw
-            )
-            prim.set_enabled_gravities([False])
+        found = []
+        for name in self.on_table:
+            positions, orientations = self.sim.blocks[name].get_world_poses()
+            centre = self.sim.world_mm(positions.numpy()[0])  # the bottom face's centre
+            yaw, tilt = quat_yaw_tilt(orientations.numpy()[0])
+            k = self.sim.kinds[name]
+            top = centre[2] + k.height
+            if grips(lip, centre, top, k.cup_room, tilt):
+                found.append((top, name, centre, yaw))
+        if not found:
+            return
+        top, name, centre, yaw = max(found, key=lambda f: f[0])
+        self.held = Held(name, centre[:2] - lip[:2], min(top - lip[2], 35.0), angle, yaw)
+        self._kinematic(name, True)
+
+    def _floor(self, name, x, y) -> float:
+        """The lowest WORLD z the held brick's bottom may reach at x, y: the sheet, or the stud tops of a brick under it."""
+        held = self.sim.kinds[name]
+        tops = [
+            b.top + self.sim.kinds[other].stud_height
+            for other in self.on_table
+            if other != name
+            for b in [self.truth_of(other)]
+            if math.dist((x, y), (b.x, b.y)) < (held.footprint[0] + self.sim.kinds[other].footprint[0]) / 2
+        ]
+        return SHEET_Z + max([0.0, *tops])
 
     def _release(self):
-        prim = self.sim.blocks[self.held.kind]
-        prim.set_enabled_gravities([True])
-        prim.set_velocities(
-            linear_velocities=[[0, 0, 0]], angular_velocities=[[0, 0, 0]]
+        """Lets the brick go 0.5 mm above whatever it would rest on, so gravity decides whether it seats."""
+        name, self.held = self.held.name, None
+        positions, orientations = self.sim.blocks[name].get_world_poses()
+        x, y, z = self.sim.world_mm(positions.numpy()[0])
+        bottom = (x, y, max(z, self._floor(name, x, y) + 0.5))
+        self.sim.blocks[name].set_world_poses(
+            positions=[self.sim.stage_point(bottom).tolist()], orientations=[orientations.numpy()[0].tolist()]
         )
-        self.held = None
-        self._settle(90)
+        self._kinematic(name, False)
+        self.sim.blocks[name].set_velocities(linear_velocities=[[0, 0, 0]], angular_velocities=[[0, 0, 0]])
+        self.settle(90)
+
+    def _kinematic(self, name, on: bool):
+        """Turns the brick's rigid body kinematic, so the cup drives it and it pushes the bricks it meets."""
+        from pxr import Usd, UsdPhysics
+
+        for p in Usd.PrimRange(self.sim.block_prims[name]):
+            if p.HasAPI(UsdPhysics.RigidBodyAPI):
+                UsdPhysics.RigidBodyAPI(p).CreateKinematicEnabledAttr(on)
