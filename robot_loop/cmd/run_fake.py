@@ -12,7 +12,7 @@ from pathlib import Path
 
 from robot_loop.adapters import block_file, local
 from robot_loop.adapters.fake.body import FakeBody
-from robot_loop.adapters.fake.world import World
+from robot_loop.adapters.fake.world import MEASURED_BIAS, MEASURED_SLOPE, World
 from robot_loop.adapters.robot import calibration
 from robot_loop.application.batch import run_batch
 from robot_loop.application.publish import publish_telemetry
@@ -35,16 +35,33 @@ def level_rates(episodes) -> str:
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--task", choices=["place", "stack"], default="place",
-                    help="place moves one block per attempt; stack alternates stack and unstack runs")
+    ap.add_argument(
+        "--task",
+        choices=["place", "stack"],
+        default="place",
+        help="place moves one block per attempt; stack alternates stack and unstack runs",
+    )
     ap.add_argument("--address", default="127.0.0.1:8080")
     ap.add_argument("--rounds", type=int, default=4)
-    ap.add_argument("--eval", type=int, default=20, help="attempts, or stack runs with --task stack")
-    ap.add_argument("--learn", type=int, default=30, help="attempts, or stack runs with --task stack")
+    ap.add_argument(
+        "--eval", type=int, default=20, help="attempts, or stack runs with --task stack"
+    )
+    ap.add_argument(
+        "--learn",
+        type=int,
+        default=30,
+        help="attempts, or stack runs with --task stack",
+    )
     ap.add_argument("--explore-mm", type=float, default=10.0)
     ap.add_argument("--out", default="outputs/fake")
     ap.add_argument("--seed", type=int, default=1)
     ap.add_argument("--publish", choices=["local", "r2"], default="local")
+    ap.add_argument(
+        "--camera-error",
+        choices=["constant", "measured"],
+        default="constant",
+        help="measured adds the arm's tool offset and an error that varies with where the block is",
+    )
     a = ap.parse_args()
 
     out = Path(a.out)
@@ -52,10 +69,13 @@ def main():
     if not list(policies.glob("v*.json")):
         local.save_policy(policies, Policy(version=0))
     rng = random.Random(a.seed)
-    body = FakeBody(World(blocks=[], rng=rng), a.address)
-    sink = wiring.r2() if a.publish == "r2" else local.Folder(out / "telemetry")
+    world = World(blocks=[], rng=rng)
+    if a.camera_error == "measured":
+        world.bias, world.slope = MEASURED_BIAS, MEASURED_SLOPE
+    body = FakeBody(world, a.address)
+    sink = wiring.remote() if a.publish == "r2" else local.Folder(out / "telemetry")
     cal = calibration.load(CALIBRATION)
-    tower = stack.Tower(stack.ORDER, cal.stack, cal.targets, block_file.load())
+    tower = stack.Tower(stack.ORDER, cal.stack, cal.targets, block_file.load(), cal.park)
 
     def scatter(reason: str) -> bool:
         print(f"  reset: {reason}")
@@ -66,22 +86,52 @@ def main():
     for _ in range(a.rounds):
         policy = local.load_policy(local.latest_policy(policies))
         batch = f"fake-{datetime.now(UTC):%Y%m%d-%H%M%S}-v{policy.version}"
-        for suite, n, explore_mm in (("eval", a.eval, 0.0), ("learn", a.learn, a.explore_mm)):
+        for suite, n, explore_mm in (
+            ("eval", a.eval, 0.0),
+            ("learn", a.learn, a.explore_mm),
+        ):
             rows = runs / f"v{policy.version}-{suite}.jsonl"
             if a.task == "stack":
+
                 def publish(t, rows=rows):
                     publish_telemetry(sink, t)
                     local.append_rows(rows, [t.episode])
 
                 body.scatter(tower.free, rng)
-                done = run_cycles(body, policy, tower, n, "fake", publish, rng, scatter, explore_mm, f"{batch}-{suite}")
+                done = run_cycles(
+                    body,
+                    policy,
+                    tower,
+                    n,
+                    "fake",
+                    publish,
+                    rng,
+                    scatter,
+                    explore_mm,
+                    f"{batch}-{suite}",
+                )
             else:
-                done = run_batch(body, policy, n, rng, explore_mm, sink, "fake",
-                                 keep=lambda ep, rows=rows: local.append_rows(rows, [ep]), batch_id=f"{batch}-{suite}")
+                done = run_batch(
+                    body,
+                    policy,
+                    n,
+                    rng,
+                    explore_mm,
+                    sink,
+                    "fake",
+                    keep=lambda ep, rows=rows: local.append_rows(rows, [ep]),
+                    batch_id=f"{batch}-{suite}",
+                )
             if suite == "eval":
-                shown = {k: (round(c.dx, 1), round(c.dy, 1)) for k, c in policy.corrections.items()}
-                rate = (f"{stack.stack_rate(done, len(tower.order)):.0%} stacked, {level_rates(done)}"
-                        if a.task == "stack" else f"{success_rate(done):.0%}")
+                shown = {
+                    k: (round(c.dx, 1), round(c.dy, 1))
+                    for k, c in policy.corrections.items()
+                }
+                rate = (
+                    f"{stack.stack_rate(done, len(tower.order)):.0%} stacked, {level_rates(done)}"
+                    if a.task == "stack"
+                    else f"{success_rate(done):.0%}"
+                )
                 print(f"{policy.version:>7}  {rate:>12}  {shown}")
         files = tuple(sorted(str(p) for p in runs.glob("*.jsonl")))
         local.save_policy(policies, train(local.read_rows(runs), policy, files))

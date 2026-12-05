@@ -66,12 +66,14 @@ def stack_rate(episodes: list[Episode], levels: int) -> float:
 - `next_step` checks the tower first. The cameras must see one block on the stack spot, of the last kind in `placed`, with its top within 5 mm of the surface; with nothing placed, the spot must be empty. `next_unstack` only takes a block from the stack spot.
 - When the tower isn't as placed, or the next step needs a block the cameras can't find, the step functions return None and the loop pauses for a reset. It never guesses. A run also pauses after three failed steps in a row. After a reset, the blocks stand scattered and `placed` is empty.
 - `robot_loop/application/stack_run.py` holds the loop. `stack_run` runs one stack or unstack run, and `run_cycles` alternates a stack run with an unstack run.
-- Heights are millimetres of the cup lip above PR[21], which is the cup tip touching the sheet at WORLD z -325. The limit box, including its height, comes from the calibration file, and so do the stack spot (`stack`) and the free spots (`targets`).
-- The place height is `target.surface` plus the block's body height. The place correction's `press` sets how far below that the cup lets go.
+- Heights are millimetres of the cup lip above PR[21], which is the cup tip touching the sheet at WORLD z -325. The limit box, including its height, comes from the calibration file, and so do the stack spot (`stack`), the free spots (`targets`) and the park pose (`park`).
+- The place height is `target.surface` plus the block's body height, less the place correction's `press`. On the plate the cup lets go at the place height. On a brick it lets go 7.8 mm higher, which holds the held brick's bottom 1 mm above the 6.8 mm studs below, so the brick falls free and its socket chamfers centre it on the studs.
 - The carry height is the highest of the target's surface, the surface the held block rests on and the tops of the other blocks seen, plus the held block's body height, plus 25 mm. The plan carries the block at that height, so it depends on the level.
-- A step's moves are: rise to the carry height over the block, drop to the hover height, grip, rise to the carry height, carry to the target, let go at the place height, and rise to the carry height. Each step ends and starts at its carry height, so the empty cup never crosses the tower lower than its top plus 25 mm.
-- When the policy's `seat_mm` is above 0, the empty cup pushes the placed block down to `seat_mm` below the let-go height after letting go.
+- A step's moves are: rise to the carry height over the block, drop to the hover height, grip, rise to the carry height, carry to the target, let go, and rise to the carry height. Each step ends and starts at its carry height, so the empty cup never crosses the tower lower than its top plus 25 mm.
+- When the calibration file has a `park` pose (`x`, `y` and `height`), each stack and unstack step ends with the empty cup at that pose, so that neither camera sees the arm when they look. The park move never goes lower than the step's last move. Without `park`, the cameras look with the cup over the target.
+- After letting a block go on a brick, or on the plate when the policy's `seat_mm` is above 0, the empty cup pushes it down to `seat_mm` below the place height. With `seat_mm` at 0 the push reaches the seated top.
 - A 2x4 brick looks the same turned 180 degrees, so the plan turns every pick and place angle into -90 to 90 degrees, the wrist's range, after adding the corrections.
+- `Block.angle` and `Target.angle` are the angle of the brick's long side in robot WORLD, counter-clockwise from +x. The plan sends them to R[15], which TOUCH adds to PR[21]'s R, so the arm's angle 0 is PR[21]'s cup turn, not WORLD 0. The cup is round, so only the turn between pick and place reaches the brick, and that turn, `ta - a`, is the same in both frames. The held brick's long side ends at the target's angle, give or take 180 degrees.
 - The judge calls a step `placed` when a block of that kind is within 10 mm of the target and its top is within 5 mm of `surface` plus its body height. A step whose block sits more than 5 mm too high, such as one resting on its studs, is `not_seated`. When the block of that kind at the target sits more than 5 mm too low, or none is there, the step is `not_lifted` if a block of that kind is still within 15 mm of where the picked block stood, and `dropped` otherwise.
 
 ## Perception
@@ -84,7 +86,7 @@ def stack_rate(episodes: list[Episode], levels: int) -> float:
 ## Policy
 
 - Pick corrections are keyed by block kind. Place corrections are keyed by `kind@level`, such as `yellow_2x4@3`. A missing key falls back to `default`. An unstack step sets its block down on the plate, so it uses the correction for level 0 and records its own level on the episode.
-- A correction has `dx`, `dy` and `angle`. A place correction also has `press`, in millimetres.
+- A correction has `dx`, `dy` and `angle`. A place correction also has `press`, in millimetres. A pick correction may also have a slope, so its `dx` and `dy` change with where the block is seen (`docs/specs/policy.md`).
 - Version 0 has no corrections. A version reaches the arm only when its stack rate beats the current version's on the same starting layouts.
 
 ## Sim

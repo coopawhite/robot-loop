@@ -28,7 +28,7 @@ def source_for(address: str) -> str:
 
 def remote_sink():
     try:
-        return wiring.r2()
+        return wiring.remote()
     except Exception as e:  # noqa: BLE001 - missing keys or a missing package both mean no upload
         print(f"No R2 upload ({type(e).__name__}); attempts are saved locally.")
         return None
@@ -75,7 +75,7 @@ def main():
 
     if cal.stack is None:
         ap.error(f"{cal_path} has no stack spot")
-    tower = stack.Tower(stack.ORDER, cal.stack, cal.targets, block_file.load())
+    tower = stack.Tower(stack.ORDER, cal.stack, cal.targets, block_file.load(), cal.park)
     if a.auto:
         print(f"Create {stop} to stop after the current stack and unstack cycle.")
         done = run_stack_auto(body, policy, tower, a.n or 1, explore_mm, source, rng, keep, *sinks,

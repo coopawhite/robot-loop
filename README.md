@@ -2,7 +2,7 @@
 
 A FANUC LR Mate 200iC/5L picks and places coloured blocks with a suction cup, and gets better from its own attempts. One loop runs on three bodies: the real arm, a pretend arm on your laptop, and a simulated arm on Antioch's cloud GPUs. Every attempt is logged the same way, and each new policy version is trained on all of them.
 
-**Only Alastair moves the real arm.** Build and test against the pretend arm and the simulator, then hand working code to him.
+**Only Alastair, or his own Claude at the arm laptop when he asks it to in T1 with him at the pendant holding the deadman and the e-stop in reach, moves the real arm.** No other agent talks to `192.168.1.10`, and Alastair starts unattended runs himself. Build and test against the pretend arm and the simulator, then hand working code to him.
 
 ## Set up
 
@@ -36,7 +36,7 @@ scoop install fnox
 $env:FNOX_AGE_KEY_FILE = "$env:USERPROFILE\.ssh\id_ed25519"
 ```
 
-`mise use -g fnox` installs the same program on either system.
+`mise use -g fnox` installs the same program on either system. Add `ALLOY_API_KEY` from Alloy's Data → API keys page. With that key set, each attempt is written to R2 and pushed to Alloy.
 
 ## Run the loop on your laptop
 

@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Robot-loop progress</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Semi+Condensed:wght@600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: the numbers the team checks between tasks
+   IDEA the same yellow plate as the process page, read like the controller's status screen
+   PICTURE the critical-path stage, four counts, then one row per workstream
+   COLOUR FANUC yellow fields, near-black ink, white ground, light in every theme
+   TYPE Barlow Semi Condensed for titles and numbers, Barlow for text
+   LAYOUT stage and counts across the top, the stream table full width beneath */
+:root{color-scheme:light;--bg:#fff;--ink:#141414;--soft:#5b5b57;--line:#d9d7cf;--y:#ffc600;--panel:#f6f5f0;--red:#c8102e}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Barlow Semi Condensed",Barlow,sans-serif;line-height:1.05;letter-spacing:-.01em;margin:0}
+h1{font-size:clamp(34px,5vw,52px)}
+h2{font-size:clamp(26px,3.4vw,34px);margin-bottom:14px}
+p{margin:0 0 12px;max-width:70ch}
+a{color:inherit;text-decoration-color:var(--y);text-decoration-thickness:3px;text-underline-offset:3px}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+.plate{background:var(--y)}
+.wrap{max-width:1240px;margin:0 auto}
+.stamp{font-size:15px;margin:10px 0 0}
+.stages{list-style:none;margin:22px 0 0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.stages li{border-top:6px solid rgba(20,20,20,.18);padding-top:8px;font-size:15px;line-height:1.3}
+.stages li.done{border-top-color:var(--ink)}
+.stages li.now{border-top-color:var(--ink);font-weight:600}
+.stages b{display:block;font:700 15px "Barlow Semi Condensed",sans-serif}
+.nums{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin:0;padding:0;list-style:none}
+.nums li{border-top:2px solid var(--ink);padding-top:6px}
+.nums b{display:block;font:700 64px/1 "Barlow Semi Condensed",sans-serif;font-variant-numeric:tabular-nums}
+.nums li.warn b{color:var(--red)}
+.nums span{font-size:15px;color:var(--soft)}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600;border-bottom:2px solid var(--ink)}
+th:first-child,td:first-child{padding-left:0}
+td:first-child{font-weight:600}
+.n{text-align:right;font-variant-numeric:tabular-nums;width:5em}
+.soft{color:var(--soft)}
+.alt{background:var(--panel)}
+footer{font-size:14px;color:var(--soft)}
+</style>
+</head>
+<body>
+
+<section class="band plate">
+<div class="wrap">
+<h1 id="stage">Stage – of 4</h1>
+<p class="stamp" id="stamp">Loading from GitHub…</p>
+<ol class="stages" id="stages"></ol>
+</div>
+</section>
+
+<section class="band">
+<div class="wrap">
+<ul class="nums">
+<li><b id="merged">–</b><span>Pull requests merged today</span></li>
+<li><b id="prs">–</b><span>Open pull requests</span></li>
+<li><b id="issues">–</b><span>Open issues</span></li>
+<li id="stuck-li"><b id="stuck">–</b><span>Blocked or waiting for review</span></li>
+</ul>
+</div>
+</section>
+
+<section class="band alt">
+<div class="wrap">
+<h2>Workstreams</h2>
+<table>
+<thead><tr><th>Stream</th><th>Owner</th><th class="n">Done</th><th class="n">Open</th><th>Next</th></tr></thead>
+<tbody id="rows"></tbody>
+</table>
+</div>
+</section>
+
+<footer class="band">
+<div class="wrap">
+<p>Counts come from the issues and pull requests on <a href="https://github.com/coopawhite/robot-loop">coopawhite/robot-loop</a>, by their <code>stream:</code> label. The stage, owners and next steps come from <code>site/public/progress.json</code>. Back to <a href="index.html">the team process</a>.</p>
+</div>
+</footer>
+
+<script>
+const API='https://api.github.com/repos/coopawhite/robot-loop/issues?state=all&per_page=100';
+const REPO='https://github.com/coopawhite/robot-loop';
+const SCOPE={robot:'arm',arm:'arm',sim:'sim',perception:'perception',vision:'perception',learn:'learning',stack:'stack',cell:'cell'};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const refs=s=>esc(s).replace(/#(\d+)/g,`<a href="${REPO}/issues/$1">#$1</a>`);
+const day=d=>new Date(d).toLocaleDateString('en-AU',{timeZone:'Australia/Sydney'});
+const time=d=>new Date(d).toLocaleTimeString('en-AU',{hour:'2-digit',minute:'2-digit',hour12:false,timeZone:'Australia/Sydney'});
+const labels=it=>it.labels.map(l=>l.name);
+function streams(it){const s=labels(it).filter(l=>l.startsWith('stream:')).map(l=>l.slice(7));if(s.length||!it.pull_request)return s;const m=/^\w+\(([\w-]+)\)/.exec(it.title);return m&&SCOPE[m[1]]?[SCOPE[m[1]]]:[]}
+const done=it=>it.pull_request?!!it.pull_request.merged_at:it.state==='closed';
+
+function render(notes,gh){
+ $('stage').textContent=`Stage ${notes.stage} of ${notes.stages.length}: ${notes.stages[notes.stage-1]}`;
+ $('stages').innerHTML=notes.stages.map((s,i)=>`<li class="${i+1<notes.stage?'done':i+1===notes.stage?'now':''}"><b>Stage ${i+1}</b>${esc(s)}</li>`).join('');
+ if(!gh)return;
+ const items=gh.items,open=items.filter(it=>it.state==='open'),today=day(Date.now());
+ $('merged').textContent=items.filter(it=>it.pull_request?.merged_at&&day(it.pull_request.merged_at)===today).length;
+ $('prs').textContent=open.filter(it=>it.pull_request).length;
+ $('issues').textContent=open.filter(it=>!it.pull_request).length;
+ const stuck=open.filter(it=>labels(it).some(l=>l==='blocked'||l==='needs-review')).length;
+ $('stuck').textContent=stuck;$('stuck-li').classList.toggle('warn',stuck>0);
+ $('rows').innerHTML=notes.streams.map(s=>{const its=items.filter(it=>streams(it).includes(s.id)&&(it.state==='open'||done(it)));
+  return `<tr><td>${esc(s.name)}</td><td>${esc(s.owner)}</td><td class="n">${its.filter(done).length}</td><td class="n">${its.filter(it=>it.state==='open').length}</td><td>${refs(s.next)}</td></tr>`}).join('');
+ $('stamp').textContent=`Updated ${time(gh.at)} from GitHub`+(gh.stale?', the last copy we had':'')+` · notes from ${time(notes.updated)}`;
+}
+
+async function load(){
+ const notes=await fetch('progress.json',{cache:'no-cache'}).then(r=>r.json());
+ let gh=JSON.parse(localStorage.getItem('progress-gh')||'null');
+ try{
+  const r=await fetch(API,{headers:gh?{'If-None-Match':gh.etag}:{}});
+  if(r.status===200)gh={items:(await r.json()).map(({number,title,state,labels,pull_request})=>({number,title,state,labels:labels.map(({name})=>({name})),pull_request:pull_request&&{merged_at:pull_request.merged_at}})),etag:r.headers.get('ETag'),at:Date.now()};
+  else if(r.status===304)gh.at=Date.now();
+  else throw r.status;
+  localStorage.setItem('progress-gh',JSON.stringify(gh));
+ }catch{if(gh)gh.stale=true}
+ render(notes,gh);
+ if(!gh)$('stamp').textContent='GitHub did not answer. Trying again in a few minutes.';
+}
+load();
+setInterval(()=>{if(!document.hidden)load()},180000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)load()});
+</script>
+</body>
+</html>

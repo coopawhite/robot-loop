@@ -12,7 +12,7 @@ MAY_IMPORT = {
 }
 OUTSIDE_WORLD = {
     "os", "pathlib", "socket", "urllib", "subprocess", "shutil", "tarfile",
-    "boto3", "cv2", "PIL", "numpy", "antioch", "isaacsim", "omni", "pxr", "robot_client",
+    "boto3", "cv2", "PIL", "numpy", "antioch", "isaacsim", "omni", "pxr", "robot_client", "alloy",
 }
 PURE = {"domain", "ports", "application"}
 FILES = [p for p in sorted(PACKAGE.rglob("*.py")) if p.relative_to(PACKAGE).parts[0].removesuffix(".py") in MAY_IMPORT]

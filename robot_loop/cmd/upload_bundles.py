@@ -14,7 +14,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("root", help="folder holding raw/<source>/<date>/<id>/ bundles")
     root = Path(ap.parse_args().root)
-    print(f"uploaded {upload(root, wiring.r2())} bundles from {root}")
+    print(f"uploaded {upload(root, wiring.remote())} bundles from {root}")
 
 
 if __name__ == "__main__":

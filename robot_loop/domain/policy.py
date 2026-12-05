@@ -1,9 +1,18 @@
-"""The policy file: a pick correction per block kind, and a place correction per kind and level."""
+"""The policy file: a pick correction per block kind, which may change with where the block is seen, and a place correction per kind and level."""
 
 import json
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 
 from robot_loop.domain.model import Block, Correction
+
+
+@dataclass(frozen=True)
+class Slope:
+    """How a pick correction's dx and dy change per millimetre the block is seen away from `at`."""
+
+    at: tuple[float, float]
+    dx: tuple[float, float]  # per mm of x, per mm of y
+    dy: tuple[float, float]
 
 
 @dataclass(frozen=True)
@@ -14,9 +23,15 @@ class Policy:
     hover_mm: float = 50.0
     seat_mm: float = 0.0  # how far below the let-go height the empty cup pushes a placed block; 0 sends no push
     trained_on: tuple[str, ...] = ()
+    slopes: dict[str, Slope] = field(default_factory=dict)
 
     def correction(self, block: Block) -> Correction:
-        return self.corrections.get(block.kind, self.default)
+        c = self.corrections.get(block.kind, self.default)
+        s = self.slopes.get(block.kind)
+        if s is None:
+            return c
+        x, y = block.x - s.at[0], block.y - s.at[1]
+        return replace(c, dx=c.dx + s.dx[0] * x + s.dx[1] * y, dy=c.dy + s.dy[0] * x + s.dy[1] * y)
 
     def place(self, kind: str, level: int) -> Correction:
         return self.corrections.get(f"{kind}@{level}", self.default)
@@ -29,6 +44,11 @@ def to_json(policy: Policy) -> str:
         "angle": round(k.angle, 2),
         "press": round(k.press, 2),
     }
+    s = lambda k: {
+        "at": [round(v, 1) for v in k.at],
+        "dx": [round(v, 4) for v in k.dx],
+        "dy": [round(v, 4) for v in k.dy],
+    }
     return (
         json.dumps(
             {
@@ -40,6 +60,7 @@ def to_json(policy: Policy) -> str:
                 "corrections": {
                     kind: c(k) for kind, k in sorted(policy.corrections.items())
                 },
+                "slopes": {kind: s(k) for kind, k in sorted(policy.slopes.items())},
             },
             indent=2,
         )
@@ -56,5 +77,8 @@ def from_json(text: str) -> Policy:
         hover_mm=d["hover_mm"],
         seat_mm=d.get("seat_mm", 0.0),
         trained_on=tuple(d["trained_on"]),
+        slopes={
+            kind: Slope(tuple(k["at"]), tuple(k["dx"]), tuple(k["dy"]))
+            for kind, k in d.get("slopes", {}).items()
+        },
     )
-

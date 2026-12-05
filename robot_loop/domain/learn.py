@@ -1,6 +1,6 @@
 """Trains the next policy from source-weighted attempts.
 
-Pick corrections average those of placed attempts per kind; place corrections per kind@level cancel where blocks landed.
+Pick corrections are a least-squares fit per kind over where the block was seen; place corrections per kind@level cancel where blocks landed.
 """
 
 import math
@@ -9,9 +9,10 @@ from statistics import fmean
 
 from robot_loop.domain.judge import SEATED_MM
 from robot_loop.domain.model import Correction, Episode
-from robot_loop.domain.policy import Policy
+from robot_loop.domain.policy import Policy, Slope
 
 MIN_SUCCESSES = 3
+MIN_FIT = 10
 DEFAULT_WEIGHTS = {"robot": 1.0, "sim": 0.2, "fake": 0.2}
 UNKNOWN_SOURCE_WEIGHT = 0.2
 LANDED_MM = 15.0
@@ -23,6 +24,66 @@ MAX_PRESS_MM = 6.0  # less than the 6.8 mm studs
 
 def weighted_mean(pairs: list[tuple[float, float]]) -> float:
     return sum(v * w for v, w in pairs) / sum(w for _, w in pairs)
+
+
+def picked_truth(ep: Episode) -> dict | None:
+    """The picked block's true pose: a flat pose, or the only block of its kind in a scene keyed by name; else None."""
+    truth = ep.truth or {}
+    if "x" in truth:
+        return truth
+    same = [b for b in truth.values() if isinstance(b, dict) and b.get("kind") == ep.block.kind]
+    return same[0] if len(same) == 1 else None
+
+
+def label(ep: Episode) -> tuple[float, float] | None:
+    """The pick correction this attempt shows was right: true minus seen, else the correction of a placed attempt, else None."""
+    truth = picked_truth(ep)
+    if truth is not None:
+        return truth["x"] - ep.block.x, truth["y"] - ep.block.y
+    if ep.reward:
+        return ep.correction.dx, ep.correction.dy
+    return None
+
+
+def fit(samples: list[tuple[float, float, float, float, float]]) -> tuple[float, float, Slope | None]:
+    """Fits dx and dy to (x, y, dx, dy, weight) samples: their means, and a slope about the mean place when there are enough samples spread in x and y."""
+    total = sum(s[4] for s in samples)
+    mx, my, mdx, mdy = (sum(s[i] * s[4] for s in samples) / total for i in range(4))
+    if len(samples) < MIN_FIT:
+        return mdx, mdy, None
+    sxx = sum(w * (x - mx) ** 2 for x, _, _, _, w in samples)
+    syy = sum(w * (y - my) ** 2 for _, y, _, _, w in samples)
+    sxy = sum(w * (x - mx) * (y - my) for x, y, _, _, w in samples)
+    det = sxx * syy - sxy**2
+    if det <= 1e-6 * sxx * syy:
+        return mdx, mdy, None
+
+    def solve(i: int, mean: float) -> tuple[float, float]:
+        sxd = sum(s[4] * (s[0] - mx) * (s[i] - mean) for s in samples)
+        syd = sum(s[4] * (s[1] - my) * (s[i] - mean) for s in samples)
+        return (syy * sxd - sxy * syd) / det, (sxx * syd - sxy * sxd) / det
+
+    return mdx, mdy, Slope((mx, my), solve(2, mdx), solve(3, mdy))
+
+
+def train_picks(episodes, old: Policy, weight) -> tuple[dict[str, Correction], dict[str, Slope | None]]:
+    """Per kind with enough labels, the fitted pick correction and its slope, None when there are too few to fit one."""
+    samples, angles = defaultdict(list), defaultdict(list)
+    for ep in episodes:
+        d = label(ep)
+        if d is not None:
+            samples[ep.block.kind].append((ep.block.x, ep.block.y, *d, weight(ep)))
+        if ep.reward:
+            angles[ep.block.kind].append((ep.correction.angle, weight(ep)))
+    corrections, slopes = {}, {}
+    for kind, s in samples.items():
+        if len(s) < MIN_SUCCESSES:
+            continue
+        dx, dy, slopes[kind] = fit(s)
+        a = angles[kind]
+        angle = weighted_mean(a) if len(a) >= MIN_SUCCESSES else old.corrections.get(kind, old.default).angle
+        corrections[kind] = Correction(dx, dy, angle)
+    return corrections, slopes
 
 
 def landing_error(ep: Episode) -> tuple[float, float] | None:
@@ -41,23 +102,6 @@ def landing_error(ep: Episode) -> tuple[float, float] | None:
         and b["top"] >= seated - SEATED_MM
     ]
     return min(near, key=lambda e: math.hypot(*e)) if near else None
-
-
-def train_picks(episodes, weight) -> dict[str, Correction]:
-    """Per kind, the mean pick correction of the attempts that placed their block."""
-    wins = defaultdict(list)
-    for ep in episodes:
-        if ep.reward:
-            wins[ep.block.kind].append((ep.correction, weight(ep)))
-    return {
-        kind: Correction(
-            weighted_mean([(c.dx, w) for c, w in cs]),
-            weighted_mean([(c.dy, w) for c, w in cs]),
-            weighted_mean([(c.angle, w) for c, w in cs]),
-        )
-        for kind, cs in wins.items()
-        if len(cs) >= MIN_SUCCESSES
-    }
 
 
 def train_places(episodes, old: Policy, weight) -> dict[str, Correction]:
@@ -93,13 +137,16 @@ def train(
     def weight(ep: Episode) -> float:
         return weights.get(ep.source, UNKNOWN_SOURCE_WEIGHT)
 
+    picks, fitted = train_picks(episodes, old, weight)
+    slopes = {**old.slopes, **fitted}
     return Policy(
         version=old.version + 1,
-        corrections={**old.corrections, **train_picks(episodes, weight), **train_places(episodes, old, weight)},
+        corrections={**old.corrections, **picks, **train_places(episodes, old, weight)},
         default=old.default,
         hover_mm=old.hover_mm,
         seat_mm=old.seat_mm,
         trained_on=sources,
+        slopes={kind: s for kind, s in slopes.items() if s is not None},
     )
 
 
