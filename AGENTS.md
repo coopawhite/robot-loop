@@ -90,7 +90,7 @@ uv run antioch session release SESSION_ID
 uv run python -m robot_loop.cmd.sync_sim RUN_ID
 ```
 
-`lrmate_cell_check` must pass before a batch is worth running. `lrmate_batch` saves its bundles in the run's `bundles.tar.gz`, and `sync_sim` takes the `RUN_ID` of that run, uploads the bundles to R2 and keeps the episode rows in `runs/sim/`. `sim/AGENTS.md` lists the scenarios, and `docs/specs/sim.md` lists their checks.
+`lrmate_cell_check` must pass before a batch is worth running. `lrmate_batch` saves its bundles in the run's `bundles.tar.gz`, and `sync_sim` takes the `RUN_ID` of that run, uploads the bundles to R2, and to Alloy when `ALLOY_API_KEY` is set, and keeps the episode rows in `runs/sim/`. `sim/AGENTS.md` lists the scenarios, and `docs/specs/sim.md` lists their checks.
 
 The network policy trains and is evaluated in the sim too. `rl_train` saves `v1.pt` and `v1.json` as the run's artifacts, and `rl_stack_eval` compares version 0 with that policy on the full arm. `sim/AGENTS.md` gives their parameters and how to fetch the files.
 
@@ -126,10 +126,11 @@ Between steps the arm moves to the park pose in `calibration/robot.json`, where 
 
 ### Publishing and the tables
 
-Every attempt is a bundle in the `robot-loop` R2 bucket, and the pipeline Worker turns each bundle into rows in `robot.episodes`, `robot.frames` and `robot.reviews`. Commands that publish read `R2_*`, `WRANGLER_BASIN_SQL_AUTH_TOKEN` and `ALLOY_API_KEY` from `fnox.toml`. `ALLOY_API_KEY` adds a best-effort push to Alloy that never blocks R2 and runs off the arm's attempt loop.
+Every attempt is a bundle in the `robot-loop` R2 bucket, and the pipeline Worker turns each bundle into rows in `robot.episodes`, `robot.frames` and `robot.reviews`. Commands that publish read `R2_*`, `WRANGLER_BASIN_SQL_AUTH_TOKEN` and `ALLOY_API_KEY` from `fnox.toml`. `ALLOY_API_KEY` adds a best-effort push to Alloy that never blocks R2 and runs off the arm's attempt loop. `backfill_alloy` pushes the attempts already in R2 to Alloy, and needs `ALLOY_API_KEY` too.
 
 ```bash
 uv run python -m robot_loop.cmd.upload_bundles runs/robot/telemetry
+uv run python -m robot_loop.cmd.backfill_alloy --source sim
 uv run python -m robot_loop.cmd.query "SELECT outcome, count(*) AS n FROM robot.episodes GROUP BY outcome"
 ```
 

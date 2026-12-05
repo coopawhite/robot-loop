@@ -15,9 +15,10 @@ Run one from the repo root with `uv run python -m robot_loop.cmd.NAME`. A comman
 | `report` | Prints success per source and version, the stack rate and placed steps per level, and the top causes. `--chart` also writes the pitch chart: one PNG with the stack rate per policy version for each source, and step success per level for the newest two versions of each source | `report --from r2 [--since TIME] [--chart runs/stack-chart.png]` |
 | `query` | Runs one read-only SQL query against the robot tables | `query [--json] "SELECT ... FROM robot.episodes"` |
 | `relabel` | Publishes a new label for an attempt; the newest label is the true one | `relabel ID CAUSE --by operator\|triage-agent [--outcome OUTCOME] [--note TEXT]` |
-| `sync_sim` | Downloads a batch run's bundles from Antioch, uploads them to R2 and keeps its episode rows in `runs/sim/` | `sync_sim RUN_ID` |
+| `sync_sim` | Downloads a batch run's bundles from Antioch, uploads them to R2, and to Alloy when `ALLOY_API_KEY` is set, and keeps its episode rows in `runs/sim/` | `sync_sim RUN_ID` |
 | `upload_bundles` | Uploads bundles saved in a local folder to R2, each manifest last | `upload_bundles runs/robot/telemetry` |
 | `import_kit` | Turns Alastair's kit folders (run logs, capture sessions, read-outs, #37 step folders) into one session MCAP, prints the #61 topics it lacks, and with `--upload` puts it in R2 and Alloy | `import_kit FOLDER... [--attach FILE] [--upload]` |
+| `backfill_alloy` | Pushes the attempts under R2 `raw/<source>/` to Alloy, `sim` by default, making the MCAP for a bundle that has none. `--dry-run` builds every recording and uploads none. Needs `ALLOY_API_KEY` | `backfill_alloy [--source sim] [--since 2026-12-05] [--dry-run]` |
 | `replay_raw` | Sends every raw bundle in R2 through the pipeline again | `replay_raw [--source robot] [--since 2026-12-05]` |
 | `measurements` | Prints the newest saved version of each measurements section from R2 as JSON | `measurements` |
 

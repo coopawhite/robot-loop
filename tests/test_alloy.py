@@ -3,6 +3,7 @@ import sys
 import threading
 import time
 import types
+from dataclasses import replace
 from pathlib import Path
 
 import boto3
@@ -17,10 +18,17 @@ from robot_loop.adapters.alloy import (
     upload_recording,
 )
 from robot_loop.adapters.local import Folder, upload
-from robot_loop.application.publish import Fanout, Later, publish_or_keep
+from robot_loop.application.publish import (
+    Fanout,
+    Later,
+    publish,
+    publish_label,
+    publish_or_keep,
+)
 from robot_loop.cmd import run_robot, wiring
-from robot_loop.domain.bundle import Telemetry
-from robot_loop.domain.model import Block, Correction, Episode, Target
+from robot_loop.cmd.backfill_alloy import backfill
+from robot_loop.domain.bundle import Telemetry, files
+from robot_loop.domain.model import Block, Correction, Episode, Label, Target
 
 pytestmark = pytest.mark.filterwarnings("ignore::pytest.PytestUnhandledThreadExceptionWarning")
 
@@ -339,3 +347,32 @@ def test_main_drains_alloy_before_it_returns(tmp_path, monkeypatch):
     both = [("e1", ["episode.mcap", "metadata.json"]), ("e2", ["episode.mcap", "metadata.json"])]
     assert sent == both
     assert closed == [both]
+
+
+def test_the_alloy_backfill_sends_each_attempt_and_makes_a_missing_mcap(tmp_path):
+    store = Folder(tmp_path)
+    for episode_id in ("stored", "made", "broken"):
+        ep = _episode(episode_id)
+        publish(
+            store,
+            files(Telemetry(replace(ep, source="sim"), {"after-cam_a.jpg": b"jpg"})),
+        )
+    root = tmp_path / "raw/sim/2026-12-05"
+    written = (root / "made/episode.mcap").read_bytes()
+    (root / "made/episode.mcap").unlink()
+    (root / "broken/episode.json").unlink()
+    publish_label(
+        store,
+        replace(_episode("stored"), source="sim"),
+        Label("stored", "placed", "", "op", "2026-12-06T00:00:00+00:00"),
+    )
+    sent = {}
+
+    assert backfill(store, lambda files, name: sent.update({name: files}), "sim") == (
+        2,
+        1,
+    )
+    assert sorted(sent) == ["made", "stored"]
+    assert sent["stored"]["episode.mcap"] == (root / "stored/episode.mcap").read_bytes()
+    assert sent["made"]["episode.mcap"] == written
+    assert sent["made"]["metadata.json"] == (root / "made/episode.json").read_bytes()

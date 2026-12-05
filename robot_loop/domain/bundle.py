@@ -59,3 +59,11 @@ def label_files(ep: Episode, label: Label) -> list[tuple[str, bytes, str]]:
         (f"{p}label.json", log.label_to_line(label).encode(), "application/json"),
         (f"{p}manifest.json", json.dumps(manifest).encode(), "application/json"),
     ]
+
+
+def episode_mcap(files: dict[str, bytes]) -> bytes:
+    """An attempt's MCAP from its bundle's files, named below the bundle; it is made from the row and pictures when the bundle has none."""
+    if "episode.mcap" in files:
+        return files["episode.mcap"]
+    images = {name.removeprefix("images/"): body for name, body in files.items() if name.startswith("images/")}
+    return mcap_episode.encode(log.from_line(files["episode.json"].decode()), images)
