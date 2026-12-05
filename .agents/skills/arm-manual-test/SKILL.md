@@ -20,7 +20,7 @@ Every command here is one line, runs from `~/robot-loop` in PowerShell, and work
    - Both webcams are on their poles and see the whole marker sheet. Camera A is device 1 and camera B is device 2.
    - Nothing is on the sheet but the bricks for this run.
 3. Open `calibration/robot.json` and check it has a `stack` spot, four `targets` (the free spots) and a `park` pose. Tell Alastair where each one is in robot WORLD x and y. If any is missing, stop and follow `docs/workstreams/arm.md`.
-4. Pick the policy file. Use the file the learning owner named on the stack issue. For a baseline, use `policies/v0.json`. Say which one you chose and why.
+4. Use `policies/v0.json`. Run v0 until real attempts train the next version. Never load a policy trained in the sim on the real arm. A version trained only on real attempts replaces it when the learning owner names it on the stack issue.
 5. Check the cameras without touching the arm. Run `uv run python -m robot_loop.cmd.look --cameras 1,2`. It must list each brick on the sheet by kind, `khaki_tall_2x4` or `yellow_2x4`, with a sensible position. If it lists none, or lists other kinds, stop: the perception code on this laptop can't see the stack bricks yet.
 6. Write down the start time in UTC with `uv run python -c "import datetime; print(datetime.datetime.now(datetime.UTC).isoformat(timespec='minutes'))"`. The report after the run needs it.
 
@@ -31,9 +31,9 @@ A stack run builds the tower at the stack spot from bricks standing on the free 
 1. Ask Alastair to stand each of the four bricks upright on its own free spot, with the stack spot empty. Run `look` again and check that it sees all four.
 
    Before the first move, the run looks once and checks the cell: every brick of the tower is seen the right number of times, every brick is on the sheet, no two bricks are closer than 80 mm, and the stack spot is clear for a stack run or holds the full tower for an unstack run. It prints one line per problem, such as `Missing: yellow_2x4 (saw 1 of 2)` or `Something is on the stack spot: khaki_tall_2x4 at (-329, 377)`. Read each line to Alastair. He fixes the bricks and presses Enter to look again, or types `q` to stop. The arm doesn't move until the check passes.
-2. Give him this command, with the policy file filled in:
+2. Give him this command:
 
-   `uv run python -m robot_loop.cmd.run_robot --policy policies/vN.json --suite test --task stack --address 192.168.1.10 --calibration calibration/robot.json --cameras 1,2`
+   `uv run python -m robot_loop.cmd.run_robot --policy policies/v0.json --suite test --task stack --address 192.168.1.10 --calibration calibration/robot.json --cameras 1,2`
 
 3. Tell him what he will see. For each step it prints the brick it found, where it goes, the correction and the moves:
    - It rises to carry height and drops to hover.
@@ -52,7 +52,7 @@ A stack run builds the tower at the stack spot from bricks standing on the free 
 
 An unstack run takes a full tower down, one brick at a time, onto the free spots. Run one after a stack run that finished, with the tower still standing and the free spots clear:
 
-`uv run python -m robot_loop.cmd.run_robot --policy policies/vN.json --suite test --task unstack --address 192.168.1.10 --calibration calibration/robot.json --cameras 1,2`
+`uv run python -m robot_loop.cmd.run_robot --policy policies/v0.json --suite test --task unstack --address 192.168.1.10 --calibration calibration/robot.json --cameras 1,2`
 
 It asks and judges the same way as a stack run.
 
@@ -60,7 +60,7 @@ It asks and judges the same way as a stack run.
 
 For a baseline or an air pick, leave out `--task`. Each attempt then moves one brick to a free spot:
 
-`uv run python -m robot_loop.cmd.run_robot --policy policies/vN.json --suite test --address 192.168.1.10 --calibration calibration/robot.json --cameras 1,2`
+`uv run python -m robot_loop.cmd.run_robot --policy policies/v0.json --suite test --address 192.168.1.10 --calibration calibration/robot.json --cameras 1,2`
 
 The `test` suite is 10 attempts with no exploration. For an air pick, add `--n 1` and ask him to watch that the cup stops over the brick's centre.
 
