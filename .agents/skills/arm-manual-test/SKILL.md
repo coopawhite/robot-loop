@@ -39,7 +39,9 @@ A stack run builds the tower at the stack spot from bricks standing on the free 
    - On a brick, it lets go 7.8 mm above the studs and then pushes the brick home.
    - It rises, then moves the empty cup to the park pose clear of both cameras before they look.
 
-   He types `yes` to move, or anything else to stop. After the moves it prints the judged outcome. He presses Enter to accept it, or types the true outcome, then optionally a cause and a note, such as `not_seated place_offset one end on the studs`. The outcomes are `placed`, `not_lifted`, `dropped`, `not_seated` and `move_failed`. The causes are listed in `docs/specs/episode-log.md`.
+   He types `yes` to move, or anything else to stop. After the moves it prints the judged outcome. He presses Enter to accept it, or types the true outcome, then optionally a cause and a note, such as `not_seated place_offset one end on the studs`.
+
+   The cameras report every top at a whole brick's height, so the judge can't see a brick resting on its studs or tipped with one end seated. Before he presses Enter after a step onto a brick, ask him to look at the brick from the side. If it isn't sitting flat on the brick below, he types `not_seated place_offset` and a note on which end is up. The outcomes are `placed`, `not_lifted`, `dropped`, `not_seated` and `move_failed`. The causes are listed in `docs/specs/episode-log.md`.
 4. The run ends when the tower stands, prints `Stack run finished`, and says how many steps were placed.
 5. The run stops early with `Stack run stopped:` and a reason when the tower or the next brick isn't where the step needs it, when three steps in a row fail, or when he answers anything but `yes`. Then ask him to take any part tower down by hand and stand the bricks on the free spots again. Start the run again from step 1.
 

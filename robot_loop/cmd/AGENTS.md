@@ -12,11 +12,12 @@ Run one from the repo root with `uv run python -m robot_loop.cmd.NAME`. A comman
 | `camera_pose` | Fits a camera's pose to the A3 sheet's markers and writes its file | `camera_pose --camera cam_a [--device 0 \| --image shot.jpg]` |
 | `camera_lens` | Fits a camera's lens to pictures of the tilted A3 sheet and writes its file | `camera_lens --camera cam_a [--images a.jpg b.jpg]` |
 | `train` | Reads attempts and writes the next `policies/vN.json`, weighting real attempts above simulated ones | `train [--from basin\|r2\|local] [--since TIME] [--weight robot=1 --weight sim=0.2]` |
-| `report` | Prints success per source and version, the stack rate and placed steps per level, and the top causes | `report [--from basin\|r2\|local] [--since TIME]` |
+| `report` | Prints success per source and version, the stack rate and placed steps per level, and the top causes. `--chart` also writes the pitch chart: one PNG with the stack rate per policy version for each source, and step success per level for the newest two versions of each source | `report --from r2 [--since TIME] [--chart runs/stack-chart.png]` |
 | `query` | Runs one read-only SQL query against the robot tables | `query [--json] "SELECT ... FROM robot.episodes"` |
 | `relabel` | Publishes a new label for an attempt; the newest label is the true one | `relabel ID CAUSE --by operator\|triage-agent [--outcome OUTCOME] [--note TEXT]` |
 | `sync_sim` | Downloads a batch run's bundles from Antioch, uploads them to R2 and keeps its episode rows in `runs/sim/` | `sync_sim RUN_ID` |
 | `upload_bundles` | Uploads bundles saved in a local folder to R2, each manifest last | `upload_bundles runs/robot/telemetry` |
+| `import_kit` | Turns Alastair's kit folders (run logs, capture sessions, read-outs, #37 step folders) into one session MCAP, prints the #61 topics it lacks, and with `--upload` puts it in R2 and Alloy | `import_kit FOLDER... [--attach FILE] [--upload]` |
 | `replay_raw` | Sends every raw bundle in R2 through the pipeline again | `replay_raw [--source robot] [--since 2026-12-05]` |
 | `measurements` | Prints the newest saved version of each measurements section from R2 as JSON | `measurements` |
 
@@ -35,7 +36,7 @@ Anyone may run `look`, on the arm laptop's webcams or on saved pictures, because
 
 Alastair starts every command that moves the real arm, at the arm, with the e-stop in reach. His Claude follows the `arm-manual-test` and `arm-loop-test` skills in `.agents/skills/`, which hold the exact commands and checks. Each command is one line and runs from the repo root in PowerShell or a Unix shell.
 
-- An attended stack run builds the tower from bricks standing on the free spots, and Alastair types `yes` before each step: `uv run --env-file .env python -m robot_loop.cmd.run_robot --policy policies/vN.json --suite test --task stack --address 192.168.1.10 --calibration calibration/robot.json --cameras 1,2`. `--task unstack` takes a full tower down onto the free spots.
+- An attended stack run builds the tower from bricks standing on the free spots. Alastair types `yes` before each step, and checks by eye whether each brick sits flat, because `look` reports tops only at whole brick heights: `uv run --env-file .env python -m robot_loop.cmd.run_robot --policy policies/vN.json --suite test --task stack --address 192.168.1.10 --calibration calibration/robot.json --cameras 1,2`. `--task unstack` takes a full tower down onto the free spots.
 - An unattended run adds `--auto` and runs `--n` cycles of a stack run and an unstack run. It checks that the controller is ready before each step, and pauses for Alastair to stand the bricks on the free spots when a run stops early.
 - The stack spot, the free spots and the park pose come from `stack`, `targets` and `park` in the calibration file. With a park pose, each step ends with the empty cup there, clear of both cameras, before they look.
 - Creating `runs/robot/STOP` ends an unattended run after the current stack and unstack cycle: `uv run python -c "open('runs/robot/STOP', 'w').close()"`. Anyone may create it, because it never moves the arm.

@@ -13,7 +13,7 @@ from pathlib import Path
 
 from robot_loop.adapters import block_file, local
 from robot_loop.adapters.robot import calibration
-from robot_loop.adapters.robot.body import Camera, RobotBody
+from robot_loop.adapters.robot.body import CAMERA_NAMES, Camera, RobotBody
 from robot_loop.application.robot_run import run, run_auto, run_stack, run_stack_auto
 from robot_loop.cmd import wiring
 from robot_loop.domain import stack
@@ -55,7 +55,7 @@ def main():
         ap.error("--calibration is required for a real controller")
     cal = calibration.load(cal_path)
     default_n, explore_mm = SUITES[a.suite]
-    body = RobotBody(a.address, cal, [Camera(s) for s in a.cameras.split(",") if s][:3], a.out / "images")
+    body = RobotBody(a.address, cal, [Camera(s, n) for s, n in zip([s for s in a.cameras.split(",") if s], CAMERA_NAMES)], a.out / "images")
     atexit.register(body.close)
     policy, source, rng = local.load_policy(a.policy), source_for(a.address), random.Random(a.seed)
     keep = lambda ep: local.append_rows(a.out / f"{datetime.now(UTC):%Y-%m-%d}.jsonl", [ep])

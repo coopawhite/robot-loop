@@ -105,7 +105,7 @@ uv run --env-file .env python -m robot_loop.cmd.train --from r2
 uv run --env-file .env python -m robot_loop.cmd.report --from r2
 ```
 
-`train` writes the next `policies/vN.json`, weighting real attempts above simulated ones. `report` prints success per source and policy version, then a table of the stack rate and placed steps per level for each version. A version is better when its stack rate beats the one before it from the same source. Commit the new policy file in a pull request. `sim/AGENTS.md` shows how to train from one sim batch's bundles with `--from local`, and how to evaluate the result.
+`train` writes the next `policies/vN.json`, weighting real attempts above simulated ones. `report --from r2 --chart runs/stack-chart.png` also writes the pitch chart, a PNG with the stack rate per policy version for each source and step success per level for the newest two versions of each source. `report` prints success per source and policy version, then a table of the stack rate and placed steps per level for each version. A version is better when its stack rate beats the one before it from the same source. Commit the new policy file in a pull request. `sim/AGENTS.md` shows how to train from one sim batch's bundles with `--from local`, and how to evaluate the result.
 
 ### The real arm
 
@@ -128,6 +128,12 @@ Every attempt is a bundle in the `robot-loop` R2 bucket, and the pipeline Worker
 ```bash
 uv run --env-file .env python -m robot_loop.cmd.upload_bundles runs/robot/telemetry
 uv run --env-file .env python -m robot_loop.cmd.query "SELECT outcome, count(*) AS n FROM robot.episodes GROUP BY outcome"
+```
+
+Alastair's kit (`realarm`) runs and #37 step folders are turned into one session recording on a laptop with the keys, after the folders are copied over from the arm laptop:
+
+```bash
+uv run --env-file .env python -m robot_loop.cmd.import_kit FOLDER... [--attach TOUCH2.LS] --upload
 ```
 
 R2 holds the raw bundles, Basin answers SQL over the tables, and Alloy imports the same bundles and explains why failures happen. `docs/specs/pipeline.md` and `docs/specs/query.md` hold the contracts, and the `failure-analysis` skill combines Basin and Alloy.
