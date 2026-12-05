@@ -73,8 +73,8 @@ The Worker sends a failed attempt's prompt and its after picture to the vision m
 
 The arm laptop has no R2 or Alloy keys, so `run_robot` there saves every bundle under `runs/robot/telemetry/raw/robot/`. A run against the pretend controller saves under `raw/fake/` instead, because its address is a loopback one. Paul's laptop publishes them and trains the next real version:
 
-1. Alastair, on the arm laptop in the robot-loop folder after a run: `python -m zipfile -c arm-runs-DATE.zip runs\robot\telemetry`, then hands Paul the zip on a USB stick or as an attachment on the stack issue. Python's zip writes `/` paths, which macOS unzips correctly.
-2. Paul, in robot-loop on `main`: `python3 -m zipfile -e ~/Downloads/arm-runs-DATE.zip runs/arm/DATE`.
+1. Alastair, on the arm laptop in the robot-loop folder after a run: `python -m zipfile -c telemetry.zip runs\robot\telemetry`, then hands Paul the zip on a USB stick or as an attachment on the stack issue. Python's zip writes `/` paths, which macOS unzips correctly.
+2. Paul, in robot-loop on `main`: `python3 -m zipfile -e ~/Downloads/telemetry.zip runs/arm/DATE`.
 3. Publish it: `FNOX_AGE_KEY_FILE=~/.ssh/id_ed25519 fnox exec -- uv run python -m robot_loop.cmd.upload_bundles runs/arm/DATE/telemetry`. Each attempt lands in R2 under `raw/robot/<date>/<episode_id>/` with its manifest last, the Worker adds its rows, and Alloy gets its recording. Bundles already in R2 are skipped, so the whole folder can go up every time. If Alloy failed for any, `backfill_alloy --source robot --since DATE` sends them.
 4. Train on v0 from real attempts alone: `FNOX_AGE_KEY_FILE=~/.ssh/id_ed25519 fnox exec -- uv run python -m robot_loop.cmd.train --from r2 --source robot --base policies/v0.json --since START`, with START the first run to keep. Its `trained_on` must list only `r2:robot`. On later rounds, `--base` is the newest version trained this way.
 5. Open a pull request with the new `policies/vN.json`, after checking the number is free on `main` and in `gh pr list`, then name the version on the stack issue. The arm runs it only after it merges.
