@@ -1,13 +1,47 @@
 {
   "health": "ok",
-  "last_attempt": "2026-12-05T04:11:21Z",
-  "last_success": "2026-12-05T04:11:35Z",
+  "last_attempt": "2026-12-05T04:11:45Z",
+  "last_success": "2026-12-05T04:11:58Z",
   "error": null,
   "data": {
     "repo": "coopawhite/robot-loop",
     "main_sha": "ba8c146093e98c11577fed66bc13ca23ace0ac1a",
-    "collected_at": "2026-12-05T04:11:35Z",
+    "collected_at": "2026-12-05T04:11:58Z",
     "issues": [
+      {
+        "number": 43,
+        "title": "Sim stack batches to v1",
+        "kind": "Issue",
+        "url": "https://github.com/coopawhite/robot-loop/issues/43",
+        "author": "coopawhite",
+        "assignees": [
+          "coopawhite"
+        ],
+        "labels": [
+          "stream:sim"
+        ],
+        "state": "open",
+        "created_at": "2026-12-05T01:36:11Z",
+        "updated_at": "2026-12-05T04:11:27Z",
+        "closed_at": null,
+        "merged_at": null,
+        "summary": "@Hommus, this is the plan for getting stack batches running on Antioch and training v1. Main now has the cell and the stack batch (#23). **Status** - The one-cycle smoke run 17926dd1f0dc423cb1f307134f5b4766 ran clean. Version 0 picked a khaki brick and set it down seated, but the judge called it `dropped`, 13.2 mm from the stack spot. The hidden camera error is about 8 mm, so the cup grips off centre, and the 90° tur…",
+        "references": [
+          23,
+          28,
+          41
+        ],
+        "requested_mentions": [
+          "Hommus"
+        ],
+        "inferred_owners": [
+          {
+            "login": "Hommus",
+            "basis": "Author of referencing open PR #107",
+            "url": "https://github.com/coopawhite/robot-loop/pull/107"
+          }
+        ]
+      },
       {
         "number": 17,
         "title": "Stack fields in the episodes table, and training per kind and level",
@@ -80,40 +114,6 @@
         ],
         "requested_mentions": [],
         "inferred_owners": []
-      },
-      {
-        "number": 43,
-        "title": "Sim stack batches to v1",
-        "kind": "Issue",
-        "url": "https://github.com/coopawhite/robot-loop/issues/43",
-        "author": "coopawhite",
-        "assignees": [
-          "coopawhite"
-        ],
-        "labels": [
-          "stream:sim"
-        ],
-        "state": "open",
-        "created_at": "2026-12-05T01:36:11Z",
-        "updated_at": "2026-12-05T04:06:56Z",
-        "closed_at": null,
-        "merged_at": null,
-        "summary": "@Hommus, this is the plan for getting stack batches running on Antioch and training v1. Main now has the cell and the stack batch (#23). **Status** - The one-cycle smoke run 17926dd1f0dc423cb1f307134f5b4766 ran clean. Version 0 picked a khaki brick and set it down seated, but the judge called it `dropped`, 13.2 mm from the stack spot. The hidden camera error is about 8 mm, so the cup grips off centre, and the 90° tur…",
-        "references": [
-          23,
-          28,
-          41
-        ],
-        "requested_mentions": [
-          "Hommus"
-        ],
-        "inferred_owners": [
-          {
-            "login": "Hommus",
-            "basis": "Author of referencing open PR #107",
-            "url": "https://github.com/coopawhite/robot-loop/pull/107"
-          }
-        ]
       },
       {
         "number": 90,
@@ -218,7 +218,7 @@
         ],
         "state": "open",
         "created_at": "2026-12-05T01:54:20Z",
-        "updated_at": "2026-12-05T03:45:31Z",
+        "updated_at": "2026-12-05T04:11:29Z",
         "closed_at": null,
         "merged_at": null,
         "summary": "@micahvdk Cooper's Antioch login is busy with the sim loop. Please run stacking batches under your own login, so we get more sim data for training. ## Setup, once 1. Pull main. If you already have a local `antioch.yaml`, delete it first: the repo now commits one shared `antioch.yaml`, so every run lands in the team project. 2. Run `uv sync`, then `uv run antioch auth login` and `uv run antioch auth switch --org org_H…",
@@ -4631,6 +4631,24 @@
     "comments": [
       {
         "kind": "Issue/PR comment",
+        "number": 53,
+        "author": "micahvdk",
+        "url": "https://github.com/coopawhite/robot-loop/issues/53#issuecomment-7431651142",
+        "summary": "v5 eval passed in the shared robot-loop project (robot-loop · …d93202ad, org org_HnzN6KJUhcYpReO2). Ran from commit `8a6ced3`, which contains `a9eb9d6` (#118). Policy `policies/v5.json` (version 5). Published 90 bundles, 0 failed. Run `713061f376a148f1a316a7f16af15304` https://console.antioch.com/scenarios/713061f376a148f1a316a7f16af15304?org_id=org_HnzN6KJUhcYpReO2 Stack rate 3.3% (1 of 30 stack runs built the tower…",
+        "created_at": "2026-12-05T04:11:28Z",
+        "updated_at": "2026-12-05T04:11:28Z"
+      },
+      {
+        "kind": "Issue/PR comment",
+        "number": 43,
+        "author": "micahvdk",
+        "url": "https://github.com/coopawhite/robot-loop/issues/43#issuecomment-7431650864",
+        "summary": "v5 eval passed in the shared robot-loop project (robot-loop · …d93202ad, org org_HnzN6KJUhcYpReO2). Ran from commit `8a6ced3`, which contains `a9eb9d6` (#118). Policy `policies/v5.json` (version 5). Published 90 bundles, 0 failed. Run `713061f376a148f1a316a7f16af15304` https://console.antioch.com/scenarios/713061f376a148f1a316a7f16af15304?org_id=org_HnzN6KJUhcYpReO2 Stack rate 3.3% (1 of 30 stack runs built the tower…",
+        "created_at": "2026-12-05T04:11:27Z",
+        "updated_at": "2026-12-05T04:11:27Z"
+      },
+      {
+        "kind": "Issue/PR comment",
         "number": 142,
         "author": "Hommus",
         "url": "https://github.com/coopawhite/robot-loop/pull/142#issuecomment-7431646430",
@@ -5510,28 +5528,24 @@
         "summary": "Uploading the sim bundles to Alloy.",
         "created_at": "2026-12-05T03:11:08Z",
         "updated_at": "2026-12-05T03:11:08Z"
-      },
-      {
-        "kind": "Issue/PR comment",
-        "number": 106,
-        "author": "coopawhite",
-        "url": "https://github.com/coopawhite/robot-loop/pull/106#issuecomment-7430848224",
-        "summary": "This is #97, approved there, against main: #97 closed when its base branch was deleted after #84 merged. Since then it has main merged in, and the measurement test takes each shot's R[15] (`angle`) and accepts more than eight shots.",
-        "created_at": "2026-12-05T03:10:24Z",
-        "updated_at": "2026-12-05T03:10:24Z"
-      },
-      {
-        "kind": "Issue/PR comment",
-        "number": 17,
-        "author": "micahvdk",
-        "url": "https://github.com/coopawhite/robot-loop/issues/17#issuecomment-7430847076",
-        "summary": "Ack — rebuild matches R2: 725 distinct episodes, with `task`, `level` and `stack_id` on the new rows. #96 stays yours. I'll get the sim episodes into Alloy.",
-        "created_at": "2026-12-05T03:10:19Z",
-        "updated_at": "2026-12-05T03:10:19Z"
       }
     ],
-    "comment_count": 364,
+    "comment_count": 366,
     "activity": [
+      {
+        "kind": "Issue/PR comment",
+        "author": "micahvdk",
+        "timestamp": "2026-12-05T04:11:28Z",
+        "summary": "v5 eval passed in the shared robot-loop project (robot-loop · …d93202ad, org org_HnzN6KJUhcYpReO2). Ran from commit `8a6ced3`, which contains `a9eb9d6` (#118). Policy `policies/v5.json` (version 5). Published 90 bundles, 0 failed. Run `713061f376a148f1a316a7f16af15304` https://console.antioch.com/scenarios/713061f376a148f1a316a7f16af15304?org_id=org_HnzN6KJUhcYpReO2 Stack rate 3.3% (1 of 30 stack runs built the tower…",
+        "url": "https://github.com/coopawhite/robot-loop/issues/53#issuecomment-7431651142"
+      },
+      {
+        "kind": "Issue/PR comment",
+        "author": "micahvdk",
+        "timestamp": "2026-12-05T04:11:27Z",
+        "summary": "v5 eval passed in the shared robot-loop project (robot-loop · …d93202ad, org org_HnzN6KJUhcYpReO2). Ran from commit `8a6ced3`, which contains `a9eb9d6` (#118). Policy `policies/v5.json` (version 5). Published 90 bundles, 0 failed. Run `713061f376a148f1a316a7f16af15304` https://console.antioch.com/scenarios/713061f376a148f1a316a7f16af15304?org_id=org_HnzN6KJUhcYpReO2 Stack rate 3.3% (1 of 30 stack runs built the tower…",
+        "url": "https://github.com/coopawhite/robot-loop/issues/43#issuecomment-7431650864"
+      },
       {
         "kind": "Issue/PR comment",
         "author": "Hommus",
@@ -6217,20 +6231,6 @@
         "timestamp": "2026-12-05T03:24:58Z",
         "summary": "@apilley1 The real arm is running stack steps now, so two small changes to `RobotBody.move` and the plan will land on main before the guard. They come from robot-stack, on a PR with `needs-review`: 1. The grip press comes from `grip_press_mm` in `calibration/robot.json`. The first step was not_lifted at 5 mm. 2. `RobotBody.move` sends `flange_for(...)`, which applies the 4.5 mm cup offset from #36. When you merge mai…",
         "url": "https://github.com/coopawhite/robot-loop/issues/73#issuecomment-7431040518"
-      },
-      {
-        "kind": "PR opened",
-        "author": "coopawhite",
-        "timestamp": "2026-12-05T03:24:41Z",
-        "summary": "#114 docs: v4 trained before #84 and #95",
-        "url": "https://github.com/coopawhite/robot-loop/pull/114"
-      },
-      {
-        "kind": "Issue/PR comment",
-        "author": "coopawhite",
-        "timestamp": "2026-12-05T03:24:31Z",
-        "summary": "`look` on main (`a72fcea`) found all four bricks on the free spots, two `khaki_tall_2x4` and two `yellow_2x4`, so the one-brick look came from the older code. Across the step, `look` placed the unmoved khaki brick at (-347, 454) before and (-346.7, 453.4) after, which is within 0.7 mm between two looks. The step failed at the grip, not in vision.",
-        "url": "https://github.com/coopawhite/robot-loop/issues/83#issuecomment-7431034901"
       }
     ],
     "overlaps": [
@@ -8165,10 +8165,10 @@
         "phases": "Verify data contract → integrate storage/learner → compare evaluations; merge alone is insufficient.",
         "state": "Open issues remain",
         "issues": [
+          43,
           17,
           145,
           144,
-          43,
           90,
           54,
           99,
