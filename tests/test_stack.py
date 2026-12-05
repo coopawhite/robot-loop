@@ -405,6 +405,20 @@ def test_the_cell_check_says_in_plain_words_what_stops_a_run_starting(task, seen
     assert cell.problems(seen, tower, task) == problems
 
 
+@pytest.mark.parametrize(
+    ("task", "seen", "unsafe"),
+    [
+        ("stack", [*SET_UP[:3], brick(YELLOW, -180, 450, 38.4)], ["Something is on the stack spot: yellow_2x4 at (-180, 450)"]),
+        ("stack", SET_UP[:2], []),
+        ("stack", [*SET_UP[:3], brick(YELLOW, 150, 300, 38.4)], []),
+        ("unstack", top_of(stack.ORDER[:3]), []),
+    ],
+)
+def test_an_unattended_run_starts_unless_something_is_on_the_stack_spot_before_a_stack_run(task, seen, unsafe):
+    tower = stack.Tower(stack.ORDER, SPOT, FREE, KINDS, sheet=SHEET)
+    assert cell.unsafe(seen, tower, task) == unsafe
+
+
 LAYOUT_SPOTS = (Target(-54.0, 333.0, 0), Target(-357.0, 514.0, 90), Target(-189.5, 514.0, 90), Target(-22.0, 514.0, 90))
 LAYOUT_SHEET = ((32.3, 585.3), (-387.7, 585.3), (-387.7, 288.3), (32.3, 288.3))
 LAYOUT_BOX = ((-505, 185), (125, 185), (125, 695), (-505, 695))
