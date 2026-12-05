@@ -7,7 +7,7 @@ from datetime import UTC, datetime
 
 from robot_loop.domain.judge import judge
 from robot_loop.domain.model import Block, Correction, Episode, Target
-from robot_loop.domain.moves import carry_height, explore, plan
+from robot_loop.domain.moves import carry_height, explore, parked, plan
 from robot_loop.domain.policy import Policy
 from robot_loop.ports import Body
 
@@ -22,9 +22,16 @@ def place_for(policy: Policy, kind: str, task: str, level: int) -> Correction:
 
 
 def moves_for(
-    policy: Policy, block: Block, target: Target, pick: Correction, place: Correction, height: float, others: list[Block]
+    policy: Policy,
+    block: Block,
+    target: Target,
+    pick: Correction,
+    place: Correction,
+    height: float,
+    others: list[Block],
+    park: tuple[float, float, float] | None = None,
 ) -> list[tuple]:
-    return plan(
+    moves = plan(
         block,
         target,
         height,
@@ -34,6 +41,7 @@ def moves_for(
         carry_height(block, others, target.surface, height),
         policy.seat_mm,
     )
+    return parked(moves, park)
 
 
 def planned(
@@ -46,13 +54,14 @@ def planned(
     level: int = 0,
     others: tuple[Block, ...] = (),
     task: str = "place",
+    park: tuple[float, float, float] | None = None,
 ) -> tuple[Correction, list[tuple]]:
     """The pick correction and moves `attempt` will use, found by replaying its random draw on a copy of the generator."""
     probe = random.Random()
     probe.setstate(rng.getstate())
     c = explore(policy.correction(block), explore_mm, probe)
     place = place_for(policy, block.kind, task, level)
-    return c, moves_for(policy, block, target, c, place, block.top if height is None else height, list(others))
+    return c, moves_for(policy, block, target, c, place, block.top if height is None else height, list(others), park)
 
 
 def attempt(
@@ -70,6 +79,7 @@ def attempt(
     level: int = 0,
     task: str = "place",
     stack_id: str = "",
+    park: tuple[float, float, float] | None = None,
 ) -> Episode:
     """`height` is the block's body height, which is its top when it stands on the plate."""
     rng = rng or random.Random()
@@ -79,7 +89,7 @@ def attempt(
     place = place_for(policy, block.kind, task, level)
     before = body.snapshot()
     moves, outcome = [], None
-    for step in moves_for(policy, block, target, correction, place, height, list(others)):
+    for step in moves_for(policy, block, target, correction, place, height, list(others), park):
         sent_at = now()
         answer = body.move(*step)
         moves.append({"to": [round(v, 2) for v in step], "answer": answer, "sent_at": sent_at, "done_at": now(),

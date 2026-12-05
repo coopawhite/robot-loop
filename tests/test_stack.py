@@ -16,6 +16,7 @@ from robot_loop.domain.moves import (
     CUP_OFF,
     carry_height,
     grip_height,
+    parked,
     place_height,
     plan,
 )
@@ -204,9 +205,18 @@ def test_plan_turns_the_wrist_by_half_a_turn_to_stay_within_90_degrees(seen, cor
     assert [m[4] for m in moves] == pytest.approx([angle] * len(moves))
 
 
-@pytest.mark.parametrize(("press", "seat", "pushes"), [(0.0, 0.0, []), (0.0, 2.0, [190.0]), (4.0, 2.0, [186.0])])
-def test_plan_pushes_the_placed_brick_below_where_it_let_go_only_when_the_policy_seats(press, seat, pushes):
-    target, place = Target(-200, 440, surface=153.6), Correction(press=press)
+@pytest.mark.parametrize(
+    ("surface", "press", "seat", "pushes"),
+    [
+        (0.0, 0.0, 0.0, []),
+        (0.0, 0.0, 2.0, [36.4]),
+        (153.6, 0.0, 0.0, [192.0]),
+        (153.6, 0.0, 2.0, [190.0]),
+        (153.6, 4.0, 2.0, [186.0]),
+    ],
+)
+def test_plan_pushes_the_placed_brick_seat_below_its_place_height_when_dropped_or_seated(surface, press, seat, pushes):
+    target, place = Target(-200, 440, surface=surface), Correction(press=press)
     moves = plan(brick(YELLOW, 0, 280, 38.4), target, 38.4, Correction(), place, 50, 230, seat)
     let_go = [m[3] for m in moves].index(CUP_LET_GO)
     after = moves[let_go + 1:-1]
@@ -234,3 +244,12 @@ def test_an_unstack_step_places_with_the_level_0_correction_and_keeps_its_level(
     assert let_go[:3] == (pytest.approx(0.0), pytest.approx(280.0), pytest.approx(38.4))
     ep = attempt(Still(), policy, top, free, "fake", height=38.4, level=3, task="unstack")
     assert (ep.place, ep.level) == (Correction(), 3)
+
+
+@pytest.mark.parametrize(
+    ("park", "last"),
+    [(None, None), ((100.0, 650.0, 280.0), (100.0, 650.0, 280.0, CUP_OFF, 30.0)), ((100.0, 650.0, 50.0), (100.0, 650.0, 120.0, CUP_OFF, 30.0))],
+)
+def test_the_empty_cup_parks_no_lower_than_it_left_the_target(park, last):
+    moves = [(0.0, 280.0, 120.0, CUP_LET_GO, 30.0), (0.0, 280.0, 120.0, CUP_OFF, 30.0)]
+    assert parked(moves, park) == (moves if park is None else [*moves, last])

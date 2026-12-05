@@ -1,6 +1,6 @@
 # TOUCH v2: suction (R[14]) and wrist angle (R[15])
 
-**On the robot since 5 Dec 2026, 01:40, read back 40/40.** Suction is RO[3], blow-off RO[2]. Lines 4-7 use the box for the A3 sheet beside the robot (X -505..105, Y 185..695). PR[21] = (-189.485, 473.568, -74.717, -180, 0, 39.125), tool 1, frame 0.
+**On the robot since 5 Dec 2026, 01:40, read back 40/40.** Suction is RO[3], blow-off RO[2]. Lines 4-7 use the box for the A3 sheet beside the robot (X -510..160, Y 150..745), and line 9 limits R[13] to 500 mm; changed on the pendant and read back 40/40 at 12:06 on 5 Dec. PR[21] = (-189.485, 473.568, -74.717, -180, 0, 39.125), tool 1, frame 0.
 
 For Friday night, 4 December 2026. Adds the two registers the team's plan uses (`move(x, y, height, cup, angle)`).
 Nothing here is tested on the robot yet. Read the program back from the laptop after typing it (step 6).
@@ -26,12 +26,12 @@ New lines are marked `NEW`. Everything else is TOUCH as read back on 2 December.
   1:  R[10]=0
   2:  LBL[1]
   3:  WAIT R[10]=1
-  4:  IF R[11]<(-505),JMP LBL[90]
-  5:  IF R[11]>105,JMP LBL[90]
-  6:  IF R[12]<185,JMP LBL[90]
-  7:  IF R[12]>695,JMP LBL[90]
+  4:  IF R[11]<(-510),JMP LBL[90]
+  5:  IF R[11]>160,JMP LBL[90]
+  6:  IF R[12]<150,JMP LBL[90]
+  7:  IF R[12]>745,JMP LBL[90]
   8:  IF R[13]<0,JMP LBL[90]
-  9:  IF R[13]>150,JMP LBL[90]
+  9:  IF R[13]>500,JMP LBL[90]
  10:  IF R[14]<0,JMP LBL[90]                 NEW  cup code 0..2 only
  11:  IF R[14]>2,JMP LBL[90]                 NEW
  12:  IF R[15]<(-90),JMP LBL[90]             NEW  wrist turn at most a quarter turn each way

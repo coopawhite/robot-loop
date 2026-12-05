@@ -44,7 +44,7 @@ Unpack the code: `tar -xf code/robot_lab_code_2026-12-05.tar.xz -C some_folder`.
 | Sheet in world | `robot.json`: sheet_to_world x 20.98, y 588.15, rotation 179.938° (robot-loop convention: origin bottom-left, x right, y up). The marker 0 centre lands at world (-26.8, 342.2) | Measured, 7 touches |
 | Tool | Controller tool 1 is the **flange**. The cup tip is 250.283 mm below it | Measured. The older Antioch build and `hackathon_cell.json` say 245; use 250.3 |
 | PR[21] | Flange (-189.485, 473.568, -74.717, W -180, P 0, R 39.125), cup tip on the sheet | Read from the robot |
-| Reach box (TOUCH2) | X -505 to 105, Y 185 to 695, height 0 to 150 mm above PR[21], wrist ±90° | On the controller; it refuses anything outside |
+| Reach box (TOUCH2) | X -510 to 160, Y 150 to 745, height 0 to 500 mm above PR[21], wrist ±90° | On the controller, read back 12:06 5 Dec; it refuses anything outside. Coarse: by the reach model about 620 mm is reachable at the sheet centre and at least 500 mm across the A3 sheet, but only about 320 mm at X -450, Y 690 near the cart handle, and an unreachable target gives MOTN-018 and no motion. The 300 mm hover clearance to the cameras and light frame is not checked yet |
 | Camera A | World (44.7, 726.4, 458.0) mm, about 783 mm above the sheet, 61° down | Measured 10:48, 1.12 px reprojection |
 | Camera B | World (-421.0, 720.1, 472.6) mm, about 798 mm above the sheet, 61° down | Measured 10:48, 1.03 px |
 | Intrinsics | 1920x1080, fx about 1400 px (horizontal FOV about 69°) | **Estimate**; no checkerboard yet |

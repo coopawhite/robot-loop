@@ -224,7 +224,7 @@ uv run --env-file .env python -m robot_loop.cmd.query \
 <div class="wrap">
 <h2>Four rules everyone keeps</h2>
 <div class="rules">
-<div class="rule stop"><h3>Only Alastair moves the arm</h3><p>Write and test against the pretend controller, then hand working code to him. No agent ever talks to the real controller.</p></div>
+<div class="rule stop"><h3>Only Alastair moves the arm</h3><p>Write and test against the pretend controller, then hand working code to him. No agent but Alastair's own Claude at the arm laptop, when he asks it to, talks to the real controller.</p></div>
 <div class="rule stop"><h3>Ask Cooper before Antioch</h3><p>The simulator runs under his login, one session at a time, and the organisers watch it. Release a session as soon as you finish.</p></div>
 <div class="rule"><h3>Keys stay in .env</h3><p>Never commit or print <code>.env</code>, <code>antioch.yaml</code> or any key, and never put R2 keys in Antioch's shared secrets.</p></div>
 <div class="rule"><h3>Changes land as pull requests</h3><p>Branch from <code>main</code>, keep <code>uv run pytest -q</code> and <code>uv run ruff check .</code> green, then open, approve and squash-merge a pull request with a Conventional Commit title.</p></div>

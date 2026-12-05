@@ -1,6 +1,6 @@
 # Telemetry pipeline
 
-Every finished attempt is published once, as a bundle in R2, and Cloudflare turns it into tables and an AI review. The domain only calls `publish_telemetry`; everything after the upload runs in Cloudflare.
+Every finished attempt is published as a bundle in R2, and Cloudflare turns it into tables and an AI review. When `ALLOY_API_KEY` is set, the same attempt's recording is also pushed to Alloy Storage. Each sink receives the whole bundle on its own, and the attempt is saved locally when any remote sink fails. The domain only calls `publish_telemetry`; everything after the upload runs in Cloudflare and Alloy.
 
 ```text
 body finishes an attempt
@@ -14,7 +14,7 @@ body finishes an attempt
   -> agents and the trainer query with Basin SQL
 ```
 
-Alloy reads the same `raw/` bundles through its own bucket import, beside the Worker. [query.md](query.md) covers both readers.
+Alloy receives `episode.mcap` and `metadata.json` (the episode row) at path `robot-loop/<episode_id>`, under `uploads/sdk-uploads/`, through the Storage SDK. Pictures stay in R2. [query.md](query.md) covers both readers.
 
 ## The bundle
 
@@ -49,6 +49,7 @@ The Worker sends a failed attempt's prompt and its after picture to the vision m
 | Who | Needs | Where it lives |
 |---|---|---|
 | Laptops and Alastair's robot laptop | R2 access key for the bucket | `.env`, never committed; see `.env.example` |
+| Laptops and Alastair's robot laptop | Alloy API key, when attempts should also land in Alloy | `ALLOY_API_KEY` in `.env`, never committed; see `.env.example` |
 | Antioch scenarios | nothing; a batch saves its bundles as the run's artifact and `robot_loop/cmd/sync_sim.py` uploads them from a laptop | the laptop's `.env` |
 | The Worker | nothing; it uses its R2, AI and stream bindings | `pipeline/wrangler.jsonc` |
 | Agents querying tables | a token with Basin SQL read, Basin Catalog read and R2 read | `WRANGLER_BASIN_SQL_AUTH_TOKEN` in `.env` |

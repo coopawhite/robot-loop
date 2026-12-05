@@ -4,6 +4,7 @@ version = "0.1.0"
 description = "Pick-and-place learning loop for the FANUC LR Mate, on the real arm and in Antioch"
 requires-python = ">=3.12,<3.13"
 dependencies = [
+    "alloy-sdk>=0.1.5",
     "antioch-sim[isaac-sim]==0.5.748",
     "boto3>=1.35",
     "mcap>=1.2",

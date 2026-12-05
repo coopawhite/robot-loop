@@ -7,7 +7,7 @@ description: Use when Alastair wants to run attended or manual tests on the real
 
 In an attended run, the arm waits for Alastair's `yes` before every attempt, and he confirms or corrects the judged outcome after it. Use this to check a new policy, new code or a new calibration before any unattended run.
 
-**You never start the arm.** Prepare everything, then give Alastair the exact command to paste into his own terminal. He runs it with the e-stop in reach. Never run `robot_loop.cmd.run_robot` with the controller's address yourself.
+**You start the arm only when Alastair asks you to in this session**, with the controller in T1 and Alastair at the pendant holding the deadman and the e-stop in reach; then you may run the command below and read the controller yourself. Otherwise prepare everything and give him the exact command to paste into his own terminal.
 
 ## Before the run
 
