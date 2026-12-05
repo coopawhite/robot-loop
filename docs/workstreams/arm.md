@@ -8,12 +8,13 @@ The real arm builds towers with the same command and policy file as the sim, and
 
 ## Steps
 
-1. Fill in the controller, sheet and stack sections of https://robot-loop-plan.cooperjwhite0.workers.dev/measure, and the suction test for each block.
-2. Turn off autofocus and auto exposure on the three C920s, and fix their focus.
-3. Write `calibration/robot.json` from the form with `uv run --env-file .env python -m robot_loop.cmd.measurements`. It needs `"z": -330.0` under `sheet_to_world`, or the plate height the form records.
-4. Run the `camera_pose` command for each camera, then check `look` against a block put on a marked spot.
-5. Start with single picks of each block, attended, before the stack task lands.
-6. Run one attended stack, then unattended stack and unstack runs while the learning stream trains new versions.
+1. Raise the TOUCH2 height limit so the arm can reach over a four-brick tower, which is 153.6 mm tall. First, at T1 and low override, jog the cup to 250 mm above the sheet over the stack spot, and check that the arm reaches it and that the cup and a held brick clear the cameras and the light frame. Then back up to USB, change the constant on line 9 of TOUCH2 (`IF R[13]>150,JMP LBL[90]`) to the checked height, and read the program back from the laptop as in `vendor/lr_mate_starter/event_2026-12-05/robot/TOUCH_V2.md`. Put the same height in that listing, in `calibration/robot.json` and in the team chat, so the sim matches.
+2. Fill in the controller, sheet and stack sections of https://robot-loop-plan.cooperjwhite0.workers.dev/measure, and the suction test for each block.
+3. Turn off autofocus and auto exposure on the three C920s, and fix their focus.
+4. Copy the measured `vendor/lr_mate_starter/event_2026-12-05/calibration/robot.json` to `calibration/robot.json`, add `"z": -325.0` under `sheet_to_world` for the sheet surface, and set the height limit to the new TOUCH2 value.
+5. Run the `camera_pose` command for each camera, then check `look` against a block put on a marked spot.
+6. Start with single picks of each block, attended, before the stack task lands.
+7. Run one attended stack, then unattended stack and unstack runs while the learning stream trains new versions.
 
 ## Owns
 
