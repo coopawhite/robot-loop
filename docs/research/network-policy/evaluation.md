@@ -29,3 +29,24 @@ The servo regime injects an 8–12 mm directional bias. The v9 table was fitted 
 The live look pipeline's modeled error is about 1.3 mm, whereas servo-trained policies learn to cancel a larger directional offset. The network observes the source object's type, planar position and orientation, plus stack level for placement. Its placement observation has no measured pose of the receiving brick, grip offset, or seating feedback. Simulated suction and stud contact also differ from physical seating.
 
 Keep v0 for the arm. Before any future candidate, Alastair should verify held-out real residuals by object and pose, suction seal and seating outcomes. Use real attempts to fit any residual correction against the observed receiving pose and distinguish lift from seating labels. If a success head is later evaluated, count abstentions as incomplete cycles and report coverage alongside completion. The current experiment used recorded simulation results only.
+
+## Checkpoint audit and held-out alignment probe
+
+The 22/30 versus 2/30 look result applies specifically to the seed-4 look-trained artifact from training run `a02f5989`, loaded as `policies/rl-look-seed4/v1.json` in evaluation `16f0c1db`. The committed v4 and v8 came from servo training runs `d23a3c34` and `bfdb47fa`. Their historical full-tower measurements above used servo bias. In those records `json_v4` denotes the v4 network because the table-list loader dispatches network metadata to the checkpoint loader.
+
+Run `PYTHONPATH=. uv run python docs/research/network-policy/probe.py` from the branch root with PyTorch installed. A fixed half-strength ablation scales the final pick layer of v8 by one half before action bounding. The place head retains its weights. Each camera regime uses the same 256 held-out source layouts, seeds 157000–157255, and every policy receives identical observations within a regime. The metric is corrected XY within a diagnostic 5 mm radius. It omits suction, orientation-dependent grip, retries and seating. Counts and 95% Wilson intervals follow.
+
+| Camera | v0 | v4 | v8 | v10 | Half-pick v8 |
+|---|---|---|---|---|---|
+| Look | 256/256 (98.5–100.0%) | 19/256 (4.8–11.3%) | 2/256 (0.2–2.8%) | 25/256 (6.7–14.0%) | 107/256 (35.9–47.9%) |
+| Servo | 1/256 (0.1–2.2%) | 96/256 (31.8–43.6%) | 116/256 (39.3–51.4%) | 0/256 (0.0–1.5%) | 87/256 (28.5–40.0%) |
+
+Half strength improves alignment over v8 under look noise and loses alignment under servo bias. These paired inputs establish a trade-off in XY accuracy. Stack completion requires the following full simulation.
+
+After the coordinator grants a slot, stage the derived checkpoint locally with the probe's `--stage` option. From the same checkout, run the following once per camera regime, setting SESSION_ID to the allocated session. Each row evaluates v0, table v10, networks v4 and v8, and the half-pick variant on the same cycle seeds. Read `stack_rate`, `stack_runs` and the `stack@` entries of `placed_by_level` per policy. Report Wilson intervals per regime and retain the artifacts for cycle-paired analysis. No simulator job has been submitted for this probe.
+
+```bash
+PYTHONPATH=. UV_FROZEN=1 uv run python docs/research/network-policy/probe.py --stage
+UV_FROZEN=1 uv run antioch scenario run rl_stack_eval --rows '[{"seed":157,"cycles":30,"camera":"look","policy":"sim/issue157/half.json","tables":"policies/v10.json,policies/v4.json,policies/v8.json"}]' --no-stream --timeout 75m --session "$SESSION_ID"
+UV_FROZEN=1 uv run antioch scenario run rl_stack_eval --rows '[{"seed":157,"cycles":30,"camera":"servo","policy":"sim/issue157/half.json","tables":"policies/v10.json,policies/v4.json,policies/v8.json"}]' --no-stream --timeout 75m --session "$SESSION_ID"
+```
