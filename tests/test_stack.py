@@ -164,6 +164,17 @@ def test_place_training_presses_harder_when_blocks_sit_high(outcomes, press):
     assert train(eps, Policy(0)).place(YELLOW, 2).press == press
 
 
+def test_bricks_that_landed_off_the_studs_never_raise_the_press():
+    eps = [stacked("placed", (0.5, -0.5)) for _ in range(3)] + [stacked("not_seated", (8.0, 0.0)) for _ in range(3)]
+    assert train(eps, Policy(0)).place(YELLOW, 2).press == 0.0
+
+
+def test_press_stops_at_its_cap():
+    eps = [stacked("not_seated", (0.0, 0.0)) for _ in range(3)]
+    old = Policy(0, {f"{YELLOW}@2": Correction(press=2.0)})
+    assert train(eps, old).place(YELLOW, 2).press == 2.0
+
+
 @pytest.mark.parametrize("outcome", ["placed", "not_lifted", "dropped", "move_failed"])
 def test_place_training_never_learns_from_the_brick_underneath(outcome):
     target = Target(-200, 440, surface=76.8)

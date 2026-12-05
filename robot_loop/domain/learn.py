@@ -19,7 +19,8 @@ LANDED_MM = 15.0
 LANDED_OUTCOMES = ("placed", "not_seated")
 NOT_SEATED_SHARE = 0.2
 PRESS_STEP_MM = 1.0
-MAX_PRESS_MM = 6.0  # less than the 6.8 mm studs
+MAX_PRESS_MM = 2.0
+ALIGNED_MM = 3.0  # a brick this close to its target meets the studs below it
 
 
 def weighted_mean(pairs: list[tuple[float, float]]) -> float:
@@ -105,7 +106,9 @@ def landing_error(ep: Episode) -> tuple[float, float] | None:
 
 
 def train_places(episodes, old: Policy, weight) -> dict[str, Correction]:
-    """Per kind@level, the place correction that cancels the mean landing error, pressing harder when blocks sit high."""
+    """Per kind@level, the place correction that cancels the mean landing error.
+
+    Press grows when bricks that landed over the studs still sit high; a brick that landed off them sits high at any press."""
     landed = defaultdict(list)
     for ep in episodes:
         error = landing_error(ep)
@@ -115,7 +118,8 @@ def train_places(episodes, old: Policy, weight) -> dict[str, Correction]:
     for (kind, level), steps in landed.items():
         if len(steps) < MIN_SUCCESSES:
             continue
-        high = sum(ep.outcome == "not_seated" for ep, _, _ in steps) / len(steps)
+        aligned = [ep for ep, e, _ in steps if math.hypot(*e) <= ALIGNED_MM]
+        high = sum(ep.outcome == "not_seated" for ep in aligned) / len(aligned) if aligned else 0.0
         press = old.place(kind, level).press
         out[f"{kind}@{level}"] = Correction(
             weighted_mean([(ep.place.dx - e[0], w) for ep, e, w in steps]),
