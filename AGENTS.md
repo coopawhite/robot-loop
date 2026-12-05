@@ -117,7 +117,7 @@ uv run python -m robot_loop.cmd.sync_sim RUN_ID
 
 `lrmate_cell_check` must pass before a batch is worth running. `lrmate_batch` saves its bundles in the run's `bundles.tar.gz`, and `sync_sim` takes the `RUN_ID` of that run, uploads the bundles to R2 and each completed batch to Alloy when `ALLOY_API_KEY` is set, and keeps the episode rows in `runs/sim/`. `--set camera=real` hides the real arm's measured camera error from `cell/noise_model.json` in place of the seeded one. `sim/AGENTS.md` lists the scenarios, and `docs/specs/sim.md` lists their checks.
 
-The network policy trains and is evaluated in the sim too. `rl_train` saves `v1.pt` and `v1.json` as the run's artifacts, and `rl_stack_eval` compares version 0 with that policy on the full arm. `sim/AGENTS.md` gives their parameters and how to fetch the files.
+The network policy trains and is evaluated in the sim too. `rl_feedback_eval` compares graded and binary training on matched one-step cases. `rl_train` saves `v1.pt` and `v1.json` as the run's artifacts, and `rl_stack_eval` compares version 0 with that policy on the full arm. `sim/AGENTS.md` gives their parameters and how to fetch the files.
 
 ```bash
 uv run antioch scenario run rl_train --set episodes=3000 --set seed=1 --timeout 1h --no-stream --session SESSION_ID

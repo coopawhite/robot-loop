@@ -227,3 +227,139 @@ def rl_stack_eval(
     run.add_artifact(
         archive, name="bundles.tar.gz", description="Each version's telemetry bundles, with their pictures, and episode rows"
     )
+
+
+def paired_completion(after: list[bool], before: list[bool]) -> dict:
+    """Estimate the net gain using matched wins and losses."""
+    from math import sqrt
+    from statistics import NormalDist
+
+    pairs = list(zip(after, before, strict=True))
+    total = len(pairs)
+    wins = sum(a and not b for a, b in pairs)
+    losses = sum(b and not a for a, b in pairs)
+    # Two 97.5% Wilson intervals give a Bonferroni-adjusted interval for the difference.
+    z = NormalDist().inv_cdf(0.9875)
+
+    def wilson(count):
+        fraction = count / total
+        scale = 1 + z**2 / total
+        center = (fraction + z**2 / (2 * total)) / scale
+        half = (
+            z * sqrt(fraction * (1 - fraction) / total + z**2 / (4 * total**2)) / scale
+        )
+        return max(0.0, center - half), min(1.0, center + half)
+
+    win_low, win_high = wilson(wins)
+    loss_low, loss_high = wilson(losses)
+    return {
+        "wins": wins,
+        "losses": losses,
+        "n": total,
+        "gain": (wins - losses) / total,
+        "gain_interval_95": [win_low - loss_high, win_high - loss_low],
+    }
+
+
+@antioch.scenario(tags=["lrmate", "rl"], capture=False, config=CONFIG)
+def rl_feedback_eval(
+    run: antioch.ScenarioRun,
+    seed: int = 23,
+    episodes: int = antioch.param(512, ge=64, le=20000),
+    development: int = antioch.param(96, ge=1, le=2000),
+    holdout: int = antioch.param(192, ge=1, le=5000),
+) -> None:
+    """Compare the current shaped learner and binary training on matched stack steps."""
+    import json
+    import random
+    from pathlib import Path
+
+    import torch
+
+    from robot_loop.adapters import net_policy
+    from robot_loop.adapters.isaac.fast import FastStack, camera
+    from robot_loop.adapters.robot import calibration
+    from robot_loop.application.train_bandit import train
+    from robot_loop.domain.bandit import ACTIONS
+
+    out = Path("outputs/feedback-eval") / run.scenario_run_id
+    out.mkdir(parents=True, exist_ok=True)
+    cal = calibration.load("calibration/robot.json")
+    bias, noise = camera("servo")
+    body = build(out / "shots", seed=seed)
+    body.noise_mm = noise
+    env = FastStack(body, cal.stack, cal.targets, random.Random(seed), bias=bias)
+    learners = {}
+    rows = []
+
+    def zero(_observation):
+        return [0.0] * ACTIONS
+
+    def step(act, mode, phase, index):
+        phase_seed = {"train": 0, "development": 1, "holdout": 2}[phase]
+        case_seed = seed * 1_000_000 + phase_seed * 100_000 + index
+        env.rng = random.Random(case_seed)
+        body.rng = random.Random(case_seed + 50_000)
+        row = env.episode(act, tower_act=zero)
+        passed = row["outcome"] == "placed"
+        recorded = {
+            **row,
+            "case_seed": case_seed,
+            "phase": phase,
+            "mode": mode,
+            "passed": passed,
+        }
+        rows.append(recorded)
+        return {**row, "reward": float(passed)} if mode == "binary" else row
+
+    for mode in ("binary", "current"):
+        torch.manual_seed(seed)
+        learner = learners[mode] = net_policy.Learner(seed=seed)
+        indices = iter(range(episodes))
+        train(
+            lambda act, mode=mode, indices=indices: step(
+                act, mode, "train", next(indices)
+            ),
+            learner.act,
+            learner.learn,
+            episodes,
+            64,
+            cancelled=run.raise_if_cancelled,
+        )
+
+    def evaluate(mode, phase, count):
+        act = zero if mode == "v0" else learners[mode].net.mean
+        outcomes = []
+        for index in range(count):
+            run.raise_if_cancelled()
+            outcomes.append(step(act, mode, phase, index)["outcome"] == "placed")
+        return outcomes
+
+    development_counts = {
+        mode: sum(evaluate(mode, "development", development)) for mode in learners
+    }
+    selected = max(learners, key=development_counts.__getitem__)
+    test = {mode: evaluate(mode, "holdout", holdout) for mode in ("v0", *learners)}
+
+    selected_vs_current = paired_completion(test[selected], test["current"])
+
+    run.add_results(
+        {
+            "development": development_counts,
+            "selected": selected,
+            "training_episodes_per_arm": episodes,
+            "holdout_placed": {mode: sum(outcomes) for mode, outcomes in test.items()},
+            "holdout_n_per_arm": holdout,
+            "current_vs_binary": paired_completion(test["current"], test["binary"]),
+            "selected_vs_current": selected_vs_current,
+            "holdout_improvement_supported": selected_vs_current["gain_interval_95"][0]
+            > 0,
+        }
+    )
+    path = out / "episodes.jsonl"
+    path.write_text("".join(json.dumps(row) + "\n" for row in rows))
+    run.add_artifact(
+        path,
+        name=path.name,
+        description="Training and matched development and holdout rows",
+    )

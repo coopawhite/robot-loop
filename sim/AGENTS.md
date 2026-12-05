@@ -12,6 +12,7 @@ Run one from the repo root with `uv run antioch scenario run NAME --no-stream`, 
 | `lrmate_pick_place` | Checks that suction picks a brick and places it, and that a cup landing outside the cup room does not lift |
 | `lrmate_batch` | Runs a batch of attempts: `--set task=place` for single bricks, `--set task=stack` for stack runs each followed by an unstack run; other options are `attempts`, `seed`, `explore_mm`, `speed`, `policy` and `camera` (`seeded`, the default, for a hidden error of 8 to 12 mm, or `real` for the real arm's measured camera error and look noise) |
 | `rl_train` | Trains the network policy on fast one-step stack episodes and tests it against version 0; see below |
+| `rl_feedback_eval` | Compares the current graded reward with binary-only training on matched one-step stack cases |
 | `rl_stack_eval` | Runs the full arm through stack cycles with version 0 and with a network policy, each cycle from the same layout and camera error; see below |
 
 `expected_poses.json` holds the joint poses and where the URDF puts the flange and cup. `scripts/make_expected_poses.py` writes it.
