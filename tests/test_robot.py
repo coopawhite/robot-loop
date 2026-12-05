@@ -1065,3 +1065,20 @@ def test_a_move_the_controller_refuses_answers_with_its_code(controller):
 )
 def test_a_rejected_move_of_any_kind_is_a_move_rejected_cause(answers, cause):
     assert robot_run.cause_for([{"answer": a} for a in answers]) == cause
+
+
+@pytest.mark.parametrize(
+    ("turns", "cup", "lands"),
+    [(False, 0.0, (97.0, 100.0)), (True, 0.0, (100.0, 97.0)), (True, 2.0, (100.0, 97.0)), (True, 20.0, None)],
+)
+def test_a_held_brick_lands_where_the_wrist_turn_carries_it_and_a_cup_off_its_offset_can_miss(turns, cup, lands):
+    from robot_loop.adapters.fake.world import World
+    from robot_loop.domain.moves import CUP_GRIP
+
+    kind = next(k for k in block_file.load().values() if 5.0 < k.cup_room < 23.0)
+    world = World(blocks=[Block(kind.colour, kind.name, 0.0, 0.0, 0.0, kind.height)], turns=turns, cup=(cup, 0.0))
+    world.kinds = {kind.name: kind}
+    world.arrived(3.0, 0.0, kind.height - 5, CUP_GRIP, 0.0)
+    world.arrived(100.0, 100.0, kind.height + 50, CUP_GRIP, 90.0)
+    held = (round(world.blocks[0].x, 6) + 0.0, round(world.blocks[0].y, 6) + 0.0) if world.held == 0 else None
+    assert held == lands

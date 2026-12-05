@@ -7,7 +7,7 @@ One module or folder per outside thing. Each adapter provides a port from `robot
 | `robot/` | The real arm through `robot_client.py` (`body.py`), the webcams and camera files (`cameras.py`), the calibration file (`calibration.py`) and block vision (`vision.py`) | `Body` |
 | `block_file.py` | `blocks.json`, the block facts beside the CAD models, in `vendor/lr_mate_starter/cell_model/blocks/` | none; bodies and vision call it |
 | `isaac/` | The simulated arm in Isaac Sim on Antioch: `body.py` is the `Body`, `cell.py` builds the stage, `kinematics.py` solves the arm, `fast.py` runs one-step stack episodes for `rl_train` and `touch.py` holds the TOUCH program's limits and cup rule | `Scene` |
-| `fake/` | Alastair's pretend controller for moves (`body.py`), a pretend table of blocks and suction (`world.py`), and pretend webcams (`camera.py`) that draw the marker sheet and bricks from the camera files, for laptop runs and tests | `Scene` |
+| `fake/` | Alastair's pretend controller for moves (`body.py`), a pretend table of blocks and suction (`world.py`), which can carry a held brick turning with the wrist and a cup off the body's calibrated offset, and pretend webcams (`camera.py`) that draw the marker sheet and bricks from the camera files, for laptop runs and tests | `Scene` |
 | `r2.py` | The `robot-loop` bucket in R2 | `TelemetrySink`, and a store for `bundles.py` |
 | `alloy.py` | Alloy Storage, one indexed recording per run or kit session with a `metadata.json` of mission filters. Calls time out after 10 s with at most two attempts and repair interrupted uploads | none |
 | `kit.py` | Alastair's kit folders on disk: run logs, capture sessions with their video, robot read-outs and #37 step folders | none; `import_kit` calls it |

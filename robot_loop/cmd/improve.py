@@ -1,6 +1,6 @@
 """Runs the closed loop on the pretend arm: each round explores, trains, evaluates both versions and keeps the better one.
 
-uv run python -m robot_loop.cmd.improve --rounds 3 [--planner claude|grok --instruction TEXT] [--address HOST:PORT] [--camera-error measured]
+uv run python -m robot_loop.cmd.improve --rounds 3 [--planner claude|grok --instruction TEXT] [--address HOST:PORT] [--camera-error measured|real]
 """
 
 import argparse
@@ -11,7 +11,13 @@ from pathlib import Path
 
 from robot_loop.adapters import block_file, local, vla
 from robot_loop.adapters.fake.body import FakeBody
-from robot_loop.adapters.fake.world import MEASURED_BIAS, MEASURED_SLOPE, World
+from robot_loop.adapters.fake.world import (
+    MEASURED_BIAS,
+    MEASURED_SLOPE,
+    World,
+    real_cup_error,
+)
+from robot_loop.adapters.isaac.body import real_camera
 from robot_loop.adapters.robot import calibration
 from robot_loop.application.improve import improve, improve_round
 from robot_loop.application.plan import vla_choice, vla_order
@@ -39,7 +45,8 @@ def main():
     ap.add_argument("--seed", type=int, default=1)
     ap.add_argument("--out", help="folder for policies, candidates, rows and bundles; outputs/improve-PLANNER by default")
     ap.add_argument("--publish", choices=["local", "r2"], default="local")
-    ap.add_argument("--camera-error", choices=["constant", "measured"], default="constant")
+    ap.add_argument("--camera-error", choices=["constant", "measured", "real"], default="constant", help="real is the real arm: its camera error, look noise, cup offset and grip press")
+    ap.add_argument("--camera-seed", type=int, default=1, help="draws the real camera and cup error, fixed across runs")
     ap.add_argument("--planner", choices=["rule", *vla.PLANNERS], default="rule", help="claude and grok run your local CLI headless")
     ap.add_argument("--planner-model", default="", help="the model the CLI uses; its own default when empty")
     ap.add_argument("--instruction", default=INSTRUCTION, help="what the planner builds")
@@ -53,6 +60,11 @@ def main():
     if a.camera_error == "measured":
         world.bias, world.slope = MEASURED_BIAS, MEASURED_SLOPE
     body = FakeBody(world, a.address)
+    if a.camera_error == "real":
+        arm, draw = calibration.load(Path("calibration/robot.json")), random.Random(a.camera_seed)
+        (world.bias, look), off = real_camera(draw), real_cup_error(draw)
+        world.noise_mm, world.turns, body.cup_offset, body.grip_press_mm = max(look), True, arm.cup_offset, arm.grip_press
+        world.cup = (arm.cup_offset[0] + off[0], arm.cup_offset[1] + off[1])
     sink = wiring.remote() if a.publish == "r2" else local.Folder(out / "telemetry")
     cal = calibration.load(Path("calibration/fake.json"))
     tower = stack.Tower(stack.ORDER, cal.stack, cal.targets, block_file.load(), cal.park)
