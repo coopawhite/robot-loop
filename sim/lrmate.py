@@ -297,6 +297,7 @@ def lrmate_batch(
     speed: float = antioch.param(
         5.0, ge=0.5, le=10.0, description="Move speed as a multiple of 100 mm/s"
     ),
+    policy: str = "",
 ) -> None:
     """A batch of single-brick attempts (task place), or of stack runs each followed by an unstack run (task stack)."""
     import random
@@ -319,10 +320,13 @@ def lrmate_batch(
     out = Path("outputs/batch") / run.scenario_run_id
     body = build(out / "shots", speed=speed, seed=seed + 1)
     rng = random.Random(seed)
-    try:
-        policy = local.load_policy(local.latest_policy("policies"))
-    except FileNotFoundError:
-        policy = Policy(version=0)
+    if policy:
+        policy = local.load_policy(policy)
+    else:
+        try:
+            policy = local.load_policy(local.latest_policy("policies"))
+        except FileNotFoundError:
+            policy = Policy(version=0)
     body.camera_error = camera_error(rng)
     rows = out / "runs" / "sim" / f"{run.scenario_run_id}.jsonl"
     sink = local.Folder(out / "telemetry")
