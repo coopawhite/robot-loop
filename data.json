@@ -1,8 +1,7 @@
 {
-  "health": "ok",
-  "last_attempt": "2026-12-05T04:14:07Z",
+  "health": "error",
+  "last_attempt": "2026-12-05T04:14:39Z",
   "last_success": "2026-12-05T04:14:21Z",
-  "error": null,
   "data": {
     "repo": "coopawhite/robot-loop",
     "main_sha": "ba8c146093e98c11577fed66bc13ca23ace0ac1a",
@@ -8807,5 +8806,6 @@
       }
     ],
     "coverage": "All open issues/PRs, paginated. Closed work updated within 14 days. Issue/PR and inline comments updated within that window; submitted reviews for open/recent PRs. Latest 100 comments/activity/quoted integration notes shown. Main SHA is remote only. No commit push feed, deployments, CI logs, hardware or configuration inspected."
-  }
+  },
+  "error": "Collection failed (GitHub access, timeout, response or build error). Last good data retained; run collect again to retry."
 }
