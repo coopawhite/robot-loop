@@ -221,7 +221,7 @@ def lrmate_touch_moves(run: antioch.ScenarioRun) -> None:
         detail=f"{drift:.3f} mm drift, {error:.3f} mm from target",
     )
 
-    outside = body.move(200.0, 300.0, 100.0, 0, 0)
+    outside = body.move(200.0, 420.0, 100.0, 0, 0)
     run.add_result("outside_box_answer", outside)
     run.check(
         "target outside the limit box answers rejected",
