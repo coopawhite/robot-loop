@@ -123,3 +123,11 @@ def level_success(steps: list[Episode]) -> dict[int, tuple[int, int]]:
         placed, tried = out.get(ep.level, (0, 0))
         out[ep.level] = (placed + ep.reward, tried + 1)
     return dict(sorted(out.items()))
+
+
+def newest_versions(keys, n: int = 2) -> list[tuple[str, int]]:
+    """The newest `n` policy versions of each source among (source, version) keys, by source then version."""
+    out = []
+    for source in sorted({s for s, _ in keys}):
+        out += [(source, v) for v in sorted(v for s, v in keys if s == source)[-n:]]
+    return out

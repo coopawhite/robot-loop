@@ -272,3 +272,8 @@ def test_rates_by_version_gives_each_source_its_stack_rate_per_version_oldest_fi
 def test_level_success_counts_placed_and_tried_steps_per_level():
     steps = [run_step("sim", 0, "a", 0, "placed"), run_step("sim", 0, "a", 1, "dropped"), run_step("sim", 0, "b", 0, "placed")]
     assert stack.level_success(steps) == {0: (2, 2), 1: (0, 1)}
+
+
+def test_newest_versions_keeps_each_sources_newest_two_when_one_source_is_ahead():
+    keys = [("sim", 4), ("robot", 3), ("sim", 10), ("sim", 2), ("robot", 1), ("fake", 0)]
+    assert stack.newest_versions(keys) == [("fake", 0), ("robot", 1), ("robot", 3), ("sim", 4), ("sim", 10)]

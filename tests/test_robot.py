@@ -711,5 +711,5 @@ def test_the_pitch_chart_is_a_png(tmp_path):
     from robot_loop.adapters import chart
 
     chart.write(tmp_path / "chart.png", {"sim": [(0, 0.1), (1, 0.4)], "robot": [(1, 0.25)]},
-                {"sim v0": {0: (5, 10), 1: (1, 4)}, "sim v1": {0: (8, 10), 1: (3, 5), 2: (1, 2)}})
+                {("robot", 1): {0: (2, 4)}, ("sim", 0): {0: (5, 10), 1: (1, 4)}, ("sim", 1): {0: (8, 10), 1: (3, 5), 2: (1, 2)}})
     assert (tmp_path / "chart.png").read_bytes()[:8] == b"\x89PNG\r\n\x1a\n"

@@ -36,12 +36,14 @@ def main():
             runs = len({ep.stack_id for ep in steps})
             per_level = " ".join(f"L{lvl} {p}/{t}" for lvl, (p, t) in stack.level_success(steps).items())
             print(f"{source:<6} {version:>7} {runs:>5} {stack.stack_rate(steps, len(stack.ORDER)):>8.0%}  {per_level}")
-    if a.chart:
-        newest = sorted({v for _, v in stacked}, reverse=True)[:2]
+    if a.chart and not stacked:
+        print("\nno stack runs to chart")
+    elif a.chart:
+        newest = stack.newest_versions(stacked)
         chart.write(
             a.chart,
             stack.rates_by_version(eps, len(stack.ORDER)),
-            {f"{s} v{v}": stack.level_success(steps) for (s, v), steps in sorted(stacked.items()) if v in newest},
+            {key: stack.level_success(stacked[key]) for key in newest},
         )
         print(f"\nwrote {a.chart}")
     ids = {ep.id for ep in eps}
