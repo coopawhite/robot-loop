@@ -54,7 +54,7 @@ def memory(folder: str, table: Path, incumbent: int) -> dict:
     """Earlier triage logs in folder and the suite's verdicts against the incumbent."""
     logs = {p.stem: json.loads(p.read_text()) for p in Path(folder).glob("*.json") if p.stem != "checkpoint"}
     results = suite.parse(table.read_text()) if table.exists() else []
-    return triage.history(logs, suite.verdicts(results, incumbent))
+    return triage.history(logs, suite.verdicts(results, incumbent), suite.TRAINING_SEEDS)
 
 
 def propose(a, stamp: str, checkpoint: Path) -> dict | None:
@@ -97,12 +97,12 @@ def ab(a, log: dict, top: dict, candidate: Path, version: int) -> None:
         run_id = antioch.run(antioch.batch_command(a.antioch_session, policy, a.seed, a.attempts))
         print(f"{name}: run {run_id}")
         sides.append(triage.arm(run_id, name, antioch.results(run_id)))
-    if a.seed not in suite.REGRESSION_SEEDS:
-        sync_all(s.run_id for s in sides)
+    sync_all(s.run_id for s in sides)
     base, change = sides
     table = triage.ab_table(base, change)
     win = triage.better(base, change)
-    log["ab"] = {"base": base.run_id, "change": change.run_id, "better": win, "table": table}
+    log["ab"] = {"base": base.run_id, "change": change.run_id, "better": win, "table": table, "seed": a.seed,
+                 "bank": "training"}
     print(table)
     head = f"Proposed by `{log['model']}` through `robot_loop.cmd.triage`, from failures since {log['since']}."
     ab_text = f"A/B on `lrmate_batch`, task stack, seed {a.seed}, {a.attempts} stack runs a side, explore 0:\n\n{table}"
@@ -142,6 +142,8 @@ def main():
     ap.add_argument("--seed", type=int, default=7)
     ap.add_argument("--attempts", type=int, default=10, choices=range(1, 11), metavar="1-10")
     a = ap.parse_args()
+    if a.seed in suite.REGRESSION_SEEDS:
+        ap.error(f"seed {a.seed} is in the regression bank, which triage never runs on; pick one of {suite.TRAINING_SEEDS}")
     stamp = datetime.now(UTC).strftime("%Y-%m-%dT%H%M%SZ")
     if a.proposal:
         log, stamp = json.loads(a.proposal.read_text()), a.proposal.stem
@@ -150,6 +152,7 @@ def main():
         if log is None:
             print("no new failures")
             return 0
+    log |= {"seed": a.seed, "bank": "training"}
     for h in log["proposal"]["hypotheses"]:
         print(f"\n{triage.hypothesis_text(h)}\nRefs #{h['issue']}")
     top = triage.testable(log["proposal"])

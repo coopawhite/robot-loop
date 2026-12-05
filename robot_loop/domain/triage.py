@@ -294,12 +294,12 @@ def prompt(found: list[Cluster], context: Context, limit: int = 30) -> str:
     )
 
 
-def history(logs: dict[str, dict], suite: dict[str, dict[str, str]]) -> dict:
-    """Earlier triage rounds by their stamp, oldest first: hypotheses, the fix tested and its A/B and pull request, and
-    the suite's verdict per cell for each version."""
+def history(logs: dict[str, dict], suite: dict[str, dict[str, str]], training: tuple[int, ...]) -> dict:
+    """Earlier triage rounds on a training seed by their stamp, oldest first: hypotheses, the fix tested and its A/B and
+    pull request, and the suite's verdict per cell for each version. A round with no seed is left out."""
     rounds = []
     for stamp, log in sorted(logs.items()):
-        if "proposal" not in log:
+        if "proposal" not in log or log.get("seed") not in training:
             continue
         top = testable(log["proposal"])
         ab = log.get("ab")

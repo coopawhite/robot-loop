@@ -172,9 +172,25 @@ def triage_run(tmp_path, monkeypatch):
     return run
 
 
-@pytest.mark.parametrize(("seed", "synced"), [("7", ["base", "change"]), ("12", [])])
-def test_triage_publishes_both_arms_unless_they_ran_on_a_regression_seed(triage_run, seed, synced):
-    assert triage_run("--antioch-session", "ses", "--seed", seed)["synced"] == synced
+def test_triage_publishes_both_arms(triage_run):
+    assert triage_run("--antioch-session", "ses")["synced"] == ["base", "change"]
+
+
+@pytest.mark.parametrize("seed", ["12", "21"])
+def test_a_regression_seed_ab_never_runs_and_never_reaches_the_prompt(triage_run, seed):
+    with pytest.raises(SystemExit):
+        triage_run("--antioch-session", "ses", "--seed", seed)
+    triage_run("--antioch-session", "ses", "--seed", "7")
+    logged = json.loads(Path("runs/triage/T.json").read_text())
+    assert (logged["seed"], logged["bank"], logged["ab"]["seed"], logged["ab"]["bank"]) == (7, "training", 7, "training")
+    held = {**logged, "seed": int(seed), "ab": {**logged["ab"], "seed": int(seed), "table": "| held-out counts |"}}
+    legacy = {k: v for k, v in logged.items() if k not in ("seed", "bank")}
+    legacy["ab"] = {**{k: v for k, v in logged["ab"].items() if k not in ("seed", "bank")}, "table": "| legacy counts |"}
+    Path("runs/triage/U.json").write_text(json.dumps(held))
+    Path("runs/triage/V.json").write_text(json.dumps(legacy))
+    past = triage_cmd.memory("runs/triage", Path("no-suite.md"), 9)
+    assert [r["when"] for r in past["triage_rounds"]] == ["T"]
+    assert "held-out counts" not in json.dumps(past) and "legacy counts" not in json.dumps(past)
 
 
 def test_triage_sends_the_candidate_itself_not_its_unsynced_path(triage_run):
@@ -237,7 +253,7 @@ def test_a_followed_run_is_read_from_its_record_not_the_summary_after_it(monkeyp
 def test_the_prompt_holds_earlier_rounds_and_suite_verdicts_but_no_regression_bank_data(tmp_path, monkeypatch):
     out = tmp_path / "triage"
     out.mkdir()
-    past = {"model": "gpt", "since": "2026-12-04", "base_policy": "policies/v13.json", "version": 14,
+    past = {"model": "gpt", "since": "2026-12-04", "base_policy": "policies/v13.json", "version": 14, "seed": 7,
             "proposal": json.loads(proposal(fix(corrections=[CORRECTION]))),
             "ab": {"better": False, "table": "| Placed, all levels | 9/30 | 10/30 |"}}
     (out / "2026-12-04T000000Z.json").write_text(json.dumps(past))
