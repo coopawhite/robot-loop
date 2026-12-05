@@ -7,6 +7,7 @@ from robot_loop.adapters.fake.world import World
 from robot_loop.domain.model import Correction, Target
 from robot_loop.domain.moves import carry_height, plan
 from robot_loop.domain.sorting import ZONES
+from robot_loop.domain.teaching_score import score_sort
 
 COLOURS = ("yellow", "khaki")
 
@@ -34,6 +35,13 @@ class Sort:
         self.grips = []
         self.decisions = []
         self.after = []
+
+    def setup(self):
+        return {
+            "goal": self.goal,
+            "scatter": [asdict(b) for b in self.world.blocks],
+            "queue": [asdict(b) for b in self.queue],
+        }
 
     def observe(self, goal):
         return goal, self.queue[self.i].colour, tuple(self.used)
@@ -95,6 +103,15 @@ class Reach:
         self.dwell = 0
         self.trace = []
 
+    def setup(self):
+        return {
+            "goal": self.goal,
+            "position": self.x,
+            "velocity": self.v,
+            "observed": self.observed,
+            "gain": self.gain,
+        }
+
     def observe(self, goal):
         return (
             max(-10, min(10, round((goal - self.observed) / 2))),
@@ -119,3 +136,7 @@ class Reach:
 
     def evidence(self):
         return {"trace": self.trace}
+
+
+def score_sorting(goal, evidence):
+    return score_sort(goal, evidence, World([]).kinds)

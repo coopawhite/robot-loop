@@ -54,3 +54,11 @@ A later policy may be a small network saved beside its JSON as `v<version>.pt`. 
 ## Local task-teaching research
 
 The two-task experiment starts each task with an empty state-action value table. The goal and observation define a discrete state, and the environment exposes its allowed actions and scalar feedback. Training updates values by one-step Q-learning and evaluation freezes them. A separate scorer verifies terminal state against the requested goal. The fixed trial protocol and fixture-specific definitions live in [the teaching study](../research/task-teaching/protocol.md). The learned tables belong to the research evidence.
+
+### Teaching candidate lifecycle
+
+Local Q-table candidates have format `teaching-q-v1`. Their SHA-256 covers the task, endpoint, generation, immutable parent, training seed range (half-open), source-file hashes, interpreter, learning parameters, step count and serialized table. Identical bytes reuse the same revision. Different children of the same parent may have the same generation and distinct revisions. Training continues from the parent's exclusive stop seed. All development seeds precede 20000.
+
+`teach evaluate` reloads the named table, verifies its digest, task, format and endpoint, and compares against its recorded parent (or a fresh empty table). A separate immutable report binds both policy identities, the endpoint, scorer source hashes, actual initial setups, goal, sensors, alternating arm order, complete observations, reasons and per-condition counts on seeds 20000–20199. Both nominal and shifted results must accompany any later promotion review. Synthetic candidate evaluations apply only to the task and environment represented. They do not allocate a global version or authorize arm deployment.
+
+The optional `docs/research/task-teaching/replay_paired.py` adapter consumes a report plus its externally recorded SHA-256 and calls #152's paired evaluator from PR #182, with one fixed look per condition. It requires that evaluator on the Python path. Its statistical decisions are scoped to each synthetic condition. Task teaching applies no automatic promotion.

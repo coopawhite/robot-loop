@@ -15,3 +15,5 @@ The use cases: the loops that drive a body and publish what happened. They reach
 - Import only `robot_loop.domain`, `robot_loop.ports` and the standard library. `tests/test_architecture.py` enforces this.
 - Take input and output as arguments: a port, or a plain function such as `keep(episode)` or `ask(prompt)`.
 - A rule that needs no port belongs in `robot_loop/domain/`.
+
+`teaching.py` runs one finite-action teaching episode, fits a table over development seeds and measures a frozen candidate and baseline on paired fake cases.

@@ -1,0 +1,102 @@
+{
+  "sorting": {
+    "candidate": "beb59c9f38cbe6b11213fcd3b4a5cf7b01e5aa5bd4c3498026a6725056533ac7",
+    "evaluation": "64aa71417dbd05d796221a97b2b0b58edfcbff68805a7121e0c123c8c5515141",
+    "conditions": {
+      "nominal": {
+        "baseline_only": 0,
+        "candidate_only": 167,
+        "rates": {
+          "baseline": {
+            "ci95": [
+              0.11996784122663977,
+              0.22265898273863527
+            ],
+            "k": 33,
+            "n": 200
+          },
+          "candidate": {
+            "ci95": [
+              0.9811539940816791,
+              1.0
+            ],
+            "k": 200,
+            "n": 200
+          }
+        }
+      },
+      "shifted": {
+        "baseline_only": 0,
+        "candidate_only": 9,
+        "rates": {
+          "baseline": {
+            "ci95": [
+              0.005114145184492387,
+              0.043166480556278884
+            ],
+            "k": 3,
+            "n": 200
+          },
+          "candidate": {
+            "ci95": [
+              0.0346518499012715,
+              0.10193263530685089
+            ],
+            "k": 12,
+            "n": 200
+          }
+        }
+      }
+    }
+  },
+  "reach": {
+    "candidate": "50316f3baa699bb3a6e16fac318db4c91ebbb011a85675eb123b3a89306dc649",
+    "evaluation": "f50c675ee1442f36f1afe4c163fa0dbe71d87cb0277f9a24de6255135c7f1d04",
+    "conditions": {
+      "nominal": {
+        "baseline_only": 12,
+        "candidate_only": 20,
+        "rates": {
+          "baseline": {
+            "ci95": [
+              0.0346518499012715,
+              0.10193263530685089
+            ],
+            "k": 12,
+            "n": 200
+          },
+          "candidate": {
+            "ci95": [
+              0.06566994117157123,
+              0.14940686356308552
+            ],
+            "k": 20,
+            "n": 200
+          }
+        }
+      },
+      "shifted": {
+        "baseline_only": 2,
+        "candidate_only": 122,
+        "rates": {
+          "baseline": {
+            "ci95": [
+              0.013820125830748327,
+              0.06389511973247333
+            ],
+            "k": 6,
+            "n": 200
+          },
+          "candidate": {
+            "ci95": [
+              0.5612250134987606,
+              0.6938750249624759
+            ],
+            "k": 126,
+            "n": 200
+          }
+        }
+      }
+    }
+  }
+}

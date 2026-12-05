@@ -53,3 +53,5 @@ One module or folder per outside thing. Each adapter provides a port from `robot
 ## Network policies
 
 A network policy lives in `policies/` as `v<N>.pt` beside a `v<N>.json` that names it under `network`. `local.load_policy(path)` returns a `NetPolicy` for such a file, which answers `correction(block)` and `place(kind, level)` like `Policy`. `local.latest_policy` gives only table policies, so the table learner never loads a network, and `cmd/train` numbers each new table policy past every version in the folder. To run a network on any body, pass its JSON path to `load_policy`.
+
+`fake/teaching_tasks.py` supplies the local sort and reach fixtures. `teaching_candidates.py` saves complete local records atomically, verifies candidate digests on reload and restores tuple-valued observation keys.
