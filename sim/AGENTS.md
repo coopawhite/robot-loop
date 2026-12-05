@@ -11,6 +11,7 @@ Run one from the repo root with `uv run antioch scenario run NAME --no-stream`, 
 | `lrmate_touch_moves` | Checks straight-line moves, the limit box and out-of-reach moves |
 | `lrmate_pick_place` | Checks that suction picks a brick and places it, and that a cup landing outside the cup room does not lift |
 | `lrmate_batch` | Runs a batch of attempts: `--set task=place` for single bricks, `--set task=stack` for stack runs each followed by an unstack run; other options are `attempts`, `seed`, `explore_mm` and `speed` |
+| `lrmate_paired_eval` | Fits a shared camera correction on eight development trials, then compares v0 and the frozen fit on 16 matched held-out stacks. Saves `paired.json` |
 | `rl_train` | Trains the network policy on fast one-step stack episodes and tests it against version 0; see below |
 | `rl_stack_eval` | Runs the full arm through stack cycles with version 0 and with a network policy, each cycle from the same layout and camera error; see below |
 

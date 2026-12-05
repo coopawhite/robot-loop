@@ -103,6 +103,10 @@ It prints the stack rate for each policy version as it learns. Add `--foundation
 uv run python -m robot_loop.cmd.look_eval --scenes 20 --noise 3
 ```
 
+### Paired reliability evaluation
+
+`uv run python -m robot_loop.cmd.paired_eval --seed 152` runs v0 and a candidate calibrated on development layouts against an isolated loopback fake controller. It saves the layouts, trials and checkpoint observations in `outputs/honest-nines/local.json`. Read any saved paired report with `uv run python -m robot_loop.cmd.paired_eval --read FILE`. The corresponding Antioch scenario is `lrmate_paired_eval`. See `sim/AGENTS.md` and `docs/specs/policy.md` for the comparison protocol.
+
 ### The sim on Antioch
 
 Anyone may run it. Everyone uses their own Antioch login and one session of their own for the sitting, in the team's one project in `antioch.yaml`, and releases it when their runs end. A new session's first run spends about five minutes compiling shaders, and later runs on it skip that.
@@ -145,7 +149,7 @@ uv run python -m robot_loop.cmd.report --from basin
 
 `report --from r2` reads every bundle in R2, one by one, and prints how many it will read first. `--source` limits it to one source's bundles. `report --from basin` reads the tables in seconds.
 
-`train` writes the next `policies/vN.json`, weighting real attempts above simulated ones. `--foundation` shares one camera correction across block kinds, so a kind with too few attempts of its own starts from what the others taught. The real arm's versions come from `train --from r2 --source robot --base policies/v0.json`, and later rounds use the newest real-only version as `--base`. `--base` also keeps a sim version from building on a network policy. `report --from r2 --chart runs/stack-chart.png` also writes the pitch chart, a PNG with the stack rate per policy version for each source and step success per level for the newest two versions of each source. `report` prints success per source and policy version, then a table of the stack rate and placed steps per level for each version. A version is better when its stack rate beats the one before it from the same source. Commit the new policy file in a pull request, following `policies/AGENTS.md`, which says which versions the real arm may run. `sim/AGENTS.md` shows how to train from one sim batch's bundles with `--from local`, and how to evaluate the result.
+`train` writes the next `policies/vN.json`, weighting real attempts above simulated ones. `--foundation` shares one camera correction across block kinds, so a kind with too few attempts of its own starts from what the others taught. The real arm's versions come from `train --from r2 --source robot --base policies/v0.json`, and later rounds use the newest real-only version as `--base`. `--base` also keeps a sim version from building on a network policy. `report --from r2 --chart runs/stack-chart.png` also writes the pitch chart, a PNG with the stack rate per policy version for each source and step success per level for the newest two versions of each source. `report` prints success per source and policy version, then a table of the stack rate and placed steps per level for each version, with 95% Wilson intervals. A version is better when its stack rate beats the one before it from the same source. Commit the new policy file in a pull request, following `policies/AGENTS.md`, which says which versions the real arm may run. `sim/AGENTS.md` shows how to train from one sim batch's bundles with `--from local`, and how to evaluate the result.
 
 ### The real arm
 

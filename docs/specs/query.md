@@ -14,6 +14,19 @@ attempt ─┬─▶ R2 raw/ ─▶ Worker and Workers AI ─▶ robot.episodes,
 - `robot_loop/ports.py` and `robot_loop/adapters/bundles.py` and `robot_loop/adapters/basin.py` give the trainer and `robot_loop/cmd/report.py` typed episodes and reviews from Basin, from raw bundles in R2, or from a local folder.
 - Relabels append rows, so every query takes the newest row per `episode_id`.
 
+For a rate, have the failure-analysis query return a numerator named `successes` and a denominator named `n`. Pass `--rate` to append the fraction and 95% Wilson bounds. For example, on tables with latest labels:
+
+```sql
+WITH latest AS (
+  SELECT * FROM robot.labels
+  QUALIFY row_number() OVER (PARTITION BY episode_id ORDER BY labelled_at DESC) = 1
+)
+SELECT e.source, e.policy_version, count(*) AS n,
+       count(CASE WHEN l.outcome = 'placed' THEN 1 END) AS successes
+FROM robot.episodes e JOIN latest l ON l.episode_id = e.episode_id
+GROUP BY e.source, e.policy_version
+```
+
 ## Alloy
 
 - Each attempt is pushed to Alloy Storage at path `robot-loop/<episode_id>` (`episode.mcap` and `metadata.json`) when `ALLOY_API_KEY` is set. The SDK stores that path under `uploads/sdk-uploads/`. The key is created under Data → API keys. Uploads go to `https://data.usealloy.ai`, or to `ALLOY_DATA_URL` when that is set. A repeated upload leaves a complete recording in place.

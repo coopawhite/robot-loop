@@ -1,8 +1,32 @@
 # Honest nines
 
-Can the existing stack runs support a reliability claim or a policy promotion? They support a pitch panel with observed completion rates and uncertainty. The runs lack the matched layouts and independent holdout needed to validate a promotion gate. Verdict **pitch-slide only**.
+Can fixed paired layouts support an honest promotion decision? On the held-out fake-arm test, the gate promoted a calibrated candidate and correctly abstained or rejected under controls. The archived Antioch runs still support descriptive intervals only. Verdict **ship the local evaluation tooling; keep the policy gate experimental pending the paired Antioch run**.
 
-## Pitch panel
+## Held-out fake-arm result
+
+The fake runs use seed 152. The trial controller runs on loopback and resets to the same park pose before each arm. Two brick-kind assignments supply eight development layouts and 32 labelled camera observations. Four different assignments supply 16 held-out layouts, with independently seeded noise and small pose perturbations. Each held-out reset gives both policy arms identical setup and noise seeds. The candidate is a shared linear camera correction fitted on development observations. The fake camera uses a synthetic (+8, −5) mm bias with the existing measured slope. The test intentionally gives the calibrated policy a correctable error.
+
+| Control | v0 / baseline full stacks (95% Wilson) | Candidate full stacks (95% Wilson) | Paired decision |
+|---|---:|---:|---|
+| v0 vs calibrated | 0/16 [0–19.4%] | 16/16 [80.6–100%] | Promote at 8 pairs, 8–0 discordances, adjusted bounds 57.8–100% |
+| v0 vs v0 | 0/16 [0–19.4%] | 0/16 [0–19.4%] | Abstain at 16 pairs, zero discordances, bounds 0–100% |
+| Calibrated vs v0 | 16/16 [80.6–100%] | 0/16 [0–19.4%] | Reject at 8 pairs, 0–8 discordances, bounds 0–42.2% |
+| Eighth candidate outcome removed from replay | 0/8 [0–32.4%] | 7/7 [64.6–100%] | Abstain before the first look, seven complete pairs |
+
+The candidate also completed 16/16 without retry. At started levels, first-try pick was 4/20 [8.1–41.6%] for v0 and 64/64 [94.3–100%] for the candidate. Carry, place and seat each passed 4/4 [51.0–100%] for v0 and 64/64 [94.3–100%] for the candidate. Retry-inclusive checkpoint counts were the same. Stage intervals are descriptive because several levels occur within one stack. These comparisons establish local behavior for the fake optical and suction models. The share of discordant wins is the gate statistic and has a different denominator from the full-stack rate.
+
+Run the controls and replay a saved report from the repository root:
+
+```bash
+for control in calibrated identical reversed; do
+  uv run python -m robot_loop.cmd.paired_eval --seed 152 --control "$control" --out "outputs/honest-nines/$control.json"
+done
+uv run python -m robot_loop.cmd.paired_eval --read outputs/honest-nines/calibrated.json
+```
+
+For the missing-arm control, retain the plan and both planned looks, truncate trials to the first eight, and remove the eighth row's candidate result before replay. The runner observes all planned pairs to provide the reported marginal rates. The gate evaluates only the preregistered looks and reports the first crossing.
+
+## Archived pitch panel
 
 **Full-stack completion in simulation** · 95% Wilson intervals · the denominator is started stacks
 
@@ -34,8 +58,8 @@ For a future stage breakdown, give each started task and step a stable ID. Recor
 
 The existing stack runner scatters when the policy encounters a failure and can retain the post-unstack scene on success. Exploration also consumes random draws per attempt. A common seed therefore supplies neither a stable layout identifier nor matching trials across policies.
 
-Freeze independent holdout layouts, including nuisance settings, before evaluation. Run both policies on each layout with a fresh reset before each run. Randomize which policy goes first per pair. Use task completion as the binary outcome and keep ties in the completion-rate denominators. Among discordant pairs, test the candidate win probability against 0.5. One simple sequential design uses up to eight predeclared looks, an exact one-sided binomial lower bound at each look with alpha 0.05/8, and promotion only when that lower bound exceeds 0.5. The union bound covers false promotion across looks for one predeclared candidate. This is a proposed design inspired by the sequential policy-comparison problem. [Snyder et al., RSS 2025](https://arxiv.org/abs/2503.10966)
+The experiment freezes the layout and nuisance plan before evaluation. Both policies use a fresh reset and the policy order is randomized per pair. Ties count toward the eight- and sixteen-pair looks and contribute no discordant wins. Each look uses one exact binomial tail per direction with alpha 0.05/4, giving simultaneous 95% bounds under the independent binomial sign model. The gate promotes above 50% at the lower bound, rejects below 50% at the upper bound, and otherwise abstains. The local holdout covers four brick-kind assignments with perturbations, so generalization is limited to that controlled population. [Snyder et al., RSS 2025](https://arxiv.org/abs/2503.10966)
 
 At one fixed look with zero failures, the exact one-sided 95% upper failure bound is 1 − 0.05^(1/n), approximately 3/n. At least 29, 299 and 2,995 independent failure-free full-task trials are required for 90%, 99% and 99.9%, respectively. The rule-of-three round figures are 30, 300 and 3,000. Set the sample size in advance for that claim.
 
-The Antioch session had an active run when checked. This report uses existing runs. Before a hardware evaluation, Alastair must verify that both policy arms can safely start from the same approved layouts, the start and stage events are observable, and the hardware completion judge agrees with the physical seat check.
+Once the coordinator hands over a slot, run `uv run antioch scenario run lrmate_paired_eval --set seed=152152 --timeout 75m --no-stream --session SESSION_ID`. Download its `paired.json` artifact, replay the report, and verify 16 outcomes per policy, fresh resets and stage observation coverage. Scenario discovery was verified locally. Hardware evaluation still requires Alastair to verify repeatable approved layouts and agreement between the logged checkpoint events and the physical seat check.
