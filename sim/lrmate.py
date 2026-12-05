@@ -395,7 +395,7 @@ def lrmate_batch(
     from robot_loop.application.batch import run_batch
     from robot_loop.application.publish import publish_telemetry
     from robot_loop.application.stack_run import run_cycles
-    from robot_loop.domain import log, stack
+    from robot_loop.domain import log, stack, suite
     from robot_loop.domain.policy import Policy, from_json
 
     if task not in ("place", "stack"):
@@ -424,7 +424,7 @@ def lrmate_batch(
         body.see()
     rows = out / "runs" / "sim" / f"{run.scenario_run_id}.jsonl"
     sink = local.Folder(out / "telemetry")
-    batch_id = f"sim-real-{run.scenario_run_id}" if camera == "real" else f"sim-{run.scenario_run_id}"
+    batch_id = suite.batch_id(seed, run.scenario_run_id, camera)
 
     started = time.time()
     if task == "stack":

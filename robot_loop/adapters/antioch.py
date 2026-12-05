@@ -37,25 +37,40 @@ def keep_rows(folder: Path, runs: Path) -> list[Path]:
 def batch_command(session: str, policy: str, seed: int, attempts: int, timeout: str = "20m") -> list[str]:
     """One lrmate_batch stack run on a warm session, with no exploration; policy is a synced path or a policy's JSON."""
     row = {"task": "stack", "attempts": attempts, "seed": seed, "explore_mm": 0, "policy": policy}
+    return rows_command(session, [row], timeout)
+
+
+def rows_command(session: str, rows: list[dict], timeout: str = "20m") -> list[str]:
+    """One lrmate_batch run per row, queued on a warm session."""
     return [
-        "uv", "run", "antioch", "scenario", "run", "lrmate_batch", "--rows", json.dumps(row),
+        "uv", "run", "antioch", "scenario", "run", "lrmate_batch", "--rows", json.dumps(rows[0] if len(rows) == 1 else rows),
         "--timeout", timeout, "--no-stream", "--session", session, "--detach", "--json",
     ]
 
 
 def run(command: list[str]) -> str:
     """Submits a scenario command and returns its run id."""
+    return run_all(command)[0]
+
+
+def run_all(command: list[str]) -> list[str]:
+    """Submits a scenario command and returns its run ids."""
     out = subprocess.run(command, check=True, capture_output=True, text=True).stdout
     ids = re.findall(r'"scenario_run_id":\s*"([0-9a-f]{32})"', out) or re.findall(r"\b[0-9a-f]{32}\b", out)
     if not ids:
         raise RuntimeError(f"no run id in: {out[-500:]}")
-    return ids[0]
+    return list(dict.fromkeys(ids))
 
 
-def results(run_id: str) -> dict:
-    """A finished run's results, as the scenario recorded them."""
+def record(run_id: str) -> dict:
+    """A run's record once it ends: its params, results and outcome."""
     out = subprocess.run(
         ["uv", "run", "antioch", "scenario", "show", run_id, "--follow", "--json"],
         check=True, capture_output=True, text=True,
     ).stdout
-    return json.loads(out.strip().splitlines()[-1]).get("results") or {}
+    return json.loads(out.strip().splitlines()[-1])
+
+
+def results(run_id: str) -> dict:
+    """A finished run's results, as the scenario recorded them."""
+    return record(run_id).get("results") or {}
