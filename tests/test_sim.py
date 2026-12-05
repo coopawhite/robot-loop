@@ -219,3 +219,18 @@ def test_sim_camera_error_is_as_large_as_the_measured_marker_to_cup_bias():
 
     sizes = [math.hypot(*camera_error(random.Random(seed))) for seed in range(200)]
     assert 7.6 <= min(sizes) and max(sizes) <= 12.2 and max(sizes) - min(sizes) > 3
+
+
+def test_the_real_camera_draws_around_the_real_arms_measured_bias_with_its_look_noise():
+    import random
+    import statistics
+
+    from robot_loop.adapters.isaac.body import NOISE_MODEL, real_camera
+
+    real = json.loads(NOISE_MODEL.read_text())["real_arm"]
+    draws = [real_camera(random.Random(seed)) for seed in range(400)]
+    for i, axis in enumerate(("x", "y")):
+        errors = [error[i] for error, _ in draws]
+        assert abs(statistics.fmean(errors) - real["camera_bias_mm"][axis]) < 0.3
+        assert abs(statistics.stdev(errors) - real["camera_bias_sigma_mm"][axis]) < 0.25
+    assert {noise for _, noise in draws} == {(real["look_noise_sigma_mm"]["x"], real["look_noise_sigma_mm"]["y"])}
