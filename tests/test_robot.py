@@ -193,7 +193,8 @@ def test_an_unreachable_target_times_out_and_the_body_reports_what_to_fix(
         CAL.offset, 0.0, Limits((-600, 600), (0, 800), (0, 300)), CAL.targets
     )
     body = RobotBody(controller, wide, [], tmp_path, timeout_s=1.0)
-    assert body.move(-505, 695, 300, 0, 0) == "timeout"
+    answer = body.move(-505, 695, 300, 0, 0)
+    assert answer == "timeout" and answer.phase == "faulted"
     assert "TOUCH2 is not running" in body.ready()
 
 
@@ -937,7 +938,7 @@ def test_a_move_the_controller_refuses_answers_with_its_code(controller):
         (["arrived", "rejected:R10=9"], "move_rejected"),
         (["rejected:readback R11"], "move_rejected"),
         (["rejected:limits"], "move_rejected"),
-        (["arrived", "timeout"], "out_of_reach"),
+        (["arrived", "timeout"], "timeout"),
         (["arrived"], ""),
     ],
 )
@@ -1019,7 +1020,8 @@ def test_a_move_whose_go_is_ignored_at_the_pose_it_already_holds_is_never_late(t
         body = RobotBody(f"127.0.0.1:{port}", CAL, [], tmp_path, timeout_s=0.5)
         assert body.move(-200.0, 400.0, 100.0, 0, 0.0) == "arrived"
         ignore[0] = True
-        assert body.move(-200.0, 400.0, 100.0, cup, 0.0) == "timeout:at target"
+        answer = body.move(-200.0, 400.0, 100.0, cup, 0.0)
+        assert answer == "timeout:at target" and answer.phase == "not accepted"
     finally:
         srv.shutdown()
 
@@ -1066,10 +1068,106 @@ def test_the_pose_reads_numbers_written_without_a_leading_digit(tmp_path):
 
 @pytest.mark.parametrize(
     ("answers", "cause"),
-    [(["arrived:late", "arrived"], ""), (["arrived", "timeout:at target"], "handshake_lost"), (["timeout"], "out_of_reach")],
+    [(["arrived:late", "arrived"], ""), (["arrived", "timeout:at target"], "handshake_lost"), (["timeout"], "timeout")],
 )
 def test_a_lost_handshake_is_its_own_cause(answers, cause):
     assert robot_run.cause_for([{"answer": a} for a in answers]) == cause
+
+
+def test_a_plain_timeout_is_not_labelled_out_of_reach():
+    assert robot_run.cause_for([{"answer": "timeout"}]) == "timeout"
+    assert robot_run.cause_for([{"answer": "timeout", "phase": "faulted"}]) == "timeout"
+    assert robot_run.cause_for([{"answer": "timeout", "phase": "not accepted"}]) == "timeout"
+    assert robot_run.cause_for([{"answer": "timeout", "phase": "running"}]) == "timeout"
+
+
+@pytest.mark.parametrize(
+    ("flag", "seen_go", "task", "alarm", "phase"),
+    [
+        (2, False, (3, "RUNNING"), False, "completed"),
+        (9, True, (3, "RUNNING"), False, "not accepted"),
+        (0, False, (3, "RUNNING"), False, "not accepted"),
+        (1, True, (3, "RUNNING"), False, "running"),
+        (None, True, (19, "RUNNING"), False, "running"),
+        (1, True, (19, "PAUSED"), False, "faulted"),
+        (1, True, (3, "RUNNING"), True, "faulted"),
+        (1, True, None, False, "not accepted"),
+    ],
+)
+def test_the_handshake_phase_is_read_from_the_flag_the_task_and_the_alarm(flag, seen_go, task, alarm, phase):
+    from robot_client import handshake_phase
+
+    assert handshake_phase(flag, seen_go, task, alarm) == phase
+
+
+def test_the_client_records_the_phase_the_pretend_controller_already_shows():
+    from robot_client import Robot
+
+    port = free_port()
+    srv = in_process_fake(lambda _h, super_get: super_get()).serve(port, speed=200)
+    try:
+        done = Robot(f"127.0.0.1:{port}", timeout_s=2.0, poll_s=0.02).move_to(-200.0, 400.0, 120.0)
+        assert (done, done.phase) == ("arrived", "completed")
+    finally:
+        srv.shutdown()
+
+    ignore = [True]
+
+    def do_get(handler, super_get):
+        if ignore[0] and "comset" in handler.path.lower() and "svalue=1&sindx=10&" in handler.path.lower():
+            return handler._send("ComSet done")
+        return super_get()
+
+    port = free_port()
+    srv = in_process_fake(do_get).serve(port, speed=200)
+    try:
+        missed = Robot(f"127.0.0.1:{port}", timeout_s=0.3, poll_s=0.02).move_to(-200.0, 400.0, 120.0)
+        assert (missed, missed.phase) == ("timeout", "not accepted")
+    finally:
+        srv.shutdown()
+
+    port = free_port()
+    srv = in_process_fake(lambda _h, super_get: super_get()).serve(port, speed=0.01)
+    try:
+        running = Robot(f"127.0.0.1:{port}", timeout_s=0.3, poll_s=0.02).move_to(-200.0, 400.0, 40.0)
+        assert (running, running.phase) == ("timeout", "running")
+    finally:
+        srv.shutdown()
+
+    port = free_port()
+    srv = in_process_fake(lambda _h, super_get: super_get()).serve(port, speed=200)
+    try:
+        faulted = Robot(f"127.0.0.1:{port}", timeout_s=0.4, poll_s=0.02).move_to(-505.0, 695.0, 300.0)
+        assert (faulted, faulted.phase) == ("timeout", "faulted")
+    finally:
+        srv.shutdown()
+
+
+def test_an_attempt_records_the_phase_on_the_move():
+    from robot_client import MoveResult
+
+    from robot_loop.application.attempt import attempt
+    from robot_loop.domain.log import to_line
+
+    class Arm:
+        def snapshot(self):
+            return ""
+
+        def move(self, *_to):
+            return MoveResult("timeout", "running")
+
+        def state(self):
+            return {}
+
+        def look(self):
+            return []
+
+    ep = attempt(
+        Arm(), Policy(version=0), Block("khaki", "khaki_tall_2x4", 0, 0, 0, 76.8), Target(10, 10), "robot", 0, random.Random(0)
+    )
+    assert ep.outcome == "move_failed"
+    assert ep.moves[0]["answer"] == "timeout" and ep.moves[0]["phase"] == "running"
+    assert json.loads(to_line(ep))["moves"][0]["phase"] == "running"
 
 
 def test_a_move_writes_only_the_registers_that_change_and_reads_them_all_back(controller):

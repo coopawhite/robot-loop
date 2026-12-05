@@ -29,6 +29,17 @@ def now() -> str:
     return datetime.now(UTC).isoformat()
 
 
+def move_row(to, answer, sent_at, done_at, state=None) -> dict:
+    """One recorded move: where it was sent, the answer, and the client's phase when it has one."""
+    row = {"to": [round(v, 2) for v in to], "answer": str(answer), "sent_at": sent_at, "done_at": done_at}
+    phase = getattr(answer, "phase", "")
+    if phase:
+        row["phase"] = phase
+    if state is not None:
+        row["state"] = state
+    return row
+
+
 def place_for(policy: Policy, kind: str, task: str, level: int) -> Correction:
     """The place correction for a step: a stack step's level, and level 0 for every block set down on the plate."""
     return policy.place(kind, level if task == "stack" else 0)
@@ -108,8 +119,7 @@ def attempt(
     for step in moves_for(policy, block, target, correction, place, height, list(others), park, grip_press_of(body)):
         sent_at = now()
         answer = body.move(*step)
-        moves.append({"to": [round(v, 2) for v in step], "answer": answer, "sent_at": sent_at, "done_at": now(),
-                      "state": body.state()})
+        moves.append(move_row(step, answer, sent_at, now(), body.state()))
         if not answer.startswith("arrived"):
             outcome = "move_failed"
             break

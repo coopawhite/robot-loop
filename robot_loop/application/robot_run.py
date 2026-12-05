@@ -10,6 +10,7 @@ from robot_loop.application.attempt import (
     CameraLost,
     attempt,
     grip_press_of,
+    move_row,
     now,
     planned,
 )
@@ -47,7 +48,7 @@ class Steady:
     def move(self, *to) -> str:
         sent_at = now()
         answer = self.body.move(*to)
-        self.moves.append({"to": [round(v, 2) for v in to], "answer": answer, "sent_at": sent_at, "done_at": now()})
+        self.moves.append(move_row(to, answer, sent_at, now()))
         return answer
 
     def look(self):
@@ -106,7 +107,7 @@ def cause_for(moves: list[dict]) -> str:
     if "timeout:at target" in answers:
         return "handshake_lost"
     if "timeout" in answers:
-        return "out_of_reach"
+        return "timeout"
     return ""
 
 

@@ -17,6 +17,7 @@ CUP_OFF, CUP_GRIP, CUP_LET_GO = 0, 1, 2
 READBACK_TOLERANCE = 0.01
 _REG = re.compile(r"\[(\d+)\]\s*=\s*(-?\d+(?:\.\d+)?(?:[eE][-+]?\d+)?)")
 _NUM = r"(-?(?:\d+\.?\d*|\.\d+))"
+_ALARM = re.compile(r"\b[A-Z]{3,5}-\d{3}\b")  # MOTN-018, SRVO-003, as on /MD/ERRACT.LS
 
 
 class RobotLinkError(Exception):
@@ -27,6 +28,30 @@ def touch_task(tasks):
     """TOUCH2's (line, status) in a SHOW TASKS listing, or None when it isn't listed."""
     m = re.search(r"\bTOUCH2?\s+Line:\s*(\d+)\s+Status:\s*(\w+)", tasks, re.IGNORECASE)
     return (int(m.group(1)), m.group(2).upper()) if m else None
+
+
+def handshake_phase(flag, seen_go, task, alarm):
+    """not accepted, running, completed or faulted, from R[10], the TOUCH row and an active alarm."""
+    if flag == ARRIVED:
+        return "completed"
+    if flag == REJECTED:
+        return "not accepted"
+    paused = task is not None and task[1] == "PAUSED"
+    if alarm or paused:
+        return "faulted"
+    moving = flag == GO or (flag is None and seen_go)
+    if moving and task is not None and task[1] == "RUNNING":
+        return "running"
+    return "not accepted"
+
+
+class MoveResult(str):
+    """The answer string, with the phase the controller already showed."""
+
+    def __new__(cls, answer, phase):
+        self = str.__new__(cls, answer)
+        self.phase = phase
+        return self
 
 
 class Robot:
@@ -97,8 +122,9 @@ class Robot:
     def move_to(self, x, y, height, cup=CUP_OFF, angle=0.0):
         """Ask TOUCH for one straight-line move. height is mm above the taught point PR[21].
         The cup switches after the arm arrives. Returns "arrived", "rejected:R10=9", "rejected:readback R11" or "timeout".
-        "timeout" usually means the robot raised an alarm (for example MOTN-018, out of reach) and paused:
-        the request is taken back, and the program stays paused until the alarm is reset at the robot.
+        Each result's phase is not accepted, running, completed or faulted. TOUCH writes R[10] as 2 or 9 only;
+        a pause or an alarm leaves it at 1, and the poll then ends as "timeout". The phase is read from R[10],
+        the task list and the active-alarm page before the request is taken back.
         R[10] is cleared to 0 first, so only this request's answer can set it to 2 or 9. Only values the registers
         don't already hold are sent, to 4 decimal places. All, R[10] included, are read back before R[10] is set to 1;
         any that differ by more than 0.01 make the move "rejected:readback" with those registers, without the arm moving."""
@@ -112,15 +138,41 @@ class Robot:
         regs = self.read_regs()
         ignored = [i for i, v in sent.items() if i not in regs or abs(regs[i] - v) > READBACK_TOLERANCE]
         if ignored:
-            return "rejected:readback " + ",".join(f"R{i}" for i in ignored)   # the controller can ignore a write without an error
+            return MoveResult("rejected:readback " + ",".join(f"R{i}" for i in ignored), "not accepted")
         self.set_reg(R_FLAG, GO)                       # always written last
-        t = time.time()
+        t, seen_go = time.time(), False
         while time.time() - t < self.timeout_s:
             flag = int(round(self.get_reg(R_FLAG)))
+            if flag == GO:
+                seen_go = True
             if flag == ARRIVED:
-                return "arrived"
+                return MoveResult("arrived", "completed")
             if flag == REJECTED:
-                return f"rejected:R10={REJECTED}"
+                return MoveResult(f"rejected:R10={REJECTED}", "not accepted")
             time.sleep(self.poll_s)
+        flag, phase = self._phase(seen_go)            # TOUCH writes only 2 or 9; a pause leaves R[10] at 1
+        if flag == ARRIVED:
+            return MoveResult("arrived", "completed")
+        if flag == REJECTED:
+            return MoveResult(f"rejected:R10={REJECTED}", "not accepted")
         self.set_reg(R_FLAG, 0)                        # take the request back so it cannot fire later
-        return "timeout"
+        return MoveResult("timeout", phase)
+
+    def _phase(self, seen_go):
+        """R[10], the TOUCH row and whether /MD/ERRACT.LS shows an alarm code, read before the flag is cleared."""
+        flag, task, alarm = None, None, False
+        try:
+            flag = int(round(self.get_reg(R_FLAG)))
+        except (RobotLinkError, KeyError):
+            pass
+        try:
+            task = touch_task(self.get("/KCL/show tasks"))
+        except RobotLinkError:
+            pass
+        try:
+            alarm = _ALARM.search(self.get("/MD/ERRACT.LS")) is not None
+        except RobotLinkError:
+            pass
+        if flag == GO:
+            seen_go = True
+        return flag, handshake_phase(flag, seen_go, task, alarm)

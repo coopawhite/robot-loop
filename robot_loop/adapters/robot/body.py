@@ -25,7 +25,7 @@ from robot_loop.domain.tool import flange_for
 sys.path.insert(
     0, str(Path(__file__).resolve().parents[3] / "vendor/lr_mate_starter/python")
 )
-from robot_client import Robot, RobotLinkError
+from robot_client import MoveResult, Robot, RobotLinkError
 
 CAMERA_NAMES = ("cam_a", "cam_b", "cam_c")
 SNAPSHOT_WIDTH = 640
@@ -257,7 +257,10 @@ class RobotBody:
         try:
             answer = self.bot.move_to(x, y, height, cup=cup, angle=angle)
             if answer == "timeout" and self.at(x, y, height, angle):
-                answer = "arrived:late" if self.moved_to(x, y, height, angle) and self.waiting() else "timeout:at target"
+                late = self.moved_to(x, y, height, angle) and self.waiting()
+                text = "arrived:late" if late else "timeout:at target"
+                phase = getattr(answer, "phase", "")
+                answer = MoveResult(text, phase) if phase else text
             if answer.startswith("arrived"):
                 self.reached = (x, y, height, angle)
             self.arrived = time.monotonic()
