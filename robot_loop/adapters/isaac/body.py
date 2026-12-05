@@ -30,7 +30,7 @@ from robot_loop.domain import camera
 from robot_loop.domain.model import Block, BlockKind, Target
 from robot_loop.domain.moves import CUP_GRIP
 from robot_loop.domain.stack import ON_SPOT_MM, kind_of
-from robot_loop.domain.tool import flange_for, turned
+from robot_loop.domain.tool import flange_for, real_cup, turned
 
 NOISE_MODEL = Path("vendor/lr_mate_starter/event_2026-12-05/cell/noise_model.json")
 COLOURS = {"yellow": (0.96, 0.8, 0.1), "khaki": (0.627, 0.494, 0.306)}
@@ -90,19 +90,27 @@ def seen_angle(kind: BlockKind, yaw):
     return (yaw + period / 2) % period - period / 2
 
 
+def camera_error(rng: random.Random, path=NOISE_MODEL) -> tuple[float, float]:
+    """A hidden camera error in a random direction, as large as the measured marker-to-cup bias."""
+    bias = json.loads(Path(path).read_text())["servo"]["measured"]["marker_to_cup_bias"]["per_part_stale_corrected"]
+    sizes = [part["magnitude_mm"] for part in bias.values()]
+    size, turn = rng.uniform(min(sizes), max(sizes)), rng.uniform(0, 2 * math.pi)
+    return round(size * math.cos(turn), 2), round(size * math.sin(turn), 2)
+
+
+def look_noise_mm(path=NOISE_MODEL) -> float:
+    return json.loads(Path(path).read_text())["cube_find"]["randomise"]["per_camera_xy_mm_sigma"]
+
+
 def sheet_markers() -> list[tuple[float, float]]:
     """Every sheet marker's corners in WORLD mm, where calibration/robot.json registers the sheet."""
     cal = calibration.load(CALIBRATION)
     return [tuple(float(v) for v in cal.to_world(*p)) for i in range(MARKERS) for p in marker_corners(i)]
 
 
-def sight(setups: dict[str, camera.CameraSetup], rng: random.Random | None = None, path=NOISE_MODEL) -> camera.Sight:
-    """What the cameras see: drawn within the noise model with rng, or exactly as calibrated, with only the look noise, without it."""
-    noise = json.loads(Path(path).read_text())
-    cameras, markers = list(setups.values()), sheet_markers()
-    if rng is None:
-        return camera.calibrated(cameras, markers, SHEET_Z, noise["cube_find"]["randomise"]["per_camera_xy_mm_sigma"])
-    return camera.draw(rng, cameras, markers, SHEET_Z, noise)
+def sight(setups: dict[str, camera.CameraSetup], rng: random.Random, path=NOISE_MODEL) -> camera.Sight:
+    """One batch's cameras, sheet registration and look noise, drawn within the noise model."""
+    return camera.draw(rng, list(setups.values()), sheet_markers(), SHEET_Z, json.loads(Path(path).read_text()))
 
 
 class SimCell:
@@ -211,7 +219,7 @@ def small_jpeg(path, width=640) -> bytes:
 
 
 class SimBody:
-    """The Body port on a SimCell: TOUCH moves aimed through flange_for with a cup off the flange axis, the suction rule, and cameras that see through a Sight."""
+    """The Body port on a SimCell: TOUCH moves, the suction rule, cameras with a hidden error."""
 
     def __init__(self, sim: SimCell, out="outputs/sim", speed=1.0, rng=None):
         self.sim = sim
@@ -219,9 +227,11 @@ class SimBody:
         self.out.mkdir(parents=True, exist_ok=True)
         self.speed = speed
         self.rng = rng or random.Random(0)
-        self.sight = sight(sim.setups)
-        self.cup = calibration.load(CALIBRATION).cup_offset  # the cup offset the body aims with, as the real arm does
-        self.real_cup = self.cup  # where the cup tip really sits from the flange axis at angle 0, WORLD mm
+        self.camera_error = (0.0, 0.0)
+        self.noise_mm = look_noise_mm()
+        self.sight: camera.Sight | None = None  # the calibrated camera model, when a batch opts in
+        self.cup: tuple[float, float] | None = None  # the cup offset the body aims with, when a batch opts in
+        self.real_cup = (0.0, 0.0)  # where the cup tip really sits from the flange axis at angle 0, WORLD mm
         self.on_table: tuple[str, ...] = ()
         self.held: Held | None = None
         self.shots: list[dict[str, Path]] = []
@@ -239,25 +249,25 @@ class SimBody:
     # The Body port.
 
     def look(self) -> list[Block]:
-        """Every brick on the table that no other brick or the cup hides, named from blocks.json, where the batch's sight puts it."""
+        """Every brick on the table that no other brick or the cup hides, named from blocks.json, where the cameras see it."""
         held = self.held.name if self.held else None
         bricks = {n: self.truth_of(n) for n in self.on_table if n != held}
-        cup = (float(self.lip[0]), float(self.lip[1]))
         return [
             replace(b, x=round(x, 2), y=round(y, 2), name=n)
             for n, b in bricks.items()
             if not any(
                 o.top > b.top and math.dist((o.x, o.y), (b.x, b.y)) <= ON_SPOT_MM for m, o in bricks.items() if m != n
             )
-            for x, y in [camera.see(self.sight, b.x, b.y, b.top, cup, self.rng)]
+            for x, y in [self._seen(b)]
         ]
 
     def move(self, x, y, height, cup, angle) -> str:
-        fx, fy = flange_for(x, y, angle, self.cup)
-        if not inside_limits(fx, fy, height, angle):
+        if self.cup is not None:
+            x, y = flange_for(x, y, angle, self.cup)
+        if not inside_limits(x, y, height, angle):
             return "rejected"
         ox, oy = turned(self.real_cup, angle)
-        end = np.array(lip_world(fx + ox, fy + oy, height))
+        end = np.array(lip_world(x + ox, y + oy, height))
         path = straight_line(self.sim.arm, self.lip, self.angle, end, angle, self.q)
         if path is None:
             return "timeout"
@@ -304,6 +314,12 @@ class SimBody:
         }
 
     # Scene control for scenarios.
+
+    def calibrate(self, rng: random.Random) -> None:
+        """Opts the batch in to the calibrated camera model and a cup aimed through flange_for, drawn from rng."""
+        self.sight = sight(self.sim.setups, rng)
+        self.cup = calibration.load(CALIBRATION).cup_offset
+        self.real_cup = real_cup(rng, self.cup)
 
     def randomise(self, rng: random.Random) -> tuple[Target, dict]:
         """Sets one random brick, light and camera pose, and returns a random target and the true poses."""
@@ -395,6 +411,13 @@ class SimBody:
         )
 
     # Internals.
+
+    def _seen(self, b: Block) -> tuple[float, float]:
+        """Where the cameras see a brick: through the calibrated sight when the batch opted in, else with the hidden camera error and noise."""
+        if self.sight is not None:
+            return camera.see(self.sight, b.x, b.y, b.top, tuple(float(v) for v in self.lip), self.rng)
+        ex, ey = self.camera_error
+        return b.x + ex + self.rng.gauss(0, self.noise_mm), b.y + ey + self.rng.gauss(0, self.noise_mm)
 
     def _teleport(self, q):
         self.sim.robot.set_dof_positions([q])

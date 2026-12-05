@@ -300,6 +300,10 @@ def lrmate_batch(
         5.0, ge=0.5, le=10.0, description="Move speed as a multiple of 100 mm/s"
     ),
     policy: str = "",
+    camera_model: str = antioch.param(
+        "constant",
+        description="constant: a hidden camera error and noise; calibrated: cameras, sheet and cup drawn within noise_model.json",
+    ),
 ) -> None:
     """A batch of single-brick attempts (task place), or of stack runs each followed by an unstack run (task stack)."""
     import random
@@ -309,17 +313,18 @@ def lrmate_batch(
     from pathlib import Path
 
     from robot_loop.adapters import block_file, local
-    from robot_loop.adapters.isaac.body import sight
+    from robot_loop.adapters.isaac.body import camera_error
     from robot_loop.adapters.robot import calibration
     from robot_loop.application.batch import run_batch
     from robot_loop.application.publish import publish_telemetry
     from robot_loop.application.stack_run import run_cycles
     from robot_loop.domain import log, stack
     from robot_loop.domain.policy import Policy
-    from robot_loop.domain.tool import real_cup
 
     if task not in ("place", "stack"):
         raise ValueError(f"task must be place or stack, not {task!r}")
+    if camera_model not in ("constant", "calibrated"):
+        raise ValueError(f"camera_model must be constant or calibrated, not {camera_model!r}")
     out = Path("outputs/batch") / run.scenario_run_id
     body = build(out / "shots", speed=speed, seed=seed + 1)
     rng = random.Random(seed)
@@ -330,8 +335,9 @@ def lrmate_batch(
             policy = local.load_policy(local.latest_policy("policies"))
         except FileNotFoundError:
             policy = Policy(version=0)
-    body.sight = sight(body.sim.setups, rng)
-    body.real_cup = real_cup(rng, body.cup)
+    body.camera_error = camera_error(rng)
+    if camera_model == "calibrated":
+        body.calibrate(rng)
     rows = out / "runs" / "sim" / f"{run.scenario_run_id}.jsonl"
     sink = local.Folder(out / "telemetry")
     batch_id = f"sim-{run.scenario_run_id}"
@@ -371,8 +377,8 @@ def lrmate_batch(
         "task": task,
         "steps": len(episodes),
         "policy_version": policy.version,
-        "sheet_shift_mm": [round(v, 2) for v in body.sight.shift],
-        "cup_error_mm": [round(r - c, 2) for r, c in zip(body.real_cup, body.cup)],
+        "camera_error_mm": list(body.camera_error),
+        "camera_model": camera_model,
         "outcomes": dict(outcomes),
         "success_rate": outcomes["placed"] / max(1, len(episodes)),
         "seconds_per_step": wall / max(1, len(episodes)),

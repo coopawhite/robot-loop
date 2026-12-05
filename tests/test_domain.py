@@ -417,7 +417,7 @@ CAMS = [
     camera.c920("cam_b", 2, camera.Pose((-421.7, 720.0, 472.5), (-212.3, 330.7, -325.0), -0.04)),
 ]
 MARKS = [(float(x), float(y)) for x in range(-390, 30, 60) for y in range(300, 600, 40)]
-FAR = (1000.0, 1000.0)
+FAR = (1000.0, 1000.0, 1000.0)
 BRICKS = [(-300.0, 330.0, 38.4), (-60.0, 520.0, 76.8), (-190.0, 440.0, 230.4)]
 
 
@@ -485,10 +485,22 @@ def test_the_two_cameras_are_averaged(biases, want):
     assert seen_error(sight, -190.0, 440.0, 38.4) == pytest.approx(want, abs=1e-6)
 
 
-@pytest.mark.parametrize(("cup", "want"), [((-190.0, 440.0), 20.0), ((-190.0, 500.0), 0.0)])
-def test_a_brick_under_the_cup_may_be_seen_far_off(cup, want):
+TOP = (-190.0, 440.0, -325.0 + 38.4)
+EYE = CAMS[0].pose.position
+
+
+@pytest.mark.parametrize(
+    ("cup", "want"),
+    [
+        (tuple((e + t) / 2 for e, t in zip(EYE, TOP)), 20.0),
+        ((TOP[0], TOP[1], TOP[2] + 100.0), 0.0),
+        ((120.0, 440.0, -25.0), 0.0),
+    ],
+    ids=["cup between the camera and the brick", "cup at carry height straight above the brick", "cup parked"],
+)
+def test_a_brick_is_seen_far_off_only_when_the_cup_blocks_the_cameras_view(cup, want):
     sight = replace(camera.calibrated(CAMS[:1], MARKS, -325.0), outlier_p=1.0, outlier_mm=(20.0, 20.0))
-    assert math.hypot(*seen_error(sight, -190.0, 440.0, 38.4, cup)) == pytest.approx(want, abs=1e-6)
+    assert math.hypot(*seen_error(sight, *TOP[:2], 38.4, cup)) == pytest.approx(want, abs=1e-6)
 
 
 NOISE = json.loads((Path(__file__).parents[1] / "vendor/lr_mate_starter/event_2026-12-05/cell/noise_model.json").read_text())

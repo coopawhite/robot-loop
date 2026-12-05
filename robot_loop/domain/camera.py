@@ -209,7 +209,7 @@ def apply(h: Homography, point: tuple[float, float]) -> tuple[float, float]:
     return x / w, y / w
 
 
-OVER_MM = 40.0  # a cup this close above a brick hides its top from the cameras
+CUP_RADIUS_MM = 21.0  # half the cup's 42 mm lip
 
 
 @dataclass(frozen=True)
@@ -233,7 +233,7 @@ class Sight:
     turn_deg: float = 0.0
     scale: float = 1.0
     noise_mm: float = 0.0  # per camera and axis, on each look
-    outlier_p: float = 0.0  # the chance per camera that a brick under the cup is seen far off
+    outlier_p: float = 0.0  # the chance that a camera whose view of a brick the cup blocks sees it far off
     outlier_mm: tuple[float, float] = (0.0, 0.0)
 
 
@@ -299,8 +299,15 @@ def draw(rng: random.Random, cameras: list[CameraSetup], markers: list[tuple[flo
     )
 
 
-def see(s: Sight, x: float, y: float, top: float, cup: tuple[float, float], rng: random.Random) -> tuple[float, float]:
-    """Where the cameras put a brick whose top's centre is at x, y and top above the plate, with the cup at cup.
+def blocks(cup: Vec, eye: Vec, point: Vec) -> bool:
+    """Whether the cup's lip lies within its radius of the line of sight from a lens to a point."""
+    d = _sub(point, eye)
+    t = max(0.0, min(1.0, _dot(_sub(cup, eye), d) / _dot(d, d)))
+    return math.dist(cup, tuple(e + t * v for e, v in zip(eye, d))) <= CUP_RADIUS_MM
+
+
+def see(s: Sight, x: float, y: float, top: float, cup: Vec, rng: random.Random) -> tuple[float, float]:
+    """Where the cameras put a brick whose top's centre is at x, y and top above the plate, with the cup's lip at cup in WORLD.
 
     Each camera sees the top through its lens, maps it onto the plate with its homography and lifts it from where its file puts the lens; the cameras are averaged."""
     c, t = math.cos(math.radians(s.turn_deg)), math.sin(math.radians(s.turn_deg))
@@ -309,10 +316,10 @@ def see(s: Sight, x: float, y: float, top: float, cup: tuple[float, float], rng:
         s.centre[0] + s.scale * (c * dx - t * dy) + s.shift[0],
         s.centre[1] + s.scale * (t * dx + c * dy) + s.shift[1],
     )
-    over = math.dist(cup, (x, y)) <= OVER_MM
     found = []
     for cam in s.cameras:
+        hidden = s.outlier_p > 0 and blocks(cup, cam.real.pose.position, (x, y, s.plate_z + top))
         px, py = lift(apply(cam.to_plate, project(cam.real, (*on_sheet, s.plate_z + top))), cam.eye, s.plate_z, top)
-        ox, oy = _polar(rng, *s.outlier_mm) if over and rng.random() < s.outlier_p else (0.0, 0.0)
+        ox, oy = _polar(rng, *s.outlier_mm) if hidden and rng.random() < s.outlier_p else (0.0, 0.0)
         found.append((px + cam.bias[0] + ox + rng.gauss(0, s.noise_mm), py + cam.bias[1] + oy + rng.gauss(0, s.noise_mm)))
     return tuple(sum(f[i] for f in found) / len(found) for i in (0, 1))
