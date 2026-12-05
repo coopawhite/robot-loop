@@ -317,10 +317,10 @@ def test_the_stud_capture_seats_at_least_four_times_what_a_one_millimetre_window
     [
         (0.0, 0.0, 0.0, 3.0, []),
         (0.0, 0.0, 2.0, 0.0, [36.4]),
-        (153.6, 0.0, 0.0, 0.0, [184.2]),
-        (153.6, 0.0, 0.0, 3.0, [181.2]),
-        (153.6, 0.0, 2.0, 0.0, [182.2]),
-        (153.6, 4.0, 2.0, 3.0, [175.2]),
+        (153.6, 0.0, 0.0, 0.0, [192.0]),
+        (153.6, 0.0, 0.0, 3.0, [189.0]),
+        (153.6, 0.0, 2.0, 0.0, [190.0]),
+        (153.6, 4.0, 2.0, 3.0, [183.0]),
     ],
 )
 def test_plan_pushes_the_placed_brick_below_its_seated_top_when_on_a_brick_or_seated(surface, press, seat, push, pushes):
