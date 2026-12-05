@@ -10,7 +10,7 @@ Every stream lists the files it owns. Never edit another stream's files; send it
 | Cell | Cooper, with the `blocks` session | `cell.md` | The CAD files |
 | Stack task | open | `stack.md` | Nothing |
 | Perception | open | `perception.md` | The cell stream's loaders, and test pictures from the real cameras |
-| Sim | open, with Cooper approving Antioch | `sim.md` | The stack contract and the CAD meshes |
+| Sim | Paul, with Cooper approving Antioch | `sim.md` | Nothing; the measured cell and the CAD are in `vendor/lr_mate_starter/event_2026-12-05/` |
 | Learning and data | Micah | `learning.md` | The stack contract, then rows from the first runs |
 | Pitch | Cooper and Paul | `pitch.md` | A baseline on the arm |
 
