@@ -7,7 +7,7 @@ Measured facts about the cell, as JSON files that the arm, the pretend arm and t
 | `robot.json` | The real arm's calibration: where the A3 sheet sits in robot WORLD, the limit box the laptop enforces, the stack spot, the free spots, the park pose and the square block kind | The arm stream, which is Alastair, from measurements at the arm |
 | `robot.example.json` | The shape of `robot.json` with sample values, with no park pose | The stream that changes the shape of `robot.json`, in the same pull request |
 | `fake.json` | The same shape for the pretend arm, with a park pose, used by `run_fake` and the tests | The stream that changes the shape of `robot.json` |
-| `cell.json` | The collision guard's cell: the suction tool's pieces, the direction of the tool bar's camera end, the clearances, and the fixed obstacles (the trolley handrail, the camera poles and cameras) | The arm stream, from measurements at the arm |
+| `cell.json` | The collision guard's cell: the suction tool's pieces, the direction of the tool bar's camera end, the clearances, the trolley handrail, and the size of the camera poles and cameras, which stand at the camera files' centres | The arm stream, from measurements at the arm |
 | `cameras/<name>.json` | One webcam: its device number, image size, lens and pose; the sim's cameras read the same files | The cell stream; `camera_pose` and `camera_lens` write them, and they run again whenever a camera moves |
 
 ## Rules
@@ -22,7 +22,9 @@ Measured facts about the cell, as JSON files that the arm, the pretend arm and t
 
 `cell.json` is the only place the collision guard's geometry lives, so a new measurement is a data change to this one file. `robot_loop/adapters/robot/cell.py` reads it and `docs/specs/collision.md` describes it.
 
-- Obstacles are capsules in robot WORLD x and y and mm above the sheet: a segment `from` to `to` grown by `r`. A round bar such as the handrail is its axis and half its diameter; a pole is its axis from the sheet to the camera; a camera is a ball (`from` equal to `to`). A z in the kit's cup-tip world, where the sheet top is -325, is z + 325 mm above the sheet; a z in the controller's flange frame (tool 1), where the sheet top reads -74.717, is z + 74.717.
+- Obstacles are capsules in robot WORLD x and y and mm above the sheet: a segment `from` to `to` grown by `r`. A round bar such as the handrail is its axis and half its diameter.
+- The camera poles and cameras are not in `cell.json`: `camera_poles` names the camera files and gives only the radii, and each pole stands under `position_mm` in `cameras/<name>.json`. So a shift of the camera files, as in #84, moves them too.
+- The handrail was measured with the arm kit's own camera model (`realcam/poses.json` and `sheet2robot.json`), not with these camera files, and keeps that basis: it did not move with #84's shift. Say which basis a new measurement uses in its `note`, and convert it into robot WORLD before it goes in. A z in the kit's cup-tip world, where the sheet top is -325, is z + 325 mm above the sheet; a z in the controller's flange frame (tool 1), where the sheet top reads -74.717, is z + 74.717.
 - Tool pieces are capsules in mm along the tool bar towards its camera end, across it, and down from the flange face, with the cup's lip at `tool_length_mm`. The cup is named `suction cup` and may touch the plate; every other piece may not.
 - `bar_yaw_deg` is the direction of the bar's camera end at wrist angle 0 (R 39.125), in degrees counter-clockwise from WORLD +x. `null` checks both ends of the bar.
 - Mark a guess with `"measured": false` on an obstacle; the arm laptop prints a warning naming it whenever `RobotBody` starts. Put where a number came from, and its uncertainty, in the item's `note`.

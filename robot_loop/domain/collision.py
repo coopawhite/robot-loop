@@ -18,6 +18,9 @@ TURN_REACH_MM = 120.0  # how far the tool bar's ends and a held brick's corners 
 BRICK_CELL_MM = 22.0
 RESTS_ON_PLATE = ("suction cup", "held brick")
 BAR_YAWS_UNKNOWN = (0.0, 180.0)
+SHEET_Z = -325.0  # the sheet's WORLD z, where heights start
+DOWN_TOLERANCE_DEG = 1.0
+TAUGHT_CONFIG = "NUT"  # FANUC: wrist not flipped, elbow up, arm towards the front, as PR[21] was taught
 
 
 @dataclass(frozen=True)
@@ -55,6 +58,24 @@ ARM_BASE = Capsule((0.0, 0.0, 100.0), (0.0, 0.0, 265.0), 105.0, "robot base")
 ARM_RADII = {"shoulder": 115.0, "upper arm": 65.0, "elbow": 70.0, "forearm": 55.0, "wrist": 50.0}
 ARM_PARTS = (ARM_BASE.name, *ARM_RADII)
 SHOULDER_HALF_WIDTH = 60.0
+
+
+def outside_model(w: float, p: float, config: str) -> str:
+    """Why a pose the controller reports is not one the model can stand for, or '' when it is straight down in the taught configuration."""
+    if abs(w % 360.0 - 180.0) > DOWN_TOLERANCE_DEG or abs(p) > DOWN_TOLERANCE_DEG:
+        return f"the tool is not straight down (W {w:.1f}, P {p:.1f} deg; the guard needs W 180 and P 0 within {DOWN_TOLERANCE_DEG:.0f} deg)"
+    if not config:
+        return f"the controller does not report the arm's configuration, so it cannot be checked against {TAUGHT_CONFIG}"
+    if config != TAUGHT_CONFIG:
+        return f"the arm is in configuration {config}, and the guard knows only {TAUGHT_CONFIG}"
+    return ""
+
+
+def camera_mount(name: str, centre: tuple[float, float, float], pole_r: float, camera_r: float) -> tuple[Capsule, Capsule]:
+    """The pole straight under a camera, from the sheet up to its centre at WORLD `centre`, and the camera and clamp as a ball."""
+    x, y, z = centre
+    top = (x, y, z - SHEET_Z)
+    return Capsule((x, y, 0.0), top, pole_r, f"pole of {name}"), Capsule(top, top, camera_r, name)
 
 
 def joints(x: float, y: float, height: float, tool_length: float) -> tuple[float, float, float, float] | None:

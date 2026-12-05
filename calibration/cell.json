@@ -16,7 +16,7 @@
     {"name": "tool base", "from": [0, 0, 149], "to": [0, 0, 149], "r": 35.5},
     {"name": "plunger", "from": [0, 0, 156], "to": [0, 0, 210], "r": 10},
     {"name": "suction cup", "from": [0, 0, 220.283], "to": [0, 0, 250.283], "r": 21}
- ],
+  ],
   "obstacles_note": "Each obstacle is a segment from 'from' to 'to' grown by r, in robot WORLD x and y and mm above the sheet. measured false marks a placeholder.",
   "obstacles": [
     {
@@ -25,35 +25,13 @@
       "to": [210, 715.3, 353.1],
       "r": 16,
       "measured": true,
-      "note": "Measured from the pole cameras on 5 Dec, ±6 mm in height and ±5 mm in Y: a 32 mm tube along X, its axis at Y 712.2 and 344.9 mm above the sheet at X -180, turned +0.45 deg and rising 1.2 deg towards +X. Seen from X -304 to -44 and extended straight across X -560 to 210."
-    },
-    {
-      "name": "pole of camera A",
-      "from": [44.4, 726.9, 0],
-      "to": [44.4, 726.9, 783.1],
-      "r": 25,
-      "note": "Straight under the camera centre in calibration/cameras/cam_a.json; the 50 mm diameter is an estimate."
-    },
-    {
-      "name": "camera A",
-      "from": [44.4, 726.9, 783.1],
-      "to": [44.4, 726.9, 783.1],
-      "r": 60,
-      "note": "The C920 and its clamp as a 120 mm ball round the camera centre in calibration/cameras/cam_a.json."
-    },
-    {
-      "name": "pole of camera B",
-      "from": [-421.7, 720.0, 0],
-      "to": [-421.7, 720.0, 797.5],
-      "r": 25,
-      "note": "Straight under the camera centre in calibration/cameras/cam_b.json; the 50 mm diameter is an estimate."
-    },
-    {
-      "name": "camera B",
-      "from": [-421.7, 720.0, 797.5],
-      "to": [-421.7, 720.0, 797.5],
-      "r": 60,
-      "note": "The C920 and its clamp as a 120 mm ball round the camera centre in calibration/cameras/cam_b.json."
+      "note": "Measured from the pole cameras on 5 Dec with the arm kit's own camera model (realcam/poses.json and sheet2robot.json), in the arm's WORLD as that fit gives it, ±6 mm in height and ±5 mm in Y; not moved with the (+11.28, -2.82) mm shift of the sheet and camera files in #84. A 32 mm tube along X, its axis at Y 712.2 and 344.9 mm above the sheet at X -180, turned +0.45 deg and rising 1.2 deg towards +X. Seen from X -304 to -44 and extended straight across X -560 to 210."
     }
- ]
+  ],
+  "camera_poles": {
+    "cameras": ["cam_a", "cam_b"],
+    "pole_r": 25,
+    "camera_r": 60,
+    "note": "Each camera's centre comes from position_mm in calibration/cameras/<name>.json, so the poles move with the camera files. A pole stands straight under the centre from the sheet up; its 50 mm diameter is an estimate. The C920 and its clamp are a 120 mm ball round the centre."
+  }
 }

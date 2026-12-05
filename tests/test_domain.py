@@ -494,3 +494,25 @@ def test_a_shuffle_record_replaces_the_step_folder_label_for_its_shot():
 
 def test_a_session_sits_under_its_local_date_and_start_time():
     assert kit.session_key(kit.local_ns("2026-12-05 09:05:07")) == "raw/robot/2026-12-05/session-090507/session.mcap"
+
+
+@pytest.mark.parametrize(
+    ("w", "p", "config", "why"),
+    [
+        (-180.0, 0.0, "NUT", ""),
+        (179.5, -0.5, "NUT", ""),
+        (0.0, 90.0, "NUT", "the tool is not straight down"),
+        (-178.0, 0.0, "NUT", "the tool is not straight down"),
+        (-180.0, 0.0, "FUT", "the arm is in configuration FUT"),
+        (-180.0, 0.0, "", "does not report the arm's configuration"),
+    ],
+)
+def test_the_guard_stands_only_for_the_tool_straight_down_in_the_taught_configuration(w, p, config, why):
+    found = collision.outside_model(w, p, config)
+    assert (found == "") if not why else why in found
+
+
+def test_a_camera_pole_runs_from_the_sheet_up_to_the_camera_centre():
+    pole, body = collision.camera_mount("cam_b", (-410.4, 717.2, 472.5), 25.0, 60.0)
+    assert (pole.a, pole.b, pole.r) == ((-410.4, 717.2, 0.0), (-410.4, 717.2, 797.5), 25.0)
+    assert (body.a, body.b, body.r, body.name) == ((-410.4, 717.2, 797.5), (-410.4, 717.2, 797.5), 60.0, "cam_b")

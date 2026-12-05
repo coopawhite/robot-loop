@@ -41,6 +41,9 @@ LATENCY_S = (
 )
 WAITED_S = 0.01  # a grab that returns sooner took a frame the driver already held
 TAUGHT = re.compile(r"\[\s*1\s*,\s*21\s*\](.*?)(?=\[\s*1\s*,\s*\d+\s*\]|$)", re.DOTALL)
+CONFIG = re.compile(r"config\s*:\s*'?\s*([NF])\s*([UD])\s*([TB])", re.IGNORECASE)
+CURPOS, POSREG = "/KCL/show curpos", "/MD/POSREG.VA"
+PRETEND = ("127.", "localhost")  # fake_robot.py, whose position page shows no configuration
 
 
 class Camera:
@@ -159,19 +162,29 @@ def to_jpeg(frame: np.ndarray, width: int = SNAPSHOT_WIDTH) -> bytes:
     return buf.tobytes()
 
 
-def taught_point(text: str) -> dict[str, float]:
-    """PR[21]'s x, y, z, w, p and r from the controller's /MD/POSREG.VA page."""
-    m = TAUGHT.search(text)
-    values = dict(re.findall(r"\b([XYZWPR])\s*:\s*(-?[\d.]+)", m.group(1) if m else ""))
+def page_pose(text: str) -> dict:
+    """The first X, Y, Z, W, P and R on a controller position page, and its configuration letters such as NUT, or ''."""
+    values = {}
+    for k, v in re.findall(r"\b([XYZWPR])\s*:\s*(-?[\d.]+)", text):
+        values.setdefault(k.lower(), float(v))
     if len(values) < 6:
+        raise ValueError("the page does not show a whole position")
+    config = CONFIG.search(text)
+    return {**values, "config": "".join(config.groups()).upper() if config else ""}
+
+
+def taught_point(text: str) -> dict:
+    """PR[21] from the controller's /MD/POSREG.VA page."""
+    m = TAUGHT.search(text)
+    if not m:
         raise ValueError("PR[21] is not on the position register page")
-    return {k.lower(): float(v) for k, v in values.items()}
+    return page_pose(m.group(1))
 
 
 class RobotBody:
     """Every move passes the limit box and the collision guard before the controller hears of it.
 
-    The cup may still hold a brick after an early stop, so the guard counts the tallest brick in the cup until a move lets go."""
+    The guard counts the tallest brick in the cup from start-up, and after any grip or let-go that did not surely arrive, until a move lets go."""
 
     def __init__(
         self,
@@ -184,6 +197,7 @@ class RobotBody:
         cell: collision.Cell | None = None,
     ):
         self.bot = Robot(address, timeout_s=timeout_s)
+        self.pretend = address.startswith(PRETEND)
         self.limits = calibration.limits
         self.cameras = list(cameras)
         kinds = block_file.load()
@@ -218,23 +232,34 @@ class RobotBody:
             self.frames(None if self.arrived is None else self.arrived + SETTLE_S)
         )
 
-    def where(self) -> tuple[float, float, float, float] | None:
-        """The cup's pose as TOUCH2 takes it: the last move that arrived, or read from the controller against PR[21]."""
+    def where(self) -> tuple[tuple[float, float, float, float] | None, str]:
+        """The cup's pose as TOUCH2 takes it and '', or None and why the guard cannot trust where the arm is.
+
+        It is the last move that arrived, or else read from the controller against PR[21], both straight down in the taught configuration."""
         if self.pose is None:
             try:
-                now, taught = self.bot.position(), taught_point(self.bot.get("/MD/POSREG.VA"))
-            except (RobotLinkError, ValueError, KeyError):
-                return None
+                now, taught = page_pose(self.bot.get(CURPOS)), taught_point(self.bot.get(POSREG))
+            except (RobotLinkError, ValueError) as e:
+                return None, f"the arm's position could not be read ({e}), so the guard cannot check the move"
+            if why := collision.outside_model(taught["w"], taught["p"], taught["config"]):
+                return None, f"PR[21] is outside the guard's model: {why}"
+            unreported = collision.TAUGHT_CONFIG if self.pretend else ""
+            if why := collision.outside_model(now["w"], now["p"], now["config"] or unreported):
+                return None, f"the arm's position is outside the guard's model: {why}"
             turn = (now["r"] - taught["r"] + 180.0) % 360.0 - 180.0
             self.pose = (now["x"], now["y"], now["z"] - taught["z"], turn)
-        return self.pose
+        return self.pose, ""
 
     def refusal(self, moves: list[tuple]) -> str:
         """Why the moves (x, y, height, cup, angle), from where the cup is now, must not run, or ''."""
-        start = self.where()
+        start, why = self.where()
         if start is None:
-            return "the arm's position could not be read, so the guard cannot check the move"
+            return why
         return "; ".join(collision.check_moves(self.cell, start, self.holding, moves, self.held).reasons)
+
+    def lost(self, cup: int) -> None:
+        """A move that may have run without arriving: where the arm is is unknown, and a grip may have taken a brick."""
+        self.pose, self.holding = None, self.holding or cup == CUP_GRIP
 
     def move(self, x, y, height, cup, angle) -> str:
         if not self.limits.allows(x, y, height, angle):
@@ -248,10 +273,10 @@ class RobotBody:
             if answer == "arrived":
                 self.pose, self.holding = (x, y, height, angle), cup == CUP_GRIP
             elif answer == "timeout":
-                self.pose = None
+                self.lost(cup)
             return answer
         except RobotLinkError:
-            self.pose = None
+            self.lost(cup)
             try:
                 self.bot.set_reg(
                     10, 0
