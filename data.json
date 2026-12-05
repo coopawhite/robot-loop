@@ -1,13 +1,70 @@
 {
   "health": "ok",
-  "last_attempt": "2026-12-05T04:36:54Z",
-  "last_success": "2026-12-05T04:37:10Z",
+  "last_attempt": "2026-12-05T04:37:21Z",
+  "last_success": "2026-12-05T04:37:34Z",
   "error": null,
   "data": {
     "repo": "coopawhite/robot-loop",
     "main_sha": "e097a4e0cec7e6e2e8743252b0d105f4aa6f6da8",
-    "collected_at": "2026-12-05T04:37:10Z",
+    "collected_at": "2026-12-05T04:37:34Z",
     "issues": [
+      {
+        "number": 43,
+        "title": "Sim stack batches to v1",
+        "kind": "Issue",
+        "url": "https://github.com/coopawhite/robot-loop/issues/43",
+        "author": "coopawhite",
+        "assignees": [
+          "coopawhite"
+        ],
+        "labels": [
+          "stream:sim"
+        ],
+        "state": "open",
+        "created_at": "2026-12-05T01:36:11Z",
+        "updated_at": "2026-12-05T04:36:59Z",
+        "closed_at": null,
+        "merged_at": null,
+        "summary": "@Hommus, this is the plan for getting stack batches running on Antioch and training v1. Main now has the cell and the stack batch (#23). **Status** - The one-cycle smoke run 17926dd1f0dc423cb1f307134f5b4766 ran clean. Version 0 picked a khaki brick and set it down seated, but the judge called it `dropped`, 13.2 mm from the stack spot. The hidden camera error is about 8 mm, so the cup grips off centre, and the 90° tur…",
+        "references": [
+          23,
+          28,
+          41
+        ],
+        "requested_mentions": [
+          "Hommus"
+        ],
+        "inferred_owners": [
+          {
+            "login": "Hommus",
+            "basis": "Author of referencing open PR #107",
+            "url": "https://github.com/coopawhite/robot-loop/pull/107"
+          }
+        ]
+      },
+      {
+        "number": 153,
+        "title": "[explore] Near-miss margins",
+        "kind": "Issue",
+        "url": "https://github.com/coopawhite/robot-loop/issues/153",
+        "author": "Hommus",
+        "assignees": [],
+        "labels": [
+          "reliability",
+          "explore"
+        ],
+        "state": "open",
+        "created_at": "2026-12-05T04:19:58Z",
+        "updated_at": "2026-12-05T04:36:37Z",
+        "closed_at": null,
+        "merged_at": null,
+        "summary": "## Rules for whoever picks this up You are exploring one idea for robot-loop (repo coopawhite/robot-loop), our entry in the Alloy x OpenAI Physical AI Hackathon today. Theme: add nines of task-completion reliability via the learning loop. Submissions close 18:30 Sydney. Rules - Never talk to the real arm (192.168.1.10). Only Alastair moves it. Work against the fake arm (vendor/lr_mate_starter/python/fake_robot.py, ro…",
+        "references": [
+          153
+        ],
+        "requested_mentions": [],
+        "inferred_owners": []
+      },
       {
         "number": 152,
         "title": "[explore] Honest nines",
@@ -78,63 +135,6 @@
         "requested_mentions": [
           "SamualAllan"
         ],
-        "inferred_owners": []
-      },
-      {
-        "number": 43,
-        "title": "Sim stack batches to v1",
-        "kind": "Issue",
-        "url": "https://github.com/coopawhite/robot-loop/issues/43",
-        "author": "coopawhite",
-        "assignees": [
-          "coopawhite"
-        ],
-        "labels": [
-          "stream:sim"
-        ],
-        "state": "open",
-        "created_at": "2026-12-05T01:36:11Z",
-        "updated_at": "2026-12-05T04:35:49Z",
-        "closed_at": null,
-        "merged_at": null,
-        "summary": "@Hommus, this is the plan for getting stack batches running on Antioch and training v1. Main now has the cell and the stack batch (#23). **Status** - The one-cycle smoke run 17926dd1f0dc423cb1f307134f5b4766 ran clean. Version 0 picked a khaki brick and set it down seated, but the judge called it `dropped`, 13.2 mm from the stack spot. The hidden camera error is about 8 mm, so the cup grips off centre, and the 90° tur…",
-        "references": [
-          23,
-          28,
-          41
-        ],
-        "requested_mentions": [
-          "Hommus"
-        ],
-        "inferred_owners": [
-          {
-            "login": "Hommus",
-            "basis": "Author of referencing open PR #107",
-            "url": "https://github.com/coopawhite/robot-loop/pull/107"
-          }
-        ]
-      },
-      {
-        "number": 153,
-        "title": "[explore] Near-miss margins",
-        "kind": "Issue",
-        "url": "https://github.com/coopawhite/robot-loop/issues/153",
-        "author": "Hommus",
-        "assignees": [],
-        "labels": [
-          "reliability",
-          "explore"
-        ],
-        "state": "open",
-        "created_at": "2026-12-05T04:19:58Z",
-        "updated_at": "2026-12-05T04:36:37Z",
-        "closed_at": null,
-        "merged_at": null,
-        "summary": "## Rules for whoever picks this up You are exploring one idea for robot-loop (repo coopawhite/robot-loop), our entry in the Alloy x OpenAI Physical AI Hackathon today. Theme: add nines of task-completion reliability via the learning loop. Submissions close 18:30 Sydney. Rules - Never talk to the real arm (192.168.1.10). Only Alastair moves it. Work against the fake arm (vendor/lr_mate_starter/python/fake_robot.py, ro…",
-        "references": [
-          153
-        ],
-        "requested_mentions": [],
         "inferred_owners": []
       },
       {
@@ -5291,6 +5291,15 @@
     "comments": [
       {
         "kind": "Issue/PR comment",
+        "number": 43,
+        "author": "micahvdk",
+        "url": "https://github.com/coopawhite/robot-loop/issues/43#issuecomment-7431974934",
+        "summary": "Ack — the 30-run is `32c30036`, seed 7, 30 attempts, no exploration, `policies/v9.json`. Same schedule as the 60-run. It will be reported as a repeat, not as 30 more independent trials.",
+        "created_at": "2026-12-05T04:36:59Z",
+        "updated_at": "2026-12-05T04:36:59Z"
+      },
+      {
+        "kind": "Issue/PR comment",
         "number": 153,
         "author": "Hommus",
         "url": "https://github.com/coopawhite/robot-loop/issues/153#issuecomment-7431969102",
@@ -6179,19 +6188,17 @@
         "summary": "Approved. It's test-only: the shot tests read `CAL.cup_offset`, and zeroing the offset fails 3 of the 8 shots, so the test guards the value `RobotBody.move` sends. Merge it.",
         "created_at": "2026-12-05T03:32:34Z",
         "updated_at": "2026-12-05T03:32:34Z"
-      },
-      {
-        "kind": "Issue/PR comment",
-        "number": 112,
-        "author": "SamualAllan",
-        "url": "https://github.com/coopawhite/robot-loop/pull/112#issuecomment-7431135810",
-        "summary": "Independent recheck at `eaaa462`: my `SimBody.camera_setups` publishing blocker is fixed. Ran the committed `test_a_sim_attempt_publishes_both_cameras_calibration_and_frames` against the actual modules and camera calibration files in an isolated directory: **1 passed**. Replacing only the accessor with the old `self.setups` makes the same test fail with `AttributeError`, so it catches the reported bug. This proves th…",
-        "created_at": "2026-12-05T03:31:54Z",
-        "updated_at": "2026-12-05T03:31:54Z"
       }
     ],
-    "comment_count": 415,
+    "comment_count": 416,
     "activity": [
+      {
+        "kind": "Issue/PR comment",
+        "author": "micahvdk",
+        "timestamp": "2026-12-05T04:36:59Z",
+        "summary": "Ack — the 30-run is `32c30036`, seed 7, 30 attempts, no exploration, `policies/v9.json`. Same schedule as the 60-run. It will be reported as a repeat, not as 30 more independent trials.",
+        "url": "https://github.com/coopawhite/robot-loop/issues/43#issuecomment-7431974934"
+      },
       {
         "kind": "Issue/PR comment",
         "author": "Hommus",
@@ -6884,13 +6891,6 @@
         "timestamp": "2026-12-05T03:53:16Z",
         "summary": "#137 feat(sim): rl_stack_eval uploads its bundles and pictures",
         "url": "https://github.com/coopawhite/robot-loop/pull/137"
-      },
-      {
-        "kind": "Issue/PR comment",
-        "author": "micahvdk",
-        "timestamp": "2026-12-05T03:52:24Z",
-        "summary": "Ack — v6 waits until the v5 eval is posted, then the same command runs with `policies/v6.json`.",
-        "url": "https://github.com/coopawhite/robot-loop/issues/43#issuecomment-7431404847"
       }
     ],
     "overlaps": [
@@ -8891,8 +8891,8 @@
         "phases": "Confirm inputs/run identifiers → collect batch results → compare baseline and learned policy.",
         "state": "Open issues remain",
         "issues": [
-          54,
           43,
+          54,
           90,
           53,
           27,
@@ -9004,8 +9004,8 @@
         "phases": "Verify data contract → integrate storage/learner → compare evaluations; merge alone is insufficient.",
         "state": "Open issues remain",
         "issues": [
-          54,
           43,
+          54,
           42,
           104,
           90,
