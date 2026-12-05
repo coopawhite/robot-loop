@@ -8,11 +8,12 @@ from statistics import fmean
 
 import pytest
 
-from robot_loop.domain import camera, kit, log
+from robot_loop.domain import camera, collision, kit, log
+from robot_loop.domain.collision import Capsule, Cell
 from robot_loop.domain.judge import judge
 from robot_loop.domain.learn import train
 from robot_loop.domain.model import Block, Correction, Episode, Target
-from robot_loop.domain.moves import CUP_LET_GO, plan
+from robot_loop.domain.moves import CUP_GRIP, CUP_LET_GO, CUP_OFF, plan
 from robot_loop.domain.policy import Policy, Slope, from_json, to_json
 from robot_loop.domain.tool import flange_for
 
@@ -327,6 +328,81 @@ def test_the_held_brick_turns_from_its_seen_angle_to_the_target_angle(seen, targ
     assert (seen + ta - a - target) % 180.0 == pytest.approx(0.0, abs=1e-9) or (seen + ta - a - target) % 180.0 == pytest.approx(180.0)
 
 
+GUARD = Cell(
+    tool=(
+        Capsule((-75, 0, 66), (210, 0, 66), 14, "tool bar"),
+        Capsule((210, -25, 145), (210, 25, 145), 22, "wrist camera"),
+        Capsule((0, 0, 220), (0, 0, 250), 21, "suction cup"),
+    ),
+    obstacles=(Capsule((-560, 712, 345), (210, 712, 345), 16, "rail"), Capsule((-420, 300, 0), (-420, 300, 150), 1, "wire")),
+    bar_yaws=(0.0,),
+    tool_length=250.0,
+    clearance=15.0,
+    self_clearance=10.0,
+)
+HELD_KHAKI = (128.0, 64.0, 76.8)
+
+
+@pytest.mark.parametrize(
+    ("x", "y", "height", "pendant"),
+    [(-189.485, 473.568, 0.0, (111.8, 29.6, -65.6, -24.4)), (-300.0, 600.0, 120.0, None), (50.0, 300.0, 250.0, None)],
+)
+def test_the_arm_holds_the_tool_straight_down_over_the_cup_in_the_taught_configuration(x, y, height, pendant):
+    j = collision.joints(x, y, height, 250.283)
+    assert collision.arm(j)[-1].b == pytest.approx((x, y, height + 250.283))
+    if pendant:
+        assert j == pytest.approx(pendant, abs=0.1)
+
+
+@pytest.mark.parametrize(
+    ("start", "end", "held", "why"),
+    [
+        ((-300, 350, 150, 0), (-100, 450, 150, 30), None, ""),
+        ((-200, 350, 250, 75), (-250, 400, 250, -80), None, ""),
+        ((-200, 350, 63.4, 75), (-190, 540, 63.4, -80), None, "the wrist would turn 155 deg with the cup 63 mm above the sheet"),
+        ((-190, 540, 63.4, 90), (-190, 540, 300, 90), None, "the tool bar would hit the rail"),
+        ((-480, 360, 100, 90), (-360, 360, 100, 90), HELD_KHAKI, "the held brick would hit the wire"),
+        ((-480, 360, 100, 90), (-360, 360, 100, 90), None, ""),
+        ((0, 160, 50, 0), (0, 160, 50, 0), None, "would hit the robot's own shoulder"),
+        ((-189, 473, 100, 0), (-510, 745, 0, 0), None, "the arm cannot reach"),
+        ((-360, 620, 500, 0), (-360, 620, 500, 0), None, "J5 would come within 5 deg of its limit"),
+        ((0, 240, -20, 0), (0, 240, -20, 0), None, "the wrist would be nearly straight"),
+        ((60, 10, 300, 0), (-60, 10, 300, 0), None, "J1 would swing"),
+        ((-200, 400, -200, 0), (-200, 400, -200, 0), None, "would hit the plate"),
+    ],
+)
+def test_a_straight_move_is_refused_for_each_thing_it_would_hit_or_strain(start, end, held, why):
+    verdict = collision.check_move(GUARD, start, end, held)
+    assert verdict.ok == (not why), verdict.reasons
+    assert not why or any(why in r for r in verdict.reasons), verdict.reasons
+
+
+def dense_clearance(start, end, held):
+    poses = [tuple(s + (e - s) * i / 400 for s, e in zip(start, end)) for i in range(401)]
+    shapes = [collision.robot(GUARD, p, collision.joints(*p[:3], GUARD.tool_length), held) for p in poses]
+    return min(g[0] for caps in shapes for g in collision.gaps(GUARD, caps, [0.0] * len(caps)))
+
+
+@pytest.mark.parametrize(
+    ("start", "end", "held"),
+    [
+        ((-190, 540, 260, -90), (-190, 540, 260, 90), None),
+        ((-480, 330, 160, 0), (-360, 330, 100, 40), HELD_KHAKI),
+        ((-250, 520, 120, 80), (-150, 560, 300, 60), None),
+    ],
+)
+def test_the_clearance_between_checked_poses_is_never_overstated(start, end, held):
+    assert collision.check_move(GUARD, start, end, held).clearance <= dense_clearance(start, end, held) + 1e-6
+
+
+@pytest.mark.parametrize(("cup", "ok"), [(CUP_GRIP, False), (CUP_LET_GO, True), (CUP_OFF, True)])
+def test_the_cup_holds_the_brick_from_a_grip_arriving_until_the_next_move_arrives(cup, ok):
+    moves = [(-480, 360, 100, CUP_OFF, 90), (-480, 360, 100, cup, 90), (-360, 360, 100, CUP_OFF, 90)]
+    verdict = collision.check_moves(GUARD, (-480, 360, 200, 90), False, moves, HELD_KHAKI)
+    assert verdict.ok == ok
+    assert ok or verdict.reasons[0].startswith("move 3: the held brick would hit the wire")
+
+
 KIT = Path(__file__).parent / "fixtures/kit"
 T0 = 1796428434_000_000_000
 POSE = [1, 2, 3, 180, 0, 39]
@@ -419,6 +495,28 @@ def test_a_shuffle_record_replaces_the_step_folder_label_for_its_shot():
 
 def test_a_session_sits_under_its_local_date_and_start_time():
     assert kit.session_key(kit.local_ns("2026-12-05 09:05:07")) == "raw/robot/2026-12-05/session-090507/session.mcap"
+
+
+@pytest.mark.parametrize(
+    ("w", "p", "config", "why"),
+    [
+        (-180.0, 0.0, "NUT", ""),
+        (179.5, -0.5, "NUT", ""),
+        (0.0, 90.0, "NUT", "the tool is not straight down"),
+        (-178.0, 0.0, "NUT", "the tool is not straight down"),
+        (-180.0, 0.0, "FUT", "the arm is in configuration FUT"),
+        (-180.0, 0.0, "", "does not report the arm's configuration"),
+    ],
+)
+def test_the_guard_stands_only_for_the_tool_straight_down_in_the_taught_configuration(w, p, config, why):
+    found = collision.outside_model(w, p, config)
+    assert (found == "") if not why else why in found
+
+
+def test_a_camera_pole_runs_from_the_sheet_up_to_the_camera_centre():
+    pole, body = collision.camera_mount("cam_b", (-410.4, 717.2, 472.5), 25.0, 60.0)
+    assert (pole.a, pole.b, pole.r) == ((-410.4, 717.2, 0.0), (-410.4, 717.2, 797.5), 25.0)
+    assert (body.a, body.b, body.r, body.name) == ((-410.4, 717.2, 797.5), (-410.4, 717.2, 797.5), 60.0, "cam_b")
 
 
 @pytest.mark.parametrize(("angle", "flange"), [(0.0, (99.0, 200.0)), (90.0, (100.0, 199.0)), (-90.0, (100.0, 201.0))])

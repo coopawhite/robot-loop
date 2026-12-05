@@ -14,6 +14,8 @@ from robot_loop.domain.model import Block, Correction, Episode, Target
 from robot_loop.domain.moves import (
     CUP_LET_GO,
     CUP_OFF,
+    TURN_HEIGHT_MM,
+    TURN_MAX_DEG,
     carry_height,
     grip_height,
     parked,
@@ -253,6 +255,15 @@ def test_an_unstack_step_places_with_the_level_0_correction_and_keeps_its_level(
 def test_the_empty_cup_parks_no_lower_than_it_left_the_target(park, last):
     moves = [(0.0, 280.0, 120.0, CUP_LET_GO, 30.0), (0.0, 280.0, 120.0, CUP_OFF, 30.0)]
     assert parked(moves, park) == (moves if park is None else [*moves, last])
+
+
+@pytest.mark.parametrize(("seen", "first", "second"), [(75.0, -80.0, 30.0), (0.0, 90.0, -45.0), (-60.0, 60.0, 0.0), (10.0, 0.0, 0.0)])
+def test_the_wrist_turns_more_than_30_deg_only_with_the_cup_at_200_mm_or_higher(seen, first, second):
+    """Two steps in a row; the first is the 13:17 carry of issue #73 when it turns +75 to -80 degrees."""
+    one = plan(brick(YELLOW, -200, 350, 38.4), Target(-190, 540, first), 38.4, Correction(angle=seen), Correction(), 50, 63.4)
+    two = plan(brick(YELLOW, -190, 540, 38.4), Target(-54, 333, second), 38.4, Correction(angle=first), Correction(), 50, 63.4)
+    for (*_, h0, _, a0), (*_, h1, _, a1) in itertools.pairwise(one + two):
+        assert abs(a1 - a0) <= TURN_MAX_DEG or min(h0, h1) >= TURN_HEIGHT_MM, ((h0, a0), (h1, a1))
 
 
 def run_step(source, version, stack_id, level, outcome, task="stack"):

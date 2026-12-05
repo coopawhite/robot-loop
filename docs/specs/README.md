@@ -5,6 +5,7 @@ The contracts the repo builds towards. Each spec ends with the checks that prove
 | Spec | What it fixes |
 |---|---|
 | [stacking.md](stacking.md) | The challenge task: the blocks, the stack contract every stream builds against, and its checks |
+| [collision.md](collision.md) | The collision guard every real move passes before it is sent, and the cell file it reads |
 | [architecture.md](architecture.md) | The core, its one port, and the adapters that plug into it |
 | [policy.md](policy.md) | The policy file every body loads |
 | [episode-log.md](episode-log.md) | The row written for every attempt, real or simulated |

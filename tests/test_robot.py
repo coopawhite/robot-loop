@@ -1,3 +1,4 @@
+import itertools
 import json
 import math
 import random
@@ -15,16 +16,18 @@ import pytest
 
 from robot_loop.adapters import block_file, local
 from robot_loop.adapters.local import Folder
-from robot_loop.adapters.robot import calibration, cameras, vision
-from robot_loop.adapters.robot.body import Camera, RobotBody, to_jpeg
+from robot_loop.adapters.robot import calibration, cameras, cell, vision
+from robot_loop.adapters.robot.body import Camera, RobotBody, page_pose, to_jpeg
 from robot_loop.adapters.robot.calibration import Calibration, Limits
 from robot_loop.application import robot_run
 from robot_loop.application.attempt import CameraLost
 from robot_loop.application.publish import publish_or_keep
 from robot_loop.cmd.run_robot import source_for
-from robot_loop.domain import camera, stack
+from robot_loop.domain import camera, collision, stack
 from robot_loop.domain.bundle import Telemetry
+from robot_loop.domain.collision import Capsule, Cell
 from robot_loop.domain.model import Block, Correction, Episode, Target
+from robot_loop.domain.moves import CUP_GRIP, CUP_LET_GO, CUP_OFF
 from robot_loop.domain.policy import Policy
 from robot_loop.ports import NoSheet
 
@@ -105,7 +108,7 @@ def test_sheet_layout_matches_the_marker_image():
 
 
 def sees_one_cube(frames):
-    x, y = CAL.to_world(470, 40)
+    x, y = CAL.to_world(300, 150)
     return [Block("red", "cube", x, y, 10.0, 60.0)]
 
 
@@ -183,13 +186,14 @@ def test_the_body_moves_the_pretend_arm_and_saves_pictures(
     }
 
 
-def test_an_unreachable_target_times_out_and_the_body_reports_what_to_fix(
+def test_a_target_past_the_guard_that_the_controller_cannot_reach_times_out_and_the_body_reports_what_to_fix(
     controller, tmp_path
 ):
     wide = Calibration(
         CAL.offset, 0.0, Limits((-600, 600), (0, 800), (0, 300)), CAL.targets
     )
     body = RobotBody(controller, wide, [], tmp_path, timeout_s=1.0)
+    body.refusal = lambda moves: ""
     assert body.move(-505, 695, 300, 0, 0) == "timeout"
     assert "TOUCH is not running" in body.ready()
 
@@ -362,8 +366,9 @@ def test_the_next_target_is_clear_of_the_block():
 def test_an_unattended_run_needs_one_start_and_publishes_every_attempt(controller, scene_png, tmp_path):
     out = tmp_path / "runs"
     body = RobotBody(controller, CAL, [Camera(scene_png)], out / "images", vision=sees_one_cube)
+    square = tuple(replace(t, angle=0.0) for t in CAL.targets)
     done = robot_run.run_auto(
-        body, Policy(version=0), CAL.targets, 3, 0.0, "fake", random.Random(1), lambda ep: None, None,
+        body, Policy(version=0), square, 3, 0.0, "fake", random.Random(1), lambda ep: None, None,
         Folder(out / "telemetry"), ask=scripted([""]), say=lambda s: None, batch_id="b1",
     )
     assert len(done) == 3
@@ -517,13 +522,14 @@ def test_the_fake_arm_builds_and_takes_down_the_tower_with_version_0(controller)
 
 
 class FakeArm:
-    """The fake body with the limit box and readiness check that runs on an arm need."""
+    """The fake body with the limit box, readiness check and collision guard answer that runs on an arm need."""
 
-    def __init__(self, controller, limits=CAL.limits, problem=""):
+    def __init__(self, controller, limits=CAL.limits, problem="", refused=""):
         from robot_loop.adapters.fake.body import FakeBody
         from robot_loop.adapters.fake.world import World
 
         self.body, self.limits, self.problem = FakeBody(World(blocks=[], rng=random.Random(2)), controller), limits, problem
+        self.refused = refused
         self.sent = []
 
     def __getattr__(self, name):
@@ -535,6 +541,9 @@ class FakeArm:
 
     def ready(self):
         return self.problem
+
+    def refusal(self, moves):
+        return self.refused
 
 
 def tower():
@@ -676,6 +685,195 @@ def test_a_stack_run_parks_the_empty_cup_before_every_look(controller):
     after_moves = [i for i in looks if i and calls[i - 1][0] == "move"]
     assert len(after_moves) == len(steps) == 4
     assert all(calls[i - 1][1][:2] == CAL.park[:2] for i in after_moves)
+
+
+@pytest.mark.parametrize("auto", [False, True])
+def test_a_stack_step_the_guard_refuses_stops_the_run_before_the_arm_moves(controller, tmp_path, auto):
+    arm = FakeArm(controller, refused="move 5: the wrist camera would hit the trolley handrail")
+    arm.scatter(CAL.targets, random.Random(2))
+    said = []
+    args = (arm, Policy(version=0), tower(), *(() if auto else ("stack", ())), *((1,) if auto else ()), 0.0, "fake")
+    runner = robot_run.run_stack_auto if auto else robot_run.run_stack
+    done = runner(*args, random.Random(1), lambda ep: None, None, Folder(tmp_path), ask=scripted(["", "q"]), say=said.append)
+    assert (done, arm.sent) == ([], [])
+    assert any("refused by the collision guard: move 5: the wrist camera" in line for line in said)
+
+
+TAUGHT_PAGE = (
+    "[*POSREG*]$POSREG  Storage: CMOS  Access: RW  : ARRAY[1,100] OF Position Reg\n  [1,21] = ''\n"
+    "  Group: 1   Config: N U T, 0, 0, 0\n  X:  -189.485   Y:   473.568   Z:   -74.717\n"
+    "  W:  -180.000   P:     0.000   R:    39.125\n  [1,22] = ''\n  X:  0.0   Y:  0.0   Z:  0.0\n"
+)
+
+
+class Recorder:
+    """A controller that records every call and reports the flange as the real arm's tool 1 does, straight down in NUT unless told.
+
+    `fail` (cup, "timeout" or "link") makes moves with that cup run but never be acknowledged."""
+
+    def __init__(self, at, down=(-180.0, 0.0), config="N U T", taught=TAUGHT_PAGE, fail=None):
+        self.calls, self.at, self.down, self.config, self.taught, self.fail = [], at, down, config, taught, fail
+
+    def move_to(self, x, y, height, cup=0, angle=0.0):
+        self.calls.append(("move_to", x, y, height, cup, angle))
+        self.at = (x, y, height, angle)
+        if self.fail and self.fail[0] == cup:
+            if self.fail[1] == "link":
+                from robot_client import RobotLinkError
+
+                raise RobotLinkError("the link dropped")
+            return "timeout"
+        return "arrived"
+
+    def page(self):
+        x, y, height, angle = self.at
+        config = f"  GROUP: 1   CONFIG: {self.config}, 0, 0, 0\n" if self.config else ""
+        return (
+            f"Current position:\n{config}  X: {x:.3f}   Y: {y:.3f}   Z: {height - 74.717:.3f}\n"
+            f"  W: {self.down[0]:.3f}   P: {self.down[1]:.3f}   R: {angle + 39.125:.3f}\n"
+        )
+
+    def position(self):
+        self.calls.append(("position",))
+        return {k: v for k, v in page_pose(self.page()).items() if k != "config"}
+
+    def get(self, path):
+        self.calls.append(("get", path))
+        return self.page() if "curpos" in path.lower() else self.taught
+
+    def get_reg(self, index):
+        self.calls.append(("get_reg", index))
+        return 0.0
+
+    def set_reg(self, index, value):
+        self.calls.append(("set_reg", index, value))
+
+    def touch_running(self):
+        self.calls.append(("touch_running",))
+        return True
+
+
+def recorded_body(tmp_path, at, seen=(), address="127.0.0.1:9", cell=None, **controller):
+    body = RobotBody(address, CAL, [], tmp_path, vision=lambda frames: list(seen), cell=cell)
+    body.bot = Recorder(at, **controller)
+    return body
+
+
+def writes(calls):
+    return [c for c in calls if c[0] in ("move_to", "set_reg")]
+
+
+def test_the_1317_carry_never_reaches_the_controller(tmp_path):
+    """Issue #73: a brick picked at wrist +75 and placed at -80 turned the wrist 155 deg at 63.4 mm, below the far handrail."""
+    start = (120.0, 440.0, 300.0, 0.0)
+    body = recorded_body(tmp_path, start, [Block("yellow", "yellow_2x4", -200.0, 350.0, 75.0, 38.4)])
+    robot_run.run(
+        body, Policy(version=0), (Target(-190.0, 540.0, -80.0),), 1, 0.0, "fake", random.Random(1), lambda ep: None, None,
+        Folder(tmp_path / "telemetry"), ask=lambda prompt: "yes" if "yes" in prompt else "", say=lambda s: None,
+    )
+    sent = [start] + [(x, y, h, a) for name, x, y, h, _, a in (c for c in body.bot.calls if c[0] == "move_to")]
+    low_turns = [(p, q) for p, q in itertools.pairwise(sent) if abs(q[3] - p[3]) > 30 and min(p[2], q[2]) < 200]
+    assert low_turns == []
+
+
+def test_the_1317_hover_leaves_the_camera_under_the_handrail_and_a_rise_to_300_hits_it():
+    measured, hover = cell.load(), (-190.0, 540.0, 63.4, -80.0)
+    camera = next(c for c in collision.placed(measured.tool, -190.0, 540.0, 63.4 + measured.tool_length, -80.0 + measured.bar_yaws[0]) if c.name == "wrist camera")
+    centre = [(a + b) / 2 for a, b in zip(camera.a, camera.b)]
+    assert math.dist(centre, (-247.0, 742.0, 169.0)) < 10.0
+    assert collision.check_move(measured, hover, hover).ok
+    rise = collision.check_move(measured, hover, (-190.0, 540.0, 300.0, -80.0))
+    assert not rise.ok and "trolley handrail" in rise.reasons[0]
+
+
+@pytest.mark.parametrize(
+    ("at", "to", "why"),
+    [
+        ((-200.0, 350.0, 63.4, 75.0), (-190.0, 540.0, 63.4, 1, -80.0), "the wrist would turn 155 deg"),
+        ((-190.0, 540.0, 63.4, -80.0), (-190.0, 540.0, 300.0, 1, -80.0), "would hit the trolley handrail"),
+        ((-200.0, 350.0, 100.0, 0.0), (0.0, 160.0, 50.0, 0, 0.0), "would hit the robot's own shoulder"),
+    ],
+)
+def test_an_unsafe_move_is_refused_before_any_controller_call(tmp_path, capsys, at, to, why):
+    body = recorded_body(tmp_path, at)
+    assert body.move(*at[:3], 1, at[3]) == "arrived"
+    body.bot.calls.clear()
+    assert body.move(*to) == "rejected"
+    assert body.bot.calls == []
+    assert why in capsys.readouterr().err
+
+
+def test_the_body_reads_where_the_cup_is_against_pr21_until_a_move_arrives(tmp_path):
+    body = recorded_body(tmp_path, (-150.0, 420.0, 120.0, 30.0), address="192.0.2.10")
+    start, why = body.where()
+    assert (start, why) == (pytest.approx((-150.0, 420.0, 120.0, 30.0)), "")
+    assert body.move(-150.0, 420.0, 200.0, 0, 30.0) == "arrived"
+    body.bot.calls.clear()
+    assert (body.where(), body.bot.calls) == (((-150.0, 420.0, 200.0, 30.0), ""), [])
+
+
+POST = Cell(
+    tool=(Capsule((0, 0, 220.283), (0, 0, 250.283), 21, "suction cup"),),
+    obstacles=(Capsule((-300, 400, 0), (-300, 400, 60), 5, "post"),),
+    bar_yaws=(0.0,),
+    tool_length=250.283,
+    clearance=15.0,
+    self_clearance=10.0,
+)
+
+
+@pytest.mark.parametrize(("before", "uncertain"), [(CUP_OFF, CUP_GRIP), (CUP_GRIP, CUP_LET_GO)])
+@pytest.mark.parametrize("failure", ["timeout", "link"])
+def test_a_grip_or_let_go_that_is_never_acknowledged_leaves_a_brick_in_the_cup(tmp_path, before, uncertain, failure):
+    """Only a held tall brick, hanging 76.8 mm under the cup, would hit the post on the last move."""
+    body = recorded_body(tmp_path, (-300.0, 520.0, 150.0, 90.0), cell=POST, fail=(uncertain, failure))
+    assert body.move(-300.0, 520.0, 150.0, before, 90.0) == "arrived"
+    assert body.move(-300.0, 520.0, 120.0, uncertain, 90.0) == "timeout"
+    sent = len(body.bot.calls)
+    assert body.move(-300.0, 330.0, 120.0, CUP_OFF, 90.0) == "rejected"
+    assert writes(body.bot.calls[sent:]) == []
+
+
+@pytest.mark.parametrize(
+    ("controller", "address", "why"),
+    [
+        ({"down": (0.0, 90.0)}, "127.0.0.1:9", "the arm's position is outside the guard's model: the tool is not straight down"),
+        ({"config": "F U T"}, "192.0.2.10", "the arm is in configuration FUT"),
+        ({"taught": TAUGHT_PAGE.replace("N U T", "N D T")}, "192.0.2.10", "PR[21] is outside the guard's model: the arm is in configuration NDT"),
+        ({"taught": TAUGHT_PAGE.replace("P:     0.000", "P:    90.000")}, "192.0.2.10", "PR[21] is outside the guard's model: the tool is not straight down"),
+        ({"config": ""}, "192.0.2.10", "does not report the arm's configuration"),
+    ],
+)
+def test_a_start_the_model_cannot_stand_for_is_refused_before_any_write(tmp_path, capsys, controller, address, why):
+    body = recorded_body(tmp_path, (-200.0, 400.0, 200.0, 0.0), address=address, **controller)
+    assert body.move(-200.0, 400.0, 250.0, CUP_OFF, 0.0) == "rejected"
+    assert writes(body.bot.calls) == []
+    assert why in capsys.readouterr().err
+
+
+def test_the_poles_stand_under_the_camera_files_and_pole_b_refuses_the_reviewed_pose():
+    """#100 review: the merged camera files put the wrist camera 12.99 mm from pole B at this pose."""
+    measured = cell.load()
+    for name in ("cam_a", "cam_b"):
+        x, y, z = cameras.load(cell.CAMERAS / f"{name}.json").pose.position
+        assert next(o for o in measured.obstacles if o.name == f"pole of {name}").b == pytest.approx((x, y, z + 325.0))
+    pose = (-292.134534, 562.174010, 294.993337, -81.927479)
+    verdict = collision.check_move(measured, pose, pose)
+    assert not verdict.ok
+    assert any(r.startswith("the wrist camera would pass 13 mm from the pole of cam_b") for r in verdict.reasons), verdict.reasons
+
+
+@pytest.mark.parametrize(("yaw", "yaws", "unmeasured"), [(None, (0.0, 180.0), ("rail", "tool bar direction")), (-174.0, (-174.0,), ("rail",))])
+def test_the_cell_file_checks_both_bar_ends_until_the_bar_is_measured(yaw, yaws, unmeasured):
+    piece = {"from": [0, 0, 0], "to": [1, 0, 0], "r": 1}
+    d = {
+        "tool_length_mm": 250.0, "clearance_mm": 15.0, "self_clearance_mm": 10.0, "plate_top_mm": 0.0, "bar_yaw_deg": yaw,
+        "tool": [{"name": "cup", **piece}],
+        "obstacles": [{"name": "rail", "measured": False, **piece}, {"name": "pole", **piece}],
+        "camera_poles": {"cameras": [], "pole_r": 25, "camera_r": 60},
+    }
+    c = cell.from_dict(d)
+    assert (c.bar_yaws, c.unmeasured) == (yaws, unmeasured)
 
 
 def test_the_pitch_chart_is_a_png(tmp_path):

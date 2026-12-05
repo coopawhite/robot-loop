@@ -4,7 +4,7 @@ One module or folder per outside thing. Each adapter provides a port from `robot
 
 | Adapter | Connects | Port |
 |---|---|---|
-| `robot/` | The real arm through `robot_client.py` (`body.py`), the webcams and camera files (`cameras.py`), the calibration file (`calibration.py`) and block vision (`vision.py`) | `Body` |
+| `robot/` | The real arm through `robot_client.py` (`body.py`), which runs the collision guard before every move, the webcams and camera files (`cameras.py`), the calibration file (`calibration.py`), the guard's cell file (`cell.py`) and block vision (`vision.py`) | `Body` |
 | `block_file.py` | `blocks.json`, the block facts beside the CAD models, in `vendor/lr_mate_starter/cell_model/blocks/` | none; bodies and vision call it |
 | `isaac/` | The simulated arm in Isaac Sim on Antioch: `body.py` is the `Body`, `cell.py` builds the stage, `kinematics.py` solves the arm, `fast.py` runs one-step stack episodes for `rl_train` and `touch.py` holds the TOUCH program's limits and cup rule | `Scene` |
 | `fake/` | Alastair's pretend controller for moves (`body.py`) plus a pretend table of blocks and suction (`world.py`), for laptop runs and tests | `Scene` |

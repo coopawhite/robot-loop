@@ -4,7 +4,7 @@ The use cases: the loops that drive a body and publish what happened. They reach
 
 - `attempt.py` runs one attempt through any `Body`.
 - `batch.py` runs a batch of randomised single-block attempts on the pretend or simulated arm, publishing each as it ends.
-- `robot_run.py` runs a policy on an arm for the place task, attended (`run`) or unattended (`run_auto`).
+- `robot_run.py` runs a policy on an arm for the place task, attended (`run`) or unattended (`run_auto`). Before each attempt or step it asks the body's limit box and `refusal(moves)`, the collision guard, and skips or stops without moving when either refuses.
 - `stack_run.py` runs stack and unstack runs, one attempt per block, attended (`run_stack`) or unattended in cycles (`run_stack_auto`, `run_cycles`).
 - `cell_check.py` looks at the cell before a stack or unstack run's first move, printing each problem until the cell is set up or the operator stops.
 - `train_bandit.py` trains a policy on one-step episodes, one batch at a time.

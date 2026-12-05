@@ -3,7 +3,8 @@
 The rules of the pick-and-place loop as plain data and pure functions. Nothing here knows which arm it drives or where data is stored.
 
 - `model.py` holds the data: block kinds, blocks, targets, corrections, attempts (`Episode`), labels and reviews, as frozen dataclasses.
-- `moves.py` plans the seven moves of one attempt, and `judge.py` decides its outcome from what the cameras see afterwards.
+- `moves.py` plans the seven moves of one attempt, turning the wrist more than 30 degrees only with the cup at 200 mm or higher, and `judge.py` decides its outcome from what the cameras see afterwards.
+- `collision.py` is the collision guard: the arm, its tool and a held brick as capsules from the arm's kinematics, and the check of each straight move against the cell's obstacles, the plate and the arm itself (`docs/specs/collision.md`).
 - `stack.py` picks the next block for a stack or unstack run, finds the tower's surface under it, and counts the stack rate.
 - `policy.py` holds the pick correction per block kind, with an optional slope over where the block is seen, and the place correction per kind and level, `learn.py` trains the next one, and `labels.py` holds the append-only label rules.
 - `bandit.py` turns one stack step into a bandit episode: what the network policy sees, how its action becomes bounded corrections, and the reward. Its tests are in `tests/test_bandit.py`.

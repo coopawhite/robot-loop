@@ -1,6 +1,6 @@
 """Runs a policy version on an arm, attended or unattended, publishing every attempt.
 
-`body` is a Body that also has `limits` (a box with `allows(x, y, height, angle)`) and `ready()`.
+`body` is a Body that also has `limits` (a box with `allows(x, y, height, angle)`), `ready()` and `refusal(moves)`.
 """
 
 import random
@@ -189,6 +189,9 @@ def run(
         if bad:
             say(f"  Skipped: step {bad[0]} is outside the limit box.")
             continue
+        if why := body.refusal(moves):
+            say(f"  Skipped: {why}.")
+            continue
         answer = ask("  Type yes to move, s to skip, q to stop: ").strip().lower()
         if answer == "q":
             break
@@ -252,6 +255,9 @@ def run_auto(
         if outside_limits(moves, body.limits):
             failures += 1
             say(f"  Skipped: a move to X {target.x:.0f} Y {target.y:.0f} would leave the limit box.")
+        elif why := body.refusal(moves):
+            failures += 1
+            say(f"  Skipped: {why}.")
         else:
             ep = attempt(body, policy, block, target, source, explore_mm, rng, batch_id=batch_id, others=others)
             ep = replace(ep, cause=cause_for(ep.moves))
@@ -267,12 +273,14 @@ def run_auto(
     return done
 
 
-def outside_box(limits, say):
-    """A stack-run check that stops the run before any move leaves the limit box."""
+def unsafe(body):
+    """A stack-run check that stops the run before any move leaves the limit box or fails the collision guard."""
 
     def check(step, correction, moves) -> str:
-        bad = outside_limits(moves, limits)
-        return f"step {bad[0]} of the {step.block.kind} at level {step.level} is outside the limit box" if bad else ""
+        if bad := outside_limits(moves, body.limits):
+            return f"step {bad[0]} of the {step.block.kind} at level {step.level} is outside the limit box"
+        why = body.refusal(moves)
+        return f"the {step.block.kind} at level {step.level} is refused by the collision guard: {why}" if why else ""
 
     return check
 
@@ -296,7 +304,7 @@ def run_stack(
     body, policy, tower, task, placed, explore_mm, source, rng, keep, remote, local, ask=input, say=print, batch_id=""
 ) -> list[Episode]:
     """One attended stack or unstack run: the operator approves each step's moves and confirms each outcome."""
-    in_box = outside_box(body.limits, say)
+    guard = unsafe(body)
 
     if not cell_ready(body, tower, task, ask, say, auto=False):
         return []
@@ -306,7 +314,7 @@ def run_stack(
         say(describe_plan(step.block, step.target, correction, moves))
         if not wait_until_ready(body, ask):
             return "stopped by the operator"
-        if why := in_box(step, correction, moves):
+        if why := guard(step, correction, moves):
             return why
         return "" if ask("  Type yes to move, or anything else to stop: ").strip().lower() == "yes" else "stopped by the operator"
 
@@ -336,10 +344,10 @@ def run_stack_auto(
         keep(t.episode)
         say(f"  published {publish_or_keep(t, remote, local, say)}")
 
-    in_box = outside_box(body.limits, say)
+    guard = unsafe(body)
 
     def check(step, correction, moves) -> str:
-        return body.ready() or in_box(step, correction, moves)
+        return body.ready() or guard(step, correction, moves)
 
     def reset(why: str) -> bool:
         return pause_for_reset(f"{why}. Stand the blocks on the free spots", ask, say)

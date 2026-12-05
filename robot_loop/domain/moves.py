@@ -12,6 +12,8 @@ GRIP_PRESS_MM = 5.0
 CARRY_CLEAR_MM = 25.0
 STUD_MM = 6.8  # every challenge brick's studs, from the CAD
 DROP_CLEAR_MM = 1.0  # how far above the stud tips below it a held brick is let go
+TURN_HEIGHT_MM = 200.0
+TURN_MAX_DEG = 30.0
 
 
 def grip_height(block: Block) -> float:
@@ -48,24 +50,27 @@ def plan(
     carry: float,
     seat: float = 0.0,
 ) -> list[tuple]:
-    """Rise to carry height, pick, carry, and let go clear of any studs below.
+    """Come over the block no lower than TURN_HEIGHT_MM, pick, carry, let go clear of any studs below, and rise to it again.
 
-    The empty cup then pushes the block `seat` below its place height, when it was dropped or `seat` is above 0."""
+    A carry that turns the wrist more than TURN_MAX_DEG rises to TURN_HEIGHT_MM first, so the wrist only turns that high.
+    The empty cup pushes the block `seat` below its place height, when it was dropped or `seat` is above 0."""
     x, y, a = block.x + pick.dx, block.y + pick.dy, wrist(block.angle + pick.angle)
     tx, ty, ta = target.x + place.dx, target.y + place.dy, wrist(target.angle + place.angle)
     above = grip_height(block) + hover
     placed_at = place_height(target, height, place.press)
     drop = drop_height(target)
+    turn_safe = max(carry, TURN_HEIGHT_MM)
+    lift = turn_safe if abs(ta - a) > TURN_MAX_DEG else carry
     pushed = [(tx, ty, max(0.0, placed_at - seat), CUP_OFF, ta)] if seat > 0 or drop > 0 else []
     return [
-        (x, y, max(carry, above), CUP_OFF, a),
+        (x, y, max(turn_safe, above), CUP_OFF, a),
         (x, y, above, CUP_OFF, a),
         (x, y, grip_height(block), CUP_GRIP, a),
-        (x, y, carry, CUP_GRIP, a),
-        (tx, ty, carry, CUP_GRIP, ta),
+        (x, y, lift, CUP_GRIP, a),
+        (tx, ty, lift, CUP_GRIP, ta),
         (tx, ty, placed_at + drop, CUP_LET_GO, ta),
         *pushed,
-        (tx, ty, carry, CUP_OFF, ta),
+        (tx, ty, turn_safe, CUP_OFF, ta),
     ]
 
 
