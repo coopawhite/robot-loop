@@ -450,6 +450,19 @@ def test_a_reseat_lifts_the_brick_clear_of_the_studs_before_it_moves(grip_press,
     assert [(m[0], m[1], m[4]) for m in moves[4:]] == [pytest.approx((-329.8, 327.1, 1.1))] * 4
 
 
+@pytest.mark.parametrize(
+    ("angle", "park", "last"),
+    [(1.1, None, (-329.8, 327.1, 262.2, CUP_OFF, 1.1)), (-91.0, None, (-329.8, 327.1, 262.2, CUP_OFF, 0.0)),
+     (1.1, (100.0, 650.0, 280.0), (100.0, 650.0, 280.0, CUP_OFF, 1.1))],
+)
+def test_a_reseat_ends_above_the_target_or_at_the_park_pose_like_a_step(angle, park, last):
+    from robot_loop.application.attempt import reseat_moves
+
+    block, target = brick(YELLOW, -325, 333, 237.2), Target(-325, 333, surface=192.0)
+    moves = reseat_moves(Policy(1, hover_mm=50.0), block, target, Correction(-4.8, -5.9, angle), 38.4, [], park)
+    assert moves[-1] == pytest.approx(last)
+
+
 def test_a_reseat_teaches_no_pick_correction():
     ep = replace(placed_on((-325.0, 333.0, 0.0)), correction=Correction(3.0, 4.0))
     assert label(ep) == (3.0, 4.0)
