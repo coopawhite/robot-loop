@@ -1,12 +1,12 @@
 {
   "health": "ok",
-  "last_attempt": "2026-12-05T04:30:59Z",
-  "last_success": "2026-12-05T04:31:12Z",
+  "last_attempt": "2026-12-05T04:31:24Z",
+  "last_success": "2026-12-05T04:31:44Z",
   "error": null,
   "data": {
     "repo": "coopawhite/robot-loop",
     "main_sha": "a79cb7f48457131205150f2a19a508a29fff07e2",
-    "collected_at": "2026-12-05T04:31:12Z",
+    "collected_at": "2026-12-05T04:31:44Z",
     "issues": [
       {
         "number": 165,
@@ -963,7 +963,7 @@
         ],
         "state": "open",
         "created_at": "2026-12-05T04:04:11Z",
-        "updated_at": "2026-12-05T04:27:38Z",
+        "updated_at": "2026-12-05T04:31:13Z",
         "closed_at": null,
         "merged_at": null,
         "summary": "**Merges after #107.** This branch is based on #107's `feat/sim-seen-error`, because it uses #107's `camera_model=calibrated` and cup offset. ## What it does It drives the sim through the same moves and brick placements as real-arm steps, then compares what the sim predicts with what really happened. - **Domain** (`robot_loop/domain/replay.py`, pure, tested in `tests/test_domain.py`): - `shuffle_steps` turns a sessio…",
@@ -1826,7 +1826,7 @@
         ],
         "state": "merged",
         "created_at": "2026-12-05T04:27:55Z",
-        "updated_at": "2026-12-05T04:29:12Z",
+        "updated_at": "2026-12-05T04:31:20Z",
         "closed_at": "2026-12-05T04:29:09Z",
         "merged_at": "2026-12-05T04:29:09Z",
         "summary": "`look` reads one colour for each pixel and one kind for each place, and its fit no longer drops the ends of a blob bigger than one brick. The khaki band that sees khaki under the arm laptop's light stays as it is. The three vision tests that fail on main pass again, with no bound loosened. ## Colour The khaki band runs to saturation 120 and the yellow band starts at 105, and both run up to hue 21, so a pixel can sit …",
@@ -5142,6 +5142,24 @@
     "comments": [
       {
         "kind": "Issue/PR comment",
+        "number": 163,
+        "author": "SamualAllan",
+        "url": "https://github.com/coopawhite/robot-loop/pull/163#issuecomment-7431896315",
+        "summary": "Scoped independent verification: **14 selected synthetic-image checks passed** at `0af388e`; merged `a79cb7f` has identical `vision.py`. These cover single bricks, towers, nearby same-colour pairs, four-brick scatter and the overlap-colour counterexample from #68. Replacing only vision.py with `ba8c146` makes both end-to-end pair cases and the overlap case fail (three failures). This clears the reproduced synthetic d…",
+        "created_at": "2026-12-05T04:31:20Z",
+        "updated_at": "2026-12-05T04:31:20Z"
+      },
+      {
+        "kind": "Issue/PR comment",
+        "number": 142,
+        "author": "SamualAllan",
+        "url": "https://github.com/coopawhite/robot-loop/pull/142#issuecomment-7431894859",
+        "summary": "Scoped independent verification at `b356b1c`: all **8** planner/grip regressions pass (four brick names, default/calibrated). Replacing only `isaac/body.py` with `bb84e84` in the isolated source makes the four calibrated cases fail while the default cases still pass. This clears my 5 mm versus 6 mm integration finding. The initial isolated run lacked the committed noise-model fixture; after including it, these checks…",
+        "created_at": "2026-12-05T04:31:13Z",
+        "updated_at": "2026-12-05T04:31:13Z"
+      },
+      {
+        "kind": "Issue/PR comment",
         "number": 68,
         "author": "coopawhite",
         "url": "https://github.com/coopawhite/robot-loop/issues/68#issuecomment-7431874132",
@@ -6021,28 +6039,24 @@
         "summary": "@Hommus Please hold the retrain on main for about 30 minutes. Sam's eval `088aea44` shows why. On the full arm, `v4` placed level 0 in 9 of 10 cycles, against 2 of 16 tries for v0, but most upper-level steps came out `not_seated`, resting on the studs of a brick that sits slightly off. The fast episodes seat the lower bricks at a fixed spot, but on the full arm they sit wherever the policy's own earlier placements pu…",
         "created_at": "2026-12-05T03:26:23Z",
         "updated_at": "2026-12-05T03:26:23Z"
-      },
-      {
-        "kind": "Issue/PR comment",
-        "number": 98,
-        "author": "SamualAllan",
-        "url": "https://github.com/coopawhite/robot-loop/pull/98#issuecomment-7431055501",
-        "summary": "Final integrated verification at bdc02f4: uv run --frozen pytest -q => 388 passed; uv run --frozen ruff check . => all checks passed. Independent review is recorded above with no actionable findings. Proceeding with the required squash merge, then verifying the real Actions snapshot job and handing the reviewed main revision to the deployment agent in #90.",
-        "created_at": "2026-12-05T03:26:05Z",
-        "updated_at": "2026-12-05T03:26:05Z"
-      },
-      {
-        "kind": "Issue/PR comment",
-        "number": 54,
-        "author": "SamualAllan",
-        "url": "https://github.com/coopawhite/robot-loop/issues/54#issuecomment-7431054335",
-        "summary": "Seed-7 four-policy evaluation started: 3fa694ee3a11422498e2e5517f4b1c95, main 44e3908, 30 cycles, network v4 plus JSON v2/v3 and v0, timeout 75m, same warm session. CLI correction: scenario collect showed --set tables=policies/v2.json,policies/v3.json expands into TWO separate runs, not one four-policy comparison. I submitted one exact row instead: --rows '[{\"seed\":7,\"cycles\":30,\"policy\":\"policies/v4.json\",\"tables\":\"…",
-        "created_at": "2026-12-05T03:26:01Z",
-        "updated_at": "2026-12-05T03:26:01Z"
       }
     ],
-    "comment_count": 402,
+    "comment_count": 404,
     "activity": [
+      {
+        "kind": "Issue/PR comment",
+        "author": "SamualAllan",
+        "timestamp": "2026-12-05T04:31:20Z",
+        "summary": "Scoped independent verification: **14 selected synthetic-image checks passed** at `0af388e`; merged `a79cb7f` has identical `vision.py`. These cover single bricks, towers, nearby same-colour pairs, four-brick scatter and the overlap-colour counterexample from #68. Replacing only vision.py with `ba8c146` makes both end-to-end pair cases and the overlap case fail (three failures). This clears the reproduced synthetic d…",
+        "url": "https://github.com/coopawhite/robot-loop/pull/163#issuecomment-7431896315"
+      },
+      {
+        "kind": "Issue/PR comment",
+        "author": "SamualAllan",
+        "timestamp": "2026-12-05T04:31:13Z",
+        "summary": "Scoped independent verification at `b356b1c`: all **8** planner/grip regressions pass (four brick names, default/calibrated). Replacing only `isaac/body.py` with `bb84e84` in the isolated source makes the four calibrated cases fail while the default cases still pass. This clears my 5 mm versus 6 mm integration finding. The initial isolated run lacked the committed noise-model fixture; after including it, these checks…",
+        "url": "https://github.com/coopawhite/robot-loop/pull/142#issuecomment-7431894859"
+      },
       {
         "kind": "Issue opened",
         "author": "SamualAllan",
@@ -6728,20 +6742,6 @@
         "timestamp": "2026-12-05T03:45:35Z",
         "summary": "Provenance/safety gap at `8ad9a38` (`cmd/train.main` → `domain.learn.train`): `--source robot` without `--base` builds on the latest sim policy but replaces `trained_on` with only the new robot rows. The result looks real-only even though it still contains sim-trained corrections. An explicit sim `--base` has the same issue. Executed the actual command in an isolated directory with committed v0/v5 and a stub reader r…",
         "url": "https://github.com/coopawhite/robot-loop/pull/127#issuecomment-7431315315"
-      },
-      {
-        "kind": "Issue/PR comment",
-        "author": "micahvdk",
-        "timestamp": "2026-12-05T03:45:30Z",
-        "summary": "v3 eval passed in the shared robot-loop project (robot-loop · …d93202ad, org org_HnzN6KJUhcYpReO2). Ran from commit `a3ed45d`, which contains `dc0e0af` (#111). Policy `policies/v3.json` (version 3). Published 95 bundles, 0 failed. Run `e9e2529d2a0645688554389dc1fdf539` https://console.antioch.com/scenarios/e9e2529d2a0645688554389dc1fdf539?org_id=org_HnzN6KJUhcYpReO2 Stack rate 3.3% (1 of 30 stack runs built the tower…",
-        "url": "https://github.com/coopawhite/robot-loop/issues/53#issuecomment-7431314299"
-      },
-      {
-        "kind": "Issue/PR comment",
-        "author": "micahvdk",
-        "timestamp": "2026-12-05T03:45:29Z",
-        "summary": "v3 eval passed in the shared robot-loop project (robot-loop · …d93202ad, org org_HnzN6KJUhcYpReO2). Ran from commit `a3ed45d`, which contains `dc0e0af` (#111). Policy `policies/v3.json` (version 3). Published 95 bundles, 0 failed. Run `e9e2529d2a0645688554389dc1fdf539` https://console.antioch.com/scenarios/e9e2529d2a0645688554389dc1fdf539?org_id=org_HnzN6KJUhcYpReO2 Stack rate 3.3% (1 of 30 stack runs built the tower…",
-        "url": "https://github.com/coopawhite/robot-loop/issues/43#issuecomment-7431313909"
       }
     ],
     "overlaps": [
@@ -7361,6 +7361,15 @@
       },
       {
         "kind": "Reported dependency / integration note",
+        "summary": "Scoped independent verification: **14 selected synthetic-image checks passed** at `0af388e`; merged `a79cb7f` has identical `vision.py`. These cover single bricks, towers, nearby same-colour pairs, four-brick scatter and the overlap-colour counterexample from #68. Replacing only vision.py with `ba8c146` makes both end-to-end pair cases and the overlap case fail (three failures).",
+        "url": "https://github.com/coopawhite/robot-loop/pull/163#issuecomment-7431896315",
+        "source": "Issue/PR comment by SamualAllan",
+        "references": [
+          68
+        ]
+      },
+      {
+        "kind": "Reported dependency / integration note",
         "summary": "#163 fixes the overlap reported here. A pixel in both bands goes to the colour more common around it, and `find_bricks` keeps one kind at each place. A test renders a khaki top at HSV (18, 110, 160) and checks that `look` returns one khaki brick and no yellow. This issue stays open for what it asks first: setting the khaki band from a khaki shot taken with the colour locked. The `khaki_1` shot on #21 will provide that, and its pictures will show whether the band's floor at hue 10 is needed.",
         "url": "https://github.com/coopawhite/robot-loop/issues/68#issuecomment-7431874132",
         "source": "Issue/PR comment by coopawhite",
@@ -7959,19 +7968,9 @@
         "references": [
           73
         ]
-      },
-      {
-        "kind": "Reported dependency / integration note",
-        "summary": "#84 fits eight shots: `shuffle_00` to `shuffle_06`, which the AUTO shuffle placed with the wrist from R -20.9° to 129.1°, and the touched `yellow_1`. They give a fixed WORLD shift of (-11.28, +2.82) mm and a cup offset of (-2.41, -3.80) mm in the flange frame, at 1.23 mm rms. #84 moves the sheet and both camera files by the shift, which takes every shot from 10.7 to 12.6 mm down to 0.7 to 2.4 mm. The cup offset is left for the arm's tool. A cup-tip touch on the sheet markers after #73 is what would confirm the shift.",
-        "url": "https://github.com/coopawhite/robot-loop/issues/58#issuecomment-7430480534",
-        "source": "Issue/PR comment by coopawhite",
-        "references": [
-          73,
-          84
-        ]
       }
     ],
-    "dependency_count": 163,
+    "dependency_count": 164,
     "roadmap": [
       {
         "id": "arm",
