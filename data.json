@@ -1,8 +1,7 @@
 {
-  "health": "ok",
-  "last_attempt": "2026-12-05T05:17:24Z",
+  "health": "error",
+  "last_attempt": "2026-12-05T05:22:40Z",
   "last_success": "2026-12-05T05:17:48Z",
-  "error": null,
   "data": {
     "repo": "coopawhite/robot-loop",
     "main_sha": "556745d19325efa7430869c3050e7f8f05a0596c",
@@ -10911,5 +10910,6 @@
       }
     ],
     "coverage": "All open issues/PRs, paginated. Closed work updated within 14 days. Issue/PR and inline comments updated within that window; submitted reviews for open/recent PRs. Latest 100 comments/activity/quoted integration notes shown. Main SHA is remote only. No commit push feed, deployments, CI logs, hardware or configuration inspected."
-  }
+  },
+  "error": "Collection failed: GitHub request was rate-limited. Last good data retained; run collect again to retry."
 }
