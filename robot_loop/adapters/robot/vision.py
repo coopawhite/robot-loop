@@ -25,7 +25,7 @@ FIRST_CENTRE_MM = (47.5, 51.0)  # from the left and top edges
 MIN_MARKERS = 2
 
 BANDS = {  # colour: OpenCV HSV low and high, hue 0 to 179, from the real bricks under the locked white balance
-    "khaki": ((12, 32, 80), (24, 100, 175)),
+    "khaki": ((10, 32, 80), (24, 120, 175)),
     "yellow": ((12, 105, 140), (21, 255, 255)),
 }
 PLATE_MARGIN_MM = 200.0  # a tall tower's top lands this far past the sheet on the plate
@@ -37,6 +37,7 @@ SPLIT_MARGIN = (
     0.02  # two cuts of one square that score closer than this can't be told apart
 )
 TALLEST_MM = 240.0
+BEST_STARTS = 3  # the fit refines only this many of its scored starting guesses at each top
 SURFACES = (0.0, 38.4, 76.8, 115.2, 153.6, 192.0)
 
 
@@ -231,12 +232,12 @@ def iou(
     pts = np.round((outline - origin) * (1 << SHIFT)).astype(np.int32)
     drawn, near = np.zeros_like(mask), np.zeros_like(mask)
     cv2.fillConvexPoly(drawn, pts, 255, cv2.LINE_AA, SHIFT)
-    drawn = np.minimum(drawn, keep)
+    drawn = cv2.min(drawn, keep)
     cv2.fillConvexPoly(near, pts, 255, cv2.LINE_8, SHIFT)
     cv2.polylines(near, [pts], True, 255, 2 * NEAR_PX, cv2.LINE_8, SHIFT)
-    seen = np.minimum(mask, near)
-    union = np.maximum(drawn, seen).sum(dtype=np.int64)
-    return float(np.minimum(drawn, seen).sum(dtype=np.int64) / union) if union else 0.0
+    seen = cv2.min(mask, near)
+    union = cv2.sumElems(cv2.max(drawn, seen))[0]
+    return cv2.sumElems(cv2.min(drawn, seen))[0] / union if union else 0.0
 
 
 def window(
@@ -359,15 +360,13 @@ def fit_brick(
             for v, (origin, mask, keep) in zip(views, windows)
         ) / len(views)
 
-    ranked = [
-        descend(
-            cost,
-            np.array([f.x, f.y, f.angle, f.top, f.top - f.bottom]),
-            np.array([8.0, 8.0, 0, 0, 0]),
-            2.0,
-        )
-        for f in starts
+    points = [np.array([f.x, f.y, f.angle, f.top, f.top - f.bottom]) for f in starts]
+    best = [
+        p
+        for top in tops(kind)
+        for p in sorted((p for p in points if p[3] == top), key=cost)[:BEST_STARTS]
     ]
+    ranked = [descend(cost, p, np.array([8.0, 8.0, 0, 0, 0]), 2.0) for p in best]
     p, _ = min(ranked, key=lambda r: r[1])
     p, c = descend(cost, p, np.array([4.0, 4.0, 3.0, 0, 6.0]), 0.1)
     x, y, angle, top, depth = (float(v) for v in p)
