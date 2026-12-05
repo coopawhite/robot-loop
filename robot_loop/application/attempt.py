@@ -110,7 +110,7 @@ def attempt(
         answer = body.move(*step)
         moves.append({"to": [round(v, 2) for v in step], "answer": answer, "sent_at": sent_at, "done_at": now(),
                       "state": body.state()})
-        if answer != "arrived":
+        if not answer.startswith("arrived"):
             outcome = "move_failed"
             break
     try:
