@@ -10,13 +10,13 @@ Every number here comes from `docs/sim-runs.md`, `docs/rl-runs.md` or issues #43
 |---|---|---|
 | Simulator runs | 33 | The 20 rows of `docs/sim-runs.md` and the 13 rows of `docs/rl-runs.md` |
 | Simulated attempts | 2,399 | `SELECT count(DISTINCT episode_id) FROM robot.episodes WHERE source='sim'` |
-| Real-arm attempts | 76 | `SELECT count(DISTINCT episode_id) FROM robot.episodes WHERE source='robot' AND task <> 'reset'`, all started on 5 December |
+| Real-arm attempts | 86 | `report --from r2 --source robot` read 105 bundles and skipped 19 resets; `SELECT count(DISTINCT episode_id) FROM robot.episodes WHERE source='robot' AND task <> 'reset'` returns 83, without v16's |
 | Real towers | 4 | `report --from r2 --source robot`: v7 built 1 of 2 and v12 built 3 of 8 |
 | RL training episodes | 12,130 | The 5 `rl_train` runs in `docs/rl-runs.md`: 130 and four of 3000 |
-| Policies | 16 | `policies/v0.json` to `policies/v15.json` |
-| Pull requests merged | 153 | `gh pr list --state merged --limit 300`, merged on 5 December in Sydney time |
+| Policies | 17 | `policies/v0.json` to `policies/v16.json` |
+| Pull requests merged | 160 | `gh pr list --state merged --limit 300`, merged on 5 December in Sydney time |
 
-The real-arm table on the page is `report --from r2 --source robot`, which read 78 stack and unstack bundles:
+The real-arm table on the page is `report --from r2 --source robot`, which read 86 stack and unstack bundles. Sim-trained is v7, v8, v9, v10 and v16 (`mujoco:seed7`), hybrid is v13 (`local:sim/real=163`), and real-only is v12 and v15:
 
 | Policy | Towers | Steps placed |
 |---|---|---|
@@ -27,7 +27,8 @@ The real-arm table on the page is `report --from r2 --source robot`, which read 
 | v10 | 0/5 | 9/20 |
 | v12 | 3/8 | 17/25 |
 | v13 | 0/3 | 1/5 |
-| v15 | 0/2 | 2/3 |
+| v15 | 0/5 | 3/9 |
+| v16 | 0/1 | 0/2 |
 
 ## Headline results with 95% intervals
 
