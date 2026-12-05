@@ -476,3 +476,40 @@ def lrmate_sorting_rgb(run: antioch.ScenarioRun) -> None:
         run.add_result(label, {"steps": steps, "final": truth, "released": body.held is None,
                              "truth_verdict": sort_verdict([Block(**b) for b in truth.values()], kinds),
                              "observed_verdict": sort_verdict(body.look(), kinds)})
+
+
+@antioch.scenario(tags=["lrmate", "appearance"], capture=False, config=CONFIG, kit_cache=KIT_CACHE)
+def lrmate_alloy_reference(run: antioch.ScenarioRun) -> None:
+    """Render the recorded arrangement with the measured camera pair, before and after the visual edits."""
+    import json
+    from collections import Counter
+    from pathlib import Path
+
+    from PIL import Image
+
+    from sim.appearance.render import appearance
+
+    out = Path("outputs/camera-match")
+    body = build(out, speed=8)
+    poses = json.loads(Path("sim/appearance/c85967afa80a4a0aa416d3cc5adf0d8e.json").read_text())
+    counts = Counter()
+    bricks = []
+    for p in poses:
+        counts[p["kind"]] += 1
+        bricks.append((p["kind"]+"_"+str(counts[p["kind"]]),p["x"],p["y"],p["angle"]))
+    body.set_scene(bricks)
+    park=json.loads(Path("calibration/robot.json").read_text())["park"]
+    run.add_result("park",body.move(park["x"],park["y"],park["height"],0,0))
+    palette=json.loads(Path("sim/appearance/palette.json").read_text())
+    for stage in ("baseline","matched"):
+        if stage=="matched":
+            appearance(body,palette)
+        for _ in range(32):
+            body.sim.world.step(render=True)
+        for cam,rgb in body.sim.render().items():
+            path=out/f"{stage}-{cam}.jpg"
+            Image.fromarray(rgb).save(path,quality=96)
+            run.add_artifact(path,description=f"{stage}, {cam}, matched physical reference layout")
+            run.check(f"{stage} {cam} RGB",rgb.shape==(1080,1920,3) and float(rgb.std())>5)
+    run.add_result("palette",palette)
+    run.add_result("poses",body.truth())

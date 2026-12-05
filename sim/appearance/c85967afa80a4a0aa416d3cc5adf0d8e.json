@@ -1,0 +1,34 @@
+[
+  {
+    "colour": "yellow",
+    "kind": "yellow_2x4",
+    "x": -122.23,
+    "y": 402.23,
+    "angle": 82.68,
+    "top": 38.4
+  },
+  {
+    "colour": "yellow",
+    "kind": "yellow_2x4",
+    "x": -195.19,
+    "y": 530.32,
+    "angle": -86.99,
+    "top": 38.4
+  },
+  {
+    "colour": "khaki",
+    "kind": "khaki_tall_2x4",
+    "x": -35.92,
+    "y": 407.04,
+    "angle": 79.97,
+    "top": 76.8
+  },
+  {
+    "colour": "khaki",
+    "kind": "khaki_tall_2x4",
+    "x": -54.36,
+    "y": 537.61,
+    "angle": -1.98,
+    "top": 76.8
+  }
+]

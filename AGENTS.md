@@ -194,3 +194,7 @@ Run `PYTHONPATH=. UV_FROZEN=1 uv run python docs/research/colour-sort/study.py r
 ### Held-out sorting RGB
 
 Run `uv run antioch scenario run lrmate_sorting_rgb --no-stream --timeout 15m --session SESSION_ID` on an allocated session. Download the images with `uv run antioch scenario download RUN_ID --output runs/sorting-rgb`. Artifact names distinguish recorded-pose replay and fresh Isaac attempts.
+
+### Alloy reference camera appearance
+
+Run `uv run antioch scenario run lrmate_alloy_reference --no-stream --timeout 15m --session SESSION_ID` in an allocated shared visual slot. The original RGB artifact names identify the camera and rendering pass.

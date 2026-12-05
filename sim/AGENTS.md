@@ -122,3 +122,5 @@ Whoever holds a free Antioch login runs these from the repo root, on one warm se
 5. Open a pull request with `policies/v1.pt` and `policies/v1.json`. Put the run ids, the training curve and both versions' stack rates in its description.
 
 `lrmate_sorting_rgb` captures the measured camera pair for a recorded fake sorting layout replay and a fresh zero-correction versus experimental-correction Isaac comparison. The fixture in `sim/sorting_rgb_case.json` pins the source revision and held-out layout.
+
+`lrmate_alloy_reference` reconstructs the four loose bricks from saved Alloy observations and captures the calibrated camera pair before and after applying render-only geometry and materials. The scenario reads only the fitted poses and artwork in `sim/appearance/`.

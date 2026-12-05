@@ -72,3 +72,7 @@ Runs the full arm through one stack run and one unstack run per cycle, with vers
 ### Sorting RGB evidence
 
 `lrmate_sorting_rgb` saves separate before and final 1920 × 1080 RGB JPEGs from cam_a and cam_b for each mode. Replay positions come from the recorded fake-world trial. Fresh comparisons execute all four simulated pick-and-place attempts and report moves, final brick poses and independent observation and truth verdicts. RGB checks require a complete nonblank frame. Task failure is a measured outcome.
+
+### Alloy image comparison
+
+`lrmate_alloy_reference` captures the same four simulated brick poses and parked arm through both fixed cameras in a baseline and a visually adjusted scene. The A3 art uses the calibrated 420 × 297 mm sheet plane. The scenario adds no colliders and produces no task-policy verdict. Reference RGB stays local. Compare marker corners and region RGB at the recorded 640 × 360 resolution.
