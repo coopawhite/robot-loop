@@ -957,6 +957,20 @@ def test_the_robot_body_reads_the_pose_only_after_a_grip_a_let_go_or_a_move_that
     assert body.state()["tool"]
 
 
+def test_a_move_writes_only_the_registers_that_change_and_reads_them_all_back(controller):
+    from robot_client import Robot
+
+    bot = Robot(controller, poll_s=0.01)
+    writes = []
+    get = bot.get
+    bot.get = lambda path, params=None: (writes.append(params["sIndx"]) if "ComSet" in path else None) or get(path, params)
+    assert bot.move_to(-175.0, 400.0, 120.0, cup=0, angle=30.0) == "arrived"
+    writes.clear()
+    assert bot.move_to(-175.0, 400.0, 60.0, cup=1, angle=30.0) == "arrived"
+    assert writes == [13, 14, 10]
+    assert [bot.get_reg(i) for i in (11, 12, 13, 14, 15)] == [-175.0, 400.0, 60.0, 1, 30.0]
+
+
 @pytest.mark.parametrize("miss, seen", [(0.0, 400), (1.0, 0)], ids=["always_seen", "never_seen"])
 def test_a_world_with_measured_vision_noise_strays_by_its_bias_and_misses_at_its_rate(miss, seen):
     from robot_loop.adapters.fake.world import World
