@@ -19,8 +19,9 @@ Each version is evaluated on 30 stack runs with seed 7 and no exploration. Seed 
 | v5 | `713061f376a148f1a316a7f16af15304` | 30/30 | 23/30 | 5/23 | 1/5 | 1 of 30 |
 | v9 | `72c34ba8166547b7bc3f649f46418709` | 60/60 | 36/64 | 23/36 | 15/23 | 15 of 60 (25%) |
 | v9, repeat | `32c30036dc294d87a33c6e955b9d9691` | 30/30 | 15/32 | 10/15 | 7/10 | 7 of 30 (23.3%) |
+| v10 | `b62d99fb9fd247eb8631399c298e4f59` | 60/60 | 45/62 | 32/45 | 26/33 | 26 of 60 (43%) |
 
-The v9 row is 60 stack runs, and its repeat is 30 stack runs on the same seed-7 schedule, so the two are one measurement taken twice and are not 90 independent trials.
+The v9 row is 60 stack runs, and its repeat is 30 stack runs on the same seed-7 schedule, so the two are one measurement taken twice and are not 90 independent trials. The v10 row is 60 stack runs, and its corrections differ from v9's by 1.4 mm or less, so part of the step from 25% to 43% is run-to-run chance and the trend from v0 to v10 is the safer thing to show.
 
 The first full tower came in exploration, where each pick gets a random 10 mm added: v2 built one in 1 of 60 stack runs, in run `21c84187d57d48e1b4b930f435ff621c`, with 50 of 77 placed at level 0, 8 of 73 at level 1, 2 of 19 at level 2 and 1 of 2 at level 3.
 
@@ -38,7 +39,7 @@ On the full arm, run `3fa694ee` evaluated the network policy `v4` and version 0 
 
 On seed 11, which no policy trained on, run `30ce6114284f4e2bbb3a583843e41fd0` (20 cycles) put both networks at level 0 at 19/20 for `v4` and 20/20 for `v8`, against 3/38 for version 0. Only `v4` built a tower, 1 of 20, and the stack-rate intervals overlap completely.
 
-A network trained on the real arm's 1.3 mm look noise did not beat version 0. Run `a02f5989bc2e46d1af6309cc81c380e6` placed 179 of 300 test episodes against 271 of 300 for version 0, and failed its improvement check.
+A network trained on the real arm's 1.3 mm look noise did not beat version 0. Run `a02f5989bc2e46d1af6309cc81c380e6` placed 179 of 300 test episodes against 271 of 300 for version 0, and failed its improvement check. On the full arm with the same look noise, run `16f0c1db996544c1a58170e4c1297bf0` (seed 7, 30 cycles) built 22 of 30 towers for version 0 and 2 of 30 for that network.
 
 Two caveats apply.
 
