@@ -85,3 +85,7 @@ The judge sets `outcome` from the cameras, and the operator can correct it befor
 - Every row written by any body parses with `robot_loop.domain.log.read` and round-trips unchanged.
 - A row with an unknown `outcome` is rejected.
 - Every published bundle has an `episode.mcap` with the topics above, and `/arm/joints` decodes with the standard ROS 2 decoder.
+
+### Local colour sorting
+
+A sorting move records `task=sort` with the ordinary single-attempt outcomes. The research runner groups four episodes by batch and records a separate cycle verdict from a fresh observation and the released fake-world state. It requests two yellow and two khaki CAD bricks. Each entire rotated footprint must lie within its designated rectangle and its top must be within 5 mm of the CAD height above the plate. A missing or unexpected brick, wrong colour zone, overhang, elevated brick or retained grip fails the cycle. The two 196 × 242 mm zones are centred at WORLD (−325, 535) and (−65, 535) mm for yellow and khaki respectively.

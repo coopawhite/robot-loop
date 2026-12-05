@@ -196,3 +196,7 @@ Run `uv sync`, then `uv run antioch auth login` and `uv run antioch auth switch 
 ## Data and Alloy
 
 Every attempt is published to the `robot-loop` R2 bucket and lands in the `robot.episodes`, `robot.frames` and `robot.reviews` tables (`docs/specs/pipeline.md`). Query them with `uv run python -m robot_loop.cmd.query "<SQL>"`. Secrets come from `fnox.toml`. Alloy records complete runs with their attempt IDs and helps explain why failures happen; its MCP server, `alloy` in `.mcp.json` and `.codex/config.toml`, needs one sign-in per person (`/mcp` in Claude Code, `codex mcp login alloy` in Codex). The `failure-analysis` skill combines the two.
+
+### Local colour sorting study
+
+Run `PYTHONPATH=. UV_FROZEN=1 uv run python docs/research/colour-sort/study.py runs/colour-sort` from the repo root to regenerate the four-brick fake-world comparison. The fixed protocol, policy and evidence are in `docs/research/colour-sort/`.

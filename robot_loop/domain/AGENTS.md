@@ -20,3 +20,5 @@ The rules of the pick-and-place loop as plain data and pure functions. Nothing h
 - Import only the standard library, `robot_loop.domain` and pure helpers such as `mcap`. `tests/test_architecture.py` enforces this.
 - Functions take values and return values. They never read the clock, the network, files or environment variables.
 - Every rule has a test in `tests/`, in `test_domain.py` or `test_stack.py`.
+
+`sorting.py` assigns four brick destinations and checks colour, complete CAD footprint, inventory and plate height in the final scene.
