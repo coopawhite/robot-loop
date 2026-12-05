@@ -396,7 +396,7 @@ def lrmate_batch(
     from robot_loop.application.publish import publish_telemetry
     from robot_loop.application.stack_run import run_cycles
     from robot_loop.domain import log, stack
-    from robot_loop.domain.policy import Policy
+    from robot_loop.domain.policy import Policy, from_json
 
     if task not in ("place", "stack"):
         raise ValueError(f"task must be place or stack, not {task!r}")
@@ -407,7 +407,9 @@ def lrmate_batch(
     print(f"physics: {physics}", flush=True)
     body = build(out / "shots", speed=speed, seed=seed + 1, full_size=False)
     rng = random.Random(seed)
-    if policy:
+    if policy.startswith("{"):
+        policy = from_json(policy)
+    elif policy:
         policy = local.load_policy(policy)
     else:
         try:
