@@ -766,7 +766,7 @@ def test_a_move_whose_register_write_the_controller_ignores_is_rejected_before_t
         srv.shutdown()
 
 
-def test_a_stack_run_looks_from_above_each_target_and_parks_only_after_its_last_step(controller):
+def test_a_stack_run_parks_the_empty_cup_before_every_look(controller):
     from robot_loop.adapters.fake.body import FakeBody
     from robot_loop.adapters.fake.world import World
     from robot_loop.application.stack_run import stack_run
@@ -792,8 +792,7 @@ def test_a_stack_run_looks_from_above_each_target_and_parks_only_after_its_last_
     looks = [i for i, c in enumerate(calls) if c == ("look",)]
     after_moves = [i for i in looks if i and calls[i - 1][0] == "move"]
     assert len(after_moves) == len(steps) == 4
-    ends = [calls[i - 1][1][:2] for i in after_moves]
-    assert ends[:-1] == [(CAL.stack.x, CAL.stack.y)] * 3 and ends[-1] == CAL.park[:2]
+    assert all(calls[i - 1][1][:2] == CAL.park[:2] for i in after_moves)
 
 
 @pytest.mark.parametrize(

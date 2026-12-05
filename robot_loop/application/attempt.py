@@ -11,7 +11,6 @@ from robot_loop.domain.moves import (
     GRIP_PRESS_MM,
     carry_height,
     explore,
-    facing,
     parked,
     plan,
     reseat,
@@ -54,7 +53,6 @@ def moves_for(
     park: tuple[float, float, float] | None = None,
     grip_press: float = GRIP_PRESS_MM,
 ) -> list[tuple]:
-    """The step's moves, ending at the park pose when one is given, else above the target with a far-turned wrist back at 0."""
     moves = plan(
         block,
         target,
@@ -66,7 +64,7 @@ def moves_for(
         policy.seat_mm,
         grip_press,
     )
-    return parked(moves, park) if park else facing(moves)
+    return parked(moves, park)
 
 
 def planned(
@@ -174,8 +172,7 @@ def reseat_moves(
     grip_press: float = GRIP_PRESS_MM,
 ) -> list[tuple]:
     carry = carry_height(block, others, target.surface, height)
-    moves = reseat(block, target, height, place, policy.hover_mm, carry, policy.seat_mm, grip_press)
-    return parked(moves, park) if park else facing(moves)
+    return parked(reseat(block, target, height, place, policy.hover_mm, carry, policy.seat_mm, grip_press), park)
 
 
 def reseated(

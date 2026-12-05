@@ -127,7 +127,7 @@ class Tower:
     spot: Target
     free: tuple[Target, ...]
     kinds: dict[str, BlockKind]
-    park: tuple[float, float, float] | None = None  # x, y and cup height clear of every camera, where a run's last step ends
+    park: tuple[float, float, float] | None = None  # x, y and cup height clear of every camera
     sheet: tuple[tuple[float, float], ...] = ()  # the A3 sheet's corners in WORLD, corner by corner
 
 

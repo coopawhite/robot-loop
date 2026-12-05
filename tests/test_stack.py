@@ -17,7 +17,6 @@ from robot_loop.domain.moves import (
     CUP_OFF,
     RESEAT_LIFT_MM,
     carry_height,
-    facing,
     grip_height,
     parked,
     place_height,
@@ -268,12 +267,6 @@ def test_an_unstack_step_places_with_the_level_0_correction_and_keeps_its_level(
 def test_the_empty_cup_parks_no_lower_than_it_left_the_target(park, last):
     moves = [(0.0, 280.0, 120.0, CUP_LET_GO, 30.0), (0.0, 280.0, 120.0, CUP_OFF, 30.0)]
     assert parked(moves, park) == (moves if park is None else [*moves, last])
-
-
-@pytest.mark.parametrize(("angle", "turned"), [(30.0, False), (-45.0, False), (90.0, True), (-80.0, True)])
-def test_the_empty_cup_turns_a_far_turned_wrist_back_to_0_where_it_left_the_target(angle, turned):
-    moves = [(0.0, 280.0, 50.0, CUP_LET_GO, angle), (0.0, 280.0, 120.0, CUP_OFF, angle)]
-    assert facing(moves) == ([*moves, (0.0, 280.0, 120.0, CUP_OFF, 0.0)] if turned else moves)
 
 
 def run_step(source, version, stack_id, level, outcome, task="stack"):
