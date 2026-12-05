@@ -66,7 +66,7 @@ class Steady:
                     raise self.give_up(e) from e
 
     def give_up(self, e: NoSheet) -> CameraLost:
-        if len(self.moves) > self.audited and all(m["answer"] == "arrived" for m in self.moves):
+        if len(self.moves) > self.audited and all(m["answer"].startswith("arrived") for m in self.moves):
             self.audit({"stopped_at": now(), "camera_error": str(e), "outcome": "unjudged",
                         "moves": self.moves, "before_image": self.before_image})
             self.audited = len(self.moves)
@@ -103,6 +103,8 @@ def cause_for(moves: list[dict]) -> str:
     answers = [m["answer"] for m in moves]
     if any(a.startswith("rejected") for a in answers):
         return "move_rejected"
+    if "timeout:at target" in answers:
+        return "handshake_lost"
     if "timeout" in answers:
         return "out_of_reach"
     return ""

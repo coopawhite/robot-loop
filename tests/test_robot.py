@@ -946,3 +946,40 @@ def test_the_robot_body_reads_the_pose_only_after_a_grip_a_let_go_or_a_move_that
     body.bot.move_to = lambda *a, **k: "timeout"
     body.move(-200.0, 400.0, 100.0, 0, 0.0)
     assert body.state()["tool"]
+
+
+@pytest.mark.parametrize(
+    ("line", "speed", "answer"),
+    [(3, 200, "arrived:late"), (15, 200, "timeout:at target"), (3, 0.01, "timeout")],
+)
+def test_a_move_whose_arrival_never_reads_back_is_late_only_at_its_pose_with_touch_waiting(tmp_path, line, speed, answer):
+    import importlib.util
+
+    spec = importlib.util.spec_from_file_location("fake_robot", FAKE)
+    fake = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(fake)
+
+    class Withholding(fake.Handler):
+        def do_GET(self):
+            if "show tasks" in urllib.parse.unquote(self.path).lower():
+                return self._send(f"TOUCH Line: {line} Status:{'PAUSED' if self.ctl.alarm else 'RUNNING'}")
+            if "numreg" in self.path.lower():
+                return self._send(self.ctl.numreg().replace("[10] = 2 ", "[10] = 1 "))
+            return super().do_GET()
+
+    fake.Handler = Withholding
+    port = free_port()
+    srv = fake.serve(port, speed=speed)
+    try:
+        body = RobotBody(f"127.0.0.1:{port}", CAL, [], tmp_path, timeout_s=1.0)
+        assert body.move(-200.0, 400.0, 100.0, 0, 0.0) == answer
+    finally:
+        srv.shutdown()
+
+
+@pytest.mark.parametrize(
+    ("answers", "cause"),
+    [(["arrived:late", "arrived"], ""), (["arrived", "timeout:at target"], "handshake_lost"), (["timeout"], "out_of_reach")],
+)
+def test_a_lost_handshake_is_its_own_cause(answers, cause):
+    assert robot_run.cause_for([{"answer": a} for a in answers]) == cause

@@ -3,6 +3,7 @@
 Alastair passes the controller's address; nothing here holds one.
 """
 
+import math
 import sys
 import threading
 import time
@@ -33,6 +34,8 @@ COLOUR_LOCK = {  # white balance in K and DirectShow exposure (log2 seconds), at
     "cam_a": (4218, -6),
     "cam_b": (3992, -6),
 }
+TOUCH_WAIT_LINE = 3  # TOUCH's WAIT R[10]=1 line, where it waits for the next request
+REACHED_MM, REACHED_DEG = 1.0, 0.5
 SETTLE_S = 0.25  # the arm still shakes, and the Windows driver still serves older frames, this long after arrival
 FRESH_TIMEOUT_S = 1.5
 LATENCY_S = (
@@ -252,6 +255,8 @@ class RobotBody:
             return "rejected:limits"
         try:
             answer = self.bot.move_to(x, y, height, cup=cup, angle=angle)
+            if answer == "timeout" and self.at(x, y, height, angle):
+                answer = "arrived:late" if self.waiting() else "timeout:at target"
             self.arrived = time.monotonic()
             self.pose_due = self.pose_due or answer != "arrived"
             return answer
@@ -273,6 +278,22 @@ class RobotBody:
             return {"tool": self.bot.position()}
         except RobotLinkError:
             return {}
+
+    def at(self, x: float, y: float, height: float, angle: float) -> bool:
+        """Whether the flange stands within 1 mm and 0.5 degrees of the pose a move sent."""
+        try:
+            pr, pose = self.bot.taught_point(), self.bot.position()
+        except RobotLinkError:
+            return False
+        turn = (pose["r"] - pr["r"] - angle + 180.0) % 360.0 - 180.0
+        return math.dist((pose["x"], pose["y"], pose["z"]), (x, y, pr["z"] + height)) <= REACHED_MM and abs(turn) <= REACHED_DEG
+
+    def waiting(self) -> bool:
+        """Whether TOUCH is running and waiting at its WAIT R[10]=1 line for the next request."""
+        try:
+            return self.bot.touch_line() == TOUCH_WAIT_LINE and round(self.bot.get_reg(10)) != 1
+        except RobotLinkError:
+            return False
 
     def ready(self) -> str:
         """Empty when the controller can take a move, else what the operator has to fix."""

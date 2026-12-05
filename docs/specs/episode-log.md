@@ -75,6 +75,7 @@ Attachments are the inputs' JSON, JSONL, Markdown, text, CSV and `.LS` files und
 | `place_offset` | `not_seated` | The block landed off its target or tilted |
 | `move_rejected` | `move_failed` | A move's answer starts with `rejected`: `rejected:limits` when the laptop's limit box refused it, `rejected:R10=9` when the controller refused it, and `rejected:readback R11` when the controller ignored the write to the registers it names |
 | `out_of_reach` | `move_failed` | The robot raised MOTN-018 |
+| `handshake_lost` | `move_failed` | The arm reached the move's pose, but R[10] never read 2 and TOUCH wasn't waiting for the next request |
 | `operator_stop` | `move_failed` | Alastair stopped the attempt |
 | `unknown` | any | Nobody can tell yet |
 

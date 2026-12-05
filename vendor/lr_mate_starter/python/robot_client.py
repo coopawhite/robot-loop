@@ -69,6 +69,24 @@ class Robot:
     def touch_running(self):
         return "RUNNING" in self.get("/KCL/show tasks").upper()
 
+    def touch_line(self):
+        """The line TOUCH is on, or None when it isn't running."""
+        m = re.search(r"TOUCH\s+Line:\s*(\d+)\s+Status:\s*RUNNING", self.get("/KCL/show tasks"), re.IGNORECASE)
+        return int(m.group(1)) if m else None
+
+    def taught_point(self):
+        """PR[21] as the robot holds it: dict with x, y, z (mm) and w, p, r (degrees)."""
+        txt = self.get("/MD/POSREG.VA")
+        at = txt.find("[1,21]")
+        if at < 0:
+            raise RobotLinkError("PR[21] is not in POSREG.VA")
+        out = {}
+        for k in "XYZWPR":
+            m = re.search(k + r"\s*:\s*" + _NUM, txt[at:])
+            if m:
+                out[k.lower()] = float(m.group(1))
+        return out
+
     # ---- the move contract
     def move_to(self, x, y, height, cup=CUP_OFF, angle=0.0):
         """Ask TOUCH for one straight-line move. height is mm above the taught point PR[21].
