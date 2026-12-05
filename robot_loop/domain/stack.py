@@ -64,6 +64,37 @@ def next_step(
     return Step(block, replace(spot, x=x, y=y, surface=surface(placed, kinds)), len(placed))
 
 
+def remember(cell: tuple[Block, ...], seen: list[Block], spot: Target) -> tuple[Block, ...]:
+    """The loose blocks off the stack spot: every one seen, and each remembered one that no seen block stands on."""
+    loose = [b for b in seen if math.dist((b.x, b.y), (spot.x, spot.y)) > ON_SPOT_MM]
+    kept = [c for c in cell if all(math.dist((c.x, c.y), (b.x, b.y)) > ON_SPOT_MM for b in loose)]
+    return (*loose, *kept)
+
+
+def forget(cell: tuple[Block, ...], picked: Block) -> tuple[Block, ...]:
+    """The remembered loose blocks without the one a step picked."""
+    return tuple(c for c in cell if c.kind != picked.kind or math.dist((c.x, c.y), (picked.x, picked.y)) > ON_SPOT_MM)
+
+
+def above_tower(seen: list[Block], placed: tuple[str, ...], spot: Target, kinds: dict[str, BlockKind]) -> str:
+    """What the cameras see on the stack spot higher than the tower in `placed`, or ''."""
+    over = [b for b in on_spot(seen, spot) if b.top > surface(placed, kinds) + SEATED_MM]
+    return ", ".join(f"{b.kind} with its top at {b.top:.0f} mm" for b in over)
+
+
+def remembered_step(
+    cell: tuple[Block, ...], placed: tuple[str, ...], order: tuple[str, ...], spot: Target, kinds: dict[str, BlockKind]
+) -> Step | None:
+    """The next block to stack from the remembered cell, aimed at the stack spot on the tower in `placed`, or None."""
+    if len(placed) >= len(order):
+        return None
+    loose = [b for b in cell if b.kind == order[len(placed)]]
+    if not loose:
+        return None
+    block = min(loose, key=lambda b: math.dist((b.x, b.y), (spot.x, spot.y)))
+    return Step(block, replace(spot, surface=surface(placed, kinds)), len(placed))
+
+
 def next_unstack(seen: list[Block], placed: tuple[str, ...], spot: Target, free: tuple[Target, ...]) -> Step | None:
     """The top block of the stack and a free spot for it, or None when no block is stacked or none can move."""
     tops = [b for b in on_spot(seen, spot) if placed and b.kind == placed[-1]]
