@@ -70,6 +70,30 @@ def test_next_step_is_none_when_a_block_is_missing_or_the_tower_is_not_as_placed
     assert stack.next_step(seen, placed, stack.ORDER, SPOT, KINDS) is None
 
 
+@pytest.mark.parametrize(
+    ("seen", "placed", "level"),
+    [
+        (LOOSE, (KHAKI, KHAKI), 2),  # the cameras miss the tower
+        (LOOSE + [brick(KHAKI, -200, 440, 76.8)], (KHAKI, KHAKI), 2),  # they see it one brick short
+        ([brick(KHAKI, -200, 440, 76.8)], (KHAKI,), None),  # the only khaki left is on the spot, not loose
+    ],
+)
+def test_a_trusting_next_step_builds_on_the_record_and_picks_only_loose_bricks(seen, placed, level):
+    step = stack.next_step(seen, placed, stack.ORDER, SPOT, KINDS, trust=True)
+    assert (step and step.level) == level
+
+
+@pytest.mark.parametrize(
+    ("answers", "arrived"), [(["arrived", "arrived"], True), (["arrived", "timeout"], False), ([], False)]
+)
+def test_arrived_needs_moves_that_all_arrived(answers, arrived):
+    ep = Episode(
+        id="e", source="robot", policy_version=0, time="", block=brick(KHAKI, 0, 0, 76.8), target=SPOT,
+        correction=Correction(), outcome="not_lifted", moves=[{"to": [], "answer": a} for a in answers],
+    )
+    assert stack.arrived(ep) is arrived
+
+
 def test_next_unstack_takes_the_top_block_on_the_spot_to_a_clear_free_spot():
     seen = [brick(KHAKI, -400, 280, 76.8), brick(KHAKI, -200, 440, 76.8)]
     step = stack.next_unstack(seen, (KHAKI,), SPOT, FREE)
