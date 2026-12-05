@@ -23,3 +23,9 @@ def test_grades_change_policy_only_when_development_success_improves(
         0: [{action: (success, None) for action, success in zip(actions, development)}]
     }
     assert select(fit(training, actions), dev) == expected
+
+
+def test_constant_grades_keep_binary_action_even_if_development_favors_another():
+    training = {0: [{0: (False, 0.0), 1: (True, 0.0)}]}
+    development = {0: [{0: (True, None), 1: (False, None)}]}
+    assert select(fit(training, (0, 1)), development) == "binary"

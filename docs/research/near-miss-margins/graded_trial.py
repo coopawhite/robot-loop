@@ -1,5 +1,6 @@
 """Evaluate optional task feedback in two synthetic robot teaching tasks."""
 
+import argparse
 import math
 import random
 from collections.abc import Callable
@@ -92,7 +93,9 @@ def fit(log, actions):
             scores = {
                 action: fmean(row[action][1] for row in rows) for action in actions
             }
-            grade[observation] = max(actions, key=scores.__getitem__)
+            grade[observation] = max(
+                actions, key=lambda action: (scores[action], successes[action])
+            )
             tie_break[observation] = max(
                 actions, key=lambda action: (successes[action], scores[action])
             )
@@ -111,8 +114,8 @@ def select(policies, development):
     return max(MODES, key=lambda mode: sum(evaluate(policies[mode], development)))
 
 
-def run(task, replicate):
-    log = collect(task, 1000 + replicate, TRAIN_REPEATS)
+def run(task, replicate, training_repeats):
+    log = collect(task, 1000 + replicate, training_repeats)
     policies = fit(log, task.actions)
     development = collect(task, 10000 + replicate, DEV_REPEATS)
     selected = select(policies, development)
@@ -121,7 +124,15 @@ def run(task, replicate):
     candidate = evaluate(policies[selected], holdout)
     wins = sum(after and not before for before, after in zip(baseline, candidate))
     losses = sum(before and not after for before, after in zip(baseline, candidate))
-    return selected, sum(baseline), sum(candidate), wins, losses
+    return (
+        selected,
+        sum(baseline),
+        sum(candidate),
+        wins,
+        losses,
+        sum(evaluate(policies["tie-break"], holdout)),
+        sum(evaluate(policies["grade"], holdout)),
+    )
 
 
 def bootstrap(values):
@@ -131,8 +142,21 @@ def bootstrap(values):
 
 
 def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--training-repeats", type=int, default=TRAIN_REPEATS)
+    args = parser.parse_args()
+    if args.training_repeats < 1:
+        parser.error("--training-repeats must be positive")
+
     for task in TASKS:
-        results = [run(task, replicate) for replicate in range(REPLICATES)]
+        print(
+            "Training episodes per replicate:",
+            args.training_repeats * len(task.actions) * len(task.observations),
+        )
+        results = [
+            run(task, replicate, args.training_repeats)
+            for replicate in range(REPLICATES)
+        ]
         per_replicate = len(task.observations) * HOLDOUT_REPEATS
         total = per_replicate * REPLICATES
         print(task.name)
@@ -143,7 +167,15 @@ def main():
                 rate(sum(row[0] == mode for row in results), REPLICATES),
             )
         for index, label in enumerate(
-            ("binary", "optional", "wins", "losses"), start=1
+            (
+                "binary",
+                "optional",
+                "wins",
+                "losses",
+                "fixed tie-break",
+                "fixed grade-only",
+            ),
+            start=1,
         ):
             counts = [row[index] for row in results]
             lower, upper = bootstrap([count / per_replicate for count in counts])

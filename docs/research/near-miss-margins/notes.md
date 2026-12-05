@@ -56,7 +56,7 @@ PYTHONPATH=. UV_FROZEN=1 uv run python docs/research/near-miss-margins/local_tri
 
 | Task | Binary training | Optional graded training | Paired change, 95% CI |
 |---|---:|---:|---:|
-| Servo docking | 11,735/48,000 (24.45%) | 13,837/48,000 (28.83%) | +4.38 pp [+3.05, +5.79] |
+| Servo docking | 11,735/48,000 (24.45%) | 13,752/48,000 (28.65%) | +4.20 pp [+2.95, +5.50] |
 | Mobile route selection | 26,796/48,000 (55.83%) | 30,338/48,000 (63.20%) | +7.38 pp [+6.14, +8.72] |
 | Missing feedback | 11,735/48,000 (24.45%) | 11,735/48,000 (24.45%) | 0 pp [0, 0] |
 | Constant feedback | 11,735/48,000 (24.45%) | 11,735/48,000 (24.45%) | 0 pp [0, 0] |
@@ -65,10 +65,30 @@ Each task has six observations and five allowed actions. The docking fixture ret
 
 For each of 40 independent replications per task, both learners receive the same 60 logged training episodes, two repetitions for every observation-action pair. Both have access to one fixed 720-episode development log. The optional learner uses development **binary** success to choose between the binary policy, using grades to break ties in binary action scores, or ranking actions by average grade. No mode earns extra collection or sees holdout outcomes before selection. Equal development scores select binary. Missing or non-finite grades leave that observation's policy at binary. A constant grade contributes no tie-breaking information. The binary controls used the same outcomes as docking and selected binary in 40/40 replications each (95% Wilson CI 91.2–100%).
 
-Each fixed holdout provides 1,200 matched case draws per replicate. Both policies see the same observation and disturbance, and each is scored on the binary outcome of its selected action. Docking yielded 3,396 candidate-only successes and 1,294 binary-only successes. Navigation yielded 4,469 and 927 respectively. Intervals in the table resample whole training/development/holdout replicates 5,000 times. They reflect sampling variation in these fixtures. A transfer claim would require independent task fixtures or robot simulations with new layouts or observations. These tasks share a balanced, tabular action log and held-out disturbances on known contexts. The study does not measure transfer to unseen maps, real suction, continuous actions, or feedback that is costly to collect.
+Each fixed holdout provides 1,200 matched case draws per replicate. Both policies see the same observation and disturbance, and each is scored on the binary outcome of its selected action. Docking yielded 3,304 candidate-only successes and 1,287 binary-only successes. Navigation yielded 4,469 and 927 respectively. Intervals in the table resample whole training/development/holdout replicates 5,000 times. They reflect sampling variation in these fixtures. A transfer claim would require independent task fixtures or robot simulations with new layouts or observations. These tasks share a balanced, tabular action log and held-out disturbances on known contexts. The study does not measure transfer to unseen maps, real suction, continuous actions, or feedback that is costly to collect.
 
-The docking gate selected tie-breaking in 17/40 replications, grade-only in 13/40, and binary in 10/40. The route gate selected tie-breaking in 37/40 (95% Wilson CI 80.1–97.4%), binary in 3/40 (2.6–19.9%), and grade-only in 0/40 (0–8.8%). Binary development outcomes rejected the clearance-only ranking in every route replicate. No simulator job was submitted.
+The docking gate selected tie-breaking in 18/40 replications, grade-only in 12/40, and binary in 10/40. The route gate selected tie-breaking in 37/40 (95% Wilson CI 80.1–97.4%), binary in 3/40 (2.6–19.9%), and grade-only in 0/40 (0–8.8%). Binary development outcomes rejected the clearance-only ranking in every route replicate. No simulator job was submitted.
 
 ```sh
 PYTHONPATH=. UV_FROZEN=1 uv run python docs/research/near-miss-margins/graded_trial.py
 ```
+
+### Baselines and training budget
+
+At 60 training episodes, fixed graded tie-breaking reached 13,198/48,000 in docking (27.50%, 95% CI 26.53–28.44%) and 30,181/48,000 in navigation (62.88%, 61.04–64.56%). Fixed grade-only ranking, with equal grades resolved by binary success, reached 13,561/48,000 (28.25%, 27.27–29.22%) and 5,295/48,000 (11.03%, 10.81–11.25%) respectively. The optional learner's point estimates were close to fixed tie-breaking on navigation. The large grade-only drop shows why the development gate matters when a task grade omits a success criterion. It does not establish an advantage over always using grades as tie-breakers.
+
+| Shared training episodes per replicate | Docking gain, 95% CI | Navigation gain, 95% CI |
+|---:|---:|---:|
+| 30 | +7.25 pp [5.68, 8.81] | +3.99 pp [2.24, 5.92] |
+| 60 | +4.20 pp [2.95, 5.50] | +7.38 pp [6.14, 8.72] |
+| 120 | +4.26 pp [2.89, 5.70] | +4.31 pp [3.28, 5.42] |
+| 240 | +2.75 pp [1.91, 3.62] | +1.74 pp [1.11, 2.46] |
+| 480 | +1.41 pp [0.79, 2.07] | +0.60 pp [0.30, 0.96] |
+
+Each cell uses the same 40 training replicates and 48,000 paired holdout evaluations. These are pointwise intervals on a sensitivity sweep with shared seeds. Missing and constant feedback left the binary policy unchanged in every replicate at each budget.
+
+Use `graded_trial.py --training-repeats 1`, `2`, `4`, `8`, or `16` for the rows above.
+
+The repository table learner uses pose truth and landing residuals where present. Its brick-specific comparison is preserved above. The synthetic experiment uses a binary tabular baseline, fixed graded rankings, and development-selected ranking on the same logged outcomes. It cannot compare the table learner on navigation because that learner consumes brick-specific episode fields.
+
+Potential-based reward shaping provides policy-invariance conditions for sequential tasks. Here a single-step learner selects among policies on a separate binary outcome log. The navigation result illustrates the cost of optimizing a grade that omits a task requirement. [Ng, Harada and Russell, Policy Invariance Under Reward Transformations](https://people.eecs.berkeley.edu/~pabbeel/cs287-fa09/readings/NgHaradaRussell-shaping-ICML1999.pdf)
