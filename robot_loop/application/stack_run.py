@@ -3,6 +3,7 @@
 import random
 import uuid
 from collections.abc import Callable
+from dataclasses import replace
 
 from robot_loop.application.attempt import attempt, grip_press_of, planned
 from robot_loop.domain import stack
@@ -10,6 +11,8 @@ from robot_loop.domain.bundle import Telemetry, with_images
 from robot_loop.domain.model import Episode
 from robot_loop.domain.policy import Policy
 from robot_loop.ports import Body
+
+RELOOKS = 2  # extra looks before a stack step is planned from the remembered cell
 
 
 def stack_run(
@@ -32,26 +35,43 @@ def stack_run(
 ) -> tuple[list[Episode], tuple[str, ...], str]:
     """Runs one stack or unstack run from `placed`: its steps, the tower's kinds after it, and why it stopped early or ''.
 
+    A stack step the looks can't plan comes from the remembered cell: the tower in `placed` and the loose blocks last seen.
+
     `check(step, correction, moves)` answers why the planned step must not move, or ''; `label(ep)` gives the episode
     as published; `cancelled()` raises to end the run before a step; `truth()` gives the true scene recorded with each step."""
-    stack_id, steps, failures = uuid.uuid4().hex, [], 0
+    stack_id, steps, failures, cell = uuid.uuid4().hex, [], 0, ()
     while not stack.done(task, placed, tower.order):
         cancelled()
-        seen = body.look()
-        if task == "stack":
-            step = stack.next_step(seen, placed, tower.order, tower.spot, tower.kinds)
-        else:
-            step = stack.next_unstack(seen, placed, tower.spot, tower.free)
+        step, note = None, ""
+        for _ in range(1 + RELOOKS if task == "stack" else 1):
+            seen = body.look()
+            cell = stack.remember(cell, seen, tower.spot)
+            if task == "stack":
+                step = stack.next_step(seen, placed, tower.order, tower.spot, tower.kinds)
+            else:
+                step = stack.next_unstack(seen, placed, tower.spot, tower.free)
+            if step is not None:
+                break
+        if step is None and task == "stack":
+            over = stack.above_tower(seen, placed, tower.spot, tower.kinds)
+            if over:
+                return steps, placed, f"the cameras see {over} on the stack spot, above the tower the run built"
+            step = stack.remembered_step(cell, placed, tower.order, tower.spot, tower.kinds)
+            note = "planned from the remembered cell: the looks didn't show the tower and the next block as placed"
         if step is None:
             return steps, placed, "the tower or the next block isn't where the step needs it"
-        height, others = stack.body_height(step.block.kind, tower.kinds), tuple(b for b in seen if b != step.block)
+        if note:
+            say(f"  {note}")
+        height = stack.body_height(step.block.kind, tower.kinds)
+        others = tuple(b for b in (*seen, *cell) if b != step.block)
         stop = check(step, *planned(policy, step.block, step.target, explore_mm, rng, height, step.level, others, task, tower.park, grip_press_of(body)))
         if stop:
             return steps, placed, stop
-        ep = label(attempt(
+        ep = label(replace(attempt(
             body, policy, step.block, step.target, source, explore_mm, rng, truth=truth(), batch_id=batch_id,
             height=height, others=others, level=step.level, task=task, stack_id=stack_id, park=tower.park,
-        ))
+        ), note=note))
+        cell = stack.forget(cell, step.block)
         publish(with_images(ep, body.images(), body.camera_setups()))
         steps.append(ep)
         say(f"  {task} level {step.level} {step.block.kind}: {ep.outcome}")
