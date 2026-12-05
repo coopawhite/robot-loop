@@ -92,12 +92,18 @@ class Tower:
     sheet: tuple[tuple[float, float], ...] = ()  # the A3 sheet's corners in WORLD, corner by corner
 
 
-def stack_rate(episodes: list[Episode], levels: int) -> float:
-    """The share of stack runs whose top level was placed."""
+def towers(episodes: list[Episode], levels: int) -> tuple[int, int]:
+    """The stack runs whose top level was placed, and the stack runs."""
     steps = [ep for ep in episodes if ep.task == "stack" and ep.stack_id]
     runs = {ep.stack_id for ep in steps}
     built = {ep.stack_id for ep in steps if ep.level == levels - 1 and ep.reward}
-    return len(built) / len(runs) if runs else 0.0
+    return len(built), len(runs)
+
+
+def stack_rate(episodes: list[Episode], levels: int) -> float:
+    """The share of stack runs whose top level was placed."""
+    built, runs = towers(episodes, levels)
+    return built / runs if runs else 0.0
 
 
 def stack_steps(episodes: list[Episode]) -> dict[tuple[str, int], list[Episode]]:
@@ -109,11 +115,11 @@ def stack_steps(episodes: list[Episode]) -> dict[tuple[str, int], list[Episode]]
     return out
 
 
-def rates_by_version(episodes: list[Episode], levels: int) -> dict[str, list[tuple[int, float]]]:
-    """Per source, the stack rate of each policy version, oldest version first."""
-    out: dict[str, list[tuple[int, float]]] = {}
+def rates_by_version(episodes: list[Episode], levels: int) -> dict[str, list[tuple[int, int, int]]]:
+    """Per source, each policy version with its towers built and stack runs, oldest version first."""
+    out: dict[str, list[tuple[int, int, int]]] = {}
     for (source, version), steps in sorted(stack_steps(episodes).items()):
-        out.setdefault(source, []).append((version, stack_rate(steps, levels)))
+        out.setdefault(source, []).append((version, *towers(steps, levels)))
     return out
 
 

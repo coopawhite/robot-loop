@@ -371,6 +371,12 @@ def apply_fix(policy: Policy, fix: dict, version: int, trained_on: str) -> Polic
     )
 
 
+def free_version(pinned: int, taken) -> int:
+    """The pinned version while it is past every version taken, else the next free one."""
+    top = max(taken, default=-1)
+    return pinned if pinned > top else top + 1
+
+
 def arm(run_id: str, policy: str, results: dict) -> Arm:
     """One A/B side from an lrmate_batch run's results."""
     levels = {}
@@ -389,7 +395,8 @@ def better(base: Arm, change: Arm) -> bool:
     return lo > 0 and change.stacked / max(1, change.runs) >= base.stacked / max(1, base.runs)
 
 
-def _rate(k: int, n: int) -> str:
+def rate(k: int, n: int) -> str:
+    """k/n with its Wilson 95% interval."""
     lo, hi = wilson(k, n)
     return f"{k}/{n} ({lo:.0%}–{hi:.0%})"
 
@@ -402,12 +409,12 @@ def ab_table(base: Arm, change: Arm) -> str:
         "|---|---|---|",
         f"| Run | `{base.run_id}` | `{change.run_id}` |",
         f"| Policy | `{base.policy}` | `{change.policy}` |",
-        f"| Stack rate | {_rate(base.stacked, base.runs)} | {_rate(change.stacked, change.runs)} |",
+        f"| Stack rate | {rate(base.stacked, base.runs)} | {rate(change.stacked, change.runs)} |",
         *(
-            f"| Placed L{lvl} | {_rate(*base.levels.get(lvl, (0, 0)))} | {_rate(*change.levels.get(lvl, (0, 0)))} |"
+            f"| Placed L{lvl} | {rate(*base.levels.get(lvl, (0, 0)))} | {rate(*change.levels.get(lvl, (0, 0)))} |"
             for lvl in levels
         ),
-        f"| Placed, all levels | {_rate(*base.placed)} | {_rate(*change.placed)} |",
+        f"| Placed, all levels | {rate(*base.placed)} | {rate(*change.placed)} |",
     ]
     lo, hi = newcombe(*base.placed, *change.placed)
     return "\n".join(rows) + f"\n\nChange minus base, placed steps: {lo:+.0%} to {hi:+.0%} (Newcombe 95%)."

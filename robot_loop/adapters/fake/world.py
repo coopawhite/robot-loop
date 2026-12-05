@@ -8,6 +8,7 @@ from dataclasses import dataclass, field, replace
 from robot_loop.adapters import block_file
 from robot_loop.domain.model import Block, BlockKind, Target
 from robot_loop.domain.moves import CUP_GRIP, CUP_LET_GO, CUP_OFF, seats
+from robot_loop.domain.perception import Noise
 from robot_loop.domain.stack import kind_of
 
 PLUNGER_MM = 35.0
@@ -34,6 +35,7 @@ class World:
     grab: tuple[float, float] = (0.0, 0.0)
     rng: random.Random = field(default_factory=lambda: random.Random(0))
     eyes: Callable[[list[Block]], list[Block]] | None = None  # renders the table and runs vision on it
+    vision_noise: dict[str, Noise] | None = None  # measured per kind; replaces noise_mm and can miss a block
 
     def covered(self, i: int) -> bool:
         b = self.blocks[i]
@@ -53,14 +55,20 @@ class World:
     def seen(self) -> list[Block]:
         if self.eyes is not None:
             return self.eyes([b for i, b in enumerate(self.blocks) if i != self.held])
-        return [
-            replace(
-                b,
-                x=b.x + self.error(b)[0] + self.rng.gauss(0, self.noise_mm),
-                y=b.y + self.error(b)[1] + self.rng.gauss(0, self.noise_mm),
+        out = []
+        for b in (self.blocks[i] for i in self.visible()):
+            n = Noise(sigma=self.noise_mm) if self.vision_noise is None else self.vision_noise[b.kind]
+            if n.miss and self.rng.random() < n.miss:
+                continue
+            ex, ey = self.error(b)
+            out.append(
+                replace(
+                    b,
+                    x=b.x + ex + n.bias[0] + self.rng.gauss(0, n.sigma),
+                    y=b.y + ey + n.bias[1] + self.rng.gauss(0, n.sigma),
+                )
             )
-            for b in (self.blocks[i] for i in self.visible())
-        ]
+        return out
 
     def resting_surface(self, x: float, y: float) -> float:
         return max(
