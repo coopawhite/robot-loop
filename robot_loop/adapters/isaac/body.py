@@ -37,7 +37,7 @@ CAMERAS = ("cam_a", "cam_b")
 CAMERA_FILES = Path("calibration/cameras")
 APERTURE_M = 0.036
 DT = 1 / 120
-RENDER_TIMEOUT_S = 120.0  # a new session's renderer returns empty frames until its shaders are built
+RENDER_TIMEOUT_S = 600.0  # a new session builds its shaders before its first frame, which takes minutes
 MOVE_MM_S = 100.0
 
 
