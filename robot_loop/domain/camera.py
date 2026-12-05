@@ -35,6 +35,7 @@ class CameraSetup:
     height: int
     intrinsics: Intrinsics
     pose: Pose
+    fps: float | None = None  # the frame rate the webcam granted in this run; camera files don't hold it
 
 
 def from_fov(width: int, height: int, hfov_deg: float) -> Intrinsics:

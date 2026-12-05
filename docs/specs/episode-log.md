@@ -37,7 +37,7 @@ Every bundle holds `episode.mcap`, the attempt's recording in the open [MCAP](ht
 | `/seen` | `robot_loop.Seen` | JSON | attempt, at its end |
 | `/label` | `robot_loop.Label` | JSON | attempt: its first label |
 | `/camera/<camera>` | `foxglove.CompressedImage` | JSON | picture, before and after |
-| `/camera/<camera>/calibration` | `foxglove.CameraCalibration`, scaled to the pictures' width, plus the camera's `pose` | JSON | camera, at the start |
+| `/camera/<camera>/calibration` | `foxglove.CameraCalibration`, scaled to the pictures' width, plus the camera's `pose` and, from a webcam, the `fps` it granted | JSON | camera, at the start |
 | `/tf` | `foxglove.FrameTransforms`, in metres, parent `world` | JSON | second for the cameras (`world` to `cam_a`, `cam_b`, with OpenCV axes) from start to end; move for the tool (`world` to `tool`, the same pose as `/arm/tool_pose`) |
 
 Each body names its cameras' lens and pose through `Body.camera_setups()`, from `calibration/cameras/`, and the pretend arm has none, so its recordings have no calibration or camera frames. Each body fills `state` through `Body.state()`: the real arm reports its tool pose from the controller, the simulated arm its tool pose, joints and whether it holds a block, and the pretend arm whether it holds a block. The file's metadata record `robot-loop` carries the attempt's mission filters as strings, the ones `metadata.json` carries to Alloy ([pipeline.md](pipeline.md)), with `block.kind` and `block.colour` flattened.

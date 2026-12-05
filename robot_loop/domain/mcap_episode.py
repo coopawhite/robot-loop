@@ -96,6 +96,7 @@ CALIBRATION = {
         "D": {"type": "array", "items": NUM}, "K": {"type": "array", "items": NUM},
         "R": {"type": "array", "items": NUM}, "P": {"type": "array", "items": NUM},
         "pose": {"type": "object", "description": "the camera's place in WORLD millimetres from its calibration file"},
+        "fps": {"type": "number", "description": "the frame rate the webcam granted in this run"},
     },
 }
 XYZ = {"type": "object", "properties": {k: NUM for k in "xyz"}}
@@ -215,7 +216,7 @@ def camera_frames(setups, start: int, end: int) -> list[tuple[int, dict]]:
 
 
 def calibration(setup: CameraSetup, t: int, width: int | None = None) -> dict:
-    """A camera's lens as a foxglove.CameraCalibration for pictures `width` pixels wide, with its pose kept beside it."""
+    """A camera's lens as a foxglove.CameraCalibration for pictures `width` pixels wide, with its pose and any granted fps beside it."""
     k = (width or setup.width) / setup.width
     i = setup.intrinsics
     fx, fy, cx, cy = i.fx * k, i.fy * k, i.cx * k, i.cy * k
@@ -225,7 +226,7 @@ def calibration(setup: CameraSetup, t: int, width: int | None = None) -> dict:
         "distortion_model": "plumb_bob", "D": list(i.distortion),
         "K": [fx, 0, cx, 0, fy, cy, 0, 0, 1], "R": [1, 0, 0, 0, 1, 0, 0, 0, 1],
         "P": [fx, 0, cx, 0, 0, fy, cy, 0, 0, 0, 1, 0], "pose": to_dict(setup)["pose"],
-    }
+    } | ({} if setup.fps is None else {"fps": setup.fps})
 
 
 def jpeg_width(body: bytes) -> int | None:
