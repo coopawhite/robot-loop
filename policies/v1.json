@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "trained_on": [
+    "local:sim=150"
+  ],
+  "hover_mm": 50.0,
+  "default": {
+    "dx": 0.0,
+    "dy": 0.0,
+    "angle": 0.0,
+    "press": 0.0
+  },
+  "corrections": {
+    "khaki_tall_2x4": {
+      "dx": -3.07,
+      "dy": -5.25,
+      "angle": 0.0,
+      "press": 0.0
+    }
+  }
+}
