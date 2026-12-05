@@ -78,14 +78,16 @@ class Robot:
     def move_to(self, x, y, height, cup=CUP_OFF, angle=0.0):
         """Ask TOUCH for one straight-line move. height is mm above the taught point PR[21].
         The cup switches after the arm arrives. Returns "arrived", "rejected" or "timeout".
-        "rejected" means TOUCH refused the target, or R[11] to R[15] read back differently from what was sent
-        and no move was requested: the real controller ignores some writes without an error.
+        "rejected" means TOUCH refused the target, or R[10] to R[15] did not read back as 0 and the target sent,
+        so no move was requested: the real controller ignores some writes without an error.
+        R[10] is cleared to 0 first, so a GO the controller ignores ends in "timeout", never in an old answer.
         "timeout" usually means the robot raised an alarm (for example MOTN-018, out of reach) and paused:
         the request is taken back, and the program stays paused until the alarm is reset at the robot.
         Values are sent to 4 decimal places."""
         if int(round(self.get_reg(R_FLAG))) == GO:
             raise RobotLinkError("a request is already waiting in R[10]; not sending another")
-        target = {R_X: float(x), R_Y: float(y), R_HEIGHT: float(height), R_CUP: int(cup), R_ANGLE: float(angle)}
+        target = {R_FLAG: 0, R_X: float(x), R_Y: float(y), R_HEIGHT: float(height), R_CUP: int(cup),
+                  R_ANGLE: float(angle)}
         for index, value in target.items():
             self.set_reg(index, value)
         if not self.holds(target):

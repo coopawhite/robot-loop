@@ -102,8 +102,8 @@ A small program called TOUCH runs on the robot in a loop. PROVEN: seven moves in
 To make one move:
 
 1. Check R[10] is not already 1.
-2. Write R[11], R[12], R[13], R[14], R[15].
-3. Read `/MD/NUMREG.VA` once and check R[11] to R[15] each hold what was sent, to within 0.02. If any does not, write nothing more and report the move as refused: the arm goes wherever the registers say, not where the code meant.
+2. Write R[10] = 0, then R[11], R[12], R[13], R[14], R[15].
+3. Read `/MD/NUMREG.VA` once and check R[10] reads 0 and R[11] to R[15] each hold what was sent, to within 0.02. If any does not, write nothing more and report the move as refused: the arm goes wherever the registers say, not where the code meant. With R[10] at 0, an old 2 or 9 can never be read as this move's answer, and a GO the controller ignores ends in a timeout.
 4. Write R[10] = 1 last.
 5. Poll R[10] about ten times a second until it reads 2 or 9.
 6. If nothing comes back within the timeout, write R[10] = 0 so the request cannot fire later, and report a timeout.
@@ -177,7 +177,7 @@ Step mode off. Override at 10 %. No old test windows open on the laptop. R[10] i
 - It serves `/MD/NUMREG.VA`, `/MD/POSREG.VA` (PR[21] only), `/KAREL/ComSet`, `/KCL/show curpos`, `/KCL/show tasks`, `/MD/ERRACT.LS`, `/KCLDO/reset`, and four status variables (override, step mode, active frame and tool). Other addresses from the table above answer 404.
 - Its page layouts are simplified copies of the real ones.
 - Like the real controller, it ignores a ComSet whose value has a decimal point while `sRealFlag` is -1, with no error, and keeps decimals to single precision.
-- `/sim/drop?sIndx=13` (not on the real robot) makes it ignore every later write to R[13], so tests can check the read-back; `/sim/drop` with no index stops dropping.
+- `/sim/drop?sIndx=13` (not on the real robot) makes it ignore every later write to R[13], and `/sim/drop?sIndx=10&sValue=1` only writes of 1 to R[10], so tests can check the read-back; `/sim/drop` with no index stops dropping.
 - In the pretend controller, `/KCLDO/reset` also restarts the paused program. On the real robot Alastair restarts it from the pendant.
 - **Its limit box and taught point match the simulator, not the real robot.** The example coordinates below would be refused by the TOUCH listing above. Alastair sets the real numbers.
 - Try the out-of-reach case with `bot.move_to(-470, 760, 250)`: it returns "timeout" and `bot.touch_running()` goes False until a reset.

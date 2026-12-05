@@ -45,7 +45,7 @@ class Controller:
         self.valve = 0
         self.alarm = ""
         self.speed = speed
-        self.dropped = set()        # registers whose ComSet writes are ignored, set through /sim/drop by tests
+        self.dropped = set()        # (register, value or None for any) ComSet writes to ignore, set through /sim/drop by tests
         threading.Thread(target=self._touch, daemon=True).start()
 
     def _touch(self):                       # the TOUCH program
@@ -125,7 +125,7 @@ class Handler(BaseHTTPRequestHandler):
             if "." in text and not real:            # the real controller answers as usual and leaves the register as it was
                 return self._send("ComSet done")
             with c.lock:
-                if idx not in c.dropped:
+                if (idx, None) not in c.dropped and (idx, val) not in c.dropped:
                     c.reg[idx] = struct.unpack("f", struct.pack("f", val))[0] if real else val
             return self._send("ComSet done")
         if path == "/kcl/show curpos":
@@ -147,9 +147,10 @@ class Handler(BaseHTTPRequestHandler):
                 return self._send("%s = %s" % (name, fixed[name]))
         if path == "/md/erract.ls":
             return self._send(c.alarm)
-        if path == "/sim/drop":                       # not on the real robot: ignore later writes to sIndx, or none without it
+        if path == "/sim/drop":                       # not on the real robot: ignore later writes to sIndx (of sValue only, if given)
+            value = float(q["sValue"][0]) if "sValue" in q else None
             with c.lock:
-                c.dropped = {int(i) for i in q.get("sIndx", [])}
+                c.dropped = {(int(i), value) for i in q.get("sIndx", [])}
             return self._send("dropping %s" % sorted(c.dropped))
         if path == "/sim/state":                      # not on the real robot: handy for tests
             with c.lock:

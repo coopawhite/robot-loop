@@ -254,6 +254,27 @@ def test_a_target_register_that_did_not_take_requests_no_move(
 
 
 @pytest.mark.parametrize(
+    ("stale", "drop", "answer"),
+    [
+        (2, "&sValue=1", "timeout"),
+        (9, "&sValue=1", "timeout"),
+        (2, "&sValue=0", "rejected"),
+        (2, "", "rejected"),
+        (2, None, "arrived"),
+    ],
+)
+def test_only_this_request_can_answer_the_move(
+    controller, tmp_path, stale, drop, answer
+):
+    body = RobotBody(controller, CAL, [], tmp_path, timeout_s=0.5)
+    body.bot.set_reg(10, stale)
+    if drop is not None:
+        url = f"http://{controller}/sim/drop?sIndx=10{drop}"
+        urllib.request.urlopen(url, timeout=2)
+    assert body.move(*TARGET) == answer
+
+
+@pytest.mark.parametrize(
     "target", [(-175, 300, 100, 0, 0), (-189.485, 473.568, 106.4, 1, 39.125)]
 )
 def test_whole_and_fractional_targets_land_and_arrive(controller, tmp_path, target):
