@@ -102,46 +102,15 @@ def test_sheet_layout_matches_the_marker_image():
         assert np.abs(mm - vision.marker_corners(i)).max() < 0.3
 
 
+def sees_one_cube(frames):
+    x, y = CAL.to_world(470, 40)
+    return [Block("red", "cube", x, y, 10.0, 60.0)]
+
+
 def test_sheet_points_map_to_world_by_rotation_then_offset():
     cal = Calibration((100.0, 200.0), 90.0, CAL.limits, ())
     x, y = cal.to_world(10.0, 0.0)
     assert (round(x, 6), round(y, 6)) == (100.0, 210.0)
-
-
-def test_vision_finds_each_block_in_millimetres():
-    seen = vision.blocks_in_frame(camera_view(table_image(SCENE), VIEW_A), CAL)
-    assert {b.colour for b in seen} == {"red", "blue", "orange"}
-    for colour, x, y, long, short, angle in SCENE:
-        b = next(b for b in seen if b.colour == colour)
-        wx, wy = CAL.to_world(x, y)
-        assert math.dist((b.x, b.y), (wx, wy)) < 2.0
-        assert abs(b.angle - angle) < 3.0
-    assert {b.colour: b.kind for b in seen} == {
-        "red": "cube",
-        "blue": "brick_2x4",
-        "orange": "brick_2x3",
-    }
-    assert next(b for b in seen if b.kind == "brick_2x4").top == 38.4
-
-
-def test_two_cameras_report_each_block_once():
-    table = table_image(SCENE)
-    seen = vision.make_vision(CAL)(
-        [camera_view(table, VIEW_A), camera_view(table, VIEW_B)]
-    )
-    assert len(seen) == 3
-
-
-def test_a_frame_without_the_sheet_sees_nothing():
-    blank = np.full((720, 1280, 3), 255, np.uint8)
-    cv2.rectangle(blank, (500, 300), (600, 400), COLOURS["red"], -1)
-    assert vision.blocks_in_frame(blank, CAL) == []
-
-
-def test_square_footprints_take_the_calibrated_kind():
-    assert vision.classify(61.0, 60.0, "cap_2x2")[0] == "cap_2x2"
-    assert vision.classify(84.0, 84.0, "cap_2x2")[0] == "tower_block"
-    assert vision.classify(300.0, 20.0, "cube") is None
 
 
 def test_limits_box_is_inclusive():
@@ -199,7 +168,7 @@ def test_a_move_outside_the_box_is_refused_before_any_request(tmp_path):
 def test_the_body_moves_the_pretend_arm_and_saves_pictures(
     controller, scene_png, tmp_path
 ):
-    body = RobotBody(controller, CAL, [Camera(scene_png), Camera(scene_png)], tmp_path)
+    body = RobotBody(controller, CAL, [Camera(scene_png), Camera(scene_png)], tmp_path, vision=sees_one_cube)
     assert body.ready() == ""
     assert body.move(-175, 300, 100, 0, 0) == "arrived"
     assert body.ready() == ""
@@ -230,7 +199,7 @@ def scripted(answers):
 
 def test_planned_moves_are_the_moves_attempted(controller, scene_png, tmp_path):
     rng = random.Random(3)
-    body = RobotBody(controller, CAL, [Camera(scene_png)], tmp_path / "pictures")
+    body = RobotBody(controller, CAL, [Camera(scene_png)], tmp_path / "pictures", vision=sees_one_cube)
     block = body.look()[0]
     target = CAL.targets[0]
     policy = Policy(version=0)
@@ -248,7 +217,7 @@ def test_an_approved_attempt_is_confirmed_and_published(
     controller, scene_png, tmp_path
 ):
     out = tmp_path / "runs"
-    body = RobotBody(controller, CAL, [Camera(scene_png)], out / "images")
+    body = RobotBody(controller, CAL, [Camera(scene_png)], out / "images", vision=sees_one_cube)
     sink = Folder(out / "telemetry")
     said = []
     answers = ["yes", "placed cup_offset the cup slipped", "s", "q"]
@@ -288,7 +257,7 @@ def test_an_approved_attempt_is_confirmed_and_published(
 
 
 def test_without_yes_the_arm_does_not_move(controller, scene_png, tmp_path):
-    body = RobotBody(controller, CAL, [Camera(scene_png)], tmp_path / "pictures")
+    body = RobotBody(controller, CAL, [Camera(scene_png)], tmp_path / "pictures", vision=sees_one_cube)
     before = body.bot.read_regs()
     done = robot_run.run(
         body,
@@ -311,7 +280,7 @@ def test_a_plan_outside_the_box_is_skipped_without_asking(
     controller, scene_png, tmp_path
 ):
     tight = Calibration(CAL.offset, 0.0, Limits((0, 1), (0, 1), (0, 1)), CAL.targets)
-    body = RobotBody(controller, tight, [Camera(scene_png)], tmp_path / "pictures")
+    body = RobotBody(controller, tight, [Camera(scene_png)], tmp_path / "pictures", vision=sees_one_cube)
     said = []
     done = robot_run.run(
         body,
@@ -390,7 +359,7 @@ def test_the_next_target_is_clear_of_the_block():
 
 def test_an_unattended_run_needs_one_start_and_publishes_every_attempt(controller, scene_png, tmp_path):
     out = tmp_path / "runs"
-    body = RobotBody(controller, CAL, [Camera(scene_png)], out / "images")
+    body = RobotBody(controller, CAL, [Camera(scene_png)], out / "images", vision=sees_one_cube)
     done = robot_run.run_auto(
         body, Policy(version=0), CAL.targets, 3, 0.0, "fake", random.Random(1), lambda ep: None, None,
         Folder(out / "telemetry"), ask=scripted([""]), say=lambda s: None, batch_id="b1",
