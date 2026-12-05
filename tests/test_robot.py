@@ -566,3 +566,31 @@ def test_a_stack_batch_records_the_truth_and_stops_when_cancelled(controller):
         run_cycles(body, Policy(version=0), tower, 1, "fake", published.append, rng, lambda _: False,
                    say=lambda _: None, cancelled=cancelled, truth=lambda: {"n": len(calls)})
     assert [t.episode.truth for t in published] == [{"n": 1}, {"n": 2}, {"n": 3}]
+
+
+@pytest.mark.parametrize("ignored", [11, 12, 13, 14, 15])
+def test_a_move_whose_register_write_the_controller_ignores_is_rejected_before_the_arm_moves(ignored):
+    import importlib.util
+
+    from robot_client import Robot
+
+    spec = importlib.util.spec_from_file_location("fake_robot", FAKE)
+    fake = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(fake)
+
+    class Ignoring(fake.Handler):
+        def do_GET(self):
+            if "comset" in self.path.lower() and f"sIndx={ignored}&" in self.path:
+                return self._send("ComSet done")
+            return super().do_GET()
+
+    fake.Handler = Ignoring
+    port = free_port()
+    srv = fake.serve(port, speed=200)
+    try:
+        bot = Robot(f"127.0.0.1:{port}")
+        start = bot.position()
+        assert bot.move_to(-175.0, 400.0, 120.0, cup=1, angle=30.0) == "rejected"
+        assert bot.get_reg(10) == 0 and bot.position() == start
+    finally:
+        srv.shutdown()
