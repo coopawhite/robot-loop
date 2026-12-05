@@ -1,12 +1,12 @@
 {
   "health": "ok",
-  "last_attempt": "2026-12-05T04:03:13Z",
-  "last_success": "2026-12-05T04:03:27Z",
+  "last_attempt": "2026-12-05T04:03:36Z",
+  "last_success": "2026-12-05T04:03:48Z",
   "error": null,
   "data": {
     "repo": "coopawhite/robot-loop",
     "main_sha": "06c50dd703407da67a23f8ef725d646e38315d5c",
-    "collected_at": "2026-12-05T04:03:27Z",
+    "collected_at": "2026-12-05T04:03:48Z",
     "issues": [
       {
         "number": 90,
@@ -648,37 +648,6 @@
     ],
     "pulls": [
       {
-        "number": 141,
-        "title": "docs: the arm laptop hands its attempts to Paul as telemetry.zip, and Paul publishes and trains",
-        "kind": "PR",
-        "url": "https://github.com/coopawhite/robot-loop/pull/141",
-        "author": "coopawhite",
-        "assignees": [],
-        "labels": [],
-        "state": "open",
-        "created_at": "2026-12-05T04:03:10Z",
-        "updated_at": "2026-12-05T04:03:12Z",
-        "closed_at": null,
-        "merged_at": null,
-        "summary": "The arm skills hand the arm laptop's attempts to Paul as `telemetry.zip`, because the laptop has no R2 keys. - \"After the run\" in `arm-manual-test` and `arm-loop-test` is numbered PowerShell lines. The laptop zips `runs\\robot\\telemetry` with `python -m zipfile -c telemetry.zip runs\\robot\\telemetry` and sends the zip to Paul. Until Paul uploads it, `report --from local --root runs/robot/telemetry` reads the results. -…",
-        "references": [
-          140
-        ],
-        "requested_mentions": [],
-        "files": [
-          ".agents/skills/arm-loop-test/SKILL.md",
-          ".agents/skills/arm-manual-test/SKILL.md",
-          "docs/specs/pipeline.md"
-        ],
-        "files_complete": true,
-        "mergeability": "mergeable",
-        "mergeable_state": "unstable",
-        "draft": false,
-        "head": "docs/arm-telemetry-handoff",
-        "base": "main",
-        "head_sha": "18af3cf3115af2d78035b52aa3fbef3a35e0d1b8"
-      },
-      {
         "number": 139,
         "title": "fix(stack): aim each level above 0 at the brick below as seen",
         "kind": "PR",
@@ -700,8 +669,8 @@
           "tests/test_stack.py"
         ],
         "files_complete": true,
-        "mergeability": "mergeable",
-        "mergeable_state": "clean",
+        "mergeability": "unknown",
+        "mergeable_state": "unknown",
         "draft": true,
         "head": "fix/aim-at-brick-below",
         "base": "main",
@@ -737,8 +706,8 @@
           "tests/test_sim.py"
         ],
         "files_complete": true,
-        "mergeability": "conflicting",
-        "mergeable_state": "dirty",
+        "mergeability": "unknown",
+        "mergeable_state": "unknown",
         "draft": true,
         "head": "perf/sim-steps",
         "base": "main",
@@ -787,8 +756,8 @@
           "tests/test_stack.py"
         ],
         "files_complete": true,
-        "mergeability": "conflicting",
-        "mergeable_state": "dirty",
+        "mergeability": "unknown",
+        "mergeable_state": "unknown",
         "draft": false,
         "head": "feat/collision-guard",
         "base": "main",
@@ -842,8 +811,8 @@
           "tests/test_sim.py"
         ],
         "files_complete": true,
-        "mergeability": "mergeable",
-        "mergeable_state": "clean",
+        "mergeability": "unknown",
+        "mergeable_state": "unknown",
         "draft": false,
         "head": "feat/sim-seen-error",
         "base": "main",
@@ -1186,8 +1155,8 @@
           "vendor/lr_mate_starter/event_2026-12-05/arm_log_midday/realarm_runs/README.md"
         ],
         "files_complete": true,
-        "mergeability": "unknown",
-        "mergeable_state": "unknown",
+        "mergeability": "conflicting",
+        "mergeable_state": "dirty",
         "draft": true,
         "head": "data/arm-log-2026-12-05",
         "base": "main",
@@ -1253,8 +1222,8 @@
           "vendor/lr_mate_starter/event_2026-12-05/buildloop/tests/test_buildloop_perception.py"
         ],
         "files_complete": true,
-        "mergeability": "unknown",
-        "mergeable_state": "unknown",
+        "mergeability": "mergeable",
+        "mergeable_state": "clean",
         "draft": true,
         "head": "feat/buildloop-kit",
         "base": "main",
@@ -1296,8 +1265,8 @@
           "tests/test_reliability.py"
         ],
         "files_complete": true,
-        "mergeability": "unknown",
-        "mergeable_state": "unknown",
+        "mergeability": "conflicting",
+        "mergeable_state": "dirty",
         "draft": true,
         "head": "micah/issue-42-reliability-dashboard",
         "base": "main",
@@ -1340,8 +1309,8 @@
           "tests/test_stack.py"
         ],
         "files_complete": true,
-        "mergeability": "unknown",
-        "mergeable_state": "unknown",
+        "mergeability": "conflicting",
+        "mergeable_state": "dirty",
         "draft": true,
         "head": "fix/stack-aim-park",
         "base": "main",
@@ -1400,8 +1369,8 @@
           "tests/test_stack.py"
         ],
         "files_complete": true,
-        "mergeability": "unknown",
-        "mergeable_state": "unknown",
+        "mergeability": "conflicting",
+        "mergeable_state": "dirty",
         "draft": true,
         "head": "feat/camera-correction-loop",
         "base": "main",
@@ -1437,8 +1406,8 @@
           "vendor/lr_mate_starter/python/robot_client.py"
         ],
         "files_complete": true,
-        "mergeability": "unknown",
-        "mergeable_state": "unknown",
+        "mergeability": "conflicting",
+        "mergeable_state": "dirty",
         "draft": true,
         "head": "fix/read-back-target-registers",
         "base": "main",
@@ -1446,6 +1415,33 @@
       }
     ],
     "recent": [
+      {
+        "number": 141,
+        "title": "docs: the arm laptop hands its attempts to Paul as telemetry.zip, and Paul publishes and trains",
+        "kind": "PR",
+        "url": "https://github.com/coopawhite/robot-loop/pull/141",
+        "author": "coopawhite",
+        "assignees": [],
+        "labels": [],
+        "state": "merged",
+        "created_at": "2026-12-05T04:03:10Z",
+        "updated_at": "2026-12-05T04:03:20Z",
+        "closed_at": "2026-12-05T04:03:18Z",
+        "merged_at": "2026-12-05T04:03:18Z",
+        "summary": "The arm skills hand the arm laptop's attempts to Paul as `telemetry.zip`, because the laptop has no R2 keys. - \"After the run\" in `arm-manual-test` and `arm-loop-test` is numbered PowerShell lines. The laptop zips `runs\\robot\\telemetry` with `python -m zipfile -c telemetry.zip runs\\robot\\telemetry` and sends the zip to Paul. Until Paul uploads it, `report --from local --root runs/robot/telemetry` reads the results. -…",
+        "references": [
+          140
+        ],
+        "requested_mentions": [],
+        "files": [],
+        "files_complete": true,
+        "mergeability": "unknown",
+        "mergeable_state": "unknown",
+        "draft": false,
+        "head": "docs/arm-telemetry-handoff",
+        "base": "main",
+        "head_sha": "18af3cf3115af2d78035b52aa3fbef3a35e0d1b8"
+      },
       {
         "number": 129,
         "title": "Refresh the shared dashboard on repository activity and detect stale collection",
