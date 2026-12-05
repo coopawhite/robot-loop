@@ -1,12 +1,12 @@
 {
   "health": "ok",
-  "last_attempt": "2026-12-05T08:31:50Z",
-  "last_success": "2026-12-05T08:32:18Z",
+  "last_attempt": "2026-12-05T08:36:52Z",
+  "last_success": "2026-12-05T08:37:16Z",
   "error": null,
   "data": {
     "repo": "coopawhite/robot-loop",
     "main_sha": "b524e42b6fda9e13117f43f872053ab45ecb8efd",
-    "collected_at": "2026-12-05T08:32:18Z",
+    "collected_at": "2026-12-05T08:37:16Z",
     "issues": [
       {
         "number": 286,
@@ -1446,6 +1446,46 @@
       }
     ],
     "pulls": [
+      {
+        "number": 287,
+        "title": "data: policy v19 from the real v16 landings",
+        "kind": "PR",
+        "url": "https://github.com/coopawhite/robot-loop/pull/287",
+        "author": "micahvdk",
+        "assignees": [
+          "micahvdk"
+        ],
+        "labels": [],
+        "state": "open",
+        "created_at": "2026-12-05T08:36:33Z",
+        "updated_at": "2026-12-05T08:36:35Z",
+        "closed_at": null,
+        "merged_at": null,
+        "summary": "## Why v16 is the policy that stacked on the real arm. Alloy's logs of those runs split the misses into three buckets, and only one of them is a place correction. A plain 30 second timeout was labelled `out_of_reach`. Several khaki \"drops\" are a tower the picture still shows and the first look missed. On the 15 v16 steps labelled placed at yellow level 2, the cameras saw the brick 4.8 mm off in Y. The other placed le…",
+        "references": [],
+        "requested_mentions": [],
+        "files": [
+          "docs/specs/episode-log.md",
+          "docs/specs/stacking.md",
+          "pipeline/src/rows.ts",
+          "policies/v19.json",
+          "robot_loop/adapters/robot/body.py",
+          "robot_loop/application/attempt.py",
+          "robot_loop/application/robot_run.py",
+          "robot_loop/domain/mcap_episode.py",
+          "robot_loop/domain/model.py",
+          "tests/test_robot.py",
+          "tests/test_stack.py",
+          "vendor/lr_mate_starter/python/robot_client.py"
+        ],
+        "files_complete": true,
+        "mergeability": "mergeable",
+        "mergeable_state": "clean",
+        "draft": true,
+        "head": "data/policy-v19",
+        "base": "main",
+        "head_sha": "f1405429fd2c7259f9960e0b6fb3bdc172e2dd54"
+      },
       {
         "number": 279,
         "title": "feat(learning): policy v17 from photoreal-relabelled sim attempts, with relabel and real-check tools",
@@ -9843,6 +9883,13 @@
     "comment_count": 678,
     "activity": [
       {
+        "kind": "PR opened",
+        "author": "micahvdk",
+        "timestamp": "2026-12-05T08:36:33Z",
+        "summary": "#287 data: policy v19 from the real v16 landings",
+        "url": "https://github.com/coopawhite/robot-loop/pull/287"
+      },
+      {
         "kind": "Issue/PR comment",
         "author": "Hommus",
         "timestamp": "2026-12-05T08:31:41Z",
@@ -10534,16 +10581,117 @@
         "timestamp": "2026-12-05T06:24:34Z",
         "summary": "The stack spot and free spot 2 each hang about 1 mm over the sheet's left edge. #84 moved the sheet by (+11.28, -2.82) mm, and the spots weren't moved with it. #250 moves all five spots by the same amount, which puts every footprint 10 mm inside the sheet. That may not fully explain why vision misses a tower on the stack spot, so the reset fix here still stands. The look pictures from the 06:20Z run on the arm laptop…",
         "url": "https://github.com/coopawhite/robot-loop/issues/223#issuecomment-7433328548"
-      },
-      {
-        "kind": "Issue/PR comment",
-        "author": "SamualAllan",
-        "timestamp": "2026-12-05T06:24:31Z",
-        "summary": "Network-policy integration gap at `1baec45`, `application/stack_run.py`'s recovery override: `replace(policy, corrections={...})` changes table policies, but `NetPolicy.place()` never reads that dictionary. Network runs therefore re-pick the proud brick while silently discarding the measured landing correction. Executed offline by rerunning your `test_a_not_seated_brick_is_placed_again_with_the_landing_taken_off` unc…",
-        "url": "https://github.com/coopawhite/robot-loop/pull/246#issuecomment-7433327978"
       }
     ],
     "overlaps": [
+      {
+        "left": 287,
+        "right": 279,
+        "files": [
+          "tests/test_stack.py"
+        ]
+      },
+      {
+        "left": 287,
+        "right": 265,
+        "files": [
+          "tests/test_stack.py"
+        ]
+      },
+      {
+        "left": 287,
+        "right": 167,
+        "files": [
+          "tests/test_robot.py"
+        ]
+      },
+      {
+        "left": 287,
+        "right": 247,
+        "files": [
+          "robot_loop/domain/model.py"
+        ]
+      },
+      {
+        "left": 287,
+        "right": 246,
+        "files": [
+          "docs/specs/stacking.md",
+          "tests/test_stack.py"
+        ]
+      },
+      {
+        "left": 287,
+        "right": 139,
+        "files": [
+          "docs/specs/stacking.md",
+          "tests/test_stack.py"
+        ]
+      },
+      {
+        "left": 287,
+        "right": 207,
+        "files": [
+          "robot_loop/application/attempt.py",
+          "tests/test_stack.py"
+        ]
+      },
+      {
+        "left": 287,
+        "right": 107,
+        "files": [
+          "docs/specs/episode-log.md",
+          "docs/specs/stacking.md",
+          "robot_loop/domain/mcap_episode.py",
+          "robot_loop/domain/model.py"
+        ]
+      },
+      {
+        "left": 287,
+        "right": 100,
+        "files": [
+          "docs/specs/stacking.md",
+          "robot_loop/adapters/robot/body.py",
+          "robot_loop/application/robot_run.py",
+          "tests/test_robot.py",
+          "tests/test_stack.py"
+        ]
+      },
+      {
+        "left": 287,
+        "right": 48,
+        "files": [
+          "docs/specs/stacking.md",
+          "robot_loop/adapters/robot/body.py",
+          "robot_loop/application/attempt.py",
+          "robot_loop/application/robot_run.py",
+          "tests/test_robot.py",
+          "tests/test_stack.py"
+        ]
+      },
+      {
+        "left": 287,
+        "right": 50,
+        "files": [
+          "docs/specs/episode-log.md",
+          "docs/specs/stacking.md",
+          "robot_loop/adapters/robot/body.py",
+          "robot_loop/application/attempt.py",
+          "robot_loop/application/robot_run.py",
+          "robot_loop/domain/mcap_episode.py",
+          "robot_loop/domain/model.py",
+          "tests/test_stack.py"
+        ]
+      },
+      {
+        "left": 287,
+        "right": 38,
+        "files": [
+          "docs/specs/episode-log.md",
+          "tests/test_robot.py",
+          "vendor/lr_mate_starter/python/robot_client.py"
+        ]
+      },
       {
         "left": 279,
         "right": 265,
