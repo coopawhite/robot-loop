@@ -16,15 +16,18 @@ from robot_client import Robot
 class FakeBody:
     def __init__(self, world: World, address: str = "127.0.0.1:8080"):
         self.world = world
+        self.fault = None
         self.bot = Robot(address, timeout_s=10.0, poll_s=0.02)
 
     def look(self):
         return self.world.seen()
 
     def move(self, x, y, height, cup, angle):
+        if self.fault and self.fault.inject("move_timeout"):
+            return "timeout"
         answer = self.bot.move_to(x, y, height, cup=cup, angle=angle)
         if answer == "arrived":
-            self.world.arrived(x, y, height, cup)
+            self.world.arrived(x, y, height, cup, self.fault)
         elif answer == "timeout":
             self.bot.get("/KCLDO/reset")
         return answer

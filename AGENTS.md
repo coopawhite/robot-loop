@@ -124,6 +124,10 @@ uv run antioch scenario run rl_train --set episodes=3000 --set seed=1 --timeout 
 uv run antioch scenario run rl_stack_eval --set seed=7 --set cycles=30 --set policy=policies/v4.json --timeout 75m --no-stream --session SESSION_ID
 ```
 
+### Fault injection study
+
+Run `uv run antioch scenario run lrmate_fault_study --set fault=move_timeout --no-stream --session SESSION_ID` in your own session. The paired v0 study writes fault events, camera judgments, truth judgments and Wilson intervals to `fault-study.json`. See `sim/AGENTS.md` for the available faults. With `fake_robot.py` running on loopback, `uv run python -m sim.fault_study --samples 24` prints the paired fake-controller report. `uv run python -m sim.paired_tasks --samples 8` compares stop and bounded retry on stacking and placement with the same injected timeout.
+
 ### Triage with an OpenAI model
 
 The fast failure loop; Alloy's daily digest on #104 is the backstop. `triage` clusters the failed attempts since its checkpoint in `runs/triage/`, sends them with the known causes and the rules to the newest GPT model the key can use, and writes the validated proposal to `runs/triage/TIME.json`. With `--antioch-session` it A/B tests the top policy fix on `lrmate_batch` against the base policy, then opens a draft pull request when the change wins beyond the noise, or comments the result on #104.
