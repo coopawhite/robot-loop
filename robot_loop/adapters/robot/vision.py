@@ -276,10 +276,8 @@ def fit_brick(
     centre = grid.to_world(np.array([[cu, cv]]))[0]
     starts = []
     for surface in SURFACES:
-        top = surface + kind.height
-        bottom = max(0.0, top - kind.height)
-        x, y = lift(tuple(centre), seed_eye, plate_z, (top + bottom) / 2)
-        starts.append(Fit(x, y, angle0, bottom, top, 0.0))
+        x, y = lift(tuple(centre), seed_eye, plate_z, surface + kind.height / 2)
+        starts.append(Fit(x, y, angle0, surface, surface + kind.height, 0.0))
 
     windows, used = [], []
     for v in views:
@@ -316,13 +314,7 @@ def fit_brick(
         )
         ranked.append((c, p))
     _, p = min(ranked, key=lambda r: r[0])
-    c = cost(p)
-    while True:
-        p, c_new = descend(cost, p, np.array([4.0, 4.0, 3.0, 6.0, 6.0]), 0.1)
-        if c - c_new < 1e-4:
-            break
-        c = c_new
-    c = c_new
+    p, c = descend(cost, p, np.array([4.0, 4.0, 3.0, 6.0, 6.0]), 0.1)
     x, y, angle, bottom, top = p
     return Fit(
         float(x),
