@@ -22,24 +22,15 @@ The event runs in Sydney: kick-off 10:00, submissions close at 18:30, pitches fr
 
 ## Blockers to clear first
 
-1. **Alastair's GitHub access.** He needs a GitHub username shared with Cooper, or an invite by email from the repo's Settings, then Collaborators.
-2. **The arm's calibration.** `calibration/robot.json` from `calibration/robot.example.json`: the marker sheet's offset and rotation from the arm, the real limit box, the drop targets, and the colour areas if the task sorts.
+1. **The measurements form.** https://robot-loop-plan.cooperjwhite0.workers.dev/measure collects the controller, sheet, stack spot, camera, block and rules facts. `calibration/robot.json` is written from it.
+2. **The organisers' rules.** Whether blocks start upright, the stack order, and how a stack is scored.
 3. **Alloy.** Connect its bucket import to `raw/` in `robot-loop` with an R2 key that can only read that bucket. Each person signs in to the `alloy` MCP server once. Ask the Alloy team at kick-off how bundles become missions.
 
 ## Workstreams
 
 Each workstream has a brief in `docs/workstreams/` that can be passed straight to a worker. Two workers never edit the same files; each brief says what it owns.
 
-| Workstream | Owner | Brief | Needs first |
-|---|---|---|---|
-| Arm bring-up and real data | Alastair, with one agent | `arm.md` | Calibration, cameras on the poles |
-| Data pipeline and Alloy | Micah, with one agent | `data.md` | Nothing |
-| Task layer | One agent | `tasks.md` | The team choosing the task |
-| Learning and triage | One agent | `learning.md` | Rows in the tables |
-| Simulation | One agent, only when Cooper approves Antioch use | `sim.md` | Cooper's go-ahead |
-| Pitch and demo | Cooper and Paul | `pitch.md` | A baseline run on the arm |
-
-The critical path is arm bring-up, then a v0 baseline on the real arm, then candidate versions that beat it.
+The task is `docs/specs/stacking.md`, and `docs/workstreams/README.md` lists the streams, their owners, their briefs and what each one waits on. The stack stream lands the contract first, and the other streams build against it. The critical path is the contract, then the fake arm stacking, then one attended stack on the real arm, then versions that beat its stack rate.
 
 ## Running workers
 

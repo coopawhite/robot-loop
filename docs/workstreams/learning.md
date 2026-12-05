@@ -1,22 +1,23 @@
-# Learning and triage
+# Learning and data
 
-Repo `coopawhite/robot-loop`. Read `AGENTS.md`, `docs/decisions.md`, `docs/specs/agents.md`, `docs/specs/query.md` and the `robot-triage` and `failure-analysis` skills.
+Read `AGENTS.md`, `docs/specs/stacking.md`, `docs/specs/policy.md`, `docs/specs/pipeline.md`, `docs/specs/query.md` and the `failure-analysis` and `robot-triage` skills.
 
 ## Goal
 
-After every real batch, a candidate policy is trained from the tables and the triage report says which failure mode to fix next and how.
+After every real batch, a new policy version is trained from the tables, and the stack rate per version comes out of one query.
 
 ## Steps
 
-1. Run the `robot-triage` loop: after each new real batch, follow `failure-analysis`, write `runs/robot/triage/<batch>.md`, and open a pull request with any recommended change to `robot_loop/` or `sim/`.
-2. After each real batch, run `uv run --env-file .env python -m robot_loop.cmd.train --from basin`, then `robot_loop.cmd.report --from basin`, and open a pull request with the new policy file and the report.
-3. Promote a version to the arm only when it beats the current one on the five test setups. Tell Alastair which file to run.
-4. If time allows, add a success predictor: a small model of success probability before an attempt, used to weight attempts by how much better or worse than predicted they went.
+1. Add `task`, `level` and `stack_id` to the `robot.episodes` schema through `scripts/cloudflare/setup.sh streams`, once the stack stream's bundle change lands.
+2. Train the next version per block for picks and per `name@level` for places. Start from the average correction of placed steps. Then also learn directly from the error the cameras saw between where a block landed and its target, so that failed steps teach too. Real attempts weigh more than sim attempts.
+3. Add the stack rate per version, and the step success per level, to `report` and to the `failure-analysis` queries.
+4. Connect Alloy to the bundles under `raw/` in `robot-loop`, and use it in the triage after each batch.
+5. Promote a version to the arm only when its stack rate beats the current version's. Tell Alastair which file to run.
 
 ## Owns
 
-`policies/`, `runs/robot/triage/`, `robot_loop/domain/learn.py` (with the task workstream), `robot_loop/cmd/train.py`, `robot_loop/cmd/report.py`, `.agents/skills/robot-triage/`. Open a pull request for each change, mark it ready and squash-merge it.
+`robot_loop/domain/learn.py`, `robot_loop/cmd/train.py`, `robot_loop/cmd/report.py`, `robot_loop/cmd/query.py`, `policies/`, `pipeline/`, `scripts/cloudflare/`, `robot_loop/adapters/basin.py`, `robot_loop/adapters/bundles.py`, `.agents/skills/failure-analysis/` and `.agents/skills/robot-triage/`.
 
 ## Report
 
-Success per policy version on the test setups, and the failure mode each version targeted.
+The stack rate per version on the real arm and in the sim, and the failure each version fixed.

@@ -17,7 +17,7 @@ In an attended run, the arm waits for Alastair's `yes` before every attempt, and
    - TOUCH is running on the controller, and the laptop's cable is in the controller (laptop 192.168.1.20, controller 192.168.1.10).
    - Both webcams are on their poles and see the whole marker sheet.
    - The table is clear apart from the block or blocks to pick.
-3. Check `calibration/robot.json` exists. If not, stop and do calibration first (step 1 of `docs/workstreams/arm.md`).
+3. Check `calibration/robot.json` exists. If not, stop and do calibration first (steps 1 to 4 of `docs/workstreams/arm.md`).
 4. Pick the policy file. Use the file the learning owner named in the team chat. For a baseline, use `policies/v0.json`. Say which one you chose and why.
 5. Check the cameras without touching the arm: run `uv run python -m robot_loop.cmd.look --cameras 0,1`. It must list each block on the table with a sensible position. If it sees none, check the cameras and the calibration before going on.
 

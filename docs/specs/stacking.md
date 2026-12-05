@@ -1,0 +1,81 @@
+# Stacking
+
+The challenge task. The arm stacks four Lego-style blocks into one tower, and it learns from its own attempts to fail less. This spec fixes the words, the contract between the streams and the checks that say a stream is done.
+
+## The problem
+
+- There are four blocks: two off-white and two khaki, all of different sizes. Their shapes come from the CAD files in `vendor/lr_mate_starter/cell_model/blocks/`. The `blocks.json` file beside them gives each block's name, colour, footprint, body height, stud size, mass, cup room, CAD file and mesh. `robot_loop.adapters.block_file.load()` reads it into `BlockKind` values, keyed by name.
+- The blocks start upright, each on one of the free spots. The organisers' rules, recorded in the measurements form, override this and the stack order.
+- The goal is one tower at the stack spot. The default order puts the largest footprint at the bottom. Each block's studs sit inside the block above.
+- The arm picks with a suction cup and moves in x, y, height and an angle about the vertical. It can't turn a block over.
+
+## Words
+
+- **Level.** The bottom block is at level 0. A block at level n sits on n blocks.
+- **Surface.** This is the height above the plate that a block's bottom rests on. At level n, it is the sum of the body heights of the n blocks below. Studs don't add height, because they go inside the block above.
+- **Step.** A step is one attempt: one pick and one place. Every step is one episode.
+- **Stack run.** A stack run is the steps that build one tower from scattered blocks. They share a `stack_id`. An unstack run puts the blocks back on free spots, one step at a time, and its steps are episodes too.
+- **Stack rate.** This is the share of stack runs that end with all four blocks in the tower. It is the number the pitch shows, per policy version, on the real arm.
+
+## The contract
+
+These pieces live in the domain layer. Every body and every stream builds against them. The stack stream lands them first, as signatures with a working fake-arm path, before anything else is built on them.
+
+```python
+# robot_loop/domain/model.py
+@dataclass(frozen=True)
+class Target:
+    x: float
+    y: float
+    angle: float = 0.0
+    surface: float = 0.0  # mm above the plate that the block's bottom rests on
+
+# Episode gains: task ("stack" or "unstack"), level (int) and stack_id (str).
+
+# robot_loop/domain/stack.py
+@dataclass(frozen=True)
+class Step:
+    block: Block   # the block to pick, as the cameras see it
+    target: Target
+    level: int
+
+def next_step(seen: list[Block], placed: tuple[str, ...], order: tuple[str, ...],
+              spot: Target, kinds: dict[str, BlockKind]) -> Step | None:
+    """The next block to put on the stack, or None when every block in order is placed."""
+
+def next_unstack(seen: list[Block], free: tuple[Target, ...]) -> Step | None:
+    """The top block of the stack and a free spot for it, or None when no block is stacked."""
+```
+
+- The run loop keeps `placed`, which lists the block names already in the tower, because the cameras can't see the blocks under the top one.
+- When `next_step` needs a block the cameras can't find, the loop pauses for a reset. It never guesses.
+- The place height is `target.surface` plus the block's body height, minus the taught block height. The policy's `press` sets how far below that the cup lets go.
+- The judge calls a step `placed` when a block with that name is within 10 mm of the target, and its top is within 5 mm of `surface` plus its body height. A step whose block sits more than 5 mm too high is `not_seated`. Any block that should be in the tower but is found elsewhere makes the step `dropped`.
+
+## Perception
+
+- `Body.look()` returns every block it can see, named from `blocks.json` by its colour and footprint.
+- The cameras are Logitech C920s at 1920 x 1080. Their focus is fixed. Each camera has a file `calibration/cameras/<name>.json` holding its lens settings and its pose in robot WORLD. The pose is solved from the ArUco sheet by the `camera_pose` command, and `robot_loop.adapters.robot.cameras.load` reads the file.
+- A block's x and y are corrected for its height with `robot_loop.domain.camera.lift`. Its `top` is measured, not assumed from its name, so that the judge can tell a seated block from one resting on its studs. The top must be within 5 mm when two cameras see the block.
+- Off-white blocks must be found on the white sheet. Colour alone can't do that.
+
+## Policy
+
+- Pick corrections are keyed by block name. Place corrections are keyed by `name@level`. A missing key falls back to `default`.
+- A correction has `dx`, `dy` and `angle`. A place correction also has `press`, in millimetres.
+- Version 0 has no corrections. A version reaches the arm only when its stack rate beats the current version's on the same starting layouts.
+
+## Sim
+
+- The sim loads the four blocks from their CAD files. The blocks collide with each other and with the table, and the arm passes through everything.
+- The sim's cameras read the same files in `calibration/cameras/`. Its stack spot and free spots come from the same calibration as the real arm.
+- The sim runs the same `next_step`, the same judge and the same policy file as the real arm. Only the body differs.
+
+## Checks
+
+1. `next_step`, `next_unstack`, the place height and the judge have unit tests, including a block resting on its studs.
+2. The fake arm builds and unstacks a tower with version 0, and the judge calls every step `placed`.
+3. `look` reports each block at a measured spot to within 5 mm, with its top to within 5 mm, on the real cameras.
+4. A sim batch of stack runs publishes its steps and reports the stack rate and the step success at each level.
+5. The real arm builds one tower in an attended run, with the same command and policy file as the sim.
+6. The stack rate per policy version on the real arm comes out of the tables with one query.

@@ -13,7 +13,7 @@ Alastair runs the FANUC LR Mate and is not a software engineer, so do every step
 2. Clone the code into the home folder with `git clone https://github.com/coopawhite/robot-loop.git ~/robot-loop`. If GitHub refuses, Alastair's GitHub account needs an invite: ask him to send Cooper his GitHub username, then stop until the invite is accepted.
 3. In `~/robot-loop`, run `uv sync`.
 4. Ask Alastair to paste the R2 keys Cooper shared into a new file `~/robot-loop/.env`, in the shape of `.env.example`. Never print, copy or commit that file.
-5. If `calibration/robot.json` is missing, follow step 1 of `docs/workstreams/arm.md` with him before any test.
+5. If `calibration/robot.json` is missing, follow steps 1 to 4 of `docs/workstreams/arm.md` with him before any test.
 
 ## Every time
 
