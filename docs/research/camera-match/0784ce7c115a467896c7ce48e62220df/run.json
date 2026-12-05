@@ -1,0 +1,88 @@
+{
+  "id": "0784ce7c115a467896c7ce48e62220df",
+  "source_bundle": "src-4969838e8a76616bb1f721f239df5ece7caa4fffc00d72c8efe027ee8de495d1",
+  "revision": "rev-c0fa854ff12552600a0318ec4ce36ca646c18497a0b8fa8b6f48ed72cc5aea16",
+  "results": {
+    "park": "arrived",
+    "poses": {
+      "yellow_2x4_1": {
+        "x": -122.23,
+        "y": 402.23,
+        "top": 38.4,
+        "kind": "yellow_2x4",
+        "angle": 82.68,
+        "colour": "yellow"
+      },
+      "yellow_2x4_2": {
+        "x": -195.19,
+        "y": 530.32,
+        "top": 38.4,
+        "kind": "yellow_2x4",
+        "angle": -86.99,
+        "colour": "yellow"
+      },
+      "khaki_tall_2x4_1": {
+        "x": -35.92,
+        "y": 407.04,
+        "top": 76.8,
+        "kind": "khaki_tall_2x4",
+        "angle": 79.97,
+        "colour": "khaki"
+      },
+      "khaki_tall_2x4_2": {
+        "x": -54.36,
+        "y": 537.61,
+        "top": 76.8,
+        "kind": "khaki_tall_2x4",
+        "angle": -1.98,
+        "colour": "khaki"
+      }
+    },
+    "checks": [
+      {
+        "detail": "",
+        "passed": true,
+        "criterion": "baseline cam_b RGB"
+      },
+      {
+        "detail": "",
+        "passed": true,
+        "criterion": "baseline cam_a RGB"
+      },
+      {
+        "detail": "",
+        "passed": true,
+        "criterion": "matched cam_a RGB"
+      },
+      {
+        "detail": "",
+        "passed": true,
+        "criterion": "matched cam_b RGB"
+      }
+    ],
+    "palette": {
+      "khaki": [
+        0.17,
+        0.122,
+        0.077
+      ],
+      "light": 780,
+      "steel": [
+        0.25,
+        0.23,
+        0.215
+      ],
+      "yellow": [
+        0.54,
+        0.245,
+        0.04
+      ]
+    }
+  },
+  "sha256": {
+    "matched-cam_a.jpg": "3425316b035abf40422f673005ae71c52dac9e149bf495eb364c3c68abed77ab",
+    "matched-cam_b.jpg": "f3d14c36ef56a642155af03a9ff3391a205d045803cb50949e00128017b0559d",
+    "baseline-cam_a.jpg": "225860f0b156640f6c3fea4b714904839ecd84a8e9ebc1b4117dc5acfaad94d0",
+    "baseline-cam_b.jpg": "d09a4993739206219fa4195854f91505041876c027b7d3b333732ec3e2a2f3c1"
+  }
+}

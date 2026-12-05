@@ -1,0 +1,354 @@
+{
+  "baseline": {
+    "cam_a": {
+      "sheet_outline_rmse_px": null,
+      "ref_ids": [
+        3,
+        5,
+        9,
+        10,
+        16,
+        17,
+        22,
+        23
+      ],
+      "render_ids": [],
+      "common": [],
+      "paired_corner_rmse_px": null,
+      "reference_projection_rmse_px": 2.228,
+      "rgb": {
+        "steel": {
+          "reference": [
+            82.0,
+            74.0,
+            73.0
+          ],
+          "render": [
+            159.0,
+            158.0,
+            161.0
+          ],
+          "mean_absolute_channel_error": 83.0
+        },
+        "yellow": {
+          "reference": [
+            199.0,
+            145.0,
+            68.5
+          ],
+          "render": [
+            221.5,
+            214.0,
+            96.5
+          ],
+          "mean_absolute_channel_error": 39.83
+        },
+        "khaki": {
+          "reference": [
+            127.0,
+            106.0,
+            82.0
+          ],
+          "render": [
+            203.0,
+            192.0,
+            163.0
+          ],
+          "mean_absolute_channel_error": 81.0
+        },
+        "paper": {
+          "reference": [
+            214.0,
+            213.0,
+            220.0
+          ],
+          "render": [
+            220.0,
+            220.0,
+            218.0
+          ],
+          "mean_absolute_channel_error": 5.0
+        }
+      }
+    },
+    "cam_b": {
+      "sheet_outline_rmse_px": null,
+      "ref_ids": [
+        3,
+        4,
+        5,
+        9,
+        10,
+        11,
+        16,
+        17,
+        22,
+        23
+      ],
+      "render_ids": [],
+      "common": [],
+      "paired_corner_rmse_px": null,
+      "reference_projection_rmse_px": 2.403,
+      "rgb": {
+        "steel": {
+          "reference": [
+            84.0,
+            78.0,
+            78.0
+          ],
+          "render": [
+            169.0,
+            168.0,
+            173.0
+          ],
+          "mean_absolute_channel_error": 90.0
+        },
+        "yellow": {
+          "reference": [
+            211.5,
+            150.5,
+            77.0
+          ],
+          "render": [
+            221.0,
+            213.5,
+            93.0
+          ],
+          "mean_absolute_channel_error": 29.5
+        },
+        "khaki": {
+          "reference": [
+            116.0,
+            93.5,
+            75.5
+          ],
+          "render": [
+            203.5,
+            192.5,
+            163.5
+          ],
+          "mean_absolute_channel_error": 91.5
+        },
+        "paper": {
+          "reference": [
+            217.0,
+            217.0,
+            228.0
+          ],
+          "render": [
+            219.5,
+            219.0,
+            219.0
+          ],
+          "mean_absolute_channel_error": 4.5
+        }
+      },
+      "heldout_fixed_sheet": {
+        "episode": "b0e9497dc29c4407ac6df995964f25f5",
+        "common_ids": [],
+        "rmse_px": null
+      }
+    }
+  },
+  "matched": {
+    "cam_a": {
+      "sheet_outline_rmse_px": 3.597,
+      "ref_ids": [
+        3,
+        5,
+        9,
+        10,
+        16,
+        17,
+        22,
+        23
+      ],
+      "render_ids": [
+        3,
+        4,
+        5,
+        9,
+        10,
+        11,
+        16,
+        17,
+        22,
+        23
+      ],
+      "common": [
+        3,
+        5,
+        9,
+        10,
+        16,
+        17,
+        22,
+        23
+      ],
+      "paired_corner_rmse_px": 2.543,
+      "reference_projection_rmse_px": 2.228,
+      "rgb": {
+        "steel": {
+          "reference": [
+            82.0,
+            74.0,
+            73.0
+          ],
+          "render": [
+            111.0,
+            102.0,
+            95.0
+          ],
+          "mean_absolute_channel_error": 26.33
+        },
+        "yellow": {
+          "reference": [
+            199.0,
+            145.0,
+            68.5
+          ],
+          "render": [
+            181.0,
+            131.0,
+            53.0
+          ],
+          "mean_absolute_channel_error": 15.83
+        },
+        "khaki": {
+          "reference": [
+            127.0,
+            106.0,
+            82.0
+          ],
+          "render": [
+            112.0,
+            93.0,
+            71.0
+          ],
+          "mean_absolute_channel_error": 13.0
+        },
+        "paper": {
+          "reference": [
+            214.0,
+            213.0,
+            220.0
+          ],
+          "render": [
+            214.0,
+            214.0,
+            212.0
+          ],
+          "mean_absolute_channel_error": 3.0
+        }
+      }
+    },
+    "cam_b": {
+      "sheet_outline_rmse_px": 3.003,
+      "ref_ids": [
+        3,
+        4,
+        5,
+        9,
+        10,
+        11,
+        16,
+        17,
+        22,
+        23
+      ],
+      "render_ids": [
+        3,
+        4,
+        5,
+        9,
+        10,
+        11,
+        13,
+        16,
+        17,
+        22,
+        23
+      ],
+      "common": [
+        3,
+        4,
+        5,
+        9,
+        10,
+        11,
+        16,
+        17,
+        22,
+        23
+      ],
+      "paired_corner_rmse_px": 2.253,
+      "reference_projection_rmse_px": 2.403,
+      "rgb": {
+        "steel": {
+          "reference": [
+            84.0,
+            78.0,
+            78.0
+          ],
+          "render": [
+            130.0,
+            125.0,
+            119.0
+          ],
+          "mean_absolute_channel_error": 44.67
+        },
+        "yellow": {
+          "reference": [
+            211.5,
+            150.5,
+            77.0
+          ],
+          "render": [
+            181.0,
+            129.0,
+            48.5
+          ],
+          "mean_absolute_channel_error": 26.83
+        },
+        "khaki": {
+          "reference": [
+            116.0,
+            93.5,
+            75.5
+          ],
+          "render": [
+            111.0,
+            93.0,
+            71.0
+          ],
+          "mean_absolute_channel_error": 3.33
+        },
+        "paper": {
+          "reference": [
+            217.0,
+            217.0,
+            228.0
+          ],
+          "render": [
+            214.0,
+            213.0,
+            211.0
+          ],
+          "mean_absolute_channel_error": 8.0
+        }
+      },
+      "heldout_fixed_sheet": {
+        "episode": "b0e9497dc29c4407ac6df995964f25f5",
+        "common_ids": [
+          10,
+          13,
+          16,
+          17,
+          22,
+          23
+        ],
+        "rmse_px": 2.769
+      }
+    }
+  }
+}

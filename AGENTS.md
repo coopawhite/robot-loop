@@ -207,4 +207,4 @@ Run `uv run antioch scenario run lrmate_sorting_rgb --no-stream --timeout 15m --
 
 ### Alloy reference camera appearance
 
-Run `uv run antioch scenario run lrmate_alloy_reference --no-stream --timeout 15m --session SESSION_ID` in an allocated shared visual slot. The original RGB artifact names identify the camera and rendering pass.
+Run `uv run antioch scenario run lrmate_alloy_reference --no-stream --timeout 15m --session SESSION_ID` in an allocated shared visual slot. Add `--set sorting=true` to capture fresh before and final RGB from both policies on layout 1000.

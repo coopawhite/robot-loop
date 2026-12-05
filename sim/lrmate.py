@@ -510,20 +510,18 @@ def lrmate_sorting_rgb(run: antioch.ScenarioRun) -> None:
 
     from PIL import Image
 
-    from robot_loop.adapters.fake.world import by_kind
-    from robot_loop.application.attempt import attempt
-    from robot_loop.domain.model import Block
-    from robot_loop.domain.policy import Policy, from_json
-    from robot_loop.domain.sorting import sort_targets, sort_verdict
-
     case = json.loads(Path("sim/sorting_rgb_case.json").read_text())
     out = Path("outputs/sorting-rgb")
     body = build(out, speed=8.0)
-    kinds = by_kind(body.sim.kinds)
     names = sorted(body.sim.kinds)
 
     def setup(positions):
-        body.set_scene([(name, b["x"], b["y"], b["angle"]) for name, b in zip(names, positions, strict=True)])
+        body.set_scene(
+            [
+                (name, b["x"], b["y"], b["angle"])
+                for name, b in zip(names, positions, strict=True)
+            ]
+        )
 
     def capture(label):
         for _ in range(32):
@@ -531,20 +529,41 @@ def lrmate_sorting_rgb(run: antioch.ScenarioRun) -> None:
         for camera, pixels in body.sim.render().items():
             path = out / f"{label}-{camera}.jpg"
             Image.fromarray(pixels).save(path, quality=94)
-            run.add_artifact(path, description=f"Held-out layout 1000, {label}, Isaac RGB {camera}")
-            run.check(f"{label} {camera} RGB", pixels.shape == (1080,1920,3) and float(pixels.std()) > 5)
+            run.add_artifact(
+                path, description=f"Held-out layout 1000, {label}, Isaac RGB {camera}"
+            )
+            run.check(
+                f"{label} {camera} RGB",
+                pixels.shape == (1080, 1920, 3) and float(pixels.std()) > 5,
+            )
 
     run.add_result("fixture_revision", case["source"])
     run.add_result("layout_seed", case["seed"])
     park = json.loads(Path("calibration/robot.json").read_text())["park"]
     park_move = (park["x"], park["y"], park["height"], 0, 0)
     run.add_result("replay-park", body.move(*park_move))
-    for label, key in (("replay-before","scatter"), ("replay-final","fake_final")):
+    for label, key in (("replay-before", "scatter"), ("replay-final", "fake_final")):
         setup(case[key])
         capture(label)
         run.add_result(label + "-poses", body.truth())
 
-    for label, policy in (("fresh-v0", Policy(0)), ("fresh-experimental", from_json(json.dumps(case["fake_policy"])))):
+    capture_fresh_sort(run, body, case, setup, capture, park_move)
+
+
+def capture_fresh_sort(run, body, case, setup, capture, park_move):
+    import json
+
+    from robot_loop.adapters.fake.world import by_kind
+    from robot_loop.application.attempt import attempt
+    from robot_loop.domain.model import Block
+    from robot_loop.domain.policy import Policy, from_json
+    from robot_loop.domain.sorting import sort_targets, sort_verdict
+
+    kinds = by_kind(body.sim.kinds)
+    for label, policy in (
+        ("fresh-v0", Policy(0)),
+        ("fresh-experimental", from_json(json.dumps(case["fake_policy"]))),
+    ):
         run.raise_if_cancelled()
         setup(case["scatter"])
         run.add_result(label + "-initial-park", body.move(*park_move))
@@ -553,19 +572,44 @@ def lrmate_sorting_rgb(run: antioch.ScenarioRun) -> None:
         initial = body.look()
         steps = []
         for block, target in sort_targets(initial):
-            ep = attempt(body, policy, block, target, "sim", task="sort",
-                         others=tuple(b for b in initial if b != block))
-            steps.append({"kind": block.kind, "target": [target.x,target.y], "outcome": ep.outcome, "moves": ep.moves})
+            ep = attempt(
+                body,
+                policy,
+                block,
+                target,
+                "sim",
+                task="sort",
+                others=tuple(b for b in initial if b != block),
+            )
+            steps.append(
+                {
+                    "kind": block.kind,
+                    "target": [target.x, target.y],
+                    "outcome": ep.outcome,
+                    "moves": ep.moves,
+                }
+            )
         run.add_result(label + "-final-park", body.move(*park_move))
         capture(label + "-final")
         truth = body.truth()
-        run.add_result(label, {"steps": steps, "final": truth, "released": body.held is None,
-                             "truth_verdict": sort_verdict([Block(**b) for b in truth.values()], kinds),
-                             "observed_verdict": sort_verdict(body.look(), kinds)})
+        run.add_result(
+            label,
+            {
+                "steps": steps,
+                "final": truth,
+                "released": body.held is None,
+                "truth_verdict": sort_verdict(
+                    [Block(**b) for b in truth.values()], kinds
+                ),
+                "observed_verdict": sort_verdict(body.look(), kinds),
+            },
+        )
 
 
-@antioch.scenario(tags=["lrmate", "appearance"], capture=False, config=CONFIG, kit_cache=KIT_CACHE)
-def lrmate_alloy_reference(run: antioch.ScenarioRun) -> None:
+@antioch.scenario(
+    tags=["lrmate", "appearance"], capture=False, config=CONFIG, kit_cache=KIT_CACHE
+)
+def lrmate_alloy_reference(run: antioch.ScenarioRun, sorting: bool = False) -> None:
     """Render the recorded arrangement with the measured camera pair, before and after the visual edits."""
     import json
     from collections import Counter
@@ -577,25 +621,52 @@ def lrmate_alloy_reference(run: antioch.ScenarioRun) -> None:
 
     out = Path("outputs/camera-match")
     body = build(out, speed=8)
-    poses = json.loads(Path("sim/appearance/c85967afa80a4a0aa416d3cc5adf0d8e.json").read_text())
+    poses = json.loads(
+        Path("sim/appearance/c85967afa80a4a0aa416d3cc5adf0d8e.json").read_text()
+    )
     counts = Counter()
     bricks = []
     for p in poses:
         counts[p["kind"]] += 1
-        bricks.append((p["kind"]+"_"+str(counts[p["kind"]]),p["x"],p["y"],p["angle"]))
+        bricks.append(
+            (p["kind"] + "_" + str(counts[p["kind"]]), p["x"], p["y"], p["angle"])
+        )
     body.set_scene(bricks)
-    park=json.loads(Path("calibration/robot.json").read_text())["park"]
-    run.add_result("park",body.move(park["x"],park["y"],park["height"],0,0))
-    palette=json.loads(Path("sim/appearance/palette.json").read_text())
-    for stage in ("baseline","matched"):
-        if stage=="matched":
-            appearance(body,palette)
+    park = json.loads(Path("calibration/robot.json").read_text())["park"]
+    run.add_result("park", body.move(park["x"], park["y"], park["height"], 0, 0))
+    palette = json.loads(Path("sim/appearance/palette.json").read_text())
+
+    def capture(stage):
         for _ in range(32):
             body.sim.world.step(render=True)
-        for cam,rgb in body.sim.render().items():
-            path=out/f"{stage}-{cam}.jpg"
-            Image.fromarray(rgb).save(path,quality=96)
-            run.add_artifact(path,description=f"{stage}, {cam}, matched physical reference layout")
-            run.check(f"{stage} {cam} RGB",rgb.shape==(1080,1920,3) and float(rgb.std())>5)
-    run.add_result("palette",palette)
-    run.add_result("poses",body.truth())
+        for cam, rgb in body.sim.render().items():
+            path = out / f"{stage}-{cam}.jpg"
+            Image.fromarray(rgb).save(path, quality=96)
+            run.add_artifact(
+                path, description=f"{stage}, {cam}, Alloy-matched visual study"
+            )
+            run.check(
+                f"{stage} {cam} RGB",
+                rgb.shape == (1080, 1920, 3) and float(rgb.std()) > 5,
+            )
+
+    for stage in ("baseline", "matched"):
+        if stage == "matched":
+            appearance(body, palette)
+        capture(stage)
+    run.add_result("palette", palette)
+    run.add_result("poses", body.truth())
+
+    if sorting:
+        case = json.loads(Path("sim/sorting_rgb_case.json").read_text())
+
+        def setup(positions):
+            body.set_scene(
+                [
+                    (name, b["x"], b["y"], b["angle"])
+                    for name, b in zip(sorted(body.sim.kinds), positions, strict=True)
+                ]
+            )
+
+        park_move = (park["x"], park["y"], park["height"], 0, 0)
+        capture_fresh_sort(run, body, case, setup, capture, park_move)

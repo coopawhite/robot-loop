@@ -89,4 +89,4 @@ Runs the full arm through one stack run and one unstack run per cycle, with vers
 
 ### Alloy image comparison
 
-`lrmate_alloy_reference` captures the same four simulated brick poses and parked arm through both fixed cameras in a baseline and a visually adjusted scene. The A3 art uses the calibrated 420 × 297 mm sheet plane. The scenario adds no colliders and produces no task-policy verdict. Reference RGB stays local. Compare marker corners and region RGB at the recorded 640 × 360 resolution.
+`lrmate_alloy_reference` captures the same four simulated brick poses and parked arm through both fixed cameras in a baseline and a visually adjusted scene. The A3 art uses the calibrated 420 × 297 mm sheet plane. The appearance pass adds visual geometry only. Optional sorting captures use the standard sorting attempt loop and score observed and true end poses independently of the visual comparison. Reference RGB stays local. Compare marker corners and region RGB at the recorded 640 × 360 resolution.
