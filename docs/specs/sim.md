@@ -68,3 +68,12 @@ Runs the full arm through one stack run and one unstack run per cycle, with vers
 - It reports each version's stack rate and the steps placed at each level.
 - The network policy stacks at least as often as version 0.
 - The run uploads `bundles.tar.gz`, which holds each version's telemetry bundles, with their 640 px before and after pictures from both cameras, and its episode rows, under a folder named for the version.
+
+## 7. `lrmate_reset_study`
+
+Pairs v0 with the same policy and one enabled empty-scene re-read. Both variants start each fixed case at the calibrated park with the same layout, simulated look-noise seed and fault schedule. The candidate asks for one fresh planner observation from the same pose only when the tool reports empty. It uses the standard step planner and calibrated move guard.
+
+- The fixed `sim/reset_study_cases.json` list has two mixtures and includes clean, transient and persistent empty views. Faults can start before the first stack step or after one judged placement.
+- Dedicated controls exercise an unknown tool state, a held block, a lost sheet on the fresh read, a stale tower observation and an out-of-limit plan generated from the fresh read. Each control must reach its planned fault and stop before sending another move.
+- The run records each request for a human reset, its reason, whether the cycle completed, the moves after the fault and the time spent on a re-read. Its JSON gives Wilson 95% intervals for counts and paired results for the same seeds.
+- Faults are injected at the observation port. Both variants use the simulated arm's normal motion and judging and neither variant assumes the fault mix occurs at the same rate in service.

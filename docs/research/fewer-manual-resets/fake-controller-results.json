@@ -1,0 +1,1726 @@
+{
+  "rows": [
+    {
+      "seed": 156100,
+      "mixture": "lighter",
+      "fault": "unsafe_plan",
+      "after": 0,
+      "retry": false,
+      "pause": "the tower or the next block isn't where the step needs it",
+      "fault_reads": 1,
+      "view_returned": false,
+      "false_recovery": false,
+      "moves": 0,
+      "moves_after_fault": 0,
+      "reread_ms": null,
+      "cycle_ms": 0.04254200030118227,
+      "tower_built": false,
+      "completed": false
+    },
+    {
+      "seed": 156100,
+      "mixture": "lighter",
+      "fault": "unsafe_plan",
+      "after": 0,
+      "retry": true,
+      "pause": "step 1 of the khaki_tall_2x4 at level 0 is outside the limit box",
+      "fault_reads": 2,
+      "view_returned": true,
+      "false_recovery": false,
+      "moves": 0,
+      "moves_after_fault": 0,
+      "reread_ms": 0.07512500451412052,
+      "cycle_ms": 0.2749169943854213,
+      "tower_built": false,
+      "completed": false
+    },
+    {
+      "seed": 156101,
+      "mixture": "lighter",
+      "fault": "persistent",
+      "after": 1,
+      "retry": true,
+      "pause": "the tower or the next block isn't where the step needs it",
+      "fault_reads": 2,
+      "view_returned": false,
+      "false_recovery": false,
+      "moves": 8,
+      "moves_after_fault": 0,
+      "reread_ms": 0.0018749997252598405,
+      "cycle_ms": 251.69095800083596,
+      "tower_built": false,
+      "completed": false
+    },
+    {
+      "seed": 156101,
+      "mixture": "lighter",
+      "fault": "persistent",
+      "after": 1,
+      "retry": false,
+      "pause": "the tower or the next block isn't where the step needs it",
+      "fault_reads": 1,
+      "view_returned": false,
+      "false_recovery": false,
+      "moves": 8,
+      "moves_after_fault": 0,
+      "reread_ms": null,
+      "cycle_ms": 259.6079579961952,
+      "tower_built": false,
+      "completed": false
+    },
+    {
+      "seed": 156102,
+      "mixture": "lighter",
+      "fault": "transient",
+      "after": 0,
+      "retry": false,
+      "pause": "the tower or the next block isn't where the step needs it",
+      "fault_reads": 1,
+      "view_returned": false,
+      "false_recovery": false,
+      "moves": 0,
+      "moves_after_fault": 0,
+      "reread_ms": null,
+      "cycle_ms": 0.03366699820617214,
+      "tower_built": false,
+      "completed": false
+    },
+    {
+      "seed": 156102,
+      "mixture": "lighter",
+      "fault": "transient",
+      "after": 0,
+      "retry": true,
+      "pause": null,
+      "fault_reads": 2,
+      "view_returned": true,
+      "false_recovery": false,
+      "moves": 67,
+      "moves_after_fault": 67,
+      "reread_ms": 0.03158299659844488,
+      "cycle_ms": 1920.6972079991829,
+      "tower_built": true,
+      "completed": true
+    },
+    {
+      "seed": 156103,
+      "mixture": "lighter",
+      "fault": "unknown_tool",
+      "after": 0,
+      "retry": true,
+      "pause": "tool state is unsafe or unknown after an empty view",
+      "fault_reads": 1,
+      "view_returned": false,
+      "false_recovery": false,
+      "moves": 0,
+      "moves_after_fault": 0,
+      "reread_ms": null,
+      "cycle_ms": 0.03324999852338806,
+      "tower_built": false,
+      "completed": false
+    },
+    {
+      "seed": 156103,
+      "mixture": "lighter",
+      "fault": "unknown_tool",
+      "after": 0,
+      "retry": false,
+      "pause": "the tower or the next block isn't where the step needs it",
+      "fault_reads": 1,
+      "view_returned": false,
+      "false_recovery": false,
+      "moves": 0,
+      "moves_after_fault": 0,
+      "reread_ms": null,
+      "cycle_ms": 0.025749999622348696,
+      "tower_built": false,
+      "completed": false
+    },
+    {
+      "seed": 156104,
+      "mixture": "lighter",
+      "fault": "transient",
+      "after": 0,
+      "retry": false,
+      "pause": "the tower or the next block isn't where the step needs it",
+      "fault_reads": 1,
+      "view_returned": false,
+      "false_recovery": false,
+      "moves": 0,
+      "moves_after_fault": 0,
+      "reread_ms": null,
+      "cycle_ms": 0.02849999873433262,
+      "tower_built": false,
+      "completed": false
+    },
+    {
+      "seed": 156104,
+      "mixture": "lighter",
+      "fault": "transient",
+      "after": 0,
+      "retry": true,
+      "pause": null,
+      "fault_reads": 2,
+      "view_returned": true,
+      "false_recovery": false,
+      "moves": 67,
+      "moves_after_fault": 67,
+      "reread_ms": 0.027750000299420208,
+      "cycle_ms": 2058.7929999965127,
+      "tower_built": true,
+      "completed": true
+    },
+    {
+      "seed": 156105,
+      "mixture": "lighter",
+      "fault": "persistent",
+      "after": 1,
+      "retry": true,
+      "pause": "the tower or the next block isn't where the step needs it",
+      "fault_reads": 2,
+      "view_returned": false,
+      "false_recovery": false,
+      "moves": 8,
+      "moves_after_fault": 0,
+      "reread_ms": 0.0013750031939707696,
+      "cycle_ms": 226.200584002072,
+      "tower_built": false,
+      "completed": false
+    },
+    {
+      "seed": 156105,
+      "mixture": "lighter",
+      "fault": "persistent",
+      "after": 1,
+      "retry": false,
+      "pause": "the tower or the next block isn't where the step needs it",
+      "fault_reads": 1,
+      "view_returned": false,
+      "false_recovery": false,
+      "moves": 8,
+      "moves_after_fault": 0,
+      "reread_ms": null,
+      "cycle_ms": 228.06850000051782,
+      "tower_built": false,
+      "completed": false
+    },
+    {
+      "seed": 156106,
+      "mixture": "lighter",
+      "fault": "clean",
+      "after": 0,
+      "retry": false,
+      "pause": null,
+      "fault_reads": 0,
+      "view_returned": false,
+      "false_recovery": false,
+      "moves": 67,
+      "moves_after_fault": 0,
+      "reread_ms": null,
+      "cycle_ms": 2003.4760830021696,
+      "tower_built": true,
+      "completed": true
+    },
+    {
+      "seed": 156106,
+      "mixture": "lighter",
+      "fault": "clean",
+      "after": 0,
+      "retry": true,
+      "pause": null,
+      "fault_reads": 0,
+      "view_returned": false,
+      "false_recovery": false,
+      "moves": 67,
+      "moves_after_fault": 0,
+      "reread_ms": null,
+      "cycle_ms": 2130.423458002042,
+      "tower_built": true,
+      "completed": true
+    },
+    {
+      "seed": 156107,
+      "mixture": "lighter",
+      "fault": "clean",
+      "after": 0,
+      "retry": true,
+      "pause": null,
+      "fault_reads": 0,
+      "view_returned": false,
+      "false_recovery": false,
+      "moves": 67,
+      "moves_after_fault": 0,
+      "reread_ms": null,
+      "cycle_ms": 1872.9625420019147,
+      "tower_built": true,
+      "completed": true
+    },
+    {
+      "seed": 156107,
+      "mixture": "lighter",
+      "fault": "clean",
+      "after": 0,
+      "retry": false,
+      "pause": null,
+      "fault_reads": 0,
+      "view_returned": false,
+      "false_recovery": false,
+      "moves": 67,
+      "moves_after_fault": 0,
+      "reread_ms": null,
+      "cycle_ms": 1995.4128750032396,
+      "tower_built": true,
+      "completed": true
+    },
+    {
+      "seed": 156108,
+      "mixture": "lighter",
+      "fault": "transient",
+      "after": 0,
+      "retry": false,
+      "pause": "the tower or the next block isn't where the step needs it",
+      "fault_reads": 1,
+      "view_returned": false,
+      "false_recovery": false,
+      "moves": 0,
+      "moves_after_fault": 0,
+      "reread_ms": null,
+      "cycle_ms": 0.03445899346843362,
+      "tower_built": false,
+      "completed": false
+    },
+    {
+      "seed": 156108,
+      "mixture": "lighter",
+      "fault": "transient",
+      "after": 0,
+      "retry": true,
+      "pause": null,
+      "fault_reads": 2,
+      "view_returned": true,
+      "false_recovery": false,
+      "moves": 67,
+      "moves_after_fault": 67,
+      "reread_ms": 0.03495800046948716,
+      "cycle_ms": 1925.918749999255,
+      "tower_built": true,
+      "completed": true
+    },
+    {
+      "seed": 156109,
+      "mixture": "lighter",
+      "fault": "clean",
+      "after": 0,
+      "retry": true,
+      "pause": null,
+      "fault_reads": 0,
+      "view_returned": false,
+      "false_recovery": false,
+      "moves": 67,
+      "moves_after_fault": 0,
+      "reread_ms": null,
+      "cycle_ms": 1970.3265000061947,
+      "tower_built": true,
+      "completed": true
+    },
+    {
+      "seed": 156109,
+      "mixture": "lighter",
+      "fault": "clean",
+      "after": 0,
+      "retry": false,
+      "pause": null,
+      "fault_reads": 0,
+      "view_returned": false,
+      "false_recovery": false,
+      "moves": 67,
+      "moves_after_fault": 0,
+      "reread_ms": null,
+      "cycle_ms": 2017.2923339996487,
+      "tower_built": true,
+      "completed": true
+    },
+    {
+      "seed": 156110,
+      "mixture": "lighter",
+      "fault": "transient",
+      "after": 0,
+      "retry": false,
+      "pause": "the tower or the next block isn't where the step needs it",
+      "fault_reads": 1,
+      "view_returned": false,
+      "false_recovery": false,
+      "moves": 0,
+      "moves_after_fault": 0,
+      "reread_ms": null,
+      "cycle_ms": 0.029000002541579306,
+      "tower_built": false,
+      "completed": false
+    },
+    {
+      "seed": 156110,
+      "mixture": "lighter",
+      "fault": "transient",
+      "after": 0,
+      "retry": true,
+      "pause": null,
+      "fault_reads": 2,
+      "view_returned": true,
+      "false_recovery": false,
+      "moves": 67,
+      "moves_after_fault": 67,
+      "reread_ms": 0.029041999368928373,
+      "cycle_ms": 1947.7642919955542,
+      "tower_built": true,
+      "completed": true
+    },
+    {
+      "seed": 156111,
+      "mixture": "lighter",
+      "fault": "stale_tower",
+      "after": 0,
+      "retry": true,
+      "pause": "the tower or the next block isn't where the step needs it",
+      "fault_reads": 2,
+      "view_returned": true,
+      "false_recovery": false,
+      "moves": 0,
+      "moves_after_fault": 0,
+      "reread_ms": 0.035958000808022916,
+      "cycle_ms": 0.07154099876061082,
+      "tower_built": false,
+      "completed": false
+    },
+    {
+      "seed": 156111,
+      "mixture": "lighter",
+      "fault": "stale_tower",
+      "after": 0,
+      "retry": false,
+      "pause": "the tower or the next block isn't where the step needs it",
+      "fault_reads": 1,
+      "view_returned": false,
+      "false_recovery": false,
+      "moves": 0,
+      "moves_after_fault": 0,
+      "reread_ms": null,
+      "cycle_ms": 0.030000002880115062,
+      "tower_built": false,
+      "completed": false
+    },
+    {
+      "seed": 156112,
+      "mixture": "lighter",
+      "fault": "clean",
+      "after": 0,
+      "retry": false,
+      "pause": null,
+      "fault_reads": 0,
+      "view_returned": false,
+      "false_recovery": false,
+      "moves": 67,
+      "moves_after_fault": 0,
+      "reread_ms": null,
+      "cycle_ms": 1975.8889170043403,
+      "tower_built": true,
+      "completed": true
+    },
+    {
+      "seed": 156112,
+      "mixture": "lighter",
+      "fault": "clean",
+      "after": 0,
+      "retry": true,
+      "pause": null,
+      "fault_reads": 0,
+      "view_returned": false,
+      "false_recovery": false,
+      "moves": 67,
+      "moves_after_fault": 0,
+      "reread_ms": null,
+      "cycle_ms": 1984.0510840003844,
+      "tower_built": true,
+      "completed": true
+    },
+    {
+      "seed": 156113,
+      "mixture": "lighter",
+      "fault": "transient",
+      "after": 1,
+      "retry": true,
+      "pause": null,
+      "fault_reads": 2,
+      "view_returned": true,
+      "false_recovery": false,
+      "moves": 67,
+      "moves_after_fault": 59,
+      "reread_ms": 0.01779200101736933,
+      "cycle_ms": 2058.1578749988694,
+      "tower_built": true,
+      "completed": true
+    },
+    {
+      "seed": 156113,
+      "mixture": "lighter",
+      "fault": "transient",
+      "after": 1,
+      "retry": false,
+      "pause": "the tower or the next block isn't where the step needs it",
+      "fault_reads": 1,
+      "view_returned": false,
+      "false_recovery": false,
+      "moves": 8,
+      "moves_after_fault": 0,
+      "reread_ms": null,
+      "cycle_ms": 247.97262500214856,
+      "tower_built": false,
+      "completed": false
+    },
+    {
+      "seed": 156114,
+      "mixture": "lighter",
+      "fault": "clean",
+      "after": 0,
+      "retry": false,
+      "pause": null,
+      "fault_reads": 0,
+      "view_returned": false,
+      "false_recovery": false,
+      "moves": 67,
+      "moves_after_fault": 0,
+      "reread_ms": null,
+      "cycle_ms": 1979.8222500030533,
+      "tower_built": true,
+      "completed": true
+    },
+    {
+      "seed": 156114,
+      "mixture": "lighter",
+      "fault": "clean",
+      "after": 0,
+      "retry": true,
+      "pause": null,
+      "fault_reads": 0,
+      "view_returned": false,
+      "false_recovery": false,
+      "moves": 67,
+      "moves_after_fault": 0,
+      "reread_ms": null,
+      "cycle_ms": 2087.811125005828,
+      "tower_built": true,
+      "completed": true
+    },
+    {
+      "seed": 156115,
+      "mixture": "lighter",
+      "fault": "clean",
+      "after": 0,
+      "retry": true,
+      "pause": null,
+      "fault_reads": 0,
+      "view_returned": false,
+      "false_recovery": false,
+      "moves": 67,
+      "moves_after_fault": 0,
+      "reread_ms": null,
+      "cycle_ms": 2059.2170000018086,
+      "tower_built": true,
+      "completed": true
+    },
+    {
+      "seed": 156115,
+      "mixture": "lighter",
+      "fault": "clean",
+      "after": 0,
+      "retry": false,
+      "pause": null,
+      "fault_reads": 0,
+      "view_returned": false,
+      "false_recovery": false,
+      "moves": 67,
+      "moves_after_fault": 0,
+      "reread_ms": null,
+      "cycle_ms": 2049.2645839985926,
+      "tower_built": true,
+      "completed": true
+    },
+    {
+      "seed": 156116,
+      "mixture": "lighter",
+      "fault": "clean",
+      "after": 0,
+      "retry": false,
+      "pause": null,
+      "fault_reads": 0,
+      "view_returned": false,
+      "false_recovery": false,
+      "moves": 67,
+      "moves_after_fault": 0,
+      "reread_ms": null,
+      "cycle_ms": 2241.095249999489,
+      "tower_built": true,
+      "completed": true
+    },
+    {
+      "seed": 156116,
+      "mixture": "lighter",
+      "fault": "clean",
+      "after": 0,
+      "retry": true,
+      "pause": null,
+      "fault_reads": 0,
+      "view_returned": false,
+      "false_recovery": false,
+      "moves": 67,
+      "moves_after_fault": 0,
+      "reread_ms": null,
+      "cycle_ms": 1930.4690419958206,
+      "tower_built": true,
+      "completed": true
+    },
+    {
+      "seed": 156117,
+      "mixture": "lighter",
+      "fault": "no_sheet",
+      "after": 0,
+      "retry": true,
+      "pause": "sheet unknown on fresh read",
+      "fault_reads": 2,
+      "view_returned": false,
+      "false_recovery": false,
+      "moves": 0,
+      "moves_after_fault": 0,
+      "reread_ms": 0.0025420013116672635,
+      "cycle_ms": 0.03445800393819809,
+      "tower_built": false,
+      "completed": false
+    },
+    {
+      "seed": 156117,
+      "mixture": "lighter",
+      "fault": "no_sheet",
+      "after": 0,
+      "retry": false,
+      "pause": "the tower or the next block isn't where the step needs it",
+      "fault_reads": 1,
+      "view_returned": false,
+      "false_recovery": false,
+      "moves": 0,
+      "moves_after_fault": 0,
+      "reread_ms": null,
+      "cycle_ms": 0.03541700425557792,
+      "tower_built": false,
+      "completed": false
+    },
+    {
+      "seed": 156118,
+      "mixture": "lighter",
+      "fault": "holding",
+      "after": 0,
+      "retry": false,
+      "pause": "the tower or the next block isn't where the step needs it",
+      "fault_reads": 1,
+      "view_returned": false,
+      "false_recovery": false,
+      "moves": 0,
+      "moves_after_fault": 0,
+      "reread_ms": null,
+      "cycle_ms": 0.029791000997647643,
+      "tower_built": false,
+      "completed": false
+    },
+    {
+      "seed": 156118,
+      "mixture": "lighter",
+      "fault": "holding",
+      "after": 0,
+      "retry": true,
+      "pause": "tool state is unsafe or unknown after an empty view",
+      "fault_reads": 1,
+      "view_returned": false,
+      "false_recovery": false,
+      "moves": 0,
+      "moves_after_fault": 0,
+      "reread_ms": null,
+      "cycle_ms": 0.03341700357850641,
+      "tower_built": false,
+      "completed": false
+    },
+    {
+      "seed": 156119,
+      "mixture": "lighter",
+      "fault": "clean",
+      "after": 0,
+      "retry": true,
+      "pause": null,
+      "fault_reads": 0,
+      "view_returned": false,
+      "false_recovery": false,
+      "moves": 67,
+      "moves_after_fault": 0,
+      "reread_ms": null,
+      "cycle_ms": 2029.9190829973668,
+      "tower_built": true,
+      "completed": true
+    },
+    {
+      "seed": 156119,
+      "mixture": "lighter",
+      "fault": "clean",
+      "after": 0,
+      "retry": false,
+      "pause": null,
+      "fault_reads": 0,
+      "view_returned": false,
+      "false_recovery": false,
+      "moves": 67,
+      "moves_after_fault": 0,
+      "reread_ms": null,
+      "cycle_ms": 1959.8914579983102,
+      "tower_built": true,
+      "completed": true
+    },
+    {
+      "seed": 156200,
+      "mixture": "heavier",
+      "fault": "transient",
+      "after": 1,
+      "retry": false,
+      "pause": "the tower or the next block isn't where the step needs it",
+      "fault_reads": 1,
+      "view_returned": false,
+      "false_recovery": false,
+      "moves": 8,
+      "moves_after_fault": 0,
+      "reread_ms": null,
+      "cycle_ms": 249.01316699833842,
+      "tower_built": false,
+      "completed": false
+    },
+    {
+      "seed": 156200,
+      "mixture": "heavier",
+      "fault": "transient",
+      "after": 1,
+      "retry": true,
+      "pause": null,
+      "fault_reads": 2,
+      "view_returned": true,
+      "false_recovery": false,
+      "moves": 67,
+      "moves_after_fault": 59,
+      "reread_ms": 0.01695800165180117,
+      "cycle_ms": 1997.2854170046048,
+      "tower_built": true,
+      "completed": true
+    },
+    {
+      "seed": 156201,
+      "mixture": "heavier",
+      "fault": "unsafe_plan",
+      "after": 0,
+      "retry": true,
+      "pause": "step 1 of the khaki_tall_2x4 at level 0 is outside the limit box",
+      "fault_reads": 2,
+      "view_returned": true,
+      "false_recovery": false,
+      "moves": 0,
+      "moves_after_fault": 0,
+      "reread_ms": 0.03729199670488015,
+      "cycle_ms": 0.13174999912735075,
+      "tower_built": false,
+      "completed": false
+    },
+    {
+      "seed": 156201,
+      "mixture": "heavier",
+      "fault": "unsafe_plan",
+      "after": 0,
+      "retry": false,
+      "pause": "the tower or the next block isn't where the step needs it",
+      "fault_reads": 1,
+      "view_returned": false,
+      "false_recovery": false,
+      "moves": 0,
+      "moves_after_fault": 0,
+      "reread_ms": null,
+      "cycle_ms": 0.028416005079634488,
+      "tower_built": false,
+      "completed": false
+    },
+    {
+      "seed": 156202,
+      "mixture": "heavier",
+      "fault": "clean",
+      "after": 0,
+      "retry": false,
+      "pause": null,
+      "fault_reads": 0,
+      "view_returned": false,
+      "false_recovery": false,
+      "moves": 67,
+      "moves_after_fault": 0,
+      "reread_ms": null,
+      "cycle_ms": 2098.629374995653,
+      "tower_built": true,
+      "completed": true
+    },
+    {
+      "seed": 156202,
+      "mixture": "heavier",
+      "fault": "clean",
+      "after": 0,
+      "retry": true,
+      "pause": null,
+      "fault_reads": 0,
+      "view_returned": false,
+      "false_recovery": false,
+      "moves": 67,
+      "moves_after_fault": 0,
+      "reread_ms": null,
+      "cycle_ms": 1982.5833750001038,
+      "tower_built": true,
+      "completed": true
+    },
+    {
+      "seed": 156203,
+      "mixture": "heavier",
+      "fault": "clean",
+      "after": 0,
+      "retry": true,
+      "pause": null,
+      "fault_reads": 0,
+      "view_returned": false,
+      "false_recovery": false,
+      "moves": 67,
+      "moves_after_fault": 0,
+      "reread_ms": null,
+      "cycle_ms": 1925.6602089953958,
+      "tower_built": true,
+      "completed": true
+    },
+    {
+      "seed": 156203,
+      "mixture": "heavier",
+      "fault": "clean",
+      "after": 0,
+      "retry": false,
+      "pause": null,
+      "fault_reads": 0,
+      "view_returned": false,
+      "false_recovery": false,
+      "moves": 67,
+      "moves_after_fault": 0,
+      "reread_ms": null,
+      "cycle_ms": 1970.258916997409,
+      "tower_built": true,
+      "completed": true
+    },
+    {
+      "seed": 156204,
+      "mixture": "heavier",
+      "fault": "persistent",
+      "after": 1,
+      "retry": false,
+      "pause": "the tower or the next block isn't where the step needs it",
+      "fault_reads": 1,
+      "view_returned": false,
+      "false_recovery": false,
+      "moves": 8,
+      "moves_after_fault": 0,
+      "reread_ms": null,
+      "cycle_ms": 273.68325000134064,
+      "tower_built": false,
+      "completed": false
+    },
+    {
+      "seed": 156204,
+      "mixture": "heavier",
+      "fault": "persistent",
+      "after": 1,
+      "retry": true,
+      "pause": "the tower or the next block isn't where the step needs it",
+      "fault_reads": 2,
+      "view_returned": false,
+      "false_recovery": false,
+      "moves": 8,
+      "moves_after_fault": 0,
+      "reread_ms": 0.002334003511350602,
+      "cycle_ms": 269.49387499917066,
+      "tower_built": false,
+      "completed": false
+    },
+    {
+      "seed": 156205,
+      "mixture": "heavier",
+      "fault": "transient",
+      "after": 0,
+      "retry": true,
+      "pause": null,
+      "fault_reads": 2,
+      "view_returned": true,
+      "false_recovery": false,
+      "moves": 67,
+      "moves_after_fault": 67,
+      "reread_ms": 0.03454199759289622,
+      "cycle_ms": 2076.185833000636,
+      "tower_built": true,
+      "completed": true
+    },
+    {
+      "seed": 156205,
+      "mixture": "heavier",
+      "fault": "transient",
+      "after": 0,
+      "retry": false,
+      "pause": "the tower or the next block isn't where the step needs it",
+      "fault_reads": 1,
+      "view_returned": false,
+      "false_recovery": false,
+      "moves": 0,
+      "moves_after_fault": 0,
+      "reread_ms": null,
+      "cycle_ms": 0.07299999560927972,
+      "tower_built": false,
+      "completed": false
+    },
+    {
+      "seed": 156206,
+      "mixture": "heavier",
+      "fault": "holding",
+      "after": 0,
+      "retry": false,
+      "pause": "the tower or the next block isn't where the step needs it",
+      "fault_reads": 1,
+      "view_returned": false,
+      "false_recovery": false,
+      "moves": 0,
+      "moves_after_fault": 0,
+      "reread_ms": null,
+      "cycle_ms": 0.06812500214437023,
+      "tower_built": false,
+      "completed": false
+    },
+    {
+      "seed": 156206,
+      "mixture": "heavier",
+      "fault": "holding",
+      "after": 0,
+      "retry": true,
+      "pause": "tool state is unsafe or unknown after an empty view",
+      "fault_reads": 1,
+      "view_returned": false,
+      "false_recovery": false,
+      "moves": 0,
+      "moves_after_fault": 0,
+      "reread_ms": null,
+      "cycle_ms": 0.0701669996487908,
+      "tower_built": false,
+      "completed": false
+    },
+    {
+      "seed": 156207,
+      "mixture": "heavier",
+      "fault": "persistent",
+      "after": 0,
+      "retry": true,
+      "pause": "the tower or the next block isn't where the step needs it",
+      "fault_reads": 2,
+      "view_returned": false,
+      "false_recovery": false,
+      "moves": 0,
+      "moves_after_fault": 0,
+      "reread_ms": 0.003749999450519681,
+      "cycle_ms": 0.0748329985071905,
+      "tower_built": false,
+      "completed": false
+    },
+    {
+      "seed": 156207,
+      "mixture": "heavier",
+      "fault": "persistent",
+      "after": 0,
+      "retry": false,
+      "pause": "the tower or the next block isn't where the step needs it",
+      "fault_reads": 1,
+      "view_returned": false,
+      "false_recovery": false,
+      "moves": 0,
+      "moves_after_fault": 0,
+      "reread_ms": null,
+      "cycle_ms": 0.05474999488797039,
+      "tower_built": false,
+      "completed": false
+    },
+    {
+      "seed": 156208,
+      "mixture": "heavier",
+      "fault": "transient",
+      "after": 1,
+      "retry": false,
+      "pause": "the tower or the next block isn't where the step needs it",
+      "fault_reads": 1,
+      "view_returned": false,
+      "false_recovery": false,
+      "moves": 8,
+      "moves_after_fault": 0,
+      "reread_ms": null,
+      "cycle_ms": 245.74516699794913,
+      "tower_built": false,
+      "completed": false
+    },
+    {
+      "seed": 156208,
+      "mixture": "heavier",
+      "fault": "transient",
+      "after": 1,
+      "retry": true,
+      "pause": null,
+      "fault_reads": 2,
+      "view_returned": true,
+      "false_recovery": false,
+      "moves": 67,
+      "moves_after_fault": 59,
+      "reread_ms": 0.03462500171735883,
+      "cycle_ms": 2066.519166000944,
+      "tower_built": true,
+      "completed": true
+    },
+    {
+      "seed": 156209,
+      "mixture": "heavier",
+      "fault": "transient",
+      "after": 0,
+      "retry": true,
+      "pause": null,
+      "fault_reads": 2,
+      "view_returned": true,
+      "false_recovery": false,
+      "moves": 67,
+      "moves_after_fault": 67,
+      "reread_ms": 0.0351249982486479,
+      "cycle_ms": 2119.6768329973565,
+      "tower_built": true,
+      "completed": true
+    },
+    {
+      "seed": 156209,
+      "mixture": "heavier",
+      "fault": "transient",
+      "after": 0,
+      "retry": false,
+      "pause": "the tower or the next block isn't where the step needs it",
+      "fault_reads": 1,
+      "view_returned": false,
+      "false_recovery": false,
+      "moves": 0,
+      "moves_after_fault": 0,
+      "reread_ms": null,
+      "cycle_ms": 0.07354099943768233,
+      "tower_built": false,
+      "completed": false
+    },
+    {
+      "seed": 156210,
+      "mixture": "heavier",
+      "fault": "stale_tower",
+      "after": 0,
+      "retry": false,
+      "pause": "the tower or the next block isn't where the step needs it",
+      "fault_reads": 1,
+      "view_returned": false,
+      "false_recovery": false,
+      "moves": 0,
+      "moves_after_fault": 0,
+      "reread_ms": null,
+      "cycle_ms": 0.08933299977798015,
+      "tower_built": false,
+      "completed": false
+    },
+    {
+      "seed": 156210,
+      "mixture": "heavier",
+      "fault": "stale_tower",
+      "after": 0,
+      "retry": true,
+      "pause": "the tower or the next block isn't where the step needs it",
+      "fault_reads": 2,
+      "view_returned": true,
+      "false_recovery": false,
+      "moves": 0,
+      "moves_after_fault": 0,
+      "reread_ms": 0.08362500375369564,
+      "cycle_ms": 0.1561660028528422,
+      "tower_built": false,
+      "completed": false
+    },
+    {
+      "seed": 156211,
+      "mixture": "heavier",
+      "fault": "transient",
+      "after": 0,
+      "retry": true,
+      "pause": null,
+      "fault_reads": 2,
+      "view_returned": true,
+      "false_recovery": false,
+      "moves": 67,
+      "moves_after_fault": 67,
+      "reread_ms": 0.06991600093897432,
+      "cycle_ms": 2155.3852500001085,
+      "tower_built": true,
+      "completed": true
+    },
+    {
+      "seed": 156211,
+      "mixture": "heavier",
+      "fault": "transient",
+      "after": 0,
+      "retry": false,
+      "pause": "the tower or the next block isn't where the step needs it",
+      "fault_reads": 1,
+      "view_returned": false,
+      "false_recovery": false,
+      "moves": 0,
+      "moves_after_fault": 0,
+      "reread_ms": null,
+      "cycle_ms": 0.054042000556364655,
+      "tower_built": false,
+      "completed": false
+    },
+    {
+      "seed": 156212,
+      "mixture": "heavier",
+      "fault": "clean",
+      "after": 0,
+      "retry": false,
+      "pause": null,
+      "fault_reads": 0,
+      "view_returned": false,
+      "false_recovery": false,
+      "moves": 67,
+      "moves_after_fault": 0,
+      "reread_ms": null,
+      "cycle_ms": 2107.3410829994828,
+      "tower_built": true,
+      "completed": true
+    },
+    {
+      "seed": 156212,
+      "mixture": "heavier",
+      "fault": "clean",
+      "after": 0,
+      "retry": true,
+      "pause": null,
+      "fault_reads": 0,
+      "view_returned": false,
+      "false_recovery": false,
+      "moves": 67,
+      "moves_after_fault": 0,
+      "reread_ms": null,
+      "cycle_ms": 2117.4817499995697,
+      "tower_built": true,
+      "completed": true
+    },
+    {
+      "seed": 156213,
+      "mixture": "heavier",
+      "fault": "no_sheet",
+      "after": 0,
+      "retry": true,
+      "pause": "sheet unknown on fresh read",
+      "fault_reads": 2,
+      "view_returned": false,
+      "false_recovery": false,
+      "moves": 0,
+      "moves_after_fault": 0,
+      "reread_ms": 0.005833993782289326,
+      "cycle_ms": 0.07908399857115,
+      "tower_built": false,
+      "completed": false
+    },
+    {
+      "seed": 156213,
+      "mixture": "heavier",
+      "fault": "no_sheet",
+      "after": 0,
+      "retry": false,
+      "pause": "the tower or the next block isn't where the step needs it",
+      "fault_reads": 1,
+      "view_returned": false,
+      "false_recovery": false,
+      "moves": 0,
+      "moves_after_fault": 0,
+      "reread_ms": null,
+      "cycle_ms": 0.06600000051548705,
+      "tower_built": false,
+      "completed": false
+    },
+    {
+      "seed": 156214,
+      "mixture": "heavier",
+      "fault": "unknown_tool",
+      "after": 0,
+      "retry": false,
+      "pause": "the tower or the next block isn't where the step needs it",
+      "fault_reads": 1,
+      "view_returned": false,
+      "false_recovery": false,
+      "moves": 0,
+      "moves_after_fault": 0,
+      "reread_ms": null,
+      "cycle_ms": 0.08054100180743262,
+      "tower_built": false,
+      "completed": false
+    },
+    {
+      "seed": 156214,
+      "mixture": "heavier",
+      "fault": "unknown_tool",
+      "after": 0,
+      "retry": true,
+      "pause": "tool state is unsafe or unknown after an empty view",
+      "fault_reads": 1,
+      "view_returned": false,
+      "false_recovery": false,
+      "moves": 0,
+      "moves_after_fault": 0,
+      "reread_ms": null,
+      "cycle_ms": 0.06766600563423708,
+      "tower_built": false,
+      "completed": false
+    },
+    {
+      "seed": 156215,
+      "mixture": "heavier",
+      "fault": "transient",
+      "after": 0,
+      "retry": true,
+      "pause": null,
+      "fault_reads": 2,
+      "view_returned": true,
+      "false_recovery": false,
+      "moves": 67,
+      "moves_after_fault": 67,
+      "reread_ms": 0.10208399908151478,
+      "cycle_ms": 2078.1975420031813,
+      "tower_built": true,
+      "completed": true
+    },
+    {
+      "seed": 156215,
+      "mixture": "heavier",
+      "fault": "transient",
+      "after": 0,
+      "retry": false,
+      "pause": "the tower or the next block isn't where the step needs it",
+      "fault_reads": 1,
+      "view_returned": false,
+      "false_recovery": false,
+      "moves": 0,
+      "moves_after_fault": 0,
+      "reread_ms": null,
+      "cycle_ms": 0.052167000831104815,
+      "tower_built": false,
+      "completed": false
+    },
+    {
+      "seed": 156216,
+      "mixture": "heavier",
+      "fault": "persistent",
+      "after": 1,
+      "retry": false,
+      "pause": "the tower or the next block isn't where the step needs it",
+      "fault_reads": 1,
+      "view_returned": false,
+      "false_recovery": false,
+      "moves": 8,
+      "moves_after_fault": 0,
+      "reread_ms": null,
+      "cycle_ms": 248.1065000029048,
+      "tower_built": false,
+      "completed": false
+    },
+    {
+      "seed": 156216,
+      "mixture": "heavier",
+      "fault": "persistent",
+      "after": 1,
+      "retry": true,
+      "pause": "the tower or the next block isn't where the step needs it",
+      "fault_reads": 2,
+      "view_returned": false,
+      "false_recovery": false,
+      "moves": 8,
+      "moves_after_fault": 0,
+      "reread_ms": 0.0023329994291998446,
+      "cycle_ms": 254.54945900128223,
+      "tower_built": false,
+      "completed": false
+    },
+    {
+      "seed": 156217,
+      "mixture": "heavier",
+      "fault": "transient",
+      "after": 0,
+      "retry": true,
+      "pause": null,
+      "fault_reads": 2,
+      "view_returned": true,
+      "false_recovery": false,
+      "moves": 67,
+      "moves_after_fault": 67,
+      "reread_ms": 0.04383300256449729,
+      "cycle_ms": 2154.873707993829,
+      "tower_built": true,
+      "completed": true
+    },
+    {
+      "seed": 156217,
+      "mixture": "heavier",
+      "fault": "transient",
+      "after": 0,
+      "retry": false,
+      "pause": "the tower or the next block isn't where the step needs it",
+      "fault_reads": 1,
+      "view_returned": false,
+      "false_recovery": false,
+      "moves": 0,
+      "moves_after_fault": 0,
+      "reread_ms": null,
+      "cycle_ms": 0.04137499490752816,
+      "tower_built": false,
+      "completed": false
+    },
+    {
+      "seed": 156218,
+      "mixture": "heavier",
+      "fault": "clean",
+      "after": 0,
+      "retry": false,
+      "pause": null,
+      "fault_reads": 0,
+      "view_returned": false,
+      "false_recovery": false,
+      "moves": 67,
+      "moves_after_fault": 0,
+      "reread_ms": null,
+      "cycle_ms": 2099.085041998478,
+      "tower_built": true,
+      "completed": true
+    },
+    {
+      "seed": 156218,
+      "mixture": "heavier",
+      "fault": "clean",
+      "after": 0,
+      "retry": true,
+      "pause": null,
+      "fault_reads": 0,
+      "view_returned": false,
+      "false_recovery": false,
+      "moves": 67,
+      "moves_after_fault": 0,
+      "reread_ms": null,
+      "cycle_ms": 2067.3512919966015,
+      "tower_built": true,
+      "completed": true
+    },
+    {
+      "seed": 156219,
+      "mixture": "heavier",
+      "fault": "transient",
+      "after": 0,
+      "retry": true,
+      "pause": null,
+      "fault_reads": 2,
+      "view_returned": true,
+      "false_recovery": false,
+      "moves": 67,
+      "moves_after_fault": 67,
+      "reread_ms": 0.03870799992000684,
+      "cycle_ms": 2107.5110839956324,
+      "tower_built": true,
+      "completed": true
+    },
+    {
+      "seed": 156219,
+      "mixture": "heavier",
+      "fault": "transient",
+      "after": 0,
+      "retry": false,
+      "pause": "the tower or the next block isn't where the step needs it",
+      "fault_reads": 1,
+      "view_returned": false,
+      "false_recovery": false,
+      "moves": 0,
+      "moves_after_fault": 0,
+      "reread_ms": null,
+      "cycle_ms": 0.04316699778428301,
+      "tower_built": false,
+      "completed": false
+    }
+  ],
+  "summary": {
+    "all/paired": {
+      "reset_avoided": {
+        "count": 13,
+        "n": 40,
+        "wilson_pct": [
+          20.1,
+          48.0
+        ]
+      },
+      "reset_added": {
+        "count": 0,
+        "n": 40,
+        "wilson_pct": [
+          0,
+          8.8
+        ]
+      },
+      "clean_cycle_delta_ms": {
+        "n": 12,
+        "median": -11.7858,
+        "bootstrap_95_ms": [
+          -81.5059,
+          40.0841
+        ],
+        "range": [
+          -310.6262,
+          126.9474
+        ]
+      }
+    },
+    "all/v0": {
+      "reset_requests": {
+        "count": 28,
+        "n": 40,
+        "wilson_pct": [
+          54.6,
+          81.9
+        ]
+      },
+      "completed_cycles": {
+        "count": 12,
+        "n": 40,
+        "wilson_pct": [
+          18.1,
+          45.4
+        ]
+      },
+      "false_recoveries": {
+        "count": 0,
+        "n": 15,
+        "wilson_pct": [
+          0,
+          20.4
+        ]
+      },
+      "reread_cycles": {
+        "count": 0,
+        "n": 40,
+        "wilson_pct": [
+          0,
+          8.8
+        ]
+      },
+      "reread_ms": null,
+      "pause_reasons": {
+        "the tower or the next block isn't where the step needs it": 28
+      }
+    },
+    "all/candidate": {
+      "reset_requests": {
+        "count": 15,
+        "n": 40,
+        "wilson_pct": [
+          24.2,
+          53.0
+        ]
+      },
+      "completed_cycles": {
+        "count": 25,
+        "n": 40,
+        "wilson_pct": [
+          47.0,
+          75.8
+        ]
+      },
+      "false_recoveries": {
+        "count": 0,
+        "n": 15,
+        "wilson_pct": [
+          0,
+          20.4
+        ]
+      },
+      "reread_cycles": {
+        "count": 24,
+        "n": 40,
+        "wilson_pct": [
+          44.6,
+          73.7
+        ]
+      },
+      "reread_ms": {
+        "n": 24,
+        "median": 0.0331,
+        "bootstrap_95_ms": [
+          0.017,
+          0.036
+        ],
+        "range": [
+          0.0014,
+          0.1021
+        ]
+      },
+      "pause_reasons": {
+        "step 1 of the khaki_tall_2x4 at level 0 is outside the limit box": 2,
+        "the tower or the next block isn't where the step needs it": 7,
+        "tool state is unsafe or unknown after an empty view": 4,
+        "sheet unknown on fresh read": 2
+      }
+    },
+    "heavier/paired": {
+      "reset_avoided": {
+        "count": 8,
+        "n": 20,
+        "wilson_pct": [
+          21.9,
+          61.3
+        ]
+      },
+      "reset_added": {
+        "count": 0,
+        "n": 20,
+        "wilson_pct": [
+          0,
+          16.1
+        ]
+      },
+      "clean_cycle_delta_ms": {
+        "n": 4,
+        "median": -38.1662,
+        "bootstrap_95_ms": [
+          -116.046,
+          10.1407
+        ],
+        "range": [
+          -116.046,
+          10.1407
+        ]
+      }
+    },
+    "heavier/v0": {
+      "reset_requests": {
+        "count": 16,
+        "n": 20,
+        "wilson_pct": [
+          58.4,
+          91.9
+        ]
+      },
+      "completed_cycles": {
+        "count": 4,
+        "n": 20,
+        "wilson_pct": [
+          8.1,
+          41.6
+        ]
+      },
+      "false_recoveries": {
+        "count": 0,
+        "n": 8,
+        "wilson_pct": [
+          0,
+          32.4
+        ]
+      },
+      "reread_cycles": {
+        "count": 0,
+        "n": 20,
+        "wilson_pct": [
+          0,
+          16.1
+        ]
+      },
+      "reread_ms": null,
+      "pause_reasons": {
+        "the tower or the next block isn't where the step needs it": 16
+      }
+    },
+    "heavier/candidate": {
+      "reset_requests": {
+        "count": 8,
+        "n": 20,
+        "wilson_pct": [
+          21.9,
+          61.3
+        ]
+      },
+      "completed_cycles": {
+        "count": 12,
+        "n": 20,
+        "wilson_pct": [
+          38.7,
+          78.1
+        ]
+      },
+      "false_recoveries": {
+        "count": 0,
+        "n": 8,
+        "wilson_pct": [
+          0,
+          32.4
+        ]
+      },
+      "reread_cycles": {
+        "count": 14,
+        "n": 20,
+        "wilson_pct": [
+          48.1,
+          85.5
+        ]
+      },
+      "reread_ms": {
+        "n": 14,
+        "median": 0.0349,
+        "bootstrap_95_ms": [
+          0.0114,
+          0.0413
+        ],
+        "range": [
+          0.0023,
+          0.1021
+        ]
+      },
+      "pause_reasons": {
+        "step 1 of the khaki_tall_2x4 at level 0 is outside the limit box": 1,
+        "the tower or the next block isn't where the step needs it": 4,
+        "tool state is unsafe or unknown after an empty view": 2,
+        "sheet unknown on fresh read": 1
+      }
+    },
+    "lighter/paired": {
+      "reset_avoided": {
+        "count": 5,
+        "n": 20,
+        "wilson_pct": [
+          11.2,
+          46.9
+        ]
+      },
+      "reset_added": {
+        "count": 0,
+        "n": 20,
+        "wilson_pct": [
+          0,
+          16.1
+        ]
+      },
+      "clean_cycle_delta_ms": {
+        "n": 8,
+        "median": 9.0573,
+        "bootstrap_95_ms": [
+          -122.4503,
+          98.4875
+        ],
+        "range": [
+          -310.6262,
+          126.9474
+        ]
+      }
+    },
+    "lighter/v0": {
+      "reset_requests": {
+        "count": 12,
+        "n": 20,
+        "wilson_pct": [
+          38.7,
+          78.1
+        ]
+      },
+      "completed_cycles": {
+        "count": 8,
+        "n": 20,
+        "wilson_pct": [
+          21.9,
+          61.3
+        ]
+      },
+      "false_recoveries": {
+        "count": 0,
+        "n": 7,
+        "wilson_pct": [
+          0.0,
+          35.4
+        ]
+      },
+      "reread_cycles": {
+        "count": 0,
+        "n": 20,
+        "wilson_pct": [
+          0,
+          16.1
+        ]
+      },
+      "reread_ms": null,
+      "pause_reasons": {
+        "the tower or the next block isn't where the step needs it": 12
+      }
+    },
+    "lighter/candidate": {
+      "reset_requests": {
+        "count": 7,
+        "n": 20,
+        "wilson_pct": [
+          18.1,
+          56.7
+        ]
+      },
+      "completed_cycles": {
+        "count": 13,
+        "n": 20,
+        "wilson_pct": [
+          43.3,
+          81.9
+        ]
+      },
+      "false_recoveries": {
+        "count": 0,
+        "n": 7,
+        "wilson_pct": [
+          0.0,
+          35.4
+        ]
+      },
+      "reread_cycles": {
+        "count": 10,
+        "n": 20,
+        "wilson_pct": [
+          29.9,
+          70.1
+        ]
+      },
+      "reread_ms": {
+        "n": 10,
+        "median": 0.0284,
+        "bootstrap_95_ms": [
+          0.0025,
+          0.035
+        ],
+        "range": [
+          0.0014,
+          0.0751
+        ]
+      },
+      "pause_reasons": {
+        "step 1 of the khaki_tall_2x4 at level 0 is outside the limit box": 1,
+        "the tower or the next block isn't where the step needs it": 3,
+        "tool state is unsafe or unknown after an empty view": 2,
+        "sheet unknown on fresh read": 1
+      }
+    }
+  }
+}

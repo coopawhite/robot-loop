@@ -118,6 +118,8 @@ uv run antioch scenario run rl_train --set episodes=3000 --set seed=1 --timeout 
 uv run antioch scenario run rl_stack_eval --set seed=7 --set cycles=30 --set policy=policies/v4.json --timeout 75m --no-stream --session SESSION_ID
 ```
 
+For #156, collect the fixed paired reset study locally with `uv run antioch scenario collect lrmate_reset_study --json`. Once assigned a session slot, run `uv run antioch scenario run lrmate_reset_study --no-stream --timeout 2h --session SESSION_ID`, then download `reset-study.json` from its run. It is a research artifact and does not go through `sync_sim`.
+
 ### Triage with an OpenAI model
 
 The fast failure loop; Alloy's daily digest on #104 is the backstop. `triage` clusters the failed attempts since its checkpoint in `runs/triage/`, sends them with the known causes and the rules to the newest GPT model the key can use, and writes the validated proposal to `runs/triage/TIME.json`. With `--antioch-session` it A/B tests the top policy fix on `lrmate_batch` against the base policy, then opens a draft pull request when the change wins beyond the noise, or comments the result on #104.

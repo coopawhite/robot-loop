@@ -13,6 +13,7 @@ Run one from the repo root with `uv run antioch scenario run NAME --no-stream`, 
 | `lrmate_batch` | Runs a batch of attempts: `--set task=place` for single bricks, `--set task=stack` for stack runs each followed by an unstack run; other options are `attempts`, `seed`, `explore_mm` and `speed` |
 | `rl_train` | Trains the network policy on fast one-step stack episodes and tests it against version 0; see below |
 | `rl_stack_eval` | Runs the full arm through stack cycles with version 0 and with a network policy, each cycle from the same layout and camera error; see below |
+| `lrmate_reset_study` | Pairs v0 with one stationary re-read on the held-out layouts and injected faults in `reset_study_cases.json`. Saves paired resets, faults, movements and timings in `reset-study.json` |
 
 `expected_poses.json` holds the joint poses and where the URDF puts the flange and cup. `scripts/make_expected_poses.py` writes it.
 

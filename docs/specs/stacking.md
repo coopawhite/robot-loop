@@ -103,3 +103,7 @@ def stack_rate(episodes: list[Episode], levels: int) -> float:
 4. A sim batch of stack runs publishes its steps and reports the stack rate and the step success at each level.
 5. The real arm builds one tower in an attended run, with the same command and policy file as the sim.
 6. The stack rate per policy version on the real arm comes out of the tables with one query.
+
+### Empty-scene re-read experiment
+
+The simulator study can enable one re-read before planning from an empty scene. It asks for a fresh observation only if the body reports the tool is empty and checks cancellation first. The planner and move guard still apply to the fresh observation. A persistent empty scene or unsafe or unknown tool state stops the cycle. Camera loss still propagates through the caller's camera-loss path. The operating commands retain their default behavior.

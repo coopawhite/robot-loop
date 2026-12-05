@@ -29,6 +29,8 @@ def stack_run(
     label=lambda ep: ep,
     cancelled=lambda: None,
     truth=lambda: None,
+    *,
+    reobserve_empty: bool = False,
 ) -> tuple[list[Episode], tuple[str, ...], str]:
     """Runs one stack or unstack run from `placed`: its steps, the tower's kinds after it, and why it stopped early or ''.
 
@@ -38,6 +40,11 @@ def stack_run(
     while not stack.done(task, placed, tower.order):
         cancelled()
         seen = body.look()
+        if reobserve_empty and not seen:
+            if body.state().get("holding") is not False:
+                return steps, placed, "tool state is unsafe or unknown after an empty view"
+            cancelled()
+            seen = body.look()
         if task == "stack":
             step = stack.next_step(seen, placed, tower.order, tower.spot, tower.kinds)
         else:
@@ -81,6 +88,8 @@ def run_cycles(
     stopped=lambda: False,
     cancelled=lambda: None,
     truth=lambda: None,
+    *,
+    reobserve_empty: bool = False,
 ) -> list[Episode]:
     """Builds and takes down the tower `cycles` times from scattered blocks; `reset(reason)` scatters them again, or answers False to stop."""
     episodes = []
@@ -91,7 +100,7 @@ def run_cycles(
         for task in ("stack", "unstack"):
             steps, placed, why = stack_run(
                 body, policy, tower, task, placed, source, publish, rng, explore_mm, batch_id, say,
-                check=check, label=label, cancelled=cancelled, truth=truth,
+                check=check, label=label, cancelled=cancelled, truth=truth, reobserve_empty=reobserve_empty,
             )
             episodes += steps
             if why:

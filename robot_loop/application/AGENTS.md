@@ -10,6 +10,8 @@ The use cases: the loops that drive a body and publish what happened. They reach
 - `train_bandit.py` trains a policy on one-step episodes, one batch at a time.
 - `publish.py` sends a bundle or a label to a sink, with its manifest last.
 
+The research-only `reobserve_empty` option reads the body once more before planning when the scene is empty and the tool reports empty. Production callers leave it disabled.
+
 ## Rules
 
 - Import only `robot_loop.domain`, `robot_loop.ports` and the standard library. `tests/test_architecture.py` enforces this.
