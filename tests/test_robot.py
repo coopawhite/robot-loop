@@ -389,6 +389,16 @@ def test_the_operator_can_relabel_or_accept():
         "drop_in_carry",
         "fell near the target",
     )
+    reseat = replace(ep, note="reseat of e0")
+    assert robot_run.parse_verdict("placed", reseat).note == "reseat of e0"
+    assert robot_run.parse_verdict("not_seated place_offset one end up", reseat).note == "reseat of e0 one end up"
+
+
+@pytest.mark.parametrize(("answer", "cause"), [("arrived", "place_offset"), ("rejected", "move_rejected")])
+def test_the_operator_label_keeps_the_judges_cause_unless_a_move_failed(answer, cause):
+    ep = Episode("e1", "robot", 0, "t", Block("yellow", "yellow_2x4", 0, 0, 0, 38.4), Target(1, 1), Correction(),
+                 "not_seated", moves=[{"to": [0, 0, 0, 0, 0], "answer": answer}], cause="place_offset")
+    assert robot_run.operator_label(lambda _: "", lambda _: None)(ep).cause == cause
 
 
 def test_fake_controller_attempts_are_never_published_as_robot():
@@ -721,6 +731,34 @@ def test_a_stack_run_parks_the_empty_cup_before_every_look(controller):
     after_moves = [i for i in looks if i and calls[i - 1][0] == "move"]
     assert len(after_moves) == len(steps) == 4
     assert all(calls[i - 1][1][:2] == CAL.park[:2] for i in after_moves)
+
+
+@pytest.mark.parametrize(
+    ("reseats", "outcomes"),
+    [(0, ["placed"] * 4), (1, ["placed", "not_seated", "placed", "placed", "placed"])],
+)
+def test_a_stack_run_sets_a_brick_let_go_off_the_studs_down_again_on_the_brick_under_it(controller, reseats, outcomes):
+    from robot_loop.adapters.fake.body import FakeBody
+    from robot_loop.adapters.fake.world import World
+    from robot_loop.application.stack_run import stack_run
+
+    rng = random.Random(2)
+    body = FakeBody(World(blocks=[], rng=rng), controller)
+    tower = stack.Tower(stack.ORDER, CAL.stack, CAL.targets, block_file.load(), CAL.park)
+    body.scatter(tower.free, rng)
+    policy = Policy(version=0, corrections={f"{stack.ORDER[1]}@1": Correction(dx=8.0)})
+    steps, placed, why = stack_run(
+        body, policy, tower, "stack", (), "fake", lambda t: None, rng, say=lambda _: None, reseats=reseats,
+    )
+    assert (placed, why) == (stack.ORDER, "")
+    assert [ep.outcome for ep in steps] == outcomes
+    if reseats:
+        first, again = steps[1], steps[2]
+        assert first.cause == "place_offset" and again.note == f"{stack.RESEAT_NOTE}{first.id}"
+        assert (again.level, again.stack_id, again.correction) == (1, first.stack_id, Correction())
+        under = stack.on_spot([Block(**b) for b in steps[0].seen], tower.spot)[0]  # the next look sees it again, within noise
+        assert stack.let_go(again.moves)[:2] == pytest.approx((under.x, under.y), abs=2.0)
+        assert stack.let_go(first.moves)[0] == pytest.approx(tower.spot.x + 8.0)
 
 
 def test_the_pitch_chart_is_a_png(tmp_path):

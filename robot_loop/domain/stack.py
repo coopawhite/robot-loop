@@ -4,9 +4,12 @@ import math
 from dataclasses import dataclass, replace
 
 from robot_loop.domain.judge import SEATED_MM
-from robot_loop.domain.model import Block, BlockKind, Episode, Target
+from robot_loop.domain.model import Block, BlockKind, Correction, Episode, Target
+from robot_loop.domain.moves import CUP_LET_GO, STUD_MM, wrist
 
 ON_SPOT_MM = 32.0  # half a brick's short side
+ON_STUDS_MM = 6.0  # a brick let go further than this from the brick below can't find the studs' holes
+RESEAT_NOTE = "reseat of "
 CLEAR_MM = 80.0  # a free spot this far from every block has room for a brick
 ORDER = ("khaki_tall_2x4", "khaki_tall_2x4", "yellow_2x4", "yellow_2x4")
 
@@ -69,6 +72,42 @@ def next_unstack(seen: list[Block], placed: tuple[str, ...], spot: Target, free:
     if not tops or not spots:
         return None
     return Step(max(tops, key=lambda b: b.top), replace(spots[0], surface=0.0), len(placed) - 1)
+
+
+def below(seen: list[Block], step: Step, task: str) -> Block | None:
+    """The brick a stack step puts its block on, as the cameras saw it before the step, or None on the plate."""
+    under = on_spot(seen, step.target)
+    return max(under, key=lambda b: b.top) if task == "stack" and step.level and under else None
+
+
+def let_go(moves: list[dict]) -> tuple[float, float, float] | None:
+    """Where the cup let the block go in an attempt's moves: x, y and wrist angle, or None when it never did."""
+    return next(((m["to"][0], m["to"][1], m["to"][4]) for m in moves if m["to"][3] == CUP_LET_GO), None)
+
+
+def on_studs(ep: Episode, under: Block) -> Episode:
+    """A placed step whose cup let go more than ON_STUDS_MM from the brick under it, as not_seated with cause place_offset.
+
+    The cameras report tops only at whole-brick levels, so where the cup let go is what tells a brick left on its studs."""
+    at = let_go(ep.moves)
+    if ep.outcome != "placed" or at is None or math.dist(at[:2], (under.x, under.y)) <= ON_STUDS_MM:
+        return ep
+    return replace(ep, outcome="not_seated", cause="place_offset")
+
+
+def reseat_step(ep: Episode, under: Block, height: float) -> tuple[Block, Correction]:
+    """The brick where a not_seated step let it go, resting on its studs, and the place correction that sets it on `under`."""
+    x, y, a = let_go(ep.moves)
+    top = ep.target.surface + height + STUD_MM
+    turn = wrist(under.angle - a)
+    return (
+        Block(ep.block.colour, ep.block.kind, x, y, a, top),
+        Correction(under.x - ep.target.x, under.y - ep.target.y, a + turn - ep.target.angle, ep.place.press),
+    )
+
+
+def is_reseat(ep: Episode) -> bool:
+    return ep.note.startswith(RESEAT_NOTE)
 
 
 def done(task: str, placed: tuple[str, ...], order: tuple[str, ...]) -> bool:

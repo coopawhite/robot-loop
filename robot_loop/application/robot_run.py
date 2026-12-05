@@ -26,6 +26,7 @@ CUPS = {0: "off", 1: "grip", 2: "let go"}
 
 RETRIES = 3
 RETRY_S = 2.0
+RESEATS = 1  # times a stack run sets a brick down again when it isn't seated
 
 
 class Steady:
@@ -122,7 +123,7 @@ def parse_verdict(text: str, judged: Episode) -> Episode | None:
         outcome=words[0],
         cause=cause,
         labelled_by="operator",
-        note=" ".join(rest),
+        note=" ".join(n for n in (judged.note, *rest) if n),
     )
 
 
@@ -288,7 +289,7 @@ def operator_label(ask, say):
     """A stack-run label that shows the judged outcome and lets the operator accept or change it."""
 
     def label(ep: Episode) -> Episode:
-        ep = replace(ep, cause=cause_for(ep.moves))
+        ep = replace(ep, cause=cause_for(ep.moves) or ep.cause)
         say(f"  Judged: {ep.outcome}" + (f" ({ep.cause})" if ep.cause else ""))
         labelled = None
         while labelled is None:
@@ -329,7 +330,7 @@ def run_stack(
 
     steps, placed, why = stack_run(
         body, policy, tower, task, placed, source, publish, rng, explore_mm, batch_id, say,
-        check=check, label=operator_label(ask, say),
+        check=check, label=operator_label(ask, say), reseats=RESEATS,
     )
     say(f"\n{task.capitalize()} run {'finished' if not why else 'stopped: ' + why}, tower {list(placed)}.")
     return steps
@@ -359,5 +360,5 @@ def run_stack_auto(
 
     return run_cycles(
         body, policy, tower, cycles, source, publish, rng, reset, explore_mm, batch_id, say,
-        check=check, label=lambda ep: replace(ep, cause=cause_for(ep.moves)), stopped=stopped,
+        check=check, label=lambda ep: replace(ep, cause=cause_for(ep.moves) or ep.cause), stopped=stopped, reseats=RESEATS,
     )

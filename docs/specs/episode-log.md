@@ -19,7 +19,7 @@ One attempt is one episode, and one episode is one JSON line in `runs/robot/<dat
 | `labelled_by` | string | `judge`, `operator` or `triage-agent`: who set the first label |
 | `batch_id` | string | The batch the attempt belongs to: `robot-<time>`, `sim-<antioch run id>` or `fake-<time>-v<n>-<eval or learn>` |
 | `ended_at` | ISO 8601 | When the attempt finished |
-| `note` | string | Free text from the operator |
+| `note` | string | Free text from the operator. A reseat attempt's note starts `reseat of <id>`, naming the attempt it sets down again, and an operator's note is added after it |
 | `seen` | list | The blocks the cameras saw after the moves, which the judge used |
 
 `outcome` is the reward: `placed` is 1 and everything else is 0.

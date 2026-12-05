@@ -12,6 +12,7 @@ GRIP_PRESS_MM = 5.0
 CARRY_CLEAR_MM = 25.0
 STUD_MM = 6.8  # every challenge brick's studs, from the CAD
 DROP_CLEAR_MM = 1.0  # how far above the stud tips below it a held brick is let go
+RESEAT_LIFT_MM = 10.0  # how far a brick gripped on its studs rises before it moves over the brick below
 
 
 def grip_height(block: Block, press: float = GRIP_PRESS_MM) -> float:
@@ -66,6 +67,36 @@ def plan(
         (tx, ty, carry, CUP_GRIP, ta),
         (tx, ty, placed_at + drop, CUP_LET_GO, ta),
         *pushed,
+        (tx, ty, carry, CUP_OFF, ta),
+    ]
+
+
+def reseat(
+    block: Block,
+    target: Target,
+    height: float,
+    place: Correction,
+    hover: float,
+    carry: float,
+    seat: float = 0.0,
+    grip_press: float = GRIP_PRESS_MM,
+) -> list[tuple]:
+    """Grip a brick resting on its studs at `block`, lift it clear, move it to the target plus `place`, let go and push.
+
+    The wrist turns by the place angle without folding, so the held brick never swings half a turn."""
+    tx, ty, ta = target.x + place.dx, target.y + place.dy, target.angle + place.angle
+    grip = grip_height(block, grip_press)
+    placed_at = place_height(target, height, place.press)
+    let_go = placed_at + drop_height(target)
+    lifted = max(grip + RESEAT_LIFT_MM, let_go)
+    return [
+        (block.x, block.y, max(carry, grip + hover), CUP_OFF, block.angle),
+        (block.x, block.y, grip + hover, CUP_OFF, block.angle),
+        (block.x, block.y, grip, CUP_GRIP, block.angle),
+        (block.x, block.y, lifted, CUP_GRIP, block.angle),
+        (tx, ty, lifted, CUP_GRIP, ta),
+        (tx, ty, let_go, CUP_LET_GO, ta),
+        (tx, ty, max(0.0, placed_at - seat), CUP_OFF, ta),
         (tx, ty, carry, CUP_OFF, ta),
     ]
 

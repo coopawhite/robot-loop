@@ -10,6 +10,7 @@ from statistics import fmean
 from robot_loop.domain.judge import SEATED_MM
 from robot_loop.domain.model import Correction, Episode
 from robot_loop.domain.policy import SHARED, Policy, Slope
+from robot_loop.domain.stack import is_reseat
 
 MIN_SUCCESSES = 3
 MIN_FIT = 10
@@ -37,7 +38,11 @@ def picked_truth(ep: Episode) -> dict | None:
 
 
 def label(ep: Episode) -> tuple[float, float] | None:
-    """The pick correction this attempt shows was right: true minus seen, else the correction of a placed attempt, else None."""
+    """The pick correction this attempt shows was right: true minus seen, else the correction of a placed attempt, else None.
+
+    A reseat grips where the cup let go, not where the cameras saw a block, so it shows none."""
+    if is_reseat(ep):
+        return None
     truth = picked_truth(ep)
     if truth is not None:
         return truth["x"] - ep.block.x, truth["y"] - ep.block.y

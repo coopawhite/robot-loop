@@ -25,7 +25,7 @@ One module or folder per outside thing. Each adapter provides a port from `robot
 `robot/vision.py` turns one frame from each camera into the bricks on the sheet, and `RobotBody.look` calls it.
 
 - It returns one `Block` per brick it sees: the kind and colour from `blocks.json`, x and y in robot WORLD millimetres, the angle of the long side counter-clockwise from WORLD +x, and the top. A tower comes back as its top brick.
-- The top is a level, not a free measurement. It is the kind's height above a surface that whole bricks make, such as 38.4, 76.8, 153.6, 192.0 or 230.4. A brick resting on its studs comes back at the seated level.
+- The top is a level, not a free measurement. It is the kind's height above a surface that whole bricks make, such as 38.4, 76.8, 153.6, 192.0 or 230.4. A brick resting on its studs comes back at the seated level, so the real arm's stack run tells one from where the cup let go (`docs/specs/stacking.md`).
 - Two bricks of one colour side by side make a 128 mm square that can be split either way. When the colour doesn't show which way, `look` leaves both out and prints a warning, so the loop pauses for a reset.
 - It needs a frame from both cameras, and each must show the sheet. Otherwise `look` raises `ValueError` naming the camera.
 - It finds bricks by colour. `BANDS` in `vision.py` holds the khaki and yellow bands, measured on the real bricks. A kind whose colour has no band, or two kinds of one colour, make `make_vision` raise.
