@@ -38,6 +38,20 @@ def measured_bias(rng: random.Random, path=NOISE_MODEL) -> tuple[float, float]:
     return round(size * math.cos(heading), 2), round(size * math.sin(heading), 2)
 
 
+def no_bias(rng: random.Random) -> tuple[float, float]:
+    return 0.0, 0.0
+
+
+def camera(name: str, path=NOISE_MODEL):
+    """The camera error to draw per episode and the look noise in mm: the servo's marker bias, or the look pipeline's offset alone."""
+    model = json.loads(path.read_text())
+    if name == "servo":
+        return measured_bias, model["cube_find"]["randomise"]["per_camera_xy_mm_sigma"]
+    if name == "look":
+        return no_bias, model["sheet2robot"]["randomise"]["xy_offset_mm_sigma"]
+    raise ValueError(f"camera must be servo or look, not {name!r}")
+
+
 def names_for(order: tuple[str, ...]) -> list[str]:
     """The blocks.json name for each kind in the order, numbering twins from 1."""
     seen: dict[str, int] = {}
@@ -66,8 +80,10 @@ def loose_pose(rng: random.Random, spot: Target, free: tuple[Target, ...]) -> tu
 class FastStack:
     """Runs one random stack step as a bandit episode on a SimBody."""
 
-    def __init__(self, body: SimBody, spot: Target, free: tuple[Target, ...], rng: random.Random, order=stack.ORDER):
-        self.body, self.spot, self.free, self.rng, self.order = body, spot, free, rng, order
+    def __init__(
+        self, body: SimBody, spot: Target, free: tuple[Target, ...], rng: random.Random, order=stack.ORDER, bias=measured_bias
+    ):
+        self.body, self.spot, self.free, self.rng, self.order, self.bias = body, spot, free, rng, order, bias
         self.names = names_for(order)
 
     def landing(self, act, name: str, level: int, bias: tuple[float, float]) -> tuple[float, float, float]:
@@ -91,7 +107,7 @@ class FastStack:
         """One step at a random level, on a tower standing where `tower_act`, or else `act`, places the bottom brick."""
         rng, body, kinds = self.rng, self.body, self.body.sim.kinds
         level = rng.randrange(len(self.order))
-        bias = measured_bias(rng)
+        bias = self.bias(rng)
         body.camera_error = bias
         target = replace(self.spot, surface=stack.surface(self.order[:level], kinds))
         tower, mover = self.names[:level], self.names[level]
