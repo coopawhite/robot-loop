@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>robot-loop</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  :root {
+    --bg: #11151d; --panel: #171c26; --line: #2c3444; --dim: #6b7689;
+    --text: #d3dae4; --bright: #f4f6f9; --accent: #ff6a3d; --khaki: #b8a36a;
+    --yellow: #f2c230; --ok: #4ade80;
+    --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    --sans: -apple-system, "Inter", "Segoe UI", Helvetica, Arial, sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; }
+  html, body { height: 100%; background: var(--bg); color: var(--text); font-family: var(--sans); overflow: hidden; }
+  .stage { position: fixed; inset: 0; display: grid; place-items: center; }
+  .scene { position: absolute; width: min(100vw, 177.78vh); height: min(56.25vw, 100vh); opacity: 0; pointer-events: none; transition: opacity .5s; }
+  .scene.active { opacity: 1; pointer-events: auto; }
+  svg { width: 100%; height: 100%; display: block; }
+  text { fill: var(--text); font-family: var(--mono); font-size: 15px; }
+  .kicker { fill: var(--accent); font-size: 14px; letter-spacing: .14em; }
+  .title { fill: var(--bright); font-family: var(--sans); font-size: 44px; font-weight: 650; }
+  .cap { fill: var(--text); font-family: var(--sans); font-size: 24px; }
+  .dim { fill: var(--dim); }
+  .big { font-size: 22px; fill: var(--bright); }
+  .box { fill: var(--panel); stroke: var(--line); stroke-width: 1.5; }
+  .hot { fill: #24180f; stroke: var(--accent); stroke-width: 1.8; }
+  .wire { fill: none; stroke: var(--line); stroke-width: 2; }
+  .wire.hot2 { stroke: var(--accent); }
+  .orange { fill: var(--accent); }
+  .ok { fill: var(--ok); }
+  [data-t] { opacity: 0; }
+  .active [data-t] { animation: rise .7s cubic-bezier(.2,.7,.2,1) forwards; animation-delay: var(--t); }
+  @keyframes rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+  .draw { stroke-dasharray: 1200; stroke-dashoffset: 1200; }
+  .active .draw { animation: draw 1.4s ease forwards; animation-delay: var(--t); }
+  @keyframes draw { to { stroke-dashoffset: 0; } }
+  .brick { opacity: 0; }
+  .active .brick { animation: drop .8s cubic-bezier(.3,1.4,.5,1) forwards; animation-delay: var(--t); }
+  @keyframes drop { from { opacity: 0; transform: translateY(-160px); } to { opacity: 1; transform: none; } }
+  .bar { transform-box: fill-box; transform-origin: bottom; transform: scaleY(0); }
+  .active .bar { animation: grow 1s cubic-bezier(.2,.8,.2,1) forwards; animation-delay: var(--t); }
+  @keyframes grow { to { transform: scaleY(1); } }
+  .swapA, .swapB { transition: none; }
+  .active .swapA { animation: swapA 4s infinite; animation-delay: 2.4s; }
+  .active .swapB { animation: swapB 4s infinite; animation-delay: 2.4s; }
+  @keyframes swapA { 0%,45% { opacity: 1; } 50%,95% { opacity: .18; } 100% { opacity: 1; } }
+  @keyframes swapB { 0%,45% { opacity: .18; } 50%,95% { opacity: 1; } 100% { opacity: .18; } }
+  .plug { transform-box: view-box; }
+  .active .plug { animation: plug 4s infinite; animation-delay: 2.4s; }
+  @keyframes plug { 0%,45% { transform: translateY(0); } 50%,95% { transform: translateY(150px); } 100% { transform: translateY(0); } }
+  .pulse { animation: pulse 1.6s infinite; }
+  @keyframes pulse { 50% { opacity: .35; } }
+  .nav { position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); display: flex; gap: 8px; z-index: 5; }
+  .nav i { width: 8px; height: 8px; border-radius: 50%; background: var(--line); cursor: pointer; }
+  .nav i.on { background: var(--accent); }
+  .hint { position: fixed; bottom: 14px; right: 20px; font: 12px var(--mono); color: var(--dim); }
+</style>
+</head>
+<body>
+<div class="stage">
+
+<!-- 1. Title -->
+<section class="scene">
+<svg viewBox="0 0 1600 900">
+  <text x="110" y="150" class="kicker" data-t style="--t:.1s">ALLOY · OPENAI PHYSICAL AI HACKATHON · SYDNEY</text>
+  <text x="110" y="250" class="title" data-t style="font-size:96px;--t:.2s">robot-loop</text>
+  <text x="110" y="320" class="cap" data-t style="--t:.5s">A 2010 FANUC arm that learns to stack from its own attempts,</text>
+  <text x="110" y="356" class="cap" data-t style="--t:.6s">in Antioch's simulator and on the real arm, with the same code.</text>
+  <text x="110" y="470" class="dim" data-t style="--t:1s">two khaki tall 2×4 at the bottom · two yellow 2×4 on top · suction cup · two webcams</text>
+  <g transform="translate(1180 700)">
+    <rect x="-150" y="0" width="300" height="10" fill="#2c3444"/>
+    <rect class="brick" style="--t:1.2s" x="-64" y="-76" width="128" height="76" rx="4" fill="var(--khaki)"/>
+    <rect class="brick" style="--t:1.9s" x="-64" y="-152" width="128" height="76" rx="4" fill="#a8935c"/>
+    <rect class="brick" style="--t:2.6s" x="-64" y="-190" width="128" height="38" rx="4" fill="var(--yellow)"/>
+    <rect class="brick" style="--t:3.3s" x="-64" y="-228" width="128" height="38" rx="4" fill="#e0b020"/>
+    <text x="-150" y="44" class="dim" data-t style="--t:3.8s">230.4 mm tower · 4 of 4</text>
+  </g>
+</svg>
+</section>
+
+<!-- 2. Hexagonal architecture -->
+<section class="scene">
+<svg viewBox="0 0 1600 900">
+  <text x="90" y="90" class="kicker">PORTS AND ADAPTERS</text>
+  <text x="90" y="145" class="title">One attempt loop drives the sim and the real arm</text>
+  <g transform="translate(640 480)">
+    <circle r="230" class="wire" data-t style="--t:.3s" stroke-dasharray="6 8"/>
+    <polygon points="0,-120 104,-60 104,60 0,120 -104,60 -104,-60" class="hot" data-t style="--t:.2s"/>
+    <text text-anchor="middle" y="-18" class="big" data-t style="--t:.4s">domain</text>
+    <text text-anchor="middle" y="10" class="dim" data-t style="font-size:13px;--t:.5s">plan · judge · policy</text>
+    <text text-anchor="middle" y="30" class="dim" data-t style="font-size:13px;--t:.5s">learner · labels</text>
+    <text text-anchor="middle" y="-150" class="dim" data-t style="--t:.8s">application: one attempt, a batch, a run</text>
+    <g data-t style="--t:1s"><rect x="-22" y="-252" width="44" height="44" class="box"/><text text-anchor="middle" y="-268">Scene</text></g>
+    <g data-t style="--t:1.1s"><rect x="208" y="-22" width="44" height="44" class="box" stroke="var(--accent)"/><text x="230" y="-34" text-anchor="middle">Body</text></g>
+    <g data-t style="--t:1.2s"><rect x="-252" y="-22" width="44" height="44" class="box"/><text x="-230" y="50" text-anchor="middle">TelemetrySink</text></g>
+    <g data-t style="--t:1.3s"><rect x="-22" y="208" width="44" height="44" class="box"/><text text-anchor="middle" y="280">EpisodeReader</text></g>
+  </g>
+  <g data-t style="--t:1.6s"><g class="plug">
+    <path d="M870 480 H 990" class="wire hot2" stroke-width="3"/>
+    <circle cx="990" cy="480" r="6" class="orange"/>
+  </g></g>
+  <g class="swapA" data-t style="--t:1.8s">
+    <rect x="1000" y="430" width="440" height="100" rx="8" class="hot"/>
+    <text x="1024" y="470" class="big">Real FANUC LR Mate 200iC</text>
+    <text x="1024" y="502" class="dim">TOUCH2 registers · two webcams · suction cup</text>
+  </g>
+  <g class="swapB" data-t style="--t:2s">
+    <rect x="1000" y="580" width="440" height="100" rx="8" class="hot"/>
+    <text x="1024" y="620" class="big">Isaac Sim on Antioch GPUs</text>
+    <text x="1024" y="652" class="dim">same cell, CAD bricks, camera model</text>
+  </g>
+  <text x="1024" y="730" class="dim" data-t style="--t:2.2s">+ fake arm for every test</text>
+  <text x="90" y="830" class="cap" data-t style="--t:2.4s">Imports point inward, and a test enforces it. Only the Body plugged in changes.</text>
+</svg>
+</section>
+
+<!-- 3. Logging to Alloy and Cloudflare -->
+<section class="scene">
+<svg viewBox="0 0 1600 900">
+  <text x="90" y="90" class="kicker">DATA FLOW</text>
+  <text x="90" y="145" class="title">Every attempt, sim or real, goes to Alloy and Cloudflare</text>
+  <g data-t style="--t:.2s">
+    <rect x="90" y="400" width="220" height="110" rx="8" class="box"/>
+    <text x="112" y="445" class="big">attempt</text>
+    <text x="112" y="478" class="dim">source = robot | sim</text>
+  </g>
+  <path id="p31" d="M310 455 H 470" class="wire draw" style="--t:.5s"/>
+  <g data-t style="--t:.7s">
+    <rect x="470" y="330" width="290" height="250" rx="8" class="box"/>
+    <text x="492" y="368" class="dim">bundle</text>
+    <text x="492" y="410">episode.json</text>
+    <text x="492" y="445">episode.mcap</text>
+    <text x="492" y="480">images/*.jpg</text>
+    <text x="492" y="515" class="orange">manifest.json</text>
+    <text x="492" y="555" class="dim" style="font-size:13px">moves · pictures · label · policy</text>
+  </g>
+  <path id="p32" d="M760 420 C 860 420 860 260 960 260" class="wire hot2 draw" style="--t:1.2s"/>
+  <path id="p33" d="M760 490 C 860 490 860 650 960 650" class="wire draw" style="--t:1.4s"/>
+  <g data-t style="--t:1.6s">
+    <rect x="960" y="190" width="520" height="140" rx="8" class="hot"/>
+    <text x="984" y="236" class="big">Alloy</text>
+    <text x="984" y="270">one replayable MCAP mission per attempt</text>
+    <text x="984" y="302" class="dim">filter by policy · level · outcome · cause</text>
+  </g>
+  <g data-t style="--t:1.8s">
+    <rect x="960" y="580" width="520" height="140" rx="8" class="box" stroke="var(--accent)"/>
+    <text x="984" y="626" class="big">Cloudflare R2</text>
+    <text x="984" y="660">raw/&lt;source&gt;/&lt;date&gt;/&lt;episode_id&gt;/</text>
+    <text x="984" y="692" class="dim">the source of truth · append only</text>
+  </g>
+  <circle r="7" class="orange"><animateMotion dur="2.4s" repeatCount="indefinite" begin="indefinite"><mpath href="#p32"/></animateMotion></circle>
+  <circle r="7" fill="var(--text)"><animateMotion dur="2.4s" repeatCount="indefinite" begin="indefinite"><mpath href="#p33"/></animateMotion></circle>
+  <text x="90" y="830" class="cap" data-t style="--t:2.2s">Real attempts and simulated attempts share one bundle shape, so every tool reads both.</text>
+</svg>
+</section>
+
+<!-- 4. Cloudflare Workers AI and Iceberg -->
+<section class="scene">
+<svg viewBox="0 0 1600 900">
+  <text x="90" y="90" class="kicker">CLOUDFLARE</text>
+  <text x="90" y="145" class="title">A Worker and Workers AI turn each run into tables</text>
+  <g data-t style="--t:.2s"><rect x="90" y="400" width="200" height="100" rx="8" class="box"/><text x="112" y="445" class="big">R2 bundle</text><text x="112" y="476" class="dim">manifest lands</text></g>
+  <path id="p41" d="M290 450 H 400" class="wire draw" style="--t:.4s"/>
+  <g data-t style="--t:.6s"><rect x="400" y="400" width="200" height="100" rx="8" class="box" stroke="var(--accent)"/><text x="422" y="445" class="big">Worker</text><text x="422" y="476" class="dim">parse · fan out</text></g>
+  <path d="M500 400 V 290" class="wire hot2 draw" style="--t:.9s"/>
+  <g data-t style="--t:1.1s">
+    <rect x="360" y="170" width="520" height="120" rx="8" class="hot"/>
+    <text x="384" y="212" class="big">Workers AI</text>
+    <text x="384" y="244">reads the after picture of a failed attempt</text>
+    <text x="384" y="272" class="dim">suggested_cause from a fixed list · confidence</text>
+  </g>
+  <path id="p42" d="M600 450 H 720" class="wire draw" style="--t:1.3s"/>
+  <g data-t style="--t:1.5s"><rect x="720" y="400" width="200" height="100" rx="8" class="box"/><text x="742" y="445" class="big">Streams</text><text x="742" y="476" class="dim">pipelines → sinks</text></g>
+  <path d="M920 450 C 980 450 980 330 1040 330" class="wire draw" style="--t:1.7s"/>
+  <path d="M920 450 C 980 450 980 430 1040 430" class="wire draw" style="--t:1.75s"/>
+  <path d="M920 450 C 980 450 980 530 1040 530" class="wire draw" style="--t:1.8s"/>
+  <path d="M920 450 C 980 450 980 630 1040 630" class="wire hot2 draw" style="--t:1.85s"/>
+  <text x="1040" y="250" class="dim" data-t style="--t:1.9s">Iceberg tables · R2 Data Catalog · SQL</text>
+  <g data-t style="--t:2s"><rect x="1040" y="300" width="400" height="60" rx="8" class="box"/><text x="1064" y="337">robot.episodes</text><text x="1300" y="337" class="dim">attempt</text></g>
+  <g data-t style="--t:2.1s"><rect x="1040" y="400" width="400" height="60" rx="8" class="box"/><text x="1064" y="437">robot.frames</text><text x="1300" y="437" class="dim">move</text></g>
+  <g data-t style="--t:2.2s"><rect x="1040" y="500" width="400" height="60" rx="8" class="box"/><text x="1064" y="537">robot.labels</text><text x="1300" y="537" class="dim">outcome</text></g>
+  <g data-t style="--t:2.3s"><rect x="1040" y="600" width="400" height="60" rx="8" class="hot"/><text x="1064" y="637">robot.reviews</text><text x="1300" y="637" class="dim">AI's cause</text></g>
+  <circle r="6" class="orange"><animateMotion dur="1.8s" repeatCount="indefinite" begin="indefinite" path="M290 450 H 920"/></circle>
+  <text x="90" y="830" class="cap" data-t style="--t:2.6s">Every attempt is a row in SQL within seconds, with an AI's first guess at why it failed.</text>
+</svg>
+</section>
+
+<!-- 5. Agents close the loop -->
+<section class="scene">
+<svg viewBox="0 0 1600 900">
+  <text x="90" y="90" class="kicker">THE LOOP</text>
+  <text x="90" y="145" class="title">Agents read the tables, fix the right thing, and go again</text>
+  <path id="loop" d="M800 230 C 1120 230 1240 360 1240 500 C 1240 660 1080 760 800 760 C 520 760 360 660 360 500 C 360 360 480 230 800 230 Z" class="wire" data-t style="--t:.2s" stroke-dasharray="6 8"/>
+  <g data-t style="--t:.4s"><rect x="660" y="190" width="280" height="80" rx="8" class="box" stroke="var(--accent)"/><text x="684" y="226" class="big">Iceberg tables</text><text x="684" y="254" class="dim">+ Alloy missions</text></g>
+  <g data-t style="--t:.8s"><rect x="1110" y="400" width="300" height="100" rx="8" class="hot"/><text x="1134" y="440" class="big">Agents triage</text><text x="1134" y="472" class="dim">query · cluster · explain</text></g>
+  <g data-t style="--t:1.2s">
+    <rect x="660" y="720" width="280" height="80" rx="8" class="box"/><text x="684" y="756" class="big">Publish</text><text x="684" y="784" class="dim">draft PR · policies/vN.json</text>
+  </g>
+  <g data-t style="--t:1.6s"><rect x="190" y="400" width="300" height="100" rx="8" class="box"/><text x="214" y="440" class="big">Run again</text><text x="214" y="472" class="dim">Antioch batch · real arm</text></g>
+  <g data-t style="--t:2s">
+    <rect x="610" y="420" width="380" height="44" rx="22" class="box"/><text x="800" y="448" text-anchor="middle">sim change · the camera model</text>
+  </g>
+  <g data-t style="--t:2.2s">
+    <rect x="610" y="476" width="380" height="44" rx="22" class="box"/><text x="800" y="504" text-anchor="middle">code change · the plan, the guard</text>
+  </g>
+  <g data-t style="--t:2.4s">
+    <rect x="610" y="532" width="380" height="44" rx="22" class="box"/><text x="800" y="560" text-anchor="middle">environment change · calibration</text>
+  </g>
+  <g data-t style="--t:2.6s">
+    <rect x="610" y="588" width="380" height="44" rx="22" class="hot"/><text x="800" y="616" text-anchor="middle" class="orange">new policy · train on the attempts</text>
+  </g>
+  <circle r="9" class="orange"><animateMotion dur="6s" repeatCount="indefinite" begin="indefinite"><mpath href="#loop"/></animateMotion></circle>
+  <text x="90" y="860" class="cap" data-t style="--t:3s">Each failure is sorted into what changes next: the sim, the code, the cell, or the policy.</text>
+</svg>
+</section>
+
+<!-- 6. Results -->
+<section class="scene">
+<svg viewBox="0 0 1600 900">
+  <text x="90" y="90" class="kicker">RESULTS</text>
+  <text x="90" y="145" class="title">Towers start to stand</text>
+  <text x="90" y="210" class="dim">SIM · full four-brick towers by policy · seed 7 · no exploration</text>
+  <line x1="90" y1="700" x2="800" y2="700" stroke="var(--line)" stroke-width="2"/>
+  <g font-size="14">
+    <rect class="bar" style="--t:.3s" x="110" y="698" width="60" height="2" fill="var(--line)"/><text x="140" y="730" text-anchor="middle" class="dim">v0</text><text x="140" y="685" text-anchor="middle" class="dim">0%</text>
+    <rect class="bar" style="--t:.4s" x="200" y="698" width="60" height="2" fill="var(--line)"/><text x="230" y="730" text-anchor="middle" class="dim">v1</text>
+    <rect class="bar" style="--t:.5s" x="290" y="698" width="60" height="2" fill="var(--line)"/><text x="320" y="730" text-anchor="middle" class="dim">v2</text>
+    <rect class="bar" style="--t:.6s" x="380" y="680" width="60" height="20" fill="#a14a2c"/><text x="410" y="730" text-anchor="middle" class="dim">v3</text><text x="410" y="668" text-anchor="middle" class="dim">3%</text>
+    <rect class="bar" style="--t:.7s" x="470" y="680" width="60" height="20" fill="#a14a2c"/><text x="500" y="730" text-anchor="middle" class="dim">v5</text>
+    <rect class="bar" style="--t:.8s" x="560" y="550" width="60" height="150" fill="#d2582f"/><text x="590" y="730" text-anchor="middle" class="dim">v9</text><text x="590" y="538" text-anchor="middle">25%</text>
+    <rect class="bar" style="--t:.9s" x="650" y="440" width="60" height="260" fill="var(--accent)"/><text x="680" y="730" text-anchor="middle" class="dim">v10</text><text x="680" y="428" text-anchor="middle" class="orange" style="font-size:22px">43%</text>
+  </g>
+  <g data-t style="--t:1.4s">
+    <text x="930" y="210" class="dim">REAL ARM · camera error to the brick</text>
+    <text x="930" y="290" class="title" style="font-size:64px">10.7 → 0.9 mm</text>
+    <text x="930" y="330" class="dim">median before calibration · replay after</text>
+  </g>
+  <g data-t style="--t:1.9s">
+    <text x="930" y="430" class="dim">REAL ARM · full towers</text>
+    <text x="930" y="500" class="title" style="font-size:52px">v0: 0 of 5</text>
+    <text x="930" y="565" class="title orange" style="font-size:52px">v12: 3 of 8</text>
+    <text x="930" y="605" class="dim">v12 is trained on real attempts · every attempt is a row in robot.episodes</text>
+  </g>
+  <text x="90" y="830" class="cap" data-t style="--t:2.4s">Same loop, same code: the sim learns fast, and the real arm learns from its own attempts.</text>
+</svg>
+</section>
+
+<!-- 7. What was hard -->
+<section class="scene">
+<svg viewBox="0 0 1600 900">
+  <text x="90" y="90" class="kicker">WHAT WAS HARD</text>
+  <text x="90" y="145" class="title">Moving between sim and real</text>
+  <path d="M150 400 H 1450" class="wire draw" style="--t:.2s"/>
+  <g data-t style="--t:.5s">
+    <circle cx="300" cy="400" r="12" fill="var(--dim)"/>
+    <text x="180" y="360" class="big">1 · sim-trained</text>
+    <text x="180" y="460">learned to cancel a sim camera</text>
+    <text x="180" y="488">error the real arm didn't have</text>
+  </g>
+  <g data-t style="--t:1s">
+    <circle cx="800" cy="400" r="12" fill="#a14a2c"/>
+    <text x="680" y="360" class="big">2 · hybrid, sim + real</text>
+    <text x="680" y="460">corrections larger than the error</text>
+    <text x="680" y="488">v0 55/60 vs hybrid 2/60 in sim</text>
+  </g>
+  <g data-t style="--t:1.5s">
+    <circle cx="1300" cy="400" r="12" class="orange"/>
+    <text x="1180" y="360" class="big orange">3 · real only</text>
+    <text x="1180" y="460">learns the real arm's own offset</text>
+    <text x="1180" y="488">from its own labelled attempts</text>
+  </g>
+  <g data-t style="--t:2.1s">
+    <rect x="150" y="580" width="1300" height="150" rx="10" class="box"/>
+    <text x="180" y="625" class="big">Real webcams were the hardest part of the day</text>
+    <text x="180" y="663">auto white balance turned the sheet khaki · the arm read as a yellow brick · same-colour bricks merged</text>
+    <text x="180" y="697" class="dim">so the sim's camera error is now fitted to the real arm, not drawn at random</text>
+  </g>
+  <text x="90" y="830" class="cap" data-t style="--t:2.6s">Measure the cell first, then learn from your own attempts, and let the data say when a fix doesn't hold.</text>
+</svg>
+</section>
+
+</div>
+<div class="nav"></div>
+<div class="hint">← → or space · A autoplay</div>
+<script>
+  const scenes = [...document.querySelectorAll('.scene')];
+  const nav = document.querySelector('.nav');
+  let i = 0, auto = null;
+  scenes.forEach((_, k) => { const d = document.createElement('i'); d.onclick = () => show(k); nav.appendChild(d); });
+  function show(k) {
+    i = (k + scenes.length) % scenes.length;
+    scenes.forEach((s, n) => {
+      s.classList.toggle('active', n === i);
+      if (n === i) { const c = s.cloneNode(true); s.replaceWith(c); scenes[n] = c; c.querySelectorAll('animateMotion').forEach(a => a.beginElement()); }
+    });
+    [...nav.children].forEach((d, n) => d.classList.toggle('on', n === i));
+  }
+  addEventListener('keydown', e => {
+    if (['ArrowRight', ' ', 'PageDown'].includes(e.key)) show(i + 1);
+    if (['ArrowLeft', 'PageUp'].includes(e.key)) show(i - 1);
+    if (e.key.toLowerCase() === 'a') { if (auto) { clearInterval(auto); auto = null; } else auto = setInterval(() => show(i + 1), 9000); }
+  });
+  addEventListener('click', e => { if (!e.target.closest('.nav')) show(i + 1); });
+  show(0);
+</script>
+</body>
+</html>
