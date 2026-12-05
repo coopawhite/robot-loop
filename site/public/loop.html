@@ -65,10 +65,11 @@
 <section class="scene">
 <svg viewBox="0 0 1600 900">
   <text x="110" y="150" class="kicker" data-t style="--t:.1s">ALLOY · OPENAI PHYSICAL AI HACKATHON · SYDNEY</text>
+  <text x="110" y="196" class="cap orange" data-t style="--t:.15s">New life for old machines, without expensive sensors.</text>
   <text x="110" y="250" class="title" data-t style="font-size:96px;--t:.2s">robot-loop</text>
-  <text x="110" y="320" class="cap" data-t style="--t:.5s">A 2010 FANUC arm that learns to stack from its own attempts,</text>
-  <text x="110" y="356" class="cap" data-t style="--t:.6s">in Antioch's simulator and on the real arm, with the same code.</text>
-  <text x="110" y="470" class="dim" data-t style="--t:1s">two khaki tall 2×4 at the bottom · two yellow 2×4 on top · suction cup · two webcams</text>
+  <text x="110" y="320" class="cap" data-t style="--t:.5s">A 2010 FANUC arm with two ordinary webcams and a suction cup</text>
+  <text x="110" y="356" class="cap" data-t style="--t:.6s">learns to stack bricks from its own attempts, in sim and for real.</text>
+  <text x="110" y="470" class="dim" data-t style="--t:1s">no force sensor · no depth camera · no new hardware · just software and its own data</text>
   <g transform="translate(1180 700)">
     <rect x="-150" y="0" width="300" height="10" fill="#2c3444"/>
     <rect class="brick" style="--t:1.2s" x="-64" y="-76" width="128" height="76" rx="4" fill="var(--khaki)"/>
@@ -240,14 +241,74 @@
   <g data-t style="--t:1.9s">
     <text x="930" y="420" class="dim">REAL ARM · full towers</text>
     <text x="930" y="480" class="title" style="font-size:44px">v0: 0 of 5 runs</text>
-    <text x="930" y="545" class="title orange" style="font-size:56px">v16: 13 of 28 runs</text>
-    <text x="930" y="585" class="dim">v16 places level 2 in 14 of 15 tries and level 3 in 13 of 15 · 17 real towers today</text>
+    <text x="930" y="545" class="title orange" style="font-size:56px">v16: 16 of 31 runs</text>
+    <text x="930" y="585" class="dim">20 real towers today · the next slide shows every v16 run</text>
   </g>
   <g data-t style="--t:2.2s">
-    <text x="930" y="660" class="big">3,728 sim attempts in 34 batches</text>
-    <text x="930" y="694" class="big">240 real attempts in 48 runs</text>
+    <text x="930" y="660" class="big">4,424 sim attempts in 41 batches</text>
+    <text x="930" y="694" class="big">267 real attempts in 49 runs</text>
   </g>
   <text x="90" y="830" class="cap" data-t style="--t:2.4s">Same loop, same code: the sim learns fast, and the real arm learns from its own attempts.</text>
+</svg>
+</section>
+
+<!-- 6b. v16 on the real arm -->
+<section class="scene">
+<svg viewBox="0 0 1600 900">
+  <text x="90" y="90" class="kicker">REAL ARM · POLICY v16 · TRAINED ON ITS OWN ATTEMPTS</text>
+  <text x="90" y="145" class="title">v16 builds the tower again and again</text>
+  <text x="110" y="270" class="dim">every v16 stack run in order · tall orange = full four-brick tower</text>
+  <g>
+    <rect class="brick" style="--t:0.40s" x="110" y="384" width="36" height="36" rx="4" fill="#2c3444"/>
+    <rect class="brick" style="--t:0.48s" x="154" y="384" width="36" height="36" rx="4" fill="#2c3444"/>
+    <rect class="brick" style="--t:0.56s" x="198" y="384" width="36" height="36" rx="4" fill="#2c3444"/>
+    <rect class="brick" style="--t:0.64s" x="242" y="384" width="36" height="36" rx="4" fill="#2c3444"/>
+    <rect class="brick" style="--t:0.72s" x="286" y="384" width="36" height="36" rx="4" fill="#2c3444"/>
+    <rect class="brick" style="--t:0.80s" x="330" y="384" width="36" height="36" rx="4" fill="#2c3444"/>
+    <rect class="brick" style="--t:0.88s" x="374" y="384" width="36" height="36" rx="4" fill="#2c3444"/>
+    <rect class="brick" style="--t:0.96s" x="418" y="384" width="36" height="36" rx="4" fill="#2c3444"/>
+    <rect class="brick" style="--t:1.04s" x="462" y="384" width="36" height="36" rx="4" fill="#2c3444"/>
+    <rect class="brick" style="--t:1.12s" x="506" y="384" width="36" height="36" rx="4" fill="#2c3444"/>
+    <rect class="brick" style="--t:1.20s" x="550" y="384" width="36" height="36" rx="4" fill="#2c3444"/>
+    <rect class="brick" style="--t:1.28s" x="594" y="384" width="36" height="36" rx="4" fill="#2c3444"/>
+    <rect class="brick" style="--t:1.36s" x="638" y="300" width="36" height="120" rx="4" fill="var(--accent)"/>
+    <rect class="brick" style="--t:1.44s" x="682" y="300" width="36" height="120" rx="4" fill="var(--accent)"/>
+    <rect class="brick" style="--t:1.52s" x="726" y="300" width="36" height="120" rx="4" fill="var(--accent)"/>
+    <rect class="brick" style="--t:1.60s" x="770" y="300" width="36" height="120" rx="4" fill="var(--accent)"/>
+    <rect class="brick" style="--t:1.68s" x="814" y="384" width="36" height="36" rx="4" fill="#2c3444"/>
+    <rect class="brick" style="--t:1.76s" x="858" y="384" width="36" height="36" rx="4" fill="#2c3444"/>
+    <rect class="brick" style="--t:1.84s" x="902" y="300" width="36" height="120" rx="4" fill="var(--accent)"/>
+    <rect class="brick" style="--t:1.92s" x="946" y="300" width="36" height="120" rx="4" fill="var(--accent)"/>
+    <rect class="brick" style="--t:2.00s" x="990" y="300" width="36" height="120" rx="4" fill="var(--accent)"/>
+    <rect class="brick" style="--t:2.08s" x="1034" y="300" width="36" height="120" rx="4" fill="var(--accent)"/>
+    <rect class="brick" style="--t:2.16s" x="1078" y="300" width="36" height="120" rx="4" fill="var(--accent)"/>
+    <rect class="brick" style="--t:2.24s" x="1122" y="384" width="36" height="36" rx="4" fill="#2c3444"/>
+    <rect class="brick" style="--t:2.32s" x="1166" y="300" width="36" height="120" rx="4" fill="var(--accent)"/>
+    <rect class="brick" style="--t:2.40s" x="1210" y="300" width="36" height="120" rx="4" fill="var(--accent)"/>
+    <rect class="brick" style="--t:2.48s" x="1254" y="300" width="36" height="120" rx="4" fill="var(--accent)"/>
+    <rect class="brick" style="--t:2.56s" x="1298" y="300" width="36" height="120" rx="4" fill="var(--accent)"/>
+    <rect class="brick" style="--t:2.64s" x="1342" y="300" width="36" height="120" rx="4" fill="var(--accent)"/>
+    <rect class="brick" style="--t:2.72s" x="1386" y="300" width="36" height="120" rx="4" fill="var(--accent)"/>
+    <rect class="brick" style="--t:2.80s" x="1430" y="300" width="36" height="120" rx="4" fill="var(--accent)"/>
+  </g>
+  <text x="110" y="460" class="dim">17:41</text>
+  <text x="1430" y="460" class="dim" text-anchor="end">19:31 Sydney</text>
+  <path d="M638 480 H 1474" class="wire hot2 draw" style="--t:3s"/>
+  <text x="640" y="508" class="orange" data-t style="--t:3.2s">from 18:16: 16 towers in 19 runs · the last 7 in a row</text>
+  <g data-t style="--t:3.6s">
+    <text x="110" y="640" class="title" style="font-size:88px">16</text>
+    <text x="110" y="690" class="dim">towers in 31 runs</text>
+  </g>
+  <g data-t style="--t:3.8s">
+    <text x="450" y="640" class="title" style="font-size:88px">117/165</text>
+    <text x="450" y="690" class="dim">steps placed</text>
+  </g>
+  <g data-t style="--t:4s">
+    <text x="900" y="600" class="big">level 2 placed 17 of 18</text>
+    <text x="900" y="640" class="big">level 3 placed 16 of 18</text>
+    <text x="900" y="690" class="dim">most misses are lost controller handshakes at level 0</text>
+  </g>
+  <text x="90" y="830" class="cap" data-t style="--t:4.4s">v0 built no towers in 5 runs. v16 learned the real arm's own offsets from its own data.</text>
 </svg>
 </section>
 
@@ -273,7 +334,7 @@
     <circle cx="1300" cy="400" r="12" class="orange"/>
     <text x="1180" y="360" class="big orange">3 · real only</text>
     <text x="1180" y="460">learns the real arm's own offset</text>
-    <text x="1180" y="488">v16 builds 13 towers in 28 runs</text>
+    <text x="1180" y="488">v16: 16 towers in 31 runs</text>
   </g>
   <g data-t style="--t:2.1s">
     <rect x="150" y="580" width="1300" height="150" rx="10" class="box"/>
