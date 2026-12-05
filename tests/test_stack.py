@@ -241,12 +241,14 @@ class WorldBody:
     """The pretend table without the pretend controller: every move arrives."""
 
     def __init__(self, world):
-        self.world = world
+        self.world, self.events = world, []
 
     def look(self):
+        self.events.append("look")
         return self.world.seen()
 
     def move(self, x, y, height, cup, angle):
+        self.events.append((x, y, height, cup, angle))
         self.world.arrived(x, y, height, cup)
         return "arrived"
 
@@ -258,6 +260,30 @@ class WorldBody:
 
     def images(self):
         return {}
+
+
+@pytest.mark.parametrize(
+    ("park", "last"),
+    [(None, (-200, 440, 230, CUP_OFF, 0)), ((100, 190, 50, 10), (100, 190, 230, CUP_OFF, 10)),
+     ((100, 190, 280, 10), (100, 190, 280, CUP_OFF, 10))],
+)
+def test_plan_ends_at_the_park_no_lower_than_the_carry_height(park, last):
+    moves = plan(brick(YELLOW, 0, 280, 38.4), Target(-200, 440, surface=153.6), 38.4, Correction(), Correction(), 50, 230,
+                 park=park)
+    assert moves[-1] == last and moves[-2 if park else -1][:2] == (-200, 440)
+
+
+def test_a_stack_run_parks_the_cup_before_every_look_after_a_step():
+    rng = random.Random(4)
+    world = World(blocks=[], rng=rng)
+    cal = calibration.load(FAKE_CALIBRATION)
+    world.scatter(cal.targets, rng)
+    body = WorldBody(world)
+    eps = run_cycles(body, Policy(0), stack.Tower(stack.ORDER, cal.stack, cal.targets, KINDS), 1, "fake",
+                     lambda t: None, rng, lambda _: False, say=lambda _: None, park=cal.park)
+    before_looks = [body.events[i - 1] for i, e in enumerate(body.events) if e == "look" and i > 0]
+    assert len(eps) == 8 and len(before_looks) == 2 * len(eps) - 1
+    assert all(m == "look" or m[:2] == cal.park[:2] for m in before_looks)
 
 
 def test_stack_runs_explore_at_most_2_mm_where_a_brick_goes_onto_studs():

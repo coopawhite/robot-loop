@@ -17,7 +17,14 @@ def now() -> str:
 
 
 def moves_for(
-    policy: Policy, block: Block, target: Target, pick: Correction, height: float, level: int, others: list[Block]
+    policy: Policy,
+    block: Block,
+    target: Target,
+    pick: Correction,
+    height: float,
+    level: int,
+    others: list[Block],
+    park: tuple[float, float, float, float] | None = None,
 ) -> list[tuple]:
     return plan(
         block,
@@ -28,6 +35,7 @@ def moves_for(
         policy.hover_mm,
         carry_height(block, others, target.surface, height),
         policy.seat_mm,
+        park,
     )
 
 
@@ -40,12 +48,13 @@ def planned(
     height: float | None = None,
     level: int = 0,
     others: tuple[Block, ...] = (),
+    park: tuple[float, float, float, float] | None = None,
 ) -> tuple[Correction, list[tuple]]:
     """The pick correction and moves `attempt` will use, found by replaying its random draw on a copy of the generator."""
     probe = random.Random()
     probe.setstate(rng.getstate())
     c = explore(policy.correction(block), explore_mm, probe)
-    return c, moves_for(policy, block, target, c, block.top if height is None else height, level, list(others))
+    return c, moves_for(policy, block, target, c, block.top if height is None else height, level, list(others), park)
 
 
 def attempt(
@@ -63,8 +72,10 @@ def attempt(
     level: int = 0,
     task: str = "place",
     stack_id: str = "",
+    park: tuple[float, float, float, float] | None = None,
 ) -> Episode:
-    """`height` is the block's body height, which is its top when it stands on the plate."""
+    """`height` is the block's body height, which is its top when it stands on the plate; `park` is where the cup
+    waits, clear of the cameras, while they judge the place."""
     rng = rng or random.Random()
     height = block.top if height is None else height
     started = now()
@@ -72,7 +83,7 @@ def attempt(
     place = policy.place(block.kind, level)
     before = body.snapshot()
     moves, outcome = [], None
-    for step in moves_for(policy, block, target, correction, height, level, list(others)):
+    for step in moves_for(policy, block, target, correction, height, level, list(others), park):
         sent_at = now()
         answer = body.move(*step)
         moves.append({"to": [round(v, 2) for v in step], "answer": answer, "sent_at": sent_at, "done_at": now(),

@@ -74,7 +74,8 @@ def main():
                     local.append_rows(rows, [t.episode])
 
                 body.scatter(tower.free, rng)
-                done = run_cycles(body, policy, tower, n, "fake", publish, rng, scatter, explore_mm, f"{batch}-{suite}")
+                done = run_cycles(body, policy, tower, n, "fake", publish, rng, scatter, explore_mm, f"{batch}-{suite}",
+                                  park=cal.park)
             else:
                 done = run_batch(body, policy, n, rng, explore_mm, sink, "fake",
                                  keep=lambda ep, rows=rows: local.append_rows(rows, [ep]), batch_id=f"{batch}-{suite}")
