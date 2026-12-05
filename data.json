@@ -1,12 +1,12 @@
 {
   "health": "ok",
-  "last_attempt": "2026-12-05T04:02:45Z",
-  "last_success": "2026-12-05T04:03:00Z",
+  "last_attempt": "2026-12-05T04:03:13Z",
+  "last_success": "2026-12-05T04:03:27Z",
   "error": null,
   "data": {
     "repo": "coopawhite/robot-loop",
-    "main_sha": "c9950c16b2048515cc0dc9ed232f5ff7b97f6e9f",
-    "collected_at": "2026-12-05T04:03:00Z",
+    "main_sha": "06c50dd703407da67a23f8ef725d646e38315d5c",
+    "collected_at": "2026-12-05T04:03:27Z",
     "issues": [
       {
         "number": 90,
@@ -648,6 +648,37 @@
     ],
     "pulls": [
       {
+        "number": 141,
+        "title": "docs: the arm laptop hands its attempts to Paul as telemetry.zip, and Paul publishes and trains",
+        "kind": "PR",
+        "url": "https://github.com/coopawhite/robot-loop/pull/141",
+        "author": "coopawhite",
+        "assignees": [],
+        "labels": [],
+        "state": "open",
+        "created_at": "2026-12-05T04:03:10Z",
+        "updated_at": "2026-12-05T04:03:12Z",
+        "closed_at": null,
+        "merged_at": null,
+        "summary": "The arm skills hand the arm laptop's attempts to Paul as `telemetry.zip`, because the laptop has no R2 keys. - \"After the run\" in `arm-manual-test` and `arm-loop-test` is numbered PowerShell lines. The laptop zips `runs\\robot\\telemetry` with `python -m zipfile -c telemetry.zip runs\\robot\\telemetry` and sends the zip to Paul. Until Paul uploads it, `report --from local --root runs/robot/telemetry` reads the results. -…",
+        "references": [
+          140
+        ],
+        "requested_mentions": [],
+        "files": [
+          ".agents/skills/arm-loop-test/SKILL.md",
+          ".agents/skills/arm-manual-test/SKILL.md",
+          "docs/specs/pipeline.md"
+        ],
+        "files_complete": true,
+        "mergeability": "mergeable",
+        "mergeable_state": "unstable",
+        "draft": false,
+        "head": "docs/arm-telemetry-handoff",
+        "base": "main",
+        "head_sha": "18af3cf3115af2d78035b52aa3fbef3a35e0d1b8"
+      },
+      {
         "number": 139,
         "title": "fix(stack): aim each level above 0 at the brick below as seen",
         "kind": "PR",
@@ -1155,8 +1186,8 @@
           "vendor/lr_mate_starter/event_2026-12-05/arm_log_midday/realarm_runs/README.md"
         ],
         "files_complete": true,
-        "mergeability": "conflicting",
-        "mergeable_state": "dirty",
+        "mergeability": "unknown",
+        "mergeable_state": "unknown",
         "draft": true,
         "head": "data/arm-log-2026-12-05",
         "base": "main",
@@ -1222,8 +1253,8 @@
           "vendor/lr_mate_starter/event_2026-12-05/buildloop/tests/test_buildloop_perception.py"
         ],
         "files_complete": true,
-        "mergeability": "mergeable",
-        "mergeable_state": "clean",
+        "mergeability": "unknown",
+        "mergeable_state": "unknown",
         "draft": true,
         "head": "feat/buildloop-kit",
         "base": "main",
@@ -1265,8 +1296,8 @@
           "tests/test_reliability.py"
         ],
         "files_complete": true,
-        "mergeability": "conflicting",
-        "mergeable_state": "dirty",
+        "mergeability": "unknown",
+        "mergeable_state": "unknown",
         "draft": true,
         "head": "micah/issue-42-reliability-dashboard",
         "base": "main",
@@ -1309,8 +1340,8 @@
           "tests/test_stack.py"
         ],
         "files_complete": true,
-        "mergeability": "conflicting",
-        "mergeable_state": "dirty",
+        "mergeability": "unknown",
+        "mergeable_state": "unknown",
         "draft": true,
         "head": "fix/stack-aim-park",
         "base": "main",
@@ -1369,8 +1400,8 @@
           "tests/test_stack.py"
         ],
         "files_complete": true,
-        "mergeability": "conflicting",
-        "mergeable_state": "dirty",
+        "mergeability": "unknown",
+        "mergeable_state": "unknown",
         "draft": true,
         "head": "feat/camera-correction-loop",
         "base": "main",
@@ -1406,8 +1437,8 @@
           "vendor/lr_mate_starter/python/robot_client.py"
         ],
         "files_complete": true,
-        "mergeability": "conflicting",
-        "mergeable_state": "dirty",
+        "mergeability": "unknown",
+        "mergeable_state": "unknown",
         "draft": true,
         "head": "fix/read-back-target-registers",
         "base": "main",
@@ -5334,6 +5365,13 @@
     "comment_count": 357,
     "activity": [
       {
+        "kind": "PR opened",
+        "author": "coopawhite",
+        "timestamp": "2026-12-05T04:03:10Z",
+        "summary": "#141 docs: the arm laptop hands its attempts to Paul as telemetry.zip, and Paul publishes and trains",
+        "url": "https://github.com/coopawhite/robot-loop/pull/141"
+      },
+      {
         "kind": "Issue/PR comment",
         "author": "SamualAllan",
         "timestamp": "2026-12-05T04:02:35Z",
@@ -6025,13 +6063,6 @@
         "timestamp": "2026-12-05T03:23:06Z",
         "summary": "Latest origin/main already contains the exact one-line Camera monkeypatch at tests/test_alloy.py:329, merged in #103 as f8feb9b114ed368759be93a6a2edff10b7bf2bf6. I discovered this in the isolated worktree before making changes; I am verifying the already-fixed targeted test offline and will post results here. PR #98 can incorporate that upstream commit rather than require a duplicate repair PR.",
         "url": "https://github.com/coopawhite/robot-loop/issues/99#issuecomment-7431017290"
-      },
-      {
-        "kind": "Issue/PR comment",
-        "author": "coopawhite",
-        "timestamp": "2026-12-05T03:23:04Z",
-        "summary": "**Re-check at 272a5c0: approved.** `--dry-run` builds every recording and uploads nothing. The rebuilt MCAP is asserted equal to the written one, and the domain returns only the MCAP. Merge it, then ask Micah on #17 to run the dry run first and then the real backfill.",
-        "url": "https://github.com/coopawhite/robot-loop/pull/110#issuecomment-7431016729"
       }
     ],
     "overlaps": [
