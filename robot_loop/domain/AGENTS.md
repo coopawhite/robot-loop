@@ -4,7 +4,8 @@ The rules of the pick-and-place loop as plain data and pure functions. Nothing h
 
 - `model.py` holds the data: block kinds, blocks, targets, corrections, attempts (`Episode`), labels and reviews, as frozen dataclasses.
 - `moves.py` plans the seven moves of one attempt, and `judge.py` decides its outcome from what the cameras see afterwards.
-- `stack.py` picks the next block for a stack or unstack run, finds the tower's surface under it, and counts the stack rate.
+- `stack.py` picks the next block for a stack or unstack run, finds the tower's surface under it, counts the stack rate, and says whether a candidate version `beats` the current one.
+- `planner.py` holds the coarse VLA's prompts, and checks its answers: a tower order the bricks allow, and a next brick the stack rules would take.
 - `policy.py` holds the pick correction per block kind, with an optional slope over where the block is seen, and the place correction per kind and level. `learn.py` trains the next one per kind. `foundation.py` fits one camera correction for every kind and one place correction for every level, and a kind or level with too few attempts of its own uses it. `labels.py` holds the append-only label rules.
 - `bandit.py` turns one stack step into a bandit episode: what the network policy sees, how its action becomes bounded corrections, and the reward. Its tests are in `tests/test_bandit.py`.
 - `cell.py` checks the cell before a stack or unstack run's first move, and returns each problem as a plain sentence. Its `layout` draws a sim run's start layout: the free spots, jittered around them, or anywhere clear inside the sheet and the limit box, testing each brick's turned footprint against the areas and, by the separating axis test, against the others.
@@ -20,6 +21,6 @@ The rules of the pick-and-place loop as plain data and pure functions. Nothing h
 
 - Import only the standard library, `robot_loop.domain` and pure helpers such as `mcap`. `tests/test_architecture.py` enforces this.
 - Functions take values and return values. They never read the clock, the network, files or environment variables.
-- Every rule has a test in `tests/`, in `test_domain.py` or `test_stack.py`.
+- Every rule has a test in `tests/`, in `test_domain.py`, `test_stack.py` or `test_planner.py`.
 
 `sorting.py` assigns four brick destinations and checks colour, complete CAD footprint, inventory and plate height in the final scene.

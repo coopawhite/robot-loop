@@ -16,8 +16,8 @@ The code is one package, `robot_loop/`, in the ports-and-adapters layers of the 
 |---|---|---|
 | `robot_loop/domain/` | The rules: blocks, attempts, labels, the move plan, the judge, the policy and learner, bundle layouts | The standard library, the domain, and pure helpers such as `mcap` |
 | `robot_loop/application/` | The loops: one attempt, a batch, a run on the arm, publishing | The domain and the ports |
-| `robot_loop/ports.py` | What the application needs from outside: `Body`, `Scene`, `TelemetrySink`, `EpisodeReader` | The domain |
-| `robot_loop/adapters/` | One module or folder per outside thing: `robot/`, `isaac/`, `fake/`, `r2.py`, `local.py`, `bundles.py`, `basin.py`, `antioch.py` | The domain, the ports, other adapters and that thing's library |
+| `robot_loop/ports.py` | What the application needs from outside: `Body`, `Scene`, `VisionModel`, `TelemetrySink`, `EpisodeReader` | The domain |
+| `robot_loop/adapters/` | One module or folder per outside thing: `robot/`, `isaac/`, `fake/`, `r2.py`, `local.py`, `bundles.py`, `basin.py`, `antioch.py`, `vla.py` | The domain, the ports, other adapters and that thing's library |
 | `robot_loop/cmd/` | Command-line entry points that wire adapters into the application | Anything |
 | `sim/` | Antioch scenarios, which are entry points like `cmd/` | Anything |
 | `pipeline/` | The Cloudflare Worker and the table schemas, in TypeScript | Its own packages |
@@ -111,6 +111,18 @@ It prints the stack rate for each policy version as it learns. Add `--foundation
 ```bash
 uv run python -m robot_loop.cmd.look_eval --scenes 20 --noise 3
 ```
+
+### The closed loop
+
+Anyone may run it. Each round explores, trains a candidate, evaluates both versions from the same prescribed scenes and keeps the candidate only when it beats the current version (`docs/specs/planner.md`). Every candidate keeps its own version in `outputs/improve-PLANNER/candidates/`, and the kept ones are also in `outputs/improve-PLANNER/policies/`. On the pretend arm, with `fake_robot.py` running:
+
+```bash
+uv run python -m robot_loop.cmd.improve --rounds 3 --camera-error real
+uv run python -m robot_loop.cmd.improve --rounds 3 --planner claude --instruction "two tall khaki bricks, then two yellow"
+scripts/improve_parallel.sh 3
+```
+
+`--planner claude` or `--planner grok` makes your local CLI, run headless and signed in as you, the task layer: it reads the tower order from the instruction and picks each next brick, and the stack rules check each choice. No API key is needed. `--camera-error real` gives the pretend arm the real arm's camera error, cup offset, grip press and wrist turn (`robot_loop/cmd/AGENTS.md`). `scripts/improve_parallel.sh ROUNDS` runs both planners side by side, `GROK_OPTS` and `CLAUDE_OPTS` adding options for one, each on its own pretend arm on ports 18601 and 18602, with logs in `outputs/improve-claude/` and `outputs/improve-grok/`. In the sim, `lrmate_improve` runs the same rounds with the rule planner; `sim/AGENTS.md` gives its parameters.
 
 ### The local cell
 

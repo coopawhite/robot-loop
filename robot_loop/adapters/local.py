@@ -68,9 +68,9 @@ def latest_policy(folder) -> Path:
     return files[-1]
 
 
-def next_version(folder) -> int:
-    """One more than the highest version of any policy in folder."""
-    return max((int(p.stem[1:]) for p in policy_files(folder)), default=-1) + 1
+def next_version(*folders) -> int:
+    """One more than the highest version of any policy in the folders."""
+    return max((int(p.stem[1:]) for folder in folders for p in policy_files(folder)), default=-1) + 1
 
 
 def save_policy(folder, policy: Policy) -> Path:

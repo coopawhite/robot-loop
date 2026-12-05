@@ -67,6 +67,16 @@ Runs a batch through the simulated body and uploads every step's bundle and the 
 - It keeps each step's pictures in memory as 640 px thumbnails and writes no 1080p files.
 - `policy` is a policy file's path, or a table policy's JSON itself, which `--rows` passes whole, so a candidate that isn't synced still runs.
 
+## 4a. `lrmate_improve`
+
+Runs `rounds` rounds of `robot_loop/application/improve.py` on the body `lrmate_batch` builds, with one hidden camera error for the whole run (`docs/specs/planner.md`).
+
+- Each round explores, trains a candidate from every attempt so far, and evaluates the current version and the candidate with no exploration. Before every cycle it scatters the bricks, varies the light and camera offset and resets the look noise from that cycle's seed, so each version's kth eval cycle starts from the same scene.
+- It keeps the candidate only when `stack.beats` says so. Every candidate takes a fresh version, numbered from the next free version in `policies/`, and is uploaded as `v<N>.json` with whether it was kept.
+- It reports each round's versions and both stack rates.
+- Every round evaluates both versions.
+- The run uploads `bundles.tar.gz` with every step's bundle and the episode rows, as `lrmate_batch` does.
+
 ## 5. `rl_train`
 
 Trains the network policy in `robot_loop/adapters/net_policy.py` on one-step stack episodes from `robot_loop/adapters/isaac/fast.py`, which skip the arm's motion. Each episode picks a random level, stands the bricks below it where the policy itself places the bottom brick, and stands the next brick near a free spot or anywhere on the sheet clear of the stack spot. Every brick above level 0 sits on that base, offset from it only by random jitter with a standard deviation of 1 mm and 1 degree. With `camera=servo`, the default, the cameras see the next brick with a camera error of 8 to 12 mm, pointing within 10 degrees of the mean direction of the measured marker-to-cup bias in `cell/noise_model.json`, plus the per-camera noise. With `camera=look`, they see it with no bias and the noise model's 1.3 mm sheet-to-robot offset as look noise. The policy's pick correction decides whether the cup grips, by the cup-room rule. A gripped brick is set where the grip offset carries it. Within 4.75 mm of the brick below it is seated on that brick; further across it, it is set at the height `SimBody` lets it go and left on the studs. The judge scores the step from what the cameras see.

@@ -45,6 +45,14 @@ class Scene(Body, Protocol):
         ...
 
 
+class VisionModel(Protocol):
+    """A model that reads a prompt and pictures and answers in text: the coarse VLA."""
+
+    def answer(self, prompt: str, images: dict[str, bytes]) -> str:
+        """Raises OSError when the model can't be reached, and ValueError when its reply is not an answer."""
+        ...
+
+
 class TelemetrySink(Protocol):
     def put(self, key: str, body: bytes, content_type: str) -> None: ...
 

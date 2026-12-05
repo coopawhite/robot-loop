@@ -1,11 +1,14 @@
 """A pretend table of the challenge blocks with a suction rule, stacking, and a camera that is off by a hidden amount."""
 
+import json
 import math
 import random
 from collections.abc import Callable
 from dataclasses import dataclass, field, replace
+from pathlib import Path
 
 from robot_loop.adapters import block_file
+from robot_loop.domain.bandit import turn
 from robot_loop.domain.model import Block, BlockKind, Target
 from robot_loop.domain.moves import CUP_GRIP, CUP_LET_GO, CUP_OFF, seats
 from robot_loop.domain.perception import Noise
@@ -18,6 +21,13 @@ CENTRE = (-205.0, 310.0)  # the middle of where random_block puts blocks
 # (vendor/lr_mate_starter/event_2026-12-05/cell/noise_model.json, servo.marker_to_cup_bias).
 MEASURED_BIAS = (-8.0, -6.0)
 MEASURED_SLOPE = ((0.02, 0.02), (-0.015, 0.025))
+NOISE_MODEL = Path(__file__).resolve().parents[3] / "vendor/lr_mate_starter/event_2026-12-05/cell/noise_model.json"
+
+
+def real_cup_error(rng: random.Random, path: Path = NOISE_MODEL) -> tuple[float, float]:
+    """How far the real cup tip sits from where its calibrated offset says, drawn from the fit's uncertainty, in mm."""
+    sigma = json.loads(path.read_text())["real_arm"]["camera_bias_sigma_mm"]
+    return round(rng.gauss(0, sigma["x"]), 2), round(rng.gauss(0, sigma["y"]), 2)
 
 
 def by_kind(kinds: dict[str, BlockKind]) -> dict[str, BlockKind]:
@@ -32,7 +42,10 @@ class World:
     slope: tuple[tuple[float, float], tuple[float, float]] = ((0.0, 0.0), (0.0, 0.0))  # x and y error per mm from CENTRE
     noise_mm: float = 0.5
     held: int | None = None
-    grab: tuple[float, float] = (0.0, 0.0)
+    grab: tuple[float, float] = (0.0, 0.0)  # the held block's centre from the cup tip, in WORLD when gripped
+    grab_angle: float = 0.0  # the wrist's angle when it gripped
+    turns: bool = False  # a held block turns about the cup tip with the wrist, as on the real arm
+    cup: tuple[float, float] = (0.0, 0.0)  # the cup tip from where the body aims it, in WORLD mm at angle 0, turning with the wrist
     rng: random.Random = field(default_factory=lambda: random.Random(0))
     eyes: Callable[[list[Block]], list[Block]] | None = None  # renders the table and runs vision on it
     vision_noise: dict[str, Noise] | None = None  # measured per kind; replaces noise_mm and can miss a block
@@ -95,9 +108,15 @@ class World:
         stud = self.kinds[lower.kind].stud_height
         return replace(block, top=lower.top + stud + height)
 
-    def arrived(self, x: float, y: float, height: float, cup: int) -> None:
+    def arrived(self, x: float, y: float, height: float, cup: int, angle: float = 0.0) -> None:
+        tip = turn(*self.cup, angle)
+        x, y = x + tip[0], y + tip[1]
         if self.held is not None:
-            b = replace(self.blocks[self.held], x=x + self.grab[0], y=y + self.grab[1])
+            spin = angle - self.grab_angle if self.turns else 0.0
+            gx, gy = turn(*self.grab, spin)
+            held = self.blocks[self.held]
+            b = replace(held, x=x + gx, y=y + gy, angle=held.angle + spin)
+            self.grab, self.grab_angle = (gx, gy), angle
             if cup in (CUP_LET_GO, CUP_OFF):
                 b = self.rest(b)
             self.blocks[self.held] = b
@@ -109,7 +128,7 @@ class World:
         for i in self.visible():
             b = self.blocks[i]
             if math.dist((x, y), (b.x, b.y)) <= self.kinds[b.kind].cup_room and b.top - PLUNGER_MM <= height <= b.top + 2:
-                self.held, self.grab = i, (b.x - x, b.y - y)
+                self.held, self.grab, self.grab_angle = i, (b.x - x, b.y - y), angle
                 return
 
     def scatter(self, spots: tuple[Target, ...], rng: random.Random) -> None:

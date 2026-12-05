@@ -8,7 +8,7 @@ One module or folder per outside thing. Each adapter provides a port from `robot
 | `block_file.py` | `blocks.json`, the block facts beside the CAD models, in `vendor/lr_mate_starter/cell_model/blocks/` | none; bodies and vision call it |
 | `isaac/` | The simulated arm in Isaac Sim on Antioch: `body.py` is the `Body`, and with `see()` its `look` runs the real vision on the rendered frames, `cell.py` builds the stage and draws the marker sheet, `kinematics.py` solves the arm, `fast.py` runs one-step stack episodes for `rl_train` and `touch.py` holds the TOUCH program's limits and cup rule | `Scene` |
 | `mujoco/` | The same measured cell in MuJoCo on a laptop: `cell.py` loads the URDF, the four CAD bricks and the two measured cameras, `body.py` is the `Body` for TOUCH moves, the cup rule and `look` with the real arm's camera. A brick within the stud capture seats on the brick below. It uses `isaac/kinematics.py` and `isaac/touch.py` for the arm and the cup rule | `Body` |
-| `fake/` | Alastair's pretend controller for moves (`body.py`), a pretend table of blocks and suction (`world.py`), and pretend webcams (`camera.py`) that draw the marker sheet and bricks from the camera files, for laptop runs and tests | `Scene` |
+| `fake/` | Alastair's pretend controller for moves (`body.py`), a pretend table of blocks and suction (`world.py`), which can carry a held brick turning with the wrist and a cup off the body's calibrated offset, and pretend webcams (`camera.py`) that draw the marker sheet and bricks from the camera files, for laptop runs and tests | `Scene` |
 | `r2.py` | The `robot-loop` bucket in R2 | `TelemetrySink`, and a store for `bundles.py` |
 | `alloy.py` | Alloy Storage, one indexed recording per run or kit session with a `metadata.json` of mission filters. Calls time out after 10 s with at most two attempts and repair interrupted uploads | none |
 | `kit.py` | Alastair's kit folders on disk: run logs, capture sessions with their video, robot read-outs and #37 step folders | none; `import_kit` calls it |
@@ -19,6 +19,7 @@ One module or folder per outside thing. Each adapter provides a port from `robot
 | `openai_llm.py` | OpenAI's Responses API: picks the newest GPT model the key lists and asks it for JSON that follows a schema. Reads `OPENAI_API_KEY` | none; `triage` calls it |
 | `github.py` | git and `gh`: a draft pull request from files on a fresh branch off `origin/main`, made in a throwaway worktree, and issue comments | none; `triage` calls it |
 | `chart.py` | The pitch chart as a PNG: the stack rate per version for each source, and step success per level | none; `report --chart` calls it |
+| `vla.py` | Your local `claude` or `grok` CLI in headless mode, one call per question from an empty folder with no tools, hooks or memory. Calls time out after 60 s for claude and 120 s for grok | `VisionModel` |
 | `net_policy.py` | The network policy in PyTorch, its training step, and loading `policies/v<N>.pt` | none; `local.load_policy` and `sim/rl.py` call it |
 
 ## Vision

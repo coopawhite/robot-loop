@@ -848,6 +848,137 @@ def test_the_calibration_gives_the_grip_press_or_the_default(extra, press):
     assert calibration.from_dict({**d, **extra}).grip_press == press
 
 
+class Picks:
+    """A vision model that names the brick of the wanted kind furthest from the stack spot, or fails."""
+
+    def __init__(self, fail=False):
+        self.fail, self.images = fail, []
+
+    def answer(self, prompt, images):
+        if self.fail:
+            raise OSError("unreachable")
+        self.images.append(sorted(images))
+
+        def xy(text):
+            return float(text.split("x=")[1].split()[0]), float(text.split("y=")[1].split()[0])
+
+        spot = xy(prompt.split("The tower stands at ")[1])
+        placed = prompt.split("Placed so far: ")[1].split(".")[0]
+        order = prompt.split("bottom first: ")[1].split(".")[0].split(", ")
+        wanted = order[0 if placed == "nothing" else len(placed.split(", "))]
+        bricks = [ln for ln in prompt.splitlines() if ln[:1].isdigit() and ln.split(": ")[1].startswith(wanted + " ")]
+        far = max(bricks, key=lambda ln: math.dist(xy(ln), spot))
+        return json.dumps({"block": int(far.split(":")[0]), "reason": "furthest"})
+
+
+@pytest.mark.parametrize("fail", [False, True])
+def test_a_vla_planned_stack_run_builds_the_tower_and_notes_who_chose_each_step(controller, fail):
+    from robot_loop.adapters.fake.body import FakeBody
+    from robot_loop.adapters.fake.world import World
+    from robot_loop.application.plan import vla_choice
+    from robot_loop.application.stack_run import run_cycles
+
+    rng = random.Random(2)
+    body = FakeBody(World(blocks=[], rng=rng), controller)
+    tower = stack.Tower(stack.ORDER, CAL.stack, CAL.targets, block_file.load())
+    body.scatter(tower.free, rng)
+    model = Picks(fail)
+    eps = run_cycles(
+        body, Policy(version=0), tower, 1, "fake", lambda t: None, rng, lambda _: False,
+        say=lambda _: None, choose=vla_choice(model, "build it", tower, say=lambda _: None),
+    )
+    stacked = [ep for ep in eps if ep.task == "stack"]
+    assert stack.stack_rate(eps, 4) == 1.0
+    assert all(ep.note.startswith("planner rule" if fail else "planner vla") for ep in stacked)
+    assert all(ep.note == "" for ep in eps if ep.task == "unstack")
+    assert fail or all(name.startswith("after-") for names in model.images for name in names)
+
+
+OFF = Policy(version=0, default=Correction(dx=40.0, dy=40.0))
+
+
+def prepared_fake(controller):
+    """The pretend arm, and a `prepare` that records each cycle's seed with the first look after it."""
+    from robot_loop.adapters.fake.body import FakeBody
+    from robot_loop.adapters.fake.world import World
+
+    starts = []
+
+    class FirstLook(FakeBody):
+        fresh = False
+
+        def look(self):
+            seen = super().look()
+            if self.fresh:
+                starts[-1].append(seen)
+                self.fresh = False
+            return seen
+
+    body = FirstLook(World(blocks=[]), controller)
+    tower = stack.Tower(stack.ORDER, CAL.stack, CAL.targets, block_file.load())
+
+    def prepare(s):
+        body.world.rng = random.Random(s)
+        body.scatter(tower.free, random.Random(s))
+        body.fresh = True
+        starts.append([s])
+
+    return body, tower, prepare, starts
+
+
+@pytest.mark.parametrize(("current", "candidate", "promoted"), [(OFF, Policy(version=1), True), (Policy(version=0), replace(OFF, version=1), False)])
+def test_an_improve_round_keeps_a_candidate_only_when_it_beats_the_current_version(controller, current, candidate, promoted):
+    from robot_loop.application.improve import improve_round
+
+    body, tower, prepare, _ = prepared_fake(controller)
+    learned_from = []
+
+    def learn(explored, old):
+        learned_from.append((len(explored), old))
+        return candidate
+
+    r = improve_round(body, current, tower, learn, prepare, lambda t: None, 5, 1, 2, 10.0, "fake", "t", 7, say=lambda _: None)
+    assert learned_from == [(len(r.explored), current)] and r.explored
+    assert r.promoted is promoted and r.candidate == replace(candidate, version=7)
+    assert r.kept is (r.candidate if promoted else current)
+
+
+def test_each_version_starts_its_kth_eval_cycle_from_the_same_scene_whatever_failed_before(controller):
+    from robot_loop.application.improve import improve_round
+
+    body, tower, prepare, starts = prepared_fake(controller)
+    explore, evaluate = 1, 3
+    r = improve_round(
+        body, OFF, tower, lambda eps, old: Policy(version=1), prepare, lambda t: None, 5, explore, evaluate, 10.0,
+        "fake", "t", 1, say=lambda _: None,
+    )
+    current, candidate = starts[explore : explore + evaluate], starts[explore + evaluate :]
+    assert [ep.outcome for ep in r.current_eval] != [ep.outcome for ep in r.candidate_eval]
+    assert len(current) == evaluate and current == candidate
+
+
+def test_improve_numbers_every_candidate_afresh_and_keeps_them_all_across_a_restart(monkeypatch, tmp_path, controller):
+    import sys
+
+    from robot_loop.application.improve import Round
+    from robot_loop.cmd import improve
+
+    verdicts = iter([False, False, True])
+
+    def round_stub(body, policy, tower, learn, prepare, publish, seed, explore, evaluate, mm, source, batch, version, **kw):
+        candidate = replace(learn([], policy), version=version, default=Correction(dx=float(version)))
+        return Round(candidate if next(verdicts) else policy, candidate, [], [], [])
+
+    monkeypatch.setattr(improve, "improve_round", round_stub)
+    for rounds in ("2", "1"):
+        monkeypatch.setattr(sys, "argv", ["improve", "--address", controller, "--rounds", rounds, "--out", str(tmp_path)])
+        improve.main()
+    kept = {p.name: local.load_policy(p).default.dx for p in (tmp_path / "policies").glob("v*.json")}
+    tried = {p.name: local.load_policy(p).default.dx for p in (tmp_path / "candidates").glob("v*.json")}
+    assert tried == {"v1.json": 1.0, "v2.json": 2.0, "v3.json": 3.0}
+    assert kept == {"v0.json": 0.0, "v3.json": 3.0}
+
+
 def test_each_look_and_snapshot_prints_its_camera_and_vision_times(controller, scene_png, tmp_path, capsys):
     body = RobotBody(controller, CAL, [Camera(scene_png), Camera(scene_png)], tmp_path, vision=sees_one_cube)
     body.look()
@@ -943,6 +1074,23 @@ def test_a_move_the_controller_refuses_answers_with_its_code(controller):
 )
 def test_a_rejected_move_of_any_kind_is_a_move_rejected_cause(answers, cause):
     assert robot_run.cause_for([{"answer": a} for a in answers]) == cause
+
+
+@pytest.mark.parametrize(
+    ("turns", "cup", "lands"),
+    [(False, 0.0, (97.0, 100.0)), (True, 0.0, (100.0, 97.0)), (True, 2.0, (100.0, 97.0)), (True, 20.0, None)],
+)
+def test_a_held_brick_lands_where_the_wrist_turn_carries_it_and_a_cup_off_its_offset_can_miss(turns, cup, lands):
+    from robot_loop.adapters.fake.world import World
+    from robot_loop.domain.moves import CUP_GRIP
+
+    kind = next(k for k in block_file.load().values() if 5.0 < k.cup_room < 23.0)
+    world = World(blocks=[Block(kind.colour, kind.name, 0.0, 0.0, 0.0, kind.height)], turns=turns, cup=(cup, 0.0))
+    world.kinds = {kind.name: kind}
+    world.arrived(3.0, 0.0, kind.height - 5, CUP_GRIP, 0.0)
+    world.arrived(100.0, 100.0, kind.height + 50, CUP_GRIP, 90.0)
+    held = (round(world.blocks[0].x, 6) + 0.0, round(world.blocks[0].y, 6) + 0.0) if world.held == 0 else None
+    assert held == lands
 
 
 def test_the_robot_body_reads_the_pose_only_after_a_grip_a_let_go_or_a_move_that_did_not_arrive(controller, tmp_path):
