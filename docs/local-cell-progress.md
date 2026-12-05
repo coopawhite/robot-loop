@@ -32,6 +32,8 @@ The camera column says whether the arm looked at a picture. `numeric` adds the m
 | 07:53 | same layouts | v15 | fixed free spots | same | no | none | 0/5, level 0 placed, level 1 not seated |
 | 07:54 | same layouts, cup presses 12 mm | v0 | fixed free spots | same | no | none | 0/5, level 0 dropped |
 | 07:54 | same layouts, cup presses 12 mm | v12 | fixed free spots | same | no | none | 5/5 |
+| 07:56 | same layouts, brick heading kept, then reverted | v0 | fixed free spots | same | no | none | 5/5, so the carry was reverted |
+| 07:56 | same layouts, brick heading kept, then reverted | v12 | fixed free spots | same | no | none | 5/5 |
 
 The jittered Antioch batch placed 30/30, 29/30, 29/29, 28/29 and missed twice with `not_seated`. On the local cell both policies place about 63 of 111 level-0 bricks and then rest on the studs when the 6.5 mm landing spread is on. v16's −1.05 mm shift does not beat v0 there, so it stays as it is.
 
@@ -54,6 +56,8 @@ The jittered batch on the Antioch session used a camera error of (5.32, 7.41) mm
 On the five layouts where v12 builds 5 of 5 and v0 builds none, v10 places both khaki levels and then drops the yellow, and v13 drops the first brick. v15 places the first khaki and the second lands on the shifted aim, 8.8 mm from the brick under it, one stud high. v12 is above v10, v13 and v15.
 
 The local cup now presses the 12 mm in `calibration/robot.json`. On the same five layouts v12 still builds 5 of 5 and v0 still drops the first brick, so the press stays.
+
+Keeping the brick's heading through the wrist turn made v0 build 5 of 5 as well as v12, so the carry still turns the brick with the wrist.
 
 `feat/khaki-relook` at `fd94f35` looks once more before a real stack step is called dropped, and keeps the second look only when that look says the brick is placed. The judge itself does not look again. The branch is unmerged. `feat/move-handshake` still has no commit of its own.
 
