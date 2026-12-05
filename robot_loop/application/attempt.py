@@ -12,6 +12,14 @@ from robot_loop.domain.policy import Policy
 from robot_loop.ports import Body
 
 
+class CameraLost(Exception):
+    """A camera stayed without a picture of the sheet, so the run stops; `moved` says whether the arm moved since the last look."""
+
+    def __init__(self, message: str, moved: bool):
+        super().__init__(message)
+        self.moved = moved
+
+
 def now() -> str:
     return datetime.now(UTC).isoformat()
 
@@ -97,7 +105,12 @@ def attempt(
         if answer != "arrived":
             outcome = "move_failed"
             break
-    seen = body.look()
+    try:
+        seen = body.look()
+    except CameraLost:
+        if outcome is None:
+            raise
+        seen = []
     if outcome is None:
         outcome = judge(block, target, seen, height)
     after = body.snapshot()

@@ -43,7 +43,8 @@ A stack run builds the tower at the stack spot from bricks standing on the free 
 
    The cameras report every top at a whole brick's height, so the judge can't see a brick resting on its studs or tipped with one end seated. Before he presses Enter after a step onto a brick, ask him to look at the brick from the side. If it isn't sitting flat on the brick below, he types `not_seated place_offset` and a note on which end is up. The outcomes are `placed`, `not_lifted`, `dropped`, `not_seated` and `move_failed`. The causes are listed in `docs/specs/episode-log.md`.
 4. The run ends when the tower stands, prints `Stack run finished`, and says how many steps were placed.
-5. The run stops early with `Stack run stopped:` and a reason when the tower or the next brick isn't where the step needs it, when three steps in a row fail, or when he answers anything but `yes`. Then ask him to take any part tower down by hand and stand the bricks on the free spots again. Start the run again from step 1.
+5. When a camera gives no picture of the sheet, the run prints `Camera problem:` with the camera's name and waits. Ask Alastair to check that nothing blocks that camera's view, then press Enter to look again. If the camera's cable came out, he types `q` and starts the run again after plugging it back in, because the program doesn't reopen a camera. When the run stops after the arm moved, it prints that the cup may still hold a brick. Then he runs `CUP_OFF.bat` from the arm kit to release it before touching the table.
+6. The run stops early with `Stack run stopped:` and a reason when the tower or the next brick isn't where the step needs it, when three steps in a row fail, or when he answers anything but `yes`. Then ask him to take any part tower down by hand and stand the bricks on the free spots again. Start the run again from the first step of this section.
 
 ## An unstack run
 

@@ -14,6 +14,7 @@ from robot_loop.adapters import block_file
 from robot_loop.adapters.robot import calibration, cameras, vision
 from robot_loop.adapters.robot.body import COLOUR_LOCK, Camera
 from robot_loop.domain.model import BlockKind
+from robot_loop.ports import NoSheet
 
 ROOT = Path(__file__).resolve().parents[1]
 CAL = calibration.load(ROOT / "calibration/robot.json")
@@ -157,7 +158,7 @@ def test_a_missing_or_sheetless_frame_is_refused(which):
     missing = frames.copy()
     missing[which] = None
     for bad in (blank, missing):
-        with pytest.raises(ValueError, match=CAMS[which].name):
+        with pytest.raises(NoSheet, match=CAMS[which].name):
             LOOK(bad)
 
 
