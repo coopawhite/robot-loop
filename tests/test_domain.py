@@ -692,21 +692,54 @@ def test_a_shuffle_step_sends_the_sims_flange_where_the_real_one_went_from_where
     assert first.grip == (-166.4, 436.9, 0.0) and second.place == (-80.0, 520.0, 90.0)
 
 
-def test_a_robot_attempt_replays_its_seen_bricks_and_moves_and_keeps_its_outcome():
-    ep = {
-        "id": "e1", "outcome": "not_lifted",
-        "block": {"x": -212.6, "y": 405.2, "angle": 1.8},
-        "seen": [{"kind": "khaki_tall_2x4", "x": -15.4, "y": 455.5, "angle": -85.5},
-                 {"kind": "khaki_tall_2x4", "x": -212.5, "y": 405.1, "angle": 2.0}],
-        "moves": [{"to": [-212.6, 405.2, 121.8, 0, 1.8], "answer": "arrived"},
-                  {"to": [-212.6, 405.2, 71.8, 1, 1.8], "answer": "arrived"}],
-    }
-    step = replay.episode_step(ep, {"khaki_tall_2x4": ["khaki_tall_2x4_1", "khaki_tall_2x4_2"]}, CUP)
-    assert [b[0] for b in step.bricks] == ["khaki_tall_2x4_1", "khaki_tall_2x4_2"]
-    assert step.brick == "khaki_tall_2x4_2"
-    assert flange_for(*step.moves[1][:2], 1.8, CUP) == pytest.approx((-212.6, 405.2), abs=1e-3)
-    assert step.moves[1][2:] == (71.8, 1, 1.8)
-    assert step.grip == (-212.6, 405.2, 1.8) and step.place is None and not step.lifted
+NAMES = {"yellow_2x4": ["yellow_2x4_1", "yellow_2x4_2"], "khaki_tall_2x4": ["khaki_tall_2x4_1", "khaki_tall_2x4_2"]}
+
+
+def attempt(outcome, seen, targets="cup"):
+    """A yellow pick from (-200, 400) to (-100, 450), with tool readbacks as the arm gave them for `targets`."""
+    tos = [[-200.0, 400.0, 100.0, 0, 0.0], [-200.0, 400.0, 28.4, 1, 0.0], [-100.0, 450.0, 28.4, 2, 30.0]]
+    flange = (lambda x, y, a: flange_for(x, y, a, CUP)) if targets == "cup" else (lambda x, y, a: (x, y))
+    moves = [{"to": t, "answer": "arrived", "state": {"tool": dict(zip("xy", flange(t[0], t[1], t[4])))}} for t in tos]
+    return {"id": "e", "outcome": outcome, "block": {"kind": "yellow_2x4", "x": -200.0, "y": 400.0, "angle": 0.0},
+            "target": {"x": -100.0, "y": 450.0}, "seen": seen, "moves": moves}
+
+
+YELLOW_PLACED = {"kind": "yellow_2x4", "x": -101.0, "y": 449.0, "angle": 30.0}
+KHAKI_BY_PICK = {"kind": "khaki_tall_2x4", "x": -201.0, "y": 400.0, "angle": 0.0}
+
+
+@pytest.mark.parametrize("targets", ["cup", "flange"])
+def test_a_robot_attempt_sends_the_sims_flange_where_the_arm_sent_its_own(targets):
+    step = replay.episode_step(attempt("placed", [YELLOW_PLACED], targets), NAMES, CUP)
+    for (x, y, *_, a), m in zip(step.moves, attempt("placed", [], targets)["moves"]):
+        assert flange_for(x, y, a, CUP) == pytest.approx(tuple(m["state"]["tool"].values()), abs=1e-3)
+    assert step.grip == pytest.approx((*attempt("placed", [], targets)["moves"][1]["state"]["tool"].values(), 0.0))
+
+
+def test_a_placed_attempt_starts_its_brick_where_it_was_picked_not_where_it_ended():
+    step = replay.episode_step(attempt("placed", [YELLOW_PLACED, KHAKI_BY_PICK]), NAMES, CUP)
+    assert step.brick == "yellow_2x4_1"
+    assert step.bricks == (("yellow_2x4_1", -200.0, 400.0, 0.0), ("khaki_tall_2x4_1", -201.0, 400.0, 0.0))
+    assert step.seen == (-101.0, 449.0) and step.lifted
+
+
+@pytest.mark.parametrize(
+    ("outcome", "seen", "targets"),
+    [
+        ("placed", [KHAKI_BY_PICK], "cup"),
+        ("placed", [YELLOW_PLACED, {**YELLOW_PLACED, "x": -95.0}], "cup"),
+        ("dropped", [YELLOW_PLACED], "cup"),
+        ("placed", [YELLOW_PLACED, {**YELLOW_PLACED, "x": -300.0}, {**YELLOW_PLACED, "x": -50.0, "y": 300.0}], "cup"),
+        ("placed", [YELLOW_PLACED], "neither"),
+    ],
+    ids=["missing", "ambiguous", "dropped", "more than the sim has", "readbacks tell neither"],
+)
+def test_a_robot_attempt_the_scene_cant_reconstruct_is_refused(outcome, seen, targets):
+    ep = attempt(outcome, seen)
+    if targets == "neither":
+        ep["moves"][0]["state"]["tool"] = {"x": 0.0, "y": 0.0}
+    with pytest.raises(ValueError):
+        replay.episode_step(ep, NAMES, CUP)
 
 
 def test_a_setups_file_reads_back_as_its_steps():

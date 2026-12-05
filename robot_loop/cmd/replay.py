@@ -17,12 +17,17 @@ from pathlib import Path
 from robot_loop.adapters import block_file
 from robot_loop.adapters.fake.world import World, by_kind
 from robot_loop.adapters.isaac.body import CAMERA_FILES, CAMERAS, sight
-from robot_loop.adapters.isaac.touch import SHEET_Z, inside_limits
+from robot_loop.adapters.isaac.touch import (
+    CALIBRATED_MIN_PRESS_MM,
+    SHEET_Z,
+    inside_limits,
+)
 from robot_loop.adapters.robot import calibration
 from robot_loop.application.replay import replay
 from robot_loop.domain import camera
 from robot_loop.domain import replay as rp
 from robot_loop.domain.model import Block
+from robot_loop.domain.moves import CUP_GRIP, CUP_OFF
 from robot_loop.domain.tool import flange_for, real_cup, turned
 
 CALIBRATION = Path("calibration/robot.json")
@@ -83,7 +88,10 @@ def setups(a) -> None:
         names.setdefault(n.rsplit("_", 1)[0], []).append(n)
     for e in a.episode:
         key = next(iter(store.keys("raw/robot/", f"{e}/episode.json")))
-        steps.append(rp.episode_step(json.loads(store.get(key)), names, cup))
+        try:
+            steps.append(rp.episode_step(json.loads(store.get(key)), names, cup))
+        except ValueError as err:
+            print(f"left out: {err}")
     a.out.parent.mkdir(parents=True, exist_ok=True)
     a.out.write_text(json.dumps({"session": a.session, "cup_offset_mm": cup, "steps": [asdict(s) for s in steps]}, indent=1))
     print(f"wrote {len(steps)} steps to {a.out}")
@@ -113,7 +121,12 @@ class DryBody:
             return "rejected"
         ox, oy = turned(self.real_cup, angle)
         self.lip = (fx + ox, fy + oy, height)
-        self.world.arrived(fx + ox, fy + oy, height, cup)
+        w = self.world
+        if cup == CUP_GRIP and w.held is None and all(
+            b.top - height < CALIBRATED_MIN_PRESS_MM for b in w.blocks if math.dist((b.x, b.y), self.lip[:2]) <= w.kinds[b.kind].cup_room
+        ):
+            cup = CUP_OFF
+        w.arrived(fx + ox, fy + oy, height, cup)
         return "arrived"
 
     def state(self):
@@ -147,7 +160,7 @@ def report(a) -> None:
     steps = rp.steps_from(data)
     cup = tuple(data["cup_offset_mm"])
     results = json.loads(a.results.read_text())["results"]
-    placed = [(*s.place, *s.seen) for s in steps if s.place and s.seen]
+    placed = [(*s.place, *s.seen) for s in steps if s.place and s.seen and s.lifted]
     print(json.dumps({"gaps": rp.gaps(steps, results, cup), "fit": rp.fit_cup(placed) if len(placed) >= 3 else None,
                       "cup_offset_mm": cup}, indent=1))
 

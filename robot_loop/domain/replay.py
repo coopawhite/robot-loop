@@ -5,9 +5,10 @@ import math
 import statistics
 from dataclasses import dataclass
 
+from robot_loop.domain.judge import MOVED_MM
 from robot_loop.domain.kit import Message
 from robot_loop.domain.moves import CUP_GRIP, CUP_LET_GO, CUP_OFF
-from robot_loop.domain.tool import turned
+from robot_loop.domain.tool import flange_for, turned
 
 WRIST_ZERO_DEG = 39.125  # the arm's tool R when R[15] is 0
 SHEET_Z = -325.0  # WORLD z of the sheet's top, where a TOUCH height is 0
@@ -107,27 +108,68 @@ def shuffle_steps(
     return out
 
 
-def episode_step(ep: dict, names: dict[str, list[str]], cup: tuple[float, float]) -> Step:
-    """A robot_loop attempt as a step: its seen bricks as the scene, and its moves, whose targets were the flange's.
+def move_targets(ep: dict, cup: tuple[float, float]) -> str:
+    """Whether an attempt's `moves[].to` x and y are the flange's ("flange", as before #115) or the cup's ("cup"),
+    from its arrived moves' tool readbacks; raises ValueError when they don't tell."""
+    found = set()
+    for m in ep["moves"]:
+        tool = (m.get("state") or {}).get("tool")
+        if m["answer"] != "arrived" or not tool:
+            continue
+        x, y, *_, angle = m["to"]
+        here = (tool["x"], tool["y"])
+        found.add(
+            "flange" if math.dist(here, (x, y)) < 0.5
+            else "cup" if math.dist(here, flange_for(x, y, angle, cup)) < 0.5
+            else "neither"
+        )
+    if len(found) != 1 or found == {"neither"}:
+        raise ValueError(f"attempt {ep['id']}: its tool readbacks show neither flange nor cup targets: {sorted(found)}")
+    return found.pop()
 
-    `names` gives the sim's brick names for each kind."""
+
+def episode_step(ep: dict, names: dict[str, list[str]], cup: tuple[float, float]) -> Step:
+    """A robot_loop attempt as a step. `ep.seen` is the scene after the attempt, so the picked brick goes back where
+    `ep.block` saw it in place of the brick it became; `names` gives the sim's brick names for each kind.
+
+    Raises ValueError when the scene afterwards can't tell which brick the attempt moved."""
+    block, outcome = ep["block"], ep["outcome"]
+    if outcome == "dropped":
+        raise ValueError(f"attempt {ep['id']}: where a dropped brick ended is unknown")
+    stayed = outcome in ("not_lifted", "move_failed")
+    anchor = (block["x"], block["y"]) if stayed else (ep["target"]["x"], ep["target"]["y"])
+    same = [b for b in ep["seen"] if b["kind"] == block["kind"] and math.dist((b["x"], b["y"]), anchor) <= MOVED_MM]
+    if len(same) != 1:
+        raise ValueError(f"attempt {ep['id']}: {len(same)} {block['kind']} seen within {MOVED_MM} mm of where it ended")
+    after = same[0]
     pool = {k: list(v) for k, v in names.items()}
-    bricks = [(pool[b["kind"]].pop(0), b["x"], b["y"], b["angle"]) for b in ep["seen"]]
-    block = ep["block"]
-    moved = min(bricks, key=lambda b: math.dist(b[1:3], (block["x"], block["y"])))[0]
-    moves = tuple((*cup_target(m["to"][:2], m["to"][4], cup), *m["to"][2:]) for m in ep["moves"])
-    grips = [m["to"] for m in ep["moves"] if m["to"][3] == CUP_GRIP]
-    lets = [m["to"] for m in ep["moves"] if m["to"][3] == CUP_LET_GO]
+    try:
+        moved = pool[block["kind"]].pop(0)
+        bricks = [(moved, block["x"], block["y"], block["angle"])] + [
+            (pool[b["kind"]].pop(0), b["x"], b["y"], b["angle"]) for b in ep["seen"] if b is not after
+        ]
+    except (KeyError, IndexError) as e:
+        raise ValueError(f"attempt {ep['id']}: more bricks seen than the sim has of a kind") from e
+    flange = move_targets(ep, cup) == "flange"
+    moves = tuple(
+        (*(cup_target(m["to"][:2], m["to"][4], cup) if flange else tuple(m["to"][:2])), *m["to"][2:])
+        for m in ep["moves"]
+    )
+
+    def flange_at(state):
+        x, y, _, _, a = next((m for m in moves if m[3] == state), (None,) * 5)
+        return None if x is None else (*flange_for(x, y, a, cup), a)
+
     return Step(
         id=ep["id"],
         brick=moved,
         bricks=tuple(bricks),
         moves=moves,
-        grip=(grips[0][0], grips[0][1], grips[0][4]) if grips else (block["x"], block["y"], block["angle"]),
-        place=(lets[0][0], lets[0][1], lets[0][4]) if lets else None,
+        grip=flange_at(CUP_GRIP) or (*flange_for(block["x"], block["y"], block["angle"], cup), block["angle"]),
+        place=flange_at(CUP_LET_GO),
         answers=tuple(m["answer"] for m in ep["moves"]),
-        lifted=ep["outcome"] not in ("not_lifted", "move_failed"),
-        seen=None,
+        lifted=not stayed,
+        seen=(after["x"], after["y"]),
     )
 
 
@@ -177,7 +219,7 @@ def gaps(steps: list[Step], results: list[dict], cup: tuple[float, float]) -> di
         agree["lifted"].append(r["lifted"] == s.lifted)
         agree["answers"].append(tuple(r["answers"]) == tuple(a if a != "done" else "arrived" for a in s.answers))
     for s in steps:
-        if s.seen and s.place:
+        if s.seen and s.place and s.lifted:
             q["real_camera_mm"].append(math.dist(s.seen, cup_target(s.place[:2], s.place[2], cup)))
     out = {k: summary(v) for k, v in q.items()}
     out |= {f"{k}_agree": f"{sum(v)}/{len(v)}" for k, v in agree.items()}

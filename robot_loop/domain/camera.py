@@ -210,6 +210,7 @@ def apply(h: Homography, point: tuple[float, float]) -> tuple[float, float]:
 
 
 CUP_RADIUS_MM = 21.0  # half the cup's 42 mm lip
+LOOK_NOISE_MM = 1.0  # per camera and axis: the real looks' scatter about one fixed shift in session 124350 (#142)
 
 
 @dataclass(frozen=True)
@@ -294,7 +295,7 @@ def draw(rng: random.Random, cameras: list[CameraSetup], markers: list[tuple[flo
     )
     return Sight(
         seers, plate_z, _centre(markers), shift, rng.gauss(0, sheet["yaw_deg_sigma"]),
-        rng.uniform(*sheet["scale"]), find["per_camera_xy_mm_sigma"], find["outlier_prob_when_arm_over_cube"],
+        rng.uniform(*sheet["scale"]), LOOK_NOISE_MM, find["outlier_prob_when_arm_over_cube"],
         tuple(find["outlier_xy_mm"]),
     )
 
