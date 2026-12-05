@@ -378,6 +378,9 @@ def lrmate_batch(
     fabric: bool = antioch.param(True, description="Physics writes poses to Fabric instead of USD"),
     threads: int = antioch.param(0, ge=-1, description="PhysX CPU threads; -1 keeps Isaac's choice"),
     see: bool = antioch.param(False, description="Find the bricks with the real vision in the rendered frames"),
+    layout: str = antioch.param(
+        "jittered", description="Stack runs start near the free spots (jittered), on them (fixed) or anywhere on the sheet"
+    ),
 ) -> None:
     """A batch of single-brick attempts (task place), or of stack runs each followed by an unstack run (task stack).
 
@@ -395,11 +398,13 @@ def lrmate_batch(
     from robot_loop.application.batch import run_batch
     from robot_loop.application.publish import publish_telemetry
     from robot_loop.application.stack_run import run_cycles
-    from robot_loop.domain import log, stack, suite
+    from robot_loop.domain import cell, log, stack, suite
     from robot_loop.domain.policy import Policy, from_json
 
     if task not in ("place", "stack"):
         raise ValueError(f"task must be place or stack, not {task!r}")
+    if layout not in cell.LAYOUTS:
+        raise ValueError(f"layout must be one of {cell.LAYOUTS}, not {layout!r}")
     if camera not in ("seeded", "real"):
         raise ValueError(f"camera must be seeded or real, not {camera!r}")
     out = Path("outputs/batch") / run.scenario_run_id
@@ -431,22 +436,37 @@ def lrmate_batch(
         cal = calibration.load("calibration/robot.json")
         tower = stack.Tower(stack.ORDER, cal.stack, cal.targets, block_file.load(), cal.park if see else None)
 
+        sheet = tuple(cal.to_world(x, y) for x, y in ((0, 0), (420, 0), (420, 297), (0, 297)))
+        (x0, x1), (y0, y1) = cal.limits.x, cal.limits.y
+        box = ((x0, y0), (x1, y0), (x1, y1), (x0, y1))
+
+        def lay_out():
+            if layout == "fixed":
+                body.scatter(tower.free, rng)
+            else:
+                sizes = {n: body.sim.kinds[n].footprint for n in sorted(body.sim.blocks)}
+                body.set_scene(cell.layout(layout, sizes, tower.free, tower.spot, (sheet, box), rng))
+
         def publish(t):
             publish_telemetry(sink, t)
             local.append_rows(rows, [t.episode])
 
         def reset(why: str) -> bool:
             print(f"  reset: {why}", flush=True)
-            body.scatter(tower.free, rng)
+            lay_out()
             body.vary(rng)
             return True
 
-        body.scatter(tower.free, rng)
+        lay_out()
         body.vary(rng)
-        episodes = run_cycles(
-            body, policy, tower, attempts, "sim", publish, rng, reset, explore_mm, batch_id,
-            say=lambda line: print(line, flush=True), cancelled=run.raise_if_cancelled, truth=body.truth,
-        )
+        episodes = []
+        for i, cycles in enumerate([attempts] if layout == "fixed" else [1] * attempts):
+            if i:
+                lay_out()
+            episodes += run_cycles(
+                body, policy, tower, cycles, "sim", publish, rng, reset, explore_mm, batch_id,
+                say=lambda line: print(line, flush=True), cancelled=run.raise_if_cancelled, truth=body.truth,
+            )
     else:
         episodes = run_batch(
             body, policy, attempts, rng, explore_mm, sink, "sim",
@@ -464,6 +484,7 @@ def lrmate_batch(
         "camera": camera,
         "camera_error_mm": list(body.camera_error),
         "see": see,
+        "layout": layout,
         "outcomes": dict(outcomes),
         "success_rate": outcomes["placed"] / max(1, len(episodes)),
         "seconds_per_step": wall / max(1, len(episodes)),

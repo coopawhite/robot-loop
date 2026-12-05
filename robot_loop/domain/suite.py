@@ -10,7 +10,7 @@ TRAINING_SEEDS = tuple(range(1, 12))
 REGRESSION_SEEDS = tuple(range(12, 22))
 SEEDS = (7, 12, 13)
 CAMERAS = {"look": "real", "servo": "seeded"}  # the suite's name for each lrmate_batch camera
-LAYOUTS = ("fixed",)
+LAYOUTS = ("jittered",)
 PHYSICS = ("nominal",)
 N = 10
 REGRESSION = "regression-"
@@ -57,13 +57,12 @@ def row(cell: Cell, policy: str, n: int) -> dict:
     """The lrmate_batch row that runs one cell: n stack runs with no exploration."""
     out = {"task": "stack", "attempts": n, "seed": cell.seed, "explore_mm": 0, "policy": policy,
            "camera": CAMERAS[cell.camera]}
-    out |= {"layout": cell.layout} if cell.layout != LAYOUTS[0] else {}
-    return out | ({"physics": cell.physics} if cell.physics != PHYSICS[0] else {})
+    return out | {"layout": cell.layout} | ({"physics": cell.physics} if cell.physics != PHYSICS[0] else {})
 
 
 def cell_from_params(params: dict) -> Cell:
     cameras = {v: k for k, v in CAMERAS.items()}
-    return Cell(int(params["seed"]), cameras[params.get("camera", "seeded")], params.get("layout", LAYOUTS[0]),
+    return Cell(int(params["seed"]), cameras[params.get("camera", "seeded")], params.get("layout", "fixed"),
                 params.get("physics", PHYSICS[0]))
 
 
