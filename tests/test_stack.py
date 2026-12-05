@@ -16,6 +16,7 @@ from robot_loop.domain.moves import (
     CUP_OFF,
     carry_height,
     grip_height,
+    parked,
     place_height,
     plan,
 )
@@ -234,3 +235,12 @@ def test_an_unstack_step_places_with_the_level_0_correction_and_keeps_its_level(
     assert let_go[:3] == (pytest.approx(0.0), pytest.approx(280.0), pytest.approx(38.4))
     ep = attempt(Still(), policy, top, free, "fake", height=38.4, level=3, task="unstack")
     assert (ep.place, ep.level) == (Correction(), 3)
+
+
+@pytest.mark.parametrize(
+    ("park", "last"),
+    [(None, None), ((100.0, 650.0, 280.0), (100.0, 650.0, 280.0, CUP_OFF, 30.0)), ((100.0, 650.0, 50.0), (100.0, 650.0, 120.0, CUP_OFF, 30.0))],
+)
+def test_the_empty_cup_parks_no_lower_than_it_left_the_target(park, last):
+    moves = [(0.0, 280.0, 120.0, CUP_LET_GO, 30.0), (0.0, 280.0, 120.0, CUP_OFF, 30.0)]
+    assert parked(moves, park) == (moves if park is None else [*moves, last])

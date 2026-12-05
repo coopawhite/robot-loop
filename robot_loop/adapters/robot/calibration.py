@@ -1,4 +1,4 @@
-"""The calibration file: where the A3 sheet sits in robot WORLD, the limit box, the stack spot and the free spots."""
+"""The calibration file: where the A3 sheet sits in robot WORLD, the limit box, the stack spot, the free spots and the park pose."""
 
 import json
 import math
@@ -38,6 +38,7 @@ class Calibration:
     square_kind: str = "cube"
     plate_z: float = -325.0
     stack: Target | None = None
+    park: tuple[float, float, float] | None = None  # x, y and cup height clear of every camera
 
     def to_world(self, x: float, y: float) -> tuple[float, float]:
         c, s = (
@@ -66,6 +67,7 @@ def from_dict(d: dict) -> Calibration:
         square_kind=d.get("square_kind", "cube"),
         plate_z=w["z"],
         stack=target(d["stack"]) if "stack" in d else None,
+        park=(d["park"]["x"], d["park"]["y"], d["park"]["height"]) if "park" in d else None,
     )
 
 

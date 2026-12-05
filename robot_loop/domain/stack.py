@@ -88,6 +88,7 @@ class Tower:
     spot: Target
     free: tuple[Target, ...]
     kinds: dict[str, BlockKind]
+    park: tuple[float, float, float] | None = None  # x, y and cup height clear of every camera
 
 
 def stack_rate(episodes: list[Episode], levels: int) -> float:

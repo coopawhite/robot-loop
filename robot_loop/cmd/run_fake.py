@@ -60,7 +60,7 @@ def main():
     body = FakeBody(world, a.address)
     sink = wiring.r2() if a.publish == "r2" else local.Folder(out / "telemetry")
     cal = calibration.load(CALIBRATION)
-    tower = stack.Tower(stack.ORDER, cal.stack, cal.targets, block_file.load())
+    tower = stack.Tower(stack.ORDER, cal.stack, cal.targets, block_file.load(), cal.park)
 
     def scatter(reason: str) -> bool:
         print(f"  reset: {reason}")
