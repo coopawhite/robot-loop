@@ -38,10 +38,17 @@ def test_clusters_count_each_attempt_once_and_group_failures_by_outcome():
 
 
 @pytest.mark.parametrize(
-    ("k", "n", "lo", "hi"), [(0, 10, 0.0, 0.2775), (5, 10, 0.2366, 0.7634), (10, 10, 0.7225, 1.0), (0, 0, 0.0, 1.0)]
+    ("k", "n", "lo", "hi", "text"),
+    [
+        (0, 10, 0.0, 0.2775, "0/10 (0%–28%)"),
+        (5, 10, 0.2366, 0.7634, "5/10 (24%–76%)"),
+        (10, 10, 0.7225, 1.0, "10/10 (72%–100%)"),
+        (0, 0, 0.0, 1.0, "0/0 (0%–100%)"),
+    ],
 )
-def test_wilson_interval(k, n, lo, hi):
+def test_wilson_interval(k, n, lo, hi, text):
     assert triage.wilson(k, n) == pytest.approx((lo, hi), abs=1e-4)
+    assert triage.rate(k, n) == text
 
 
 def test_newcombe_interval_excludes_zero_only_for_a_clear_gain():
