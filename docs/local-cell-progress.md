@@ -59,7 +59,7 @@ The local cup now presses the 12 mm in `calibration/robot.json`. On the same fiv
 
 Keeping the brick's heading through the wrist turn made v0 build 5 of 5 as well as v12, so the carry still turns the brick with the wrist.
 
-On the first of those layouts v10 aims the yellow at (−329.6, 327.5), where both khakis stand, and the yellow lands at (−342.7, 326.2), 13.1 mm to the side and one stud high, so the judge calls it dropped. `feat/seat-yellow` has uncommitted edits and no commit, so it stays off this branch.
+On the first of those layouts v10 aims the yellow at (−329.6, 327.5), where both khakis stand, and the yellow lands at (−342.7, 326.2), 13.1 mm to the side and one stud high, so the judge calls it dropped. `feat/seat-yellow` at `88ab20f` does the same aim in `next_step`, and with rendered cameras v12 builds 4 of 5. This branch already aims the yellow that way and builds 5 of 5 on numeric looks, so `88ab20f` stays unmerged.
 
 `feat/khaki-relook` at `fd94f35` looks once more before a real stack step is called dropped, and keeps the second look only when that look says the brick is placed. The judge itself does not look again. The branch is unmerged. `feat/move-handshake` still has no commit of its own.
 
