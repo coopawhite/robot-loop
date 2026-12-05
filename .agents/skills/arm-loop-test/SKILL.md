@@ -36,6 +36,8 @@ The cameras report every top at a whole brick's height, so a brick left on its s
 
 It pauses and asks for a reset in three cases: when the controller needs attention, when the tower or the next brick isn't where the step needs it, and after three steps in a row fail. For a reset, he takes any part tower down by hand, stands the four bricks on the free spots again, and presses Enter. The next cycle then starts from an empty stack spot. Typing `q` ends the run.
 
+When a camera gives no picture of the sheet, the run prints `Camera problem:` with the camera's name and looks again three times, 2 s apart. If the camera is still out, the run stops with `Stopped:`, and the step in progress is neither judged nor recorded. Check that camera's cable and view, then start the run again.
+
 ## While it runs
 
 - To stop it at the end of the current cycle, create the stop file with `uv run python -c "open('runs/robot/STOP', 'w').close()"`. You may do this yourself whenever Alastair asks or something looks wrong, because it never moves the arm. The run finishes the stack run and the unstack run it is in, then ends. To stop at once, Alastair presses the e-stop.

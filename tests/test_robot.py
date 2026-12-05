@@ -682,3 +682,57 @@ def test_the_pitch_chart_is_a_png(tmp_path):
     chart.write(tmp_path / "chart.png", {"sim": [(0, 0.1), (1, 0.4)], "robot": [(1, 0.25)]},
                 {("robot", 1): {0: (2, 4)}, ("sim", 0): {0: (5, 10), 1: (1, 4)}, ("sim", 1): {0: (8, 10), 1: (3, 5), 2: (1, 2)}})
     assert (tmp_path / "chart.png").read_bytes()[:8] == b"\x89PNG\r\n\x1a\n"
+
+
+class Blind:
+    """A body whose cameras give no sheet picture for the first `misses` looks."""
+
+    def __init__(self, misses):
+        self.misses, self.looks = misses, 0
+
+    def look(self):
+        self.looks += 1
+        if self.looks <= self.misses:
+            raise ValueError("cam_b gave no picture of the sheet")
+        return []
+
+
+@pytest.mark.parametrize(("misses", "sleeps", "lost"), [(2, [2.0, 2.0], False), (3, [2.0] * 3, False), (4, [2.0] * 3, True)])
+def test_an_unattended_look_retries_a_camera_dropout_three_times_2_s_apart(misses, sleeps, lost):
+    slept, said = [], []
+    body = robot_run.steady(Blind(misses), ask=scripted([]), say=said.append, auto=True, sleep=slept.append)
+    if lost:
+        with pytest.raises(robot_run.CameraLost, match="cam_b"):
+            body.look()
+    else:
+        assert body.look() == []
+    assert slept == sleeps and all("cam_b" in line for line in said)
+
+
+@pytest.mark.parametrize(("answers", "lost"), [(["", ""], False), (["q"], True)])
+def test_an_attended_look_waits_for_enter_after_a_camera_dropout(answers, lost):
+    body = robot_run.steady(Blind(2), ask=scripted(answers), say=lambda _: None, auto=False, sleep=None)
+    if lost:
+        with pytest.raises(robot_run.CameraLost):
+            body.look()
+    else:
+        assert body.look() == []
+
+
+def test_a_camera_lost_after_the_moves_records_no_attempt(controller, tmp_path):
+    arm = FakeArm(controller)
+    arm.scatter(CAL.targets, random.Random(2))
+    see = arm.body.look
+
+    def look():
+        if arm.sent:
+            raise ValueError("cam_a gave no picture of the sheet")
+        return see()
+
+    arm.look = look
+    kept = []
+    body = robot_run.steady(arm, ask=scripted([""]), say=lambda _: None, auto=True, sleep=lambda _: None)
+    with pytest.raises(robot_run.CameraLost):
+        robot_run.run_stack_auto(body, Policy(version=0), tower(), 1, 0.0, "fake", random.Random(1), kept.append, None,
+                                 Folder(tmp_path), ask=scripted([""]), say=lambda _: None)
+    assert arm.sent and kept == [] and not list(tmp_path.rglob("manifest.json"))

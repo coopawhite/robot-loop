@@ -15,6 +15,33 @@ from robot_loop.domain.model import CAUSES, OUTCOMES, Block, Correction, Episode
 CUPS = {0: "off", 1: "grip", 2: "let go"}
 
 
+class CameraLost(Exception):
+    """A camera gave no picture of the sheet and the run stops, leaving the step in progress unjudged."""
+
+
+def steady(body, ask, say, auto: bool, sleep, retries: int = 3, wait_s: float = 2.0):
+    """The body, with a look that waits out a camera dropout: Enter to look again when attended, `retries` looks `wait_s` apart when not."""
+    look = body.look
+
+    def steady_look():
+        failed = 0
+        while True:
+            try:
+                return look()
+            except ValueError as e:
+                failed += 1
+                say(f"  Camera problem: {e}.")
+                if auto and failed > retries:
+                    raise CameraLost(str(e)) from e
+                if auto:
+                    sleep(wait_s)
+                elif ask("  Fix the camera, then press Enter to look again, or q to stop: ").strip().lower() == "q":
+                    raise CameraLost(str(e)) from e
+
+    body.look = steady_look
+    return body
+
+
 def outside_limits(moves: list[tuple], limits) -> list[int]:
     return [
         i + 1
