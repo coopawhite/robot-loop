@@ -1,6 +1,6 @@
 """Downloads a batch run's bundles from Antioch, uploads them to R2 with each manifest last, and keeps its episode rows.
 
-uv run --env-file .env python -m robot_loop.cmd.sync_sim RUN_ID
+uv run python -m robot_loop.cmd.sync_sim RUN_ID
 """
 
 import argparse

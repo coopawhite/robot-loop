@@ -31,7 +31,7 @@ A stack run builds the tower at the stack spot from bricks standing on the free 
 1. Ask Alastair to stand each of the four bricks upright on its own free spot, with the stack spot empty. Run `look` again and check that it sees all four.
 2. Give him this command, with the policy file filled in:
 
-   `uv run --env-file .env python -m robot_loop.cmd.run_robot --policy policies/vN.json --suite test --task stack --address 192.168.1.10 --calibration calibration/robot.json --cameras 1,2`
+   `uv run python -m robot_loop.cmd.run_robot --policy policies/vN.json --suite test --task stack --address 192.168.1.10 --calibration calibration/robot.json --cameras 1,2`
 
 3. Tell him what he will see. For each step it prints the brick it found, where it goes, the correction and the moves:
    - It rises to carry height and drops to hover.
@@ -50,7 +50,7 @@ A stack run builds the tower at the stack spot from bricks standing on the free 
 
 An unstack run takes a full tower down, one brick at a time, onto the free spots. Run one after a stack run that finished, with the tower still standing and the free spots clear:
 
-`uv run --env-file .env python -m robot_loop.cmd.run_robot --policy policies/vN.json --suite test --task unstack --address 192.168.1.10 --calibration calibration/robot.json --cameras 1,2`
+`uv run python -m robot_loop.cmd.run_robot --policy policies/vN.json --suite test --task unstack --address 192.168.1.10 --calibration calibration/robot.json --cameras 1,2`
 
 It asks and judges the same way as a stack run.
 
@@ -58,13 +58,13 @@ It asks and judges the same way as a stack run.
 
 For a baseline or an air pick, leave out `--task`. Each attempt then moves one brick to a free spot:
 
-`uv run --env-file .env python -m robot_loop.cmd.run_robot --policy policies/vN.json --suite test --address 192.168.1.10 --calibration calibration/robot.json --cameras 1,2`
+`uv run python -m robot_loop.cmd.run_robot --policy policies/vN.json --suite test --address 192.168.1.10 --calibration calibration/robot.json --cameras 1,2`
 
 The `test` suite is 10 attempts with no exploration. For an air pick, add `--n 1` and ask him to watch that the cup stops over the brick's centre.
 
 ## After the run
 
 1. Ask him to paste the last lines it printed.
-2. If it printed `upload failed`, the laptop had no internet. Once the phone tether is back, run `uv run --env-file .env python -m robot_loop.cmd.upload_bundles runs/robot/telemetry`.
-3. Run `uv run --env-file .env python -m robot_loop.cmd.report --from r2 --since START`, with the start time in place of START, and read him the `robot` rows. The second table gives the stack runs, the stack rate and the steps placed at each level.
+2. If it printed `upload failed`, the laptop had no internet. Once the phone tether is back, run `uv run python -m robot_loop.cmd.upload_bundles runs/robot/telemetry`.
+3. Run `uv run python -m robot_loop.cmd.report --from r2 --since START`, with the start time in place of START, and read him the `robot` rows. The second table gives the stack runs, the stack rate and the steps placed at each level.
 4. Comment on the stack issue: the policy file, the steps, how many were placed, the stack rate, and anything the arm did that the code didn't expect.
