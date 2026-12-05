@@ -38,8 +38,8 @@ def problems(seen: list[Block], tower: Tower, task: str) -> list[str]:
         if not tower_stands(seen, tower.order, spot, tower.kinds):
             out.append(f"The stack spot doesn't hold the full tower of {len(tower.order)} bricks")
         out += [f"{at(b)} isn't in the tower" for b in seen if b not in near_spot]
-    if tower.sheet:
-        out += [f"{at(b)} is off the sheet" for b in seen if not inside(b.x, b.y, tower.sheet)]
+    if tower.work_area:
+        out += [f"{at(b)} is outside the work area" for b in seen if not inside(b.x, b.y, tower.work_area)]
     for a, b in combinations(seen, 2):
         gap = math.dist((a.x, a.y), (b.x, b.y))
         if gap < CLEAR_MM:

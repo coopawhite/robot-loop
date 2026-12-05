@@ -1,0 +1,13 @@
+{
+ "shot": "tower_off_sheet",
+ "taken": "2026-12-05 16:22 (Sydney), by look on the arm laptop with the colour lock",
+ "cameras": {
+  "cam_a": 1,
+  "cam_b": 2
+ },
+ "arm": "over the sheet near (-330, 400), in view of both cameras",
+ "bricks_on_sheet": "one yellow_2x4 lying flat on the sheet",
+ "bricks_off_sheet": "a tower with a yellow_2x4 on top, standing on the bare plate near the robot base at about (-327, 184), off the sheet; the sheet-only vision did not see it",
+ "bricks": null,
+ "positions_note": "NOT MEASURED: the tower's place is vision's own reading through the stored camera poses."
+}

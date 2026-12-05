@@ -22,24 +22,27 @@ One module or folder per outside thing. Each adapter provides a port from `robot
 
 ## Vision
 
-`robot/vision.py` turns one frame from each camera into the bricks on the sheet, and `RobotBody.look` calls it.
+`robot/vision.py` turns one frame from each camera into the bricks in the work area, and `RobotBody.look` calls it.
 
 - It returns one `Block` per brick it sees: the kind and colour from `blocks.json`, x and y in robot WORLD millimetres, the angle of the long side counter-clockwise from WORLD +x, and the top. A tower comes back as its top brick.
 - The top is a level, not a free measurement. It is the kind's height above a surface that whole bricks make, such as 38.4, 76.8, 153.6, 192.0 or 230.4. A brick resting on its studs comes back at the seated level, so the real arm's stack run tells one from where the cup let go (`docs/specs/stacking.md`).
 - Two bricks of one colour side by side make a 128 mm square that can be split either way. When the colour doesn't show which way, `look` leaves both out and prints a warning, so the loop pauses for a reset.
-- It needs a frame from both cameras, and each must show the sheet. Otherwise `look` raises `ValueError` naming the camera.
+- It needs a full-size frame from both cameras. A missing frame, or one of another size than the camera file's, makes `look` raise `NoSheet` naming the camera.
+- It lays each frame on the plate through the camera file's lens and pose alone (`pixels_to_plate`), at the calibration's `plate_z`, so no marker sheet need be on the table. On the saved shots this lands within 1 to 2 mm of a marker fit to the same frame.
+- When a frame shows two or more sheet markers, `look` checks the camera file against them and prints a warning naming the camera and `camera_pose` when their corners land more than 5 mm (`POSE_CHECK_MM`) from where the calibration holds them. Without markers in view a moved camera goes unnoticed, and its bricks come back off by about as far as it moved.
+- It reports bricks whose centre lies in the calibration's `work_area`, or up to 50 mm (`SEEN_MARGIN_MM`) outside it, so the cell check can name them; the grid it searches reaches 350 mm past the work area, where a tall tower's top lands.
 - It finds bricks by colour. `BANDS` in `vision.py` holds the khaki and yellow bands, measured on the real bricks. A kind whose colour has no band, or two kinds of one colour, make `make_vision` raise.
 - `robot/body.py` locks every webcam at focus 0, and each named camera at its own white balance and exposure from `COLOUR_LOCK` with gain 0, with DirectShow on Windows. The bands hold only at these settings, so pictures for tests are taken with them too.
 - `Camera` asks each webcam for MJPG at 1920x1080 and 30 fps, warns when the driver grants less, and reports the granted fps in each camera's calibration in the bundle and in `look`'s output.
 - `Camera` reads each webcam on its own thread and returns only a frame taken after the time asked for. On Windows, OpenCV's DirectShow `grab` waits for nothing and its first `retrieve` returns the frame held since the previous one, which can be minutes old, so the thread always keeps the second of two retrieves. `RobotBody` reads every camera at once, and `look` asks for frames from 0.25 s after the last move. Until the arm moves again, `snapshot` saves the frames the last look judged instead of reading the cameras again. After every move the body asks each camera for a frame from 0.25 s after arrival without waiting, encodes it on its own thread, and `images()` returns those of the moves between the last two snapshots as `move<NN>-<camera>.jpg`.
-- `tests/test_vision.py` tests it on synthetic pictures from `fake/camera.py` and on the real shots in `tests/fixtures/arm/`. Run them with `uv run pytest -q tests/test_vision.py`.
+- `tests/test_vision.py` tests it on synthetic pictures from `fake/camera.py` and on the real shots in `tests/fixtures/arm/`, also with their markers painted out. Those shots have their bricks on the sheet, so the tests use the sheet's height as the plate; `tower_off_sheet` has a tower on the bare plate near the robot base. Run them with `uv run pytest -q tests/test_vision.py`.
 
 ## Seeing in the pretend loop
 
 `fake/camera.py`'s `make_eyes` draws both cameras' pictures of the pretend table and runs `make_vision` on them, so `World.seen` reports what the real vision finds rather than the true blocks plus a made-up bias. The pictures can come from cameras moved `moved_mm` off their files, with sensor noise and a brightness change, while vision still uses the files. A world without eyes keeps its bias and noise model.
 
-- Positions come back within about 1 mm with the cameras where their files say, and still within a few millimetres with them moved 15 mm, because the sheet markers place the plate in every picture. Only the height correction uses a camera's pose.
-- Khaki is the weak colour. With sensor noise of 6 grey levels, vision misses every khaki brick in the drawn pictures, while yellow holds; 5% less light with noise of 3 still finds them all.
+- Positions come back within about 1 mm with the cameras where their files say. With them moved, positions are off by about as far as they moved, and `look` warns, because the drawn pictures show the sheet markers.
+- Khaki is the weak colour, and the nearest of the bare plate's pixels sit only 2 to 5 levels outside its band in the saved shots. With sensor noise of 6 grey levels, vision misses every khaki brick in the drawn pictures, while yellow holds; 5% less light with noise of 3 still finds them all.
 
 ## Rules
 

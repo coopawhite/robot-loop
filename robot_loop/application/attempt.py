@@ -21,7 +21,7 @@ from robot_loop.ports import Body
 
 
 class CameraLost(Exception):
-    """A camera stayed without a picture of the sheet, so the run stops; `moved` says whether the arm moved since the last look."""
+    """A camera stayed without a picture, so the run stops; `moved` says whether the arm moved since the last look."""
 
     def __init__(self, message: str, moved: bool):
         super().__init__(message)

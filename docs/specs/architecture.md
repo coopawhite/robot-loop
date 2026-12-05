@@ -40,7 +40,7 @@ class Body(Protocol):
     def camera_setups(self) -> tuple[CameraSetup, ...]: ... # the lens and pose of each camera behind images()
 ```
 
-`move` takes the same five numbers as the TOUCH program's registers R[11] to R[15]: X and Y in WORLD millimetres, height in millimetres above the taught point PR[21] (the cup tip touching the sheet), cup (0 off, 1 grip, 2 let go) and tool angle in degrees. The cup switches after the arm arrives. A `Scene` is a body whose table the code can set, which the pretend and simulated arms are.
+`move` takes the same five numbers as the TOUCH program's registers R[11] to R[15]: X and Y in WORLD millimetres, height in millimetres above the plate the bricks stand on (the real arm's body turns it into height above the taught point PR[21], the cup tip touching the sheet, using `plate_z` in the calibration file), cup (0 off, 1 grip, 2 let go) and tool angle in degrees. The cup switches after the arm arrives. A `Scene` is a body whose table the code can set, which the pretend and simulated arms are.
 
 ## Checks
 

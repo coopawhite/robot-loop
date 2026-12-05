@@ -16,7 +16,7 @@ from pathlib import Path
 
 from robot_loop.adapters import block_file, local
 from robot_loop.adapters.alloy import upload_recording
-from robot_loop.adapters.robot import calibration, vision
+from robot_loop.adapters.robot import calibration
 from robot_loop.adapters.robot.body import CAMERA_NAMES, Camera, RobotBody
 from robot_loop.application.attempt import CameraLost
 from robot_loop.application.publish import Behind, Later
@@ -115,14 +115,11 @@ def main():
                 else:
                     run(*args, batch_id=batch_id)
             else:
-                tower = stack.Tower(
-                    stack.ORDER, cal.stack, cal.targets, block_file.load(), cal.park,
-                    tuple(tuple(map(float, c)) for c in vision.sheet_corners(cal)),
-                )
+                tower = stack.Tower(stack.ORDER, cal.stack, cal.targets, block_file.load(), cal.park, cal.work_area)
                 if a.forever:
                     print(f"Create {stop} to stop after the current reset and stack run.")
                     lim = cal.limits
-                    area = reset.Area(tower.sheet, lim.x, (lim.y[0], min(lim.y[1], reset.PLACE_MAX_Y_MM)))
+                    area = reset.Area(tower.work_area, lim.x, (lim.y[0], min(lim.y[1], reset.PLACE_MAX_Y_MM)))
                     _, why = run_stack_forever(body, policy, tower, area, a.n, explore_mm, source, rng, keep, *sinks,
                                                batch_id=batch_id, stopped=stop.exists, sleep=time.sleep)
                     if why:

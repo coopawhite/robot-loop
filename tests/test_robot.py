@@ -117,6 +117,27 @@ def test_sheet_points_map_to_world_by_rotation_then_offset():
     assert (round(x, 6), round(y, 6)) == (100.0, 210.0)
 
 
+@pytest.mark.parametrize(
+    "extra, area",
+    [({}, "sheet"), ({"work_area": [[-400, 200], [50, 200], [50, 580], [-400, 580]]}, ((-400, 200), (50, 200), (50, 580), (-400, 580)))],
+    ids=["no_work_area", "work_area"],
+)
+def test_the_work_area_is_the_files_polygon_or_else_the_sheet(extra, area):
+    d = json.loads((ROOT / "calibration/fake.json").read_text()) | extra
+    cal = calibration.from_dict(d)
+    assert cal.work_area == (calibration.sheet_corners(cal) if area == "sheet" else area)
+
+
+@pytest.mark.parametrize("plate_z, sent", [(-325.0, 100.0), (-330.0, 95.0)])
+def test_the_body_sends_heights_from_the_plate_bricks_stand_on(controller, tmp_path, plate_z, sent):
+    cal = replace(CAL, sheet_z=-325.0, plate_z=plate_z)
+    body = RobotBody(controller, cal, [], tmp_path, vision=sees_one_cube)
+    heights = []
+    body.bot.move_to = lambda x, y, height, cup, angle: heights.append(height) or "arrived"
+    body.move(-200.0, 400.0, 100.0, 0, 0.0)
+    assert heights == [sent]
+
+
 def test_limits_box_is_inclusive():
     box = Limits((0, 10), (0, 10), (0, 10), (-90, 90))
     assert box.allows(0, 10, 5, 90)
@@ -934,7 +955,7 @@ def test_an_attended_stack_run_names_the_missing_bricks_and_stops_before_moving(
     shot = ROOT / "tests/fixtures/arm/yellow_1"
     body = RobotBody(controller, real, [Camera(str(shot / "cam_a.jpg")), Camera(str(shot / "cam_b.jpg"))], tmp_path)
     tower = stack.Tower(stack.ORDER, real.stack, real.targets, block_file.load(), real.park,
-                        tuple(tuple(map(float, c)) for c in vision.sheet_corners(real)))
+                        real.work_area)
     said, start = [], body.bot.position()
     done = robot_run.run_stack(body, Policy(version=0), tower, "stack", (), 0.0, "fake", random.Random(1),
                                lambda ep: None, None, Folder(tmp_path), ask=scripted(["q"]), say=said.append)
@@ -1070,8 +1091,8 @@ def test_forever_mode_resets_a_messy_cell_itself_and_runs_stack_runs_with_no_inp
         Block("khaki", "khaki_tall_2x4", -100.0, 250.0, 90.0, 76.8),
         Block("yellow", "yellow_2x4", -130.0, 300.0, 0.0, 38.4),
     ]
-    sheet = tuple(tuple(map(float, c)) for c in vision.sheet_corners(CAL))
-    cell = replace(tower(), park=(100.0, 440.0, 280.0), sheet=sheet)
+    sheet = CAL.work_area
+    cell = replace(tower(), park=(100.0, 440.0, 280.0), work_area=sheet)
     area = reset.Area(sheet, CAL.limits.x, (CAL.limits.y[0], reset.PLACE_MAX_Y_MM))
     kept = []
     done, why = robot_run.run_stack_forever(
@@ -1088,9 +1109,9 @@ def test_forever_mode_resets_a_messy_cell_itself_and_runs_stack_runs_with_no_inp
 def forever_cell():
     from robot_loop.domain import reset
 
-    sheet = tuple(tuple(map(float, c)) for c in vision.sheet_corners(CAL))
+    sheet = CAL.work_area
     area = reset.Area(sheet, CAL.limits.x, (CAL.limits.y[0], reset.PLACE_MAX_Y_MM))
-    return replace(tower(), park=(100.0, 440.0, 280.0), sheet=sheet), area
+    return replace(tower(), park=(100.0, 440.0, 280.0), work_area=sheet), area
 
 
 def test_forever_mode_stops_without_asking_after_five_resets_leave_the_cell_unusable(controller, tmp_path):

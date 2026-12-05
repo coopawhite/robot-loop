@@ -75,7 +75,7 @@ def render(bricks: list[Brick], cam: CameraSetup, cal: Calibration) -> np.ndarra
     sheet = cv2.imread(str(SHEET_PNG))
     sh, sw = sheet.shape[:2]
     world = [
-        (*cal.to_world(x, y), cal.plate_z)
+        (*cal.to_world(x, y), cal.sheet_z)
         for x, y in ((0, 297), (420, 297), (420, 0), (0, 0))
     ]
     h = cv2.getPerspectiveTransform(

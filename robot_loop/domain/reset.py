@@ -1,5 +1,5 @@
 """The self-reset between stack runs: which brick moves next, top first, seen or only recorded, and a random clear place
-on the sheet for it."""
+in the work area for it."""
 
 import math
 import random
@@ -21,15 +21,15 @@ from robot_loop.domain.stack import (
 
 PLACE_MAX_Y_MM = 540.0  # the arm reliably picks and places bricks out to Y 540
 GAP_MM = 20.0  # the least room between the footprints of two bricks on the plate
-EDGE_MM = 32.0  # a place's centre stays this far inside the sheet
+EDGE_MM = 32.0  # a place's centre stays this far inside the work area
 TRIES = 400
 
 
 @dataclass(frozen=True)
 class Area:
-    """Where reset places may go: the sheet's corners in WORLD, and the x and y ranges the arm may reach."""
+    """Where reset places may go: the work area's corners in WORLD, and the x and y ranges the arm may reach."""
 
-    sheet: tuple[tuple[float, float], ...]
+    work_area: tuple[tuple[float, float], ...]
     x: tuple[float, float]
     y: tuple[float, float]
 
@@ -70,7 +70,7 @@ def out_of_place(seen: list[Block], tower: Tower) -> list[Block]:
     out = [
         b for b in seen
         if b in near or on_something(b, tower.kinds) or math.dist((b.x, b.y), (spot.x, spot.y)) < CLEAR_MM
-        or (tower.sheet and not inside(b.x, b.y, tower.sheet))
+        or (tower.work_area and not inside(b.x, b.y, tower.work_area))
     ]
     return sorted(out, key=lambda b: -b.top)
 
@@ -82,7 +82,7 @@ def clear(x: float, y: float, angle: float, kind: str, others: list[Block], towe
     corners = (
         (x - EDGE_MM, y - EDGE_MM), (x + EDGE_MM, y - EDGE_MM), (x + EDGE_MM, y + EDGE_MM), (x - EDGE_MM, y + EDGE_MM)
     )
-    if area.sheet and not all(inside(cx, cy, area.sheet) for cx, cy in corners):
+    if area.work_area and not all(inside(cx, cy, area.work_area) for cx, cy in corners):
         return False
     me = (x, y, angle, *footprint(tower.kinds, kind))
     spot = tower.spot

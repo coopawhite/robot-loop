@@ -216,6 +216,7 @@ class RobotBody:
         self.bot = Robot(address, timeout_s=timeout_s)
         self.limits = calibration.limits
         self.cup_offset, self.grip_press_mm = calibration.cup_offset, calibration.grip_press
+        self.plate_below_pr21 = calibration.sheet_z - calibration.plate_z
         self.cameras = list(cameras)
         self.setups = tuple(
             camera_files.load(camera_files.path_for(n))
@@ -272,8 +273,9 @@ class RobotBody:
             print(f"look: {timings(took)}, vision {done - fetched:.2f} s, total {done - started:.2f} s", file=sys.stderr)
 
     def move(self, x, y, height, cup, angle) -> str:
-        """Sends the flange where the cup tip lands on x and y."""
+        """Sends the flange where the cup tip lands on x and y, with height taken from the plate rather than from PR[21]."""
         x, y = flange_for(x, y, angle, self.cup_offset)
+        height -= self.plate_below_pr21
         if not self.limits.allows(x, y, height, angle):
             return "rejected:limits"
         try:

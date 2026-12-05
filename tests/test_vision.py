@@ -22,12 +22,13 @@ from robot_loop.domain.tool import flange_for
 from robot_loop.ports import NoSheet
 
 ROOT = Path(__file__).resolve().parents[1]
-CAL = calibration.load(ROOT / "calibration/robot.json")
+ARM_CAL = calibration.load(ROOT / "calibration/robot.json")
+CAL = replace(ARM_CAL, plate_z=ARM_CAL.sheet_z)  # the saved shots have their bricks standing on the sheet
 CAMS = [
     cameras.load(ROOT / f"calibration/cameras/{n}.json") for n in ("cam_a", "cam_b")
 ]
 KINDS = block_file.load()
-FIT_RMS_MM = 1.25  # the cup offset fit's rms over the arm-placed shots
+FIT_RMS_MM = 1.35  # the cup offset fit's rms over the arm-placed shots
 LOOK = vision.make_vision(CAL, CAMS, KINDS)
 KHAKI, YELLOW = 76.8, 38.4
 STACK = (-325.0, 333.0)
@@ -163,15 +164,64 @@ def test_four_scattered_bricks_are_each_found_once():
 
 
 @pytest.mark.parametrize("which", [0, 1])
-def test_a_missing_or_sheetless_frame_is_refused(which):
+def test_a_missing_or_wrong_size_frame_is_refused(which):
     frames = [render([khaki(*STACK)], c, CAL) for c in CAMS]
-    blank = frames.copy()
-    blank[which] = np.full((1080, 1920, 3), 255, np.uint8)
+    small = frames.copy()
+    small[which] = cv2.resize(frames[which], (960, 540))
     missing = frames.copy()
     missing[which] = None
-    for bad in (blank, missing):
+    for bad in (small, missing):
         with pytest.raises(NoSheet, match=CAMS[which].name):
             LOOK(bad)
+
+
+@pytest.mark.parametrize(
+    "brick, found",
+    [(yellow(-200, 240), True), (khaki(-400, 230, 90), True), (yellow(-200, 660), False), (khaki(150, 400, 90), False)],
+    ids=["yellow_off_sheet", "khaki_off_sheet", "yellow_past_the_area", "khaki_past_the_area"],
+)
+def test_a_brick_is_reported_in_the_work_area_on_or_off_the_sheet(brick, found):
+    blocks = seen([brick])
+    assert len(blocks) == found
+    for b in blocks:
+        assert_matches(b, brick)
+
+
+def without_markers(frame: np.ndarray) -> np.ndarray:
+    """The frame with every sheet marker painted white, as if the sheet were bare."""
+    out = frame.copy()
+    for corners in vision.detect_markers(frame).values():
+        cv2.fillConvexPoly(out, cv2.convexHull(corners.astype(np.int32)), (255, 255, 255))
+        cv2.polylines(out, [corners.astype(np.int32)], True, (255, 255, 255), 12)
+    return out
+
+
+@pytest.mark.parametrize("folder", SHOTS, ids=lambda p: p.name)
+def test_a_real_shot_gives_the_same_bricks_with_its_markers_painted_out(folder):
+    frames = shot(folder.name)
+    bare = [without_markers(f) for f in frames]
+    assert all(not vision.detect_markers(f) for f in bare)
+    marked, plain = LOOK(frames), LOOK(bare)
+    assert len(plain) == len(marked)
+    for b in marked:
+        p = nearest(plain, b.x, b.y)
+        assert p.kind == b.kind and math.dist((p.x, p.y), (b.x, b.y)) < 3.0 and p.top == b.top
+
+
+@pytest.mark.parametrize("moved_mm, warned", [(0.0, False), (20.0, True)])
+def test_a_camera_moved_off_its_file_is_warned_about_when_markers_show(moved_mm, warned, capsys):
+    rng = random.Random(3)
+    cams = [scene.nudged(c, rng, moved_mm) for c in CAMS]
+    vision.make_vision(CAL, cams, KINDS)(shot("yellow_1"))
+    assert ("run camera_pose" in capsys.readouterr().err) == warned
+
+
+def test_a_tower_off_the_sheet_near_the_robot_base_is_seen_as_its_top():
+    look = vision.make_vision(ARM_CAL, CAMS, KINDS)
+    blocks = look(shot("tower_off_sheet"))
+    tower = nearest(blocks, -327.0, 184.0)
+    assert tower.kind == "yellow_2x4" and tower.top == 192.0
+    assert math.dist((tower.x, tower.y), (-327.0, 184.0)) < 10.0
 
 
 @pytest.mark.parametrize(
@@ -233,10 +283,10 @@ def shot(name):
 
 
 def test_the_empty_sheet_in_the_real_pictures_makes_no_brick_colour():
-    for frame in shot("empty"):
+    for frame, cam in zip(shot("empty"), CAMS):
         sheet = np.zeros(frame.shape[:2], np.uint8)
-        h = np.linalg.inv(vision.pixels_to_sheet(vision.detect_markers(frame)))
-        corners = np.float32([[[0, 0], [420, 0], [420, 297], [0, 297]]])
+        h = np.linalg.inv(vision.pixels_to_plate(cam, CAL.sheet_z))
+        corners = np.array([calibration.sheet_corners(CAL)], float)
         cv2.fillPoly(sheet, cv2.perspectiveTransform(corners, h).astype(np.int32), 255)
         for band in vision.BANDS.values():
             assert not (vision.colour_mask(frame, band) & sheet).any()

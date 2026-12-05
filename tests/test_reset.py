@@ -11,7 +11,7 @@ from robot_loop.domain.moves import CUP_LET_GO
 KINDS = block_file.load()
 SPOT = Target(-325.0, 333.0)
 SHEET = ((-420.0, 150.0), (0.0, 150.0), (0.0, 447.0), (-420.0, 447.0))
-TOWER = stack.Tower(stack.ORDER, SPOT, (Target(-54.0, 333.0), Target(-189.5, 250.0, 90.0)), KINDS, sheet=SHEET)
+TOWER = stack.Tower(stack.ORDER, SPOT, (Target(-54.0, 333.0), Target(-189.5, 250.0, 90.0)), KINDS, work_area=SHEET)
 AREA = reset.Area(SHEET, (-510.0, 160.0), (150.0, reset.PLACE_MAX_Y_MM))
 
 
@@ -50,7 +50,7 @@ def test_apart_checks_footprints_with_a_gap(a, b, ok):
     assert reset.apart(a, b, reset.GAP_MM) is ok
 
 
-def test_reset_places_are_clear_inside_the_sheet_and_area_and_vary_with_the_seed():
+def test_reset_places_are_clear_inside_the_work_area_and_box_and_vary_with_the_seed():
     others = [khaki(-60, 250), yellow(-200, 380)]
     places = [reset.place(khaki(-325, 333), others, TOWER, AREA, random.Random(seed)) for seed in range(20)]
     assert all(p is not None for p in places)

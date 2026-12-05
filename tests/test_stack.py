@@ -322,7 +322,7 @@ SET_UP = [brick(KHAKI, -350, 550, 76.8), brick(KHAKI, -150, 550, 76.8), brick(YE
         ("stack", SET_UP[:3], ["Missing: yellow_2x4 (saw 1 of 2)"]),
         ("stack", [*SET_UP, brick(YELLOW, -300, 300, 38.4)], ["Too many: yellow_2x4 (saw 3, the tower takes 2)"]),
         ("stack", [*SET_UP[:3], brick(YELLOW, -180, 450, 38.4)], ["Something is on the stack spot: yellow_2x4 at (-180, 450)"]),
-        ("stack", [*SET_UP[:3], brick(YELLOW, 150, 300, 38.4)], ["yellow_2x4 at (150, 300) is off the sheet"]),
+        ("stack", [*SET_UP[:3], brick(YELLOW, 150, 300, 38.4)], ["yellow_2x4 at (150, 300) is outside the work area"]),
         ("stack", [*SET_UP[:3], brick(YELLOW, 50, 488, 38.4)],
          ["yellow_2x4 at (50, 550) is 62 mm from yellow_2x4; move them 80 mm apart"]),
         ("unstack", top_of(stack.ORDER), []),
@@ -331,7 +331,7 @@ SET_UP = [brick(KHAKI, -350, 550, 76.8), brick(KHAKI, -150, 550, 76.8), brick(YE
     ],
 )
 def test_the_cell_check_says_in_plain_words_what_stops_a_run_starting(task, seen, problems):
-    tower = stack.Tower(stack.ORDER, SPOT, FREE, KINDS, sheet=SHEET)
+    tower = stack.Tower(stack.ORDER, SPOT, FREE, KINDS, work_area=SHEET)
     assert cell.problems(seen, tower, task) == problems
 
 

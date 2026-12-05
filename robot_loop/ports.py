@@ -7,14 +7,14 @@ from robot_loop.domain.model import Block, Episode, Review, Target
 
 
 class NoSheet(Exception):
-    """A camera gave no picture, or its picture doesn't show the sheet, so `Body.look` can't see the table."""
+    """A camera gave no picture, so `Body.look` can't see the table."""
 
 
 class Body(Protocol):
     """An arm with cameras: the real arm, the pretend arm or the simulated arm."""
 
     def look(self) -> list[Block]:
-        """Raises NoSheet when a camera gives no picture of the sheet."""
+        """Raises NoSheet when a camera gives no picture."""
         ...
 
     def move(self, x: float, y: float, height: float, cup: int, angle: float) -> str:

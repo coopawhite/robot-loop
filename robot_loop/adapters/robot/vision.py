@@ -1,6 +1,7 @@
 """Finds the challenge bricks in webcam frames and reports each one's place, angle and measured top in robot WORLD millimetres.
 
 `make_vision(cal, cameras, kinds)` returns the function the body calls; frame i comes from the camera file cameras[i].
+Each camera's file places its pixels on the plate; sheet markers, when a frame shows them, only check that placing.
 """
 
 import math
@@ -11,24 +12,25 @@ from dataclasses import dataclass, replace
 import cv2
 import numpy as np
 
-from robot_loop.adapters.robot.calibration import Calibration
-from robot_loop.domain.camera import CameraSetup, Vec, lift
+from robot_loop.adapters.robot.calibration import SHEET_H_MM, Calibration
+from robot_loop.domain.camera import CameraSetup, Vec, axes, lift
 from robot_loop.domain.model import Block, BlockKind
 from robot_loop.domain.stack import kind_of
 from robot_loop.ports import NoSheet
 
 Vision = Callable[[list[np.ndarray | None]], list[Block]]
 
-SHEET_W_MM, SHEET_H_MM = 420.0, 297.0
 MARKER_MM, PITCH_MM = 25.0, 65.0
 FIRST_CENTRE_MM = (47.5, 51.0)  # from the left and top edges
 MIN_MARKERS = 2
+SEEN_MARGIN_MM = 50.0  # bricks this far outside the work area are still reported, so a reset can bring them in
+POSE_CHECK_MM = 5.0  # a camera whose file places the sheet markers further off than this gets a warning
 
 BANDS = {  # colour: OpenCV HSV low and high, hue 0 to 179; a tie between bands goes to the first
     "khaki": ((10, 32, 80), (24, 120, 175)),
     "yellow": ((12, 105, 140), (21, 255, 255)),
 }
-PLATE_MARGIN_MM = 200.0  # a tall tower's top lands this far past the sheet on the plate
+PLATE_MARGIN_MM = 350.0  # a tall tower's top lands this far past the work area on the plate
 MIN_BLOB_MM2 = 1500.0
 MIN_IOU = 0.6
 ERASE_PX = 4  # an erased outline also takes this many grid pixels around it
@@ -38,7 +40,7 @@ SPLIT_MARGIN = (
 )
 TALLEST_MM = 240.0
 START_MARGIN_MM = (
-    64.0  # a fit starts only from points on the sheet or this far outside its edge
+    64.0  # a fit starts only from points this far outside where bricks are reported
 )
 NEIGHBOURHOOD_PX = (
     31  # a pixel in two bands goes to the colour more common in this square around it
@@ -104,17 +106,6 @@ def marker_corners(marker_id: int) -> np.ndarray:
     )
 
 
-def pixels_to_sheet(detected: dict[int, np.ndarray]) -> np.ndarray | None:
-    """The homography from image pixels to sheet millimetres, or None when too few sheet markers are visible."""
-    ids = [i for i in detected if 0 <= i < 24]
-    if len(ids) < MIN_MARKERS:
-        return None
-    px = np.concatenate([detected[i] for i in ids]).astype(np.float64)
-    mm = np.concatenate([marker_corners(i) for i in ids])
-    h, _ = cv2.findHomography(px, mm, method=0)
-    return h
-
-
 def detect_markers(frame: np.ndarray) -> dict[int, np.ndarray]:
     gray = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY) if frame.ndim == 3 else frame
     dictionary = cv2.aruco.getPredefinedDictionary(cv2.aruco.DICT_4X4_50)
@@ -124,23 +115,9 @@ def detect_markers(frame: np.ndarray) -> dict[int, np.ndarray]:
     return {int(i): c.reshape(4, 2) for i, c in zip(ids.flatten(), corners)}
 
 
-def sheet_corners(cal: Calibration) -> np.ndarray:
-    return np.array(
-        [
-            cal.to_world(x, y)
-            for x, y in (
-                (0, 0),
-                (SHEET_W_MM, 0),
-                (SHEET_W_MM, SHEET_H_MM),
-                (0, SHEET_H_MM),
-            )
-        ]
-    )
-
-
 def plate_grid(cal: Calibration) -> Grid:
-    """The plate around the sheet, wide enough to hold where a tower's top lands."""
-    corners = sheet_corners(cal)
+    """The plate around the work area, wide enough to hold where a tower's top lands."""
+    corners = np.array(cal.work_area)
     lo, hi = (
         corners.min(axis=0) - PLATE_MARGIN_MM,
         corners.max(axis=0) + PLATE_MARGIN_MM,
@@ -148,10 +125,10 @@ def plate_grid(cal: Calibration) -> Grid:
     return Grid(float(lo[0]), float(hi[1]), round(hi[0] - lo[0]), round(hi[1] - lo[1]))
 
 
-def on_sheet(cal: Calibration, x: float, y: float, margin: float = 0.0) -> bool:
-    """Whether a WORLD point lies on the sheet, or within margin mm outside its edge."""
+def in_area(cal: Calibration, x: float, y: float, margin: float = 0.0) -> bool:
+    """Whether a WORLD point lies in the work area, or within margin mm outside its edge."""
     return (
-        cv2.pointPolygonTest(sheet_corners(cal).astype(np.float32), (x, y), True)
+        cv2.pointPolygonTest(np.array(cal.work_area, np.float32), (x, y), True)
         >= -margin
     )
 
@@ -191,38 +168,68 @@ def colour_masks(frame: np.ndarray, bands: dict) -> dict[str, np.ndarray]:
     return masks
 
 
-def image_to_grid(h_sheet: np.ndarray, cal: Calibration, grid: Grid) -> np.ndarray:
-    """The homography from image pixels to plate grid pixels."""
-    c, s = (
-        math.cos(math.radians(cal.rotation_deg)),
-        math.sin(math.radians(cal.rotation_deg)),
+def pixels_to_plate(camera: CameraSetup, z: float) -> np.ndarray:
+    """The homography from undistorted image pixels to WORLD x and y on the level plane at height z, from the camera's file."""
+    i = camera.intrinsics
+    k = np.array([[i.fx, 0, i.cx], [0, i.fy, i.cy], [0, 0, 1]], float)
+    r, eye = np.array(axes(camera.pose)), np.array(camera.pose.position)
+    return np.linalg.inv(k @ np.column_stack([r[:, 0], r[:, 1], r @ (np.array([0.0, 0.0, z]) - eye)]))
+
+
+def undistorted(image: np.ndarray, camera: CameraSetup) -> np.ndarray:
+    i = camera.intrinsics
+    if not any(i.distortion):
+        return image
+    k = np.array([[i.fx, 0, i.cx], [0, i.fy, i.cy], [0, 0, 1]], float)
+    return cv2.undistort(image, k, np.array(i.distortion))
+
+
+def pose_error_mm(
+    detected: dict[int, np.ndarray], camera: CameraSetup, cal: Calibration
+) -> float | None:
+    """How far, on average, the camera's file puts the sheet markers' corners from where the sheet holds them, or None
+    when too few markers show."""
+    ids = [i for i in detected if 0 <= i < 24]
+    if len(ids) < MIN_MARKERS:
+        return None
+    i = camera.intrinsics
+    k = np.array([[i.fx, 0, i.cx], [0, i.fy, i.cy], [0, 0, 1]], float)
+    px = cv2.undistortPoints(
+        np.concatenate([detected[m] for m in ids]).reshape(-1, 1, 2).astype(np.float64), k, np.array(i.distortion), P=k
     )
-    sheet_to_world = np.array(
-        [[c, -s, cal.offset[0]], [s, c, cal.offset[1]], [0, 0, 1]]
-    )
-    world_to_grid = np.array(
+    seen = cv2.perspectiveTransform(px, pixels_to_plate(camera, cal.sheet_z)).reshape(-1, 2)
+    truth = np.array([cal.to_world(x, y) for m in ids for x, y in marker_corners(m)])
+    return float(np.linalg.norm(seen - truth, axis=1).mean())
+
+
+def world_to_grid(grid: Grid) -> np.ndarray:
+    return np.array(
         [
             [grid.res, 0, -grid.x0 * grid.res],
             [0, -grid.res, grid.y1 * grid.res],
             [0, 0, 1],
         ]
     )
-    return world_to_grid @ sheet_to_world @ h_sheet
 
 
 def view(
     frame: np.ndarray, camera: CameraSetup, cal: Calibration, grid: Grid, bands: dict
-) -> View | None:
-    """The frame's colour masks laid on the plate, or None when the sheet is not in view."""
-    h = pixels_to_sheet(detect_markers(frame))
-    if h is None:
-        return None
-    m = image_to_grid(h, cal, grid)
+) -> View:
+    """The frame's colour masks laid on the plate through the camera's file, with a warning when sheet markers in the
+    frame show that the camera has moved off it."""
+    error = pose_error_mm(detect_markers(frame), camera, cal)
+    if error is not None and error > POSE_CHECK_MM:
+        print(
+            f"look: {camera.name}'s file places the sheet markers {error:.1f} mm off; if the camera moved, run"
+            f" camera_pose for it.",
+            file=sys.stderr,
+        )
+    m = world_to_grid(grid) @ pixels_to_plate(camera, cal.plate_z)
     reach = reachable(cal, camera.pose.position, grid)
     masks = {
         c: cv2.min(
             cv2.warpPerspective(
-                mask, m, (grid.width, grid.height), flags=cv2.INTER_LINEAR
+                undistorted(mask, camera), m, (grid.width, grid.height), flags=cv2.INTER_LINEAR
             ),
             reach,
         )
@@ -232,9 +239,9 @@ def view(
 
 
 def reachable(cal: Calibration, eye: Vec, grid: Grid) -> np.ndarray:
-    """The grid pixels where the camera at eye can see part of a brick standing on the sheet, up to the tallest tower."""
+    """The grid pixels where the camera at eye can see part of a brick standing in the work area, up to the tallest tower."""
     points = np.array(
-        [(x, y, h) for h in (0.0, TALLEST_MM) for x, y in sheet_corners(cal)]
+        [(x, y, h) for h in (0.0, TALLEST_MM) for x, y in cal.work_area]
     )
     hull = cv2.convexHull(
         grid.to_px(drop(points, eye, cal.plate_z)).astype(np.float32)
@@ -386,7 +393,7 @@ def fit_brick(
         for top in tops(kind)
         for depth in (0.0, kind.height)
     ]
-    starts = [f for f in starts if on_sheet(cal, f.x, f.y, START_MARGIN_MM)]
+    starts = [f for f in starts if in_area(cal, f.x, f.y, SEEN_MARGIN_MM + START_MARGIN_MM)]
     if not starts:
         return None
 
@@ -471,11 +478,11 @@ def find_kind(
         for b in blobs(v.masks[kind.colour], grid)
     ]:
         _, i, blob = max(seeds, key=lambda s: s[0])
-        if not reaches_sheet(blob, left[i].eye, cal, grid):
+        if not reaches_area(blob, left[i].eye, cal, grid):
             erase(left[i].masks[kind.colour], blob, 0)
             continue
         f = fit_brick(blob, left[i].eye, left, kind.colour, kind, cal, grid)
-        if f is None or f.iou < MIN_IOU or not on_sheet(cal, f.x, f.y):
+        if f is None or f.iou < MIN_IOU or not in_area(cal, f.x, f.y, SEEN_MARGIN_MM):
             erase(left[i].masks[kind.colour], blob, 0)
             continue
         fits.append(f)
@@ -486,12 +493,12 @@ def find_kind(
     return split_squares(fits, views, kind, cal.plate_z, grid)
 
 
-def reaches_sheet(blob: np.ndarray, eye: Vec, cal: Calibration, grid: Grid) -> bool:
-    """Whether the brick a blob shows could stand on the sheet, at any height up to the tallest tower."""
+def reaches_area(blob: np.ndarray, eye: Vec, cal: Calibration, grid: Grid) -> bool:
+    """Whether the brick a blob shows could stand in the work area or its seen margin, at any height up to the tallest tower."""
     (cu, cv), _, _ = cv2.minAreaRect(blob.astype(np.float32))
     centre = tuple(grid.to_world(np.array([[cu, cv]]))[0])
     return any(
-        on_sheet(cal, *lift(centre, eye, cal.plate_z, h))
+        in_area(cal, *lift(centre, eye, cal.plate_z, h), SEEN_MARGIN_MM)
         for h in np.linspace(0.0, TALLEST_MM, 9)
     )
 
@@ -587,7 +594,7 @@ def find_bricks(
 def make_vision(
     cal: Calibration, cameras: list[CameraSetup], kinds: dict[str, BlockKind]
 ) -> Vision:
-    """The look function; it raises NoSheet for a frame that is missing or doesn't show the sheet."""
+    """The look function; it raises NoSheet for a missing frame."""
     missing = sorted({k.colour for k in kinds.values()} - set(BANDS))
     if missing:
         raise ValueError(f"no colour band for {', '.join(missing)}")
@@ -607,10 +614,11 @@ def make_vision(
     def look(frames: list[np.ndarray | None]) -> list[Block]:
         views = []
         for f, c in zip(frames, cameras, strict=True):
-            v = None if f is None else view(f, c, cal, grid, bands)
-            if v is None:
-                raise NoSheet(f"{c.name} gave no picture of the sheet")
-            views.append(v)
+            if f is None:
+                raise NoSheet(f"{c.name} gave no picture")
+            if f.shape[:2] != (c.height, c.width):
+                raise NoSheet(f"{c.name} gave a {f.shape[1]}x{f.shape[0]} picture, not its file's {c.width}x{c.height}")
+            views.append(view(f, c, cal, grid, bands))
         return [
             Block(
                 k.colour,

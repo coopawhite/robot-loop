@@ -17,11 +17,11 @@ Every command here is one line, runs from `~/robot-loop` in PowerShell, and work
 2. Ask Alastair to confirm each of these, and wait for a yes to all:
    - The e-stop is in reach and released.
    - TOUCH2 is running on the controller, and the laptop's cable is in the controller (laptop 192.168.1.20, controller 192.168.1.10).
-   - Both webcams are on their poles and see the whole marker sheet. Camera A is device 1 and camera B is device 2.
-   - Nothing is on the sheet but the bricks for this run.
+   - Both webcams are on their poles and haven't been moved since `camera_pose` last ran for them. Camera A is device 1 and camera B is device 2.
+   - Nothing is on the plate's work area but the bricks for this run (the `work_area` polygon in `calibration/robot.json`).
 3. Open `calibration/robot.json` and check it has a `stack` spot, four `targets` (the free spots) and a `park` pose. Tell Alastair where each one is in robot WORLD x and y. If any is missing, stop and follow `docs/workstreams/arm.md`.
 4. Use `policies/v0.json`. Run v0 until real attempts train the next version. Alastair, as the operator, chose to run sim-trained policies on the real arm too, so load one when he names it. A version trained only on real attempts replaces it when the learning owner names it on the stack issue.
-5. Check the cameras without touching the arm. Run `uv run python -m robot_loop.cmd.look --cameras 1,2`. It must list each brick on the sheet by kind, `khaki_tall_2x4` or `yellow_2x4`, with a sensible position. If it lists none, or lists other kinds, stop: the perception code on this laptop can't see the stack bricks yet.
+5. Check the cameras without touching the arm. Run `uv run python -m robot_loop.cmd.look --cameras 1,2`. It must list each brick in the work area by kind, `khaki_tall_2x4` or `yellow_2x4`, with a sensible position. If it lists none, or lists other kinds, stop: the perception code on this laptop can't see the stack bricks yet.
 6. Write down the start time in UTC with `uv run python -c "import datetime; print(datetime.datetime.now(datetime.UTC).isoformat(timespec='minutes'))"`. The report after the run needs it.
 
 ## A stack run
@@ -30,7 +30,7 @@ A stack run builds the tower at the stack spot from bricks standing on the free 
 
 1. Ask Alastair to stand each of the four bricks upright on its own free spot, with the stack spot empty. Run `look` again and check that it sees all four.
 
-   Before the first move, the run looks once and checks the cell: every brick of the tower is seen the right number of times, every brick is on the sheet, no two bricks are closer than 80 mm, and the stack spot is clear for a stack run or holds the full tower for an unstack run. It prints one line per problem, such as `Missing: yellow_2x4 (saw 1 of 2)` or `Something is on the stack spot: khaki_tall_2x4 at (-329, 377)`. Read each line to Alastair. He fixes the bricks and presses Enter to look again, or types `q` to stop. The arm doesn't move until the check passes.
+   Before the first move, the run looks once and checks the cell: every brick of the tower is seen the right number of times, every brick is in the work area, no two bricks are closer than 80 mm, and the stack spot is clear for a stack run or holds the full tower for an unstack run. It prints one line per problem, such as `Missing: yellow_2x4 (saw 1 of 2)` or `Something is on the stack spot: khaki_tall_2x4 at (-329, 377)`. Read each line to Alastair. He fixes the bricks and presses Enter to look again, or types `q` to stop. The arm doesn't move until the check passes.
 2. Give him this command:
 
    `uv run python -m robot_loop.cmd.run_robot --policy policies/v0.json --suite test --task stack --address 192.168.1.10 --calibration calibration/robot.json --cameras 1,2`
@@ -45,7 +45,7 @@ A stack run builds the tower at the stack spot from bricks standing on the free 
 
    The cameras report every top at a whole brick's height, so the judge can't see a brick resting on its studs or tipped with one end seated. Before he presses Enter after a step onto a brick, ask him to look at the brick from the side. If it isn't sitting flat on the brick below, he types `not_seated place_offset` and a note on which end is up. A step judged `not_seated`, by him or by the judge when the cup let go more than 6 mm from the brick under it, is followed once by a reseat: the run prints its moves (grip the brick where the cup let it go, lift it about 10 mm, move it over the brick under it, let go, push) and waits for `yes` again. The outcomes are `placed`, `not_lifted`, `dropped`, `not_seated` and `move_failed`. The causes are listed in `docs/specs/episode-log.md`. When a step isn't `placed` and he gave no cause, the run asks for one and offers the judge's suggestion, such as `seal_fail` for `not_lifted`. He presses Enter to accept it, or types the cause he saw.
 4. The run ends when the tower stands, prints `Stack run finished`, and says how many steps were placed.
-5. When a camera gives no picture of the sheet, the run prints `Camera problem:` with the camera's name and waits. Ask Alastair to check that nothing blocks that camera's view, then press Enter to look again. If the camera's cable came out, he types `q` and starts the run again after plugging it back in, because the program doesn't reopen a camera. When the run stops after the arm moved, it prints that the cup may still hold a brick. Then he runs `CUP_OFF.bat` from the arm kit to release it before touching the table.
+5. When a camera gives no picture, the run prints `Camera problem:` with the camera's name and waits. Ask Alastair to check that nothing blocks that camera's view, then press Enter to look again. If the camera's cable came out, he types `q` and starts the run again after plugging it back in, because the program doesn't reopen a camera. When the run stops after the arm moved, it prints that the cup may still hold a brick. Then he runs `CUP_OFF.bat` from the arm kit to release it before touching the table.
 6. The run stops early with `Stack run stopped:` and a reason when the tower or the next brick isn't where the step needs it, when three steps in a row fail, or when he answers anything but `yes`. Then ask him to take any part tower down by hand and stand the bricks on the free spots again. Start the run again from the first step of this section.
 
 ## An unstack run

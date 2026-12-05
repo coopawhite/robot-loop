@@ -50,7 +50,7 @@ def sheet_points(
     """The corners of every visible sheet marker, as WORLD millimetres and as pixels."""
     ids = sorted(i for i in detected if 0 <= i < 24)
     world = [
-        (*cal.to_world(x, y), cal.plate_z) for i in ids for x, y in marker_corners(i)
+        (*cal.to_world(x, y), cal.sheet_z) for i in ids for x, y in marker_corners(i)
     ]
     pixels = np.concatenate([detected[i] for i in ids]) if ids else np.empty((0, 2))
     return np.array(world, float).reshape(-1, 3), pixels.astype(float)
