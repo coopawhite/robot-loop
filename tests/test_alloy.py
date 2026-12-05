@@ -1,3 +1,4 @@
+import json
 import logging
 import sys
 import threading
@@ -28,13 +29,21 @@ from robot_loop.application.publish import (
 from robot_loop.cmd import run_robot, wiring
 from robot_loop.cmd.backfill_alloy import backfill
 from robot_loop.domain.bundle import Telemetry, files
+from robot_loop.domain.mcap_episode import mission_metadata
 from robot_loop.domain.model import Block, Correction, Episode, Label, Target
 
 pytestmark = pytest.mark.filterwarnings("ignore::pytest.PytestUnhandledThreadExceptionWarning")
 
 MANIFEST = "raw/fake/2026-12-05/abc/manifest.json"
+ROW = {"id": "abc", "source": "sim", "policy_version": 3, "outcome": "dropped", "cause": "drop_in_carry",
+       "block": {"kind": "2x4", "colour": "red", "x": 1.0}, "moves": [{"answer": "arrived"}]}
+FILTERS = json.dumps({
+    "recording": "episode", "episode_id": "abc", "source": "sim", "batch_id": "", "policy_version": 3,
+    "task": "place", "level": 0, "stack_id": "", "outcome": "dropped", "cause": "drop_in_carry",
+    "labelled_by": "", "block": {"kind": "2x4", "colour": "red"},
+}).encode()
 FILES = {
-    "raw/fake/2026-12-05/abc/episode.json": b'{"id":"abc"}',
+    "raw/fake/2026-12-05/abc/episode.json": json.dumps(ROW).encode(),
     "raw/fake/2026-12-05/abc/episode.mcap": b"mcap",
     "raw/fake/2026-12-05/abc/images/after-cam.jpg": b"jpg",
     MANIFEST: b"{}",
@@ -44,7 +53,7 @@ FILES = {
 @pytest.mark.parametrize(
     "key,files,expected",
     [
-        (MANIFEST, FILES, {"metadata.json": b'{"id":"abc"}', "episode.mcap": b"mcap"}),
+        (MANIFEST, FILES, {"metadata.json": FILTERS, "episode.mcap": b"mcap"}),
         ("raw/fake/2026-12-05/abc/labels/t/manifest.json", FILES, None),
         (MANIFEST, {MANIFEST: b"{}"}, None),
     ],
@@ -65,7 +74,7 @@ def test_the_manifest_uploads_one_attempt_and_leaves_pictures_behind():
         sink.put(key, body, "application/octet-stream")
     assert sent == {
         "episode_id": "abc",
-        "files": {"metadata.json": b'{"id":"abc"}', "episode.mcap": b"mcap"},
+        "files": {"metadata.json": FILTERS, "episode.mcap": b"mcap"},
     }
 
 
@@ -375,4 +384,5 @@ def test_the_alloy_backfill_sends_each_attempt_and_makes_a_missing_mcap(tmp_path
     assert sorted(sent) == ["made", "stored"]
     assert sent["stored"]["episode.mcap"] == (root / "stored/episode.mcap").read_bytes()
     assert sent["made"]["episode.mcap"] == written
-    assert sent["made"]["metadata.json"] == (root / "made/episode.json").read_bytes()
+    row = json.loads((root / "made/episode.json").read_bytes())
+    assert json.loads(sent["made"]["metadata.json"]) == mission_metadata(row)

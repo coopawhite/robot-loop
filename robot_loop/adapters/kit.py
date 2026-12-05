@@ -8,6 +8,7 @@ from collections.abc import Iterator
 from pathlib import Path
 
 from robot_loop.domain import kit
+from robot_loop.domain.camera import CameraSetup, from_dict
 
 KEEP = {".json", ".jsonl", ".md", ".txt", ".ls", ".csv"}
 
@@ -86,6 +87,6 @@ def read(folder: Path) -> tuple[list[kit.Message], list[Iterator[kit.Message]], 
     return messages, frames, attachments
 
 
-def cameras(folder: Path) -> list[dict]:
+def cameras(folder: Path) -> list[CameraSetup]:
     """The camera calibration files in a folder such as calibration/cameras/."""
-    return [json.loads(p.read_text()) for p in sorted(folder.glob("*.json"))]
+    return [from_dict(json.loads(p.read_text())) for p in sorted(folder.glob("*.json"))]

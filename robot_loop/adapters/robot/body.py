@@ -169,14 +169,11 @@ class RobotBody:
         self.limits = calibration.limits
         self.cup_offset, self.grip_press_mm = calibration.cup_offset, calibration.grip_press
         self.cameras = list(cameras)
-        self.vision = vision or make_vision(
-            calibration,
-            [
-                camera_files.load(camera_files.path_for(n))
-                for n, _ in zip(CAMERA_NAMES, self.cameras)
-            ],
-            block_file.load(),
+        self.setups = tuple(
+            camera_files.load(camera_files.path_for(n))
+            for n, _ in zip(CAMERA_NAMES, self.cameras)
         )
+        self.vision = vision or make_vision(calibration, list(self.setups), block_file.load())
         self.arrived: float | None = None
         self.picture_dir = Path(picture_dir)
         self.shots: list[dict[str, Path]] = []
@@ -241,6 +238,9 @@ class RobotBody:
             saved[name] = path
         self.shots.append(saved)
         return str(next(iter(saved.values()), ""))
+
+    def camera_setups(self):
+        return self.setups
 
     def images(self) -> dict[str, bytes]:
         return {

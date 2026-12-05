@@ -14,7 +14,7 @@ body finishes an attempt
   -> agents and the trainer query with Basin SQL
 ```
 
-Alloy receives `episode.mcap` and `metadata.json` (the episode row) at path `robot-loop/<episode_id>`, under `uploads/sdk-uploads/`, through the Storage SDK. Pictures reach Alloy inside the mcap and are not uploaded on their own. SDK and S3 calls time out after 10 s and make at most 2 attempts. A path that holds `metadata.json` but no `episode.mcap` gets only the missing recording, and a conflict on a complete recording counts as done.
+Alloy receives `episode.mcap` and `metadata.json` at path `robot-loop/<episode_id>`, under `uploads/sdk-uploads/`, through the Storage SDK. Alloy turns each `metadata.json` key into a mission filter, so it holds only the attempt's facts worth filtering by: `recording` (`episode`), `episode_id`, `source`, `batch_id`, `policy_version`, `task`, `level`, `stack_id`, `outcome`, `cause`, `labelled_by` and `block` with `kind` and `colour`. The full row is in the recording's `/episode` topic. Each attempt is its own mission, and `batch_id` filters a batch. Pictures reach Alloy inside the mcap and are not uploaded on their own. SDK and S3 calls time out after 10 s and make at most 2 attempts. A path that holds `metadata.json` but no `episode.mcap` gets only the missing recording, and a conflict on a complete recording counts as done.
 
 On the real arm, `run_robot` writes R2 inline and pushes each bundle to Alloy on a background thread, so an attempt never waits on Alloy. Its queue holds at most 8 recordings and logs each episode id it drops. `run_robot` closes the thread before the cameras, waits at most 30 s, and logs the episode ids still unsent. Pictures are never queued. [query.md](query.md) covers both readers.
 
@@ -27,7 +27,7 @@ An attempt's bundle sits under `raw/<source>/<date>/<episode_id>/`:
 - `images/` holds before and after pictures named `<before|after>-<camera>.jpg`, 640 px wide.
 - `manifest.json` has `kind: "episode"`, lists the bundle's files, and is uploaded last. Its arrival is the signal that the bundle is complete.
 
-A session recording from Alastair's kit sits under `raw/<source>/<date>/session-<HHMMSS>/`, by its local start time, as `session.mcap` and `metadata.json`. It has no `manifest.json`, so it never triggers the Worker and adds no table rows; `import_kit --upload` writes it and refuses to overwrite one that exists. Alloy receives the same two files at `robot-loop/<date>-session-<HHMMSS>`.
+A session recording from Alastair's kit sits under `raw/<source>/<date>/session-<HHMMSS>/`, by its local start time, as `session.mcap` and `metadata.json`. It has no `manifest.json`, so it never triggers the Worker and adds no table rows; `import_kit --upload` writes it and refuses to overwrite one that exists. Alloy receives the same two files at `robot-loop/<date>-session-<HHMMSS>`; the session's `metadata.json` has `recording: session`.
 
 A later label is its own small bundle under `<episode_id>/labels/<labelled_at>/`, holding `label.json` and a manifest with `kind: "label"`. It never touches the attempt's files.
 

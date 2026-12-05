@@ -285,6 +285,9 @@ class SimBody:
             "holding": self.held is not None,
         }
 
+    def camera_setups(self):
+        return tuple(self.sim.setups.values())
+
     def images(self) -> dict[str, bytes]:
         return {
             f"{when}-{cam}.jpg": small_jpeg(path)
