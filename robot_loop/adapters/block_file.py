@@ -1,4 +1,4 @@
-"""Reads blocks.json, the one file of block facts beside the blocks' CAD models."""
+"""Reads blocks.json, the one file of facts about the challenge blocks, taken from their CAD models."""
 
 import json
 from pathlib import Path

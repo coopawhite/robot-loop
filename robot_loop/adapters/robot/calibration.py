@@ -36,7 +36,7 @@ class Calibration:
     limits: Limits
     targets: tuple[Target, ...]
     square_kind: str = "cube"
-    plate_z: float = -330.0
+    plate_z: float = -325.0
 
     def to_world(self, x: float, y: float) -> tuple[float, float]:
         c, s = (

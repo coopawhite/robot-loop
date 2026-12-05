@@ -29,8 +29,8 @@ class BlockKind:
     stud_diameter: float
     mass: float
     cup_room: float  # how far the cup lip can land from the top's centre and still lift the block
-    model: str  # CAD file beside blocks.json
-    mesh: str  # USD file beside blocks.json
+    model: str  # STEP file, from the repo root
+    mesh: str  # USD file, from the repo root
 
 
 @dataclass(frozen=True)

@@ -1,5 +1,5 @@
 {
-  "sheet_to_world": {"x": -420.0, "y": 150.0, "rotation_deg": 0.0, "z": -330.0},
+  "sheet_to_world": {"x": -420.0, "y": 150.0, "rotation_deg": 0.0, "z": -325.0},
   "limits": {"x": [-470, 140], "y": [120, 760], "height": [0, 250], "angle": [-90, 90]},
   "targets": [
     {"x": -330, "y": 600, "angle": 0},
