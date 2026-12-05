@@ -93,7 +93,7 @@ def stack_rate(episodes: list[Episode], levels: int) -> float:
 
 - The sim loads the four blocks from their CAD files. The blocks collide with each other and with the table, and the arm passes through everything.
 - The sim's cameras read the same files in `calibration/cameras/`. Its stack spot and free spots come from the same calibration as the real arm.
-- The sim's `look` puts each brick's top through cameras and a sheet registration drawn within `cell/noise_model.json`, onto the plate by each camera's marker homography and lifted from where its file puts the lens, as the real vision does (`docs/specs/sim.md`). It names each brick from `blocks.json`, which the real arm can't.
+- With `camera_model=calibrated`, the sim's `look` puts each brick's top through cameras and a sheet registration drawn within `cell/noise_model.json`, onto the plate by each camera's marker homography and lifted from where its file puts the lens, as the real vision does (`docs/specs/sim.md`). It names each brick from `blocks.json`, which the real arm can't.
 - The sim runs the same `next_step`, the same judge and the same policy file as the real arm. Only the body differs.
 
 ## Checks

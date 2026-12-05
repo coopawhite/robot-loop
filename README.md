@@ -81,7 +81,7 @@ uv run antioch scenario run lrmate_batch --set attempts=200 --no-stream --timeou
 uv run python -m robot_loop.cmd.sync_sim RUN_ID      # the batch's bundles to R2 and Alloy, its rows to runs/sim/
 ```
 
-`lrmate_batch` runs `robot_loop.application.attempt.attempt` through the simulated arm with a random block, colour, pose, light, camera pose and a randomised sight of the cameras, at about 1.7 s an attempt. It saves every attempt's bundle in the run's `bundles.tar.gz`; R2 credentials stay on your laptop because Antioch's secrets are shared with every team.
+`lrmate_batch` runs `robot_loop.application.attempt.attempt` through the simulated arm with a random block, colour, pose, light, camera pose and a hidden camera error, at about 1.7 s an attempt. It saves every attempt's bundle in the run's `bundles.tar.gz`; R2 credentials stay on your laptop because Antioch's secrets are shared with every team.
 
 Open [Mission Control](https://console.antioch.com/?org_id=org_HnzN6KJUhcYpReO2) to see runs, their checks and pictures. The account has one session at a time, so check `uv run antioch session list` before starting work and release what you no longer use.
 
