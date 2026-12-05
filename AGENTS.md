@@ -82,6 +82,8 @@ python3 site/dashboard.py serve --port 8765
 
 Open `http://127.0.0.1:8765/?source=local`. Publish UI changes with `site/deploy.sh`; snapshot-only refreshes need no Cloudflare deployment. `site/AGENTS.md` lists the checks and publishing procedure.
 
+PR activity passes through `.github/workflows/dashboard-pr-event.yml`, a no-permission notifier; its completion requests a fresh collection from trusted `main`. `gh workflow run dashboard-pr-event.yml` checks that notification path.
+
 ### The fake arm
 
 Anyone may run it. It needs no credentials and writes to `outputs/fake/`.

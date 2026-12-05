@@ -1,0 +1,20 @@
+name: Dashboard PR activity
+
+on:
+  workflow_dispatch:
+  pull_request:
+    types: [opened, edited, closed, reopened, synchronize, ready_for_review, converted_to_draft, labeled, unlabeled, assigned, unassigned]
+  pull_request_review:
+    types: [submitted, edited, dismissed]
+  pull_request_review_comment:
+    types: [created, edited, deleted]
+
+permissions: {}
+
+jobs:
+  notify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 1
+    steps:
+      - name: Signal repository activity
+        run: "true"

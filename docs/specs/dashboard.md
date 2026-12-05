@@ -26,9 +26,11 @@ The `Dashboard snapshot` GitHub Actions workflow:
 3. Runs the collector and atomically writes a new snapshot. A collection failure keeps last-good data and timestamps and publishes an error envelope; a first-run failure publishes an empty/error envelope.
 4. Commits only `data.json` on `dashboard-data`, using a job-scoped repository token. Collection failure is also reported as a failed workflow run.
 
-Triggers are every push to `main`, issue changes, issue/PR conversation-comment changes, PR state/head/label/assignee changes, a five-minute cron, and `gh workflow run dashboard.yml`. PR events use `pull_request_target`; every event checks out and executes only trusted `main`, never a PR head or event-provided shell text. Snapshot-branch pushes do not trigger collection.
+Triggers are every push to `main`, issue changes, issue/PR conversation-comment changes, PR changes/reviews, a five-minute cron, and `gh workflow run dashboard.yml`. PR events run `Dashboard PR activity`, a no-permission workflow whose only step is `true`. Its completion triggers the publisher via `workflow_run`. The publisher checks out and executes only trusted `main`, never a PR head, notifier artifact or event-provided shell text. Snapshot-branch pushes do not trigger collection.
 
-Runs are serialized; schedules can be delayed or disabled by GitHub. Review submissions and inline review comments are collected by the next triggered or scheduled run. The browser refreshes every fifteen seconds and marks snapshots stale after fifteen minutes. It retains displayed data on fetch failure.
+Runs are serialized; schedules can be delayed or disabled by GitHub, and fork PR workflows can require approval before running. The schedule and other repository events still collect those PRs and reviews. The browser refreshes every fifteen seconds and marks snapshots stale after fifteen minutes. It retains displayed data on fetch failure.
+
+To verify the PR event path, dispatch `gh workflow run dashboard-pr-event.yml`, then check for a successful publisher run whose event is `workflow_run` and an advancing snapshot timestamp.
 
 For stale/error data, check the workflow runs before dispatching a refresh so an active collection is not duplicated. Verify a successful run actually advances `last_success` with `health: ok`. Raw GitHub's CDN can briefly lag a new branch commit; confirm the branch snapshot through GitHub's contents API before dispatching another collection for an apparently stale raw response. An external freshness watchdog may use this same procedure when the GitHub cron is delayed; it supplements the repository's event and scheduled triggers.
 
