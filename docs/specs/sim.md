@@ -6,13 +6,22 @@ The scenarios build on each other. Each one is done when its checks pass in a re
 
 ## 1. `lrmate_model_check`
 
-Imports `vendor/lr_mate_starter/cell_model/urdf/lrmate200ic5l_cell.urdf` with a fixed base and position drives, moves through a set of joint poses, and saves a picture.
+Imports `vendor/lr_mate_starter/event_2026-12-05/cell/urdf/lrmate200ic5l_cell.urdf` with a fixed base and position drives, moves through a set of joint poses, and saves a picture.
 
 - The articulation has six named revolute joints.
 - Each joint reaches its commanded angle within 0.01 rad.
 - At the zero pose, `cup_tip` matches the URDF's forward kinematics within 1 mm.
 - The plate top sits at WORLD Z = -330 mm.
 - A picture from `cam_a_optical` shows the arm.
+
+## 1b. `lrmate_cell_check`
+
+Builds the measured cell from `vendor/lr_mate_starter/event_2026-12-05/`: the URDF in `cell/urdf/` with its 250.283 mm cup, cameras A and B at the URDF's measured frames, and four CAD blocks from `cad/parts/`. Only the plate and the sheet collide with blocks.
+
+- At the PR[21] joints from `cell/fk_check.json`, the cup tip lands on PR[21] within 1 mm.
+- A 2x4, a 2x3 and a cube set on the sheet, and a 2x2 cap set over the 2x4's end studs, settle upright within 1 mm of where they were set.
+- The cap seats on the studs: its bottom ends within 1 mm of the 2x4's top.
+- Both cameras' pictures are saved, to compare by eye with `cell/validation/overlay_A.png` and `overlay_B.png`.
 
 ## 2. `lrmate_touch_moves`
 

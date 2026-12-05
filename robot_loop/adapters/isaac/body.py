@@ -1,4 +1,4 @@
-"""The simulated arm as a Body: the LR Mate cell in Isaac Sim, one box block at a time, two cameras set from their camera files.
+"""The simulated arm as a Body: the measured LR Mate cell in Isaac Sim, one CAD block at a time, two cameras at their measured poses.
 
 Build a SimCell once per process, then drive it through its SimBody.
 """
@@ -27,13 +27,19 @@ from robot_loop.domain import camera
 from robot_loop.domain.model import Block, Target
 from robot_loop.domain.moves import CUP_GRIP
 
-COLOURS = {
-    "red": (0.85, 0.08, 0.08),
-    "blue": (0.08, 0.2, 0.85),
+COLOURS = {  # the 5 December table, from cad/parts.json
+    "tan": (0.627, 0.494, 0.306),
+    "white": (0.95, 0.94, 0.9),
     "green": (0.1, 0.7, 0.15),
     "orange": (0.95, 0.45, 0.05),
-    "purple": (0.5, 0.12, 0.7),
 }
+PARTS = {
+    "cube": "A_cube_60",
+    "brick_2x4": "D2_brick_2x4",
+    "brick_2x3": "D1_brick_2x3",
+    "cap_2x2": "D4_cap_2x2",
+}
+DROP_MM = 6.0  # blocks are set down this far above the plate, clearing the 5 mm sheet
 CAMERAS = ("cam_a", "cam_b")
 CAMERA_FILES = Path("calibration/cameras")
 APERTURE_M = 0.036
@@ -63,20 +69,9 @@ def quat_yaw_tilt(q):
     return yaw, math.degrees(math.acos(max(-1.0, min(1.0, up_z))))
 
 
-def usd_orientation(pose: camera.Pose) -> list[float]:
-    """The wxyz quaternion that turns a USD camera, which looks along its -Z with +Y up, to the pose."""
-    from scipy.spatial.transform import Rotation
-
-    right, down, forward = camera.axes(pose)
-    x, y, z, w = Rotation.from_matrix(
-        np.column_stack([right, np.negative(down), np.negative(forward)])
-    ).as_quat()
-    return [float(w), float(x), float(y), float(z)]
-
-
 def parking(i, kind):
     """A spot on the floor, out of the cameras' view, where block i waits while another is in use."""
-    return [3.0, 0.5 * i, BLOCKS[kind][0][2] / 2000 + 0.001]
+    return [3.0, 0.5 * i, 0.001]
 
 
 def seen_angle(kind, yaw):
@@ -91,27 +86,20 @@ class SimCell:
     def __init__(self, urdf=cell.URDF):
         import antioch
         from isaacsim.core.experimental.prims import Articulation, RigidPrim
-        from pxr import UsdGeom, UsdLux
+        from pxr import UsdLux
 
         self.world = antioch.world()
         self.world.scene.add_ground_plane()
         self.stage = antioch.stage()
         cell.import_cell(self.stage)
         cell.disable_collisions(self.stage)
-        cell.add_table(self.stage)
-        for name in ("cam_a_body", "cam_b_body"):
-            UsdGeom.Imageable(cell.find_prim(self.stage, name)).MakeInvisible()
         self.light = UsdLux.DomeLight.Define(self.stage, "/World/Light")
         self.light.CreateIntensityAttr(1000)
         self.block_prims = {
             kind: cell.add_block(
-                self.stage,
-                f"/World/blocks/{kind}",
-                [s / 1000 for s in size],
-                COLOURS["red"],
-                parking(i, kind),
+                self.stage, f"/World/blocks/{kind}", PARTS[kind], parking(i, kind)
             )
-            for i, (kind, (size, _)) in enumerate(BLOCKS.items())
+            for i, kind in enumerate(BLOCKS)
         }
         self.origin = np.array(
             cell.world_matrix(
@@ -122,15 +110,22 @@ class SimCell:
             c: camera.from_dict(json.loads((CAMERA_FILES / f"{c}.json").read_text()))
             for c in CAMERAS
         }
-        self.camera_poses = {
-            c: (self.stage_point(s.pose.position), np.array(usd_orientation(s.pose)))
-            for c, s in self.setups.items()
-        }
+        self.camera_poses = {c: self._measured_pose(c) for c in CAMERAS}
         self.cameras = {c: self._camera(c) for c in CAMERAS}
         self.world.reset()
-        self.robot = Articulation(f"{cell.CELL}/{cell.BASE}")
+        self.robot = Articulation(
+            str(cell.find_prim(self.stage, "base_link").GetPath())
+        )
         self.blocks = {kind: RigidPrim(f"/World/blocks/{kind}") for kind in BLOCKS}
         self.arm = load_arm(urdf)
+
+    def _measured_pose(self, name):
+        """Stage position and wxyz orientation of the URDF's measured USD camera frame, which looks along its -Z."""
+        m = cell.world_matrix(cell.find_prim(self.stage, f"{name}_usd"))
+        q = m.ExtractRotationQuat()
+        return np.array(m.ExtractTranslation()), np.array(
+            [q.GetReal(), *q.GetImaginary()]
+        )
 
     def _camera(self, name):
         from isaacsim.sensors.experimental.rtx import CameraSensor, RtxCamera
@@ -143,11 +138,16 @@ class SimCell:
         cam.camera.set_focal_lengths(s.intrinsics.fx * APERTURE_M / s.width)
         cam.camera.set_apertures(
             horizontal_apertures=APERTURE_M,
-            vertical_apertures=APERTURE_M * s.height * s.intrinsics.fx / (s.intrinsics.fy * s.width),
+            vertical_apertures=APERTURE_M
+            * s.height
+            * s.intrinsics.fx
+            / (s.intrinsics.fy * s.width),
         )
         # The camera sits inside its pole's top, so near clipping starts past it.
         cam.camera.set_clipping_ranges(0.1, 100.0)
-        return cam, CameraSensor(cam, resolution=(s.height, s.width), annotators=["rgb"])
+        return cam, CameraSensor(
+            cam, resolution=(s.height, s.width), annotators=["rgb"]
+        )
 
     def stage_point(self, world_mm):
         return self.origin + np.asarray(world_mm, float) / 1000.0
@@ -177,7 +177,9 @@ def small_jpeg(path, width=640) -> bytes:
 
     im = Image.open(path)
     buf = io.BytesIO()
-    im.resize((width, round(width * im.height / im.width))).save(buf, "JPEG", quality=85)
+    im.resize((width, round(width * im.height / im.width))).save(
+        buf, "JPEG", quality=85
+    )
     return buf.getvalue()
 
 
@@ -253,7 +255,10 @@ class SimBody:
         x, y, z = (round(float(v), 2) for v in self.lip)
         return {
             "tool": {"x": x, "y": y, "z": z, "w": 180.0, "p": 0.0, "r": self.angle},
-            "joints": {"name": JOINTS, "position": [round(float(v), 5) for v in self.q]},
+            "joints": {
+                "name": JOINTS,
+                "position": [round(float(v), 5) for v in self.q],
+            },
             "holding": self.held is not None,
         }
 
@@ -269,41 +274,54 @@ class SimBody:
     def randomise(self, rng: random.Random) -> tuple[Target, dict]:
         """Sets a random block, light and camera pose, and returns a random target and the block's true pose."""
         self.set_block(
-            rng.choice(list(BLOCKS)), rng.choice(list(COLOURS)), rng.uniform(-330, -80), rng.uniform(220, 400), rng.uniform(-30, 30)
+            rng.choice(list(BLOCKS)),
+            rng.choice(list(COLOURS)),
+            rng.uniform(-330, -80),
+            rng.uniform(220, 400),
+            rng.uniform(-30, 30),
         )
         self.set_lighting(rng.uniform(400, 2000))
-        self.set_camera_offset([rng.uniform(-10, 10) for _ in range(3)], [rng.uniform(-1, 1) for _ in range(3)])
-        return Target(round(rng.uniform(-330, -80), 1), round(rng.uniform(540, 640), 1)), asdict(self.truth())
+        self.set_camera_offset(
+            [rng.uniform(-10, 10) for _ in range(3)],
+            [rng.uniform(-1, 1) for _ in range(3)],
+        )
+        return Target(
+            round(rng.uniform(-330, -80), 1), round(rng.uniform(540, 640), 1)
+        ), asdict(self.truth())
 
     def set_block(self, kind, colour, x, y, angle):
         """Puts one block of kind on the table at WORLD x, y (mm) turned by angle, and parks the others."""
         from pxr import Gf, UsdShade
 
         self.held = None
-        for i, (k, prim) in enumerate(self.sim.blocks.items()):
+        for i, k in enumerate(self.sim.blocks):
             if k == kind:
-                size = BLOCKS[k][0]
-                centre = self.sim.stage_point((x, y, PLATE_Z + size[2] / 2 + 0.5))
-                prim.set_world_poses(
-                    positions=[centre.tolist()], orientations=[yaw_quat(angle)]
-                )
+                self.place(k, x, y, PLATE_Z + DROP_MM, angle)
             else:
-                prim.set_world_poses(
-                    positions=[parking(i, k)], orientations=[[1, 0, 0, 0]]
-                )
-            prim.set_velocities(
-                linear_velocities=[[0, 0, 0]], angular_velocities=[[0, 0, 0]]
-            )
-            prim.set_enabled_gravities([True])
-        material = UsdShade.MaterialBindingAPI(
-            self.sim.block_prims[kind]
-        ).ComputeBoundMaterial()[0]
+                self._put(k, parking(i, k), [1, 0, 0, 0])
         shader = UsdShade.Shader(
-            material.GetSurfaceOutput().GetConnectedSource()[0].GetPrim()
+            self.sim.block_prims[kind]
+            .GetChild("Looks")
+            .GetChild("visual")
+            .GetChild("shader")
         )
         shader.GetInput("diffuseColor").Set(Gf.Vec3f(*COLOURS[colour]))
         self.active = (kind, colour)
-        self._settle(60)
+        self.settle(60)
+
+    def place(self, kind, x, y, bottom_z, angle):
+        """Puts a block's bottom face centre at WORLD x, y, bottom_z (mm) turned by angle, leaving the others where they are."""
+        self._put(
+            kind, self.sim.stage_point((x, y, bottom_z)).tolist(), yaw_quat(angle)
+        )
+
+    def pose(self, kind):
+        """A block's bottom face centre in WORLD mm, its yaw and its tilt from upright in degrees."""
+        positions, orientations = self.sim.blocks[kind].get_world_poses()
+        return (
+            self.sim.world_mm(positions.numpy()[0]),
+            *quat_yaw_tilt(orientations.numpy()[0]),
+        )
 
     def set_lighting(self, intensity):
         self.sim.light.GetIntensityAttr().Set(float(intensity))
@@ -327,17 +345,14 @@ class SimBody:
     def truth(self) -> Block:
         """The active block's true pose, in the same terms the cameras report."""
         kind, colour = self.active
-        prim = self.sim.blocks[kind]
-        positions, orientations = prim.get_world_poses()
-        centre = self.sim.world_mm(positions.numpy()[0])
-        yaw, tilt = quat_yaw_tilt(orientations.numpy()[0])
+        bottom, yaw, tilt = self.pose(kind)
         size = BLOCKS[kind][0]
-        top = centre[2] + size[2] / 2 * math.cos(math.radians(tilt)) - PLATE_Z
+        top = bottom[2] + size[2] * math.cos(math.radians(tilt)) - PLATE_Z
         return Block(
             colour,
             kind,
-            round(float(centre[0]), 2),
-            round(float(centre[1]), 2),
+            round(float(bottom[0]), 2),
+            round(float(bottom[1]), 2),
             round(seen_angle(kind, yaw), 2),
             round(float(top), 2),
         )
@@ -355,9 +370,17 @@ class SimBody:
     def _teleport(self, q):
         self.sim.robot.set_dof_positions([q])
         self.sim.robot.set_dof_position_targets([q])
-        self._settle(30)
+        self.settle(30)
 
-    def _settle(self, steps):
+    def _put(self, kind, position, orientation):
+        prim = self.sim.blocks[kind]
+        prim.set_world_poses(positions=[position], orientations=[orientation])
+        prim.set_velocities(
+            linear_velocities=[[0, 0, 0]], angular_velocities=[[0, 0, 0]]
+        )
+        prim.set_enabled_gravities([True])
+
+    def settle(self, steps):
         for _ in range(steps):
             self._step()
 
@@ -396,10 +419,10 @@ class SimBody:
         c, s = math.cos(turn), math.sin(turn)
         dx, dy = h.offset[0] * c - h.offset[1] * s, h.offset[0] * s + h.offset[1] * c
         size = BLOCKS[h.kind][0]
-        centre = (lip[0] + dx, lip[1] + dy, lip[2] + h.press_mm - size[2] / 2)
+        bottom = (lip[0] + dx, lip[1] + dy, lip[2] + h.press_mm - size[2])
         prim = self.sim.blocks[h.kind]
         prim.set_world_poses(
-            positions=[self.sim.stage_point(centre).tolist()],
+            positions=[self.sim.stage_point(bottom).tolist()],
             orientations=[yaw_quat(h.yaw + angle - h.angle)],
         )
         prim.set_velocities(
@@ -412,10 +435,10 @@ class SimBody:
         kind = self.active[0]
         prim = self.sim.blocks[kind]
         positions, orientations = prim.get_world_poses()
-        centre = self.sim.world_mm(positions.numpy()[0])
+        centre = self.sim.world_mm(positions.numpy()[0])  # the bottom face's centre
         yaw, tilt = quat_yaw_tilt(orientations.numpy()[0])
         size, room = BLOCKS[kind]
-        top = centre[2] + size[2] / 2
+        top = centre[2] + size[2]
         lip, angle = self._tool()
         if grips(lip, centre, top, room, tilt):
             self.held = Held(
@@ -430,4 +453,4 @@ class SimBody:
             linear_velocities=[[0, 0, 0]], angular_velocities=[[0, 0, 0]]
         )
         self.held = None
-        self._settle(90)
+        self.settle(90)

@@ -99,11 +99,11 @@ def load_arm(urdf_path) -> Arm:
         for n in JOINTS
     )
     limit = lambda n, k: float(joints[n].find("limit").get(k))
-    tip = (
-        origin(joints["link_6-flange"])
-        @ origin(joints["flange-tool0"])
-        @ origin(joints["tool0-cup_tip"])
-    )
+    by_child = {j.find("child").get("link"): j for j in joints.values()}
+    tip, link = np.eye(4), "cup_tip"
+    while link != "link_6":
+        j = by_child[link]
+        tip, link = origin(j) @ tip, j.find("parent").get("link")
     return Arm(
         before=tuple(before),
         axes=axes,

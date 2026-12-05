@@ -20,7 +20,8 @@ from robot_loop.adapters.isaac.touch import (
 from robot_loop.adapters.local import upload
 
 ROOT = Path(__file__).resolve().parents[1]
-CELL = ROOT / "vendor/lr_mate_starter/cell_model/urdf/lrmate200ic5l_cell.urdf"
+MEASURED = ROOT / "vendor/lr_mate_starter/event_2026-12-05/cell"
+CELL = MEASURED / "urdf/lrmate200ic5l_cell.urdf"
 
 
 @pytest.fixture(scope="module")
@@ -39,11 +40,12 @@ def home(arm):
     )
 
 
-def test_forward_kinematics_matches_the_urdf_poses(arm):
+def test_forward_kinematics_puts_the_cup_on_pr21(arm):
     import json
 
-    for pose in json.loads((ROOT / "sim/expected_poses.json").read_text())["poses"]:
-        assert np.linalg.norm(arm.fk(pose["joints"])[:3, 3] - pose["cup_tip"]) < 1e-5
+    for s in json.loads((MEASURED / "fk_check.json").read_text())["solutions"]:
+        tip_mm = arm.fk(np.radians(s["q_urdf_deg"]))[:3, 3] * 1000
+        assert np.linalg.norm(tip_mm - s["cup_tip_fk_mm"]) < 0.01
 
 
 def test_ik_points_the_cup_down_at_the_target(arm, home):
@@ -113,15 +115,3 @@ def test_sync_uploads_each_bundle_with_its_manifest_last(tmp_path):
     assert sink.keys[-1] == "raw/sim/2026-12-04/a/manifest.json"
     assert len(sink.keys) == 3
     assert [p.name for p in keep_rows(folder, tmp_path / "runs")] == ["run1.jsonl"]
-
-
-@pytest.mark.parametrize("name, rpy", [("cam_a", (-2.78352, 0, 2.28264)), ("cam_b", (-2.78352, 0, -2.28264))])
-def test_sim_camera_points_where_the_cell_model_points_it(name, rpy):
-    from scipy.spatial.transform import Rotation
-
-    from robot_loop.adapters.isaac.body import usd_orientation
-    from robot_loop.adapters.robot import cameras
-
-    w, x, y, z = usd_orientation(cameras.load(ROOT / "calibration/cameras" / f"{name}.json").pose)
-    expected = Rotation.from_euler("xyz", rpy) * Rotation.from_euler("x", 180, degrees=True)
-    assert (Rotation.from_quat([x, y, z, w]).inv() * expected).magnitude() < 1e-3
