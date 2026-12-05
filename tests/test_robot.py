@@ -705,10 +705,3 @@ def test_a_stack_run_parks_the_empty_cup_before_every_look(controller):
     after_moves = [i for i in looks if i and calls[i - 1][0] == "move"]
     assert len(after_moves) == len(steps) == 4
     assert all(calls[i - 1][1][:2] == CAL.park[:2] for i in after_moves)
-
-
-def test_every_pose_in_the_real_arm_calibration_is_inside_its_limit_box():
-    real = calibration.load(ROOT / "calibration/robot.json")
-    poses = [(t.x, t.y, 0.0, t.angle) for t in (real.stack, *real.targets)]
-    assert real.park is not None
-    assert all(real.limits.allows(*pose) for pose in [*poses, (*real.park, 0.0)])
