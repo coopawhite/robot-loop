@@ -32,7 +32,7 @@ To decide where new code goes, ask two questions. Does it talk to the outside wo
 - Write each thing as it is: no dead code, no commented-out code, no "previously" notes, no flags kept for old behaviour.
 - Test the code, not the data. Each rule gets one test, parametrized for its cases. A test that guards a failure must fail when the code it guards is broken. Don't write tests that restate a config or data file.
 - Python 3.12, `uv` for dependencies, `ruff` for lint and format, `pytest` for tests. In `pipeline/`, `pnpm`, `vitest` and `tsc`.
-- Data is append-only. Attempts, labels and reviews are never edited; a correction is a new row. Stream schemas can't change in place, so a schema change goes through `scripts/cloudflare/setup.sh streams`.
+- Data is append-only. Attempts, labels and reviews are never edited; a correction is a new row. Stream schemas can't change in place, so a schema change goes through `scripts/cloudflare/setup.sh streams --drop-tables` and then `replay_raw`.
 - Never commit `.env`, keys or tokens, and never print them.
 
 ## How changes land
