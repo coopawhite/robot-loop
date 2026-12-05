@@ -1,8 +1,9 @@
-"""The real arm's body: moves through robot_client, checks a limit box first, and sees through up to three webcams.
+"""The real arm's body: moves through robot_client after the limit box and the collision guard pass, and sees through up to three webcams.
 
 Alastair passes the controller's address; nothing here holds one.
 """
 
+import re
 import sys
 import threading
 import time
@@ -14,9 +15,12 @@ import numpy as np
 
 from robot_loop.adapters import block_file
 from robot_loop.adapters.robot import cameras as camera_files
+from robot_loop.adapters.robot import cell as cell_file
 from robot_loop.adapters.robot.calibration import Calibration
 from robot_loop.adapters.robot.vision import Vision, make_vision
+from robot_loop.domain import collision
 from robot_loop.domain.model import Block
+from robot_loop.domain.moves import CUP_GRIP
 
 sys.path.insert(
     0, str(Path(__file__).resolve().parents[3] / "vendor/lr_mate_starter/python")
@@ -36,6 +40,7 @@ LATENCY_S = (
     0.15  # a webcam frame reaches the program up to this long after it was taken
 )
 WAITED_S = 0.01  # a grab that returns sooner took a frame the driver already held
+TAUGHT = re.compile(r"\[\s*1\s*,\s*21\s*\](.*?)(?=\[\s*1\s*,\s*\d+\s*\]|$)", re.DOTALL)
 
 
 class Camera:
@@ -144,7 +149,20 @@ def to_jpeg(frame: np.ndarray, width: int = SNAPSHOT_WIDTH) -> bytes:
     return buf.tobytes()
 
 
+def taught_point(text: str) -> dict[str, float]:
+    """PR[21]'s x, y, z, w, p and r from the controller's /MD/POSREG.VA page."""
+    m = TAUGHT.search(text)
+    values = dict(re.findall(r"\b([XYZWPR])\s*:\s*(-?[\d.]+)", m.group(1) if m else ""))
+    if len(values) < 6:
+        raise ValueError("PR[21] is not on the position register page")
+    return {k.lower(): float(v) for k, v in values.items()}
+
+
 class RobotBody:
+    """Every move passes the limit box and the collision guard before the controller hears of it.
+
+    The cup may still hold a brick after an early stop, so the guard counts the tallest brick in the cup until a move lets go."""
+
     def __init__(
         self,
         address: str,
@@ -153,18 +171,27 @@ class RobotBody:
         picture_dir,
         vision: Vision | None = None,
         timeout_s: float = 30.0,
+        cell: collision.Cell | None = None,
     ):
         self.bot = Robot(address, timeout_s=timeout_s)
         self.limits = calibration.limits
         self.cameras = list(cameras)
+        kinds = block_file.load()
         self.vision = vision or make_vision(
             calibration,
             [
                 camera_files.load(camera_files.path_for(n))
                 for n, _ in zip(CAMERA_NAMES, self.cameras)
             ],
-            block_file.load(),
+            kinds,
         )
+        self.cell = cell or cell_file.load()
+        if self.cell.unmeasured:
+            print(f"Warning: the collision guard uses placeholders for the {', '.join(self.cell.unmeasured)}.", file=sys.stderr)
+        tallest = max(kinds.values(), key=lambda k: k.height)
+        self.held = (max(tallest.footprint), min(tallest.footprint), tallest.height)
+        self.pose: tuple[float, float, float, float] | None = None
+        self.holding = True
         self.arrived: float | None = None
         self.picture_dir = Path(picture_dir)
         self.shots: list[dict[str, Path]] = []
@@ -181,14 +208,40 @@ class RobotBody:
             self.frames(None if self.arrived is None else self.arrived + SETTLE_S)
         )
 
+    def where(self) -> tuple[float, float, float, float] | None:
+        """The cup's pose as TOUCH2 takes it: the last move that arrived, or read from the controller against PR[21]."""
+        if self.pose is None:
+            try:
+                now, taught = self.bot.position(), taught_point(self.bot.get("/MD/POSREG.VA"))
+            except (RobotLinkError, ValueError, KeyError):
+                return None
+            turn = (now["r"] - taught["r"] + 180.0) % 360.0 - 180.0
+            self.pose = (now["x"], now["y"], now["z"] - taught["z"], turn)
+        return self.pose
+
+    def refusal(self, moves: list[tuple]) -> str:
+        """Why the moves (x, y, height, cup, angle), from where the cup is now, must not run, or ''."""
+        start = self.where()
+        if start is None:
+            return "the arm's position could not be read, so the guard cannot check the move"
+        return "; ".join(collision.check_moves(self.cell, start, self.holding, moves, self.held).reasons)
+
     def move(self, x, y, height, cup, angle) -> str:
         if not self.limits.allows(x, y, height, angle):
+            return "rejected"
+        if why := self.refusal([(x, y, height, cup, angle)]):
+            print(f"Refused before moving: {why}", file=sys.stderr)
             return "rejected"
         try:
             answer = self.bot.move_to(x, y, height, cup=cup, angle=angle)
             self.arrived = time.monotonic()
+            if answer == "arrived":
+                self.pose, self.holding = (x, y, height, angle), cup == CUP_GRIP
+            elif answer == "timeout":
+                self.pose = None
             return answer
         except RobotLinkError:
+            self.pose = None
             try:
                 self.bot.set_reg(
                     10, 0

@@ -1,0 +1,59 @@
+{
+  "tool_length_mm": 250.283,
+  "clearance_mm": 15.0,
+  "self_clearance_mm": 10.0,
+  "plate_top_mm": 0.0,
+  "bar_yaw_deg": -174.0,
+  "bar_yaw_note": "Measured from pole cameras 5 Dec, ±10 mm (preliminary): the direction of the tool bar's camera end at wrist angle 0 (R 39.125), in degrees counter-clockwise from WORLD +x; it turns with R[15]. null checks the camera end at 0 and at 180 and the worse counts.",
+  "tool_note": "Each piece is a segment from 'from' to 'to' grown by r, in mm along the bar towards its camera end, across the bar, and down from the flange face. The wrist camera's place, 210 mm out along the bar and 169 mm above the sheet at a 63.4 mm hover, is measured from pole cameras 5 Dec, ±10 mm (preliminary), and the bar reaches out to it. The other pieces are estimated from photos to about 10 mm, as in the kit's collide/model.py TOOL_GEOM. The tool length was measured on 5 Dec.",
+  "tool": [
+    {"name": "tool stem", "from": [0, 0, 0], "to": [0, 0, 60], "r": 30},
+    {"name": "tool bar", "from": [-75, 0, 66], "to": [210, 0, 66], "r": 14.3},
+    {"name": "vacuum ejector", "from": [60, 0, 72], "to": [60, 0, 125], "r": 20},
+    {"name": "wrist camera", "from": [210, -25, 145], "to": [210, 25, 145], "r": 22},
+    {"name": "tool leg", "from": [29, 0, 72], "to": [29, 0, 142], "r": 15.9},
+    {"name": "tool leg", "from": [-29, 0, 72], "to": [-29, 0, 142], "r": 15.9},
+    {"name": "tool base", "from": [0, 0, 149], "to": [0, 0, 149], "r": 35.5},
+    {"name": "plunger", "from": [0, 0, 156], "to": [0, 0, 210], "r": 10},
+    {"name": "suction cup", "from": [0, 0, 220.283], "to": [0, 0, 250.283], "r": 21}
+ ],
+  "obstacles_note": "Each obstacle is a segment from 'from' to 'to' grown by r, in robot WORLD x and y and mm above the sheet. measured false marks a placeholder.",
+  "obstacles": [
+    {
+      "name": "trolley handrail",
+      "from": [-560, 709.2, 336.9],
+      "to": [210, 715.3, 353.1],
+      "r": 16,
+      "measured": true,
+      "note": "Measured from the pole cameras on 5 Dec, ±6 mm in height and ±5 mm in Y: a 32 mm tube along X, its axis at Y 712.2 and 344.9 mm above the sheet at X -180, turned +0.45 deg and rising 1.2 deg towards +X. Seen from X -304 to -44 and extended straight across X -560 to 210."
+    },
+    {
+      "name": "pole of camera A",
+      "from": [44.4, 726.9, 0],
+      "to": [44.4, 726.9, 783.1],
+      "r": 25,
+      "note": "Straight under the camera centre in calibration/cameras/cam_a.json; the 50 mm diameter is an estimate."
+    },
+    {
+      "name": "camera A",
+      "from": [44.4, 726.9, 783.1],
+      "to": [44.4, 726.9, 783.1],
+      "r": 60,
+      "note": "The C920 and its clamp as a 120 mm ball round the camera centre in calibration/cameras/cam_a.json."
+    },
+    {
+      "name": "pole of camera B",
+      "from": [-421.7, 720.0, 0],
+      "to": [-421.7, 720.0, 797.5],
+      "r": 25,
+      "note": "Straight under the camera centre in calibration/cameras/cam_b.json; the 50 mm diameter is an estimate."
+    },
+    {
+      "name": "camera B",
+      "from": [-421.7, 720.0, 797.5],
+      "to": [-421.7, 720.0, 797.5],
+      "r": 60,
+      "note": "The C920 and its clamp as a 120 mm ball round the camera centre in calibration/cameras/cam_b.json."
+    }
+ ]
+}
