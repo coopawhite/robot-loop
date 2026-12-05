@@ -116,7 +116,7 @@ def compare(real, rendered, cam, poses):
     }
 
 
-def main(refs, folder):
+def main(refs, folder, comparison=None):
     poses = json.loads(Path(f"sim/appearance/{FIT}.json").read_text())
     results = {}
     for stage in ("baseline", "matched"):
@@ -134,6 +134,33 @@ def main(refs, folder):
                     "rmse_px": rms([found[i] - held[i] for i in ids]),
                 }
             results[stage][cam] = result
+    if comparison:
+        rows = []
+        for cam in ("cam_a", "cam_b"):
+            frames = []
+            for name, path in (
+                ("Alloy reference", refs / FIT / f"{cam}-0.jpg"),
+                ("Isaac baseline", folder / f"baseline-{cam}.jpg"),
+                ("Isaac adjusted", folder / f"matched-{cam}.jpg"),
+            ):
+                frame = cv2.copyMakeBorder(
+                    image(path), 32, 0, 0, 0, cv2.BORDER_CONSTANT, value=(25, 25, 25)
+                )
+                cv2.putText(
+                    frame,
+                    f"{cam} | {name}",
+                    (10, 22),
+                    cv2.FONT_HERSHEY_SIMPLEX,
+                    0.55,
+                    (255, 255, 255),
+                    1,
+                    cv2.LINE_AA,
+                )
+                frames.append(frame)
+            rows.append(np.hstack(frames))
+        comparison.parent.mkdir(parents=True, exist_ok=True)
+        if not cv2.imwrite(str(comparison), np.vstack(rows)):
+            raise OSError(comparison)
     (folder / "metrics.json").write_text(json.dumps(results, indent=2) + "\n")
 
 
@@ -141,5 +168,6 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("references", type=Path)
     parser.add_argument("render", type=Path)
+    parser.add_argument("--comparison", type=Path)
     a = parser.parse_args()
-    main(a.references, a.render)
+    main(a.references, a.render, a.comparison)
