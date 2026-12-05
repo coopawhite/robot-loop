@@ -131,6 +131,15 @@ uv run antioch scenario run rl_train --set episodes=3000 --set seed=1 --timeout 
 uv run antioch scenario run rl_stack_eval --set seed=7 --set cycles=30 --set policy=policies/v4.json --timeout 75m --no-stream --session SESSION_ID
 ```
 
+### The regression suite
+
+`docs/suite.md` holds every suite run, one row per version, cell and run. A cell is a seed, a camera (`look`, the real arm's camera error, or `servo`, the 8 to 12 mm marker bias), a layout and a physics setting; `robot_loop/domain/suite.py` freezes them. Seeds 1 to 11 are the training bank and 12 to 21 the regression bank: `lrmate_batch` prefixes a regression-bank batch's id with `regression-`, and `train` leaves those attempts out. `suite` runs a policy through every cell on one session, one `--rows` row per cell, appends the results and prints the gate against the incumbent: promote only when, in every cell the incumbent ran, the candidate's Wilson lower bounds on towers and on level 0 placed are at least the incumbent's. It prints `sync_sim` for each training-bank run; regression-bank runs keep their bundles on Antioch only. A regression seed whose attempts someone has looked into moves to the training bank, and a fresh seed takes its place.
+
+```bash
+uv run python -m robot_loop.cmd.suite policies/vN.json --antioch-session SESSION_ID [--seeds 7,12,13] [--n 10]
+uv run python -m robot_loop.cmd.suite policies/vN.json --incumbent M    # the gate from the table alone
+```
+
 ### Triage with an OpenAI model
 
 The fast failure loop; Alloy's daily digest on #104 is the backstop. `triage` clusters the failed attempts since its checkpoint in `runs/triage/`, sends them with the known causes and the rules to the newest GPT model the key can use, and writes the validated proposal to `runs/triage/TIME.json`. With `--antioch-session` it A/B tests the top policy fix on `lrmate_batch` against the base policy, then opens a draft pull request when the change wins beyond the noise, or comments the result on #104.
@@ -204,3 +213,7 @@ Run `PYTHONPATH=. UV_FROZEN=1 uv run python docs/research/colour-sort/study.py r
 ### Held-out sorting RGB
 
 Run `uv run antioch scenario run lrmate_sorting_rgb --no-stream --timeout 15m --session SESSION_ID` on an allocated session. Download the images with `uv run antioch scenario download RUN_ID --output runs/sorting-rgb`. Artifact names distinguish recorded-pose replay and fresh Isaac attempts.
+
+### Two-task teaching experiment
+
+Run `PYTHONPATH=. UV_FROZEN=1 uv run python docs/research/task-teaching/study.py runs/task-teaching` to train fresh sorting and reach-and-hold value tables and measure them on paired nominal and shifted trials. See `docs/research/task-teaching/protocol.md` for the task contracts and held-out metric.
