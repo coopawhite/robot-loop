@@ -21,17 +21,17 @@ Run one from the repo root with `uv run antioch scenario run NAME --no-stream`, 
 - Keep scenarios to wiring and checks. The simulated arm lives in `robot_loop/adapters/isaac/`, and the attempt loop in `robot_loop/application/`.
 - Import Isaac Sim and Antioch modules inside the scenario function, so tests and discovery work on a laptop.
 - Use your own Antioch login and session in the project in `antioch.yaml`, prefer `--no-stream`, and release the session with `uv run antioch session release ID` when your runs end.
-- A new session spends about five minutes compiling shaders before its first camera frame; later runs on it render at once. So start one session per sitting and queue every run on it with `--session ID`, as below. Each run carries its own copy of the synced folders, so code and policy edits reach a warm session; only a `Dockerfile` or `antioch.yaml` change needs a new one.
+- A new session without Kit's cache (below) spends about five minutes compiling shaders before its first camera frame; later runs on it render at once. So start one session per sitting and queue every run on it with `--session ID`, as below. Each run carries its own copy of the synced folders, so code and policy edits reach a warm session; only a `Dockerfile` or `antioch.yaml` change needs a new one.
 - A batch keeps R2 credentials off Antioch: it saves bundles in the run's `bundles.tar.gz`, and `uv run python -m robot_loop.cmd.sync_sim RUN_ID` uploads them.
 - A new or changed scenario updates this table, `docs/specs/sim.md` and the root's "Running the loops".
 - The JSON learner and the network policy share one series of versions in `policies/`. A new policy takes the next number that is free on main, and it runs on Antioch or the arm only once its pull request has merged, so each number names one policy.
 
 ## Kit's shader cache
 
-A new session compiles shaders for about five minutes before its first camera frame, unless the image holds Kit's cache. The `Dockerfile` copies `kit-cache/*.tar`, which git ignores, to `/opt/kit-cache`, and scenarios with `kit_cache=KIT_CACHE` load the save made on their engine, GPU and driver; with none that matches, Kit compiles as usual. The `robot-loop` R2 bucket keeps the current save under `kit-cache/`. Fetch it before `session new`, or the session's image is built without it:
+A new session compiles shaders for about five minutes before its first camera frame, unless the image holds Kit's cache. The `Dockerfile` copies `kit-cache/` to `/opt/kit-cache`; git tracks only its `.keep` and ignores the tar, and scenarios with `kit_cache=KIT_CACHE` load the save made on their engine, GPU and driver; with none that matches, Kit compiles as usual. The `robot-loop` R2 bucket keeps the current save under `kit-cache/`. Fetch it before `session new`, or the session's image is built without it:
 
 ```bash
-uv run --env-file .env python -c "import pathlib; from robot_loop.adapters.r2 import R2; k='kit-cache/kit-cache-isaac-sim-6.0.1-nvidia-rtx-pro-6000-blackwell-server-edition-580.178.04.tar'; p=pathlib.Path(k); p.parent.mkdir(exist_ok=True); p.write_bytes(R2().get(k))"
+fnox exec -- uv run python -c "import pathlib; from robot_loop.adapters.r2 import R2; k='kit-cache/kit-cache-isaac-sim-6.0.1-nvidia-rtx-pro-6000-blackwell-server-edition-580.178.04.tar'; p=pathlib.Path(k); p.parent.mkdir(exist_ok=True); p.write_bytes(R2().get(k))"
 ```
 
 To refresh it after an engine, GPU or driver change, save the cache on a warm session, copy it home and upload it under the same key:
