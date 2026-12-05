@@ -396,5 +396,25 @@ def test_a_session_names_the_61_topics_it_has_no_message_on(topics, missing):
     assert kit.missing_topics(topics) == missing
 
 
+@pytest.mark.parametrize(
+    "record,bricks,shot",
+    [
+        ({"t": "2026-12-05 13:12:33", "k": 2, "run_exit": 0, "shot": "shuffle_02", "truth": {"x": -250}}, [{"x": -250}],
+         "shuffle_02"),
+        ({"t": "2026-12-05 13:18:29", "k": 7, "run_exit": 2, "note": "stopped early"}, [], ""),
+    ],
+)
+def test_a_shuffle_record_labels_its_step_with_the_commanded_pose(record, bricks, shot):
+    [(topic, t, label)] = kit.shuffle_messages([record])
+    assert (topic, t) == ("/label", kit.local_ns(record["t"]))
+    assert (label["step"], label["bricks"], label["shot"]) == (record["k"], bricks, shot)
+
+
+def test_a_shuffle_record_replaces_the_step_folder_label_for_its_shot():
+    folder = [("/label", 1, {"shot": "shuffle_02", "bricks": []}), ("/label", 2, {"shot": "shuffle_05", "bricks": []})]
+    record = [("/label", 3, {"step": 2, "shot": "shuffle_02", "bricks": []})]
+    assert kit.one_label_per_shot(folder + record) == [folder[1], record[0]]
+
+
 def test_a_session_sits_under_its_local_date_and_start_time():
     assert kit.session_key(kit.local_ns("2026-12-05 09:05:07")) == "raw/robot/2026-12-05/session-090507/session.mcap"
