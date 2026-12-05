@@ -9,7 +9,7 @@ from robot_loop.adapters import block_file
 from robot_loop.application.attempt import attempt, planned
 from robot_loop.domain import cell, log, stack
 from robot_loop.domain.judge import judge, suggest_cause
-from robot_loop.domain.learn import MAX_PRESS_MM, train
+from robot_loop.domain.learn import MAX_PRESS_MM, label, train
 from robot_loop.domain.model import Block, Correction, Episode, Target
 from robot_loop.domain.moves import (
     CUP_LET_GO,
@@ -187,6 +187,21 @@ def test_a_dropped_brick_at_the_right_height_teaches_where_it_landed():
     eps = [stacked("dropped", (12.0, -16.0)) for _ in range(3)]
     learned = train(eps, Policy(0)).place(YELLOW, 2)
     assert (learned.dx, learned.dy) == (pytest.approx(-12.0), pytest.approx(16.0))
+
+
+def test_a_placed_unstack_onto_the_plate_still_teaches_the_pick():
+    """An unstack records the tower top on the block, and the body height once the brick is on the plate."""
+    down = {"colour": "yellow", "kind": YELLOW, "x": 0.0, "y": 280.0, "angle": 0.0, "top": 38.4}
+    placed = Episode(
+        "i", "robot", 0, "t", brick(YELLOW, -200, 440, 192.0), Target(0, 280),
+        Correction(dx=5.0), "placed", seen=[down], task="unstack",
+    )
+    assert label(placed) == (5.0, 0.0)
+    learned = train([placed] * 3, Policy(0)).correction(brick(YELLOW, 0, 0, 38.4))
+    assert learned.dx == pytest.approx(5.0)
+    still_up = {"colour": "yellow", "kind": YELLOW, "x": 0.0, "y": 280.0, "angle": 0.0, "top": 192.0}
+    marked = replace(placed, seen=[still_up])
+    assert label(marked) is None
 
 
 def test_a_placed_mark_the_cameras_do_not_see_teaches_no_pick():

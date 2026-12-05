@@ -37,25 +37,35 @@ def picked_truth(ep: Episode) -> dict | None:
     return same[0] if len(same) == 1 else None
 
 
-def landing_offset(ep: Episode) -> tuple[float, float] | None:
-    """Where the cameras saw this brick relative to its target, when its top is seated. None when they did not.
+def _seen_here(ep: Episode, brick: dict) -> bool:
+    """True when `brick` is this attempt's block within 25 mm of the target, and it is the one that moved.
 
-    A brick more than 5 mm below seated is the one underneath, so it never counts."""
+    A place or stack step picks a brick off the plate, so ``block.top`` is its body height and a brick more
+    than 5 mm below seated is the one underneath. An unstack step's ``block.top`` is the tower, and the brick
+    is set down on the plate, so it has to be lower than the tower it left."""
     t = ep.target
-    seated = t.surface + ep.block.top  # a stack step picks a brick standing on the plate
-    near = [
-        (b["x"] - t.x, b["y"] - t.y)
-        for b in ep.seen
-        if b["kind"] == ep.block.kind
-        and math.dist((b["x"], b["y"]), (t.x, t.y)) <= LANDED_MM
-        and b["top"] >= seated - SEATED_MM
-    ]
+    if brick["kind"] != ep.block.kind or math.dist((brick["x"], brick["y"]), (t.x, t.y)) > LANDED_MM:
+        return False
+    if ep.task == "unstack":
+        return brick["top"] <= ep.block.top - SEATED_MM
+    return brick["top"] >= t.surface + ep.block.top - SEATED_MM
+
+
+def landing_offset(ep: Episode) -> tuple[float, float] | None:
+    """Where the cameras saw this brick relative to its target, when it is the one that moved. None otherwise."""
+    t = ep.target
+    near = [(b["x"] - t.x, b["y"] - t.y) for b in ep.seen if _seen_here(ep, b)]
     return min(near, key=lambda e: math.hypot(*e)) if near else None
 
 
 def saw_landing(ep: Episode) -> bool:
-    """True when the attempt has no after-view, or the cameras saw this brick seated on its target."""
+    """True when the attempt has no after-view, or the cameras saw this brick on its target."""
     return not ep.seen or landing_offset(ep) is not None
+
+
+def angle_counts(ep: Episode) -> bool:
+    """A placed attempt's wrist angle counts when a true pose, or the cameras, back the mark."""
+    return bool(ep.reward) and (picked_truth(ep) is not None or saw_landing(ep))
 
 
 def label(ep: Episode) -> tuple[float, float] | None:
@@ -99,7 +109,7 @@ def train_picks(episodes, old: Policy, weight) -> tuple[dict[str, Correction], d
         d = label(ep)
         if d is not None:
             samples[ep.block.kind].append((ep.block.x, ep.block.y, *d, weight(ep)))
-        if ep.reward and (picked_truth(ep) is not None or saw_landing(ep)):
+        if angle_counts(ep):
             angles[ep.block.kind].append((ep.correction.angle, weight(ep)))
     corrections, slopes = {}, {}
     for kind, s in samples.items():

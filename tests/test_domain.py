@@ -251,6 +251,26 @@ def test_a_second_foundation_fit_keeps_the_shared_place_correction():
     assert "@" not in plain.corrections
 
 
+def test_foundation_ignores_a_placed_angle_the_cameras_do_not_see():
+    """Three backed placements at angle 0 and three stale marks at 90. Both trainers stay on the pooled fit."""
+    kind = "yellow_2x4"
+    block = Block("yellow", kind, 0.0, 280.0, 0.0, 38.4)
+    target = Target(-200.0, 440.0)
+    on_spot = {"colour": "yellow", "kind": kind, "x": -200.0, "y": 440.0, "angle": 0.0, "top": 38.4}
+    at_pick = {"colour": "yellow", "kind": kind, "x": 0.0, "y": 280.0, "angle": 0.0, "top": 38.4}
+    good = [
+        Episode("i", "robot", 0, "t", block, target, Correction(angle=0.0), "placed", seen=[on_spot])
+        for _ in range(3)
+    ]
+    stale = [
+        Episode("i", "robot", 0, "t", block, target, Correction(angle=90.0), "placed", seen=[at_pick])
+        for _ in range(3)
+    ]
+    eps = good + stale
+    assert train(eps, Policy(0)).correction(block).angle == pytest.approx(0.0)
+    assert train_foundation(eps, Policy(0)).correction(block).angle == pytest.approx(0.0)
+
+
 def test_a_later_fit_keeps_the_shared_slope_on_a_kind_it_does_not_see():
     error = lambda x, y: (0.05 * x, -0.03 * y)
     yellow = [labelled("yellow", x, y, error) for x, y in GRID]
