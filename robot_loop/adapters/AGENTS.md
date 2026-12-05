@@ -18,7 +18,6 @@ One module or folder per outside thing. Each adapter provides a port from `robot
 | `openai_llm.py` | OpenAI's Responses API: picks the newest GPT model the key lists and asks it for JSON that follows a schema. Reads `OPENAI_API_KEY` | none; `triage` calls it |
 | `github.py` | git and `gh`: a draft pull request from files on a fresh branch off `origin/main`, made in a throwaway worktree, and issue comments | none; `triage` calls it |
 | `paired_report.py` | Binds task evidence to the case manifest and renders full-task counts and the gate | none |
-| `stack_report.py` | Renders first-try and retry checkpoint counts from stack evidence | none |
 | `chart.py` | The pitch chart as a PNG: the stack rate per version for each source, and step success per level | none; `report --chart` calls it |
 | `net_policy.py` | The network policy in PyTorch, its training step, and loading `policies/v<N>.pt` | none; `local.load_policy` and `sim/rl.py` call it |
 

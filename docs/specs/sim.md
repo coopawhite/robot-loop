@@ -68,8 +68,3 @@ Runs the full arm through one stack run and one unstack run per cycle, with vers
 - It reports each version's stack rate and the steps placed at each level.
 - The network policy stacks at least as often as version 0.
 - The run uploads `bundles.tar.gz`, which holds each version's telemetry bundles, with their 640 px before and after pictures from both cameras, and its episode rows, under a folder named for the version.
-
-
-## Paired reliability evaluation
-
-`lrmate_paired_eval` fits the shared pick correction on eight development layouts and freezes it before scoring 16 held-out layouts. The two groups use disjoint brick-kind assignments. Each trial resets the arm, brick poses and nuisance seeds. It checks that every development brick was observed and that both arms produced an outcome for every held-out layout. An abstaining or rejecting comparison can still pass those evidence checks. The `paired.json` artifact contains the plan and observed outcomes and replays with `uv run python -m robot_loop.cmd.paired_eval --read paired.json`.

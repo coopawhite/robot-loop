@@ -1,20 +1,12 @@
 import math
-from dataclasses import replace
 
 import pytest
 
-from robot_loop.application import paired_stack
-from robot_loop.cmd.query import with_rate_intervals
-from robot_loop.domain.model import Block, Correction, Episode, Target
 from robot_loop.domain.reliability import (
     Pair,
     paired_gate,
-    wilson,
     zero_failure_runs,
 )
-from robot_loop.domain.stack import Tower
-from robot_loop.domain.stack_reliability import stage_counts
-from robot_loop.ports import NoSheet
 
 LAYOUTS = tuple(str(i) for i in range(16))
 
@@ -68,88 +60,6 @@ def test_balanced_discordance_does_not_cross_either_bound():
     assert lo == pytest.approx(1 - hi)
     tail = sum(math.comb(16, k) * lo**k * (1 - lo) ** (16 - k) for k in range(8, 17))
     assert tail == pytest.approx(0.0125)
-
-
-def test_disjoint_kind_layouts_and_deterministic_interleaving():
-    kinds = ("khaki", "khaki", "yellow", "yellow")
-    dev, holdout = paired_stack.split_layouts(4, kinds, 8, 16, 152)
-    assert (dev, holdout) == paired_stack.split_layouts(4, kinds, 8, 16, 152)
-    patterns = lambda plan: {tuple(sorted(zip(layout.spots, kinds))) for layout in plan}
-    assert len(patterns(dev)) == 2
-    assert len(patterns(holdout)) == 4
-    assert not patterns(dev) & patterns(holdout)
-    assert len({(layout.spots, layout.offsets) for layout in dev + holdout}) == 24
-    assert {layout.candidate_first for layout in holdout} == {False, True}
-
-
-def test_each_trial_resets_in_plan_order_and_counts_zero_moves(monkeypatch):
-    seen = []
-    layout = paired_stack.Layout("one", (0,), ((0, 0, 0),), 7, True)
-    tower = Tower(("one",), Target(0, 0), (), {})
-
-    def run(body, policy, tower, task, placed, source, publish, rng, **kwargs):
-        seen.append((policy, rng.random()))
-        if policy == "baseline":
-            raise NoSheet("camera missing")
-        return [], (), "no block seen"
-
-    monkeypatch.setattr(paired_stack, "stack_run", run)
-    rows = list(
-        paired_stack.stack_trials(
-            None, tower, [layout], "baseline", "candidate", seen.append, "fake"
-        )
-    )
-    assert seen[::2] == [layout, layout]
-    assert [item[0] for item in seen[1::2]] == ["candidate", "baseline"]
-    assert seen[1][1] == seen[3][1]
-    assert rows[0][1]["candidate"].completed is False
-    assert rows[0][1]["baseline"].completed is None
-
-
-def test_stage_denominators_follow_observed_checkpoints_and_retries():
-    def move(cup, held):
-        return {
-            "answer": "arrived",
-            "to": [0, 0, 0, cup, 0],
-            "state": {"holding": held},
-        }
-
-    ep = Episode(
-        "1",
-        "fake",
-        0,
-        "",
-        Block("khaki", "brick", 0, 0, 0, 1),
-        Target(0, 0),
-        Correction(),
-        "placed",
-        moves=[move(1, True), move(1, True), move(1, True), move(2, False)],
-    )
-    pick_fail = replace(ep, moves=[move(1, False)] * 3, outcome="not_lifted")
-    not_seated = replace(ep, outcome="not_seated")
-    unknown = replace(ep, moves=[])
-    steps = [[pick_fail, ep], [not_seated], [unknown]]
-    assert stage_counts(steps, retries=False) == {
-        "pick": (1, 1, 1),
-        "carry": (1, 0, 0),
-        "place": (1, 0, 0),
-        "seat": (0, 1, 0),
-    }
-    assert stage_counts(steps, retries=True) == {
-        "pick": (2, 0, 1),
-        "carry": (2, 0, 0),
-        "place": (2, 0, 0),
-        "seat": (1, 1, 0),
-    }
-
-
-def test_basin_count_rows_use_the_same_wilson_bounds():
-    (row,) = with_rate_intervals([{"successes": 16, "n": 16}])
-    assert row["rate"] == 1
-    assert (row["wilson_95_low"], row["wilson_95_high"]) == pytest.approx(
-        (0.80639, 1.0), abs=1e-5
-    )
-    assert wilson(0, 16) == pytest.approx((0, 0.19361), abs=1e-5)
 
 
 @pytest.mark.parametrize(

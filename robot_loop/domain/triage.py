@@ -12,7 +12,6 @@ from statistics import mean, median
 
 from robot_loop.domain.model import Correction, Episode
 from robot_loop.domain.policy import SHARED, Policy
-from robot_loop.domain.reliability import wilson
 
 ISSUES = {
     104: "Failure analysis: root causes of sim and real failures",
@@ -159,6 +158,16 @@ def clusters(episodes: list[Episode], heights: dict[str, float]) -> list[Cluster
             )
         )
     return sorted(out, key=lambda c: (-c.failed, c.name))
+
+
+def wilson(k: int, n: int, z: float = 1.96) -> tuple[float, float]:
+    """The Wilson score 95% interval of k successes in n."""
+    if n == 0:
+        return 0.0, 1.0
+    p = k / n
+    centre = (p + z * z / (2 * n)) / (1 + z * z / n)
+    half = z * math.sqrt(p * (1 - p) / n + z * z / (4 * n * n)) / (1 + z * z / n)
+    return max(0.0, centre - half), min(1.0, centre + half)
 
 
 def newcombe(k1: int, n1: int, k2: int, n2: int) -> tuple[float, float]:

@@ -10,7 +10,7 @@ from pathlib import Path
 from robot_loop.adapters import chart
 from robot_loop.cmd import wiring
 from robot_loop.domain import stack
-from robot_loop.domain.reliability import rate
+from robot_loop.domain.learn import success_rate
 
 
 def main():
@@ -26,19 +26,17 @@ def main():
     groups = defaultdict(list)
     for ep in eps:
         groups[(ep.source, ep.policy_version)].append(ep)
-    print(f"{'source':<6} {'version':>7} {'attempts':>8} {'placed':>28}  causes")
+    print(f"{'source':<6} {'version':>7} {'attempts':>8} {'placed':>7}  causes")
     for (source, version), group in sorted(groups.items()):
         causes = Counter(ep.cause for ep in group if ep.cause)
-        placed = rate(sum(ep.reward for ep in group), len(group))
-        print(f"{source:<6} {version:>7} {len(group):>8} {placed:>28}  {dict(causes.most_common(3))}")
+        print(f"{source:<6} {version:>7} {len(group):>8} {success_rate(group):>7.0%}  {dict(causes.most_common(3))}")
     stacked = stack.stack_steps(eps)
     if stacked:
-        print(f"\n{'source':<6} {'version':>7} {'runs':>5} {'stacked':>28}  placed steps per level")
+        print(f"\n{'source':<6} {'version':>7} {'runs':>5} {'stacked':>8}  placed steps per level")
         for (source, version), steps in sorted(stacked.items()):
-            built, runs = stack.stack_counts(steps, len(stack.ORDER))
-            per_level = " | ".join(f"L{lvl} {rate(p, t)}" for lvl, (p, t) in stack.level_success(steps).items())
-            print(f"{source:<6} {version:>7} {runs:>5} {rate(built, runs):>28}  {per_level}")
-        print("Stack denominators include runs with at least one logged step.")
+            runs = len({ep.stack_id for ep in steps})
+            per_level = " ".join(f"L{lvl} {p}/{t}" for lvl, (p, t) in stack.level_success(steps).items())
+            print(f"{source:<6} {version:>7} {runs:>5} {stack.stack_rate(steps, len(stack.ORDER)):>8.0%}  {per_level}")
     if a.chart and not stacked:
         print("\nno stack runs to chart")
     elif a.chart:

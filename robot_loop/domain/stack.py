@@ -92,18 +92,12 @@ class Tower:
     sheet: tuple[tuple[float, float], ...] = ()  # the A3 sheet's corners in WORLD, corner by corner
 
 
-def stack_counts(episodes: list[Episode], levels: int) -> tuple[int, int]:
-    """Count completed stacks and stacks with at least one logged attempt."""
+def stack_rate(episodes: list[Episode], levels: int) -> float:
+    """The share of stack runs whose top level was placed."""
     steps = [ep for ep in episodes if ep.task == "stack" and ep.stack_id]
     runs = {ep.stack_id for ep in steps}
     built = {ep.stack_id for ep in steps if ep.level == levels - 1 and ep.reward}
-    return len(built), len(runs)
-
-
-def stack_rate(episodes: list[Episode], levels: int) -> float:
-    """Share of logged stack runs whose top level was placed."""
-    built, runs = stack_counts(episodes, levels)
-    return built / runs if runs else 0.0
+    return len(built) / len(runs) if runs else 0.0
 
 
 def stack_steps(episodes: list[Episode]) -> dict[tuple[str, int], list[Episode]]:

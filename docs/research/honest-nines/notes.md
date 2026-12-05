@@ -1,6 +1,6 @@
 # Honest nines
 
-Can fixed paired layouts support an honest promotion decision? On the held-out fake-arm test, the gate promoted a calibrated candidate and correctly abstained or rejected under controls. The archived Antioch runs still support descriptive intervals only. Verdict **ship the local evaluation tooling; keep the policy gate experimental pending the paired Antioch run**.
+Can fixed paired layouts support an honest promotion decision? On the held-out fake-arm test, the gate promoted a calibrated candidate and correctly abstained or rejected under controls. The archived Antioch runs still support descriptive intervals only. Verdict **integrate the shared evaluator and keep policy promotion experimental**.
 
 [Cross-task validation](transfer.md) covers sorting replay and synthetic inspection with the same gate.
 
@@ -17,16 +17,7 @@ The fake runs use seed 152. The trial controller runs on loopback and resets to 
 
 The candidate also completed 16/16 without retry. At started levels, first-try pick was 4/20 [8.1–41.6%] for v0 and 64/64 [94.3–100%] for the candidate. Carry, place and seat each passed 4/4 [51.0–100%] for v0 and 64/64 [94.3–100%] for the candidate. Retry-inclusive checkpoint counts were the same. Stage intervals are descriptive because several levels occur within one stack. These comparisons establish local behavior for the fake optical and suction models. The share of discordant wins is the gate statistic and has a different denominator from the full-stack rate.
 
-Run the controls and replay a saved report from the repository root:
-
-```bash
-for control in calibrated identical reversed; do
-  uv run python -m robot_loop.cmd.paired_eval --seed 152 --control "$control" --out "outputs/honest-nines/$control.json"
-done
-uv run python -m robot_loop.cmd.paired_eval --read outputs/honest-nines/calibrated.json
-```
-
-For the missing-arm control, retain the plan and both planned looks, truncate trials to the first eight, and remove the eighth row's candidate result before replay. The runner observes all planned pairs to provide the reported marginal rates. The gate evaluates only the preregistered looks and reports the first crossing.
+The stack-specific measurement harness is archived at revision `f30bb0b74e9157f29562e31bf547adacc6ec2253`. From the shared CLI, replay its saved paired manifests with `paired_eval --read FILE`.
 
 ## Archived pitch panel
 
@@ -64,4 +55,4 @@ The experiment freezes the layout and nuisance plan before evaluation. Both poli
 
 At one fixed look with zero failures, the exact one-sided 95% upper failure bound is 1 − 0.05^(1/n), approximately 3/n. At least 29, 299 and 2,995 independent failure-free full-task trials are required for 90%, 99% and 99.9%, respectively. The rule-of-three round figures are 30, 300 and 3,000. Set the sample size in advance for that claim.
 
-Once the coordinator hands over a slot, run `uv run antioch scenario run lrmate_paired_eval --set seed=152152 --timeout 75m --no-stream --session SESSION_ID`. Download its `paired.json` artifact, replay the report, and verify 16 outcomes per policy, fresh resets and stage observation coverage. Scenario discovery was verified locally. Hardware evaluation still requires Alastair to verify repeatable approved layouts and agreement between the logged checkpoint events and the physical seat check.
+Physical validation requires repeatable approved layouts and agreement between the logged endpoint and the physical outcome.

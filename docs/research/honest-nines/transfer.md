@@ -22,14 +22,13 @@ Set `SORT_DIR` to the `docs/research/colour-sort` directory at commit `38e853542
 ```sh
 PYTHONPATH=. uv run python docs/research/honest-nines/transfer.py --sort-dir "$SORT_DIR" --out outputs/honest-nines/transfer
 uv run python -m robot_loop.cmd.paired_eval --read outputs/honest-nines/transfer/sort-control.json
-uv run python -m robot_loop.cmd.paired_eval --seed 152 --out outputs/honest-nines/transfer/stack.json
 ```
 
 Supply `--expect-manifest SHA256` to replay against a saved plan digest. Earlier stack evidence without a bound manifest remains readable for descriptive counts and abstains at the gate.
 
 ## Frozen task candidates
 
-The stack command accepts a versioned correction table and records its SHA-256. It fits only in the default calibration experiment. The teaching replay verifies the published protocol, the compressed trial log and each task's frozen value table. A table's identity includes the task and artifact digest, so the reach and sorting policies remain distinct even though both came from the same code revision.
+The archived stack experiment recorded the frozen correction table SHA-256. Its task-specific runner is archived at revision `f30bb0b74e9157f29562e31bf547adacc6ec2253`. The teaching replay verifies the published protocol, the compressed trial log and each task's frozen value table. A table's identity includes the task and artifact digest, so the reach and sorting policies remain distinct even though both came from the same code revision.
 
 | Candidate and condition | Baseline full task (95% Wilson) | Candidate full task (95% Wilson) | Experimental result |
 |---|---:|---:|---|
@@ -44,7 +43,6 @@ The sort and reach tables are independently fitted research artifacts from [task
 Set `TEACHING_DIR` to the study directory at revision `3fc9b56258f7219901cbbb07d9d2c2fca0c12079`. Compare and read back frozen candidates from the repository root.
 
 ```sh
-uv run python -m robot_loop.cmd.paired_eval --candidate-policy policies/v10.json --out outputs/honest-nines/stack-v10.json
 PYTHONPATH=. uv run python docs/research/honest-nines/transfer.py --teaching-dir "$TEACHING_DIR" --out outputs/honest-nines/transfer
 uv run python -m robot_loop.cmd.paired_eval --read outputs/honest-nines/transfer/teaching-reach-nominal.json
 ```

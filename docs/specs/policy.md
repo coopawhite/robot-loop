@@ -52,10 +52,10 @@ A later policy may be a small network saved beside its JSON as `v<version>.pt`. 
 - A version is promoted only if its success rate on the fixed test set beats the current version's.
 
 
-## Experimental paired gate
+## Experimental paired evaluation
 
-`paired_eval` and `lrmate_paired_eval` fit a shared pick correction on development layouts only. Each policy starts each held-out layout from the same pose and nuisance seed, with the order assigned before execution. Both arms count the full stack once, including starts with zero moves. Missing outcomes remain unknown.
+A task supplies a fixed holdout manifest before measurement. Each case has a stable ID, setup and assigned policy order. An evaluator receives a case and policy and returns a full-task boolean or unknown, with optional evidence. Both policies see the same case. The task owns resets, policy loading and the success rule.
 
-Task evaluators provide a full-task boolean or an unknown outcome for each policy and fixed case. Replay checks the case setup, task and success definition, source, policy identity and observation digest against the manifest. A manifest or observation mismatch causes abstention. An independent manifest digest anchors the plan, and an independently pinned artifact digest anchors archived observations.
+Report saved manifests with `paired_eval --read FILE`. Replay checks case setup, task and success definition, policy identity and observation digest. An independently recorded manifest digest can anchor the plan. Missing outcomes remain unknown. A mismatch causes abstention.
 
-The report uses 95% Wilson intervals for completion and checkpoint counts. For the gate, ties count toward the planned look and supply no discordant evidence. Looks are predeclared at 8 and 16 complete pairs. Each look uses two exact binomial bounds on the candidate win fraction among discordant pairs, with tail probability 0.05 divided by twice the number of looks. The gate promotes above 50% at the lower bound, rejects below 50% at the upper bound, and abstains when valid evidence never crosses a bound. The exact binomial interpretation assumes independent discordant signs with a common win probability. This experimental gate emits a report and does not deploy a policy.
+Completion rates use 95% Wilson intervals. Ties count toward planned sample size and contribute no discordant wins. At each predeclared look the experimental gate uses two exact binomial bounds with tail probability 0.05 divided by twice the number of looks. It reports a direction when the corresponding bound crosses 50%, or abstains. The binomial interpretation assumes independent discordant signs with a common win probability. The resulting report is evidence for review and does not deploy a policy.
