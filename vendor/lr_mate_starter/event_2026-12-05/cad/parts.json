@@ -1,0 +1,2424 @@
+{
+ "parts": {
+  "A_cube_60": {
+   "files": {
+    "step": "parts/A_cube_60/A_cube_60.step",
+    "stl": "parts/A_cube_60/A_cube_60.stl",
+    "obj": "parts/A_cube_60/A_cube_60.obj",
+    "collision_json": "parts/A_cube_60/A_cube_60_collision.json",
+    "urdf": "parts/A_cube_60/A_cube_60.urdf",
+    "usda": "parts/A_cube_60/A_cube_60.usda"
+   },
+   "description": "A cube 60: 60 mm cube, all 12 edges rounded 2 mm (final 'symmetrical' version).",
+   "priority": 1,
+   "dims_mm": {
+    "bbox_x": 60.0,
+    "bbox_y": 60.0,
+    "bbox_z": 60.0,
+    "body_length": 60,
+    "body_width": 60,
+    "body_height": 60,
+    "course_height": 60,
+    "top_of_studs": 60
+   },
+   "studs_top_mm": [],
+   "sockets_bottom_mm": [],
+   "pick_faces": [
+    {
+     "name": "any_face (top shown)",
+     "centre_mm": [
+      0,
+      0,
+      60
+     ],
+     "normal": [
+      0,
+      0,
+      1
+     ],
+     "flat_mm": "56 x 56",
+     "cup_room_mm": 7.0
+    }
+   ],
+   "pickable": true,
+   "rest_poses": [
+    {
+     "name": "upright (design frame)",
+     "rotation_rpy_deg": [
+      0,
+      0,
+      0
+     ],
+     "translation_mm": [
+      0,
+      0,
+      0
+     ],
+     "height_on_table_mm": 60
+    }
+   ],
+   "volume_cm3": {
+    "brep": 215.39,
+    "mesh": 215.39,
+    "fusion_reported": null
+   },
+   "mass": {
+    "solid_100pct_g": 267.1,
+    "typical_print_g": 52.5,
+    "typical_solid_fraction": 0.196,
+    "typical_shell_fraction_of_volume": 0.107,
+    "method": "Shell + infill voxel model (0.5 mm voxels, partial-volume weighted): shell = material within 1.2 mm of the outline in each layer (3 perimeters x 0.4 mm, i.e. a 1.2 mm inward offset of the side walls, including socket and stud walls) plus top/bottom skins 1.0 mm thick (5 layers x 0.2 mm) measured vertically, at full density; the remaining interior at 10 % infill; PLA 1.24 g/cm3; scaled to the exact B-rep volume. Ignores slicer details (gap fill, infill pattern, seams, supports under the arch). Expect +-15 %. WEIGH THE REAL PARTS and override."
+   },
+   "centre_of_mass_mm": {
+    "solid": [
+     -0.0,
+     0.0,
+     30.0
+    ],
+    "typical": [
+     0.0,
+     0.0,
+     30.0
+    ]
+   },
+   "inertia_about_com": {
+    "units": "kg*m^2, part axes",
+    "solid": [
+     [
+      0.000159676,
+      0.0,
+      -0.0
+     ],
+     [
+      0.0,
+      0.000159676,
+      0.0
+     ],
+     [
+      -0.0,
+      0.0,
+      0.000159676
+     ]
+    ],
+    "typical": [
+     [
+      4.0253e-05,
+      -0.0,
+      0.0
+     ],
+     [
+      -0.0,
+      4.0253e-05,
+      -0.0
+     ],
+     [
+      0.0,
+      -0.0,
+      4.1092e-05
+     ]
+    ]
+   },
+   "friction": {
+    "on_PLA": {
+     "static": 0.45,
+     "dynamic": 0.35,
+     "range": "0.35-0.5 static, 0.3-0.4 dynamic; printed layer lines raise it along the layers"
+    },
+    "on_aluminium": {
+     "static": 0.35,
+     "dynamic": 0.28,
+     "range": "0.25-0.4 (dry, machined/anodised plate)"
+    },
+    "on_paper": {
+     "static": 0.45,
+     "dynamic": 0.38,
+     "range": "0.35-0.55 (A3 sheet on the table)"
+    }
+   },
+   "material": {
+    "name": "PLA",
+    "colour": "green_PLA",
+    "alt_colours": [
+     "orange_PLA"
+    ],
+    "appearance": {
+     "suggested_albedo_srgb": [
+      40,
+      150,
+      70
+     ],
+     "observed_on": "60 mm cubes",
+     "note": "not measured, nominal"
+    }
+   },
+   "collision": {
+    "pieces": 1,
+    "note": "socket-aware convex decomposition; see README_CAD.md"
+   }
+  },
+  "D1_brick_2x3": {
+   "files": {
+    "step": "parts/D1_brick_2x3/D1_brick_2x3.step",
+    "stl": "parts/D1_brick_2x3/D1_brick_2x3.stl",
+    "obj": "parts/D1_brick_2x3/D1_brick_2x3.obj",
+    "collision_json": "parts/D1_brick_2x3/D1_brick_2x3_collision.json",
+    "urdf": "parts/D1_brick_2x3/D1_brick_2x3.urdf",
+    "usda": "parts/D1_brick_2x3/D1_brick_2x3.usda"
+   },
+   "description": "D1_brick_2x3: brick on the 32 mm stud system (Fusion make())",
+   "priority": 2,
+   "dims_mm": {
+    "bbox_x": 96.0,
+    "bbox_y": 64.0,
+    "bbox_z": 45.2,
+    "body_length": 96.0,
+    "body_width": 64.0,
+    "body_height": 38.4,
+    "course_height": 38.4,
+    "top_of_studs": 45.199999999999996
+   },
+   "studs_top_mm": [
+    [
+     -32.0,
+     -16.0,
+     38.4
+    ],
+    [
+     -32.0,
+     16.0,
+     38.4
+    ],
+    [
+     32.0,
+     -16.0,
+     38.4
+    ],
+    [
+     32.0,
+     16.0,
+     38.4
+    ]
+   ],
+   "sockets_bottom_mm": [
+    [
+     -32.0,
+     -16.0,
+     0.0
+    ],
+    [
+     -32.0,
+     16.0,
+     0.0
+    ],
+    [
+     0.0,
+     -16.0,
+     0.0
+    ],
+    [
+     0.0,
+     16.0,
+     0.0
+    ],
+    [
+     32.0,
+     -16.0,
+     0.0
+    ],
+    [
+     32.0,
+     16.0,
+     0.0
+    ]
+   ],
+   "pick_faces": [
+    {
+     "name": "top",
+     "centre_mm": [
+      0,
+      0,
+      38.4
+     ],
+     "normal": [
+      0,
+      0,
+      1
+     ],
+     "cup_room_mm": 5.18,
+     "cup_room_along_mm": 5.18,
+     "cup_room_across_mm": 10.2
+    }
+   ],
+   "pickable": true,
+   "rest_poses": [
+    {
+     "name": "upright (design frame)",
+     "rotation_rpy_deg": [
+      0,
+      0,
+      0
+     ],
+     "translation_mm": [
+      0,
+      0,
+      0
+     ],
+     "height_on_table_mm": 45.199999999999996
+    }
+   ],
+   "volume_cm3": {
+    "brep": 230.1,
+    "mesh": 230.12,
+    "fusion_reported": null
+   },
+   "mass": {
+    "solid_100pct_g": 285.3,
+    "typical_print_g": 61.0,
+    "typical_solid_fraction": 0.214,
+    "typical_shell_fraction_of_volume": 0.126,
+    "method": "Shell + infill voxel model (0.5 mm voxels, partial-volume weighted): shell = material within 1.2 mm of the outline in each layer (3 perimeters x 0.4 mm, i.e. a 1.2 mm inward offset of the side walls, including socket and stud walls) plus top/bottom skins 1.0 mm thick (5 layers x 0.2 mm) measured vertically, at full density; the remaining interior at 10 % infill; PLA 1.24 g/cm3; scaled to the exact B-rep volume. Ignores slicer details (gap fill, infill pattern, seams, supports under the arch). Expect +-15 %. WEIGH THE REAL PARTS and override."
+   },
+   "centre_of_mass_mm": {
+    "solid": [
+     -0.0,
+     -0.0,
+     20.694
+    ],
+    "typical": [
+     0.0,
+     0.0,
+     20.249
+    ]
+   },
+   "inertia_about_com": {
+    "units": "kg*m^2, part axes",
+    "solid": [
+     [
+      0.00013311,
+      0.0,
+      -0.0
+     ],
+     [
+      0.0,
+      0.000257514,
+      -0.0
+     ],
+     [
+      -0.0,
+      -0.0,
+      0.000319617
+     ]
+    ],
+    "typical": [
+     [
+      3.7446e-05,
+      0.0,
+      0.0
+     ],
+     [
+      0.0,
+      6.7061e-05,
+      0.0
+     ],
+     [
+      0.0,
+      0.0,
+      8.2465e-05
+     ]
+    ]
+   },
+   "friction": {
+    "on_PLA": {
+     "static": 0.45,
+     "dynamic": 0.35,
+     "range": "0.35-0.5 static, 0.3-0.4 dynamic; printed layer lines raise it along the layers"
+    },
+    "on_aluminium": {
+     "static": 0.35,
+     "dynamic": 0.28,
+     "range": "0.25-0.4 (dry, machined/anodised plate)"
+    },
+    "on_paper": {
+     "static": 0.45,
+     "dynamic": 0.38,
+     "range": "0.35-0.55 (A3 sheet on the table)"
+    }
+   },
+   "material": {
+    "name": "PLA",
+    "colour": "tan_PLA",
+    "alt_colours": [],
+    "appearance": {
+     "camera_A_hsv_opencv": {
+      "H": [
+       17,
+       18
+      ],
+      "S": [
+       134,
+       158
+      ],
+      "V": [
+       138,
+       160
+      ]
+     },
+     "camera_A_srgb_from_hsv_centre": [
+      149,
+      113,
+      64
+     ],
+     "srgb_approx_reported": [
+      160,
+      126,
+      78
+     ],
+     "suggested_albedo_srgb": [
+      160,
+      126,
+      78
+     ],
+     "observed_on": "top face of D2-style 2x4 bricks"
+    }
+   },
+   "collision": {
+    "pieces": 16,
+    "note": "socket-aware convex decomposition; see README_CAD.md"
+   }
+  },
+  "D2_brick_2x4": {
+   "files": {
+    "step": "parts/D2_brick_2x4/D2_brick_2x4.step",
+    "stl": "parts/D2_brick_2x4/D2_brick_2x4.stl",
+    "obj": "parts/D2_brick_2x4/D2_brick_2x4.obj",
+    "collision_json": "parts/D2_brick_2x4/D2_brick_2x4_collision.json",
+    "urdf": "parts/D2_brick_2x4/D2_brick_2x4.urdf",
+    "usda": "parts/D2_brick_2x4/D2_brick_2x4.usda"
+   },
+   "description": "D2_brick_2x4: brick on the 32 mm stud system (Fusion make())",
+   "priority": 1,
+   "dims_mm": {
+    "bbox_x": 128.0,
+    "bbox_y": 64.0,
+    "bbox_z": 45.2,
+    "body_length": 128.0,
+    "body_width": 64.0,
+    "body_height": 38.4,
+    "course_height": 38.4,
+    "top_of_studs": 45.199999999999996
+   },
+   "studs_top_mm": [
+    [
+     -48.0,
+     -16.0,
+     38.4
+    ],
+    [
+     -48.0,
+     16.0,
+     38.4
+    ],
+    [
+     48.0,
+     -16.0,
+     38.4
+    ],
+    [
+     48.0,
+     16.0,
+     38.4
+    ]
+   ],
+   "sockets_bottom_mm": [
+    [
+     -48.0,
+     -16.0,
+     0.0
+    ],
+    [
+     -48.0,
+     16.0,
+     0.0
+    ],
+    [
+     -16.0,
+     -16.0,
+     0.0
+    ],
+    [
+     -16.0,
+     16.0,
+     0.0
+    ],
+    [
+     16.0,
+     -16.0,
+     0.0
+    ],
+    [
+     16.0,
+     16.0,
+     0.0
+    ],
+    [
+     48.0,
+     -16.0,
+     0.0
+    ],
+    [
+     48.0,
+     16.0,
+     0.0
+    ]
+   ],
+   "pick_faces": [
+    {
+     "name": "top",
+     "centre_mm": [
+      0,
+      0,
+      38.4
+     ],
+     "normal": [
+      0,
+      0,
+      1
+     ],
+     "cup_room_mm": 10.2,
+     "cup_room_along_mm": 20.0,
+     "cup_room_across_mm": 10.2
+    }
+   ],
+   "pickable": true,
+   "rest_poses": [
+    {
+     "name": "upright (design frame)",
+     "rotation_rpy_deg": [
+      0,
+      0,
+      0
+     ],
+     "translation_mm": [
+      0,
+      0,
+      0
+     ],
+     "height_on_table_mm": 45.199999999999996
+    }
+   ],
+   "volume_cm3": {
+    "brep": 304.63,
+    "mesh": 304.66,
+    "fusion_reported": 305.0
+   },
+   "mass": {
+    "solid_100pct_g": 377.8,
+    "typical_print_g": 78.6,
+    "typical_solid_fraction": 0.208,
+    "typical_shell_fraction_of_volume": 0.12,
+    "method": "Shell + infill voxel model (0.5 mm voxels, partial-volume weighted): shell = material within 1.2 mm of the outline in each layer (3 perimeters x 0.4 mm, i.e. a 1.2 mm inward offset of the side walls, including socket and stud walls) plus top/bottom skins 1.0 mm thick (5 layers x 0.2 mm) measured vertically, at full density; the remaining interior at 10 % infill; PLA 1.24 g/cm3; scaled to the exact B-rep volume. Ignores slicer details (gap fill, infill pattern, seams, supports under the arch). Expect +-15 %. WEIGH THE REAL PARTS and override."
+   },
+   "centre_of_mass_mm": {
+    "solid": [
+     -0.0,
+     -0.0,
+     20.541
+    ],
+    "typical": [
+     0.0,
+     0.0,
+     20.051
+    ]
+   },
+   "inertia_about_com": {
+    "units": "kg*m^2, part axes",
+    "solid": [
+     [
+      0.000175567,
+      0.0,
+      -0.0
+     ],
+     [
+      0.0,
+      0.000570474,
+      0.0
+     ],
+     [
+      -0.0,
+      0.0,
+      0.000653791
+     ]
+    ],
+    "typical": [
+     [
+      4.8488e-05,
+      -0.0,
+      1e-09
+     ],
+     [
+      -0.0,
+      0.000138908,
+      0.0
+     ],
+     [
+      1e-09,
+      0.0,
+      0.000159284
+     ]
+    ]
+   },
+   "friction": {
+    "on_PLA": {
+     "static": 0.45,
+     "dynamic": 0.35,
+     "range": "0.35-0.5 static, 0.3-0.4 dynamic; printed layer lines raise it along the layers"
+    },
+    "on_aluminium": {
+     "static": 0.35,
+     "dynamic": 0.28,
+     "range": "0.25-0.4 (dry, machined/anodised plate)"
+    },
+    "on_paper": {
+     "static": 0.45,
+     "dynamic": 0.38,
+     "range": "0.35-0.55 (A3 sheet on the table)"
+    }
+   },
+   "material": {
+    "name": "PLA",
+    "colour": "tan_PLA",
+    "alt_colours": [
+     "white_PLA"
+    ],
+    "appearance": {
+     "camera_A_hsv_opencv": {
+      "H": [
+       17,
+       18
+      ],
+      "S": [
+       134,
+       158
+      ],
+      "V": [
+       138,
+       160
+      ]
+     },
+     "camera_A_srgb_from_hsv_centre": [
+      149,
+      113,
+      64
+     ],
+     "srgb_approx_reported": [
+      160,
+      126,
+      78
+     ],
+     "suggested_albedo_srgb": [
+      160,
+      126,
+      78
+     ],
+     "observed_on": "top face of D2-style 2x4 bricks"
+    }
+   },
+   "collision": {
+    "pieces": 18,
+    "note": "socket-aware convex decomposition; see README_CAD.md"
+   }
+  },
+  "D3_round_arch_2x6": {
+   "files": {
+    "step": "parts/D3_round_arch_2x6/D3_round_arch_2x6.step",
+    "stl": "parts/D3_round_arch_2x6/D3_round_arch_2x6.stl",
+    "obj": "parts/D3_round_arch_2x6/D3_round_arch_2x6.obj",
+    "collision_json": "parts/D3_round_arch_2x6/D3_round_arch_2x6_collision.json",
+    "urdf": "parts/D3_round_arch_2x6/D3_round_arch_2x6.urdf",
+    "usda": "parts/D3_round_arch_2x6/D3_round_arch_2x6.usda"
+   },
+   "description": "D3 round arch 2x6: 192 x 64 x 76.8, half-circle opening R64, 8 studs, 4 sockets (feet).",
+   "priority": 2,
+   "dims_mm": {
+    "bbox_x": 192.0,
+    "bbox_y": 64.0,
+    "bbox_z": 83.6,
+    "body_length": 192.0,
+    "body_width": 64.0,
+    "body_height": 76.8,
+    "course_height": 76.8,
+    "top_of_studs": 83.6
+   },
+   "studs_top_mm": [
+    [
+     -80.0,
+     -16.0,
+     76.8
+    ],
+    [
+     -80.0,
+     16.0,
+     76.8
+    ],
+    [
+     -48.0,
+     -16.0,
+     76.8
+    ],
+    [
+     -48.0,
+     16.0,
+     76.8
+    ],
+    [
+     48.0,
+     -16.0,
+     76.8
+    ],
+    [
+     48.0,
+     16.0,
+     76.8
+    ],
+    [
+     80.0,
+     -16.0,
+     76.8
+    ],
+    [
+     80.0,
+     16.0,
+     76.8
+    ]
+   ],
+   "sockets_bottom_mm": [
+    [
+     -80.0,
+     -16.0,
+     0.0
+    ],
+    [
+     -80.0,
+     16.0,
+     0.0
+    ],
+    [
+     80.0,
+     -16.0,
+     0.0
+    ],
+    [
+     80.0,
+     16.0,
+     0.0
+    ]
+   ],
+   "pick_faces": [
+    {
+     "name": "top",
+     "centre_mm": [
+      0,
+      0,
+      76.8
+     ],
+     "normal": [
+      0,
+      0,
+      1
+     ],
+     "cup_room_mm": 10.2,
+     "cup_room_along_mm": 20.0,
+     "cup_room_across_mm": 10.2
+    }
+   ],
+   "pickable": true,
+   "rest_poses": [
+    {
+     "name": "upright (design frame)",
+     "rotation_rpy_deg": [
+      0,
+      0,
+      0
+     ],
+     "translation_mm": [
+      0,
+      0,
+      0
+     ],
+     "height_on_table_mm": 83.6
+    }
+   ],
+   "volume_cm3": {
+    "brep": 535.98,
+    "mesh": 536.62,
+    "fusion_reported": 536.0
+   },
+   "mass": {
+    "solid_100pct_g": 665.4,
+    "typical_print_g": 135.7,
+    "typical_solid_fraction": 0.204,
+    "typical_shell_fraction_of_volume": 0.116,
+    "method": "Shell + infill voxel model (0.5 mm voxels, partial-volume weighted): shell = material within 1.2 mm of the outline in each layer (3 perimeters x 0.4 mm, i.e. a 1.2 mm inward offset of the side walls, including socket and stud walls) plus top/bottom skins 1.0 mm thick (5 layers x 0.2 mm) measured vertically, at full density; the remaining interior at 10 % infill; PLA 1.24 g/cm3; scaled to the exact B-rep volume. Ignores slicer details (gap fill, infill pattern, seams, supports under the arch). Expect +-15 %. WEIGH THE REAL PARTS and override."
+   },
+   "centre_of_mass_mm": {
+    "solid": [
+     0.0,
+     -0.0,
+     48.581
+    ],
+    "typical": [
+     0.0,
+     0.0,
+     48.039
+    ]
+   },
+   "inertia_about_com": {
+    "units": "kg*m^2, part axes",
+    "solid": [
+     [
+      0.000537066,
+      -0.0,
+      -1e-09
+     ],
+     [
+      -0.0,
+      0.003386846,
+      0.0
+     ],
+     [
+      -1e-09,
+      0.0,
+      0.003301193
+     ]
+    ],
+    "typical": [
+     [
+      0.000139747,
+      0.0,
+      1e-09
+     ],
+     [
+      0.0,
+      0.000720141,
+      -0.0
+     ],
+     [
+      1e-09,
+      -0.0,
+      0.00069786
+     ]
+    ]
+   },
+   "friction": {
+    "on_PLA": {
+     "static": 0.45,
+     "dynamic": 0.35,
+     "range": "0.35-0.5 static, 0.3-0.4 dynamic; printed layer lines raise it along the layers"
+    },
+    "on_aluminium": {
+     "static": 0.35,
+     "dynamic": 0.28,
+     "range": "0.25-0.4 (dry, machined/anodised plate)"
+    },
+    "on_paper": {
+     "static": 0.45,
+     "dynamic": 0.38,
+     "range": "0.35-0.55 (A3 sheet on the table)"
+    }
+   },
+   "material": {
+    "name": "PLA",
+    "colour": "tan_PLA",
+    "alt_colours": [],
+    "appearance": {
+     "camera_A_hsv_opencv": {
+      "H": [
+       17,
+       18
+      ],
+      "S": [
+       134,
+       158
+      ],
+      "V": [
+       138,
+       160
+      ]
+     },
+     "camera_A_srgb_from_hsv_centre": [
+      149,
+      113,
+      64
+     ],
+     "srgb_approx_reported": [
+      160,
+      126,
+      78
+     ],
+     "suggested_albedo_srgb": [
+      160,
+      126,
+      78
+     ],
+     "observed_on": "top face of D2-style 2x4 bricks"
+    }
+   },
+   "collision": {
+    "pieces": 40,
+    "note": "socket-aware convex decomposition; see README_CAD.md"
+   }
+  },
+  "D4_cap_2x2": {
+   "files": {
+    "step": "parts/D4_cap_2x2/D4_cap_2x2.step",
+    "stl": "parts/D4_cap_2x2/D4_cap_2x2.stl",
+    "obj": "parts/D4_cap_2x2/D4_cap_2x2.obj",
+    "collision_json": "parts/D4_cap_2x2/D4_cap_2x2_collision.json",
+    "urdf": "parts/D4_cap_2x2/D4_cap_2x2.urdf",
+    "usda": "parts/D4_cap_2x2/D4_cap_2x2.usda"
+   },
+   "description": "D4_cap_2x2: brick on the 32 mm stud system (Fusion make())",
+   "priority": 2,
+   "dims_mm": {
+    "bbox_x": 64.0,
+    "bbox_y": 64.0,
+    "bbox_z": 38.4,
+    "body_length": 64.0,
+    "body_width": 64.0,
+    "body_height": 38.4,
+    "course_height": 38.4,
+    "top_of_studs": 38.4
+   },
+   "studs_top_mm": [],
+   "sockets_bottom_mm": [
+    [
+     -16.0,
+     -16.0,
+     0.0
+    ],
+    [
+     -16.0,
+     16.0,
+     0.0
+    ],
+    [
+     16.0,
+     -16.0,
+     0.0
+    ],
+    [
+     16.0,
+     16.0,
+     0.0
+    ]
+   ],
+   "pick_faces": [
+    {
+     "name": "top",
+     "centre_mm": [
+      0,
+      0,
+      38.4
+     ],
+     "normal": [
+      0,
+      0,
+      1
+     ],
+     "cup_room_mm": 10.2,
+     "cup_room_along_mm": null,
+     "cup_room_across_mm": 10.2
+    }
+   ],
+   "pickable": true,
+   "rest_poses": [
+    {
+     "name": "upright (design frame)",
+     "rotation_rpy_deg": [
+      0,
+      0,
+      0
+     ],
+     "translation_mm": [
+      0,
+      0,
+      0
+     ],
+     "height_on_table_mm": 38.4
+    }
+   ],
+   "volume_cm3": {
+    "brep": 148.85,
+    "mesh": 148.88,
+    "fusion_reported": null
+   },
+   "mass": {
+    "solid_100pct_g": 184.6,
+    "typical_print_g": 41.1,
+    "typical_solid_fraction": 0.223,
+    "typical_shell_fraction_of_volume": 0.136,
+    "method": "Shell + infill voxel model (0.5 mm voxels, partial-volume weighted): shell = material within 1.2 mm of the outline in each layer (3 perimeters x 0.4 mm, i.e. a 1.2 mm inward offset of the side walls, including socket and stud walls) plus top/bottom skins 1.0 mm thick (5 layers x 0.2 mm) measured vertically, at full density; the remaining interior at 10 % infill; PLA 1.24 g/cm3; scaled to the exact B-rep volume. Ignores slicer details (gap fill, infill pattern, seams, supports under the arch). Expect +-15 %. WEIGH THE REAL PARTS and override."
+   },
+   "centre_of_mass_mm": {
+    "solid": [
+     -0.0,
+     -0.0,
+     20.067
+    ],
+    "typical": [
+     0.0,
+     0.0,
+     19.349
+    ]
+   },
+   "inertia_about_com": {
+    "units": "kg*m^2, part axes",
+    "solid": [
+     [
+      8.4621e-05,
+      -0.0,
+      -0.0
+     ],
+     [
+      -0.0,
+      8.4621e-05,
+      -0.0
+     ],
+     [
+      -0.0,
+      -0.0,
+      0.000126963
+     ]
+    ],
+    "typical": [
+     [
+      2.4447e-05,
+      -0.0,
+      0.0
+     ],
+     [
+      -0.0,
+      2.4447e-05,
+      0.0
+     ],
+     [
+      0.0,
+      0.0,
+      3.5546e-05
+     ]
+    ]
+   },
+   "friction": {
+    "on_PLA": {
+     "static": 0.45,
+     "dynamic": 0.35,
+     "range": "0.35-0.5 static, 0.3-0.4 dynamic; printed layer lines raise it along the layers"
+    },
+    "on_aluminium": {
+     "static": 0.35,
+     "dynamic": 0.28,
+     "range": "0.25-0.4 (dry, machined/anodised plate)"
+    },
+    "on_paper": {
+     "static": 0.45,
+     "dynamic": 0.38,
+     "range": "0.35-0.55 (A3 sheet on the table)"
+    }
+   },
+   "material": {
+    "name": "PLA",
+    "colour": "tan_PLA",
+    "alt_colours": [],
+    "appearance": {
+     "camera_A_hsv_opencv": {
+      "H": [
+       17,
+       18
+      ],
+      "S": [
+       134,
+       158
+      ],
+      "V": [
+       138,
+       160
+      ]
+     },
+     "camera_A_srgb_from_hsv_centre": [
+      149,
+      113,
+      64
+     ],
+     "srgb_approx_reported": [
+      160,
+      126,
+      78
+     ],
+     "suggested_albedo_srgb": [
+      160,
+      126,
+      78
+     ],
+     "observed_on": "top face of D2-style 2x4 bricks"
+    }
+   },
+   "collision": {
+    "pieces": 10,
+    "note": "socket-aware convex decomposition; see README_CAD.md"
+   }
+  },
+  "D5_baseplate_6x4": {
+   "files": {
+    "step": "parts/D5_baseplate_6x4/D5_baseplate_6x4.step",
+    "stl": "parts/D5_baseplate_6x4/D5_baseplate_6x4.stl",
+    "obj": "parts/D5_baseplate_6x4/D5_baseplate_6x4.obj",
+    "collision_json": "parts/D5_baseplate_6x4/D5_baseplate_6x4_collision.json",
+    "urdf": "parts/D5_baseplate_6x4/D5_baseplate_6x4.urdf",
+    "usda": "parts/D5_baseplate_6x4/D5_baseplate_6x4.usda"
+   },
+   "description": "D5_baseplate_6x4: brick on the 32 mm stud system (Fusion make())",
+   "priority": 1,
+   "dims_mm": {
+    "bbox_x": 192.0,
+    "bbox_y": 128.0,
+    "bbox_z": 16.4,
+    "body_length": 192.0,
+    "body_width": 128.0,
+    "body_height": 9.6,
+    "course_height": 9.6,
+    "top_of_studs": 16.4
+   },
+   "studs_top_mm": [
+    [
+     -80.0,
+     -48.0,
+     9.6
+    ],
+    [
+     -80.0,
+     -16.0,
+     9.6
+    ],
+    [
+     -80.0,
+     16.0,
+     9.6
+    ],
+    [
+     -80.0,
+     48.0,
+     9.6
+    ],
+    [
+     -48.0,
+     -48.0,
+     9.6
+    ],
+    [
+     -48.0,
+     -16.0,
+     9.6
+    ],
+    [
+     -48.0,
+     16.0,
+     9.6
+    ],
+    [
+     -48.0,
+     48.0,
+     9.6
+    ],
+    [
+     -16.0,
+     -48.0,
+     9.6
+    ],
+    [
+     -16.0,
+     -16.0,
+     9.6
+    ],
+    [
+     -16.0,
+     16.0,
+     9.6
+    ],
+    [
+     -16.0,
+     48.0,
+     9.6
+    ],
+    [
+     16.0,
+     -48.0,
+     9.6
+    ],
+    [
+     16.0,
+     -16.0,
+     9.6
+    ],
+    [
+     16.0,
+     16.0,
+     9.6
+    ],
+    [
+     16.0,
+     48.0,
+     9.6
+    ],
+    [
+     48.0,
+     -48.0,
+     9.6
+    ],
+    [
+     48.0,
+     -16.0,
+     9.6
+    ],
+    [
+     48.0,
+     16.0,
+     9.6
+    ],
+    [
+     48.0,
+     48.0,
+     9.6
+    ],
+    [
+     80.0,
+     -48.0,
+     9.6
+    ],
+    [
+     80.0,
+     -16.0,
+     9.6
+    ],
+    [
+     80.0,
+     16.0,
+     9.6
+    ],
+    [
+     80.0,
+     48.0,
+     9.6
+    ]
+   ],
+   "sockets_bottom_mm": [],
+   "pick_faces": [],
+   "pickable": false,
+   "rest_poses": [
+    {
+     "name": "upright (design frame)",
+     "rotation_rpy_deg": [
+      0,
+      0,
+      0
+     ],
+     "translation_mm": [
+      0,
+      0,
+      0
+     ],
+     "height_on_table_mm": 16.4
+    }
+   ],
+   "volume_cm3": {
+    "brep": 275.9,
+    "mesh": 275.73,
+    "fusion_reported": 276.0
+   },
+   "mass": {
+    "solid_100pct_g": 341.9,
+    "typical_print_g": 104.1,
+    "typical_solid_fraction": 0.304,
+    "typical_shell_fraction_of_volume": 0.227,
+    "method": "Shell + infill voxel model (0.5 mm voxels, partial-volume weighted): shell = material within 1.2 mm of the outline in each layer (3 perimeters x 0.4 mm, i.e. a 1.2 mm inward offset of the side walls, including socket and stud walls) plus top/bottom skins 1.0 mm thick (5 layers x 0.2 mm) measured vertically, at full density; the remaining interior at 10 % infill; PLA 1.24 g/cm3; scaled to the exact B-rep volume. Ignores slicer details (gap fill, infill pattern, seams, supports under the arch). Expect +-15 %. WEIGH THE REAL PARTS and override."
+   },
+   "centre_of_mass_mm": {
+    "solid": [
+     0.0,
+     -0.0,
+     5.965
+    ],
+    "typical": [
+     0.0,
+     0.0,
+     6.237
+    ]
+   },
+   "inertia_about_com": {
+    "units": "kg*m^2, part axes",
+    "solid": [
+     [
+      0.000467909,
+      -0.0,
+      -0.0
+     ],
+     [
+      -0.0,
+      0.001050944,
+      0.0
+     ],
+     [
+      -0.0,
+      0.0,
+      0.001508545
+     ]
+    ],
+    "typical": [
+     [
+      0.000153329,
+      -0.0,
+      -0.0
+     ],
+     [
+      -0.0,
+      0.000335651,
+      0.0
+     ],
+     [
+      -0.0,
+      0.0,
+      0.00048378
+     ]
+    ]
+   },
+   "friction": {
+    "on_PLA": {
+     "static": 0.45,
+     "dynamic": 0.35,
+     "range": "0.35-0.5 static, 0.3-0.4 dynamic; printed layer lines raise it along the layers"
+    },
+    "on_aluminium": {
+     "static": 0.35,
+     "dynamic": 0.28,
+     "range": "0.25-0.4 (dry, machined/anodised plate)"
+    },
+    "on_paper": {
+     "static": 0.45,
+     "dynamic": 0.38,
+     "range": "0.35-0.55 (A3 sheet on the table)"
+    }
+   },
+   "material": {
+    "name": "PLA",
+    "colour": "white_PLA",
+    "alt_colours": [],
+    "appearance": {
+     "camera_A_hsv_opencv": {
+      "H": 19,
+      "S": 66,
+      "V": 253
+     },
+     "camera_A_srgb_from_hsv": [
+      253,
+      229,
+      188
+     ],
+     "suggested_albedo_srgb": [
+      235,
+      233,
+      226
+     ],
+     "observed_on": "top face of D2-style 2x4 bricks (warm cast is the camera white balance)"
+    }
+   },
+   "collision": {
+    "pieces": 25,
+    "note": "socket-aware convex decomposition; see README_CAD.md"
+   }
+  },
+  "D7_tall_brick_2x4": {
+   "files": {
+    "step": "parts/D7_tall_brick_2x4/D7_tall_brick_2x4.step",
+    "stl": "parts/D7_tall_brick_2x4/D7_tall_brick_2x4.stl",
+    "obj": "parts/D7_tall_brick_2x4/D7_tall_brick_2x4.obj",
+    "collision_json": "parts/D7_tall_brick_2x4/D7_tall_brick_2x4_collision.json",
+    "urdf": "parts/D7_tall_brick_2x4/D7_tall_brick_2x4.urdf",
+    "usda": "parts/D7_tall_brick_2x4/D7_tall_brick_2x4.usda"
+   },
+   "description": "D7_tall_brick_2x4: brick on the 32 mm stud system (Fusion make())",
+   "priority": 1,
+   "dims_mm": {
+    "bbox_x": 128.0,
+    "bbox_y": 64.0,
+    "bbox_z": 83.6,
+    "body_length": 128.0,
+    "body_width": 64.0,
+    "body_height": 76.8,
+    "course_height": 76.8,
+    "top_of_studs": 83.6
+   },
+   "studs_top_mm": [
+    [
+     -48.0,
+     -16.0,
+     76.8
+    ],
+    [
+     -48.0,
+     16.0,
+     76.8
+    ],
+    [
+     48.0,
+     -16.0,
+     76.8
+    ],
+    [
+     48.0,
+     16.0,
+     76.8
+    ]
+   ],
+   "sockets_bottom_mm": [
+    [
+     -48.0,
+     -16.0,
+     0.0
+    ],
+    [
+     -48.0,
+     16.0,
+     0.0
+    ],
+    [
+     -16.0,
+     -16.0,
+     0.0
+    ],
+    [
+     -16.0,
+     16.0,
+     0.0
+    ],
+    [
+     16.0,
+     -16.0,
+     0.0
+    ],
+    [
+     16.0,
+     16.0,
+     0.0
+    ],
+    [
+     48.0,
+     -16.0,
+     0.0
+    ],
+    [
+     48.0,
+     16.0,
+     0.0
+    ]
+   ],
+   "pick_faces": [
+    {
+     "name": "top",
+     "centre_mm": [
+      0,
+      0,
+      76.8
+     ],
+     "normal": [
+      0,
+      0,
+      1
+     ],
+     "cup_room_mm": 10.2,
+     "cup_room_along_mm": 20.0,
+     "cup_room_across_mm": 10.2
+    },
+    {
+     "name": "long side (-Y/+Y)",
+     "centre_mm": [
+      0,
+      -32,
+      38.4
+     ],
+     "normal": [
+      0,
+      -1,
+      0
+     ],
+     "flat_mm": "~124 x 75",
+     "cup_room_mm": 16.5,
+     "note": "needs a tilted cup; printed wall, seal untested"
+    },
+    {
+     "name": "end (+X/-X)",
+     "centre_mm": [
+      64,
+      0,
+      38.4
+     ],
+     "normal": [
+      1,
+      0,
+      0
+     ],
+     "flat_mm": "~60 x 75",
+     "cup_room_mm": 9.0,
+     "note": "when the brick stands on end this face is the top"
+    }
+   ],
+   "pickable": true,
+   "rest_poses": [
+    {
+     "name": "upright (design frame)",
+     "rotation_rpy_deg": [
+      0,
+      0,
+      0
+     ],
+     "translation_mm": [
+      0,
+      0,
+      0
+     ],
+     "height_on_table_mm": 83.6
+    },
+    {
+     "name": "standing on end (-X end face down)",
+     "rotation_rpy_deg": [
+      0,
+      90,
+      0
+     ],
+     "translation_mm": [
+      0,
+      0,
+      64
+     ],
+     "height_on_table_mm": 128.0,
+     "note": "R = Ry(+90deg) maps the -X end face to z=0 after +64 mm lift; studs then point along -X. Top pick face is the +X end (60 x 75 flat)."
+    }
+   ],
+   "volume_cm3": {
+    "brep": 619.07,
+    "mesh": 619.1,
+    "fusion_reported": 620.0
+   },
+   "mass": {
+    "solid_100pct_g": 767.7,
+    "typical_print_g": 137.0,
+    "typical_solid_fraction": 0.178,
+    "typical_shell_fraction_of_volume": 0.087,
+    "method": "Shell + infill voxel model (0.5 mm voxels, partial-volume weighted): shell = material within 1.2 mm of the outline in each layer (3 perimeters x 0.4 mm, i.e. a 1.2 mm inward offset of the side walls, including socket and stud walls) plus top/bottom skins 1.0 mm thick (5 layers x 0.2 mm) measured vertically, at full density; the remaining interior at 10 % infill; PLA 1.24 g/cm3; scaled to the exact B-rep volume. Ignores slicer details (gap fill, infill pattern, seams, supports under the arch). Expect +-15 %. WEIGH THE REAL PARTS and override."
+   },
+   "centre_of_mass_mm": {
+    "solid": [
+     -0.0,
+     -0.0,
+     39.771
+    ],
+    "typical": [
+     0.0,
+     0.0,
+     39.123
+    ]
+   },
+   "inertia_about_com": {
+    "units": "kg*m^2, part axes",
+    "solid": [
+     [
+      0.00063331,
+      -0.0,
+      -1e-09
+     ],
+     [
+      -0.0,
+      0.001427149,
+      0.0
+     ],
+     [
+      -1e-09,
+      0.0,
+      0.001318683
+     ]
+    ],
+    "typical": [
+     [
+      0.000148618,
+      0.0,
+      1e-09
+     ],
+     [
+      0.0,
+      0.000307021,
+      -0.0
+     ],
+     [
+      1e-09,
+      -0.0,
+      0.000283573
+     ]
+    ]
+   },
+   "friction": {
+    "on_PLA": {
+     "static": 0.45,
+     "dynamic": 0.35,
+     "range": "0.35-0.5 static, 0.3-0.4 dynamic; printed layer lines raise it along the layers"
+    },
+    "on_aluminium": {
+     "static": 0.35,
+     "dynamic": 0.28,
+     "range": "0.25-0.4 (dry, machined/anodised plate)"
+    },
+    "on_paper": {
+     "static": 0.45,
+     "dynamic": 0.38,
+     "range": "0.35-0.55 (A3 sheet on the table)"
+    }
+   },
+   "material": {
+    "name": "PLA",
+    "colour": "tan_PLA",
+    "alt_colours": [
+     "white_PLA"
+    ],
+    "appearance": {
+     "camera_A_hsv_opencv": {
+      "H": [
+       17,
+       18
+      ],
+      "S": [
+       134,
+       158
+      ],
+      "V": [
+       138,
+       160
+      ]
+     },
+     "camera_A_srgb_from_hsv_centre": [
+      149,
+      113,
+      64
+     ],
+     "srgb_approx_reported": [
+      160,
+      126,
+      78
+     ],
+     "suggested_albedo_srgb": [
+      160,
+      126,
+      78
+     ],
+     "observed_on": "top face of D2-style 2x4 bricks"
+    }
+   },
+   "collision": {
+    "pieces": 18,
+    "note": "socket-aware convex decomposition; see README_CAD.md"
+   }
+  },
+  "E1_robot_legs": {
+   "files": {
+    "step": "parts/E1_robot_legs/E1_robot_legs.step",
+    "stl": "parts/E1_robot_legs/E1_robot_legs.stl",
+    "obj": "parts/E1_robot_legs/E1_robot_legs.obj",
+    "collision_json": "parts/E1_robot_legs/E1_robot_legs_collision.json",
+    "urdf": "parts/E1_robot_legs/E1_robot_legs.urdf",
+    "usda": "parts/E1_robot_legs/E1_robot_legs.usda"
+   },
+   "description": "E1 robot legs: 2x4 block, pointed gap between the legs cut right through (front to back).",
+   "priority": 2,
+   "dims_mm": {
+    "bbox_x": 128.0,
+    "bbox_y": 64.0,
+    "bbox_z": 45.2,
+    "body_length": 128.0,
+    "body_width": 64.0,
+    "body_height": 38.4,
+    "course_height": 38.4,
+    "top_of_studs": 45.199999999999996
+   },
+   "studs_top_mm": [
+    [
+     -48.0,
+     -16.0,
+     38.4
+    ],
+    [
+     -48.0,
+     16.0,
+     38.4
+    ],
+    [
+     48.0,
+     -16.0,
+     38.4
+    ],
+    [
+     48.0,
+     16.0,
+     38.4
+    ]
+   ],
+   "sockets_bottom_mm": [
+    [
+     -48.0,
+     -16.0,
+     0.0
+    ],
+    [
+     -48.0,
+     16.0,
+     0.0
+    ],
+    [
+     48.0,
+     -16.0,
+     0.0
+    ],
+    [
+     48.0,
+     16.0,
+     0.0
+    ]
+   ],
+   "pick_faces": [
+    {
+     "name": "top",
+     "centre_mm": [
+      0,
+      0,
+      38.4
+     ],
+     "normal": [
+      0,
+      0,
+      1
+     ],
+     "cup_room_mm": 10.2,
+     "cup_room_along_mm": 20.0,
+     "cup_room_across_mm": 10.2
+    }
+   ],
+   "pickable": true,
+   "rest_poses": [
+    {
+     "name": "upright (design frame)",
+     "rotation_rpy_deg": [
+      0,
+      0,
+      0
+     ],
+     "translation_mm": [
+      0,
+      0,
+      0
+     ],
+     "height_on_table_mm": 45.199999999999996
+    }
+   ],
+   "volume_cm3": {
+    "brep": 275.17,
+    "mesh": 275.18,
+    "fusion_reported": null
+   },
+   "mass": {
+    "solid_100pct_g": 341.2,
+    "typical_print_g": 74.6,
+    "typical_solid_fraction": 0.219,
+    "typical_shell_fraction_of_volume": 0.132,
+    "method": "Shell + infill voxel model (0.5 mm voxels, partial-volume weighted): shell = material within 1.2 mm of the outline in each layer (3 perimeters x 0.4 mm, i.e. a 1.2 mm inward offset of the side walls, including socket and stud walls) plus top/bottom skins 1.0 mm thick (5 layers x 0.2 mm) measured vertically, at full density; the remaining interior at 10 % infill; PLA 1.24 g/cm3; scaled to the exact B-rep volume. Ignores slicer details (gap fill, infill pattern, seams, supports under the arch). Expect +-15 %. WEIGH THE REAL PARTS and override."
+   },
+   "centre_of_mass_mm": {
+    "solid": [
+     -0.0,
+     -0.0,
+     21.349
+    ],
+    "typical": [
+     0.001,
+     0.0,
+     20.95
+    ]
+   },
+   "inertia_about_com": {
+    "units": "kg*m^2, part axes",
+    "solid": [
+     [
+      0.000158874,
+      0.0,
+      -0.0
+     ],
+     [
+      0.0,
+      0.000567154,
+      0.0
+     ],
+     [
+      -0.0,
+      0.0,
+      0.000640969
+     ]
+    ],
+    "typical": [
+     [
+      4.5097e-05,
+      0.0,
+      0.0
+     ],
+     [
+      0.0,
+      0.000138059,
+      0.0
+     ],
+     [
+      0.0,
+      0.0,
+      0.000156899
+     ]
+    ]
+   },
+   "friction": {
+    "on_PLA": {
+     "static": 0.45,
+     "dynamic": 0.35,
+     "range": "0.35-0.5 static, 0.3-0.4 dynamic; printed layer lines raise it along the layers"
+    },
+    "on_aluminium": {
+     "static": 0.35,
+     "dynamic": 0.28,
+     "range": "0.25-0.4 (dry, machined/anodised plate)"
+    },
+    "on_paper": {
+     "static": 0.45,
+     "dynamic": 0.38,
+     "range": "0.35-0.55 (A3 sheet on the table)"
+    }
+   },
+   "material": {
+    "name": "PLA",
+    "colour": "white_PLA",
+    "alt_colours": [],
+    "appearance": {
+     "camera_A_hsv_opencv": {
+      "H": 19,
+      "S": 66,
+      "V": 253
+     },
+     "camera_A_srgb_from_hsv": [
+      253,
+      229,
+      188
+     ],
+     "suggested_albedo_srgb": [
+      235,
+      233,
+      226
+     ],
+     "observed_on": "top face of D2-style 2x4 bricks (warm cast is the camera white balance)"
+    }
+   },
+   "collision": {
+    "pieces": 22,
+    "note": "socket-aware convex decomposition; see README_CAD.md"
+   }
+  },
+  "E2_robot_body": {
+   "files": {
+    "step": "parts/E2_robot_body/E2_robot_body.step",
+    "stl": "parts/E2_robot_body/E2_robot_body.stl",
+    "obj": "parts/E2_robot_body/E2_robot_body.obj",
+    "collision_json": "parts/E2_robot_body/E2_robot_body_collision.json",
+    "urdf": "parts/E2_robot_body/E2_robot_body.urdf",
+    "usda": "parts/E2_robot_body/E2_robot_body.usda"
+   },
+   "description": "E2 robot body: 2x4 block + arms (x 63..78, y +-18, 30 tall, 8 mm shoulder chamfer),\n    1.5 mm deep chest panel in the front (-Y) face, 8 sockets, 4 end studs.",
+   "priority": 2,
+   "dims_mm": {
+    "bbox_x": 156.0,
+    "bbox_y": 64.0,
+    "bbox_z": 45.2,
+    "body_length": 156,
+    "body_width": 64.0,
+    "body_height": 38.4,
+    "course_height": 38.4,
+    "top_of_studs": 45.199999999999996
+   },
+   "studs_top_mm": [
+    [
+     -48.0,
+     -16.0,
+     38.4
+    ],
+    [
+     -48.0,
+     16.0,
+     38.4
+    ],
+    [
+     48.0,
+     -16.0,
+     38.4
+    ],
+    [
+     48.0,
+     16.0,
+     38.4
+    ]
+   ],
+   "sockets_bottom_mm": [
+    [
+     -48.0,
+     -16.0,
+     0.0
+    ],
+    [
+     -48.0,
+     16.0,
+     0.0
+    ],
+    [
+     -16.0,
+     -16.0,
+     0.0
+    ],
+    [
+     -16.0,
+     16.0,
+     0.0
+    ],
+    [
+     16.0,
+     -16.0,
+     0.0
+    ],
+    [
+     16.0,
+     16.0,
+     0.0
+    ],
+    [
+     48.0,
+     -16.0,
+     0.0
+    ],
+    [
+     48.0,
+     16.0,
+     0.0
+    ]
+   ],
+   "pick_faces": [
+    {
+     "name": "top",
+     "centre_mm": [
+      0,
+      0,
+      38.4
+     ],
+     "normal": [
+      0,
+      0,
+      1
+     ],
+     "cup_room_mm": 10.2,
+     "cup_room_along_mm": 20.0,
+     "cup_room_across_mm": 10.2
+    }
+   ],
+   "pickable": true,
+   "rest_poses": [
+    {
+     "name": "upright (design frame)",
+     "rotation_rpy_deg": [
+      0,
+      0,
+      0
+     ],
+     "translation_mm": [
+      0,
+      0,
+      0
+     ],
+     "height_on_table_mm": 45.199999999999996
+    }
+   ],
+   "volume_cm3": {
+    "brep": 331.17,
+    "mesh": 331.21,
+    "fusion_reported": null
+   },
+   "mass": {
+    "solid_100pct_g": 410.7,
+    "typical_print_g": 85.5,
+    "typical_solid_fraction": 0.208,
+    "typical_shell_fraction_of_volume": 0.12,
+    "method": "Shell + infill voxel model (0.5 mm voxels, partial-volume weighted): shell = material within 1.2 mm of the outline in each layer (3 perimeters x 0.4 mm, i.e. a 1.2 mm inward offset of the side walls, including socket and stud walls) plus top/bottom skins 1.0 mm thick (5 layers x 0.2 mm) measured vertically, at full density; the remaining interior at 10 % infill; PLA 1.24 g/cm3; scaled to the exact B-rep volume. Ignores slicer details (gap fill, infill pattern, seams, supports under the arch). Expect +-15 %. WEIGH THE REAL PARTS and override."
+   },
+   "centre_of_mass_mm": {
+    "solid": [
+     -0.0,
+     0.132,
+     19.989
+    ],
+    "typical": [
+     0.0,
+     0.055,
+     19.455
+    ]
+   },
+   "inertia_about_com": {
+    "units": "kg*m^2, part axes",
+    "solid": [
+     [
+      0.00018126,
+      -0.0,
+      -0.0
+     ],
+     [
+      -0.0,
+      0.000747232,
+      -1e-09
+     ],
+     [
+      -0.0,
+      -1e-09,
+      0.000828927
+     ]
+    ],
+    "typical": [
+     [
+      5.0406e-05,
+      0.0,
+      1e-09
+     ],
+     [
+      0.0,
+      0.000179045,
+      -3e-09
+     ],
+     [
+      1e-09,
+      -3e-09,
+      0.000199359
+     ]
+    ]
+   },
+   "friction": {
+    "on_PLA": {
+     "static": 0.45,
+     "dynamic": 0.35,
+     "range": "0.35-0.5 static, 0.3-0.4 dynamic; printed layer lines raise it along the layers"
+    },
+    "on_aluminium": {
+     "static": 0.35,
+     "dynamic": 0.28,
+     "range": "0.25-0.4 (dry, machined/anodised plate)"
+    },
+    "on_paper": {
+     "static": 0.45,
+     "dynamic": 0.38,
+     "range": "0.35-0.55 (A3 sheet on the table)"
+    }
+   },
+   "material": {
+    "name": "PLA",
+    "colour": "white_PLA",
+    "alt_colours": [],
+    "appearance": {
+     "camera_A_hsv_opencv": {
+      "H": 19,
+      "S": 66,
+      "V": 253
+     },
+     "camera_A_srgb_from_hsv": [
+      253,
+      229,
+      188
+     ],
+     "suggested_albedo_srgb": [
+      235,
+      233,
+      226
+     ],
+     "observed_on": "top face of D2-style 2x4 bricks (warm cast is the camera white balance)"
+    }
+   },
+   "collision": {
+    "pieces": 20,
+    "note": "socket-aware convex decomposition; see README_CAD.md"
+   }
+  },
+  "E3_robot_head": {
+   "files": {
+    "step": "parts/E3_robot_head/E3_robot_head.step",
+    "stl": "parts/E3_robot_head/E3_robot_head.stl",
+    "obj": "parts/E3_robot_head/E3_robot_head.obj",
+    "collision_json": "parts/E3_robot_head/E3_robot_head_collision.json",
+    "urdf": "parts/E3_robot_head/E3_robot_head.urdf",
+    "usda": "parts/E3_robot_head/E3_robot_head.usda"
+   },
+   "description": "E3 robot head: 2x4 block with 10 mm corners, eyes (r 9 at x +-24, z 23) and mouth slot\n    (x -20..20, z 7..12) sunk 2 mm into the front (-Y) face, 8 sockets, smooth top.",
+   "priority": 2,
+   "dims_mm": {
+    "bbox_x": 128.0,
+    "bbox_y": 64.0,
+    "bbox_z": 38.4,
+    "body_length": 128.0,
+    "body_width": 64.0,
+    "body_height": 38.4,
+    "course_height": 38.4,
+    "top_of_studs": 38.4
+   },
+   "studs_top_mm": [],
+   "sockets_bottom_mm": [
+    [
+     -48.0,
+     -16.0,
+     0.0
+    ],
+    [
+     -48.0,
+     16.0,
+     0.0
+    ],
+    [
+     -16.0,
+     -16.0,
+     0.0
+    ],
+    [
+     -16.0,
+     16.0,
+     0.0
+    ],
+    [
+     16.0,
+     -16.0,
+     0.0
+    ],
+    [
+     16.0,
+     16.0,
+     0.0
+    ],
+    [
+     48.0,
+     -16.0,
+     0.0
+    ],
+    [
+     48.0,
+     16.0,
+     0.0
+    ]
+   ],
+   "pick_faces": [
+    {
+     "name": "top",
+     "centre_mm": [
+      0,
+      0,
+      38.4
+     ],
+     "normal": [
+      0,
+      0,
+      1
+     ],
+     "cup_room_mm": 10.2,
+     "cup_room_along_mm": null,
+     "cup_room_across_mm": 10.2
+    }
+   ],
+   "pickable": true,
+   "rest_poses": [
+    {
+     "name": "upright (design frame)",
+     "rotation_rpy_deg": [
+      0,
+      0,
+      0
+     ],
+     "translation_mm": [
+      0,
+      0,
+      0
+     ],
+     "height_on_table_mm": 38.4
+    }
+   ],
+   "volume_cm3": {
+    "brep": 293.33,
+    "mesh": 293.37,
+    "fusion_reported": null
+   },
+   "mass": {
+    "solid_100pct_g": 363.8,
+    "typical_print_g": 75.4,
+    "typical_solid_fraction": 0.207,
+    "typical_shell_fraction_of_volume": 0.119,
+    "method": "Shell + infill voxel model (0.5 mm voxels, partial-volume weighted): shell = material within 1.2 mm of the outline in each layer (3 perimeters x 0.4 mm, i.e. a 1.2 mm inward offset of the side walls, including socket and stud walls) plus top/bottom skins 1.0 mm thick (5 layers x 0.2 mm) measured vertically, at full density; the remaining interior at 10 % infill; PLA 1.24 g/cm3; scaled to the exact B-rep volume. Ignores slicer details (gap fill, infill pattern, seams, supports under the arch). Expect +-15 %. WEIGH THE REAL PARTS and override."
+   },
+   "centre_of_mass_mm": {
+    "solid": [
+     -0.0,
+     0.15,
+     20.081
+    ],
+    "typical": [
+     0.0,
+     -0.012,
+     19.353
+    ]
+   },
+   "inertia_about_com": {
+    "units": "kg*m^2, part axes",
+    "solid": [
+     [
+      0.000163725,
+      -0.0,
+      -0.0
+     ],
+     [
+      -0.0,
+      0.000530998,
+      4.9e-08
+     ],
+     [
+      -0.0,
+      4.9e-08,
+      0.000611222
+     ]
+    ],
+    "typical": [
+     [
+      4.5222e-05,
+      -0.0,
+      0.0
+     ],
+     [
+      -0.0,
+      0.000127968,
+      -7e-09
+     ],
+     [
+      0.0,
+      -7e-09,
+      0.000148059
+     ]
+    ]
+   },
+   "friction": {
+    "on_PLA": {
+     "static": 0.45,
+     "dynamic": 0.35,
+     "range": "0.35-0.5 static, 0.3-0.4 dynamic; printed layer lines raise it along the layers"
+    },
+    "on_aluminium": {
+     "static": 0.35,
+     "dynamic": 0.28,
+     "range": "0.25-0.4 (dry, machined/anodised plate)"
+    },
+    "on_paper": {
+     "static": 0.45,
+     "dynamic": 0.38,
+     "range": "0.35-0.55 (A3 sheet on the table)"
+    }
+   },
+   "material": {
+    "name": "PLA",
+    "colour": "white_PLA",
+    "alt_colours": [],
+    "appearance": {
+     "camera_A_hsv_opencv": {
+      "H": 19,
+      "S": 66,
+      "V": 253
+     },
+     "camera_A_srgb_from_hsv": [
+      253,
+      229,
+      188
+     ],
+     "suggested_albedo_srgb": [
+      235,
+      233,
+      226
+     ],
+     "observed_on": "top face of D2-style 2x4 bricks (warm cast is the camera white balance)"
+    }
+   },
+   "collision": {
+    "pieces": 14,
+    "note": "socket-aware convex decomposition; see README_CAD.md"
+   }
+  }
+ },
+ "system": {
+  "units": "mm (geometry), g / kg*m^2 (mass), degrees",
+  "frame": "origin = centre of bottom face, +Z up, length along X; E-part front = -Y face",
+  "stud": {
+   "pitch": 32.0,
+   "root_dia": 19.2,
+   "top_dia": 16.309,
+   "height": 6.8,
+   "taper_deg": 12.0,
+   "top_fillet": 1.0
+  },
+  "socket": {
+   "mouth_dia": 19.8,
+   "radial_clearance": 0.3,
+   "depth": 7.3,
+   "air_above_stud": 0.5,
+   "lead_in_chamfer": 2.0,
+   "rule": "a socket under every grid position (except arch: feet only; legs: 4 end positions)"
+  },
+  "course_height": 38.4,
+  "baseplate_thickness": 9.6,
+  "stud_rule": "studs on top only where the 42 mm cup keeps >= 5 mm room: hypot(x,y) - 9.6 >= 26",
+  "edges": {
+   "vertical_corner_fillet": 2.0,
+   "underside_fillet": 1.0,
+   "top_edge_chamfer": 0.8
+  },
+  "suction_cup": {
+   "lip_dia": 42.0,
+   "min_room": 5.0
+  },
+  "stacking": {
+   "seat_height": "upper part bottom = lower part body top (flat on flat); studs never bear load (0.5 mm air)",
+   "allowed_offsets": "straight on top, or shifted along X (or Y on wide parts) by multiples of 32 mm so every lower stud under the upper footprint meets an upper socket",
+   "self_align_capture_mm": 4.75,
+   "rotation": "robot cannot rotate parts; keep long axes parallel. 90 deg crossings work geometrically on the 32 mm grid for 2xN parts but are untested",
+   "incompatibilities": [
+    "E1_robot_legs has sockets only at the 4 end positions: it cannot sit on parts with studs at x=+-16 (e.g. D5 baseplate); it sits on the table",
+    "E3_robot_head and D4_cap_2x2 have no studs: nothing stacks on them",
+    "D3 arch: only the feet have sockets; studs of the part below must fall under the feet or inside the 128 x 64 opening"
+   ]
+  },
+  "hackathon_table_2026_12_05": {
+   "observed": "D2-style 2x4 bricks (2 studs each end, clear middle) printed in TAN and WHITE; D7-style tall bricks standing on end; green and orange 60 mm cubes",
+   "appearance": {
+    "tan_PLA": {
+     "camera_A_hsv_opencv": {
+      "H": [
+       17,
+       18
+      ],
+      "S": [
+       134,
+       158
+      ],
+      "V": [
+       138,
+       160
+      ]
+     },
+     "camera_A_srgb_from_hsv_centre": [
+      149,
+      113,
+      64
+     ],
+     "srgb_approx_reported": [
+      160,
+      126,
+      78
+     ],
+     "suggested_albedo_srgb": [
+      160,
+      126,
+      78
+     ],
+     "observed_on": "top face of D2-style 2x4 bricks"
+    },
+    "white_PLA": {
+     "camera_A_hsv_opencv": {
+      "H": 19,
+      "S": 66,
+      "V": 253
+     },
+     "camera_A_srgb_from_hsv": [
+      253,
+      229,
+      188
+     ],
+     "suggested_albedo_srgb": [
+      235,
+      233,
+      226
+     ],
+     "observed_on": "top face of D2-style 2x4 bricks (warm cast is the camera white balance)"
+    },
+    "green_PLA": {
+     "suggested_albedo_srgb": [
+      40,
+      150,
+      70
+     ],
+     "observed_on": "60 mm cubes",
+     "note": "not measured, nominal"
+    },
+    "orange_PLA": {
+     "suggested_albedo_srgb": [
+      235,
+      110,
+      30
+     ],
+     "observed_on": "60 mm cubes",
+     "note": "not measured, nominal"
+    },
+    "A3_paper_sheet": {
+     "camera_A_hsv_opencv": {
+      "H": 20,
+      "S": 50,
+      "V": 254
+     },
+     "camera_A_srgb_from_hsv": [
+      254,
+      237,
+      204
+     ]
+    },
+    "aluminium_plate": {
+     "camera_A_hsv_opencv": {
+      "H": 16,
+      "S": 119,
+      "V": 123
+     },
+     "camera_A_srgb_from_hsv": [
+      123,
+      96,
+      66
+     ]
+    }
+   }
+  },
+  "friction": {
+   "PLA_on_PLA": {
+    "static": 0.45,
+    "dynamic": 0.35,
+    "range": "0.35-0.5 static, 0.3-0.4 dynamic; printed layer lines raise it along the layers"
+   },
+   "PLA_on_aluminium": {
+    "static": 0.35,
+    "dynamic": 0.28,
+    "range": "0.25-0.4 (dry, machined/anodised plate)"
+   },
+   "PLA_on_paper": {
+    "static": 0.45,
+    "dynamic": 0.38,
+    "range": "0.35-0.55 (A3 sheet on the table)"
+   },
+   "restitution": 0.1,
+   "note": "Suggested starting values only. Measure with a tilt test (tan of slip angle) on the real table, plate and sheet."
+  }
+ }
+}
