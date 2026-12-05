@@ -16,7 +16,7 @@ R2 raw/ ─┬─▶ Worker and Workers AI ─▶ robot.episodes, robot.frames, 
 
 ## Alloy
 
-- Alloy imports every bundle under `raw/` in the `robot-loop` bucket through an S3-compatible bucket import. It uses an R2 access key that can only read that bucket.
+- Each attempt is pushed to Alloy Storage as `robot-loop/<episode_id>/episode.mcap` and `metadata.json` when `ALLOY_API_KEY` is set. The key is created under Data → API keys. `ALLOY_DATA_URL` defaults to `https://data.usealloy.ai` inside the SDK.
 - Agents reach Alloy through its MCP server, which signs in through the browser. Each person connects it once in their own Claude Code or Codex.
 - Alloy Scenarios hold the failure modes the team has confirmed, so Alloy flags them on every new attempt. Its release comparisons check one policy version against another.
 

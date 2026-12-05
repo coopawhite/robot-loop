@@ -1,6 +1,6 @@
 # Telemetry pipeline
 
-Every finished attempt is published once, as a bundle in R2, and Cloudflare turns it into tables and an AI review. The domain only calls `publish_telemetry`; everything after the upload runs in Cloudflare.
+Every finished attempt is published as a bundle in R2, and Cloudflare turns it into tables and an AI review. When `ALLOY_API_KEY` is set, the same attempt's recording is also pushed to Alloy Storage. The domain only calls `publish_telemetry`; everything after the upload runs in Cloudflare and Alloy.
 
 ```text
 body finishes an attempt
@@ -14,7 +14,7 @@ body finishes an attempt
   -> agents and the trainer query with Basin SQL
 ```
 
-Alloy reads the same `raw/` bundles through its own bucket import, beside the Worker. [query.md](query.md) covers both readers.
+Alloy receives `episode.mcap` and `metadata.json` (the episode row) at `robot-loop/<episode_id>` through the Storage SDK. Pictures stay in R2. [query.md](query.md) covers both readers.
 
 ## The bundle
 

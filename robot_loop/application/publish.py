@@ -19,7 +19,26 @@ def publish_label(sink: TelemetrySink, ep: Episode, label: Label) -> str:
     return publish(sink, label_files(ep, label))
 
 
-def publish_or_keep(t: Telemetry, remote: TelemetrySink | None, local: TelemetrySink, say) -> str:
+class Fanout:
+    """Sends each object to every sink, and still tries the rest when one fails."""
+
+    def __init__(self, sinks):
+        self.sinks = tuple(sinks)
+
+    def put(self, key, body, content_type):
+        errors = []
+        for sink in self.sinks:
+            try:
+                sink.put(key, body, content_type)
+            except Exception as e:  # noqa: BLE001 - one sink must not block the others
+                errors.append(e)
+        if errors:
+            raise errors[0]
+
+
+def publish_or_keep(
+    t: Telemetry, remote: TelemetrySink | None, local: TelemetrySink, say
+) -> str:
     """Publishes to the remote sink, or to the local one when there is none or the upload fails."""
     if remote is not None:
         try:

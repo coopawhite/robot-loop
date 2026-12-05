@@ -25,7 +25,7 @@ def source_for(address: str) -> str:
 
 def remote_sink():
     try:
-        return wiring.r2()
+        return wiring.remote()
     except Exception as e:  # noqa: BLE001 - missing keys or a missing package both mean no upload
         print(f"No R2 upload ({type(e).__name__}); attempts are saved locally.")
         return None

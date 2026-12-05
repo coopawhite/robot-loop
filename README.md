@@ -36,7 +36,7 @@ scoop install fnox
 $env:FNOX_AGE_KEY_FILE = "$env:USERPROFILE\.ssh\id_ed25519"
 ```
 
-`mise use -g fnox` installs the same program on either system.
+`mise use -g fnox` installs the same program on either system. Add `ALLOY_API_KEY` from Alloy's Data → API keys page. With that key set, each attempt is written to R2 and pushed to Alloy.
 
 ## Run the loop on your laptop
 
