@@ -66,7 +66,7 @@ def rl_train(
 
     started = time.time()
     curve = train(
-        env.episode,
+        lambda act: env.episode(act, learner.net.mean),
         learner.act,
         learner.learn,
         episodes,
