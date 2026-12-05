@@ -9,16 +9,19 @@ from robot_loop.adapters import block_file
 from robot_loop.application.attempt import attempt, planned
 from robot_loop.domain import cell, log, stack
 from robot_loop.domain.judge import judge, suggest_cause
-from robot_loop.domain.learn import MAX_PRESS_MM, label, train
+from robot_loop.domain.learn import MAX_PRESS_MM, label, mean_landing_mm, train
 from robot_loop.domain.model import Block, Correction, Episode, Target
 from robot_loop.domain.moves import (
+    CUP_GRIP,
     CUP_LET_GO,
     CUP_OFF,
+    RESEAT_LIFT_MM,
     carry_height,
     grip_height,
     parked,
     place_height,
     plan,
+    reseat,
     seats,
 )
 from robot_loop.domain.policy import Policy, from_json, to_json
@@ -342,6 +345,24 @@ def test_level_success_counts_placed_and_tried_steps_per_level():
     assert stack.level_success(steps) == {0: (2, 2), 1: (0, 1)}
 
 
+def test_reset_steps_are_counted_by_source_and_version():
+    eps = [run_step("robot", 8, "", 0, "placed", task="reset"), run_step("robot", 8, "", 0, "dropped", task="reset"),
+           run_step("robot", 10, "", 0, "placed", task="reset"), run_step("robot", 8, "a", 0, "placed")]
+    assert stack.reset_steps(eps) == {("robot", 8): 2, ("robot", 10): 1}
+
+
+@pytest.mark.parametrize(
+    ("steps", "mean"),
+    [
+        ([("placed", (3.0, 4.0)), ("not_seated", (6.0, 8.0)), ("dropped", (0.0, 0.0))], 5.0),
+        ([("placed", (40.0, 0.0))], None),
+        ([("dropped", (40.0, 0.0))], None),
+    ],
+)
+def test_mean_landing_error_averages_the_bricks_seen_landed_near_their_target(steps, mean):
+    assert mean_landing_mm([stacked(outcome, landed) for outcome, landed in steps]) == mean
+
+
 def test_newest_versions_keeps_each_sources_newest_two_when_one_source_is_ahead():
     keys = [("sim", 4), ("robot", 3), ("sim", 10), ("sim", 2), ("robot", 1), ("fake", 0)]
     assert stack.newest_versions(keys) == [("fake", 0), ("robot", 1), ("robot", 3), ("sim", 4), ("sim", 10)]
@@ -499,3 +520,114 @@ def test_trained_on_names_the_sims_camera_model(source, batch_id, named):
 
     ep = Episode("i", source, 0, "t", brick(YELLOW, 0, 280, 38.4), SPOT, Correction(), "placed", batch_id=batch_id)
     assert origin(ep) == named
+
+
+def placed_on(let_go, outcome="placed", level=3):
+    """A stack step that let its yellow go at `let_go` (x, y, angle) above the v7 tower, judged `outcome`."""
+    moves = [{"to": [*let_go[:2], 255.4, 1, let_go[2]], "answer": "arrived"},
+             {"to": [*let_go[:2], 238.2, CUP_LET_GO, let_go[2]], "answer": "arrived"}]
+    return Episode("e1", "robot", 7, "t", brick(YELLOW, -12, 435, 38.4), Target(-325, 333, surface=192.0), Correction(),
+                   outcome, moves=moves, task="stack", level=level, stack_id="s", place=Correction(press=1.0))
+
+
+@pytest.mark.parametrize(
+    ("let_go", "under", "outcome", "result"),
+    [
+        ((-328.73, 327.39, 0.0), (-329.88, 328.88), "placed", ("placed", "")),  # v7 level 1, seated
+        ((-330.12, 327.33, 0.0), (-328.13, 331.50), "placed", ("placed", "")),  # v7 level 2, seated
+        ((-325.00, 333.00, 0.0), (-329.76, 327.10), "placed", ("not_seated", "place_offset")),  # v7 level 3, on the studs
+        ((-325.00, 333.00, 0.0), (-329.76, 327.10), "dropped", ("dropped", "")),
+    ],
+)
+def test_a_brick_let_go_off_the_brick_under_it_is_not_seated(let_go, under, outcome, result):
+    ep = stack.on_studs(placed_on(let_go, outcome), brick(YELLOW, *under, 192.0))
+    assert (ep.outcome, ep.cause) == result
+
+
+def let_go_at(kind, level, let_go, outcome="placed"):
+    """A v10 stack step at `level` whose cup let its brick go at `let_go` (x, y), judged `outcome`."""
+    surface = stack.surface(stack.ORDER[:level], KINDS)
+    moves = [{"to": [*let_go, surface + 50.0, CUP_GRIP, 0.0], "answer": "arrived"},
+             {"to": [*let_go, surface + 44.2, CUP_LET_GO, 0.0], "answer": "arrived"}]
+    return Episode(f"e{level}", "robot", 10, "t", brick(kind, -12, 435, 76.8), Target(-325, 333, surface=surface),
+                   Correction(), outcome, moves=moves, task="stack", level=level, stack_id="s")
+
+
+V10_TOWER = [let_go_at(KHAKI, 0, (-328.5, 327.2)), let_go_at(KHAKI, 1, (-330.0, 327.2))]
+V10_SEEN = [brick(KHAKI, -327.0, 341.8, 153.6)]  # the 2-high tower's top, as the cameras saw it 14.6 mm off
+
+
+@pytest.mark.parametrize(
+    ("task", "level", "steps", "under"),
+    [
+        ("stack", 2, [], (-201, 441, 153.6)),
+        ("stack", 2, V10_TOWER, (-330.0, 327.2, 153.6)),
+        ("stack", 2, [*V10_TOWER, let_go_at(KHAKI, 1, (-331.0, 330.0), "dropped")], (-330.0, 327.2, 153.6)),
+        ("stack", 2, [V10_TOWER[0], let_go_at(KHAKI, 1, (-318.0, 327.2), "not_seated"), V10_TOWER[1]],
+         (-330.0, 327.2, 153.6)),
+        ("stack", 1, V10_TOWER, (-328.5, 327.2, 76.8)),
+        ("stack", 0, V10_TOWER, None),
+        ("unstack", 2, V10_TOWER, None),
+    ],
+)
+def test_below_is_where_the_run_let_the_level_under_go_or_else_the_seen_tower_top(task, level, steps, under):
+    seen = LOOSE + ([brick(KHAKI, -201, 441, 153.6)] if level else [])
+    step = stack.Step(LOOSE[1], replace(SPOT, surface=153.6 if level else 0.0), level)
+    found = stack.below(seen, step, task, steps, KINDS)
+    assert (found and (found.x, found.y, found.top)) == (under and pytest.approx(under))
+
+
+@pytest.mark.parametrize(
+    ("steps", "outcome", "reseat_to"),
+    [(V10_TOWER, "placed", None), ([], "not_seated", (-327.0, 341.8))],
+)
+def test_the_v10_level_2_yellow_let_go_on_the_recorded_khaki_is_seated(steps, outcome, reseat_to):
+    step = stack.Step(brick(YELLOW, -110, 445, 38.4), replace(SPOT, x=-325.0, y=333.0, surface=153.6), 2)
+    under = stack.below(V10_SEEN, step, "stack", steps, KINDS)
+    ep = stack.on_studs(let_go_at(YELLOW, 2, (-330.1, 329.1)), under)
+    assert ep.outcome == outcome
+    if reseat_to:
+        _, place = stack.reseat_step(ep, under, 38.4)
+        assert (ep.target.x + place.dx, ep.target.y + place.dy) == pytest.approx(reseat_to)
+
+
+def test_a_reseat_aims_at_where_the_run_let_the_brick_under_it_go():
+    step = stack.Step(brick(YELLOW, -110, 445, 38.4), replace(SPOT, x=-325.0, y=333.0, surface=153.6), 2)
+    under = stack.below(V10_SEEN, step, "stack", V10_TOWER, KINDS)
+    ep = replace(let_go_at(YELLOW, 2, (-318.0, 329.1)), outcome="placed")
+    ep = stack.on_studs(ep, under)
+    _, place = stack.reseat_step(ep, under, 38.4)
+    assert ep.outcome == "not_seated"
+    assert (ep.target.x + place.dx, ep.target.y + place.dy) == pytest.approx((-330.0, 327.2))
+
+
+@pytest.mark.parametrize(("let_go_angle", "under_angle", "angle"), [(0.0, 1.1, 1.1), (-89.0, 89.0, -91.0), (88.0, -89.0, 91.0)])
+def test_a_reseat_grips_where_the_cup_let_go_and_aims_at_the_brick_under_it(let_go_angle, under_angle, angle):
+    under = Block("yellow", YELLOW, -329.8, 327.1, under_angle, 192.0)
+    block, place = stack.reseat_step(placed_on((-325.0, 333.0, let_go_angle)), under, 38.4)
+    assert (block.x, block.y, block.angle, block.top) == (-325.0, 333.0, let_go_angle, pytest.approx(237.2))
+    target = Target(-325, 333, surface=192.0)
+    assert (target.x + place.dx, target.y + place.dy, target.angle + place.angle) == pytest.approx((-329.8, 327.1, angle))
+    assert place.press == 1.0
+
+
+@pytest.mark.parametrize(("grip_press", "lifted"), [(5.0, 242.2), (12.0, 238.2)])
+def test_a_reseat_lifts_the_brick_clear_of_the_studs_before_it_moves(grip_press, lifted):
+    block, target = brick(YELLOW, -325, 333, 237.2), Target(-325, 333, surface=192.0)
+    moves = reseat(block, target, 38.4, Correction(-4.8, -5.9, 1.1), 50, 262.2, 0.0, grip_press)
+    grip = 237.2 - grip_press
+    assert [(m[0], m[1]) for m in moves[:4]] == [(-325, 333)] * 4
+    assert [m[2:4] for m in moves] == [
+        pytest.approx(v) for v in [
+            (max(262.2, grip + 50), CUP_OFF), (grip + 50, CUP_OFF), (grip, CUP_GRIP), (lifted, CUP_GRIP),
+            (lifted, CUP_GRIP), (238.2, CUP_LET_GO), (230.4, CUP_OFF), (262.2, CUP_OFF),
+        ]
+    ]
+    assert lifted >= grip + RESEAT_LIFT_MM
+    assert [(m[0], m[1], m[4]) for m in moves[4:]] == [pytest.approx((-329.8, 327.1, 1.1))] * 4
+
+
+def test_a_reseat_teaches_no_pick_correction():
+    ep = replace(placed_on((-325.0, 333.0, 0.0)), correction=Correction(3.0, 4.0))
+    assert label(ep) == (3.0, 4.0)
+    assert label(replace(ep, note=f"{stack.RESEAT_NOTE}e0")) is None

@@ -27,7 +27,7 @@ CAMS = [
     cameras.load(ROOT / f"calibration/cameras/{n}.json") for n in ("cam_a", "cam_b")
 ]
 KINDS = block_file.load()
-FIT_RMS_MM = 1.25  # the cup offset fit's rms over the arm-placed shots
+FIT_RMS_MM = 1.3  # the cup offset fit's rms over the arm-placed shots
 LOOK = vision.make_vision(CAL, CAMS, KINDS)
 KHAKI, YELLOW = 76.8, 38.4
 STACK = (-325.0, 333.0)

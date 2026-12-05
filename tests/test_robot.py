@@ -5,6 +5,7 @@ import re
 import socket
 import subprocess
 import sys
+import threading
 import time
 import urllib.request
 from dataclasses import replace
@@ -18,7 +19,7 @@ import pytest
 from robot_loop.adapters import block_file, local
 from robot_loop.adapters.local import Folder
 from robot_loop.adapters.robot import calibration, cameras, vision
-from robot_loop.adapters.robot.body import Camera, RobotBody, to_jpeg
+from robot_loop.adapters.robot.body import FORMAT, Camera, RobotBody, Shot, to_jpeg
 from robot_loop.adapters.robot.calibration import Calibration, Limits
 from robot_loop.application import robot_run
 from robot_loop.application.attempt import CameraLost
@@ -125,6 +126,50 @@ def test_limits_box_is_inclusive():
     assert not box.allows(5, 5, 5, 91)
 
 
+class HeldFrameCapture:
+    """A capture that behaves like OpenCV's DirectShow: grab waits for nothing, and retrieve hands back the frame held
+    since the previous retrieve before it waits for a new one. Each frame holds the monotonic time it was taken."""
+
+    def __init__(self, held_since: float):
+        self.held: float | None = held_since
+
+    def grab(self) -> bool:
+        return True
+
+    def retrieve(self):
+        if self.held is None:
+            time.sleep(0.01)
+            taken = time.monotonic()
+        else:
+            taken, self.held = self.held, None
+        return True, np.full((1, 1), taken)
+
+    def set(self, prop, value) -> bool:
+        return True
+
+    def get(self, prop) -> float:
+        fourcc, width, height, fps = FORMAT
+        return {
+            cv2.CAP_PROP_FOURCC: cv2.VideoWriter_fourcc(*fourcc),
+            cv2.CAP_PROP_FRAME_WIDTH: width,
+            cv2.CAP_PROP_FRAME_HEIGHT: height,
+            cv2.CAP_PROP_FPS: fps,
+        }.get(prop, 0.0)
+
+    def release(self) -> None:
+        pass
+
+
+def test_a_camera_never_returns_the_frame_the_driver_held_since_its_last_read():
+    cam = Camera("0", capture=HeldFrameCapture(held_since=time.monotonic() - 60.0))
+    try:
+        asked = time.monotonic()
+        frames = [cam.read(), cam.read()]
+    finally:
+        cam.close()
+    assert all(f[0, 0] >= asked for f in frames)
+
+
 def test_snapshots_are_640_pixels_wide_jpegs():
     jpeg = to_jpeg(np.zeros((1080, 1920, 3), np.uint8))
     assert cv2.imdecode(np.frombuffer(jpeg, np.uint8), cv2.IMREAD_COLOR).shape[:2] == (
@@ -184,6 +229,18 @@ def test_the_body_moves_the_pretend_arm_and_saves_pictures(
         "cam_a.jpg",
         "cam_b.jpg",
     }
+
+
+def test_the_body_keeps_a_photo_per_camera_after_each_move_between_its_snapshots(controller, scene_png, tmp_path):
+    body = RobotBody(controller, CAL, [Camera(scene_png), Camera(scene_png)], tmp_path, vision=sees_one_cube)
+    body.move(-175, 300, 100, 0, 0)
+    body.snapshot()
+    body.move(-175, 300, 120, 0, 0)
+    body.move(-175, 320, 120, 0, 0)
+    body.snapshot()
+    body.close()
+    assert sorted(body.images()) == [f"{when}-{cam}.jpg" for when in ("after", "before", "move01", "move02")
+                                     for cam in ("cam_a", "cam_b")]
 
 
 def test_an_unreachable_target_times_out_and_the_body_reports_what_to_fix(
@@ -256,6 +313,7 @@ def test_an_approved_attempt_is_confirmed_and_published(
     assert [Path(p).name for p in manifest["images"]] == [
         "after-cam_a.jpg",
         "before-cam_a.jpg",
+        *(f"move{i:02d}-cam_a.jpg" for i in range(1, len(ep.moves) + 1)),
     ]
     assert local.read_rows(out)[0].id == ep.id
     assert any("Judged" in line for line in said)
@@ -309,6 +367,34 @@ class FailingSink:
         raise OSError("network down")
 
 
+@pytest.mark.parametrize(
+    "read, state",
+    [
+        ({"x": 1.0, "y": 2.0, "z": 3.0, "w": 4.0, "p": 5.0, "r": 6.0},
+         {"tool": {"x": 1.0, "y": 2.0, "z": 3.0, "w": 4.0, "p": 5.0, "r": 6.0}}),
+        ({"w": 4.0, "p": 5.0, "r": 6.0}, {}),
+        ({}, {}),
+    ],
+)
+def test_the_body_reports_no_tool_pose_from_a_partial_read(tmp_path, read, state):
+    body = RobotBody("127.0.0.1:9", CAL, [], tmp_path)  # nothing listens on port 9
+
+    class Partial:
+        def position(self):
+            return read
+
+    body.bot = Partial()
+    assert body.state() == state
+
+
+def test_a_bundle_that_cannot_be_saved_does_not_stop_the_run(tmp_path):
+    ep = Episode("e1", "robot", 0, "2026-12-05T01:00:00+00:00", Block("red", "cube", 0, 0, 0, 60), Target(1, 1),
+                 Correction(), "placed")
+    said = []
+    assert publish_or_keep(Telemetry(ep), FailingSink(), FailingSink(), said.append) == ""
+    assert "Could not save episode e1" in said[-1]
+
+
 def test_a_failed_upload_falls_back_to_the_local_sink(tmp_path):
     ep = Episode(
         "e1",
@@ -323,6 +409,34 @@ def test_a_failed_upload_falls_back_to_the_local_sink(tmp_path):
     local = Folder(tmp_path)
     prefix = publish_or_keep(Telemetry(ep), FailingSink(), local, lambda s: None)
     assert (tmp_path / prefix / "manifest.json").exists()
+
+
+class HeldSink(Folder):
+    """A folder whose writes wait until it is let go."""
+
+    def __init__(self, root):
+        super().__init__(root)
+        self.go = threading.Event()
+
+    def put(self, key, body, content_type):
+        self.go.wait(5)
+        super().put(key, body, content_type)
+
+
+@pytest.mark.parametrize("fails", [False, True])
+def test_a_bundle_is_published_behind_the_run_and_kept_locally_when_the_upload_fails(tmp_path, fails):
+    from robot_loop.application.publish import Behind
+
+    ep = Episode("e1", "robot", 0, "2026-12-05T01:00:00+00:00", Block("red", "cube", 0, 0, 0, 60), Target(1, 1),
+                 Correction(), "placed")
+    remote, kept = HeldSink(tmp_path / "remote"), Folder(tmp_path / "kept")
+    behind = Behind(FailingSink() if fails else remote, kept, say=lambda s: None)
+    prefix = publish_or_keep(Telemetry(ep), behind, kept, lambda s: None)
+    queued = not (tmp_path / "remote" / prefix / "manifest.json").exists()
+    remote.go.set()
+    behind.close()
+    landed = tmp_path / ("kept" if fails else "remote") / prefix / "manifest.json"
+    assert queued and landed.exists()
 
 
 def test_the_operator_can_relabel_or_accept():
@@ -347,6 +461,16 @@ def test_the_operator_can_relabel_or_accept():
         "drop_in_carry",
         "fell near the target",
     )
+    reseat = replace(ep, note="reseat of e0")
+    assert robot_run.parse_verdict("placed", reseat).note == "reseat of e0"
+    assert robot_run.parse_verdict("not_seated place_offset one end up", reseat).note == "reseat of e0 one end up"
+
+
+@pytest.mark.parametrize(("answer", "cause"), [("arrived", "place_offset"), ("rejected", "move_rejected")])
+def test_the_operator_label_keeps_the_judges_cause_unless_a_move_failed(answer, cause):
+    ep = Episode("e1", "robot", 0, "t", Block("yellow", "yellow_2x4", 0, 0, 0, 38.4), Target(1, 1), Correction(),
+                 "not_seated", moves=[{"to": [0, 0, 0, 0, 0], "answer": answer}], cause="place_offset")
+    assert robot_run.operator_label(lambda _: "", lambda _: None)(ep).cause == cause
 
 
 def test_fake_controller_attempts_are_never_published_as_robot():
@@ -586,6 +710,26 @@ def test_an_attended_stack_run_asks_before_each_step_and_builds_the_tower(contro
     assert len(list(tmp_path.rglob("manifest.json"))) == 4
 
 
+def test_an_attended_stack_run_looks_once_at_the_cell_and_once_after_each_step(controller, tmp_path):
+    arm = FakeArm(controller)
+    arm.scatter(CAL.targets, random.Random(2))
+    looks = []
+
+    class Counting:
+        def __getattr__(self, name):
+            return getattr(arm, name)
+
+        def look(self):
+            looks.append(len(arm.sent))
+            return arm.look()
+
+    done = robot_run.run_stack(
+        Counting(), Policy(version=0), tower(), "stack", (), 0.0, "fake", random.Random(1), lambda ep: None, None,
+        Folder(tmp_path), ask=lambda p: "yes" if "yes" in p else "", say=lambda s: None,
+    )
+    assert len(done) == 4 and looks == [0, *(sum(len(ep.moves) for ep in done[: i + 1]) for i in range(4))]
+
+
 def test_a_stack_step_outside_the_box_stops_the_run_before_the_arm_moves(controller, tmp_path):
     from robot_loop.adapters.robot.calibration import Limits
 
@@ -701,6 +845,33 @@ def test_a_stack_run_parks_the_empty_cup_before_every_look(controller):
     after_moves = [i for i in looks if i and calls[i - 1][0] == "move"]
     assert len(after_moves) == len(steps) == 4
     assert all(calls[i - 1][1][:2] == CAL.park[:2] for i in after_moves)
+
+
+@pytest.mark.parametrize(
+    ("reseats", "outcomes", "built"),
+    [(0, ["placed", "not_seated"], 1), (1, ["placed", "not_seated", "placed", "placed", "placed"], 4)],
+)
+def test_a_stack_run_sets_a_brick_let_go_off_the_studs_down_again_on_the_brick_under_it(controller, reseats, outcomes, built):
+    from robot_loop.adapters.fake.body import FakeBody
+    from robot_loop.adapters.fake.world import World
+    from robot_loop.application.stack_run import stack_run
+
+    rng = random.Random(2)
+    body = FakeBody(World(blocks=[], rng=rng), controller)
+    tower = stack.Tower(stack.ORDER, CAL.stack, CAL.targets, block_file.load(), CAL.park)
+    body.scatter(tower.free, rng)
+    policy = Policy(version=0, corrections={f"{stack.ORDER[1]}@1": Correction(dx=8.0)})
+    steps, placed, why = stack_run(
+        body, policy, tower, "stack", (), "fake", lambda t: None, rng, say=lambda _: None, reseats=reseats,
+    )
+    assert (placed, why == "") == (stack.ORDER[:built], bool(reseats))
+    assert [ep.outcome for ep in steps] == outcomes
+    if reseats:
+        first, again = steps[1], steps[2]
+        assert again.note == f"{stack.RESEAT_NOTE}{first.id}"
+        assert (again.level, again.stack_id, again.correction) == (1, first.stack_id, Correction())
+        assert stack.let_go(again.moves)[:2] == pytest.approx(stack.let_go(steps[0].moves)[:2])
+        assert stack.let_go(first.moves)[0] == pytest.approx(first.target.x + 8.0, abs=0.01)
 
 
 @pytest.mark.parametrize(
@@ -862,7 +1033,7 @@ def test_each_look_and_snapshot_prints_its_camera_and_vision_times(controller, s
 
 
 class SlowCamera:
-    """A camera whose every read takes `delay` seconds, counting its reads."""
+    """A camera whose every read takes `delay` seconds, counting its reads; a move's photo request is not a read."""
 
     def __init__(self, image, delay=0.0):
         self.image, self.delay, self.reads = cv2.imread(str(image)), delay, 0
@@ -871,6 +1042,9 @@ class SlowCamera:
         self.reads += 1
         time.sleep(self.delay)
         return self.image
+
+    def request(self, after=None):
+        return Shot(0.0, self.image)
 
     def close(self):
         pass
@@ -1098,3 +1272,110 @@ def test_a_world_with_measured_vision_noise_strays_by_its_bias_and_misses_at_its
     if looks:
         assert fmean(b.x - truth.x for b in looks) == pytest.approx(noise.bias[0], abs=0.1)
         assert fmean(b.y - truth.y for b in looks) == pytest.approx(noise.bias[1], abs=0.1)
+
+
+def test_forever_mode_resets_a_messy_cell_itself_and_runs_stack_runs_with_no_input(controller, tmp_path):
+    from robot_loop.domain import reset
+
+    arm = FakeArm(controller)
+    arm.world.blocks = [
+        Block("khaki", "khaki_tall_2x4", -325.0, 333.0, 0.0, 76.8),
+        Block("yellow", "yellow_2x4", -325.0, 333.0, 0.0, 115.2),
+        Block("khaki", "khaki_tall_2x4", -100.0, 250.0, 90.0, 76.8),
+        Block("yellow", "yellow_2x4", -130.0, 300.0, 0.0, 38.4),
+    ]
+    sheet = tuple(tuple(map(float, c)) for c in vision.sheet_corners(CAL))
+    cell = replace(tower(), park=(100.0, 440.0, 280.0), sheet=sheet)
+    area = reset.Area(sheet, CAL.limits.x, (CAL.limits.y[0], reset.PLACE_MAX_Y_MM))
+    kept = []
+    done, why = robot_run.run_stack_forever(
+        arm, Policy(version=0), cell, area, 2, 0.0, "fake", random.Random(4), kept.append, None, Folder(tmp_path),
+        say=lambda _: None,
+    )
+    tasks = [ep.task for ep in done]
+    assert why == "" and tasks[:3] == ["reset"] * 3 and tasks.count("stack") == 8 and tasks.count("reset") >= 7
+    assert stack.stack_rate(done, 4) == 1.0 and len(kept) == len(done)
+    assert all(ep.note.startswith("reset seed ") for ep in done if ep.task == "reset")
+    assert all(CAL.limits.allows(*m["to"][:3], m["to"][4]) for ep in done for m in ep.moves)
+
+
+def forever_cell():
+    from robot_loop.domain import reset
+
+    sheet = tuple(tuple(map(float, c)) for c in vision.sheet_corners(CAL))
+    area = reset.Area(sheet, CAL.limits.x, (CAL.limits.y[0], reset.PLACE_MAX_Y_MM))
+    return replace(tower(), park=(100.0, 440.0, 280.0), sheet=sheet), area
+
+
+def test_forever_mode_stops_without_asking_after_five_resets_leave_the_cell_unusable(controller, tmp_path):
+    arm = FakeArm(controller)
+    arm.world.blocks = [Block("khaki", "khaki_tall_2x4", -325.0, 333.0, 0.0, 76.8)]
+    lines = []
+    done, why = robot_run.run_stack_forever(
+        arm, Policy(version=0), *forever_cell(), None, 0.0, "fake", random.Random(4), lambda ep: None,
+        None, Folder(tmp_path), say=lines.append,
+    )
+    assert why == "5 resets in a row left the cell unusable"
+    assert [ep.task for ep in done] == ["reset"] and sum("isn't ready after reset" in line for line in lines) == 5
+
+
+class Pendant(FakeArm):
+    """A controller that isn't ready for its first `polls` checks."""
+
+    def __init__(self, controller, polls):
+        super().__init__(controller)
+        self.polls = polls
+
+    def ready(self):
+        self.polls -= 1
+        return "TOUCH is stopped" if self.polls >= 0 else ""
+
+
+@pytest.mark.parametrize("stop_after, tasks", [(None, ["reset"] + ["stack"] * 4), (1, [])])
+def test_forever_mode_waits_for_the_controller_and_stops_on_the_stop_file_while_waiting(controller, tmp_path, stop_after, tasks):
+    arm, slept = Pendant(controller, polls=3), []
+    arm.world.blocks = [
+        Block("khaki", "khaki_tall_2x4", -325.0, 333.0, 0.0, 76.8),
+        Block("khaki", "khaki_tall_2x4", -60.0, 250.0, 90.0, 76.8),
+        Block("yellow", "yellow_2x4", -200.0, 250.0, 90.0, 38.4),
+        Block("yellow", "yellow_2x4", -60.0, 400.0, 0.0, 38.4),
+    ]
+    stopped = (lambda: len(slept) >= stop_after) if stop_after else (lambda: False)
+    done, why = robot_run.run_stack_forever(
+        arm, Policy(version=0), *forever_cell(), 1, 0.0, "fake", random.Random(4), lambda ep: None,
+        None, Folder(tmp_path), say=lambda _: None, stopped=stopped, sleep=slept.append,
+    )
+    assert (why, [ep.task for ep in done]) == ("", tasks)
+    assert slept == [robot_run.READY_POLL_S] * (stop_after or 3)
+
+
+class BlindToTheSpot(FakeArm):
+    """Cameras that miss every brick within 80 mm of the stack spot."""
+
+    def look(self):
+        return [b for b in self.body.look() if math.dist((b.x, b.y), (CAL.stack.x, CAL.stack.y)) >= stack.CLEAR_MM]
+
+
+def test_a_reset_takes_an_unseen_tower_down_blind_from_the_stack_runs_record(controller):
+    from robot_loop.application.stack_run import reset_run
+    from robot_loop.domain import cell as cells
+
+    arm = BlindToTheSpot(controller)
+    arm.world.blocks = [
+        Block("khaki", "khaki_tall_2x4", -325.0, 333.0, 0.0, 76.8),
+        Block("khaki", "khaki_tall_2x4", -325.0, 333.0, 0.0, 153.6),
+        Block("yellow", "yellow_2x4", -60.0, 250.0, 90.0, 38.4),
+        Block("yellow", "yellow_2x4", -60.0, 400.0, 0.0, 38.4),
+    ]
+    cell, area = forever_cell()
+    record = [
+        stack.Step(Block("khaki", "khaki_tall_2x4", -325.0, 333.0, 0.0, 76.8 * (n + 1)), CAL.stack, n) for n in (0, 1)
+    ]
+    steps, seen = reset_run(
+        arm, Policy(version=0), cell, area, "fake", lambda t: None, random.Random(5), "reset seed 5",
+        say=lambda _: None, record=record,
+    )
+    assert [(ep.level, ep.outcome, ep.note) for ep in steps] == [
+        (1, "placed", "reset seed 5 blind"), (0, "placed", "reset seed 5 blind"),
+    ]
+    assert cells.problems(seen, cell, "stack") == []

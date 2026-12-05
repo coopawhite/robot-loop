@@ -15,7 +15,11 @@ from robot_loop.application.attempt import (
 )
 from robot_loop.application.cell_check import cell_ready
 from robot_loop.application.publish import publish_or_keep
-from robot_loop.application.stack_run import run_cycles, stack_run
+from robot_loop.application.stack_run import (
+    run_cycles,
+    run_forever,
+    stack_run,
+)
 from robot_loop.domain.bundle import with_images
 from robot_loop.domain.judge import suggest_cause
 from robot_loop.domain.model import CAUSES, OUTCOMES, Block, Correction, Episode, Target
@@ -26,6 +30,8 @@ CUPS = {0: "off", 1: "grip", 2: "let go"}
 
 RETRIES = 3
 RETRY_S = 2.0
+READY_POLL_S = 5.0
+RESEATS = 1  # times a stack run sets a brick down again when it isn't seated
 
 
 class Steady:
@@ -124,7 +130,7 @@ def parse_verdict(text: str, judged: Episode) -> Episode | None:
         outcome=words[0],
         cause=cause,
         labelled_by="operator",
-        note=" ".join(rest),
+        note=" ".join(n for n in (judged.note, *rest) if n),
     )
 
 
@@ -290,7 +296,7 @@ def operator_label(ask, say):
     """A stack-run label that shows the judged outcome and lets the operator accept or change it."""
 
     def label(ep: Episode) -> Episode:
-        ep = replace(ep, cause=cause_for(ep.moves))
+        ep = replace(ep, cause=cause_for(ep.moves) or ep.cause)
         say(f"  Judged: {ep.outcome}" + (f" ({ep.cause})" if ep.cause else ""))
         labelled = None
         while labelled is None:
@@ -313,7 +319,8 @@ def run_stack(
     """One attended stack or unstack run: the operator approves each step's moves and confirms each outcome."""
     in_box = outside_box(body.limits, say)
 
-    if not cell_ready(body, tower, task, ask, say, auto=False):
+    seen = cell_ready(body, tower, task, ask, say, auto=False)
+    if seen is None:
         return []
 
     def check(step, correction, moves) -> str:
@@ -331,7 +338,7 @@ def run_stack(
 
     steps, placed, why = stack_run(
         body, policy, tower, task, placed, source, publish, rng, explore_mm, batch_id, say,
-        check=check, label=operator_label(ask, say),
+        check=check, label=operator_label(ask, say), reseats=RESEATS, seen=seen,
     )
     say(f"\n{task.capitalize()} run {'finished' if not why else 'stopped: ' + why}, tower {list(placed)}.")
     return steps
@@ -344,7 +351,8 @@ def run_stack_auto(
     """Unattended cycles of a stack run and an unstack run, pausing for the operator to scatter the blocks when a run stops."""
     if ask("Stand the blocks on the free spots with the arm clear, then press Enter to start, or q: ").strip().lower() == "q":
         return []
-    if not cell_ready(body, tower, "stack", ask, say, auto=True):
+    seen = cell_ready(body, tower, "stack", ask, say, auto=True)
+    if seen is None:
         return []
 
     def publish(t):
@@ -361,5 +369,38 @@ def run_stack_auto(
 
     return run_cycles(
         body, policy, tower, cycles, source, publish, rng, reset, explore_mm, batch_id, say,
-        check=check, label=lambda ep: replace(ep, cause=cause_for(ep.moves)), stopped=stopped,
+        check=check, label=lambda ep: replace(ep, cause=cause_for(ep.moves) or ep.cause), stopped=stopped,
+        reseats=RESEATS, seen=seen,
+    )
+
+
+def run_stack_forever(
+    body, policy, tower, area, cycles, explore_mm, source, rng, keep, remote, local, say=print, batch_id="",
+    stopped=lambda: False, sleep=lambda s: None,
+) -> tuple[list[Episode], str]:
+    """Unattended self-resetting stack runs that never ask anything: a reset from whatever the cameras see, then a
+    stack run, `cycles` times or until stopped, and why it stopped early or ''. Before each step it waits, polling
+    every READY_POLL_S, until the controller is ready; a step is refused past the limit box."""
+
+    def publish(t):
+        keep(t.episode)
+        say(f"  published {publish_or_keep(t, remote, local, say)}")
+
+    in_box = outside_box(body.limits, say)
+
+    def check(step, correction, moves) -> str:
+        if problem := body.ready():
+            say(f"  Waiting: {problem}.")
+            while problem and not stopped():
+                sleep(READY_POLL_S)
+                problem = body.ready()
+            if problem:
+                return "stopped while the controller wasn't ready"
+            say("  The controller is ready again.")
+        return in_box(step, correction, moves)
+
+    return run_forever(
+        body, policy, tower, area, source, publish, rng, explore_mm, batch_id, say, check=check,
+        label=lambda ep: replace(ep, cause=cause_for(ep.moves) or ep.cause), stopped=stopped, reseats=RESEATS,
+        cycles=cycles,
     )

@@ -11,6 +11,7 @@ from robot_loop.domain.judge import SEATED_MM
 from robot_loop.domain.model import Correction, Episode
 from robot_loop.domain.moves import SEAT_THROUGH_MM
 from robot_loop.domain.policy import PLACE, SHARED, Policy, Slope
+from robot_loop.domain.stack import is_reseat
 
 MIN_SUCCESSES = 3
 MIN_FIT = 10
@@ -83,7 +84,10 @@ def label(ep: Episode) -> tuple[float, float] | None:
     """The pick correction this attempt shows was right: true minus seen, else the correction of a placed attempt, else None.
 
     A placed attempt with no true pose teaches nothing when the cameras saw the table and the brick is not on the target.
+    A reseat grips where the cup let go, not where the cameras saw a block, so it shows none.
     """
+    if is_reseat(ep):
+        return None
     truth = picked_truth(ep)
     if truth is not None:
         return truth["x"] - ep.block.x, truth["y"] - ep.block.y
@@ -145,11 +149,17 @@ def landing_error(ep: Episode) -> tuple[float, float] | None:
     """How far from its target the cameras saw the brick a stack step landed, or None when it did not.
 
     `dropped` counts with `placed` and `not_seated`: a brick at the right height within 25 mm is a landing the
-    judge called a drop because it missed the 10 mm placed test. A brick more than 5 mm below seated is the one
+    judge called a drop because it missed the 20 mm placed test. A brick more than 5 mm below seated is the one
     underneath, so it never counts."""
     if ep.task != "stack" or not ep.stack_id or ep.outcome not in LANDED_OUTCOMES:
         return None
     return landing_offset(ep)
+
+
+def mean_landing_mm(steps: list[Episode]) -> float | None:
+    """The mean distance from target of the bricks the steps landed where the cameras saw them, or None when none did."""
+    errors = [math.hypot(*e) for e in map(landing_error, steps) if e is not None]
+    return fmean(errors) if errors else None
 
 
 def train_places(episodes, old: Policy, weight) -> dict[str, Correction]:

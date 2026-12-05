@@ -29,7 +29,8 @@ class Body(Protocol):
         ...
 
     def images(self) -> dict[str, bytes]:
-        """The last two snapshots as JPEGs named before-<camera>.jpg and after-<camera>.jpg."""
+        """The last two snapshots as JPEGs named before-<camera>.jpg and after-<camera>.jpg, and any photo a body
+        took after each move between them, named move<NN>-<camera>.jpg from move 01."""
         ...
 
     def camera_setups(self) -> tuple[CameraSetup, ...]:

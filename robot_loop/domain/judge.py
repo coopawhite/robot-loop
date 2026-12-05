@@ -4,7 +4,7 @@ import math
 
 from robot_loop.domain.model import Block, Target
 
-PLACED_MM = 10.0
+PLACED_MM = 20.0
 MOVED_MM = 15.0
 SEATED_MM = 5.0
 NEAR_MISS = 0.2  # a step that passed with less than this share of its room left
