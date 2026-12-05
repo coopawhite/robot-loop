@@ -8,6 +8,7 @@ CONFIG = antioch.SimulationConfig(
     viewport_updates=True,
     extensions=["isaacsim.asset.importer.urdf"],
 )
+KIT_CACHE = "outputs/kit-cache"  # the shaders a new session's first frame compiles, saved by each passing run
 
 
 def build(out, speed=1.0, seed=0):
@@ -23,7 +24,7 @@ def build(out, speed=1.0, seed=0):
     return SimBody(SimCell(), out=out, speed=speed, rng=random.Random(seed))
 
 
-@antioch.scenario(tags=["lrmate", "validation"], capture=False, config=CONFIG)
+@antioch.scenario(tags=["lrmate", "validation"], capture=False, config=CONFIG, kit_cache=KIT_CACHE)
 def lrmate_model_check(run: antioch.ScenarioRun) -> None:
     import json
     from pathlib import Path
@@ -105,7 +106,7 @@ def lrmate_model_check(run: antioch.ScenarioRun) -> None:
     run.add_artifact(path, description="The arm at zero pose from camera A")
 
 
-@antioch.scenario(tags=["lrmate", "validation"], capture=False, config=CONFIG)
+@antioch.scenario(tags=["lrmate", "validation"], capture=False, config=CONFIG, kit_cache=KIT_CACHE)
 def lrmate_cell_check(run: antioch.ScenarioRun) -> None:
     import json
     from pathlib import Path
@@ -181,7 +182,7 @@ def lrmate_cell_check(run: antioch.ScenarioRun) -> None:
         )
 
 
-@antioch.scenario(tags=["lrmate", "touch"], capture=False, config=CONFIG)
+@antioch.scenario(tags=["lrmate", "touch"], capture=False, config=CONFIG, kit_cache=KIT_CACHE)
 def lrmate_touch_moves(run: antioch.ScenarioRun) -> None:
     import numpy as np
 
@@ -238,7 +239,7 @@ def lrmate_touch_moves(run: antioch.ScenarioRun) -> None:
     )
 
 
-@antioch.scenario(tags=["lrmate", "pick"], capture=False, config=CONFIG)
+@antioch.scenario(tags=["lrmate", "pick"], capture=False, config=CONFIG, kit_cache=KIT_CACHE)
 def lrmate_pick_place(run: antioch.ScenarioRun) -> None:
     from dataclasses import replace
 
@@ -283,7 +284,7 @@ def lrmate_pick_place(run: antioch.ScenarioRun) -> None:
     )
 
 
-@antioch.scenario(tags=["lrmate", "batch"], capture=False, config=CONFIG)
+@antioch.scenario(tags=["lrmate", "batch"], capture=False, config=CONFIG, kit_cache=KIT_CACHE)
 def lrmate_batch(
     run: antioch.ScenarioRun,
     task: str = "place",
