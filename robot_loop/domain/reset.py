@@ -24,6 +24,8 @@ PLACE_MAX_Y_MM = 540.0  # the arm reliably picks and places bricks out to Y 540
 GAP_MM = 20.0  # the least room between the footprints of two bricks on the plate
 EDGE_MM = 32.0  # a place's centre stays this far inside the sheet
 TRIES = 400
+GRID_MM = 5  # the step of the places tried when no random draw is clear
+TIGHT_GAP_MM = 10.0  # the least room between footprints when the cell is too full for GAP_MM
 
 
 @dataclass(frozen=True)
@@ -76,8 +78,11 @@ def out_of_place(seen: list[Block], tower: Tower) -> list[Block]:
     return sorted(out, key=lambda b: -b.top)
 
 
-def clear(x: float, y: float, angle: float, kind: str, others: list[Block], tower: Tower, area: Area) -> bool:
-    """Whether a brick of `kind` at x, y and angle stands inside the area and clear of every other brick and the stack spot."""
+def clear(
+    x: float, y: float, angle: float, kind: str, others: list[Block], tower: Tower, area: Area, gap: float = GAP_MM
+) -> bool:
+    """Whether a brick of `kind` at x, y and angle stands inside the area and clear of every other brick and the stack
+    spot, its footprint `gap` from theirs."""
     if not (area.x[0] <= x <= area.x[1] and area.y[0] <= y <= area.y[1]):
         return False
     corners = (
@@ -89,19 +94,32 @@ def clear(x: float, y: float, angle: float, kind: str, others: list[Block], towe
     spot = tower.spot
     rest = [(b.x, b.y, b.angle, b.kind) for b in others] + [(spot.x, spot.y, spot.angle, tower.order[0])]
     return all(
-        math.dist((x, y), (ox, oy)) >= CLEAR_MM and apart(me, (ox, oy, oa, *footprint(tower.kinds, k)), GAP_MM)
+        math.dist((x, y), (ox, oy)) >= CLEAR_MM and apart(me, (ox, oy, oa, *footprint(tower.kinds, k)), gap)
         for ox, oy, oa, k in rest
     )
 
 
 def place(block: Block, others: list[Block], tower: Tower, area: Area, rng: random.Random) -> Target | None:
-    """A random clear place on the plate for `block`, square or across to the robot give or take 15 degrees, or None."""
+    """A random clear place on the plate for `block`, square or across to the robot give or take 15 degrees; when no
+    draw is clear, a random one of the clear places on a GRID_MM grid with footprints TIGHT_GAP_MM apart; or None."""
     for _ in range(TRIES):
         x, y = rng.uniform(*area.x), rng.uniform(*area.y)
         angle = wrist(rng.choice((0.0, 90.0)) + rng.uniform(-15.0, 15.0))
         if clear(x, y, angle, block.kind, others, tower, area):
             return Target(round(x, 1), round(y, 1), round(angle, 1))
-    return None
+    xs = [c[0] for c in area.sheet] or list(area.x)
+    ys = [c[1] for c in area.sheet] or list(area.y)
+    x0, x1 = max(area.x[0], min(xs)), min(area.x[1], max(xs))
+    y0, y1 = max(area.y[0], min(ys)), min(area.y[1], max(ys))
+    grid = [
+        Target(float(x), float(y), wrist(a + d))
+        for x in range(math.ceil(x0), math.floor(x1) + 1, GRID_MM)
+        for y in range(math.ceil(y0), math.floor(y1) + 1, GRID_MM)
+        for a in (0.0, 90.0)
+        for d in range(-15, 16, 5)
+    ]
+    fits = [t for t in grid if clear(t.x, t.y, t.angle, block.kind, others, tower, area, TIGHT_GAP_MM)]
+    return rng.choice(fits) if fits else None
 
 
 def level_of(block: Block, tower: Tower) -> int:
