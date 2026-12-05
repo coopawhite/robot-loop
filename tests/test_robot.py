@@ -701,11 +701,18 @@ def test_a_stack_run_parks_the_empty_cup_before_every_look(controller):
     assert all(calls[i - 1][1][:2] == CAL.park[:2] for i in after_moves)
 
 
-def test_the_pitch_chart_is_a_png(tmp_path):
+@pytest.mark.parametrize(
+    ("rates", "levels"),
+    [
+        ({"sim": [(0, 1, 10), (1, 4, 10)], "robot": [(1, 1, 4)]},
+         {("robot", 1): {0: (2, 4)}, ("sim", 0): {0: (5, 10), 1: (1, 4)}, ("sim", 1): {0: (8, 10), 1: (3, 5), 2: (1, 2)}}),
+        ({"sim": [(0, 6, 6), (1, 0, 11)]}, {("sim", 0): {0: (6, 6)}, ("sim", 1): {0: (0, 11)}}),
+    ],
+)
+def test_the_pitch_chart_is_a_png(tmp_path, rates, levels):
     from robot_loop.adapters import chart
 
-    chart.write(tmp_path / "chart.png", {"sim": [(0, 1, 10), (1, 4, 10)], "robot": [(1, 1, 4)]},
-                {("robot", 1): {0: (2, 4)}, ("sim", 0): {0: (5, 10), 1: (1, 4)}, ("sim", 1): {0: (8, 10), 1: (3, 5), 2: (1, 2)}})
+    chart.write(tmp_path / "chart.png", rates, levels)
     assert (tmp_path / "chart.png").read_bytes()[:8] == b"\x89PNG\r\n\x1a\n"
 
 
