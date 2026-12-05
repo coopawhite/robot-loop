@@ -24,6 +24,7 @@ Run one from the repo root with `uv run antioch scenario run NAME --no-stream`, 
 - A new session spends about five minutes compiling shaders before its first camera frame; later runs on it render at once. So start one session per sitting and queue every run on it with `--session ID`, as below. Each run carries its own copy of the synced folders, so code and policy edits reach a warm session; only a `Dockerfile` or `antioch.yaml` change needs a new one.
 - A batch keeps R2 credentials off Antioch: it saves bundles in the run's `bundles.tar.gz`, and `uv run --env-file .env python -m robot_loop.cmd.sync_sim RUN_ID` uploads them.
 - A new or changed scenario updates this table, `docs/specs/sim.md` and the root's "Running the loops".
+- The JSON learner and the network policy share one series of versions in `policies/`. A new policy takes the next number that is free on main, and it runs on Antioch or the arm only once its pull request has merged, so each number names one policy.
 
 ## From a stack batch to the next policy
 
@@ -35,7 +36,7 @@ The sim stream runs these from the repo root, signed in to Antioch with your own
    uv run antioch session new --idle-timeout 45m
    ```
 
-1. Run an exploration batch. Each of its `attempts` is a stack run followed by an unstack run around the stack spot and free spots in `calibration/robot.json`, and it uses the newest policy in `policies/`. The seed sets the hidden camera error.
+1. Run an exploration batch. Each of its `attempts` is a stack run followed by an unstack run around the stack spot and free spots in `calibration/robot.json`, and it uses the newest policy in `policies/`. The seed sets the hidden camera error, and `--set policy=policies/vN.json` runs a version other than the newest.
 
    ```bash
    uv run antioch scenario run lrmate_batch --set task=stack --set attempts=60 --set explore_mm=10 --set seed=7 --timeout 75m --no-stream --session SESSION_ID
@@ -67,7 +68,7 @@ The sim stream runs these from the repo root, signed in to Antioch with your own
    uv run antioch session release SESSION_ID
    ```
 
-6. Open a pull request with `policies/vN.json` and `runs/sim/RUN_ID.jsonl`. Put the run ids, and the stack rate and steps placed at each level for both versions, in its description.
+6. Open a pull request with `policies/vN.json` and `runs/sim/RUN_ID.jsonl`. Put the run ids, and the stack rate and steps placed at each level for both versions, in its description, and add each run's row to `docs/sim-runs.md`.
 
 ## Training and evaluating the network policy
 
