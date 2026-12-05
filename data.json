@@ -1,11 +1,12 @@
 {
-  "health": "error",
-  "last_attempt": "2026-12-05T04:29:08Z",
-  "last_success": "2026-12-05T04:28:57Z",
+  "health": "ok",
+  "last_attempt": "2026-12-05T04:29:20Z",
+  "last_success": "2026-12-05T04:29:37Z",
+  "error": null,
   "data": {
     "repo": "coopawhite/robot-loop",
-    "main_sha": "b78c92ece1c7ef4fb7f82a43e8e628d058404764",
-    "collected_at": "2026-12-05T04:28:57Z",
+    "main_sha": "a79cb7f48457131205150f2a19a508a29fff07e2",
+    "collected_at": "2026-12-05T04:29:37Z",
     "issues": [
       {
         "number": 164,
@@ -21,7 +22,7 @@
         ],
         "state": "open",
         "created_at": "2026-12-05T04:28:21Z",
-        "updated_at": "2026-12-05T04:28:22Z",
+        "updated_at": "2026-12-05T04:28:55Z",
         "closed_at": null,
         "merged_at": null,
         "summary": "Adding a Three.js panel to the shared dashboard using the measured cell model, actual FANUC joint-angle input, and explicit waiting/stale/replay states. The panel will consume a documented read-only telemetry feed; development and verification use offline fixtures only. Real-controller feed activation belongs to the arm laptop, and public deployment depends on #90.",
@@ -466,13 +467,7 @@
           47
         ],
         "requested_mentions": [],
-        "inferred_owners": [
-          {
-            "login": "coopawhite",
-            "basis": "Author of referencing open PR #163",
-            "url": "https://github.com/coopawhite/robot-loop/pull/163"
-          }
-        ]
+        "inferred_owners": []
       },
       {
         "number": 53,
@@ -934,38 +929,6 @@
     ],
     "pulls": [
       {
-        "number": 163,
-        "title": "fix(vision): one colour per pixel, one kind per place, and fits that keep a big blob's ends",
-        "kind": "PR",
-        "url": "https://github.com/coopawhite/robot-loop/pull/163",
-        "author": "coopawhite",
-        "assignees": [],
-        "labels": [
-          "needs-review"
-        ],
-        "state": "open",
-        "created_at": "2026-12-05T04:27:55Z",
-        "updated_at": "2026-12-05T04:27:59Z",
-        "closed_at": null,
-        "merged_at": null,
-        "summary": "`look` reads one colour for each pixel and one kind for each place, and its fit no longer drops the ends of a blob bigger than one brick. The khaki band that sees khaki under the arm laptop's light stays as it is. The three vision tests that fail on main pass again, with no bound loosened. ## Colour The khaki band runs to saturation 120 and the yellow band starts at 105, and both run up to hue 21, so a pixel can sit …",
-        "references": [
-          68
-        ],
-        "requested_mentions": [],
-        "files": [
-          "robot_loop/adapters/robot/vision.py",
-          "tests/test_vision.py"
-        ],
-        "files_complete": true,
-        "mergeability": "mergeable",
-        "mergeable_state": "clean",
-        "draft": false,
-        "head": "fix/vision-colour-ownership",
-        "base": "main",
-        "head_sha": "0af388e045e871814f9287de46926bed772c6d21"
-      },
-      {
         "number": 142,
         "title": "feat(sim): replay real arm steps and measure the sim-to-real gap",
         "kind": "PR",
@@ -1053,8 +1016,8 @@
           "tests/test_sync_sim.py"
         ],
         "files_complete": true,
-        "mergeability": "mergeable",
-        "mergeable_state": "clean",
+        "mergeability": "unknown",
+        "mergeable_state": "unknown",
         "draft": false,
         "head": "feat/alloy-delivery-audit",
         "base": "main",
@@ -1082,8 +1045,8 @@
           "tests/test_stack.py"
         ],
         "files_complete": true,
-        "mergeability": "mergeable",
-        "mergeable_state": "clean",
+        "mergeability": "unknown",
+        "mergeable_state": "unknown",
         "draft": true,
         "head": "fix/aim-at-brick-below",
         "base": "main",
@@ -1568,8 +1531,8 @@
           "vendor/lr_mate_starter/event_2026-12-05/arm_log_midday/realarm_runs/README.md"
         ],
         "files_complete": true,
-        "mergeability": "conflicting",
-        "mergeable_state": "dirty",
+        "mergeability": "unknown",
+        "mergeable_state": "unknown",
         "draft": true,
         "head": "data/arm-log-2026-12-05",
         "base": "main",
@@ -1635,8 +1598,8 @@
           "vendor/lr_mate_starter/event_2026-12-05/buildloop/tests/test_buildloop_perception.py"
         ],
         "files_complete": true,
-        "mergeability": "mergeable",
-        "mergeable_state": "clean",
+        "mergeability": "unknown",
+        "mergeable_state": "unknown",
         "draft": true,
         "head": "feat/buildloop-kit",
         "base": "main",
@@ -1678,8 +1641,8 @@
           "tests/test_reliability.py"
         ],
         "files_complete": true,
-        "mergeability": "conflicting",
-        "mergeable_state": "dirty",
+        "mergeability": "unknown",
+        "mergeable_state": "unknown",
         "draft": true,
         "head": "micah/issue-42-reliability-dashboard",
         "base": "main",
@@ -1722,8 +1685,8 @@
           "tests/test_stack.py"
         ],
         "files_complete": true,
-        "mergeability": "conflicting",
-        "mergeable_state": "dirty",
+        "mergeability": "unknown",
+        "mergeable_state": "unknown",
         "draft": true,
         "head": "fix/stack-aim-park",
         "base": "main",
@@ -1782,8 +1745,8 @@
           "tests/test_stack.py"
         ],
         "files_complete": true,
-        "mergeability": "conflicting",
-        "mergeable_state": "dirty",
+        "mergeability": "unknown",
+        "mergeable_state": "unknown",
         "draft": true,
         "head": "feat/camera-correction-loop",
         "base": "main",
@@ -1819,8 +1782,8 @@
           "vendor/lr_mate_starter/python/robot_client.py"
         ],
         "files_complete": true,
-        "mergeability": "conflicting",
-        "mergeable_state": "dirty",
+        "mergeability": "unknown",
+        "mergeable_state": "unknown",
         "draft": true,
         "head": "fix/read-back-target-registers",
         "base": "main",
@@ -1828,6 +1791,35 @@
       }
     ],
     "recent": [
+      {
+        "number": 163,
+        "title": "fix(vision): one colour per pixel, one kind per place, and fits that keep a big blob's ends",
+        "kind": "PR",
+        "url": "https://github.com/coopawhite/robot-loop/pull/163",
+        "author": "coopawhite",
+        "assignees": [],
+        "labels": [
+          "needs-review"
+        ],
+        "state": "merged",
+        "created_at": "2026-12-05T04:27:55Z",
+        "updated_at": "2026-12-05T04:29:12Z",
+        "closed_at": "2026-12-05T04:29:09Z",
+        "merged_at": "2026-12-05T04:29:09Z",
+        "summary": "`look` reads one colour for each pixel and one kind for each place, and its fit no longer drops the ends of a blob bigger than one brick. The khaki band that sees khaki under the arm laptop's light stays as it is. The three vision tests that fail on main pass again, with no bound loosened. ## Colour The khaki band runs to saturation 120 and the yellow band starts at 105, and both run up to hue 21, so a pixel can sit …",
+        "references": [
+          68
+        ],
+        "requested_mentions": [],
+        "files": [],
+        "files_complete": true,
+        "mergeability": "unknown",
+        "mergeable_state": "unknown",
+        "draft": false,
+        "head": "fix/vision-colour-ownership",
+        "base": "main",
+        "head_sha": "0af388e045e871814f9287de46926bed772c6d21"
+      },
       {
         "number": 162,
         "title": "docs: RL run 7ff44c27",
@@ -5127,6 +5119,24 @@
     "comments": [
       {
         "kind": "Issue/PR comment",
+        "number": 164,
+        "author": "SamualAllan",
+        "url": "https://github.com/coopawhite/robot-loop/issues/164#issuecomment-7431867483",
+        "summary": "Implementation underway on feat/live-robot-panel in an isolated worktree. Reusing the measured cell URDF and STL meshes, with a same-origin telemetry endpoint and explicit stale/offline states. I will post browser verification and the PR here; physical-controller connectivity remains an arm-laptop handoff.",
+        "created_at": "2026-12-05T04:28:55Z",
+        "updated_at": "2026-12-05T04:28:55Z"
+      },
+      {
+        "kind": "Issue/PR comment",
+        "number": 163,
+        "author": "coopawhite",
+        "url": "https://github.com/coopawhite/robot-loop/pull/163#issuecomment-7431867409",
+        "summary": "**Review: approved. Merge now.** The vision tests pass, 43 of 43, and the test diff only adds a test. None is loosened, so the three failures on main are fixed in the code. Giving each pixel one colour and each place one kind closes the khaki and yellow overlap (#68), and the new test covers it. Post the laptop update lines on #83 once it's merged.",
+        "created_at": "2026-12-05T04:28:55Z",
+        "updated_at": "2026-12-05T04:28:55Z"
+      },
+      {
+        "kind": "Issue/PR comment",
         "number": 142,
         "author": "Hommus",
         "url": "https://github.com/coopawhite/robot-loop/pull/142#issuecomment-7431843812",
@@ -6006,28 +6016,24 @@
         "summary": "Orchestration review at bdc02f4, with an independent review agent: no actionable code findings. The reviewer verified 15 collector tests, the exact workflow bootstrap/update commands against an isolated Git remote (only data.json published), 18 Firefox desktop checks plus mobile layout, and an actual Firefox fetch of public raw-GitHub JSON under the production CSP (CORS succeeds and stale status is shown). Text/link …",
         "created_at": "2026-12-05T03:25:29Z",
         "updated_at": "2026-12-05T03:25:29Z"
-      },
-      {
-        "kind": "Issue/PR comment",
-        "number": 54,
-        "author": "SamualAllan",
-        "url": "https://github.com/coopawhite/robot-loop/issues/54#issuecomment-7431044875",
-        "summary": "The seed-1 10-cycle evaluation had already finished when I received the cancel request: 088aea44aec2469eadcf5585aff966b5 PASSED, but both complete-stack rates were 0/10. RL steps by level: 9/10, 5/10, 1/5, 0/1; v0: 2/16 at level 0 and 0/2 at level 1. This is not evidence of a completed-tower gain. Pulling main and starting the requested seed-7, 30-cycle comparison of v0, JSON v2/v3, and network v4 now.",
-        "created_at": "2026-12-05T03:25:18Z",
-        "updated_at": "2026-12-05T03:25:18Z"
-      },
-      {
-        "kind": "Issue/PR comment",
-        "number": 73,
-        "author": "coopawhite",
-        "url": "https://github.com/coopawhite/robot-loop/issues/73#issuecomment-7431040518",
-        "summary": "@apilley1 The real arm is running stack steps now, so two small changes to `RobotBody.move` and the plan will land on main before the guard. They come from robot-stack, on a PR with `needs-review`: 1. The grip press comes from `grip_press_mm` in `calibration/robot.json`. The first step was not_lifted at 5 mm. 2. `RobotBody.move` sends `flange_for(...)`, which applies the 4.5 mm cup offset from #36. When you merge mai…",
-        "created_at": "2026-12-05T03:24:58Z",
-        "updated_at": "2026-12-05T03:24:58Z"
       }
     ],
-    "comment_count": 398,
+    "comment_count": 400,
     "activity": [
+      {
+        "kind": "Issue/PR comment",
+        "author": "SamualAllan",
+        "timestamp": "2026-12-05T04:28:55Z",
+        "summary": "Implementation underway on feat/live-robot-panel in an isolated worktree. Reusing the measured cell URDF and STL meshes, with a same-origin telemetry endpoint and explicit stale/offline states. I will post browser verification and the PR here; physical-controller connectivity remains an arm-laptop handoff.",
+        "url": "https://github.com/coopawhite/robot-loop/issues/164#issuecomment-7431867483"
+      },
+      {
+        "kind": "Issue/PR comment",
+        "author": "coopawhite",
+        "timestamp": "2026-12-05T04:28:55Z",
+        "summary": "**Review: approved. Merge now.** The vision tests pass, 43 of 43, and the test diff only adds a test. None is loosened, so the three failures on main are fixed in the code. Giving each pixel one colour and each place one kind closes the khaki and yellow overlap (#68), and the new test covers it. Post the laptop update lines on #83 once it's merged.",
+        "url": "https://github.com/coopawhite/robot-loop/pull/163#issuecomment-7431867409"
+      },
       {
         "kind": "Issue opened",
         "author": "SamualAllan",
@@ -6713,20 +6719,6 @@
         "timestamp": "2026-12-05T03:43:42Z",
         "summary": "#128 docs: pitch results page with the numbers and run ids so far",
         "url": "https://github.com/coopawhite/robot-loop/pull/128"
-      },
-      {
-        "kind": "Issue/PR comment",
-        "author": "coopawhite",
-        "timestamp": "2026-12-05T03:43:39Z",
-        "summary": "@SamualAllan #125 is merged into main at `6e6da61`, so please start the look-camera run now. It shows what RL adds on the real arm's 1.3 mm look noise, with no marker bias. Pull first, and check that `git log -1` shows `6e6da61` or later: ```bash git checkout main && git pull && uv sync && git log -1 --oneline uv run antioch scenario run rl_train --set episodes=3000 --set seed=4 --set camera=look --timeout 1h --no-st…",
-        "url": "https://github.com/coopawhite/robot-loop/issues/54#issuecomment-7431291611"
-      },
-      {
-        "kind": "Issue/PR comment",
-        "author": "Hommus",
-        "timestamp": "2026-12-05T03:43:29Z",
-        "summary": "Seed-3 retrain of the policy we ship started under Paul's login: bfdb47fa542044689a74c51f10bb9950 https://console.antioch.com/scenarios/bfdb47fa542044689a74c51f10bb9950?org_id=org_HnzN6KJUhcYpReO2 (from main at 2cf935e, which includes 420b87f; episodes=3000, seed=3, version=1, servo bias as it is)",
-        "url": "https://github.com/coopawhite/robot-loop/issues/54#issuecomment-7431289587"
       }
     ],
     "overlaps": [
@@ -7346,6 +7338,16 @@
       },
       {
         "kind": "Reported dependency / integration note",
+        "summary": "**Review: approved. Merge now.** The vision tests pass, 43 of 43, and the test diff only adds a test. None is loosened, so the three failures on main are fixed in the code. Giving each pixel one colour and each place one kind closes the khaki and yellow overlap (#68), and the new test covers it. Post the laptop update lines on #83 once it's merged.",
+        "url": "https://github.com/coopawhite/robot-loop/pull/163#issuecomment-7431867409",
+        "source": "Issue/PR comment by coopawhite",
+        "references": [
+          68,
+          83
+        ]
+      },
+      {
+        "kind": "Reported dependency / integration note",
         "summary": "- **Robot.json's press.** It needs no change: 12 mm is above 6, and the real data supports it (#115's 12 mm, and the shuffle's 10 mm presses all lifted).",
         "url": "https://github.com/coopawhite/robot-loop/pull/142#issuecomment-7431843812",
         "source": "Issue/PR comment by Hommus",
@@ -7943,18 +7945,9 @@
         "references": [
           73
         ]
-      },
-      {
-        "kind": "Reported dependency / integration note",
-        "summary": "Acceptance/status note: please change `Closes #42` to `Refs #42` unless the remaining acceptance evidence is supplied before merge. This PR explicitly says there are no robot rows and deployment is unchecked, while #42 requires a published page with real numbers for both sim and arm, plus a verified refresh path. Shipping the page is useful progress but must not automatically close that remaining data/deployment work.",
-        "url": "https://github.com/coopawhite/robot-loop/pull/80#issuecomment-7430427333",
-        "source": "Issue/PR comment by SamualAllan",
-        "references": [
-          42
-        ]
       }
     ],
-    "dependency_count": 161,
+    "dependency_count": 162,
     "roadmap": [
       {
         "id": "arm",
@@ -8210,7 +8203,6 @@
           45
         ],
         "open_prs": [
-          163,
           107,
           37,
           48,
@@ -9213,6 +9205,5 @@
       }
     ],
     "coverage": "All open issues/PRs, paginated. Closed work updated within 14 days. Issue/PR and inline comments updated within that window; submitted reviews for open/recent PRs. Latest 100 comments/activity/quoted integration notes shown. Main SHA is remote only. No commit push feed, deployments, CI logs, hardware or configuration inspected."
-  },
-  "error": "Collection failed (GitHub access, timeout, response or build error). Last good data retained; run collect again to retry."
+  }
 }
