@@ -1,4 +1,4 @@
-"""Pushes one attempt's recording into Alloy Storage.
+"""Pushes one attempt's recording, or one session's, into Alloy Storage.
 
 Alloy accepts an MCAP and a JSON sidecar whose name contains "metadata". Pictures stay in R2.
 """
@@ -27,7 +27,7 @@ class Alloy:
 
     def __init__(self, upload=None):
         self._files: dict[str, bytes] = {}
-        self._upload = upload or _upload
+        self._upload = upload or upload_recording
 
     def put(self, key: str, body: bytes, content_type: str) -> None:
         group = "/".join(key.split("/")[:4]) + "/"
@@ -44,27 +44,28 @@ class Alloy:
             self._upload(bundle, key.split("/")[3])
 
 
-def _upload(files: dict[str, bytes], episode_id: str) -> None:
+def upload_recording(files: dict[str, bytes], name: str) -> None:
+    """Uploads an MCAP and its metadata.json to robot-loop/<name>; a complete earlier upload counts as done."""
     from alloy import storage
 
     with tempfile.TemporaryDirectory() as folder:
         root = Path(folder)
-        for name, body in files.items():
-            (root / name).write_bytes(body)
+        for file, body in files.items():
+            (root / file).write_bytes(body)
         # alloy-sdk 0.1.5 has no default data host, and it cannot overwrite.
-        path = f"robot-loop/{episode_id}"
+        path = f"robot-loop/{name}"
         base_url = os.environ.get("ALLOY_DATA_URL") or "https://data.usealloy.ai"
         try:
             storage.upload_folder(
                 str(root), path=path, base_url=base_url, overwrite=False
             )
         except storage.AlloyStorageConflictError:
-            if not _stored(storage, path, base_url):
+            if not _stored(storage, path, base_url, set(files)):
                 raise
 
 
-def _stored(storage, path: str, base_url: str) -> bool:
-    """Whether this path already holds the recording and the episode row."""
+def _stored(storage, path: str, base_url: str, names: set[str]) -> bool:
+    """Whether this path already holds every named file."""
     found, token = set(), None
     while True:
         page = storage.list_files(
@@ -73,4 +74,4 @@ def _stored(storage, path: str, base_url: str) -> bool:
         found.update(Path(item.key).name for item in page)
         token = page.next_token
         if not token:
-            return {"episode.mcap", "metadata.json"} <= found
+            return names <= found

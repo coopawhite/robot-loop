@@ -25,6 +25,8 @@ An attempt's bundle sits under `raw/<source>/<date>/<episode_id>/`:
 - `images/` holds before and after pictures named `<before|after>-<camera>.jpg`, 640 px wide.
 - `manifest.json` has `kind: "episode"`, lists the bundle's files, and is uploaded last. Its arrival is the signal that the bundle is complete.
 
+A session recording from Alastair's kit sits under `raw/<source>/<date>/session-<HHMMSS>/`, by its local start time, as `session.mcap` and `metadata.json`. It has no `manifest.json`, so it never triggers the Worker and adds no table rows; `import_kit --upload` writes it and refuses to overwrite one that exists. Alloy receives the same two files at `robot-loop/<date>-session-<HHMMSS>`.
+
 A later label is its own small bundle under `<episode_id>/labels/<labelled_at>/`, holding `label.json` and a manifest with `kind: "label"`. It never touches the attempt's files.
 
 The sink is a port. `robot_loop/adapters/r2.py` uploads to R2 through its S3-compatible API, and `robot_loop/adapters/local.py` writes the same layout to a folder for tests and offline work.

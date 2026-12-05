@@ -40,6 +40,27 @@ Every bundle holds `episode.mcap`, the attempt's recording in the open [MCAP](ht
 
 Each body fills `state` through `Body.state()`: the real arm reports its tool pose from the controller, the simulated arm its tool pose, joints and whether it holds a block, and the pretend arm whether it holds a block. The file's metadata record `robot-loop` carries the attempt id, batch id, source and policy version.
 
+### Session recording
+
+`robot_loop.cmd.import_kit` turns Alastair's kit folders into one continuous `session.mcap` (issue #61), from whatever the kit recorded. Times are Unix nanoseconds; the kit's wall times are Sydney local time, and a run log's start comes from its own `log.mcap` (else the latest `wall - t`).
+
+| Topic | Schema | From |
+|---|---|---|
+| `/camera/<camera>` | `foxglove.CompressedImage` (JPEG) | capture-session video frames and full-size stills at their `t_wall`; #37 step pictures at their `camera_log` time |
+| `/camera/<camera>/calibration` | `foxglove.CameraCalibration`, plus the camera's `pose` | `calibration/cameras/*.json`, once at the start |
+| `/arm/tool_pose` | `foxglove.PoseInFrame` | run-log `readback` and `live_precheck` poses, capture `robot.jsonl` polls, read-out `curpos` |
+| `/arm/joints` | `sensor_msgs/msg/JointState`, radians, CDR | read-out joint angles (the kit logs no measured joints in runs) |
+| `/arm/registers` | `robot_loop.Registers`: `kind` write, readback, poll or readout, and `R<n>` / `PR<n>` values | run-log `send` and `readback`, capture polls, read-out `NUMREG` and `POSREG` |
+| `/arm/io` | `robot_loop.Io` | run-log `cup_v2*` suction on and off |
+| `/moves` | `robot_loop.Move`, `to` as X, Y, Z, W, P, R | each `send` or `servo_send` to the next `readback` |
+| `/servo` | `robot_loop.ServoEvent` | every run-log `servo_*` line |
+| `/frame_timing` | `robot_loop.FrameTiming` | each capture index row: grab time, wall time, grab count, drops and queue length |
+| `/operator` | `robot_loop.OperatorNote` | a capture session's `NOTES.txt` |
+| `/label` | `robot_loop.StepLabel`: the commanded brick poses | a #37 step folder's `positions.json` |
+| `/kit/log` | `robot_loop.KitEvent` | every run-log and capture `events.jsonl` line as written |
+
+Attachments are the inputs' JSON, JSONL, Markdown, text, CSV and `.LS` files under their folder paths, plus `robot.json`, `blocks.json`, the camera files, `commit.txt` and any `--attach` file such as the TOUCH2 listing. The metadata record `robot-loop` carries the session id, start and end and the inputs. The command prints which #61 topics have no messages.
+
 ## Causes
 
 | Cause | Typical outcome | What it points at |

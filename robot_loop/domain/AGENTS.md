@@ -7,7 +7,8 @@ The rules of the pick-and-place loop as plain data and pure functions. Nothing h
 - `stack.py` picks the next block for a stack or unstack run, finds the tower's surface under it, and counts the stack rate.
 - `policy.py` holds the pick correction per block kind, with an optional slope over where the block is seen, and the place correction per kind and level, `learn.py` trains the next one, and `labels.py` holds the append-only label rules.
 - `camera.py` holds a webcam's lens and pose, and `lift`, which moves a point seen on the plate to its true place at a block's height.
-- `bundle.py` lays an attempt out as the files of a bundle, `log.py` turns episodes and labels into JSON lines and back, and `mcap_episode.py` records an attempt as an MCAP file.
+- `bundle.py` lays an attempt out as the files of a bundle, `log.py` turns episodes and labels into JSON lines and back, and `mcap_episode.py` records an attempt, or a whole session, as an MCAP file.
+- `kit.py` turns Alastair's kit logs (run logs, capture polls and frames, robot read-outs, #37 step folders) into session messages.
 
 ## Rules
 
