@@ -818,8 +818,7 @@ def test_a_stack_run_sets_a_brick_let_go_off_the_studs_down_again_on_the_brick_u
         first, again = steps[1], steps[2]
         assert first.cause == "place_offset" and again.note == f"{stack.RESEAT_NOTE}{first.id}"
         assert (again.level, again.stack_id, again.correction) == (1, first.stack_id, Correction())
-        under = stack.on_spot([Block(**b) for b in steps[0].seen], tower.spot)[0]  # the next look sees it again, within noise
-        assert stack.let_go(again.moves)[:2] == pytest.approx((under.x, under.y), abs=2.0)
+        assert stack.let_go(again.moves)[:2] == pytest.approx(stack.let_go(steps[0].moves)[:2])
         assert stack.let_go(first.moves)[0] == pytest.approx(tower.spot.x + 8.0)
 
 

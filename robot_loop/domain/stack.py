@@ -74,10 +74,16 @@ def next_unstack(seen: list[Block], placed: tuple[str, ...], spot: Target, free:
     return Step(max(tops, key=lambda b: b.top), replace(spots[0], surface=0.0), len(placed) - 1)
 
 
-def below(seen: list[Block], step: Step, task: str) -> Block | None:
-    """The brick a stack step puts its block on, as the cameras saw it before the step, or None on the plate."""
+def below(seen: list[Block], step: Step, task: str, steps: list[Episode], kinds: dict[str, BlockKind]) -> Block | None:
+    """The brick a stack step puts its block on, or None on the plate: where the last of `steps` that placed the level
+    under it let it go, or as the cameras saw it before the step when none did."""
+    if task != "stack" or not step.level:
+        return None
+    record = [ep for ep in steps if ep.task == "stack" and ep.level == step.level - 1 and ep.outcome == "placed"]
+    if record:
+        return left(record[-1], body_height(record[-1].block.kind, kinds))
     under = on_spot(seen, step.target)
-    return max(under, key=lambda b: b.top) if task == "stack" and step.level and under else None
+    return max(under, key=lambda b: b.top) if under else None
 
 
 def let_go(moves: list[dict]) -> tuple[float, float, float] | None:
@@ -85,10 +91,17 @@ def let_go(moves: list[dict]) -> tuple[float, float, float] | None:
     return next(((m["to"][0], m["to"][1], m["to"][4]) for m in moves if m["to"][3] == CUP_LET_GO), None)
 
 
+def left(ep: Episode, height: float) -> Block:
+    """Where a stack step left its brick: where the cup let it go, or its target, with its top seated or on the studs."""
+    x, y, angle = let_go(ep.moves) or (ep.target.x, ep.target.y, ep.target.angle)
+    top = ep.target.surface + height + (STUD_MM if ep.outcome == "not_seated" else 0.0)
+    return Block(ep.block.colour, ep.block.kind, x, y, angle, top)
+
+
 def on_studs(ep: Episode, under: Block) -> Episode:
     """A placed step whose cup let go more than ON_STUDS_MM from the brick under it, as not_seated with cause place_offset.
 
-    The cameras report tops only at whole-brick levels, so where the cup let go is what tells a brick left on its studs."""
+    The cameras report tops only at whole-brick levels and no tilt, so where the cup let go is what tells a brick left on its studs."""
     at = let_go(ep.moves)
     if ep.outcome != "placed" or at is None or math.dist(at[:2], (under.x, under.y)) <= ON_STUDS_MM:
         return ep

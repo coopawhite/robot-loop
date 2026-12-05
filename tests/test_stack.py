@@ -406,15 +406,61 @@ def test_a_brick_let_go_off_the_brick_under_it_is_not_seated(let_go, under, outc
     assert (ep.outcome, ep.cause) == result
 
 
+def let_go_at(kind, level, let_go, outcome="placed"):
+    """A v10 stack step at `level` whose cup let its brick go at `let_go` (x, y), judged `outcome`."""
+    surface = stack.surface(stack.ORDER[:level], KINDS)
+    moves = [{"to": [*let_go, surface + 50.0, CUP_GRIP, 0.0], "answer": "arrived"},
+             {"to": [*let_go, surface + 44.2, CUP_LET_GO, 0.0], "answer": "arrived"}]
+    return Episode(f"e{level}", "robot", 10, "t", brick(kind, -12, 435, 76.8), Target(-325, 333, surface=surface),
+                   Correction(), outcome, moves=moves, task="stack", level=level, stack_id="s")
+
+
+V10_TOWER = [let_go_at(KHAKI, 0, (-328.5, 327.2)), let_go_at(KHAKI, 1, (-330.0, 327.2))]
+V10_SEEN = [brick(KHAKI, -327.0, 341.8, 153.6)]  # the 2-high tower's top, as the cameras saw it 14.6 mm off
+
+
 @pytest.mark.parametrize(
-    ("task", "level", "under"),
-    [("stack", 2, (-201, 441, 153.6)), ("stack", 0, None), ("unstack", 2, None)],
+    ("task", "level", "steps", "under"),
+    [
+        ("stack", 2, [], (-201, 441, 153.6)),
+        ("stack", 2, V10_TOWER, (-330.0, 327.2, 153.6)),
+        ("stack", 2, [*V10_TOWER, let_go_at(KHAKI, 1, (-331.0, 330.0), "dropped")], (-330.0, 327.2, 153.6)),
+        ("stack", 2, [V10_TOWER[0], let_go_at(KHAKI, 1, (-318.0, 327.2), "not_seated"), V10_TOWER[1]],
+         (-330.0, 327.2, 153.6)),
+        ("stack", 1, V10_TOWER, (-328.5, 327.2, 76.8)),
+        ("stack", 0, V10_TOWER, None),
+        ("unstack", 2, V10_TOWER, None),
+    ],
 )
-def test_below_is_the_tower_top_a_stack_step_lands_on(task, level, under):
+def test_below_is_where_the_run_let_the_level_under_go_or_else_the_seen_tower_top(task, level, steps, under):
     seen = LOOSE + ([brick(KHAKI, -201, 441, 153.6)] if level else [])
     step = stack.Step(LOOSE[1], replace(SPOT, surface=153.6 if level else 0.0), level)
-    found = stack.below(seen, step, task)
-    assert (found and (found.x, found.y, found.top)) == (under or None)
+    found = stack.below(seen, step, task, steps, KINDS)
+    assert (found and (found.x, found.y, found.top)) == (under and pytest.approx(under))
+
+
+@pytest.mark.parametrize(
+    ("steps", "outcome", "reseat_to"),
+    [(V10_TOWER, "placed", None), ([], "not_seated", (-327.0, 341.8))],
+)
+def test_the_v10_level_2_yellow_let_go_on_the_recorded_khaki_is_seated(steps, outcome, reseat_to):
+    step = stack.Step(brick(YELLOW, -110, 445, 38.4), replace(SPOT, x=-325.0, y=333.0, surface=153.6), 2)
+    under = stack.below(V10_SEEN, step, "stack", steps, KINDS)
+    ep = stack.on_studs(let_go_at(YELLOW, 2, (-330.1, 329.1)), under)
+    assert ep.outcome == outcome
+    if reseat_to:
+        _, place = stack.reseat_step(ep, under, 38.4)
+        assert (ep.target.x + place.dx, ep.target.y + place.dy) == pytest.approx(reseat_to)
+
+
+def test_a_reseat_aims_at_where_the_run_let_the_brick_under_it_go():
+    step = stack.Step(brick(YELLOW, -110, 445, 38.4), replace(SPOT, x=-325.0, y=333.0, surface=153.6), 2)
+    under = stack.below(V10_SEEN, step, "stack", V10_TOWER, KINDS)
+    ep = replace(let_go_at(YELLOW, 2, (-318.0, 329.1)), outcome="placed")
+    ep = stack.on_studs(ep, under)
+    _, place = stack.reseat_step(ep, under, 38.4)
+    assert ep.outcome == "not_seated"
+    assert (ep.target.x + place.dx, ep.target.y + place.dy) == pytest.approx((-330.0, 327.2))
 
 
 @pytest.mark.parametrize(("let_go_angle", "under_angle", "angle"), [(0.0, 1.1, 1.1), (-89.0, 89.0, -91.0), (88.0, -89.0, 91.0)])

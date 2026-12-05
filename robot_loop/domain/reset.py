@@ -15,7 +15,7 @@ from robot_loop.domain.stack import (
     Tower,
     body_height,
     kind_of,
-    let_go,
+    left,
     surface,
 )
 
@@ -127,9 +127,7 @@ def stacked(steps: list[Episode], kinds: dict[str, BlockKind]) -> list[Step]:
     by_level = {}
     for ep in steps:
         if ep.task == "stack" and ep.outcome in ("placed", "not_seated"):
-            x, y, angle = let_go(ep.moves) or (ep.target.x, ep.target.y, ep.target.angle)
-            top = ep.target.surface + body_height(ep.block.kind, kinds) + (STUD_MM if ep.outcome == "not_seated" else 0.0)
-            by_level[ep.level] = Step(Block(ep.block.colour, ep.block.kind, x, y, angle, top), ep.target, ep.level)
+            by_level[ep.level] = Step(left(ep, body_height(ep.block.kind, kinds)), ep.target, ep.level)
     return [by_level[n] for n in sorted(by_level)]
 
 

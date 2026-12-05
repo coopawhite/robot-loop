@@ -45,7 +45,7 @@ def stack_run(
     `check(step, correction, moves)` answers why the planned step must not move, or ''; `label(ep)` gives the episode
     as published; `cancelled()` raises to end the run before a step; `truth()` gives the true scene recorded with each step.
     With `reseats` above 0, a step onto a brick that the cup let go off its studs is not_seated, and a not_seated step
-    is picked up and set down on the brick under it, as seen before the step, up to `reseats` more times.
+    is picked up and set down on the brick under it, where its step let it go, up to `reseats` more times.
     `seen` is what the cameras saw since the arm last moved; a step that moved looks again, and the next step plans from it."""
     stack_id, steps, failures = uuid.uuid4().hex, [], 0
     while not stack.done(task, placed, tower.order):
@@ -62,7 +62,7 @@ def stack_run(
         stop = check(step, *planned(policy, step.block, step.target, explore_mm, rng, height, step.level, others, task, tower.park, grip_press_of(body)))
         if stop:
             return steps, placed, stop
-        under = stack.below(seen, step, task) if reseats else None
+        under = stack.below(seen, step, task, steps, tower.kinds) if reseats else None
         ep = attempt(
             body, policy, step.block, step.target, source, explore_mm, rng, truth=truth(), batch_id=batch_id,
             height=height, others=others, level=step.level, task=task, stack_id=stack_id, park=tower.park,
