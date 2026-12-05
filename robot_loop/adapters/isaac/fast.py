@@ -9,7 +9,7 @@ import random
 from dataclasses import replace
 
 from robot_loop.adapters.isaac.body import NOISE_MODEL, SHEET_X, SHEET_Y, SimBody
-from robot_loop.adapters.isaac.touch import SHEET_Z
+from robot_loop.adapters.isaac.touch import SHEET_Z, in_cup_room
 from robot_loop.domain import bandit, stack
 from robot_loop.domain.judge import judge
 from robot_loop.domain.model import Block, Target
@@ -92,7 +92,7 @@ class FastStack:
         pick, place = bandit.corrections(action, seen.angle, target.angle)
         lip = (seen.x + pick.dx, seen.y + pick.dy)
         miss = math.dist(lip, (true.x, true.y))
-        if miss <= kinds[mover].cup_room:
+        if in_cup_room((lip[0] - true.x, lip[1] - true.y), true_yaw, kinds[mover]):
             x, y, spin = bandit.carried(
                 true,
                 lip,
