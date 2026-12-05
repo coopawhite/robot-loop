@@ -1,5 +1,6 @@
 import json
 import math
+import re
 import threading
 import time
 from dataclasses import replace
@@ -14,6 +15,7 @@ from robot_loop.adapters import block_file
 from robot_loop.adapters.robot import calibration, cameras, vision
 from robot_loop.adapters.robot.body import COLOUR_LOCK, Camera
 from robot_loop.domain.model import BlockKind
+from robot_loop.domain.tool import flange_for
 from robot_loop.ports import NoSheet
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -22,6 +24,7 @@ CAMS = [
     cameras.load(ROOT / f"calibration/cameras/{n}.json") for n in ("cam_a", "cam_b")
 ]
 KINDS = block_file.load()
+FIT_RMS_MM = 1.25  # the cup offset fit's rms over the arm-placed shots
 LOOK = vision.make_vision(CAL, CAMS, KINDS)
 KHAKI, YELLOW = 76.8, 38.4
 STACK = (-325.0, 333.0)
@@ -194,6 +197,28 @@ def test_the_cube_in_the_real_pictures_is_where_the_kit_found_it():
     assert math.dist((fit.x, fit.y), kit) < 5.0
 
 
+URDF = (
+    ROOT / "vendor/lr_mate_starter/event_2026-12-05/cell/urdf/lrmate200ic5l_cell.urdf"
+)
+
+
+def urdf_joint(name: str) -> tuple[list[float], list[float]]:
+    """A fixed joint's origin in the cell URDF, as xyz in millimetres and rpy in degrees."""
+    m = re.search(rf'name="{name}".*?xyz="([^"]+)" rpy="([^"]+)"', URDF.read_text())
+    return [1000 * float(v) for v in m.group(1).split()], [
+        math.degrees(float(v)) for v in m.group(2).split()
+    ]
+
+
+def test_the_sims_sheet_and_camera_frames_sit_where_the_calibration_puts_them():
+    xyz, rpy = urdf_joint("fanuc_world-sheet")
+    assert math.dist(xyz[:2], CAL.to_world(0, vision.SHEET_H_MM)) < 0.1
+    assert abs(vision.fold_angle(rpy[2] - CAL.rotation_deg, 360.0)) < 0.01
+    for cam in CAMS:
+        xyz, _ = urdf_joint(f"fanuc_world-{cam.name}_optical")
+        assert math.dist(xyz, cam.pose.position) < 1.0
+
+
 def shot(name):
     return [cv2.imread(str(ARM / name / f"{c.name}.jpg")) for c in CAMS]
 
@@ -337,3 +362,16 @@ def test_closing_a_webcam_stops_its_reader_before_releasing_it():
     time.sleep(0.1)
     cam.close()
     assert not cam.thread.is_alive() and webcam.released_while_grabbing is False
+
+
+def test_flange_for_puts_the_cup_on_each_brick_the_arm_placed():
+    """Each arm-placed shot's commanded flange, against the flange `flange_for` gives for `look`'s brick at that wrist angle."""
+    errors = []
+    for folder in MEASURED:
+        for b in json.loads((folder / "positions.json").read_text())["bricks"]:
+            if "r" in b:
+                seen = nearest(LOOK(shot(folder.name)), b["x"], b["y"])
+                flange = flange_for(seen.x, seen.y, b["angle"], CAL.cup_offset)
+                errors.append(math.dist(flange, (b["x"], b["y"])))
+    assert len(errors) >= 8
+    assert math.sqrt(sum(e * e for e in errors) / len(errors)) < FIT_RMS_MM

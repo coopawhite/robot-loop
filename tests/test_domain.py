@@ -15,6 +15,7 @@ from robot_loop.domain.learn import train
 from robot_loop.domain.model import Block, Correction, Episode, Target
 from robot_loop.domain.moves import CUP_GRIP, CUP_LET_GO, CUP_OFF, plan
 from robot_loop.domain.policy import Policy, Slope, from_json, to_json
+from robot_loop.domain.tool import flange_for
 
 CUBE = Block("red", "cube", -200.0, 300.0, 0.0, 60.0)
 TARGET = Target(-200.0, 600.0)
@@ -516,3 +517,8 @@ def test_a_camera_pole_runs_from_the_sheet_up_to_the_camera_centre():
     pole, body = collision.camera_mount("cam_b", (-410.4, 717.2, 472.5), 25.0, 60.0)
     assert (pole.a, pole.b, pole.r) == ((-410.4, 717.2, 0.0), (-410.4, 717.2, 797.5), 25.0)
     assert (body.a, body.b, body.r, body.name) == ((-410.4, 717.2, 797.5), (-410.4, 717.2, 797.5), 60.0, "cam_b")
+
+
+@pytest.mark.parametrize(("angle", "flange"), [(0.0, (99.0, 200.0)), (90.0, (100.0, 199.0)), (-90.0, (100.0, 201.0))])
+def test_flange_for_moves_the_flange_back_by_the_cup_offset_turned_counter_clockwise_with_the_angle(angle, flange):
+    assert flange_for(100.0, 200.0, angle, (1.0, 0.0)) == pytest.approx(flange)

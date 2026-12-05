@@ -15,7 +15,7 @@ from pathlib import Path
 
 from robot_loop.adapters import block_file, local
 from robot_loop.adapters.alloy import upload_recording
-from robot_loop.adapters.robot import calibration
+from robot_loop.adapters.robot import calibration, vision
 from robot_loop.adapters.robot.body import CAMERA_NAMES, Camera, RobotBody
 from robot_loop.application.attempt import CameraLost
 from robot_loop.application.publish import Later
@@ -103,7 +103,10 @@ def main():
                 else:
                     run(*args, batch_id=batch_id)
             else:
-                tower = stack.Tower(stack.ORDER, cal.stack, cal.targets, block_file.load(), cal.park)
+                tower = stack.Tower(
+                    stack.ORDER, cal.stack, cal.targets, block_file.load(), cal.park,
+                    tuple(tuple(map(float, c)) for c in vision.sheet_corners(cal)),
+                )
                 if a.auto:
                     print(f"Create {stop} to stop after the current stack and unstack cycle.")
                     run_stack_auto(body, policy, tower, a.n or 1, explore_mm, source, rng, keep, *sinks,

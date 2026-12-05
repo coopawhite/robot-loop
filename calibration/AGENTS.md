@@ -4,7 +4,7 @@ Measured facts about the cell, as JSON files that the arm, the pretend arm and t
 
 | File | What it is | Who edits it |
 |---|---|---|
-| `robot.json` | The real arm's calibration: where the A3 sheet sits in robot WORLD, the limit box the laptop enforces, the stack spot, the free spots, the park pose and the square block kind | The arm stream, which is Alastair, from measurements at the arm |
+| `robot.json` | The real arm's calibration: where the A3 sheet sits in robot WORLD, the limit box the laptop enforces, the stack spot, the free spots, the park pose, the cup's offset from the flange and the square block kind | The arm stream, which is Alastair, from measurements at the arm |
 | `robot.example.json` | The shape of `robot.json` with sample values, with no park pose | The stream that changes the shape of `robot.json`, in the same pull request |
 | `fake.json` | The same shape for the pretend arm, with a park pose, used by `run_fake` and the tests | The stream that changes the shape of `robot.json` |
 | `cell.json` | The collision guard's cell: the suction tool's pieces, the direction of the tool bar's camera end, the clearances, the trolley handrail, and the size of the camera poles and cameras, which stand at the camera files' centres | The arm stream, from measurements at the arm |
@@ -16,6 +16,7 @@ Measured facts about the cell, as JSON files that the arm, the pretend arm and t
 - A change to the shape of `robot.json` updates `robot.example.json`, `fake.json`, `robot_loop/adapters/robot/calibration.py` and the tests together.
 - A shift of the sheet in WORLD moves `sheet_to_world` in `robot.json` and both camera files' `position_mm` and `look_at_mm` by the same amount, so the cameras keep their place over the sheet.
 - The arm-placed brick shots in `tests/fixtures/arm/` check the sheet against the arm's WORLD to 5 mm. Anyone may run the check: `uv run pytest -q tests/test_vision.py -k measured`.
+- `cup_offset_mm` in `robot.json` is where the cup tip sits from the flange axis, in WORLD mm when R[15] is 0. It turns with R[15], and `robot_loop.domain.tool.flange_for` uses it to aim the flange so the cup lands on a target. It is the fitted cup offset c from the arm-placed shots, turned by PR[21]'s R of 39.125°. The pretend arm and the sim have their cup on the flange, so `fake.json` has no offset. Anyone may check it: `uv run pytest -q tests/test_vision.py -k flange_for`.
 - `antioch.yaml` syncs `robot.json` and `cameras/` into the simulator, so a change here changes the next sim run.
 
 ## Updating `cell.json`

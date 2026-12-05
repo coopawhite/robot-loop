@@ -23,7 +23,7 @@ from robot_loop.application import robot_run
 from robot_loop.application.attempt import CameraLost
 from robot_loop.application.publish import publish_or_keep
 from robot_loop.cmd.run_robot import source_for
-from robot_loop.domain import camera, collision
+from robot_loop.domain import camera, collision, stack
 from robot_loop.domain.bundle import Telemetry
 from robot_loop.domain.collision import Capsule, Cell
 from robot_loop.domain.model import Block, Correction, Episode, Target
@@ -981,3 +981,16 @@ def test_a_camera_lost_before_any_move_keeps_no_audit_record():
     with pytest.raises(CameraLost) as lost:
         steady(Blind(9), audits=audits).look()
     assert audits == [] and not lost.value.moved
+
+
+def test_an_attended_stack_run_names_the_missing_bricks_and_stops_before_moving(controller, tmp_path):
+    real = calibration.load(ROOT / "calibration/robot.json")
+    shot = ROOT / "tests/fixtures/arm/yellow_1"
+    body = RobotBody(controller, real, [Camera(str(shot / "cam_a.jpg")), Camera(str(shot / "cam_b.jpg"))], tmp_path)
+    tower = stack.Tower(stack.ORDER, real.stack, real.targets, block_file.load(), real.park,
+                        tuple(tuple(map(float, c)) for c in vision.sheet_corners(real)))
+    said, start = [], body.bot.position()
+    done = robot_run.run_stack(body, Policy(version=0), tower, "stack", (), 0.0, "fake", random.Random(1),
+                               lambda ep: None, None, Folder(tmp_path), ask=scripted(["q"]), say=said.append)
+    assert done == [] and body.bot.position() == start
+    assert "  Missing: khaki_tall_2x4 (saw 0 of 2)" in said and "  Missing: yellow_2x4 (saw 1 of 2)" in said
