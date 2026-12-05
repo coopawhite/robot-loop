@@ -19,6 +19,7 @@ from robot_loop.domain.moves import (
     parked,
     place_height,
     plan,
+    seats,
 )
 from robot_loop.domain.policy import Policy, from_json, to_json
 
@@ -214,6 +215,18 @@ def test_plan_turns_the_wrist_by_half_a_turn_to_stay_within_90_degrees(seen, cor
     block = Block("khaki", KHAKI, 0, 280, seen, 76.8)
     moves = plan(block, Target(-200, 440, seen), 76.8, Correction(angle=correction), Correction(angle=correction), 50, 120)
     assert [m[4] for m in moves] == pytest.approx([angle] * len(moves))
+
+
+@pytest.mark.parametrize(("offset", "home"), [(0.0, True), (4.75, True), (4.76, False), (6.8, False)])
+def test_a_pushed_brick_seats_inside_the_stud_capture(offset, home):
+    assert seats(offset) is home
+
+
+def test_the_stud_capture_seats_at_least_four_times_what_a_one_millimetre_window_does():
+    """Across the 10 mm the judge still calls on-target, the capture seats the landings a 1 mm window leaves on the studs."""
+    offsets = [i * 0.25 for i in range(41)]
+    window = sum(offset <= 1.0 for offset in offsets)
+    assert sum(seats(offset) for offset in offsets) >= 4 * window
 
 
 @pytest.mark.parametrize(

@@ -1,6 +1,6 @@
 """One stack step without the arm's motion: the gripped brick is set where the commanded grip offset carries it and released over the tower.
 
-Isaac Sim's physics decides whether it seats. The camera error follows the real arm's measured marker-to-cup bias.
+A brick within the stud capture seats on the one below; one further across it is left on the studs. The camera error follows the real arm's measured marker-to-cup bias.
 """
 
 import json
@@ -19,7 +19,7 @@ from robot_loop.adapters.isaac.touch import SHEET_Z, in_cup_room
 from robot_loop.domain import bandit, stack
 from robot_loop.domain.judge import judge
 from robot_loop.domain.model import Block, Target
-from robot_loop.domain.moves import GRIP_PRESS_MM, drop_height, wrist
+from robot_loop.domain.moves import GRIP_PRESS_MM, drop_height, seats, wrist
 
 SPOT_CLEAR_MM = 110.0  # a loose brick's centre stays this far from the stack spot
 FREE_JITTER_MM, FREE_JITTER_DEG = 15.0, 15.0
@@ -113,10 +113,12 @@ class FastStack:
         tower, mover = self.names[:level], self.names[level]
         base = self.landing(tower_act or act, tower[0], 0, bias) if tower else None
         body.set_scene([(mover, *loose_pose(rng, self.spot, self.free))])
+        under = None
         for i, name in enumerate(tower):
             x, y = base[0] + rng.gauss(0, TOWER_JITTER_MM), base[1] + rng.gauss(0, TOWER_JITTER_MM)
             yaw = base[2] + rng.gauss(0, TOWER_JITTER_DEG)
             body.place(name, x, y, SHEET_Z + stack.surface(self.order[:i], kinds) + 0.2, yaw)
+            under = (x, y)
         body.on_table = tuple(sorted([mover, *tower]))
         body.settle(30)
 
@@ -142,7 +144,10 @@ class FastStack:
                 wrist(target.angle + place.angle),
             )
             let_go = SHEET_Z + target.surface + drop_height(target) + GRIP_PRESS_MM  # the held brick's bottom, as SimBody carries it
-            body.place(mover, x, y, max(let_go, body._floor(mover, x, y) + 0.5), true_yaw + spin)
+            z = max(let_go, body._floor(mover, x, y) + 0.5)
+            if under is not None and seats(math.dist((x, y), under)):
+                x, y, z = under[0], under[1], SHEET_Z + target.surface
+            body.place(mover, x, y, z, true_yaw + spin)
             body.settle(SETTLE_STEPS)
         after = body.look()
         outcome = judge(seen, target, after, height)
