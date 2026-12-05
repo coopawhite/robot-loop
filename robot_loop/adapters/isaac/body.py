@@ -93,8 +93,18 @@ def camera_error(rng: random.Random, path=NOISE_MODEL) -> tuple[float, float]:
     return round(size * math.cos(turn), 2), round(size * math.sin(turn), 2)
 
 
-def look_noise_mm(path=NOISE_MODEL) -> float:
-    return json.loads(Path(path).read_text())["cube_find"]["randomise"]["per_camera_xy_mm_sigma"]
+def look_noise_mm(path=NOISE_MODEL) -> tuple[float, float]:
+    """The look noise in x and y, in mm, of the starter kit's colour finder."""
+    sigma = json.loads(Path(path).read_text())["cube_find"]["randomise"]["per_camera_xy_mm_sigma"]
+    return sigma, sigma
+
+
+def real_camera(rng: random.Random, path=NOISE_MODEL) -> tuple[tuple[float, float], tuple[float, float]]:
+    """The real arm's camera error, drawn once per batch around its measured bias, and its look noise in x and y, in mm."""
+    real = json.loads(Path(path).read_text())["real_arm"]
+    bias, spread, look = real["camera_bias_mm"], real["camera_bias_sigma_mm"], real["look_noise_sigma_mm"]
+    error = tuple(round(bias[a] + rng.gauss(0, spread[a]), 2) for a in ("x", "y"))
+    return error, (look["x"], look["y"])
 
 
 class SimCell:
@@ -237,8 +247,8 @@ class SimBody:
         return [
             replace(
                 b,
-                x=round(b.x + ex + self.rng.gauss(0, self.noise_mm), 2),
-                y=round(b.y + ey + self.rng.gauss(0, self.noise_mm), 2),
+                x=round(b.x + ex + self.rng.gauss(0, self.noise_mm[0]), 2),
+                y=round(b.y + ey + self.rng.gauss(0, self.noise_mm[1]), 2),
             )
             for n, b in bricks.items()
             if not any(

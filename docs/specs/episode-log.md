@@ -73,7 +73,7 @@ Attachments are the inputs' JSON, JSONL, Markdown, text, CSV and `.LS` files und
 | `seal_fail` | `not_lifted` | The cup was centred but the printed surface did not seal |
 | `drop_in_carry` | `dropped` | The block lifted, then fell while moving |
 | `place_offset` | `not_seated` | The block landed off its target or tilted |
-| `move_rejected` | `move_failed` | A target was outside the limit box |
+| `move_rejected` | `move_failed` | A move's answer starts with `rejected`: `rejected:limits` when the laptop's limit box refused it, `rejected:R10=9` when the controller refused it, and `rejected:readback R11` when the controller ignored the write to the registers it names |
 | `out_of_reach` | `move_failed` | The robot raised MOTN-018 |
 | `operator_stop` | `move_failed` | Alastair stopped the attempt |
 | `unknown` | any | Nobody can tell yet |

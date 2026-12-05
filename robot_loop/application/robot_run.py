@@ -101,7 +101,7 @@ def describe_plan(
 
 def cause_for(moves: list[dict]) -> str:
     answers = [m["answer"] for m in moves]
-    if "rejected" in answers:
+    if any(a.startswith("rejected") for a in answers):
         return "move_rejected"
     if "timeout" in answers:
         return "out_of_reach"

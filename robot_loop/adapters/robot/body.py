@@ -246,7 +246,7 @@ class RobotBody:
         """Sends the flange where the cup tip lands on x and y."""
         x, y = flange_for(x, y, angle, self.cup_offset)
         if not self.limits.allows(x, y, height, angle):
-            return "rejected"
+            return "rejected:limits"
         try:
             answer = self.bot.move_to(x, y, height, cup=cup, angle=angle)
             self.arrived = time.monotonic()
