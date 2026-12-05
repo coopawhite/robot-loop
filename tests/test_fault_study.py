@@ -96,3 +96,31 @@ def test_injected_effect_requires_observed_evidence(kind, reported, x, motion):
         "episode": baseline["episode"] | {"moves": []},
     }
     assert not effect_observed(baseline, absent, 12)
+
+
+def test_paired_comparison_rejects_unmatched_intervention_and_scores_recovery():
+    from dataclasses import replace
+
+    from sim.paired_tasks import TaskResult, compare
+
+    baseline = TaskResult(
+        {"seed": 1},
+        {"action_index": 0},
+        ("timeout",),
+        ("timeout",),
+        False,
+        [],
+        "stop",
+        (),
+    )
+    candidate = replace(
+        baseline,
+        task_passed=True,
+        feedback=("timeout", "completed"),
+        controller="retry",
+    )
+    report = compare([(baseline, candidate)])
+    assert report["candidate_only_completed"] == wilson(1, 1)
+    assert report["candidate_recovery"] == wilson(1, 1)
+    with pytest.raises(ValueError, match="same case and intervention"):
+        compare([(baseline, replace(candidate, intervention={"action_index": 1}))])
