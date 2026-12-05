@@ -58,7 +58,7 @@ class Gaussian(nn.Module):
 class Learner:
     """Samples actions and improves the policy from batches of (observation, action, reward)."""
 
-    net: Gaussian = field(default_factory=Gaussian)
+    net: Gaussian | None = None
     lr: float = 1e-2
     epochs: int = 4
     clip: float = 0.2
@@ -66,6 +66,8 @@ class Learner:
 
     def __post_init__(self):
         torch.manual_seed(self.seed)
+        if self.net is None:
+            self.net = Gaussian()
         self.opt = torch.optim.Adam(self.net.parameters(), lr=self.lr)
 
     def act(self, obs: list[float]) -> list[float]:

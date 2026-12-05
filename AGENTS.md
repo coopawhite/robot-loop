@@ -124,6 +124,8 @@ uv run antioch scenario run rl_train --set episodes=3000 --set seed=1 --timeout 
 uv run antioch scenario run rl_stack_eval --set seed=7 --set cycles=30 --set policy=policies/v4.json --timeout 75m --no-stream --session SESSION_ID
 ```
 
+For a short placement-regularization experiment, use `rl_train --set episodes=640 --set test=100 --set seed=4 --set camera=look --set place_penalty=1 --timeout 20m --no-stream --session SESSION_ID` after `uv run antioch`. Run a matched `place_penalty=0` control. The penalty affects training reward only; compare raw task reward and full-stack completion, not penalized rewards across coefficients.
+
 ### Triage with an OpenAI model
 
 The fast failure loop; Alloy's daily digest on #104 is the backstop. `triage` clusters the failed attempts since its checkpoint in `runs/triage/`, sends them with the known causes and the rules to the newest GPT model the key can use, and writes the validated proposal to `runs/triage/TIME.json`. With `--antioch-session` it A/B tests the top policy fix on `lrmate_batch` against the base policy, then opens a draft pull request when the change wins beyond the noise, or comments the result on #104.

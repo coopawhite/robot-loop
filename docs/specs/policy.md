@@ -46,6 +46,7 @@ A later policy may be a small network saved beside its JSON as `v<version>.pt`. 
 - It returns pick dx, dy and angle in the frame of the brick as seen, and place dx, dy and angle in the frame of the target, scaled so that 1 is 10 mm or 5 degrees. Each correction is at most 20 mm long and 10 degrees turned, and an output that isn't finite gives no correction. It sets no press.
 - The pick and place heads are separate MLPs with two hidden layers of 64. Their last layers start at zero, so an untrained network is version 0.
 - `rl_train` trains it in the sim. Fine-tuning on real steps retrains only the last layers, from the steps' observations, corrections and rewards in the tables.
+- `rl_train` may penalize squared applied place displacement during training with `place_penalty`, default zero. The artifact JSON records this training coefficient; inference and test judging do not apply a reward penalty. Equal learner seeds initialize equal network weights.
 
 ## Checks
 

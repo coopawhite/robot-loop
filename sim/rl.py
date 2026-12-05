@@ -40,6 +40,9 @@ def rl_train(
         description="Episodes each for version 0 and the trained mean policy afterwards",
     ),
     camera: str = antioch.param("servo", description="The camera error: servo for the 8 to 12 mm marker bias, look for the look pipeline's 1.3 mm noise"),
+    place_penalty: float = antioch.param(
+        0.0, ge=0.0, le=10.0, description="Training reward cost per squared 10 mm of applied place displacement"
+    ),
 ) -> None:
     """Trains the Gaussian policy with clipped policy gradients on FastStack, then tests its mean against no corrections."""
     import json
@@ -79,6 +82,7 @@ def rl_train(
         keep=keep,
         say=lambda line: print(line, flush=True),
         cancelled=run.raise_if_cancelled,
+        place_penalty=place_penalty,
     )
     wall = time.time() - started
 
@@ -106,6 +110,7 @@ def rl_train(
             {
                 "version": version,
                 "camera": camera,
+                "place_penalty": place_penalty,
                 "trained_on": [f"antioch:{run.scenario_run_id}"],
                 "hover_mm": 50.0,
                 "default": {"dx": 0.0, "dy": 0.0, "angle": 0.0, "press": 0.0},
@@ -122,6 +127,7 @@ def rl_train(
         {
             "episodes": episodes,
             "camera": camera,
+            "place_penalty": place_penalty,
             "seconds_per_episode": wall / episodes,
             "curve": curve,
             "test_version_0": zero,
