@@ -19,8 +19,9 @@ Each version is evaluated on 30 stack runs with seed 7 and no exploration. Seed 
 | v5 | `713061f376a148f1a316a7f16af15304` | 30/30 | 23/30 | 5/23 | 1/5 | 1 of 30 |
 | v9 | `72c34ba8166547b7bc3f649f46418709` | 60/60 | 36/64 | 23/36 | 15/23 | 15 of 60 (25%) |
 | v9, repeat | `32c30036dc294d87a33c6e955b9d9691` | 30/30 | 15/32 | 10/15 | 7/10 | 7 of 30 (23.3%) |
+| v10 | `b62d99fb9fd247eb8631399c298e4f59` | 60/60 | 45/62 | 32/45 | 26/33 | 26 of 60 (43%) |
 
-The v9 row is 60 stack runs, and its repeat is 30 stack runs on the same seed-7 schedule, so the two are one measurement taken twice and are not 90 independent trials.
+The v9 row is 60 stack runs, and its repeat is 30 stack runs on the same seed-7 schedule, so the two are one measurement taken twice and are not 90 independent trials. The v10 row is 60 stack runs, and its corrections differ from v9's by 1.4 mm or less, so part of the step from 25% to 43% is run-to-run chance and the trend from v0 to v10 is the safer thing to show.
 
 The first full tower came in exploration, where each pick gets a random 10 mm added: v2 built one in 1 of 60 stack runs, in run `21c84187d57d48e1b4b930f435ff621c`, with 50 of 77 placed at level 0, 8 of 73 at level 1, 2 of 19 at level 2 and 1 of 2 at level 3.
 
@@ -38,7 +39,7 @@ On the full arm, run `3fa694ee` evaluated the network policy `v4` and version 0 
 
 On seed 11, which no policy trained on, run `30ce6114284f4e2bbb3a583843e41fd0` (20 cycles) put both networks at level 0 at 19/20 for `v4` and 20/20 for `v8`, against 3/38 for version 0. Only `v4` built a tower, 1 of 20, and the stack-rate intervals overlap completely.
 
-A network trained on the real arm's 1.3 mm look noise did not beat version 0. Run `a02f5989bc2e46d1af6309cc81c380e6` placed 179 of 300 test episodes against 271 of 300 for version 0, and failed its improvement check.
+A network trained on the real arm's 1.3 mm look noise did not beat version 0. Run `a02f5989bc2e46d1af6309cc81c380e6` placed 179 of 300 test episodes against 271 of 300 for version 0, and failed its improvement check. On the full arm with the same look noise, run `16f0c1db996544c1a58170e4c1297bf0` (seed 7, 30 cycles) built 22 of 30 towers for version 0 and 2 of 30 for that network.
 
 Two caveats apply.
 
@@ -76,10 +77,11 @@ The first attended stack on the real arm is #83, with policy `v0`. Calibration m
 
 The real arm runs `v0`, or a version trained only on real attempts, because the sim's camera errors of 5 to 12 mm are much larger than the real arm's 1 to 2 mm, so a sim-trained correction would push the cup away from the brick (#54).
 
-- TODO: steps placed and stack rate of the first attended stack after the grip fix.
-- Real `v0` so far, from #83 (03:20 to 03:57 UTC): 7 steps in 5 stack runs, 0 towers, with placed per level L0 1/5, L1 1/1 and L2 0/1.
-- TODO: the policy file behind the 04:13 UTC run, which built a tower in 1 stack run with 4 of 4 steps placed. #83 asks Alastair to confirm it, because main's `policies/v7.json` was trained on sim attempts only.
-- TODO: the first version trained on real attempts, and its stack rate against `v0`.
+- Real stack runs by version, from `report --from r2 --source robot` (#215): `v0` built 0 towers in 5 runs, with level 0 at 1/5 at the 5 mm grip press. `v7` built 1 tower in 2 runs. `v10` placed 45% of 20 steps, with level 3 at 0/3. `v12` placed 6 of 6 steps (level 0 2/2, level 1 2/2, level 2 1/1, level 3 1/1) and built 1 full tower in 2 runs.
+- The real arm also ran versions trained on sim attempts, so some real results are not `v0` results. One tower of 4 of 4 steps stood from 04:13 to 04:17 UTC (#83). TODO: which file built that tower, which #83 asks Alastair to confirm.
+- `v12` is the first version trained only on real attempts: 34 of them, with `trained_on` `r2:robot=34` (#198). Its pick correction for `khaki_tall_2x4` is (-3.29, -6.54) mm. A real attempt has no true pose, so a pick label is the correction of a placed attempt, and 8 of the 10 placed khaki picks ran `v7`, `v9` or `v10` with sim corrections of about (-4, -8.5) mm. So `v12` mostly plays those corrections back rather than measuring the real offset. Runs that alternate `v0` and `v12` give labels that measure it, and `v13` trains from them.
+- Placement misses on the real arm grow with the wrist turn: 3.7 mm rms for turns up to 15° and 12.1 mm rms near 90°. The place corrections were learned in WORLD coordinates, while a brick held off the cup's centre turns with the wrist, and the fix, which holds the correction in the brick's frame, is #207 (#83).
+- Across all real stack steps, a wrist turn of 45° or more placed 7 of 17, and a smaller turn placed 14 of 19. In the three level-3 drops of `v10` (bundles `3c557228`, `5014866f` and `e7b8caca`), the brick spun in the suction cup during the 90° turn and kept its heading instead of turning with the wrist (#83).
 
 ## What we fixed along the way
 

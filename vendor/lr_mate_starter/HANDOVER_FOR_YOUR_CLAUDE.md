@@ -189,7 +189,7 @@ python example_square.py
 ```python
 from robot_client import Robot, CUP_GRIP, CUP_LET_GO, CUP_OFF
 bot = Robot("127.0.0.1:8080")            # the real arm would be Robot("192.168.1.10"), Alastair only
-bot.move_to(-175, 300, 100)              # x, y, height above PR[21] -> "arrived" | "rejected" | "timeout"
+bot.move_to(-175, 300, 100)              # x, y, height above PR[21] -> "arrived" | "rejected:R10=9" | "rejected:readback R11" | "timeout"
 bot.move_to(-175, 300, 0, cup=CUP_GRIP)  # down, then grip
 bot.position()                           # {'x':..., 'y':..., 'z':..., 'w':..., 'p':..., 'r':...}
 bot.read_regs()                          # {10: 2.0, 11: -175.0, ...}
@@ -221,7 +221,7 @@ sim.state(); sim.registers(); sim.limits; sim.home(); sim.letGo(); sim.bump(); s
 Differences from the real contract, so nobody is caught out:
 
 - `sim.suction()` is its own call and switches straight away. On the real robot the cup value travels with a move and switches after the arm arrives.
-- A refused move throws an error in the simulator (the buttons catch it; in your own code use try/catch). The Python client returns "rejected" or "timeout" instead.
+- A refused move throws an error in the simulator (the buttons catch it; in your own code use try/catch). The Python client returns "rejected:R10=9", "rejected:readback" with the registers the controller ignored, or "timeout" instead.
 - For an out-of-reach target the simulator logs the MOTN-018 alarm and takes the request back by itself. Try `sim.move(-470, 760, 250, 0)`.
 - The job buttons look before they start, so a bump only causes a miss if it happens mid-job or in your own code.
 

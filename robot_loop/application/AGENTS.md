@@ -10,7 +10,7 @@ The use cases: the loops that drive a body and publish what happened. They reach
 - `plan.py` makes a `VisionModel` the task layer: `vla_order` reads the tower order from an instruction, and `vla_choice` gives `stack_run` the model's checked choice of each next brick.
 - `improve.py` runs the closed loop on any scene: each round explores, trains a candidate under a fresh version, evaluates both versions from the same prescribed scene per cycle, and keeps the better; every candidate is saved.
 - `train_bandit.py` trains a policy on one-step episodes, one batch at a time.
-- `publish.py` sends a bundle or a label to a sink, with its manifest last.
+- `publish.py` sends a bundle or a label to a sink, with its manifest last. Its fanout can keep local copies of the attempts for run assembly after the motion loop ends.
 
 ## Rules
 

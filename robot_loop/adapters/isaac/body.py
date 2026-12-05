@@ -26,7 +26,7 @@ from robot_loop.adapters.isaac.touch import (
 )
 from robot_loop.domain import camera
 from robot_loop.domain.model import Block, BlockKind, Target
-from robot_loop.domain.moves import CUP_GRIP
+from robot_loop.domain.moves import CUP_GRIP, seats
 from robot_loop.domain.stack import ON_SPOT_MM, kind_of
 
 NOISE_MODEL = Path("vendor/lr_mate_starter/event_2026-12-05/cell/noise_model.json")
@@ -93,8 +93,18 @@ def camera_error(rng: random.Random, path=NOISE_MODEL) -> tuple[float, float]:
     return round(size * math.cos(turn), 2), round(size * math.sin(turn), 2)
 
 
-def look_noise_mm(path=NOISE_MODEL) -> float:
-    return json.loads(Path(path).read_text())["cube_find"]["randomise"]["per_camera_xy_mm_sigma"]
+def look_noise_mm(path=NOISE_MODEL) -> tuple[float, float]:
+    """The look noise in x and y, in mm, of the starter kit's colour finder."""
+    sigma = json.loads(Path(path).read_text())["cube_find"]["randomise"]["per_camera_xy_mm_sigma"]
+    return sigma, sigma
+
+
+def real_camera(rng: random.Random, path=NOISE_MODEL) -> tuple[tuple[float, float], tuple[float, float]]:
+    """The real arm's camera error, drawn once per batch around its measured bias, and its look noise in x and y, in mm."""
+    real = json.loads(Path(path).read_text())["real_arm"]
+    bias, spread, look = real["camera_bias_mm"], real["camera_bias_sigma_mm"], real["look_noise_sigma_mm"]
+    error = tuple(round(bias[a] + rng.gauss(0, spread[a]), 2) for a in ("x", "y"))
+    return error, (look["x"], look["y"])
 
 
 class SimCell:
@@ -237,8 +247,8 @@ class SimBody:
         return [
             replace(
                 b,
-                x=round(b.x + ex + self.rng.gauss(0, self.noise_mm), 2),
-                y=round(b.y + ey + self.rng.gauss(0, self.noise_mm), 2),
+                x=round(b.x + ex + self.rng.gauss(0, self.noise_mm[0]), 2),
+                y=round(b.y + ey + self.rng.gauss(0, self.noise_mm[1]), 2),
             )
             for n, b in bricks.items()
             if not any(
@@ -477,12 +487,34 @@ class SimBody:
         ]
         return SHEET_Z + max([0.0, *tops])
 
+    def _support(self, name, x, y):
+        """The highest brick under (x, y), as (distance, centre x, centre y, body top above the sheet), or None on the sheet."""
+        held = self.sim.kinds[name]
+        found = []
+        for other in self.on_table:
+            if other == name:
+                continue
+            b = self.truth_of(other)
+            reach = (held.footprint[0] + self.sim.kinds[other].footprint[0]) / 2
+            dist = math.dist((x, y), (b.x, b.y))
+            if dist < reach:
+                found.append((b.top, dist, b.x, b.y))
+        if not found:
+            return None
+        top, dist, sx, sy = max(found)
+        return dist, sx, sy, top
+
     def _release(self):
-        """Lets the brick go 0.5 mm above whatever it would rest on, so gravity decides whether it seats."""
+        """Lets the brick go. Within the stud capture it seats, centred, on the brick below; further across that brick it rests on the studs."""
         name, self.held = self.held.name, None
         positions, orientations = self.sim.blocks[name].get_world_poses()
         x, y, z = self.sim.world_mm(positions.numpy()[0])
-        bottom = (x, y, max(z, self._floor(name, x, y) + 0.5))
+        support = self._support(name, x, y)
+        if support is not None and seats(support[0]):
+            _, sx, sy, top = support
+            bottom = (sx, sy, SHEET_Z + top)
+        else:
+            bottom = (x, y, max(z, self._floor(name, x, y) + 0.5))
         self.sim.blocks[name].set_world_poses(
             positions=[self.sim.stage_point(bottom).tolist()], orientations=[orientations.numpy()[0].tolist()]
         )
