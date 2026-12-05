@@ -155,32 +155,51 @@ def reset_run(
     label=lambda ep: ep,
     truth=lambda: None,
     seen: list[Block] | None = None,
+    record: list[stack.Step] = (),
 ) -> tuple[list[Episode], list[Block] | None]:
     """Moves each brick out of place, highest first, to a random clear place: the reset steps, each noted `note`, and the last look.
 
-    A step `check` refuses leaves its brick where it is for the next one; the last look is None after a failed move."""
-    steps, skip = [], 0
+    `record` is the tower the last stack run left, bottom up; its bricks the cameras miss come off first, top first and
+    blind, gripped where their step let them go, until one isn't placed. A step `check` refuses leaves its brick where
+    it is for the next one; the last look is None after a failed move."""
+    steps, skip, pending = [], 0, list(record)
     for _ in range(RESET_STEPS):
         if seen is None:
             seen = body.look()
-        step = reset.next_move(seen, tower, area, rng, skip)
-        if step is None:
-            break
-        height, others = stack.body_height(step.block.kind, tower.kinds), tuple(b for b in seen if b != step.block)
-        _, moves = planned(policy, step.block, step.target, 0.0, rng, height, step.level, others, "reset", tower.park, grip_press_of(body))
+        hidden = reset.unseen(pending, seen, tower.spot)
+        if hidden:
+            pending.remove(hidden[0])
+            step = reset.blind(hidden[0], seen, tower, area, rng)
+            if step is None:
+                say(f"  reset finds no clear place for the unseen {hidden[0].block.kind} at level {hidden[0].level}")
+                pending = []
+                continue
+            block = reset.uncorrected(step.block, policy.correction(step.block))
+        else:
+            pending = []
+            step = reset.next_move(seen, tower, area, rng, skip)
+            if step is None:
+                break
+            block = step.block
+        height = stack.body_height(step.block.kind, tower.kinds)
+        others = tuple(b for b in seen if b != step.block) + tuple(s.block for s in pending)
+        _, moves = planned(policy, block, step.target, 0.0, rng, height, step.level, others, "reset", tower.park, grip_press_of(body))
         stop = check(step, Correction(), moves)
         if stop:
             say(f"  reset leaves the {step.block.kind} at X {step.block.x:.0f} Y {step.block.y:.0f}: {stop}")
-            skip += 1
+            skip, pending = skip + (not hidden), []
             continue
         ep = attempt(
-            body, policy, step.block, step.target, source, rng=rng, truth=truth(), batch_id=batch_id,
+            body, policy, block, step.target, source, rng=rng, truth=truth(), batch_id=batch_id,
             height=height, others=others, level=step.level, task="reset", park=tower.park,
         )
-        ep = label(replace(ep, note=note))
+        ep = label(replace(ep, note=f"{note} blind" if hidden else note))
         publish(with_images(ep, body.images(), body.camera_setups()))
         steps.append(ep)
-        say(f"  reset {step.block.kind} from level {step.level} to X {step.target.x:.0f} Y {step.target.y:.0f}: {ep.outcome}")
+        say(f"  reset {'unseen ' if hidden else ''}{step.block.kind} from level {step.level} to X {step.target.x:.0f}"
+            f" Y {step.target.y:.0f}: {ep.outcome}")
+        if ep.outcome != "placed":
+            pending = []
         seen, skip = (None if ep.outcome == "move_failed" else [Block(**b) for b in ep.seen]), 0
     return steps, seen
 
@@ -206,17 +225,18 @@ def run_forever(
     """Resets the cell from whatever the cameras see, then runs a stack run, `cycles` times or until `stopped()`: the
     steps, and why the loop stopped early or ''.
 
-    Each reset draws its own seed from `rng` and notes it on its steps. The loop stops early when BAD_RESETS resets
+    Each reset draws its own seed from `rng` and notes it on its steps, and takes off first, blind, any brick the stack
+    run before it recorded on the stack spot that the cameras miss. The loop stops early when BAD_RESETS resets
     in a row leave a cell that a stack run can't start from."""
-    episodes, bad, done, seen = [], 0, 0, None
+    episodes, bad, done, seen, record = [], 0, 0, None, []
     while not stopped() and (cycles is None or done < cycles):
         seed = rng.randrange(2**32)
         say(f"\nReset, seed {seed}")
         steps, seen = reset_run(
             body, policy, tower, area, source, publish, random.Random(seed), f"reset seed {seed}", batch_id, say,
-            check=check, label=label, truth=truth, seen=seen,
+            check=check, label=label, truth=truth, seen=seen, record=record,
         )
-        episodes += steps
+        episodes, record = episodes + steps, []
         if seen is None:
             seen = body.look()
         if problems := cell.problems(seen, tower, "stack"):
@@ -233,7 +253,7 @@ def run_forever(
             body, policy, tower, "stack", (), source, publish, rng, explore_mm, batch_id, say,
             check=check, label=label, truth=truth, reseats=reseats, seen=seen,
         )
-        episodes += steps
+        episodes, record = episodes + steps, reset.stacked(steps, tower.kinds)
         done, seen = done + 1, None
         say(f"  Stack run {'built the tower' if not why else 'ended: ' + why}, tower {list(placed)}.")
     return episodes, ""

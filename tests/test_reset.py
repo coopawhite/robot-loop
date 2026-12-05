@@ -5,7 +5,8 @@ import pytest
 
 from robot_loop.adapters import block_file
 from robot_loop.domain import cell, reset, stack
-from robot_loop.domain.model import Block, Target
+from robot_loop.domain.model import Block, Correction, Episode, Target
+from robot_loop.domain.moves import CUP_LET_GO
 
 KINDS = block_file.load()
 SPOT = Target(-325.0, 333.0)
@@ -72,3 +73,36 @@ def test_next_move_records_the_level_it_takes_the_brick_from_and_skips_bricks_on
     assert (first.block.colour, first.level, first.target.surface) == ("yellow", 1, 0.0)
     assert reset.next_move(seen, TOWER, AREA, random.Random(3), skip=1).block.colour == "khaki"
     assert reset.next_move(seen, TOWER, AREA, random.Random(3), skip=2) is None
+
+
+
+def stack_ep(level, outcome, kind="khaki_tall_2x4", let_go=(-321.0, 335.0, 4.0)):
+    surface = stack.surface(stack.ORDER[:level], KINDS)
+    return Episode(
+        id=f"{level}{outcome}", source="robot", policy_version=10, time="", block=khaki(-60, 250),
+        target=Target(SPOT.x, SPOT.y, 0.0, surface), correction=Correction(), outcome=outcome, task="stack", level=level,
+        moves=[{"to": [let_go[0], let_go[1], 100.0, CUP_LET_GO, let_go[2]]}],
+    )
+
+
+def test_stacked_keeps_per_level_the_last_brick_left_on_the_spot_where_the_cup_let_it_go():
+    steps = [stack_ep(0, "placed"), stack_ep(1, "not_seated"), stack_ep(1, "not_seated", let_go=(-326.0, 332.0, -2.0)),
+             stack_ep(2, "dropped", "yellow_2x4")]
+    record = reset.stacked(steps, KINDS)
+    assert [(s.level, s.block.x, s.block.y, s.block.angle, s.block.top) for s in record] == [
+        (0, -321.0, 335.0, 4.0, 76.8), (1, -326.0, 332.0, -2.0, pytest.approx(76.8 * 2 + 6.8)),
+    ]
+
+
+@pytest.mark.parametrize("seen, levels", [
+    ([yellow(-60, 250)], [1, 0]),  # the cameras miss the whole tower
+    ([khaki(-323, 334, top=76.8)], [1]),  # they see level 0 only
+    ([khaki(-325, 333, top=153.6)], []),  # they see the top, seated rather than on its studs
+])
+def test_unseen_lists_the_recorded_bricks_above_the_highest_one_seen_top_first(seen, levels):
+    record = reset.stacked([stack_ep(0, "placed"), stack_ep(1, "not_seated")], KINDS)
+    assert [s.level for s in reset.unseen(record, seen, SPOT)] == levels
+
+
+def test_uncorrected_takes_the_pick_correction_back_off_the_block():
+    assert reset.uncorrected(khaki(-320, 330, angle=5.0), Correction(3.0, -2.0, 1.0)) == khaki(-323, 332, angle=4.0)

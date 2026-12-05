@@ -1134,3 +1134,35 @@ def test_forever_mode_waits_for_the_controller_and_stops_on_the_stop_file_while_
     )
     assert (why, [ep.task for ep in done]) == ("", tasks)
     assert slept == [robot_run.READY_POLL_S] * (stop_after or 3)
+
+
+class BlindToTheSpot(FakeArm):
+    """Cameras that miss every brick within 80 mm of the stack spot."""
+
+    def look(self):
+        return [b for b in self.body.look() if math.dist((b.x, b.y), (CAL.stack.x, CAL.stack.y)) >= stack.CLEAR_MM]
+
+
+def test_a_reset_takes_an_unseen_tower_down_blind_from_the_stack_runs_record(controller):
+    from robot_loop.application.stack_run import reset_run
+    from robot_loop.domain import cell as cells
+
+    arm = BlindToTheSpot(controller)
+    arm.world.blocks = [
+        Block("khaki", "khaki_tall_2x4", -325.0, 333.0, 0.0, 76.8),
+        Block("khaki", "khaki_tall_2x4", -325.0, 333.0, 0.0, 153.6),
+        Block("yellow", "yellow_2x4", -60.0, 250.0, 90.0, 38.4),
+        Block("yellow", "yellow_2x4", -60.0, 400.0, 0.0, 38.4),
+    ]
+    cell, area = forever_cell()
+    record = [
+        stack.Step(Block("khaki", "khaki_tall_2x4", -325.0, 333.0, 0.0, 76.8 * (n + 1)), CAL.stack, n) for n in (0, 1)
+    ]
+    steps, seen = reset_run(
+        arm, Policy(version=0), cell, area, "fake", lambda t: None, random.Random(5), "reset seed 5",
+        say=lambda _: None, record=record,
+    )
+    assert [(ep.level, ep.outcome, ep.note) for ep in steps] == [
+        (1, "placed", "reset seed 5 blind"), (0, "placed", "reset seed 5 blind"),
+    ]
+    assert cells.problems(seen, cell, "stack") == []

@@ -1,14 +1,23 @@
-"""The self-reset between stack runs: which brick moves next, top first, and a random clear place on the sheet for it."""
+"""The self-reset between stack runs: which brick moves next, top first, seen or only recorded, and a random clear place
+on the sheet for it."""
 
 import math
 import random
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 from robot_loop.domain.cell import inside
 from robot_loop.domain.judge import SEATED_MM
-from robot_loop.domain.model import Block, BlockKind, Target
-from robot_loop.domain.moves import wrist
-from robot_loop.domain.stack import CLEAR_MM, Step, Tower, body_height, kind_of, surface
+from robot_loop.domain.model import Block, BlockKind, Correction, Episode, Target
+from robot_loop.domain.moves import STUD_MM, wrist
+from robot_loop.domain.stack import (
+    CLEAR_MM,
+    Step,
+    Tower,
+    body_height,
+    kind_of,
+    let_go,
+    surface,
+)
 
 PLACE_MAX_Y_MM = 540.0  # the arm reliably picks and places bricks out to Y 540
 GAP_MM = 20.0  # the least room between the footprints of two bricks on the plate
@@ -109,3 +118,34 @@ def next_move(seen: list[Block], tower: Tower, area: Area, rng: random.Random, s
         if target is not None:
             return Step(block, target, level_of(block, tower))
     return None
+
+
+
+def stacked(steps: list[Episode], kinds: dict[str, BlockKind]) -> list[Step]:
+    """The bricks a stack run's own record left on the stack spot, bottom up: per level, the last step that placed a brick
+    or left it on its studs, where the cup let it go, with its top seated or on the studs."""
+    by_level = {}
+    for ep in steps:
+        if ep.task == "stack" and ep.outcome in ("placed", "not_seated"):
+            x, y, angle = let_go(ep.moves) or (ep.target.x, ep.target.y, ep.target.angle)
+            top = ep.target.surface + body_height(ep.block.kind, kinds) + (STUD_MM if ep.outcome == "not_seated" else 0.0)
+            by_level[ep.level] = Step(Block(ep.block.colour, ep.block.kind, x, y, angle, top), ep.target, ep.level)
+    return [by_level[n] for n in sorted(by_level)]
+
+
+def unseen(record: list[Step], seen: list[Block], spot: Target) -> list[Step]:
+    """The recorded tower bricks the cameras miss, top first: each one above the highest brick seen near the stack spot,
+    which the cameras report seated even when it rests on its studs."""
+    top = max((b.top for b in seen if math.dist((b.x, b.y), (spot.x, spot.y)) < CLEAR_MM), default=0.0)
+    return [s for s in reversed(record) if s.block.top > top + STUD_MM + SEATED_MM]
+
+
+def blind(step: Step, seen: list[Block], tower: Tower, area: Area, rng: random.Random) -> Step | None:
+    """A move that takes an unseen tower brick from where its step let it go to a random clear place, or None."""
+    target = place(step.block, seen, tower, area, rng)
+    return Step(step.block, target, step.level) if target else None
+
+
+def uncorrected(block: Block, pick: Correction) -> Block:
+    """The block moved back by the pick correction, so the cup grips where the block was let go, not where a camera saw it."""
+    return replace(block, x=block.x - pick.dx, y=block.y - pick.dy, angle=block.angle - pick.angle)
