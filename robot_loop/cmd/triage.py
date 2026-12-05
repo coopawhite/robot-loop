@@ -5,6 +5,8 @@ uv run python -m robot_loop.cmd.triage [--since TIME] [--model NAME] [--antioch-
 
 import argparse
 import json
+import shlex
+from dataclasses import replace
 from datetime import UTC, datetime
 from pathlib import Path
 
@@ -79,10 +81,10 @@ def write(folder: str, stamp: str, log: dict) -> Path:
 def ab(a, log: dict, top: dict, candidate: Path, version: int) -> None:
     """Runs both arms on the session, then opens a draft pull request or comments the negative result on #104."""
     sides = []
-    for policy in (log["base_policy"], str(candidate)):
+    for name, policy in ((log["base_policy"], log["base_policy"]), (str(candidate), candidate.read_text())):
         run_id = antioch.run(antioch.batch_command(a.antioch_session, policy, a.seed, a.attempts))
-        print(f"{policy}: run {run_id}")
-        sides.append(triage.arm(run_id, policy, antioch.results(run_id)))
+        print(f"{name}: run {run_id}")
+        sides.append(triage.arm(run_id, name, antioch.results(run_id)))
     base, change = sides
     table = triage.ab_table(base, change)
     win = triage.better(base, change)
@@ -92,11 +94,18 @@ def ab(a, log: dict, top: dict, candidate: Path, version: int) -> None:
     ab_text = f"A/B on `lrmate_batch`, task stack, seed {a.seed}, {a.attempts} stack runs a side, explore 0:\n\n{table}"
     body = f"{head}\n\n{triage.hypothesis_text(top)}\n\n{ab_text}"
     if win:
-        path = f"policies/v{version}.json"
-        message = f"Add policy v{version} from the triage loop: {top['title']}\n\n{head}"
+        final = triage.free_version(version, github.main_versions("policies"))
+        text = candidate.read_text()
+        if final != version:
+            text = to_json(replace(local.load_policy(candidate), version=final))
+            body += (f"\n\nThe proposal pinned v{version}, which main has taken since, so this publishes it as v{final}; "
+                     f"the A/B ran the same policy numbered v{version}.")
+        log["published_version"] = final
+        path = f"policies/v{final}.json"
+        message = f"Add policy v{final} from the triage loop: {top['title']}\n\n{head}"
         log["pr"] = github.draft_pr(
-            f"triage/{Path(candidate).stem}", {path: candidate.read_text()}, message,
-            f"feat(learn): policy v{version} from triage", f"Refs #{top['issue']}\n\n{body}", LABEL,
+            f"triage/{Path(candidate).stem}", {path: text}, message,
+            f"feat(learn): policy v{final} from triage", f"Refs #{top['issue']}\n\n{body}", LABEL,
         )
         print(f"opened {log['pr']}")
     else:
@@ -132,11 +141,12 @@ def main():
     if top is None:
         print("\nno policy-level fix to A/B test")
         return 0
-    version = local.next_version(a.policies)
     candidate = Path(a.policies) / "candidates" / f"triage-{stamp}.json"
+    if "version" not in log:
+        log["version"] = local.load_policy(candidate).version if candidate.exists() else local.next_version(a.policies)
     if not candidate.exists():
         base = local.load_policy(log["base_policy"])
-        new = triage.apply_fix(base, top["fix"], version, f"triage:{log['model']}")
+        new = triage.apply_fix(base, top["fix"], log["version"], f"triage:{log['model']}")
         candidate.parent.mkdir(parents=True, exist_ok=True)
         candidate.write_text(to_json(new))
     log["candidate"] = str(candidate)
@@ -144,11 +154,11 @@ def main():
         write(a.out, stamp, log)
         print(f"\nA/B for '{top['title']}': python -m robot_loop.cmd.triage --proposal {a.out}/{stamp}.json "
               f"--antioch-session SESSION_ID")
-        for policy in (log["base_policy"], candidate):
-            print("  " + " ".join(antioch.batch_command("SESSION_ID", str(policy), a.seed, a.attempts)))
+        for policy in (log["base_policy"], candidate.read_text()):
+            print("  " + shlex.join(antioch.batch_command("SESSION_ID", policy, a.seed, a.attempts)))
         return 0
     try:
-        ab(a, log, top, candidate, version)
+        ab(a, log, top, candidate, log["version"])
     finally:
         write(a.out, stamp, log)
     return 0

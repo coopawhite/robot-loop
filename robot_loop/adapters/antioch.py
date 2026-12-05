@@ -35,11 +35,10 @@ def keep_rows(folder: Path, runs: Path) -> list[Path]:
 
 
 def batch_command(session: str, policy: str, seed: int, attempts: int, timeout: str = "20m") -> list[str]:
-    """One lrmate_batch stack run on a warm session, with no exploration."""
-    sets = {"task": "stack", "attempts": attempts, "seed": seed, "explore_mm": 0, "policy": policy}
+    """One lrmate_batch stack run on a warm session, with no exploration; policy is a synced path or a policy's JSON."""
+    row = {"task": "stack", "attempts": attempts, "seed": seed, "explore_mm": 0, "policy": policy}
     return [
-        "uv", "run", "antioch", "scenario", "run", "lrmate_batch",
-        *(arg for k, v in sets.items() for arg in ("--set", f"{k}={v}")),
+        "uv", "run", "antioch", "scenario", "run", "lrmate_batch", "--rows", json.dumps(row),
         "--timeout", timeout, "--no-stream", "--session", session, "--detach", "--json",
     ]
 
