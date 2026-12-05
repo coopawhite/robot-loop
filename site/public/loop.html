@@ -238,10 +238,14 @@
     <text x="930" y="330" class="dim">median before calibration · replay after</text>
   </g>
   <g data-t style="--t:1.9s">
-    <text x="930" y="430" class="dim">REAL ARM · full towers</text>
-    <text x="930" y="500" class="title" style="font-size:52px">v0: 0 of 5</text>
-    <text x="930" y="565" class="title orange" style="font-size:52px">v12: 3 of 8</text>
-    <text x="930" y="605" class="dim">v12 is trained on real attempts · every attempt is a row in robot.episodes</text>
+    <text x="930" y="420" class="dim">REAL ARM · full towers</text>
+    <text x="930" y="480" class="title" style="font-size:44px">v0: 0 of 5 runs</text>
+    <text x="930" y="545" class="title orange" style="font-size:56px">v16: 11 of 26 runs</text>
+    <text x="930" y="585" class="dim">v16 places level 2 in 12 of 13 tries, level 3 in 11 of 13</text>
+  </g>
+  <g data-t style="--t:2.2s">
+    <text x="930" y="660" class="big">3,674 sim attempts in 33 batches</text>
+    <text x="930" y="694" class="big">229 real attempts in 48 runs</text>
   </g>
   <text x="90" y="830" class="cap" data-t style="--t:2.4s">Same loop, same code: the sim learns fast, and the real arm learns from its own attempts.</text>
 </svg>
@@ -269,7 +273,7 @@
     <circle cx="1300" cy="400" r="12" class="orange"/>
     <text x="1180" y="360" class="big orange">3 · real only</text>
     <text x="1180" y="460">learns the real arm's own offset</text>
-    <text x="1180" y="488">from its own labelled attempts</text>
+    <text x="1180" y="488">v16 builds 11 towers in 26 runs</text>
   </g>
   <g data-t style="--t:2.1s">
     <rect x="150" y="580" width="1300" height="150" rx="10" class="box"/>
@@ -279,6 +283,17 @@
   </g>
   <text x="90" y="830" class="cap" data-t style="--t:2.6s">Measure the cell first, then learn from your own attempts, and let the data say when a fix doesn't hold.</text>
 </svg>
+</section>
+
+<!-- 8. Live -->
+<section class="scene live">
+  <div style="position:absolute;inset:0;padding:5% 6%;display:flex;flex-direction:column;gap:2.2%">
+    <div style="font:14px var(--mono);letter-spacing:.14em;color:var(--accent)">LIVE</div>
+    <div style="font:650 44px var(--sans);color:var(--bright)">The arm, running now</div>
+    <iframe title="Live stream of the robot arm" style="flex:1;width:100%;border:1px solid var(--line);border-radius:10px;background:#000"
+      src="https://player.twitch.tv/?channel=youngman12031&parent=robot-loop-plan.cooperjwhite0.workers.dev&parent=localhost&parent=127.0.0.1&muted=true"
+      allowfullscreen></iframe>
+  </div>
 </section>
 
 </div>
