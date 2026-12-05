@@ -74,7 +74,12 @@ class Arm:
         end = (t @ self.tip)[:3, 3]
         j = np.zeros((6, 6))
         for i, (o, z) in enumerate(zip(origins, axes)):
-            j[:3, i] = np.cross(z, end - o)
+            r = end - o
+            j[:3, i] = (
+                z[1] * r[2] - z[2] * r[1],
+                z[2] * r[0] - z[0] * r[2],
+                z[0] * r[1] - z[1] * r[0],
+            )
             j[3:, i] = z
         return j
 

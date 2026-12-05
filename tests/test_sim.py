@@ -57,6 +57,15 @@ def test_ik_points_the_cup_down_at_the_target(arm, home):
     assert np.allclose(t[:3, 2], [0, 0, -1], atol=1e-4)
 
 
+def test_jacobian_matches_how_the_cup_tip_moves(arm, home):
+    h = 1e-7
+    moved = [
+        (arm.fk(home + h * np.eye(6)[i])[:3, 3] - arm.fk(home)[:3, 3]) / h
+        for i in range(6)
+    ]
+    assert np.allclose(arm.jacobian(home)[:3], np.column_stack(moved), atol=1e-5)
+
+
 def test_a_square_is_reachable_and_an_outside_target_is_not(arm, home):
     corners = [
         lip_world(x, y, 100.0)
