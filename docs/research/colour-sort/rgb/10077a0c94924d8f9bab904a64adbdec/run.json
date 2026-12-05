@@ -1,0 +1,2619 @@
+{
+  "run_id": "10077a0c94924d8f9bab904a64adbdec",
+  "url": "https://console.antioch.com/scenarios/10077a0c94924d8f9bab904a64adbdec?org_id=org_HnzN6KJUhcYpReO2",
+  "scenario": "lrmate_sorting_rgb",
+  "revision_id": "rev-c0fa854ff12552600a0318ec4ce36ca646c18497a0b8fa8b6f48ed72cc5aea16",
+  "source_bundle_id": "src-a61a60fb56771460e48554aa2bfa7e3a78b206a6a632e5be5e490e90ed96c8e0",
+  "outcome": "passed",
+  "results": {
+    "checks": [
+      {
+        "detail": "",
+        "passed": true,
+        "criterion": "replay-before cam_a RGB"
+      },
+      {
+        "detail": "",
+        "passed": true,
+        "criterion": "replay-before cam_b RGB"
+      },
+      {
+        "detail": "",
+        "passed": true,
+        "criterion": "replay-final cam_a RGB"
+      },
+      {
+        "detail": "",
+        "passed": true,
+        "criterion": "replay-final cam_b RGB"
+      },
+      {
+        "detail": "",
+        "passed": true,
+        "criterion": "fresh-v0-before cam_a RGB"
+      },
+      {
+        "detail": "",
+        "passed": true,
+        "criterion": "fresh-v0-before cam_b RGB"
+      },
+      {
+        "detail": "",
+        "passed": true,
+        "criterion": "fresh-v0-final cam_a RGB"
+      },
+      {
+        "detail": "",
+        "passed": true,
+        "criterion": "fresh-v0-final cam_b RGB"
+      },
+      {
+        "detail": "",
+        "passed": true,
+        "criterion": "fresh-experimental-before cam_a RGB"
+      },
+      {
+        "detail": "",
+        "passed": true,
+        "criterion": "fresh-experimental-before cam_b RGB"
+      },
+      {
+        "detail": "",
+        "passed": true,
+        "criterion": "fresh-experimental-final cam_a RGB"
+      },
+      {
+        "detail": "",
+        "passed": true,
+        "criterion": "fresh-experimental-final cam_b RGB"
+      }
+    ],
+    "fresh-v0": {
+      "final": {
+        "yellow_2x4_1": {
+          "x": -65.96,
+          "y": 191.04,
+          "top": 33.4,
+          "kind": "yellow_2x4",
+          "angle": 0.0,
+          "colour": "yellow"
+        },
+        "yellow_2x4_2": {
+          "x": -316.68,
+          "y": 195.1,
+          "top": 33.4,
+          "kind": "yellow_2x4",
+          "angle": 0.0,
+          "colour": "yellow"
+        },
+        "khaki_tall_2x4_1": {
+          "x": -337.03,
+          "y": 320.59,
+          "top": 76.8,
+          "kind": "khaki_tall_2x4",
+          "angle": 0.0,
+          "colour": "khaki"
+        },
+        "khaki_tall_2x4_2": {
+          "x": -72.49,
+          "y": 473.09,
+          "top": 76.8,
+          "kind": "khaki_tall_2x4",
+          "angle": 0.0,
+          "colour": "khaki"
+        }
+      },
+      "steps": [
+        {
+          "kind": "yellow_2x4",
+          "moves": [
+            {
+              "to": [
+                -58.53,
+                199.24,
+                135.2,
+                0,
+                0.0
+              ],
+              "state": {
+                "tool": {
+                  "p": 0.0,
+                  "r": 0.0,
+                  "w": 180.0,
+                  "x": -58.53,
+                  "y": 199.24,
+                  "z": -189.8
+                },
+                "joints": {
+                  "name": [
+                    "joint_1",
+                    "joint_2",
+                    "joint_3",
+                    "joint_4",
+                    "joint_5",
+                    "joint_6"
+                  ],
+                  "position": [
+                    1.85652,
+                    -0.6607,
+                    -1.27582,
+                    0.0,
+                    -0.95567,
+                    -1.85652
+                  ]
+                },
+                "holding": false
+              },
+              "answer": "arrived",
+              "done_at": 1796449111252631,
+              "sent_at": 1796449110675338
+            },
+            {
+              "to": [
+                -58.53,
+                199.24,
+                78.4,
+                0,
+                0.0
+              ],
+              "state": {
+                "tool": {
+                  "p": 0.0,
+                  "r": 0.0,
+                  "w": 180.0,
+                  "x": -58.53,
+                  "y": 199.24,
+                  "z": -246.6
+                },
+                "joints": {
+                  "name": [
+                    "joint_1",
+                    "joint_2",
+                    "joint_3",
+                    "joint_4",
+                    "joint_5",
+                    "joint_6"
+                  ],
+                  "position": [
+                    1.85652,
+                    -0.47598,
+                    -1.36744,
+                    0.0,
+                    -0.67934,
+                    -1.85652
+                  ]
+                },
+                "holding": false
+              },
+              "answer": "arrived",
+              "done_at": 1796449111726902,
+              "sent_at": 1796449111252687
+            },
+            {
+              "to": [
+                -58.53,
+                199.24,
+                28.4,
+                1,
+                0.0
+              ],
+              "state": {
+                "tool": {
+                  "p": 0.0,
+                  "r": 0.0,
+                  "w": 180.0,
+                  "x": -58.53,
+                  "y": 199.24,
+                  "z": -296.6
+                },
+                "joints": {
+                  "name": [
+                    "joint_1",
+                    "joint_2",
+                    "joint_3",
+                    "joint_4",
+                    "joint_5",
+                    "joint_6"
+                  ],
+                  "position": [
+                    1.85652,
+                    -0.2029,
+                    -1.4175,
+                    0.0,
+                    -0.35619,
+                    -1.85652
+                  ]
+                },
+                "holding": false
+              },
+              "answer": "arrived",
+              "done_at": 1796449112194847,
+              "sent_at": 1796449111726950
+            },
+            {
+              "to": [
+                -58.53,
+                199.24,
+                135.2,
+                1,
+                0.0
+              ],
+              "state": {
+                "tool": {
+                  "p": 0.0,
+                  "r": 0.0,
+                  "w": 180.0,
+                  "x": -58.53,
+                  "y": 199.24,
+                  "z": -189.8
+                },
+                "joints": {
+                  "name": [
+                    "joint_1",
+                    "joint_2",
+                    "joint_3",
+                    "joint_4",
+                    "joint_5",
+                    "joint_6"
+                  ],
+                  "position": [
+                    1.85652,
+                    -0.66072,
+                    -1.27584,
+                    0.0,
+                    -0.95568,
+                    -1.85652
+                  ]
+                },
+                "holding": false
+              },
+              "answer": "arrived",
+              "done_at": 1796449112688945,
+              "sent_at": 1796449112194875
+            },
+            {
+              "to": [
+                -325.0,
+                480.0,
+                135.2,
+                1,
+                0.0
+              ],
+              "state": {
+                "tool": {
+                  "p": 0.0,
+                  "r": 0.0,
+                  "w": 180.0,
+                  "x": -325.0,
+                  "y": 480.0,
+                  "z": -189.8
+                },
+                "joints": {
+                  "name": [
+                    "joint_1",
+                    "joint_2",
+                    "joint_3",
+                    "joint_4",
+                    "joint_5",
+                    "joint_6"
+                  ],
+                  "position": [
+                    2.16598,
+                    0.3999,
+                    -0.35971,
+                    0.0,
+                    -0.81118,
+                    -2.16598
+                  ]
+                },
+                "holding": false
+              },
+              "answer": "arrived",
+              "done_at": 1796449112981735,
+              "sent_at": 1796449112688973
+            },
+            {
+              "to": [
+                -325.0,
+                480.0,
+                33.4,
+                2,
+                0.0
+              ],
+              "state": {
+                "tool": {
+                  "p": 0.0,
+                  "r": 0.0,
+                  "w": 180.0,
+                  "x": -325.0,
+                  "y": 480.0,
+                  "z": -291.6
+                },
+                "joints": {
+                  "name": [
+                    "joint_1",
+                    "joint_2",
+                    "joint_3",
+                    "joint_4",
+                    "joint_5",
+                    "joint_6"
+                  ],
+                  "position": [
+                    2.16598,
+                    0.56549,
+                    -0.4156,
+                    0.0,
+                    -0.5897,
+                    -2.16597
+                  ]
+                },
+                "holding": false
+              },
+              "answer": "arrived",
+              "done_at": 1796449113145165,
+              "sent_at": 1796449112981769
+            },
+            {
+              "to": [
+                -325.0,
+                480.0,
+                135.2,
+                0,
+                0.0
+              ],
+              "state": {
+                "tool": {
+                  "p": 0.0,
+                  "r": 0.0,
+                  "w": 180.0,
+                  "x": -325.0,
+                  "y": 480.0,
+                  "z": -189.8
+                },
+                "joints": {
+                  "name": [
+                    "joint_1",
+                    "joint_2",
+                    "joint_3",
+                    "joint_4",
+                    "joint_5",
+                    "joint_6"
+                  ],
+                  "position": [
+                    2.16598,
+                    0.3999,
+                    -0.35971,
+                    0.0,
+                    -0.81119,
+                    -2.16598
+                  ]
+                },
+                "holding": false
+              },
+              "answer": "arrived",
+              "done_at": 1796449113401336,
+              "sent_at": 1796449113145208
+            }
+          ],
+          "target": [
+            -325,
+            480.0
+          ],
+          "outcome": "not_lifted"
+        },
+        {
+          "kind": "yellow_2x4",
+          "moves": [
+            {
+              "to": [
+                -311.69,
+                204.92,
+                135.2,
+                0,
+                0.0
+              ],
+              "state": {
+                "tool": {
+                  "p": 0.0,
+                  "r": 0.0,
+                  "w": 180.0,
+                  "x": -311.69,
+                  "y": 204.92,
+                  "z": -189.8
+                },
+                "joints": {
+                  "name": [
+                    "joint_1",
+                    "joint_2",
+                    "joint_3",
+                    "joint_4",
+                    "joint_5",
+                    "joint_6"
+                  ],
+                  "position": [
+                    2.55998,
+                    -0.07248,
+                    -0.92231,
+                    0.0,
+                    -0.72097,
+                    -2.55998
+                  ]
+                },
+                "holding": false
+              },
+              "answer": "arrived",
+              "done_at": 1796449113741471,
+              "sent_at": 1796449113537867
+            },
+            {
+              "to": [
+                -311.69,
+                204.92,
+                78.4,
+                0,
+                0.0
+              ],
+              "state": {
+                "tool": {
+                  "p": 0.0,
+                  "r": 0.0,
+                  "w": 180.0,
+                  "x": -311.69,
+                  "y": 204.92,
+                  "z": -246.6
+                },
+                "joints": {
+                  "name": [
+                    "joint_1",
+                    "joint_2",
+                    "joint_3",
+                    "joint_4",
+                    "joint_5",
+                    "joint_6"
+                  ],
+                  "position": [
+                    2.56,
+                    0.06412,
+                    -0.9754,
+                    0.0,
+                    -0.53127,
+                    -2.56
+                  ]
+                },
+                "holding": false
+              },
+              "answer": "arrived",
+              "done_at": 1796449113918884,
+              "sent_at": 1796449113741508
+            },
+            {
+              "to": [
+                -311.69,
+                204.92,
+                28.4,
+                1,
+                0.0
+              ],
+              "state": {
+                "tool": {
+                  "p": 0.0,
+                  "r": 0.0,
+                  "w": 180.0,
+                  "x": -311.69,
+                  "y": 204.92,
+                  "z": -296.6
+                },
+                "joints": {
+                  "name": [
+                    "joint_1",
+                    "joint_2",
+                    "joint_3",
+                    "joint_4",
+                    "joint_5",
+                    "joint_6"
+                  ],
+                  "position": [
+                    2.56,
+                    0.21072,
+                    -1.00086,
+                    0.0,
+                    -0.35922,
+                    -2.56
+                  ]
+                },
+                "holding": false
+              },
+              "answer": "arrived",
+              "done_at": 1796449114048611,
+              "sent_at": 1796449113918924
+            },
+            {
+              "to": [
+                -311.69,
+                204.92,
+                135.2,
+                1,
+                0.0
+              ],
+              "state": {
+                "tool": {
+                  "p": 0.0,
+                  "r": 0.0,
+                  "w": 180.0,
+                  "x": -311.69,
+                  "y": 204.92,
+                  "z": -189.8
+                },
+                "joints": {
+                  "name": [
+                    "joint_1",
+                    "joint_2",
+                    "joint_3",
+                    "joint_4",
+                    "joint_5",
+                    "joint_6"
+                  ],
+                  "position": [
+                    2.56,
+                    -0.0725,
+                    -0.92232,
+                    0.0,
+                    -0.72097,
+                    -2.56
+                  ]
+                },
+                "holding": false
+              },
+              "answer": "arrived",
+              "done_at": 1796449114258519,
+              "sent_at": 1796449114048639
+            },
+            {
+              "to": [
+                -325.0,
+                590.0,
+                135.2,
+                1,
+                0.0
+              ],
+              "state": {
+                "tool": {
+                  "p": 0.0,
+                  "r": 0.0,
+                  "w": 180.0,
+                  "x": -325.0,
+                  "y": 590.0,
+                  "z": -189.8
+                },
+                "joints": {
+                  "name": [
+                    "joint_1",
+                    "joint_2",
+                    "joint_3",
+                    "joint_4",
+                    "joint_5",
+                    "joint_6"
+                  ],
+                  "position": [
+                    2.07429,
+                    0.60353,
+                    -0.04764,
+                    0.0,
+                    -0.91963,
+                    -2.07429
+                  ]
+                },
+                "holding": false
+              },
+              "answer": "arrived",
+              "done_at": 1796449114534796,
+              "sent_at": 1796449114258547
+            },
+            {
+              "to": [
+                -325.0,
+                590.0,
+                33.4,
+                2,
+                0.0
+              ],
+              "state": {
+                "tool": {
+                  "p": 0.0,
+                  "r": 0.0,
+                  "w": 180.0,
+                  "x": -325.0,
+                  "y": 590.0,
+                  "z": -291.6
+                },
+                "joints": {
+                  "name": [
+                    "joint_1",
+                    "joint_2",
+                    "joint_3",
+                    "joint_4",
+                    "joint_5",
+                    "joint_6"
+                  ],
+                  "position": [
+                    2.07429,
+                    0.74099,
+                    -0.10264,
+                    0.0,
+                    -0.72717,
+                    -2.07429
+                  ]
+                },
+                "holding": false
+              },
+              "answer": "arrived",
+              "done_at": 1796449114635897,
+              "sent_at": 1796449114534826
+            },
+            {
+              "to": [
+                -325.0,
+                590.0,
+                135.2,
+                0,
+                0.0
+              ],
+              "state": {
+                "tool": {
+                  "p": 0.0,
+                  "r": 0.0,
+                  "w": 180.0,
+                  "x": -325.0,
+                  "y": 590.0,
+                  "z": -189.8
+                },
+                "joints": {
+                  "name": [
+                    "joint_1",
+                    "joint_2",
+                    "joint_3",
+                    "joint_4",
+                    "joint_5",
+                    "joint_6"
+                  ],
+                  "position": [
+                    2.07429,
+                    0.60353,
+                    -0.04763,
+                    0.0,
+                    -0.91963,
+                    -2.07429
+                  ]
+                },
+                "holding": false
+              },
+              "answer": "arrived",
+              "done_at": 1796449114759014,
+              "sent_at": 1796449114635932
+            }
+          ],
+          "target": [
+            -325,
+            590.0
+          ],
+          "outcome": "not_lifted"
+        },
+        {
+          "kind": "khaki_tall_2x4",
+          "moves": [
+            {
+              "to": [
+                -43.02,
+                319.8,
+                178.6,
+                0,
+                0.0
+              ],
+              "state": {
+                "tool": {
+                  "p": 0.0,
+                  "r": 0.0,
+                  "w": 180.0,
+                  "x": -43.02,
+                  "y": 319.8,
+                  "z": -146.4
+                },
+                "joints": {
+                  "name": [
+                    "joint_1",
+                    "joint_2",
+                    "joint_3",
+                    "joint_4",
+                    "joint_5",
+                    "joint_6"
+                  ],
+                  "position": [
+                    1.70452,
+                    -0.30235,
+                    -0.97822,
+                    0.0,
+                    -0.89493,
+                    -1.70452
+                  ]
+                },
+                "holding": false
+              },
+              "answer": "arrived",
+              "done_at": 1796449115188504,
+              "sent_at": 1796449114895995
+            },
+            {
+              "to": [
+                -43.02,
+                319.8,
+                121.8,
+                0,
+                0.0
+              ],
+              "state": {
+                "tool": {
+                  "p": 0.0,
+                  "r": 0.0,
+                  "w": 180.0,
+                  "x": -43.02,
+                  "y": 319.8,
+                  "z": -203.2
+                },
+                "joints": {
+                  "name": [
+                    "joint_1",
+                    "joint_2",
+                    "joint_3",
+                    "joint_4",
+                    "joint_5",
+                    "joint_6"
+                  ],
+                  "position": [
+                    1.70451,
+                    -0.18366,
+                    -1.05732,
+                    0.0,
+                    -0.69713,
+                    -1.70451
+                  ]
+                },
+                "holding": false
+              },
+              "answer": "arrived",
+              "done_at": 1796449115273703,
+              "sent_at": 1796449115188541
+            },
+            {
+              "to": [
+                -43.02,
+                319.8,
+                71.8,
+                1,
+                0.0
+              ],
+              "state": {
+                "tool": {
+                  "p": 0.0,
+                  "r": 0.0,
+                  "w": 180.0,
+                  "x": -43.02,
+                  "y": 319.8,
+                  "z": -253.2
+                },
+                "joints": {
+                  "name": [
+                    "joint_1",
+                    "joint_2",
+                    "joint_3",
+                    "joint_4",
+                    "joint_5",
+                    "joint_6"
+                  ],
+                  "position": [
+                    1.70451,
+                    -0.04065,
+                    -1.10664,
+                    0.0,
+                    -0.50481,
+                    -1.70451
+                  ]
+                },
+                "holding": true
+              },
+              "answer": "arrived",
+              "done_at": 1796449115397818,
+              "sent_at": 1796449115273739
+            },
+            {
+              "to": [
+                -43.02,
+                319.8,
+                178.6,
+                1,
+                0.0
+              ],
+              "state": {
+                "tool": {
+                  "p": 0.0,
+                  "r": 0.0,
+                  "w": 180.0,
+                  "x": -43.02,
+                  "y": 319.8,
+                  "z": -146.4
+                },
+                "joints": {
+                  "name": [
+                    "joint_1",
+                    "joint_2",
+                    "joint_3",
+                    "joint_4",
+                    "joint_5",
+                    "joint_6"
+                  ],
+                  "position": [
+                    1.70451,
+                    -0.30237,
+                    -0.97823,
+                    0.0,
+                    -0.89493,
+                    -1.70451
+                  ]
+                },
+                "holding": true
+              },
+              "answer": "arrived",
+              "done_at": 1796449115578136,
+              "sent_at": 1796449115397851
+            },
+            {
+              "to": [
+                -65.0,
+                480.0,
+                178.6,
+                1,
+                0.0
+              ],
+              "state": {
+                "tool": {
+                  "p": 0.0,
+                  "r": 0.0,
+                  "w": 180.0,
+                  "x": -65.0,
+                  "y": 480.0,
+                  "z": -146.4
+                },
+                "joints": {
+                  "name": [
+                    "joint_1",
+                    "joint_2",
+                    "joint_3",
+                    "joint_4",
+                    "joint_5",
+                    "joint_6"
+                  ],
+                  "position": [
+                    1.70539,
+                    0.12791,
+                    -0.589,
+                    0.0,
+                    -0.85389,
+                    -1.70539
+                  ]
+                },
+                "holding": true
+              },
+              "answer": "arrived",
+              "done_at": 1796449115805530,
+              "sent_at": 1796449115578175
+            },
+            {
+              "to": [
+                -65.0,
+                480.0,
+                76.8,
+                2,
+                0.0
+              ],
+              "state": {
+                "tool": {
+                  "p": 0.0,
+                  "r": 0.0,
+                  "w": 180.0,
+                  "x": -65.0,
+                  "y": 480.0,
+                  "z": -248.2
+                },
+                "joints": {
+                  "name": [
+                    "joint_1",
+                    "joint_2",
+                    "joint_3",
+                    "joint_4",
+                    "joint_5",
+                    "joint_6"
+                  ],
+                  "position": [
+                    1.70539,
+                    0.30369,
+                    -0.67935,
+                    0.0,
+                    -0.58776,
+                    -1.70539
+                  ]
+                },
+                "holding": false
+              },
+              "answer": "arrived",
+              "done_at": 1796449116158977,
+              "sent_at": 1796449115805562
+            },
+            {
+              "to": [
+                -65.0,
+                480.0,
+                178.6,
+                0,
+                0.0
+              ],
+              "state": {
+                "tool": {
+                  "p": 0.0,
+                  "r": 0.0,
+                  "w": 180.0,
+                  "x": -65.0,
+                  "y": 480.0,
+                  "z": -146.4
+                },
+                "joints": {
+                  "name": [
+                    "joint_1",
+                    "joint_2",
+                    "joint_3",
+                    "joint_4",
+                    "joint_5",
+                    "joint_6"
+                  ],
+                  "position": [
+                    1.70539,
+                    0.12789,
+                    -0.589,
+                    0.0,
+                    -0.8539,
+                    -1.70539
+                  ]
+                },
+                "holding": false
+              },
+              "answer": "arrived",
+              "done_at": 1796449116248582,
+              "sent_at": 1796449116159055
+            }
+          ],
+          "target": [
+            -65,
+            480.0
+          ],
+          "outcome": "placed"
+        },
+        {
+          "kind": "khaki_tall_2x4",
+          "moves": [
+            {
+              "to": [
+                -327.11,
+                327.05,
+                178.6,
+                0,
+                0.0
+              ],
+              "state": {
+                "tool": {
+                  "p": 0.0,
+                  "r": 0.0,
+                  "w": 180.0,
+                  "x": -327.11,
+                  "y": 327.05,
+                  "z": -146.4
+                },
+                "joints": {
+                  "name": [
+                    "joint_1",
+                    "joint_2",
+                    "joint_3",
+                    "joint_4",
+                    "joint_5",
+                    "joint_6"
+                  ],
+                  "position": [
+                    2.35629,
+                    0.07622,
+                    -0.64656,
+                    0.0,
+                    -0.84802,
+                    -2.35628
+                  ]
+                },
+                "holding": false
+              },
+              "answer": "arrived",
+              "done_at": 1796449116600237,
+              "sent_at": 1796449116384200
+            },
+            {
+              "to": [
+                -327.11,
+                327.05,
+                121.8,
+                0,
+                0.0
+              ],
+              "state": {
+                "tool": {
+                  "p": 0.0,
+                  "r": 0.0,
+                  "w": 180.0,
+                  "x": -327.11,
+                  "y": 327.05,
+                  "z": -203.2
+                },
+                "joints": {
+                  "name": [
+                    "joint_1",
+                    "joint_2",
+                    "joint_3",
+                    "joint_4",
+                    "joint_5",
+                    "joint_6"
+                  ],
+                  "position": [
+                    2.35629,
+                    0.16989,
+                    -0.70679,
+                    0.0,
+                    -0.69412,
+                    -2.35629
+                  ]
+                },
+                "holding": false
+              },
+              "answer": "arrived",
+              "done_at": 1796449116704322,
+              "sent_at": 1796449116600271
+            },
+            {
+              "to": [
+                -327.11,
+                327.05,
+                71.8,
+                1,
+                0.0
+              ],
+              "state": {
+                "tool": {
+                  "p": 0.0,
+                  "r": 0.0,
+                  "w": 180.0,
+                  "x": -327.11,
+                  "y": 327.05,
+                  "z": -253.2
+                },
+                "joints": {
+                  "name": [
+                    "joint_1",
+                    "joint_2",
+                    "joint_3",
+                    "joint_4",
+                    "joint_5",
+                    "joint_6"
+                  ],
+                  "position": [
+                    2.35629,
+                    0.271,
+                    -0.74257,
+                    0.0,
+                    -0.55723,
+                    -2.35629
+                  ]
+                },
+                "holding": false
+              },
+              "answer": "arrived",
+              "done_at": 1796449116765009,
+              "sent_at": 1796449116704360
+            },
+            {
+              "to": [
+                -327.11,
+                327.05,
+                178.6,
+                1,
+                0.0
+              ],
+              "state": {
+                "tool": {
+                  "p": 0.0,
+                  "r": 0.0,
+                  "w": 180.0,
+                  "x": -327.11,
+                  "y": 327.05,
+                  "z": -146.4
+                },
+                "joints": {
+                  "name": [
+                    "joint_1",
+                    "joint_2",
+                    "joint_3",
+                    "joint_4",
+                    "joint_5",
+                    "joint_6"
+                  ],
+                  "position": [
+                    2.35629,
+                    0.07622,
+                    -0.64656,
+                    0.0,
+                    -0.84801,
+                    -2.35629
+                  ]
+                },
+                "holding": false
+              },
+              "answer": "arrived",
+              "done_at": 1796449116884500,
+              "sent_at": 1796449116765040
+            },
+            {
+              "to": [
+                -65.0,
+                590.0,
+                178.6,
+                1,
+                0.0
+              ],
+              "state": {
+                "tool": {
+                  "p": 0.0,
+                  "r": 0.0,
+                  "w": 180.0,
+                  "x": -65.0,
+                  "y": 590.0,
+                  "z": -146.4
+                },
+                "joints": {
+                  "name": [
+                    "joint_1",
+                    "joint_2",
+                    "joint_3",
+                    "joint_4",
+                    "joint_5",
+                    "joint_6"
+                  ],
+                  "position": [
+                    1.68052,
+                    0.3755,
+                    -0.27404,
+                    0.0,
+                    -0.92125,
+                    -1.68052
+                  ]
+                },
+                "holding": false
+              },
+              "answer": "arrived",
+              "done_at": 1796449117145785,
+              "sent_at": 1796449116884536
+            },
+            {
+              "to": [
+                -65.0,
+                590.0,
+                76.8,
+                2,
+                0.0
+              ],
+              "state": {
+                "tool": {
+                  "p": 0.0,
+                  "r": 0.0,
+                  "w": 180.0,
+                  "x": -65.0,
+                  "y": 590.0,
+                  "z": -248.2
+                },
+                "joints": {
+                  "name": [
+                    "joint_1",
+                    "joint_2",
+                    "joint_3",
+                    "joint_4",
+                    "joint_5",
+                    "joint_6"
+                  ],
+                  "position": [
+                    1.68052,
+                    0.51635,
+                    -0.35599,
+                    0.0,
+                    -0.69845,
+                    -1.68052
+                  ]
+                },
+                "holding": false
+              },
+              "answer": "arrived",
+              "done_at": 1796449117234471,
+              "sent_at": 1796449117145812
+            },
+            {
+              "to": [
+                -65.0,
+                590.0,
+                178.6,
+                0,
+                0.0
+              ],
+              "state": {
+                "tool": {
+                  "p": 0.0,
+                  "r": 0.0,
+                  "w": 180.0,
+                  "x": -65.0,
+                  "y": 590.0,
+                  "z": -146.4
+                },
+                "joints": {
+                  "name": [
+                    "joint_1",
+                    "joint_2",
+                    "joint_3",
+                    "joint_4",
+                    "joint_5",
+                    "joint_6"
+                  ],
+                  "position": [
+                    1.68052,
+                    0.3755,
+                    -0.27404,
+                    0.0,
+                    -0.92126,
+                    -1.68052
+                  ]
+                },
+                "holding": false
+              },
+              "answer": "arrived",
+              "done_at": 1796449117366550,
+              "sent_at": 1796449117234506
+            }
+          ],
+          "target": [
+            -65,
+            590.0
+          ],
+          "outcome": "not_lifted"
+        }
+      ],
+      "released": true,
+      "truth_verdict": "outside_zone",
+      "observed_verdict": "outside_zone"
+    },
+    "layout_seed": 1000,
+    "replay-park": "arrived",
+    "fixture_revision": "38e8535428f7d76a6df50d3d2aadc050582aeabf",
+    "fresh-experimental": {
+      "final": {
+        "yellow_2x4_1": {
+          "x": -65.96,
+          "y": 191.04,
+          "top": 33.4,
+          "kind": "yellow_2x4",
+          "angle": 0.0,
+          "colour": "yellow"
+        },
+        "yellow_2x4_2": {
+          "x": -322.57,
+          "y": 585.1,
+          "top": 38.4,
+          "kind": "yellow_2x4",
+          "angle": 0.0,
+          "colour": "yellow"
+        },
+        "khaki_tall_2x4_1": {
+          "x": -67.31,
+          "y": 592.01,
+          "top": 75.33,
+          "kind": "khaki_tall_2x4",
+          "angle": -0.08,
+          "colour": "khaki"
+        },
+        "khaki_tall_2x4_2": {
+          "x": -64.86,
+          "y": 480.59,
+          "top": 76.8,
+          "kind": "khaki_tall_2x4",
+          "angle": 0.0,
+          "colour": "khaki"
+        }
+      },
+      "steps": [
+        {
+          "kind": "yellow_2x4",
+          "moves": [
+            {
+              "to": [
+                -66.85,
+                193.52,
+                135.2,
+                0,
+                0.0
+              ],
+              "state": {
+                "tool": {
+                  "p": 0.0,
+                  "r": 0.0,
+                  "w": 180.0,
+                  "x": -66.85,
+                  "y": 193.52,
+                  "z": -189.8
+                },
+                "joints": {
+                  "name": [
+                    "joint_1",
+                    "joint_2",
+                    "joint_3",
+                    "joint_4",
+                    "joint_5",
+                    "joint_6"
+                  ],
+                  "position": [
+                    1.90339,
+                    -0.67524,
+                    -1.28086,
+                    0.0,
+                    -0.96517,
+                    -1.90339
+                  ]
+                },
+                "holding": false
+              },
+              "answer": "arrived",
+              "done_at": 1796449122475551,
+              "sent_at": 1796449121873797
+            },
+            {
+              "to": [
+                -66.85,
+                193.52,
+                78.4,
+                0,
+                0.0
+              ],
+              "state": {
+                "tool": {
+                  "p": 0.0,
+                  "r": 0.0,
+                  "w": 180.0,
+                  "x": -66.85,
+                  "y": 193.52,
+                  "z": -246.6
+                },
+                "joints": {
+                  "name": [
+                    "joint_1",
+                    "joint_2",
+                    "joint_3",
+                    "joint_4",
+                    "joint_5",
+                    "joint_6"
+                  ],
+                  "position": [
+                    1.90339,
+                    -0.49089,
+                    -1.37361,
+                    0.0,
+                    -0.68808,
+                    -1.90339
+                  ]
+                },
+                "holding": false
+              },
+              "answer": "arrived",
+              "done_at": 1796449122950182,
+              "sent_at": 1796449122475598
+            },
+            {
+              "to": [
+                -66.85,
+                193.52,
+                28.4,
+                1,
+                0.0
+              ],
+              "state": {
+                "tool": {
+                  "p": 0.0,
+                  "r": 0.0,
+                  "w": 180.0,
+                  "x": -66.85,
+                  "y": 193.52,
+                  "z": -296.6
+                },
+                "joints": {
+                  "name": [
+                    "joint_1",
+                    "joint_2",
+                    "joint_3",
+                    "joint_4",
+                    "joint_5",
+                    "joint_6"
+                  ],
+                  "position": [
+                    1.90339,
+                    -0.21443,
+                    -1.42457,
+                    0.0,
+                    -0.36066,
+                    -1.90339
+                  ]
+                },
+                "holding": false
+              },
+              "answer": "arrived",
+              "done_at": 1796449123434210,
+              "sent_at": 1796449122950234
+            },
+            {
+              "to": [
+                -66.85,
+                193.52,
+                135.2,
+                1,
+                0.0
+              ],
+              "state": {
+                "tool": {
+                  "p": 0.0,
+                  "r": 0.0,
+                  "w": 180.0,
+                  "x": -66.85,
+                  "y": 193.52,
+                  "z": -189.8
+                },
+                "joints": {
+                  "name": [
+                    "joint_1",
+                    "joint_2",
+                    "joint_3",
+                    "joint_4",
+                    "joint_5",
+                    "joint_6"
+                  ],
+                  "position": [
+                    1.90339,
+                    -0.67526,
+                    -1.28087,
+                    0.0,
+                    -0.96518,
+                    -1.90339
+                  ]
+                },
+                "holding": false
+              },
+              "answer": "arrived",
+              "done_at": 1796449123930714,
+              "sent_at": 1796449123434250
+            },
+            {
+              "to": [
+                -325.0,
+                480.0,
+                135.2,
+                1,
+                0.0
+              ],
+              "state": {
+                "tool": {
+                  "p": 0.0,
+                  "r": 0.0,
+                  "w": 180.0,
+                  "x": -325.0,
+                  "y": 480.0,
+                  "z": -189.8
+                },
+                "joints": {
+                  "name": [
+                    "joint_1",
+                    "joint_2",
+                    "joint_3",
+                    "joint_4",
+                    "joint_5",
+                    "joint_6"
+                  ],
+                  "position": [
+                    2.16598,
+                    0.3999,
+                    -0.35971,
+                    0.0,
+                    -0.81118,
+                    -2.16598
+                  ]
+                },
+                "holding": false
+              },
+              "answer": "arrived",
+              "done_at": 1796449124206741,
+              "sent_at": 1796449123930741
+            },
+            {
+              "to": [
+                -325.0,
+                480.0,
+                33.4,
+                2,
+                0.0
+              ],
+              "state": {
+                "tool": {
+                  "p": 0.0,
+                  "r": 0.0,
+                  "w": 180.0,
+                  "x": -325.0,
+                  "y": 480.0,
+                  "z": -291.6
+                },
+                "joints": {
+                  "name": [
+                    "joint_1",
+                    "joint_2",
+                    "joint_3",
+                    "joint_4",
+                    "joint_5",
+                    "joint_6"
+                  ],
+                  "position": [
+                    2.16598,
+                    0.56549,
+                    -0.4156,
+                    0.0,
+                    -0.5897,
+                    -2.16597
+                  ]
+                },
+                "holding": false
+              },
+              "answer": "arrived",
+              "done_at": 1796449124298154,
+              "sent_at": 1796449124206769
+            },
+            {
+              "to": [
+                -325.0,
+                480.0,
+                135.2,
+                0,
+                0.0
+              ],
+              "state": {
+                "tool": {
+                  "p": 0.0,
+                  "r": 0.0,
+                  "w": 180.0,
+                  "x": -325.0,
+                  "y": 480.0,
+                  "z": -189.8
+                },
+                "joints": {
+                  "name": [
+                    "joint_1",
+                    "joint_2",
+                    "joint_3",
+                    "joint_4",
+                    "joint_5",
+                    "joint_6"
+                  ],
+                  "position": [
+                    2.16598,
+                    0.3999,
+                    -0.35971,
+                    0.0,
+                    -0.81119,
+                    -2.16598
+                  ]
+                },
+                "holding": false
+              },
+              "answer": "arrived",
+              "done_at": 1796449124384211,
+              "sent_at": 1796449124298195
+            }
+          ],
+          "target": [
+            -325,
+            480.0
+          ],
+          "outcome": "not_lifted"
+        },
+        {
+          "kind": "yellow_2x4",
+          "moves": [
+            {
+              "to": [
+                -319.15,
+                199.4,
+                135.2,
+                0,
+                0.0
+              ],
+              "state": {
+                "tool": {
+                  "p": 0.0,
+                  "r": 0.0,
+                  "w": 180.0,
+                  "x": -319.15,
+                  "y": 199.4,
+                  "z": -189.8
+                },
+                "joints": {
+                  "name": [
+                    "joint_1",
+                    "joint_2",
+                    "joint_3",
+                    "joint_4",
+                    "joint_5",
+                    "joint_6"
+                  ],
+                  "position": [
+                    2.58312,
+                    -0.06375,
+                    -0.9143,
+                    0.0,
+                    -0.72024,
+                    -2.58311
+                  ]
+                },
+                "holding": false
+              },
+              "answer": "arrived",
+              "done_at": 1796449124719416,
+              "sent_at": 1796449124511322
+            },
+            {
+              "to": [
+                -319.15,
+                199.4,
+                78.4,
+                0,
+                0.0
+              ],
+              "state": {
+                "tool": {
+                  "p": 0.0,
+                  "r": 0.0,
+                  "w": 180.0,
+                  "x": -319.15,
+                  "y": 199.4,
+                  "z": -246.6
+                },
+                "joints": {
+                  "name": [
+                    "joint_1",
+                    "joint_2",
+                    "joint_3",
+                    "joint_4",
+                    "joint_5",
+                    "joint_6"
+                  ],
+                  "position": [
+                    2.58314,
+                    0.07178,
+                    -0.96698,
+                    0.0,
+                    -0.53204,
+                    -2.58314
+                  ]
+                },
+                "holding": false
+              },
+              "answer": "arrived",
+              "done_at": 1796449124909926,
+              "sent_at": 1796449124719450
+            },
+            {
+              "to": [
+                -319.15,
+                199.4,
+                28.4,
+                1,
+                0.0
+              ],
+              "state": {
+                "tool": {
+                  "p": 0.0,
+                  "r": 0.0,
+                  "w": 180.0,
+                  "x": -319.15,
+                  "y": 199.4,
+                  "z": -296.6
+                },
+                "joints": {
+                  "name": [
+                    "joint_1",
+                    "joint_2",
+                    "joint_3",
+                    "joint_4",
+                    "joint_5",
+                    "joint_6"
+                  ],
+                  "position": [
+                    2.58314,
+                    0.21692,
+                    -0.9922,
+                    0.0,
+                    -0.36167,
+                    -2.58314
+                  ]
+                },
+                "holding": true
+              },
+              "answer": "arrived",
+              "done_at": 1796449125115180,
+              "sent_at": 1796449124909961
+            },
+            {
+              "to": [
+                -319.15,
+                199.4,
+                135.2,
+                1,
+                0.0
+              ],
+              "state": {
+                "tool": {
+                  "p": 0.0,
+                  "r": 0.0,
+                  "w": 180.0,
+                  "x": -319.15,
+                  "y": 199.4,
+                  "z": -189.8
+                },
+                "joints": {
+                  "name": [
+                    "joint_1",
+                    "joint_2",
+                    "joint_3",
+                    "joint_4",
+                    "joint_5",
+                    "joint_6"
+                  ],
+                  "position": [
+                    2.58314,
+                    -0.06376,
+                    -0.91431,
+                    0.0,
+                    -0.72025,
+                    -2.58314
+                  ]
+                },
+                "holding": true
+              },
+              "answer": "arrived",
+              "done_at": 1796449125348389,
+              "sent_at": 1796449125115219
+            },
+            {
+              "to": [
+                -325.0,
+                590.0,
+                135.2,
+                1,
+                0.0
+              ],
+              "state": {
+                "tool": {
+                  "p": 0.0,
+                  "r": 0.0,
+                  "w": 180.0,
+                  "x": -325.0,
+                  "y": 590.0,
+                  "z": -189.8
+                },
+                "joints": {
+                  "name": [
+                    "joint_1",
+                    "joint_2",
+                    "joint_3",
+                    "joint_4",
+                    "joint_5",
+                    "joint_6"
+                  ],
+                  "position": [
+                    2.07429,
+                    0.60353,
+                    -0.04764,
+                    0.0,
+                    -0.91963,
+                    -2.07429
+                  ]
+                },
+                "holding": true
+              },
+              "answer": "arrived",
+              "done_at": 1796449125671139,
+              "sent_at": 1796449125348444
+            },
+            {
+              "to": [
+                -325.0,
+                590.0,
+                33.4,
+                2,
+                0.0
+              ],
+              "state": {
+                "tool": {
+                  "p": 0.0,
+                  "r": 0.0,
+                  "w": 180.0,
+                  "x": -325.0,
+                  "y": 590.0,
+                  "z": -291.6
+                },
+                "joints": {
+                  "name": [
+                    "joint_1",
+                    "joint_2",
+                    "joint_3",
+                    "joint_4",
+                    "joint_5",
+                    "joint_6"
+                  ],
+                  "position": [
+                    2.07429,
+                    0.74099,
+                    -0.10264,
+                    0.0,
+                    -0.72717,
+                    -2.07429
+                  ]
+                },
+                "holding": false
+              },
+              "answer": "arrived",
+              "done_at": 1796449126078613,
+              "sent_at": 1796449125671177
+            },
+            {
+              "to": [
+                -325.0,
+                590.0,
+                135.2,
+                0,
+                0.0
+              ],
+              "state": {
+                "tool": {
+                  "p": 0.0,
+                  "r": 0.0,
+                  "w": 180.0,
+                  "x": -325.0,
+                  "y": 590.0,
+                  "z": -189.8
+                },
+                "joints": {
+                  "name": [
+                    "joint_1",
+                    "joint_2",
+                    "joint_3",
+                    "joint_4",
+                    "joint_5",
+                    "joint_6"
+                  ],
+                  "position": [
+                    2.07429,
+                    0.60353,
+                    -0.04763,
+                    0.0,
+                    -0.91963,
+                    -2.07429
+                  ]
+                },
+                "holding": false
+              },
+              "answer": "arrived",
+              "done_at": 1796449126320617,
+              "sent_at": 1796449126078663
+            }
+          ],
+          "target": [
+            -325,
+            590.0
+          ],
+          "outcome": "dropped"
+        },
+        {
+          "kind": "khaki_tall_2x4",
+          "moves": [
+            {
+              "to": [
+                -50.89,
+                314.05,
+                178.6,
+                0,
+                0.0
+              ],
+              "state": {
+                "tool": {
+                  "p": 0.0,
+                  "r": 0.0,
+                  "w": 180.0,
+                  "x": -50.89,
+                  "y": 314.05,
+                  "z": -146.4
+                },
+                "joints": {
+                  "name": [
+                    "joint_1",
+                    "joint_2",
+                    "joint_3",
+                    "joint_4",
+                    "joint_5",
+                    "joint_6"
+                  ],
+                  "position": [
+                    1.73145,
+                    -0.31672,
+                    -0.98782,
+                    0.0,
+                    -0.8997,
+                    -1.73145
+                  ]
+                },
+                "holding": false
+              },
+              "answer": "arrived",
+              "done_at": 1796449126725971,
+              "sent_at": 1796449126460434
+            },
+            {
+              "to": [
+                -50.89,
+                314.05,
+                121.8,
+                0,
+                0.0
+              ],
+              "state": {
+                "tool": {
+                  "p": 0.0,
+                  "r": 0.0,
+                  "w": 180.0,
+                  "x": -50.89,
+                  "y": 314.05,
+                  "z": -203.2
+                },
+                "joints": {
+                  "name": [
+                    "joint_1",
+                    "joint_2",
+                    "joint_3",
+                    "joint_4",
+                    "joint_5",
+                    "joint_6"
+                  ],
+                  "position": [
+                    1.73145,
+                    -0.1974,
+                    -1.06782,
+                    0.0,
+                    -0.70037,
+                    -1.73145
+                  ]
+                },
+                "holding": false
+              },
+              "answer": "arrived",
+              "done_at": 1796449126800304,
+              "sent_at": 1796449126726031
+            },
+            {
+              "to": [
+                -50.89,
+                314.05,
+                71.8,
+                1,
+                0.0
+              ],
+              "state": {
+                "tool": {
+                  "p": 0.0,
+                  "r": 0.0,
+                  "w": 180.0,
+                  "x": -50.89,
+                  "y": 314.05,
+                  "z": -253.2
+                },
+                "joints": {
+                  "name": [
+                    "joint_1",
+                    "joint_2",
+                    "joint_3",
+                    "joint_4",
+                    "joint_5",
+                    "joint_6"
+                  ],
+                  "position": [
+                    1.73145,
+                    -0.05269,
+                    -1.11783,
+                    0.0,
+                    -0.50566,
+                    -1.73144
+                  ]
+                },
+                "holding": true
+              },
+              "answer": "arrived",
+              "done_at": 1796449126958982,
+              "sent_at": 1796449126800339
+            },
+            {
+              "to": [
+                -50.89,
+                314.05,
+                178.6,
+                1,
+                0.0
+              ],
+              "state": {
+                "tool": {
+                  "p": 0.0,
+                  "r": 0.0,
+                  "w": 180.0,
+                  "x": -50.89,
+                  "y": 314.05,
+                  "z": -146.4
+                },
+                "joints": {
+                  "name": [
+                    "joint_1",
+                    "joint_2",
+                    "joint_3",
+                    "joint_4",
+                    "joint_5",
+                    "joint_6"
+                  ],
+                  "position": [
+                    1.73145,
+                    -0.31674,
+                    -0.98784,
+                    0.0,
+                    -0.8997,
+                    -1.73145
+                  ]
+                },
+                "holding": true
+              },
+              "answer": "arrived",
+              "done_at": 1796449127097399,
+              "sent_at": 1796449126959027
+            },
+            {
+              "to": [
+                -65.0,
+                480.0,
+                178.6,
+                1,
+                0.0
+              ],
+              "state": {
+                "tool": {
+                  "p": 0.0,
+                  "r": 0.0,
+                  "w": 180.0,
+                  "x": -65.0,
+                  "y": 480.0,
+                  "z": -146.4
+                },
+                "joints": {
+                  "name": [
+                    "joint_1",
+                    "joint_2",
+                    "joint_3",
+                    "joint_4",
+                    "joint_5",
+                    "joint_6"
+                  ],
+                  "position": [
+                    1.70539,
+                    0.12791,
+                    -0.589,
+                    0.0,
+                    -0.85389,
+                    -1.70539
+                  ]
+                },
+                "holding": true
+              },
+              "answer": "arrived",
+              "done_at": 1796449127277198,
+              "sent_at": 1796449127097435
+            },
+            {
+              "to": [
+                -65.0,
+                480.0,
+                76.8,
+                2,
+                0.0
+              ],
+              "state": {
+                "tool": {
+                  "p": 0.0,
+                  "r": 0.0,
+                  "w": 180.0,
+                  "x": -65.0,
+                  "y": 480.0,
+                  "z": -248.2
+                },
+                "joints": {
+                  "name": [
+                    "joint_1",
+                    "joint_2",
+                    "joint_3",
+                    "joint_4",
+                    "joint_5",
+                    "joint_6"
+                  ],
+                  "position": [
+                    1.70539,
+                    0.30369,
+                    -0.67935,
+                    0.0,
+                    -0.58776,
+                    -1.70539
+                  ]
+                },
+                "holding": false
+              },
+              "answer": "arrived",
+              "done_at": 1796449127646593,
+              "sent_at": 1796449127277248
+            },
+            {
+              "to": [
+                -65.0,
+                480.0,
+                178.6,
+                0,
+                0.0
+              ],
+              "state": {
+                "tool": {
+                  "p": 0.0,
+                  "r": 0.0,
+                  "w": 180.0,
+                  "x": -65.0,
+                  "y": 480.0,
+                  "z": -146.4
+                },
+                "joints": {
+                  "name": [
+                    "joint_1",
+                    "joint_2",
+                    "joint_3",
+                    "joint_4",
+                    "joint_5",
+                    "joint_6"
+                  ],
+                  "position": [
+                    1.70539,
+                    0.12789,
+                    -0.589,
+                    0.0,
+                    -0.8539,
+                    -1.70539
+                  ]
+                },
+                "holding": false
+              },
+              "answer": "arrived",
+              "done_at": 1796449127734674,
+              "sent_at": 1796449127646643
+            }
+          ],
+          "target": [
+            -65,
+            480.0
+          ],
+          "outcome": "dropped"
+        },
+        {
+          "kind": "khaki_tall_2x4",
+          "moves": [
+            {
+              "to": [
+                -334.9,
+                321.21,
+                178.6,
+                0,
+                0.0
+              ],
+              "state": {
+                "tool": {
+                  "p": 0.0,
+                  "r": 0.0,
+                  "w": 180.0,
+                  "x": -334.9,
+                  "y": 321.21,
+                  "z": -146.4
+                },
+                "joints": {
+                  "name": [
+                    "joint_1",
+                    "joint_2",
+                    "joint_3",
+                    "joint_4",
+                    "joint_5",
+                    "joint_6"
+                  ],
+                  "position": [
+                    2.37706,
+                    0.07976,
+                    -0.64271,
+                    0.0,
+                    -0.84832,
+                    -2.37705
+                  ]
+                },
+                "holding": false
+              },
+              "answer": "arrived",
+              "done_at": 1796449128097176,
+              "sent_at": 1796449127870921
+            },
+            {
+              "to": [
+                -334.9,
+                321.21,
+                121.8,
+                0,
+                0.0
+              ],
+              "state": {
+                "tool": {
+                  "p": 0.0,
+                  "r": 0.0,
+                  "w": 180.0,
+                  "x": -334.9,
+                  "y": 321.21,
+                  "z": -203.2
+                },
+                "joints": {
+                  "name": [
+                    "joint_1",
+                    "joint_2",
+                    "joint_3",
+                    "joint_4",
+                    "joint_5",
+                    "joint_6"
+                  ],
+                  "position": [
+                    2.37706,
+                    0.17317,
+                    -0.70281,
+                    0.0,
+                    -0.69482,
+                    -2.37706
+                  ]
+                },
+                "holding": false
+              },
+              "answer": "arrived",
+              "done_at": 1796449128251529,
+              "sent_at": 1796449128097209
+            },
+            {
+              "to": [
+                -334.9,
+                321.21,
+                71.8,
+                1,
+                0.0
+              ],
+              "state": {
+                "tool": {
+                  "p": 0.0,
+                  "r": 0.0,
+                  "w": 180.0,
+                  "x": -334.9,
+                  "y": 321.21,
+                  "z": -253.2
+                },
+                "joints": {
+                  "name": [
+                    "joint_1",
+                    "joint_2",
+                    "joint_3",
+                    "joint_4",
+                    "joint_5",
+                    "joint_6"
+                  ],
+                  "position": [
+                    2.37706,
+                    0.27394,
+                    -0.7385,
+                    0.0,
+                    -0.55835,
+                    -2.37705
+                  ]
+                },
+                "holding": true
+              },
+              "answer": "arrived",
+              "done_at": 1796449128458938,
+              "sent_at": 1796449128251565
+            },
+            {
+              "to": [
+                -334.9,
+                321.21,
+                178.6,
+                1,
+                0.0
+              ],
+              "state": {
+                "tool": {
+                  "p": 0.0,
+                  "r": 0.0,
+                  "w": 180.0,
+                  "x": -334.9,
+                  "y": 321.21,
+                  "z": -146.4
+                },
+                "joints": {
+                  "name": [
+                    "joint_1",
+                    "joint_2",
+                    "joint_3",
+                    "joint_4",
+                    "joint_5",
+                    "joint_6"
+                  ],
+                  "position": [
+                    2.37706,
+                    0.07976,
+                    -0.64271,
+                    0.0,
+                    -0.84832,
+                    -2.37706
+                  ]
+                },
+                "holding": true
+              },
+              "answer": "arrived",
+              "done_at": 1796449128587667,
+              "sent_at": 1796449128458980
+            },
+            {
+              "to": [
+                -65.0,
+                590.0,
+                178.6,
+                1,
+                0.0
+              ],
+              "state": {
+                "tool": {
+                  "p": 0.0,
+                  "r": 0.0,
+                  "w": 180.0,
+                  "x": -65.0,
+                  "y": 590.0,
+                  "z": -146.4
+                },
+                "joints": {
+                  "name": [
+                    "joint_1",
+                    "joint_2",
+                    "joint_3",
+                    "joint_4",
+                    "joint_5",
+                    "joint_6"
+                  ],
+                  "position": [
+                    1.68052,
+                    0.3755,
+                    -0.27404,
+                    0.0,
+                    -0.92126,
+                    -1.68052
+                  ]
+                },
+                "holding": true
+              },
+              "answer": "arrived",
+              "done_at": 1796449128945904,
+              "sent_at": 1796449128587705
+            },
+            {
+              "to": [
+                -65.0,
+                590.0,
+                76.8,
+                2,
+                0.0
+              ],
+              "state": {
+                "tool": {
+                  "p": 0.0,
+                  "r": 0.0,
+                  "w": 180.0,
+                  "x": -65.0,
+                  "y": 590.0,
+                  "z": -248.2
+                },
+                "joints": {
+                  "name": [
+                    "joint_1",
+                    "joint_2",
+                    "joint_3",
+                    "joint_4",
+                    "joint_5",
+                    "joint_6"
+                  ],
+                  "position": [
+                    1.68052,
+                    0.51635,
+                    -0.35599,
+                    0.0,
+                    -0.69845,
+                    -1.68052
+                  ]
+                },
+                "holding": false
+              },
+              "answer": "arrived",
+              "done_at": 1796449129267687,
+              "sent_at": 1796449128945943
+            },
+            {
+              "to": [
+                -65.0,
+                590.0,
+                178.6,
+                0,
+                0.0
+              ],
+              "state": {
+                "tool": {
+                  "p": 0.0,
+                  "r": 0.0,
+                  "w": 180.0,
+                  "x": -65.0,
+                  "y": 590.0,
+                  "z": -146.4
+                },
+                "joints": {
+                  "name": [
+                    "joint_1",
+                    "joint_2",
+                    "joint_3",
+                    "joint_4",
+                    "joint_5",
+                    "joint_6"
+                  ],
+                  "position": [
+                    1.68052,
+                    0.3755,
+                    -0.27404,
+                    0.0,
+                    -0.92126,
+                    -1.68052
+                  ]
+                },
+                "holding": false
+              },
+              "answer": "arrived",
+              "done_at": 1796449129480730,
+              "sent_at": 1796449129267740
+            }
+          ],
+          "target": [
+            -65,
+            590.0
+          ],
+          "outcome": "placed"
+        }
+      ],
+      "released": true,
+      "truth_verdict": "outside_zone",
+      "observed_verdict": "outside_zone"
+    },
+    "replay-final-poses": {
+      "yellow_2x4_1": {
+        "x": -324.11,
+        "y": 477.52,
+        "top": 38.4,
+        "kind": "yellow_2x4",
+        "angle": 0.0,
+        "colour": "yellow"
+      },
+      "yellow_2x4_2": {
+        "x": -322.53,
+        "y": 585.68,
+        "top": 38.34,
+        "kind": "yellow_2x4",
+        "angle": 0.0,
+        "colour": "yellow"
+      },
+      "khaki_tall_2x4_1": {
+        "x": -67.17,
+        "y": 590.06,
+        "top": 75.43,
+        "kind": "khaki_tall_2x4",
+        "angle": 0.01,
+        "colour": "khaki"
+      },
+      "khaki_tall_2x4_2": {
+        "x": -64.76,
+        "y": 479.86,
+        "top": 76.8,
+        "kind": "khaki_tall_2x4",
+        "angle": 0.0,
+        "colour": "khaki"
+      }
+    },
+    "fresh-v0-final-park": "arrived",
+    "replay-before-poses": {
+      "yellow_2x4_1": {
+        "x": -65.96,
+        "y": 191.04,
+        "top": 33.4,
+        "kind": "yellow_2x4",
+        "angle": 0.0,
+        "colour": "yellow"
+      },
+      "yellow_2x4_2": {
+        "x": -316.68,
+        "y": 195.1,
+        "top": 33.4,
+        "kind": "yellow_2x4",
+        "angle": 0.0,
+        "colour": "yellow"
+      },
+      "khaki_tall_2x4_1": {
+        "x": -337.03,
+        "y": 320.59,
+        "top": 76.8,
+        "kind": "khaki_tall_2x4",
+        "angle": 0.0,
+        "colour": "khaki"
+      },
+      "khaki_tall_2x4_2": {
+        "x": -50.65,
+        "y": 313.91,
+        "top": 76.8,
+        "kind": "khaki_tall_2x4",
+        "angle": 0.0,
+        "colour": "khaki"
+      }
+    },
+    "fresh-v0-initial-park": "arrived",
+    "fresh-experimental-final-park": "arrived",
+    "fresh-experimental-initial-park": "arrived"
+  },
+  "sha256": {
+    "replay-final-cam_a.jpg": "e4441db067802ac75d212c10f523c6c35997074eceda07e84babd21e27ef241a",
+    "replay-final-cam_b.jpg": "7d58b07e08e72c19790556a56c108ae8ee57d4b92a940c35b867b9922c2df42a",
+    "replay-before-cam_a.jpg": "43029f4b5c93114dc1fa8a5dc1a666ddbb4ef834d2135f765777d514581dd2f5",
+    "replay-before-cam_b.jpg": "e5da24332827f39489ba79d74eaf210fd78ced2bda36e0dd7c6ff15c9491740d",
+    "fresh-v0-final-cam_a.jpg": "ad87bc1750cf51fc1f26ef2400823fc3934a67c352b8f6c1431e4caf9641e151",
+    "fresh-v0-final-cam_b.jpg": "bc56b09456f4336ddecf49d657e9489ebd042896c06ceafc2c0d7ce69e4a9571",
+    "fresh-v0-before-cam_a.jpg": "664715bd1a5462020091092cd689162eeee33a0f036cc327001105cb4ea453cd",
+    "fresh-v0-before-cam_b.jpg": "2db92726f68f400cb32a9cf2f59954003cedaa33f5a0b5873abf0fc92d4d1500",
+    "fresh-experimental-final-cam_a.jpg": "7807e4c6fc08e1a3fabc7f91ad102aa90f67ef036afe83f4105c3078984fa175",
+    "fresh-experimental-final-cam_b.jpg": "63c03556f84116fd9ce7fc4aced5df54cd84dd592d05049e404af5af92212487",
+    "fresh-experimental-before-cam_a.jpg": "7887bd4dbf16c7a0c6c7c31d57febe5bdafed160d3d1ce0e14c1c803de73e6c7",
+    "fresh-experimental-before-cam_b.jpg": "4004c106909e571adb782e0bcc615e05287c2d5aef3cd73f80de2c82e89c8300"
+  }
+}
