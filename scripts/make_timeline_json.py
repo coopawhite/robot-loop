@@ -21,7 +21,10 @@ MERGES = {
     125: "#125 look camera",
     137: "#137 eval uploads bundles",
     131: "#131 38% faster sim",
+    205: "#205 real camera error in the sim",
+    244: "#244 promotion gate",
 }
+VERSIONS = {226: "v14"}
 FLAGS = [
     ("7ff44c27", "v8", "v8 built 0/30 towers against v4's 3/30 in the same run"),
     (
@@ -36,6 +39,11 @@ FLAGS = [
     ),
     ("3fa694ee", "v2,v3", "v2 and v3 placed 0/90 at level 0 under the servo bias"),
     ("30ce6114", "v9", "v9 placed 0/60 at level 0 on seed 11 under the servo bias"),
+    (
+        "9d2baf49",
+        "v13",
+        "v13 built 2/60 towers against v0's 55/60 under the real camera error",
+    ),
 ]
 
 
@@ -92,12 +100,13 @@ def sim_points(markdown: str) -> list[dict]:
         markdown, "| Run |"
     ):
         if explore == "off":
+            policy, _, error = policy.partition(", camera=")
             out.append(
                 point(
                     run[:8],
                     minutes(datetime.fromisoformat(started + "+00:00")),
                     policy,
-                    "fixed",
+                    "real" if error.startswith("real") else "fixed",
                     fractions(placed)[0],
                     fractions(stack.replace(" of ", "/"))[0],
                     "lrmate_batch",
@@ -225,15 +234,9 @@ def merges(prs: list[dict]) -> list[dict]:
                     "kind": "change",
                 }
             )
-        elif re.search(r"polic(y|ies) v\d", head):
-            out.append(
-                {
-                    "n": pr["number"],
-                    "t": t,
-                    "label": " ".join(re.findall(r"v\d+", head)),
-                    "kind": "version",
-                }
-            )
+        elif pr["number"] in VERSIONS or re.search(r"polic(y|ies) v\d", head):
+            label = VERSIONS.get(pr["number"]) or " ".join(re.findall(r"v\d+", head))
+            out.append({"n": pr["number"], "t": t, "label": label, "kind": "version"})
     return sorted(out, key=lambda m: m["t"])
 
 

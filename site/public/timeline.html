@@ -8,33 +8,48 @@
 <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Semi+Condensed:wght@600;700&display=swap" rel="stylesheet">
 <style>
 /* VOICE the same plain numbers as the models page
-   PICTURE every evaluation run across the day, the merges that moved it, and the effort behind it
-   LAYOUT the day's counts on the plate, one chart with shared time axis, the regressions beneath */
+   LAYOUT the day's counts on the plate, then one block per hour: what merged and what each evaluation built */
 :root{color-scheme:light;--bg:#fff;--ink:#141414;--soft:#5b5b57;--line:#d9d7cf;--y:#ffc600;--panel:#f6f5f0;--red:#c8102e;--net:#2f62c8}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
-h1,h2{font-family:"Barlow Semi Condensed",Barlow,sans-serif;line-height:1.05;letter-spacing:-.01em;margin:0}
-h1{font-size:clamp(34px,5vw,52px)}
-h2{font-size:clamp(26px,3.4vw,34px);margin-bottom:14px}
-p{margin:0 0 12px;max-width:70ch}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.rate,.nums b{font-family:"Barlow Semi Condensed",Barlow,sans-serif;letter-spacing:-.01em}
+h1{font-size:clamp(34px,5vw,52px);line-height:1.05;margin:0}
+p{margin:0 0 12px;max-width:66ch}
 a{color:inherit;text-decoration-color:var(--y);text-decoration-thickness:3px;text-underline-offset:3px}
+code{font-size:14px}
 .band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
 .plate{background:var(--y)}
-.alt{background:var(--panel)}
-.wrap{max-width:1240px;margin:0 auto}
-.nums{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin:22px 0 0;padding:0;list-style:none}
+.wrap{max-width:1040px;margin:0 auto}
+.lede{font-size:19px;margin-top:14px}
+.nums{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin:26px 0 0;padding:0;list-style:none}
 .nums li{border-top:2px solid var(--ink);padding-top:6px}
-.nums b{display:block;font:700 64px/1 "Barlow Semi Condensed",sans-serif;font-variant-numeric:tabular-nums}
+.nums b{display:block;font-weight:700;font-size:56px;line-height:1;font-variant-numeric:tabular-nums}
 .nums span{font-size:15px}
-.key{display:flex;flex-wrap:wrap;gap:6px 22px;font-size:15px;margin:0 0 6px}
-.key svg{display:inline-block;width:14px;height:14px;vertical-align:-2px;margin-right:6px}
-#chart{display:block;width:100%;height:auto;font:13px Barlow,sans-serif}
-#chart .h{font:700 15px "Barlow Semi Condensed",sans-serif}
-ol{margin:0;padding-left:1.4em;max-width:80ch}
-ol li{margin-bottom:6px}
-ol code,p code{font-size:14px}
 .soft{color:var(--soft)}
-footer{font-size:14px;color:var(--soft)}
+.hour{display:grid;grid-template-columns:150px minmax(0,1fr);gap:0 40px;padding:28px 0 36px;border-top:1px solid var(--line)}
+.hour:first-child{border-top:0;padding-top:0}
+.hour header{position:sticky;top:16px;align-self:start}
+.hour h2{font-size:40px;line-height:1;margin:0 0 8px}
+.hour header p{font-size:14px;line-height:1.45;margin:0}
+.events{list-style:none;margin:0;padding:0}
+.events>li{display:grid;grid-template-columns:52px minmax(0,1fr);gap:0 18px;padding:10px 0}
+time{font-size:15px;color:var(--soft);font-variant-numeric:tabular-nums;padding-top:2px}
+.merge{font-size:15px}
+.merge a{text-decoration:none}
+.merge b{display:inline-block;background:var(--y);padding:0 7px;margin-right:6px;font-weight:600}
+.merge .change{background:var(--panel);border:1px solid var(--line)}
+.run h3{font:500 15px/1.4 Barlow,sans-serif;color:var(--soft);margin:2px 0 6px}
+.run h3 code{font-size:13px}
+.res{display:grid;grid-template-columns:200px 64px 170px minmax(0,1fr);align-items:center;gap:0 16px;padding:5px 0}
+.res .name{font-weight:600;font-size:18px}
+.rate{font-weight:700;font-size:28px;line-height:1;text-align:right;font-variant-numeric:tabular-nums}
+.bar{height:10px;background:#eeede8}
+.bar i{display:block;height:100%}
+.res .detail{font-size:14px;color:var(--soft)}
+.res.flag .rate{color:var(--red)}
+.res .why{grid-column:1/-1;color:var(--red);font-size:15px;font-weight:500;margin-top:2px}
+@media (hover: hover){.merge a:hover{text-decoration:underline;text-decoration-color:var(--y)}}
+footer{font-size:14px;color:var(--soft);background:var(--panel)}
 </style>
 </head>
 <body>
@@ -42,111 +57,66 @@ footer{font-size:14px;color:var(--soft)}
 <section class="band plate">
 <div class="wrap">
 <h1>How the stack rate moved across the day</h1>
-<p>Every evaluation run on 5 December, Sydney time, with the merges that changed what it measured. Compare points only within one camera model: each draws a different hidden error.</p>
+<p class="lede">Every evaluation on 5 December, Sydney time, hour by hour. The big number is towers built out of stack runs. Compare rates only under the same camera error.</p>
 <ul class="nums">
 <li><b id="evals">–</b><span>Policy evaluations</span></li>
 <li><b id="prs">–</b><span>Pull requests merged</span></li>
 <li><b id="runs">–</b><span>Antioch runs started</span></li>
-<li><b id="flagged">–</b><span>Regressions and failures flagged</span></li>
+<li><b id="flagged">–</b><span>Regressions flagged</span></li>
 </ul>
 </div>
 </section>
 
-<section class="band">
-<div class="wrap">
-<div class="key" id="key-family"></div>
-<div class="key" id="key-camera"></div>
-<svg id="chart" viewBox="0 0 1240 800" role="img" aria-label="Stack rate and level-0 placed per evaluation run across the day, with merges and effort per hour"></svg>
-</div>
-</section>
-
-<section class="band alt">
-<div class="wrap">
-<h2>Regressions and failures</h2>
-<ol id="flags"></ol>
-</div>
-</section>
+<main class="band">
+<div class="wrap" id="hours"></div>
+</main>
 
 <footer class="band">
 <div class="wrap">
-<p>Stack rate is whole towers built out of stack runs, with its Wilson 95% interval; level 0 placed is bottom bricks placed out of tried. Exploration runs and one-step <code>rl_train</code> tests are left out. The points come from <code>docs/sim-runs.md</code>, <code>docs/rl-runs.md</code> and three Antioch runs, the merges from GitHub, through <code>scripts/make_timeline_json.py</code> into <code>site/public/timeline.json</code>. See also <a href="models.html">every policy version</a> and <a href="index.html">the team process</a>.</p>
+<p>Towers are whole towers built out of stack runs, with the Wilson 95% interval; L0 is bottom bricks placed out of tried. Exploration runs and one-step <code>rl_train</code> tests are left out. <code>scripts/make_timeline_json.py</code> builds <code>timeline.json</code> from <code>docs/sim-runs.md</code>, <code>docs/rl-runs.md</code>, Antioch and GitHub. See also <a href="models.html">every policy version</a> and <a href="index.html">the team process</a>.</p>
 </div>
 </footer>
 
 <script>
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const FAMILY={v0:['Version 0','#141414'],table:['Table policies v1–v11','#ffc600'],network:['RL networks','#2f62c8']};
-const CAMERA={fixed:'Fixed error from the seed',servo:'Servo marker-to-cup bias',look:'Look noise, 1.3 mm',calibrated:'Calibrated camera'};
+const COLOUR={v0:'#141414',table:'#ffc600',network:'#2f62c8'};
+const SCENARIO={lrmate_batch:'Sim batch',rl_stack_eval:'Full-arm eval'};
+const CAMERA={fixed:'fixed error from the seed',servo:'servo marker-to-cup bias',look:'look noise, 1.3 mm',calibrated:'calibrated camera',real:'real arm’s camera error'};
 const hhmm=t=>`${String(t/60|0).padStart(2,'0')}:${String(t%60).padStart(2,'0')}`;
-function mark(camera,x,y,r,fill,stroke){
- if(camera==='servo')return `<rect x="${x-r}" y="${y-r}" width="${2*r}" height="${2*r}" fill="${fill}" stroke="${stroke}"/>`;
- if(camera==='look')return `<path d="M${x} ${y-r*1.2}L${x+r*1.15} ${y+r*.85}L${x-r*1.15} ${y+r*.85}Z" fill="${fill}" stroke="${stroke}"/>`;
- if(camera==='calibrated')return `<path d="M${x} ${y-r*1.3}L${x+r*1.3} ${y}L${x} ${y+r*1.3}L${x-r*1.3} ${y}Z" fill="${fill}" stroke="${stroke}"/>`;
- return `<circle cx="${x}" cy="${y}" r="${r}" fill="${fill}" stroke="${stroke}"/>`;
+const pct=(k,n)=>Math.round(100*k/n);
+const EFFORT={'PRs merged':['PR merged','PRs merged'],'Antioch runs started':['Antioch run','Antioch runs'],'Issues opened':['issue opened','issues opened']};
+
+function result(p,flag,why){
+ return `<div class="res${flag?' flag':''}"><span class="name">${esc(p.policy)}</span>`+
+  `<span class="rate">${pct(...p.stack)}%</span>`+
+  `<span class="bar"><i style="width:${100*p.stack[0]/p.stack[1]}%;background:${COLOUR[p.family]}"></i></span>`+
+  `<span class="detail">${p.stack[0]}/${p.stack[1]} towers (${Math.round(p.ci[0]*100)}–${Math.round(p.ci[1]*100)}%) · L0 ${p.l0[0]}/${p.l0[1]}</span>`+
+  (why?`<span class="why">${esc(flag.text)}</span>`:'')+`</div>`;
 }
 
 function render({points,merges,flags,effort}){
- const sum=a=>a.reduce((s,v)=>s+v,0),hours=Object.values(effort);
+ const sum=a=>a.reduce((s,v)=>s+v,0);
  $('evals').textContent=points.length;
  $('prs').textContent=sum(effort['PRs merged']);
  $('runs').textContent=sum(effort['Antioch runs started']);
  $('flagged').textContent=flags.length;
- $('key-family').innerHTML=Object.values(FAMILY).map(([l,c])=>`<span><svg viewBox="0 0 14 14">${mark('fixed',7,7,5.5,c,'#141414')}</svg>${l}</span>`).join('');
- $('key-camera').innerHTML=Object.entries(CAMERA).map(([k,l])=>`<span><svg viewBox="0 0 14 14">${mark(k,7,7,4.6,'#fff','#141414')}</svg>${l}</span>`).join('')+
-  `<span><svg viewBox="0 0 14 14"><circle cx="7" cy="7" r="5.5" fill="none" stroke="#c8102e" stroke-width="2"/></svg>Flagged below</span>`;
 
- const active=hours.flatMap(h=>h.map((v,i)=>v?i:-1)).filter(i=>i>=0),ts=[...points,...merges].map(p=>p.t);
- const h0=Math.min(...ts)/60|0,h1=Math.max(...active,Math.max(...ts)/60|0)+1,L=170,R=1225,x=t=>L+(R-L)*(t-h0*60)/((h1-h0)*60);
- const P1=[120,350],P2=[400,540],E=590,ER=44;
- const y1=p=>P1[1]-(P1[1]-P1[0])*p,y2=p=>P2[1]-(P2[1]-P2[0])*p;
- let s='';
- // panels and grid
- [[P1,y1,'Stack rate, whole towers built'],[P2,y2,'Level 0 placed']].forEach(([P,y,title])=>{
-  s+=`<text class="h" x="0" y="${(P[0]+P[1])/2}">${title.split(', ').map((t,i)=>`<tspan x="0" dy="${i?18:0}">${t}</tspan>`).join('')}</text>`;
-  [0,.25,.5,.75,1].forEach(p=>s+=`<line x1="${L}" x2="${R}" y1="${y(p)}" y2="${y(p)}" stroke="#d9d7cf"/><text x="${L-8}" y="${y(p)+4}" text-anchor="end" fill="#5b5b57">${p*100}%</text>`);
- });
- for(let h=h0;h<=h1;h++)s+=`<line x1="${x(h*60)}" x2="${x(h*60)}" y1="${P1[0]}" y2="${E+3*ER}" stroke="#eeede8"/><text x="${x(h*60)}" y="${E+3*ER+20}" text-anchor="middle" fill="#5b5b57">${h}:00</text>`;
- // merges: changes labelled in staggered rows, versions along the top of the stack panel
- const rows=[],vrows=[];
- merges.forEach(m=>{
-  const X=x(m.t);
-  if(m.kind==='version'){
-   let r=vrows.findIndex(end=>X-10>end);if(r<0){r=vrows.length;vrows.push(0)}vrows[r]=X+m.label.length*4;
-   s+=`<line x1="${X}" x2="${X}" y1="${P1[0]-12-r*16}" y2="${P2[1]}" stroke="#8a877d" stroke-dasharray="3 3"/><text x="${X}" y="${P1[0]-16-r*16}" text-anchor="middle" fill="#5b5b57" font-weight="600">${esc(m.label)}</text>`;
-   return;
-  }
-  const w=m.label.length*6.6+8;let r=rows.findIndex(end=>X>end);if(r<0){r=rows.length;rows.push(0)}rows[r]=X+w;
-  const ty=14+r*20,end=X+w>R+10;
-  s+=`<line x1="${X}" x2="${X}" y1="${ty+4}" y2="${P2[1]}" stroke="#141414" stroke-width="1.5"/><text x="${end?X-4:X+4}" y="${ty}" font-weight="600"${end?' text-anchor="end"':''}><title>#${m.n} merged ${hhmm(m.t)}</title>${esc(m.label)}</text>`;
- });
- // points, spread within a run so they don't overlap
- const byRun={};let nums='';points.forEach(p=>(byRun[p.run]??=[]).push(p));
- const flagOf=p=>flags.findIndex(f=>f.run===p.run&&f.policy.split(',').includes(p.policy));
- Object.values(byRun).forEach(ps=>ps.forEach((p,i)=>{
-  const X=x(p.t)+(i-(ps.length-1)/2)*9,[name,c]=FAMILY[p.family],f=flagOf(p),bar=p.family==='table'?'#c99a00':c;
-  const tip=`<title>${esc(p.policy)}, run ${esc(p.run)} at ${hhmm(p.t)}, ${esc(p.scenario)}, ${esc(CAMERA[p.camera])}: ${p.stack[0]}/${p.stack[1]} towers (${Math.round(p.ci[0]*100)}–${Math.round(p.ci[1]*100)}%), level 0 ${p.l0[0]}/${p.l0[1]}</title>`;
-  s+=`<line x1="${X}" x2="${X}" y1="${y1(p.ci[0])}" y2="${y1(p.ci[1])}" stroke="${bar}" stroke-width="2" opacity=".55"/>`;
-  [[y1(p.stack[0]/p.stack[1])],[y2(p.l0[0]/p.l0[1])]].forEach(([Y])=>{
-   if(f>=0)s+=`<circle cx="${X}" cy="${Y}" r="10" fill="none" stroke="#c8102e" stroke-width="2"/>`;
-   s+=`<g>${tip}${mark(p.camera,X,Y,5,c,'#141414')}</g>`;
-  });
-  if(f>=0&&ps.findIndex(q=>flagOf(q)===f)===i)nums+=`<text x="${X}" y="${y1(p.stack[0]/p.stack[1])-14}" text-anchor="middle" fill="#c8102e" stroke="#fff" stroke-width="3" paint-order="stroke" font-weight="700">${f+1}</text>`;
- }));
- s+=nums;
- // effort strip
- s+=`<text class="h" x="0" y="${E-14}">Effort per hour</text>`;
- Object.entries(effort).forEach(([label,counts],k)=>{
-  const top=E+k*ER,max=Math.max(...counts),bw=(x(60)-x(0))-6;
-  const before=sum(counts.slice(0,h0));
-  s+=`<text x="0" y="${top+ER/2+4}">${esc(label)}</text>${before?`<text x="${L-8}" y="${top+ER-8}" text-anchor="end" fill="#5b5b57">${before} earlier</text>`:''}`;
-  for(let h=h0;h<h1;h++){
-   const v=counts[h],bh=max?(ER-10)*v/max:0;
-   s+=`<rect x="${x(h*60)+3}" y="${top+ER-4-bh}" width="${bw}" height="${bh}" fill="${k===1?'#ffc600':'#d9d7cf'}"/>${v?`<text x="${x(h*60+30)}" y="${top+ER-8}" text-anchor="middle" font-weight="600">${v}</text>`:''}`;
-  }
- });
- $('chart').innerHTML=s;
- $('flags').innerHTML=flags.map(f=>`<li>${esc(f.text)} <span class="soft">(run <code>${esc(f.run)}</code>)</span></li>`).join('');
+ const runs={};points.forEach(p=>(runs[p.run]??={t:p.t,kind:'run',ps:[]}).ps.push(p));
+ const events=[...Object.entries(runs).map(([id,r])=>({...r,id})),...merges.map(m=>({...m,kind:'merge'}))].sort((a,b)=>a.t-b.t);
+ const flagOf=p=>flags.find(f=>f.run===p.run&&f.policy.split(',').includes(p.policy));
+const hours=[...new Set(events.map(e=>e.t/60|0))];
+ let html='';
+ for(const h of hours){
+  const here=events.filter(e=>(e.t/60|0)===h);
+  const counts=Object.entries(effort).filter(([,c])=>c[h]).map(([l,c])=>`${c[h]} ${EFFORT[l][+(c[h]!==1)]}`).join('<br>');
+  const items=here.map(e=>e.kind==='merge'
+   ?`<li class="merge"><time>${hhmm(e.t)}</time><a href="https://github.com/coopawhite/robot-loop/pull/${e.n}">${e.label.startsWith('#')?`<b class="change">${esc(e.label.split(' ')[0])}</b>${esc(e.label.split(' ').slice(1).join(' '))}`:`<b>${esc(e.label)}</b>policy merged`}</a></li>`
+   :`<li class="run"><time>${hhmm(e.t)}</time><div><h3>${SCENARIO[e.ps[0].scenario]??esc(e.ps[0].scenario)} · ${CAMERA[e.ps[0].camera]} · <code>${esc(e.id)}</code></h3>`+
+     [...e.ps].sort((a,b)=>b.stack[0]/b.stack[1]-a.stack[0]/a.stack[1]).map((p,i,ps)=>{const f=flagOf(p);return result(p,f,f&&ps.findIndex(q=>flagOf(q)===f)===i)}).join('')+`</div></li>`).join('');
+  html+=`<section class="hour"><header><h2>${h}:00</h2><p class="soft">${counts}</p></header><ol class="events">${items}</ol></section>`;
+ }
+ $('hours').innerHTML=html;
 }
 fetch('timeline.json',{cache:'no-cache'}).then(r=>r.json()).then(render);
 </script>

@@ -599,6 +599,46 @@
     30,
     30
    ]
+  },
+  {
+   "run": "9d2baf49",
+   "t": 1001,
+   "policy": "v13",
+   "family": "table",
+   "camera": "real",
+   "scenario": "lrmate_batch",
+   "stack": [
+    2,
+    60
+   ],
+   "ci": [
+    0.009,
+    0.114
+   ],
+   "l0": [
+    60,
+    60
+   ]
+  },
+  {
+   "run": "5003cbe7",
+   "t": 1008,
+   "policy": "v0",
+   "family": "v0",
+   "camera": "real",
+   "scenario": "lrmate_batch",
+   "stack": [
+    55,
+    60
+   ],
+   "ci": [
+    0.819,
+    0.964
+   ],
+   "l0": [
+    60,
+    60
+   ]
   }
  ],
  "merges": [
@@ -705,6 +745,12 @@
    "kind": "version"
   },
   {
+   "n": 205,
+   "t": 981,
+   "label": "#205 real camera error in the sim",
+   "kind": "change"
+  },
+  {
    "n": 224,
    "t": 1001,
    "label": "v13",
@@ -714,6 +760,18 @@
    "n": 131,
    "t": 1012,
    "label": "#131 38% faster sim",
+   "kind": "change"
+  },
+  {
+   "n": 226,
+   "t": 1016,
+   "label": "v14",
+   "kind": "version"
+  },
+  {
+   "n": 244,
+   "t": 1041,
+   "label": "#244 promotion gate",
    "kind": "change"
   }
  ],
@@ -742,6 +800,11 @@
    "run": "30ce6114",
    "policy": "v9",
    "text": "v9 placed 0/60 at level 0 on seed 11 under the servo bias"
+  },
+  {
+   "run": "9d2baf49",
+   "policy": "v13",
+   "text": "v13 built 2/60 towers against v0's 55/60 under the real camera error"
   }
  ],
  "effort": {
@@ -763,7 +826,7 @@
    37,
    24,
    28,
-   0,
+   10,
    0,
    0,
    0,
@@ -789,7 +852,7 @@
    38,
    40,
    48,
-   0,
+   21,
    0,
    0,
    0,
@@ -815,7 +878,7 @@
    2,
    13,
    8,
-   0,
+   2,
    0,
    0,
    0,
