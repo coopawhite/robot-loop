@@ -8,6 +8,7 @@ The team site, a Cloudflare Worker at https://robot-loop-plan.cooperjwhite0.work
 | `wrangler.jsonc` | The Worker's name, assets folder and R2 binding | Rarely |
 | `deploy.sh` | Deploys the Worker with the wrangler in `pipeline/node_modules`; run `pnpm install` in `pipeline/` first | Rarely |
 | `public/index.html` | The team's process for the day: who owns each step and the two hand-off messages | The orchestration agent |
+| `public/pitch.html` | The pitch: the day in numbers, with every number inlined so it opens from disk; `docs/results.md` holds each number's source | The pitch stream |
 | `public/plan.html` | The plan for the day | The orchestration agent |
 | `public/onboarding.html` | How a new teammate sets up | The orchestration agent |
 | `public/measure.html` | The form that collects the controller, sheet, stack spot, camera, block and rules measurements | The stream that needs a new measurement |
