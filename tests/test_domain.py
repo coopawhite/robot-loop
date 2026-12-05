@@ -289,6 +289,14 @@ def test_calibration_scales_the_lens_to_the_pictures_width(width, expected):
     assert lens["K"][2] == pytest.approx(960 * lens["width"] / 1920)
 
 
+@pytest.mark.parametrize(("fps", "expected"), [(None, {}), (30.0, {"fps": 30.0})])
+def test_calibration_carries_the_fps_a_webcam_granted(fps, expected):
+    from robot_loop.domain.mcap_episode import calibration
+
+    lens = calibration(replace(CAM_A, fps=fps), 0)
+    assert {k: v for k, v in lens.items() if k == "fps"} == expected
+
+
 @pytest.mark.parametrize(
     ("meta", "record"),
     [
