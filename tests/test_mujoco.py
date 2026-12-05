@@ -1,13 +1,20 @@
 """The MuJoCo cell matches the URDF poses and the TOUCH move contract."""
 
+import random
+
 import numpy as np
 import pytest
 
+from robot_loop.adapters import block_file
 from robot_loop.adapters.isaac.touch import SHEET_Z, lip_world
 from robot_loop.adapters.mujoco.body import MuJoCoBody
 from robot_loop.adapters.mujoco.cell import Cell
+from robot_loop.adapters.robot import calibration
+from robot_loop.application.stack_run import stack_run
 from robot_loop.cmd.run_mujoco import SQUARE, pose_report, tower_errors
+from robot_loop.domain import stack
 from robot_loop.domain.moves import CUP_GRIP, CUP_OFF, grip_height
+from robot_loop.domain.policy import Policy
 
 
 @pytest.fixture(scope="module")
@@ -74,3 +81,28 @@ def test_the_cup_carries_a_brick_it_lands_on_and_misses_one_beside_its_cup_room(
         body.move(tall.x + 12.0, tall.y, grip_height(tall), CUP_GRIP, 0.0) == "arrived"
     )
     assert body.state()["holding"] is False
+
+
+def test_a_stack_run_builds_the_tower():
+    body = MuJoCoBody(speed=5)
+    cal = calibration.load("calibration/robot.json")
+    tower = stack.Tower(
+        stack.ORDER, cal.stack, cal.targets, block_file.load(), cal.park
+    )
+    rng = random.Random(0)
+    body.scatter(tower.free, rng)
+    steps, placed, why = stack_run(
+        body,
+        Policy(version=0),
+        tower,
+        "stack",
+        (),
+        "mujoco",
+        lambda t: None,
+        rng,
+        say=lambda *_: None,
+        truth=body.truth,
+    )
+    assert why == "", why
+    assert placed == stack.ORDER
+    assert [ep.outcome for ep in steps] == ["placed"] * len(stack.ORDER)

@@ -1,6 +1,6 @@
 """Checks the measured cell in MuJoCo: the URDF poses, then a square of TOUCH moves.
 
-uv run python -m robot_loop.cmd.run_mujoco [--view]
+uv run python -m robot_loop.cmd.run_mujoco [--view] [--stack]
 """
 
 import argparse
@@ -67,6 +67,38 @@ def tower_errors(body: MuJoCoBody) -> dict:
     return report
 
 
+def stack_attempt(speed: float) -> int:
+    """One stack run through the same loop as the arm. Returns 0 when the tower is built."""
+    import random
+
+    from robot_loop.adapters import block_file
+    from robot_loop.adapters.robot import calibration
+    from robot_loop.application.stack_run import stack_run
+    from robot_loop.domain import stack
+    from robot_loop.domain.policy import Policy
+
+    body = MuJoCoBody(speed=speed)
+    cal = calibration.load("calibration/robot.json")
+    tower = stack.Tower(
+        stack.ORDER, cal.stack, cal.targets, block_file.load(), cal.park
+    )
+    rng = random.Random(0)
+    body.scatter(tower.free, rng)
+    steps, placed, why = stack_run(
+        body,
+        Policy(version=0),
+        tower,
+        "stack",
+        (),
+        "mujoco",
+        lambda t: None,
+        rng,
+        truth=body.truth,
+    )
+    print("tower built" if placed == stack.ORDER else f"stopped: {why}")
+    return 0 if placed == stack.ORDER else 1
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument(
@@ -75,7 +107,14 @@ def main():
         help="open the MuJoCo viewer on the finished pose",
     )
     ap.add_argument("--speed", type=float, default=5.0)
+    ap.add_argument(
+        "--stack",
+        action="store_true",
+        help="build one tower from the free spots in calibration/robot.json with policy v0",
+    )
     a = ap.parse_args()
+    if a.stack:
+        raise SystemExit(stack_attempt(a.speed))
 
     cell = Cell()
     failed = False

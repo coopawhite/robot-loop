@@ -1,7 +1,8 @@
 """The simulated arm as a Body: the measured LR Mate cell in MuJoCo, driven as a TOUCH arm."""
 
 import math
-from dataclasses import dataclass, replace
+import random
+from dataclasses import asdict, dataclass, replace
 
 import mujoco
 import numpy as np
@@ -132,6 +133,23 @@ class MuJoCoBody:
         """A brick's bottom face centre in WORLD mm, its yaw and its tilt from upright in degrees."""
         bottom, quat = self.cell.brick_world_mm(name)
         return bottom, *quat_yaw_tilt(quat)
+
+    def scatter(self, spots: tuple, rng: random.Random) -> None:
+        """Stands every brick on its own free spot, in a random order."""
+        if self.held is not None:
+            self._collide(self.held.name, True)
+            self.held = None
+        names = sorted(self.cell.kinds)
+        chosen = rng.sample(list(spots), len(names))
+        self.on_table = ()
+        for name, spot in zip(names, chosen):
+            self._collide(name, True)
+            self.place(name, spot.x, spot.y, SHEET_Z + 1.0, spot.angle)
+        self.settle(60)
+
+    def truth(self) -> dict:
+        """Every brick on the table by its name in blocks.json."""
+        return {name: asdict(self.truth_of(name)) for name in self.on_table}
 
     def truth_of(self, name) -> Block:
         """A brick's true pose, in the same terms the cameras report."""
