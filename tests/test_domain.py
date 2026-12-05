@@ -756,3 +756,12 @@ def test_match_gives_each_report_to_the_closest_true_block():
     seen = replace(YELLOW_TRUE, x=YELLOW_TRUE.x + 25.0)
     sightings, extras = perception.match([YELLOW_TRUE, near], [seen], 40.0)
     assert [s.seen for s in sightings] == [None, seen] and extras == []
+
+
+def test_noise_of_leaves_the_bias_out_of_the_scatter_and_counts_misses():
+    e = perception.Errors("yellow_2x4", 3, 1, 0, (3.0, 4.0), 13.0, 13.0, 0.0, 0.0)
+    noise = perception.noise_of(e)
+    assert noise.bias == (3.0, 4.0)
+    assert noise.sigma == pytest.approx(math.sqrt((13.0**2 - 5.0**2) / 2))
+    assert noise.miss == pytest.approx(1 / 4)
+    assert perception.from_dict(perception.to_dict({e.kind: noise})) == {e.kind: noise}

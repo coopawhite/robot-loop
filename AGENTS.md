@@ -95,7 +95,7 @@ python3 vendor/lr_mate_starter/python/fake_robot.py --speed 50    # in one termi
 uv run python -m robot_loop.cmd.run_fake --task stack              # in another
 ```
 
-It prints the stack rate for each policy version as it learns. Add `--foundation` to share one camera correction across block kinds, and `--camera-error measured` for the arm's tool offset. Add `--publish r2` to send the attempts to R2. Add `--see` to find the blocks with the real vision in drawn pictures of both cameras, instead of reading their true places. `robot_loop/cmd/AGENTS.md` lists every option.
+It prints the stack rate for each policy version as it learns. Add `--foundation` to share one camera correction across block kinds, and `--camera-error measured` for the arm's tool offset. Add `--publish r2` to send the attempts to R2. Add `--see` to find the blocks with the real vision in drawn pictures of both cameras, instead of reading their true places, or `--vision-noise calibration/vision_noise.json` for the noise that vision measured in the sim, at full speed. `robot_loop/cmd/AGENTS.md` lists every option.
 
 `look_eval` scores that vision on drawn pictures of random tables, and needs no fake arm:
 
@@ -113,6 +113,13 @@ uv run antioch scenario run lrmate_cell_check --no-stream --session SESSION_ID
 uv run antioch scenario run lrmate_batch --set task=stack --no-stream --timeout 1h --session SESSION_ID
 uv run antioch session release SESSION_ID
 uv run python -m robot_loop.cmd.sync_sim RUN_ID
+```
+
+`lrmate_look_check` scores the real vision on the sim's rendered frames, and `--set see=true` makes a batch pick from what that vision sees:
+
+```bash
+uv run antioch scenario run lrmate_look_check --set scenes=10 --no-stream --session SESSION_ID
+uv run antioch scenario run lrmate_batch --set task=stack --set see=true --no-stream --timeout 1h --session SESSION_ID
 ```
 
 `lrmate_cell_check` must pass before a batch is worth running. `lrmate_batch` saves its bundles in the run's `bundles.tar.gz`, and `sync_sim` takes the `RUN_ID` of that run, uploads the bundles to R2 and each completed batch to Alloy when `ALLOY_API_KEY` is set, and keeps the episode rows in `runs/sim/`. `--set camera=real` hides the real arm's measured camera error from `cell/noise_model.json` in place of the seeded one. `sim/AGENTS.md` lists the scenarios, and `docs/specs/sim.md` lists their checks.

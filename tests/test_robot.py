@@ -9,6 +9,7 @@ import time
 import urllib.request
 from dataclasses import replace
 from pathlib import Path
+from statistics import fmean
 
 import cv2
 import numpy as np
@@ -26,6 +27,7 @@ from robot_loop.cmd.run_robot import source_for
 from robot_loop.domain import camera, stack
 from robot_loop.domain.bundle import Telemetry
 from robot_loop.domain.model import Block, Correction, Episode, Target
+from robot_loop.domain.perception import Noise
 from robot_loop.domain.policy import Policy
 from robot_loop.ports import NoSheet
 
@@ -953,3 +955,17 @@ def test_the_robot_body_reads_the_pose_only_after_a_grip_a_let_go_or_a_move_that
     body.bot.move_to = lambda *a, **k: "timeout"
     body.move(-200.0, 400.0, 100.0, 0, 0.0)
     assert body.state()["tool"]
+
+
+@pytest.mark.parametrize("miss, seen", [(0.0, 400), (1.0, 0)], ids=["always_seen", "never_seen"])
+def test_a_world_with_measured_vision_noise_strays_by_its_bias_and_misses_at_its_rate(miss, seen):
+    from robot_loop.adapters.fake.world import World
+
+    truth = Block("yellow", "yellow_2x4", -200.0, 300.0, 0.0, 38.4)
+    noise = Noise((2.0, -1.0), 0.5, miss)
+    world = World(blocks=[truth], bias=(0.0, 0.0), rng=random.Random(3), vision_noise={truth.kind: noise})
+    looks = [b for _ in range(400) for b in world.seen()]
+    assert len(looks) == seen
+    if looks:
+        assert fmean(b.x - truth.x for b in looks) == pytest.approx(noise.bias[0], abs=0.1)
+        assert fmean(b.y - truth.y for b in looks) == pytest.approx(noise.bias[1], abs=0.1)
