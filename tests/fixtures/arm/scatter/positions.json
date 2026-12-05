@@ -1,0 +1,58 @@
+{
+ "shot": "scatter",
+ "taken": "2026-12-05 12:44 (Sydney)",
+ "cameras": {
+  "cam_a": 1,
+  "cam_b": 2
+ },
+ "settings": {
+  "size": [
+   1920,
+   1080
+  ],
+  "focus": 0,
+  "autofocus": "off",
+  "backend": "DSHOW",
+  "settle": "1 s wait, 15 frames discarded, after the arm had stopped"
+ },
+ "arm": "parked at cup (120, 440) robot WORLD, 300 mm above the sheet, off the sheet's +X side: visible at the top left of cam_a, not over the sheet",
+ "bricks_on_sheet": "two yellow_2x4 and two khaki_tall_2x4, each lying flat at a different angle (see the pictures)",
+ "positions": null,
+ "positions_note": "NOT MEASURED YET. The bricks were on the sheet when this was meant to be the 'empty' shot, so it is kept as 'scatter'. True positions will be added here if the cup is touched to each brick before they are moved.",
+ "camera_log": [
+  {
+   "t": "2026-12-05 12:44:44",
+   "shot": "empty",
+   "label": "cam_a",
+   "device": 1,
+   "backend": "DSHOW",
+   "size": [
+    1920,
+    1080
+   ],
+   "focus_asked": 0.0,
+   "autofocus_off": true,
+   "focus_set": true,
+   "focus_read": 0.0,
+   "sharpness": 90.3,
+   "file": "cam_a.jpg"
+  },
+  {
+   "t": "2026-12-05 12:44:51",
+   "shot": "empty",
+   "label": "cam_b",
+   "device": 2,
+   "backend": "DSHOW",
+   "size": [
+    1920,
+    1080
+   ],
+   "focus_asked": 0.0,
+   "autofocus_off": true,
+   "focus_set": true,
+   "focus_read": 0.0,
+   "sharpness": 42.7,
+   "file": "cam_b.jpg"
+  }
+ ]
+}
