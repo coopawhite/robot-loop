@@ -21,6 +21,7 @@ from robot_client import Robot, RobotLinkError
 
 CAMERA_NAMES = ("cam_a", "cam_b", "cam_c")
 SNAPSHOT_WIDTH = 640
+FOCUS = 20  # C920 focus runs from 0 (far) to 255 (near) in steps of 5
 
 
 class Camera:
@@ -37,6 +38,7 @@ class Camera:
             self.cap.set(cv2.CAP_PROP_FRAME_HEIGHT, 1080)
             if not self.cap.isOpened():
                 raise RuntimeError(f"cannot open camera {source}")
+            lock_focus(self.cap, source)
 
     def read(self) -> np.ndarray | None:
         if self.cap is None:
@@ -44,6 +46,17 @@ class Camera:
         for _ in range(3):  # the driver queues old frames
             ok, frame = self.cap.read()
         return frame if ok else None
+
+
+def lock_focus(cap, source: str) -> None:
+    """Turns autofocus off and sets every webcam to the same fixed focus, or warns when the driver refuses."""
+    off = cap.set(cv2.CAP_PROP_AUTOFOCUS, 0)
+    fixed = cap.set(cv2.CAP_PROP_FOCUS, FOCUS)
+    if not (off and fixed):
+        print(
+            f"Warning: camera {source} focus is unlocked; the driver ignored the autofocus and focus settings.",
+            file=sys.stderr,
+        )
 
 
 def to_jpeg(frame: np.ndarray, width: int = SNAPSHOT_WIDTH) -> bytes:

@@ -19,3 +19,5 @@ services:
         target: /workspace/project/policies
       - source: vendor/lr_mate_starter/cell_model
         target: /workspace/project/cell_model
+      - source: calibration/cameras
+        target: /workspace/project/calibration/cameras
