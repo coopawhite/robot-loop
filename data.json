@@ -1,13 +1,38 @@
 {
   "health": "ok",
-  "last_attempt": "2026-12-05T04:07:54Z",
-  "last_success": "2026-12-05T04:08:10Z",
+  "last_attempt": "2026-12-05T04:08:42Z",
+  "last_success": "2026-12-05T04:08:53Z",
   "error": null,
   "data": {
     "repo": "coopawhite/robot-loop",
     "main_sha": "ffcb9f97df8d592bb43119a49a6f6c7a9aab0138",
-    "collected_at": "2026-12-05T04:08:10Z",
+    "collected_at": "2026-12-05T04:08:53Z",
     "issues": [
+      {
+        "number": 145,
+        "title": "Publishing credentials needed for Sam’s Alloy delivery audit",
+        "kind": "Issue",
+        "url": "https://github.com/coopawhite/robot-loop/issues/145",
+        "author": "SamualAllan",
+        "assignees": [
+          "coopawhite"
+        ],
+        "labels": [
+          "stream:learning",
+          "blocked"
+        ],
+        "state": "open",
+        "created_at": "2026-12-05T04:08:33Z",
+        "updated_at": "2026-12-05T04:08:34Z",
+        "closed_at": null,
+        "merged_at": null,
+        "summary": "Sam’s laptop has working Alloy MCP OAuth but no usable ALLOY_API_KEY or R2 publishing credentials via the project loader. Please provision the team’s publishing credentials locally through the existing encrypted fnox path (not in GitHub comments), or identify the credentialed publisher for recovered artifacts and future RL evaluation bundles. Audit and code work: #144; completed RL eval 3fa694ee has summary data but …",
+        "references": [
+          144
+        ],
+        "requested_mentions": [],
+        "inferred_owners": []
+      },
       {
         "number": 144,
         "title": "Audit Sam’s Alloy delivery and turn reports into outcome evidence",
@@ -5466,6 +5491,13 @@
     "comment_count": 362,
     "activity": [
       {
+        "kind": "Issue opened",
+        "author": "SamualAllan",
+        "timestamp": "2026-12-05T04:08:33Z",
+        "summary": "#145 Publishing credentials needed for Sam’s Alloy delivery audit",
+        "url": "https://github.com/coopawhite/robot-loop/issues/145"
+      },
+      {
         "kind": "Issue/PR comment",
         "author": "SamualAllan",
         "timestamp": "2026-12-05T04:07:38Z",
@@ -6157,13 +6189,6 @@
         "timestamp": "2026-12-05T03:24:10Z",
         "summary": "Must-fix at `804d9b1`: `adapters/isaac/body.py:SimBody.camera_setups()` reads `self.setups`, but `setups` belongs to `self.sim` (`SimCell`). SimBody never assigns that attribute. Executed the exact extracted method with a minimal body-shaped stand-in containing `sim.setups`: it raises `AttributeError` for the missing `setups`. Static tracing shows the newly changed `application/batch.py:run_batch` and `application/st…",
         "url": "https://github.com/coopawhite/robot-loop/pull/112#issuecomment-7431030679"
-      },
-      {
-        "kind": "Issue/PR comment",
-        "author": "apilley1",
-        "timestamp": "2026-12-05T03:24:09Z",
-        "summary": "`Starting` (after the fact): first attended stack attempt, run started **2026-12-05T03:20:02Z** (one start at 03:17:58Z was closed by mistake before any move was sent). Alastair chose to run before the #73 collision guard is merged. To keep clear of the handrail, the bricks were placed with every pick at Y ≤ 455 (the near miss was at Y 540), and each plan was checked before `yes`. **Setup:** `main` at `a72fcea`, unpa…",
-        "url": "https://github.com/coopawhite/robot-loop/issues/83#issuecomment-7431030515"
       }
     ],
     "overlaps": [
@@ -8038,6 +8063,7 @@
         "phases": "Verify data contract → integrate storage/learner → compare evaluations; merge alone is insufficient.",
         "state": "Open issues remain",
         "issues": [
+          145,
           144,
           43,
           90,
@@ -8051,6 +8077,7 @@
         ],
         "open_issues": [
           90,
+          145,
           104,
           17,
           42,
@@ -8286,6 +8313,31 @@
       }
     ],
     "blockers": [
+      {
+        "number": 145,
+        "title": "Publishing credentials needed for Sam’s Alloy delivery audit",
+        "kind": "Issue",
+        "url": "https://github.com/coopawhite/robot-loop/issues/145",
+        "author": "SamualAllan",
+        "assignees": [
+          "coopawhite"
+        ],
+        "labels": [
+          "stream:learning",
+          "blocked"
+        ],
+        "state": "open",
+        "created_at": "2026-12-05T04:08:33Z",
+        "updated_at": "2026-12-05T04:08:34Z",
+        "closed_at": null,
+        "merged_at": null,
+        "summary": "Sam’s laptop has working Alloy MCP OAuth but no usable ALLOY_API_KEY or R2 publishing credentials via the project loader. Please provision the team’s publishing credentials locally through the existing encrypted fnox path (not in GitHub comments), or identify the credentialed publisher for recovered artifacts and future RL evaluation bundles. Audit and code work: #144; completed RL eval 3fa694ee has summary data but …",
+        "references": [
+          144
+        ],
+        "requested_mentions": [],
+        "inferred_owners": []
+      },
       {
         "number": 90,
         "title": "Deploy shared roadmap dashboard and announce it to the team agents",
