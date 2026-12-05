@@ -39,6 +39,7 @@ class Calibration:
     plate_z: float = -325.0
     stack: Target | None = None
     park: tuple[float, float, float] | None = None  # x, y and cup height clear of every camera
+    cup_offset: tuple[float, float] = (0.0, 0.0)  # the cup tip from the flange axis in WORLD mm at angle 0
 
     def to_world(self, x: float, y: float) -> tuple[float, float]:
         c, s = (
@@ -68,6 +69,7 @@ def from_dict(d: dict) -> Calibration:
         plate_z=w["z"],
         stack=target(d["stack"]) if "stack" in d else None,
         park=(d["park"]["x"], d["park"]["y"], d["park"]["height"]) if "park" in d else None,
+        cup_offset=(d["cup_offset_mm"]["x"], d["cup_offset_mm"]["y"]) if "cup_offset_mm" in d else (0.0, 0.0),
     )
 
 

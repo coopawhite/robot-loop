@@ -14,6 +14,7 @@ from robot_loop.adapters import block_file
 from robot_loop.adapters.robot import calibration, cameras, vision
 from robot_loop.adapters.robot.body import COLOUR_LOCK, Camera
 from robot_loop.domain.model import BlockKind
+from robot_loop.domain.tool import flange_for
 
 ROOT = Path(__file__).resolve().parents[1]
 CAL = calibration.load(ROOT / "calibration/robot.json")
@@ -21,6 +22,8 @@ CAMS = [
     cameras.load(ROOT / f"calibration/cameras/{n}.json") for n in ("cam_a", "cam_b")
 ]
 KINDS = block_file.load()
+PR21_R_DEG = 39.125  # PR[21]'s R on the real controller; the arm's angle is R minus this
+FIT_RMS_MM = 1.25  # the cup offset fit's rms over the arm-placed shots
 LOOK = vision.make_vision(CAL, CAMS, KINDS)
 KHAKI, YELLOW = 76.8, 38.4
 STACK = (-325.0, 333.0)
@@ -336,3 +339,15 @@ def test_closing_a_webcam_stops_its_reader_before_releasing_it():
     time.sleep(0.1)
     cam.close()
     assert not cam.thread.is_alive() and webcam.released_while_grabbing is False
+
+
+def test_flange_for_puts_the_cup_on_each_brick_the_arm_placed():
+    """Each arm-placed shot's commanded flange, against the flange `flange_for` gives for `look`'s brick at that wrist angle."""
+    errors = []
+    for folder in MEASURED:
+        for b in json.loads((folder / "positions.json").read_text())["bricks"]:
+            seen = nearest(LOOK(shot(folder.name)), b["x"], b["y"])
+            flange = flange_for(seen.x, seen.y, b["r"] - PR21_R_DEG, CAL.cup_offset)
+            errors.append(math.dist(flange, (b["x"], b["y"])))
+    assert len(errors) == 8
+    assert math.sqrt(sum(e * e for e in errors) / len(errors)) < FIT_RMS_MM
