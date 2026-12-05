@@ -17,7 +17,7 @@ import pytest
 from robot_loop.adapters import block_file, local
 from robot_loop.adapters.local import Folder
 from robot_loop.adapters.robot import calibration, cameras, vision
-from robot_loop.adapters.robot.body import Camera, RobotBody, to_jpeg
+from robot_loop.adapters.robot.body import FORMAT, Camera, RobotBody, to_jpeg
 from robot_loop.adapters.robot.calibration import Calibration, Limits
 from robot_loop.application import robot_run
 from robot_loop.application.attempt import CameraLost
@@ -121,6 +121,50 @@ def test_limits_box_is_inclusive():
     assert box.allows(0, 10, 5, 90)
     assert not box.allows(10.1, 5, 5, 0)
     assert not box.allows(5, 5, 5, 91)
+
+
+class HeldFrameCapture:
+    """A capture that behaves like OpenCV's DirectShow: grab waits for nothing, and retrieve hands back the frame held
+    since the previous retrieve before it waits for a new one. Each frame holds the monotonic time it was taken."""
+
+    def __init__(self, held_since: float):
+        self.held: float | None = held_since
+
+    def grab(self) -> bool:
+        return True
+
+    def retrieve(self):
+        if self.held is None:
+            time.sleep(0.01)
+            taken = time.monotonic()
+        else:
+            taken, self.held = self.held, None
+        return True, np.full((1, 1), taken)
+
+    def set(self, prop, value) -> bool:
+        return True
+
+    def get(self, prop) -> float:
+        fourcc, width, height, fps = FORMAT
+        return {
+            cv2.CAP_PROP_FOURCC: cv2.VideoWriter_fourcc(*fourcc),
+            cv2.CAP_PROP_FRAME_WIDTH: width,
+            cv2.CAP_PROP_FRAME_HEIGHT: height,
+            cv2.CAP_PROP_FPS: fps,
+        }.get(prop, 0.0)
+
+    def release(self) -> None:
+        pass
+
+
+def test_a_camera_never_returns_the_frame_the_driver_held_since_its_last_read():
+    cam = Camera("0", capture=HeldFrameCapture(held_since=time.monotonic() - 60.0))
+    try:
+        asked = time.monotonic()
+        frames = [cam.read(), cam.read()]
+    finally:
+        cam.close()
+    assert all(f[0, 0] >= asked for f in frames)
 
 
 def test_snapshots_are_640_pixels_wide_jpegs():

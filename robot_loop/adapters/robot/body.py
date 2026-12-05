@@ -32,13 +32,26 @@ COLOUR_LOCK = {  # white balance in K and DirectShow exposure (log2 seconds), at
     "cam_a": (4218, -6),
     "cam_b": (3992, -6),
 }
-SETTLE_S = 0.25  # the arm still shakes, and the Windows driver still serves older frames, this long after arrival
+SETTLE_S = 0.25  # the arm still shakes this long after arrival
 FRESH_TIMEOUT_S = 1.5
 LATENCY_S = (
     0.15  # a webcam frame reaches the program up to this long after it was taken
 )
-WAITED_S = 0.01  # a grab that returns sooner took a frame the driver already held
 FORMAT = ("MJPG", 1920, 1080, 30)  # a C920 at 1080p gives about 5 fps in DirectShow's default YUY2, and 30 in MJPG
+IDLE_S = 0.005  # a grab that returns sooner than this didn't wait for a frame, so the thread rests this long
+
+
+class Shot:
+    """A frame asked for from one camera: taken after `after` in time.monotonic() seconds, or None if none came in time."""
+
+    def __init__(self, after: float, frame: np.ndarray | None = None):
+        self.after, self.frame, self.done = after, frame, threading.Event()
+        if frame is not None:
+            self.done.set()
+
+    def wait(self) -> np.ndarray | None:
+        self.done.wait(FRESH_TIMEOUT_S + max(0.0, self.after - time.monotonic()))
+        return self.frame
 
 
 class Camera:
@@ -60,9 +73,8 @@ class Camera:
         self.cap = capture or open_webcam(int(source))
         self.fps = set_format(self.cap, source)
         lock_settings(self.cap, source, name)
-        self.ready = threading.Condition()
-        self.wanted: float | None = None
-        self.frame: np.ndarray | None = None
+        self.lock = threading.Lock()
+        self.pending: list[Shot] = []
         self.running = True
         self.thread = threading.Thread(target=self.keep_grabbing, daemon=True)
         self.thread.start()
@@ -74,32 +86,37 @@ class Camera:
             if not self.cap.grab():
                 time.sleep(0.01)
                 continue
-            waited = time.monotonic() - started >= WAITED_S
-            with self.ready:
-                if (
-                    self.wanted is not None
-                    and waited
-                    and started >= self.wanted + LATENCY_S
-                ):
-                    ok, frame = self.cap.retrieve()
-                    self.frame, self.wanted = (frame if ok else None), None
-                    self.ready.notify_all()
+            if time.monotonic() - started < IDLE_S:
+                time.sleep(IDLE_S)
+            with self.lock:
+                due = [s for s in self.pending if started >= s.after + LATENCY_S]
+                self.pending = [s for s in self.pending if s not in due]
+            if due:
+                frame = self.fresh()
+                for shot in due:
+                    shot.frame = frame
+                    shot.done.set()
         self.cap.release()
 
-    def read(self, after: float | None = None) -> np.ndarray | None:
-        """A frame taken after `after` in time.monotonic() seconds, by default now, or None if none comes in time.
+    def fresh(self) -> np.ndarray | None:
+        """The second of two retrieves: DirectShow's grab waits for nothing, and its first retrieve returns the frame it
+        has held since the previous retrieve, which can be minutes old; the second waits for a frame that came after."""
+        self.cap.retrieve()
+        ok, frame = self.cap.retrieve()
+        return frame if ok else None
 
-        It comes from a grab that waited for a new frame and started LATENCY_S after `after`.
-        """
+    def request(self, after: float | None = None) -> Shot:
+        """Asks for a frame taken after `after`, by default now, without waiting for it."""
         if self.cap is None:
-            return self.still
-        with self.ready:
-            self.frame = None
-            self.wanted = time.monotonic() if after is None else after
-            wait = FRESH_TIMEOUT_S + max(0.0, self.wanted - time.monotonic())
-            if not self.ready.wait_for(lambda: self.wanted is None, wait):
-                self.wanted = None
-            return self.frame
+            return Shot(0.0, self.still)
+        shot = Shot(time.monotonic() if after is None else after)
+        with self.lock:
+            self.pending.append(shot)
+        return shot
+
+    def read(self, after: float | None = None) -> np.ndarray | None:
+        """A frame taken after `after` in time.monotonic() seconds, by default now, or None if none comes in time."""
+        return self.request(after).wait()
 
     def close(self) -> None:
         if self.cap is not None:
