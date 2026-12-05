@@ -55,6 +55,7 @@ def moves_for(
         carry_height(block, others, target.surface, height),
         policy.seat_mm,
         grip_press,
+        policy.place_frame,
     )
     return parked(moves, park)
 

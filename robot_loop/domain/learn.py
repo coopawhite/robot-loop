@@ -9,7 +9,9 @@ from statistics import fmean
 
 from robot_loop.domain.judge import SEATED_MM
 from robot_loop.domain.model import Correction, Episode
+from robot_loop.domain.moves import CUP_LET_GO, turn
 from robot_loop.domain.policy import SHARED, Policy, Slope
+from robot_loop.domain.tool import turned
 
 MIN_SUCCESSES = 3
 MIN_FIT = 10
@@ -105,26 +107,36 @@ def landing_error(ep: Episode) -> tuple[float, float] | None:
     return min(near, key=lambda e: math.hypot(*e)) if near else None
 
 
+def let_go_offset(ep: Episode) -> tuple[float, float]:
+    """Where the cup let the block go from its target in WORLD mm: from the let-go move, else the place correction."""
+    let_go = [m["to"] for m in ep.moves if len(m.get("to", ())) > 3 and m["to"][3] == CUP_LET_GO]
+    if not let_go:
+        return ep.place.dx, ep.place.dy
+    return let_go[-1][0] - ep.target.x, let_go[-1][1] - ep.target.y
+
+
 def train_places(episodes, old: Policy, weight) -> dict[str, Correction]:
-    """Per kind@level, the place correction that cancels the mean landing error.
+    """Per kind@level, the brick-frame place correction that cancels the mean landing error.
 
     Press grows when bricks that landed over the studs still sit high; a brick that landed off them sits high at any press."""
     landed = defaultdict(list)
     for ep in episodes:
         error = landing_error(ep)
         if error is not None:
-            landed[(ep.block.kind, ep.level)].append((ep, error, weight(ep)))
+            used = let_go_offset(ep)
+            held = turned((used[0] - error[0], used[1] - error[1]), -turn(ep.block, ep.target, ep.correction, ep.place))
+            landed[(ep.block.kind, ep.level)].append((ep, error, held, weight(ep)))
     out = {}
     for (kind, level), steps in landed.items():
         if len(steps) < MIN_SUCCESSES:
             continue
-        aligned = [ep for ep, e, _ in steps if math.hypot(*e) <= ALIGNED_MM]
+        aligned = [ep for ep, e, _, _ in steps if math.hypot(*e) <= ALIGNED_MM]
         high = sum(ep.outcome == "not_seated" for ep in aligned) / len(aligned) if aligned else 0.0
         press = old.place(kind, level).press
         out[f"{kind}@{level}"] = Correction(
-            weighted_mean([(ep.place.dx - e[0], w) for ep, e, w in steps]),
-            weighted_mean([(ep.place.dy - e[1], w) for ep, e, w in steps]),
-            weighted_mean([(ep.place.angle, w) for ep, _, w in steps]),
+            weighted_mean([(held[0], w) for _, _, held, w in steps]),
+            weighted_mean([(held[1], w) for _, _, held, w in steps]),
+            weighted_mean([(ep.place.angle, w) for ep, _, _, w in steps]),
             min(MAX_PRESS_MM, press + PRESS_STEP_MM) if high > NOT_SEATED_SHARE else press,
         )
     return out
@@ -157,6 +169,7 @@ def train(
         seat_mm=old.seat_mm,
         trained_on=sources,
         slopes={k: s for k, s in slopes.items() if s is not None and k != SHARED},
+        place_frame="brick",
     )
 
 

@@ -6,6 +6,7 @@ Heights are millimetres of the cup lip above PR[21], the cup tip touching the sh
 import random
 
 from robot_loop.domain.model import Block, Correction, Target
+from robot_loop.domain.tool import turned
 
 CUP_OFF, CUP_GRIP, CUP_LET_GO = 0, 1, 2
 GRIP_PRESS_MM = 5.0
@@ -38,6 +39,11 @@ def wrist(angle: float) -> float:
     return (angle + 90.0) % 180.0 - 90.0
 
 
+def turn(block: Block, target: Target, pick: Correction, place: Correction) -> float:
+    """How far the wrist turns a held block between its pick and its place, in degrees."""
+    return wrist(target.angle + place.angle) - wrist(block.angle + pick.angle)
+
+
 def plan(
     block: Block,
     target: Target,
@@ -48,12 +54,14 @@ def plan(
     carry: float,
     seat: float = 0.0,
     grip_press: float = GRIP_PRESS_MM,
+    place_frame: str = "world",
 ) -> list[tuple]:
     """Rise to carry height, pick `grip_press` into the block's top, carry, and let go clear of any studs below.
 
-    The empty cup then pushes the block `seat` below its place height, when it was dropped or `seat` is above 0."""
+    A `brick` place frame turns the place correction with the wrist. The empty cup pushes the block `seat` below its place height when it was dropped or `seat` is above 0."""
     x, y, a = block.x + pick.dx, block.y + pick.dy, wrist(block.angle + pick.angle)
-    tx, ty, ta = target.x + place.dx, target.y + place.dy, wrist(target.angle + place.angle)
+    px, py = turned((place.dx, place.dy), turn(block, target, pick, place) if place_frame == "brick" else 0.0)
+    tx, ty, ta = target.x + px, target.y + py, wrist(target.angle + place.angle)
     above = grip_height(block, grip_press) + hover
     placed_at = place_height(target, height, place.press)
     drop = drop_height(target)
