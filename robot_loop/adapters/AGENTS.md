@@ -23,8 +23,8 @@ One module or folder per outside thing. Each adapter provides a port from `robot
 - The top is a level, not a free measurement. It is the kind's height above a surface that whole bricks make, such as 38.4, 76.8, 153.6, 192.0 or 230.4. A brick resting on its studs comes back at the seated level.
 - Two bricks of one colour side by side make a 128 mm square that can be split either way. When the colour doesn't show which way, `look` leaves both out and prints a warning, so the loop pauses for a reset.
 - It needs a frame from both cameras, and each must show the sheet. Otherwise `look` raises `ValueError` naming the camera.
-- It finds bricks by colour. `BANDS` in `vision.py` holds the khaki and yellow bands, measured on the real bricks. A kind whose colour has no band makes `make_vision` raise.
-- `robot/body.py` locks every webcam at focus 0, white balance 4100 K, exposure -6 and gain 0, with DirectShow on Windows. The bands hold only at these settings, so pictures for tests are taken with them too.
+- It finds bricks by colour. `BANDS` in `vision.py` holds the khaki and yellow bands, measured on the real bricks. A kind whose colour has no band, or two kinds of one colour, make `make_vision` raise.
+- `robot/body.py` locks every webcam at focus 0, and each named camera at its own white balance and exposure from `COLOUR_LOCK` with gain 0, with DirectShow on Windows. The bands hold only at these settings, so pictures for tests are taken with them too.
 - `Camera` reads each webcam on its own thread and returns only a frame taken after the time asked for. `RobotBody.look` asks for frames from 0.25 s after the last move.
 - `tests/test_vision.py` tests it on synthetic pictures from `tests/scene.py` and on the real shots in `tests/fixtures/arm/`. Run them with `uv run pytest -q tests/test_vision.py`.
 

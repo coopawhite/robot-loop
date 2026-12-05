@@ -12,7 +12,7 @@ from scene import Brick, render
 
 from robot_loop.adapters import block_file
 from robot_loop.adapters.robot import calibration, cameras, vision
-from robot_loop.adapters.robot.body import Camera
+from robot_loop.adapters.robot.body import COLOUR_LOCK, Camera
 from robot_loop.domain.model import BlockKind
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -161,10 +161,17 @@ def test_a_missing_or_sheetless_frame_is_refused(which):
             LOOK(bad)
 
 
-def test_a_kind_whose_colour_has_no_band_is_refused():
-    kinds = {"teal_1": replace(KINDS["yellow_2x4_1"], name="teal_1", colour="teal")}
-    with pytest.raises(ValueError, match="teal"):
-        vision.make_vision(CAL, CAMS, kinds)
+@pytest.mark.parametrize(
+    "extra",
+    [
+        replace(KINDS["yellow_2x4_1"], name="teal_1", colour="teal"),
+        replace(KINDS["khaki_tall_2x4_1"], name="khaki_2x3_1"),
+    ],
+    ids=["no_band", "shared_colour"],
+)
+def test_kinds_the_colours_cant_tell_apart_are_refused(extra):
+    with pytest.raises(ValueError, match=extra.colour):
+        vision.make_vision(CAL, CAMS, KINDS | {extra.name: extra})
 
 
 def test_the_cube_in_the_real_pictures_is_where_the_kit_found_it():
@@ -255,6 +262,7 @@ class QueuedWebcam:
         self.lock = threading.Lock()
         self.popped = 0.0
         self.released_while_grabbing = None
+        self.settings = {}
 
     def grab(self):
         while True:
@@ -273,6 +281,7 @@ class QueuedWebcam:
         return True, np.full((1, 1), self.popped - 0.06)
 
     def set(self, prop, value):
+        self.settings[prop] = value
         return True
 
     def release(self):
@@ -290,6 +299,24 @@ def test_a_webcam_frame_is_taken_after_the_time_asked_for(settle):
         taken.append(frame is not None and frame[0, 0] >= asked)
     cam.close()
     assert all(taken)
+
+
+@pytest.mark.parametrize("name", ["cam_a", "cam_b"])
+def test_a_named_webcam_takes_its_own_colour_lock(name):
+    webcam = QueuedWebcam()
+    Camera("0", name, capture=webcam).close()
+    white_balance, exposure = COLOUR_LOCK[name]
+    assert webcam.settings[cv2.CAP_PROP_WB_TEMPERATURE] == white_balance
+    assert webcam.settings[cv2.CAP_PROP_EXPOSURE] == exposure
+    assert webcam.settings[cv2.CAP_PROP_AUTO_WB] == 0
+
+
+def test_a_webcam_with_no_colour_lock_keeps_its_focus_lock(capsys):
+    webcam = QueuedWebcam()
+    Camera("0", "cam_c", capture=webcam).close()
+    assert webcam.settings[cv2.CAP_PROP_FOCUS] == 0
+    assert cv2.CAP_PROP_WB_TEMPERATURE not in webcam.settings
+    assert "cam_c has no colour lock" in capsys.readouterr().err
 
 
 def test_closing_a_webcam_stops_its_reader_before_releasing_it():
