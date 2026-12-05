@@ -311,6 +311,14 @@ def test_a_named_webcam_takes_its_own_colour_lock(name):
     assert webcam.settings[cv2.CAP_PROP_AUTO_WB] == 0
 
 
+def test_a_webcam_with_no_colour_lock_keeps_its_focus_lock(capsys):
+    webcam = QueuedWebcam()
+    Camera("0", "cam_c", capture=webcam).close()
+    assert webcam.settings[cv2.CAP_PROP_FOCUS] == 0
+    assert cv2.CAP_PROP_WB_TEMPERATURE not in webcam.settings
+    assert "cam_c has no colour lock" in capsys.readouterr().err
+
+
 def test_closing_a_webcam_stops_its_reader_before_releasing_it():
     webcam = QueuedWebcam()
     cam = Camera("0", capture=webcam)

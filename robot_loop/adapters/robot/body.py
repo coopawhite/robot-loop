@@ -116,12 +116,17 @@ def open_webcam(index: int):
 
 
 def lock_settings(cap, source: str, name: str | None) -> None:
-    """Fixes focus on a webcam, and white balance and exposure on a named one, or warns when the driver refuses one."""
+    """Fixes focus on a webcam, and white balance and exposure on one named in COLOUR_LOCK, or warns when the driver refuses one."""
     settings = {
         "autofocus": (cv2.CAP_PROP_AUTOFOCUS, 0),
         "focus": (cv2.CAP_PROP_FOCUS, FOCUS),
     }
-    if name is not None:
+    if name is not None and name not in COLOUR_LOCK:
+        print(
+            f"Warning: {name} has no colour lock, so its white balance and exposure are left on auto.",
+            file=sys.stderr,
+        )
+    if name in COLOUR_LOCK:
         white_balance, exposure = COLOUR_LOCK[name]
         settings |= {
             "auto white balance": (cv2.CAP_PROP_AUTO_WB, 0),
