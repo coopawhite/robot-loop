@@ -214,3 +214,31 @@ def test_an_ab_retry_is_skipped_once_its_log_holds_a_pull_request(loop, monkeypa
     calls = loop(between=[lambda: None, lambda: None])
     assert [len(diagnoses(calls)), len(calls["triage"])] == [1, 2]
     assert json.loads(Path("runs/loop/checkpoint.json").read_text())["proposal"] is None
+
+
+@pytest.mark.parametrize(("arrival", "failures"), [("run", 1), ("robot", 2)])
+def test_an_untested_proposal_is_retried_before_a_new_arrival_is_diagnosed(loop, monkeypatch, arrival, failures):
+    tested = []
+
+    def triage_main(argv):
+        loop.calls["triage"].append(argv)
+        if "--proposal" in argv:
+            tested.append(Path(argv[argv.index("--proposal") + 1]).name)
+            if len(tested) <= failures:
+                raise RuntimeError("A/B failed")
+            return 0
+        Path("runs/triage").mkdir(parents=True, exist_ok=True)
+        Path(f"runs/triage/2026-12-05T0{len(diagnoses(loop.calls))}0000Z.json").write_text(json.dumps({"candidate": "c"}))
+        return 0
+
+    def arrive():
+        if arrival == "run":
+            loop.calls["runs"]["lrmate_batch"].append(rec("b"))
+        else:
+            loop.keys.append("raw/robot/new/manifest.json")
+
+    monkeypatch.setattr(loop_cmd.triage_cmd, "main", triage_main)
+    loop.calls["runs"]["lrmate_batch"].append(rec("a"))
+    loop(between=[arrive, lambda: None, lambda: None])
+    first, second = "2026-12-05T010000Z.json", "2026-12-05T020000Z.json"
+    assert tested == [first] * (failures + 1) + [second]

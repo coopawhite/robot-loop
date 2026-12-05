@@ -60,8 +60,20 @@ def acquire(session: dict, idle_timeout: str) -> None:
         print(f"no session free to start; queueing on {ready}")
 
 
+def ab_owed(a, state: dict, session: dict) -> None:
+    """A/B tests the owed proposal, unless its log already ends in a pull request or comment, then clears it."""
+    if not triage_loop.acted(json.loads(Path(state["proposal"]).read_text())):
+        if session["id"] is None or not antioch.alive(session["id"]):
+            acquire(session, a.idle_timeout)
+        triage_cmd.main(["--proposal", state["proposal"], "--antioch-session", session["id"], "--out", a.out, "--gate"])
+    state["proposal"] = None
+    save(a.checkpoint, state)
+
+
 def work(a, state: dict, session: dict) -> None:
-    """Does the owed stages in order, saving after each one succeeds, so a failed stage is retried on the next look."""
+    """Does the owed stages in order, saving after each one succeeds, so a failed stage is retried on the next look.
+
+    An owed A/B runs before any new diagnosis, so a newer proposal never takes the place of one still untested."""
     if state["unsynced"]:
         state["unsynced"] = sync_all(state["unsynced"])
         save(a.checkpoint, state)
@@ -69,6 +81,8 @@ def work(a, state: dict, session: dict) -> None:
             print(f"{len(state['unsynced'])} runs failed to publish; the diagnosis waits for their retry")
             return
         sleep(SETTLE_S)
+    if state["proposal"]:
+        ab_owed(a, state, session)
     if state["due"]:
         logs = Path(a.out)
         before = set(logs.glob("*T*Z.json"))
@@ -78,14 +92,8 @@ def work(a, state: dict, session: dict) -> None:
             state["proposal"] = str(new[-1])
         state["due"] = False
         save(a.checkpoint, state)
-    if state["proposal"]:
-        if not triage_loop.acted(json.loads(Path(state["proposal"]).read_text())):
-            if session["id"] is None or not antioch.alive(session["id"]):
-                acquire(session, a.idle_timeout)
-            triage_cmd.main(["--proposal", state["proposal"], "--antioch-session", session["id"], "--out", a.out,
-                             "--gate"])
-        state["proposal"] = None
-        save(a.checkpoint, state)
+        if state["proposal"]:
+            ab_owed(a, state, session)
 
 
 def step(a, state: dict, session: dict) -> None:
