@@ -95,7 +95,13 @@ python3 vendor/lr_mate_starter/python/fake_robot.py --speed 50    # in one termi
 uv run python -m robot_loop.cmd.run_fake --task stack              # in another
 ```
 
-It prints the stack rate for each policy version as it learns. Add `--foundation` to share one camera correction across block kinds, and `--camera-error measured` for the arm's tool offset. Add `--publish r2` to send the attempts to R2. `robot_loop/cmd/AGENTS.md` lists every option.
+It prints the stack rate for each policy version as it learns. Add `--foundation` to share one camera correction across block kinds, and `--camera-error measured` for the arm's tool offset. Add `--publish r2` to send the attempts to R2. Add `--see` to find the blocks with the real vision in drawn pictures of both cameras, instead of reading their true places. `robot_loop/cmd/AGENTS.md` lists every option.
+
+`look_eval` scores that vision on drawn pictures of random tables, and needs no fake arm:
+
+```bash
+uv run python -m robot_loop.cmd.look_eval --scenes 20 --noise 3
+```
 
 ### The sim on Antioch
 
