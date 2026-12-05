@@ -1,6 +1,7 @@
 import json
 import math
 import random
+import re
 import socket
 import subprocess
 import sys
@@ -163,8 +164,8 @@ def scene_png(tmp_path):
 
 def test_a_move_outside_the_box_is_refused_before_any_request(tmp_path):
     body = RobotBody("127.0.0.1:9", CAL, [], tmp_path)  # nothing listens on port 9
-    assert body.move(999, 300, 50, 0, 0) == "rejected"
-    assert body.move(-175, 300, 600, 0, 0) == "rejected"
+    assert body.move(999, 300, 50, 0, 0) == "rejected:limits"
+    assert body.move(-175, 300, 600, 0, 0) == "rejected:limits"
 
 
 def test_the_body_moves_the_pretend_arm_and_saves_pictures(
@@ -643,7 +644,7 @@ def test_a_move_whose_register_write_the_controller_ignores_is_rejected_before_t
     try:
         bot = Robot(f"127.0.0.1:{port}")
         start = bot.position()
-        assert bot.move_to(-175.0, 400.0, 120.0, cup=1, angle=30.0) == "rejected"
+        assert bot.move_to(-175.0, 400.0, 120.0, cup=1, angle=30.0) == f"rejected:readback R{ignored}"
         assert bot.get_reg(10) == 0 and bot.position() == start
     finally:
         srv.shutdown()
@@ -807,10 +808,107 @@ def test_the_robot_body_sends_the_flange_that_puts_the_cup_on_the_target(control
 
 def test_the_robot_body_checks_the_limits_on_the_flange_it_sends(controller, tmp_path):
     body = RobotBody(controller, replace(CAL, cup_offset=(-1.0, 0.0)), [], tmp_path)
-    assert body.move(CAL.limits.x[1], 400.0, 100.0, 0, 0.0) == "rejected"
+    assert body.move(CAL.limits.x[1], 400.0, 100.0, 0, 0.0) == "rejected:limits"
 
 
 @pytest.mark.parametrize(("extra", "press"), [({}, 5.0), ({"grip_press_mm": 12.0}, 12.0)])
 def test_the_calibration_gives_the_grip_press_or_the_default(extra, press):
     d = json.loads((ROOT / "calibration/fake.json").read_text())
     assert calibration.from_dict({**d, **extra}).grip_press == press
+
+
+def test_each_look_and_snapshot_prints_its_camera_and_vision_times(controller, scene_png, tmp_path, capsys):
+    body = RobotBody(controller, CAL, [Camera(scene_png), Camera(scene_png)], tmp_path, vision=sees_one_cube)
+    body.look()
+    body.snapshot()
+    lines = capsys.readouterr().err.splitlines()
+    assert any(re.fullmatch(r"look: cam_a \d+\.\d\d s, cam_b \d+\.\d\d s, vision \d+\.\d\d s, total \d+\.\d\d s", ln) for ln in lines)
+    assert any(re.fullmatch(r"snapshot: the last look's frames, total \d+\.\d\d s", ln) for ln in lines)
+    body.move(-200.0, 400.0, 100.0, 0, 0.0)
+    body.snapshot()
+    lines = capsys.readouterr().err.splitlines()
+    assert any(re.fullmatch(r"snapshot: cam_a \d+\.\d\d s, cam_b \d+\.\d\d s, total \d+\.\d\d s", ln) for ln in lines)
+
+
+class SlowCamera:
+    """A camera whose every read takes `delay` seconds, counting its reads."""
+
+    def __init__(self, image, delay=0.0):
+        self.image, self.delay, self.reads = cv2.imread(str(image)), delay, 0
+
+    def read(self, after=None):
+        self.reads += 1
+        time.sleep(self.delay)
+        return self.image
+
+    def close(self):
+        pass
+
+
+def test_the_cameras_are_read_at_the_same_time(controller, scene_png, tmp_path):
+    body = RobotBody(controller, CAL, [SlowCamera(scene_png, 0.3), SlowCamera(scene_png, 0.3)], tmp_path, vision=sees_one_cube)
+    started = time.monotonic()
+    frames, took = body.frames()
+    assert time.monotonic() - started < 0.5
+    assert all(f is not None for f in frames) and min(took) >= 0.3
+
+
+def test_a_snapshot_reuses_the_last_looks_frames_until_a_move_arrives(controller, scene_png, tmp_path):
+    cams = [SlowCamera(scene_png), SlowCamera(scene_png)]
+    body = RobotBody(controller, CAL, cams, tmp_path, vision=sees_one_cube)
+    body.look()
+    body.snapshot()
+    assert [c.reads for c in cams] == [1, 1]
+    assert body.move(-200.0, 400.0, 100.0, 0, 0.0) == "arrived"
+    body.snapshot()
+    assert [c.reads for c in cams] == [2, 2]
+
+
+@pytest.mark.parametrize(
+    ("answers", "outcome", "cause"),
+    [
+        (["", ""], "not_lifted", "seal_fail"),
+        (["", "bogus", "cup_offset"], "not_lifted", "cup_offset"),
+        (["dropped drop_in_carry fell"], "dropped", "drop_in_carry"),
+        (["placed"], "placed", ""),
+    ],
+)
+def test_an_operator_labels_every_failed_step_with_a_cause(answers, outcome, cause):
+    judged = Episode(
+        "i",
+        "robot",
+        0,
+        "t",
+        Block("khaki", "khaki_tall_2x4", 0, 0, 0, 76.8),
+        Target(0, 0),
+        Correction(),
+        "not_lifted",
+        moves=[{"answer": "arrived"}],
+    )
+    asked = []
+    queue = list(answers)
+    labelled = robot_run.operator_label(
+        lambda p: asked.append(p) or queue.pop(0), lambda _: None
+    )(judged)
+    assert (labelled.outcome, labelled.cause) == (outcome, cause)
+    assert queue == [] and sum("Cause" in p for p in asked) == len(answers) - 1
+
+
+def test_a_move_the_controller_refuses_answers_with_its_code(controller):
+    from robot_client import Robot
+
+    assert Robot(controller).move_to(-600.0, 400.0, 120.0) == "rejected:R10=9"
+
+
+@pytest.mark.parametrize(
+    ("answers", "cause"),
+    [
+        (["arrived", "rejected:R10=9"], "move_rejected"),
+        (["rejected:readback R11"], "move_rejected"),
+        (["rejected:limits"], "move_rejected"),
+        (["arrived", "timeout"], "out_of_reach"),
+        (["arrived"], ""),
+    ],
+)
+def test_a_rejected_move_of_any_kind_is_a_move_rejected_cause(answers, cause):
+    assert robot_run.cause_for([{"answer": a} for a in answers]) == cause

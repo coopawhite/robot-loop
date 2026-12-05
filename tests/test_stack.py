@@ -8,7 +8,7 @@ import pytest
 from robot_loop.adapters import block_file
 from robot_loop.application.attempt import attempt, planned
 from robot_loop.domain import cell, log, stack
-from robot_loop.domain.judge import judge
+from robot_loop.domain.judge import judge, suggest_cause
 from robot_loop.domain.learn import train
 from robot_loop.domain.model import Block, Correction, Episode, Target
 from robot_loop.domain.moves import (
@@ -370,3 +370,20 @@ def test_train_on_the_robot_source_and_the_v0_base_learns_only_from_real_attempt
 def test_train_without_a_base_builds_on_the_newest_policy(tmp_path, monkeypatch):
     new, _ = train_with(tmp_path, monkeypatch, "--source", "robot")
     assert new.correction(brick(KHAKI, 0, 0, 76.8)).dx == 9.0
+
+
+@pytest.mark.parametrize(
+    ("outcome", "move_cause", "cause"),
+    [("placed", "", ""), ("not_lifted", "", "seal_fail"), ("dropped", "", "drop_in_carry"), ("not_seated", "", "place_offset"),
+     ("move_failed", "move_rejected", "move_rejected"), ("move_failed", "", "unknown")],
+)
+def test_the_judge_suggests_a_cause_for_every_failed_step(outcome, move_cause, cause):
+    assert suggest_cause(outcome, move_cause) == cause
+
+
+@pytest.mark.parametrize(("source", "batch_id", "named"), [("sim", "sim-real-r1", "sim/real"), ("sim", "sim-r1", "sim"), ("robot", "robot-1", "robot")])
+def test_trained_on_names_the_sims_camera_model(source, batch_id, named):
+    from robot_loop.cmd.train import origin
+
+    ep = Episode("i", source, 0, "t", brick(YELLOW, 0, 280, 38.4), SPOT, Correction(), "placed", batch_id=batch_id)
+    assert origin(ep) == named
