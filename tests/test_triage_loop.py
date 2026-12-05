@@ -158,3 +158,111 @@ def test_with_the_logins_sessions_full_the_ab_queues_on_its_ready_session_and_ne
     ab = [argv for argv in calls["triage"] if "--proposal" in argv]
     assert [argv[argv.index("--antioch-session") + 1] for argv in ab] == ["ses-theirs"]
     assert calls["released"] == []
+
+
+def diagnoses(calls):
+    return [argv for argv in calls["triage"] if "--proposal" not in argv]
+
+
+@pytest.mark.parametrize("failure", ["raises", "returns"])
+def test_a_failed_publish_is_retried_after_a_restart_and_nothing_is_diagnosed_without_its_data(loop, monkeypatch, failure):
+    synced = []
+
+    def sync_all(ids):
+        synced.append(list(ids))
+        if len(synced) == 1:
+            if failure == "raises":
+                raise RuntimeError("R2 down")
+            return list(ids)
+        return []
+
+    monkeypatch.setattr(loop_cmd, "sync_all", sync_all)
+    loop.calls["runs"]["lrmate_batch"].append(rec("a"))
+    calls = loop()
+    assert synced == [["a"]] and diagnoses(calls) == []
+    loop()
+    assert synced == [["a"], ["a"]] and len(diagnoses(calls)) == 1
+
+
+def test_a_session_the_loop_started_is_released_when_its_first_ab_fails(loop, monkeypatch):
+    def triage_main(argv):
+        loop.calls["triage"].append(argv)
+        if "--proposal" in argv:
+            raise RuntimeError("A/B failed")
+        Path("runs/triage").mkdir(parents=True, exist_ok=True)
+        Path("runs/triage/2026-12-05T010000Z.json").write_text(json.dumps({"candidate": "c"}))
+        return 0
+
+    monkeypatch.setattr(loop_cmd.triage_cmd, "main", triage_main)
+    loop.calls["runs"]["lrmate_batch"].append(rec("a"))
+    assert loop()["released"] == ["ses-1"]
+
+
+def test_an_ab_retry_is_skipped_once_its_log_holds_a_pull_request(loop, monkeypatch):
+    def triage_main(argv):
+        loop.calls["triage"].append(argv)
+        log = Path("runs/triage/2026-12-05T010000Z.json")
+        if "--proposal" in argv:
+            log.write_text(json.dumps({"candidate": "c", "pr": "https://pr"}))
+            raise RuntimeError("failed after opening the pull request")
+        log.parent.mkdir(parents=True, exist_ok=True)
+        log.write_text(json.dumps({"candidate": "c"}))
+        return 0
+
+    monkeypatch.setattr(loop_cmd.triage_cmd, "main", triage_main)
+    loop.calls["runs"]["lrmate_batch"].append(rec("a"))
+    calls = loop(between=[lambda: None, lambda: None])
+    assert [len(diagnoses(calls)), len(calls["triage"])] == [1, 2]
+    assert json.loads(Path("runs/loop/checkpoint.json").read_text())["proposal"] is None
+
+
+@pytest.mark.parametrize(("arrival", "failures"), [("run", 1), ("robot", 2)])
+def test_an_untested_proposal_is_retried_before_a_new_arrival_is_diagnosed(loop, monkeypatch, arrival, failures):
+    tested = []
+
+    def triage_main(argv):
+        loop.calls["triage"].append(argv)
+        if "--proposal" in argv:
+            tested.append(Path(argv[argv.index("--proposal") + 1]).name)
+            if len(tested) <= failures:
+                raise RuntimeError("A/B failed")
+            return 0
+        Path("runs/triage").mkdir(parents=True, exist_ok=True)
+        Path(f"runs/triage/2026-12-05T0{len(diagnoses(loop.calls))}0000Z.json").write_text(json.dumps({"candidate": "c"}))
+        return 0
+
+    def arrive():
+        if arrival == "run":
+            loop.calls["runs"]["lrmate_batch"].append(rec("b"))
+        else:
+            loop.keys.append("raw/robot/new/manifest.json")
+
+    monkeypatch.setattr(loop_cmd.triage_cmd, "main", triage_main)
+    loop.calls["runs"]["lrmate_batch"].append(rec("a"))
+    loop(between=[arrive, lambda: None, lambda: None])
+    first, second = "2026-12-05T010000Z.json", "2026-12-05T020000Z.json"
+    assert tested == [first] * (failures + 1) + [second]
+
+
+def test_a_proposal_whose_ab_fails_three_times_is_abandoned_once_and_the_loop_moves_on(loop, monkeypatch):
+    tested, comments = [], []
+
+    def triage_main(argv):
+        loop.calls["triage"].append(argv)
+        if "--proposal" in argv:
+            tested.append(Path(argv[argv.index("--proposal") + 1]).name)
+            if tested[-1] == "2026-12-05T010000Z.json":
+                raise RuntimeError("session gone")
+            return 0
+        Path("runs/triage").mkdir(parents=True, exist_ok=True)
+        Path(f"runs/triage/2026-12-05T0{len(diagnoses(loop.calls))}0000Z.json").write_text(json.dumps({"candidate": "c"}))
+        return 0
+
+    monkeypatch.setattr(loop_cmd.triage_cmd, "main", triage_main)
+    monkeypatch.setattr(loop_cmd.github, "comment", lambda issue, body: comments.append((issue, body)))
+    loop.calls["runs"]["lrmate_batch"].append(rec("a"))
+    loop(between=[lambda: loop.calls["runs"]["lrmate_batch"].append(rec("b")), lambda: None, lambda: None])
+    first = "2026-12-05T010000Z.json"
+    assert tested == [first] * 3 + ["2026-12-05T020000Z.json"]
+    assert comments == [(104, f"A/B for `runs/triage/{first}` failed 3 times: RuntimeError('session gone'); moving on")]
+    assert json.loads(Path(f"runs/triage/{first}").read_text())["abandoned"] == "RuntimeError('session gone')"

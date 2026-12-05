@@ -93,6 +93,13 @@ def main():
         batch_id = f"robot-{datetime.now(UTC):%Y%m%d-%H%M%S}-{uuid4().hex[:8]}"
         stop = a.out / "STOP"
 
+        def log_stop(reason: str) -> None:
+            record = {"time": datetime.now(UTC).isoformat(), "batch_id": batch_id, "task": a.task, "policy": str(a.policy),
+                      "auto": a.auto, "reason": reason}
+            a.out.mkdir(parents=True, exist_ok=True)
+            with (a.out / "stops.jsonl").open("a") as f:
+                f.write(json.dumps(record) + "\n")
+
         if a.task != "place" and cal.stack is None:
             ap.error(f"{cal_path} has no stack spot")
         try:
@@ -111,11 +118,13 @@ def main():
                 if a.auto:
                     print(f"Create {stop} to stop after the current stack and unstack cycle.")
                     run_stack_auto(body, policy, tower, a.n or 1, explore_mm, source, rng, keep, *sinks,
-                                   batch_id=batch_id, stopped=stop.exists)
+                                   batch_id=batch_id, stopped=stop.exists, log_stop=log_stop)
                 else:
                     placed = stack.ORDER if a.task == "unstack" else ()
-                    run_stack(body, policy, tower, a.task, placed, explore_mm, source, rng, keep, *sinks, batch_id=batch_id)
+                    run_stack(body, policy, tower, a.task, placed, explore_mm, source, rng, keep, *sinks, batch_id=batch_id,
+                              log_stop=log_stop)
         except CameraLost as e:
+            log_stop(f"camera lost: {e}")
             if e.moved:
                 print(f"\nStopped: {e}. The arm moved during this step, which is left unjudged. The cup may still hold a brick;"
                       " run CUP_OFF.bat in the arm kit to release it.")
