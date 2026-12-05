@@ -11,8 +11,10 @@ The camera column says whether the arm looked at a picture. `numeric` adds the m
 | 06:52 | Antioch [e172c657](https://console.antioch.com/scenarios/e172c657937b46cc935e6b3f360fc513?org_id=org_HnzN6KJUhcYpReO2) | v16 | jittered, ±20 mm | numeric, seed 7 (−0.17, 1.05) mm | no | Isaac seat | 28/30 |
 | 06:54 | MuJoCo, seeds 1–11 | v0 | new place on the sheet each cycle, same sequence for every policy | numeric, drawn per seed | no | measured, mean (1.68, −1.6) mm, spread about 6.5 mm | 0/110 |
 | 06:54 | MuJoCo, same layouts | v16 | same as the v0 row | same | no | same | 1/110 |
-| 07:00 | Antioch [798e2a08](https://console.antioch.com/scenarios/798e2a085586484da78332b1862db995?org_id=org_HnzN6KJUhcYpReO2) | v16 | anywhere on the sheet | numeric, seed 7 | no | Isaac seat | running |
+| 07:01 | Antioch [798e2a08](https://console.antioch.com/scenarios/798e2a085586484da78332b1862db995?org_id=org_HnzN6KJUhcYpReO2) | v16 | anywhere on the sheet | numeric, seed 7 (−0.17, 1.05) mm | no | Isaac seat | 28/30 |
 
 The jittered Antioch batch placed 30/30, 29/30, 29/29, 28/29 and missed twice with `not_seated`. On the local cell both policies place about 63 of 111 level-0 bricks and then rest on the studs. v16's −1.05 mm shift does not beat v0 there, so it stays as it is.
 
-Next: an Antioch batch with the bricks anywhere on the sheet, then make `look` read the rendered cameras so the light is in the picture.
+The anywhere batch placed 30/30, 29/30, 29/29, 28/29 and missed twice with `not_seated`, the same level counts as the jittered batch. Isaac still seats inside the studs, without the local cell's 6.5 mm landing scatter.
+
+Next: make `look` read the rendered cameras so the light is in the picture.
