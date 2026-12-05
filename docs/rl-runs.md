@@ -24,6 +24,7 @@ These policies are sim results and never run on the real arm. The fast episodes 
 | `3c6cfe09` | 02:42 | `333407a` | Sam | 1 | 1 | untrained | 0/3 at level 0 | 0.00 | none | 0/3 at level 0 | 0.00 |
 | `088aea44` | 03:23 | `1e39eaa` | Sam | 10 | 1 | `v4` | 2/16, 0/2 | 0/10 | none | 9/10, 5/10, 1/5, 0/1 | 0/10 |
 | `3fa694ee` | 03:26 | `44e3908` | Sam | 30 | 7 | `v4` | 10/49, 3/16, 1/3, 0/1 | 0/30 | `v2` and `v3`: 0/90 at level 0 each, 0/30 | 28/30, 11/36, 4/11, 1/4 | 1/30 |
+| `7ff44c27` | 04:33 | `47b118c` | Paul | 30 | 7 | `v8`, with `v4` in `tables` | 9/49, 2/14, 1/2, 0/1 | 0/30 | `v4` (network): 27/30, 12/34, 5/13, 3/5, 3/30 | 28/30, 5/28, 1/5, 0/1 | 0/30 |
 
 ## What differs between runs
 
@@ -35,6 +36,8 @@ These policies are sim results and never run on the real arm. The fast episodes 
 - In `3fa694ee` the JSON policies `v2` and `v3` miss every pick. They were fitted to `lrmate_batch`'s seed-7 camera error, which points in a random direction, while `rl_stack_eval` draws the camera error along the measured marker-to-cup bias, so their corrections move the cup away from the brick. That run does not measure the JSON policies fairly.
 
 - `bfdb47fa` trains on the policy's own base (#116), with the measured cell (#84) and the cup room along and across (#95). Its policy is `policies/v8.pt`. It lifts every brick but 4 of 300, and most of its misses are upper bricks resting on the studs of its own base. Mean reward per batch rises from 0.07 at 64 episodes to 0.67 at 3000.
+
+- `7ff44c27` compares version 0 with networks `v4` and `v8` on the full arm. `v4` builds 3 of 30 towers and version 0 none. Both networks place level 0 in 27 or more of 30 tries, against 9 of 49 for version 0. `v8` ends 18 of its 28 level-1 steps `not_seated` on its own base, so training on the policy's own base has not yet improved seating on the full arm.
 
 ## Sam's run records and artifacts
 
