@@ -1,11 +1,13 @@
 """The MuJoCo cell matches the URDF poses and the TOUCH move contract."""
 
+import math
 import random
 
 import numpy as np
 import pytest
 
 from robot_loop.adapters import block_file
+from robot_loop.adapters.isaac.body import camera_error, look_noise_mm
 from robot_loop.adapters.isaac.touch import SHEET_Z, lip_world
 from robot_loop.adapters.mujoco.body import MuJoCoBody, ViewerClosed
 from robot_loop.adapters.mujoco.cell import Cell
@@ -129,3 +131,41 @@ def test_a_watched_step_syncs_until_the_window_closes():
     with pytest.raises(ViewerClosed):
         body.settle(1)
     assert len(synced) == 2
+
+
+def test_look_adds_the_measured_camera_error_and_noise():
+    assert camera_error(random.Random(7)) == (5.32, 7.41)
+    body = MuJoCoBody(speed=5)
+    body.place("yellow_2x4_1", -240.0, 420.0, SHEET_Z + 1.0, 0.0)
+    body.settle(30)
+    body.camera_error = (5.32, 7.41)
+    body.noise_mm = look_noise_mm()
+    body.rng = random.Random(8)
+    seen = body.look()[0]
+    truth = body.truth_of("yellow_2x4_1")
+    probe = random.Random(8)
+    assert seen.x == round(truth.x + 5.32 + probe.gauss(0, body.noise_mm), 2)
+    assert seen.y == round(truth.y + 7.41 + probe.gauss(0, body.noise_mm), 2)
+
+
+def test_bricks_stand_apart_and_the_cameras_take_the_batch_nudge():
+    body = MuJoCoBody(speed=5)
+    body.scatter_sheet(random.Random(1))
+    bricks = [body.pose(name) for name in body.on_table]
+    assert len(bricks) == 4
+    for bottom, yaw, tilt in bricks:
+        assert -400 <= bottom[0] <= -20 and 300 <= bottom[1] <= 540
+        assert abs(yaw) <= 35 and tilt < 5
+    for i, (a, _, _) in enumerate(bricks):
+        for b, _, _ in bricks[i + 1 :]:
+            assert math.dist(a[:2], b[:2]) >= 140
+    body.vary(random.Random(2))
+    assert 400 <= body.light <= 2000
+    cid, base, _ = body.cell.cameras["cam_a"]
+    assert np.allclose(base, [0.0447, 0.7264, 0.788], atol=1e-4)
+    assert np.allclose(
+        body.cell.model.cam_pos[cid], base + np.asarray(body.camera_shift) / 1000
+    )
+    assert np.allclose(
+        body.cell.model.light_diffuse[body.cell.light], body.light / 1000.0
+    )

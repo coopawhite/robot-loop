@@ -27,6 +27,31 @@ MOVE_MM_S = 100.0
 SETTLE_STEPS = 240
 SETTLE_RAD = 1e-3
 RELEASE_ABOVE_MM = 0.5
+APART_MM = (
+    140.0  # longer than a brick's 128 mm side, so scattered bricks do not overlap
+)
+SHEET_BOX = ((-400.0, -20.0), (300.0, 540.0))  # x and y ranges covering the free spots
+
+
+def _mul_quat(a, b):
+    aw, ax, ay, az = a
+    bw, bx, by, bz = b
+    return (
+        aw * bw - ax * bx - ay * by - az * bz,
+        aw * bx + ax * bw + ay * bz - az * by,
+        aw * by - ax * bz + ay * bw + az * bx,
+        aw * bz + ax * by - ay * bx + az * bw,
+    )
+
+
+def _euler_xyz(deg):
+    """An intrinsic xyz rotation, as scipy applies it, in a wxyz quaternion."""
+    q = (1.0, 0.0, 0.0, 0.0)
+    for angle, axis in zip(deg, ((1.0, 0.0, 0.0), (0.0, 1.0, 0.0), (0.0, 0.0, 1.0))):
+        half = math.radians(angle) / 2.0
+        w, s = math.cos(half), math.sin(half)
+        q = _mul_quat(q, (w, s * axis[0], s * axis[1], s * axis[2]))
+    return q
 
 
 class ViewerClosed(Exception):
@@ -67,7 +92,12 @@ class MuJoCoBody:
         self.held: Held | None = None
         self.on_table: tuple[str, ...] = ()
         self._viewer = None
+        self.rng = random.Random(0)
+        self.noise_mm = 0.0
         self.camera_error = (0.0, 0.0)
+        self.light = 1000.0
+        self.camera_shift = (0.0, 0.0, 0.0)
+        self.camera_turn = (0.0, 0.0, 0.0)
         j1 = math.atan2(PR21["y"], PR21["x"])
         self.q = ik(
             self.arm,
@@ -78,12 +108,16 @@ class MuJoCoBody:
         self.cell.set_pose(self.q)
 
     def look(self) -> list[Block]:
-        """Every brick on the table that no other brick hides, shifted by the hidden camera error."""
+        """Every brick on the table that no other brick hides, with the hidden camera error and noise."""
         held = self.held.name if self.held else None
         bricks = {n: self.truth_of(n) for n in self.on_table if n != held}
         ex, ey = self.camera_error
         return [
-            replace(b, x=round(b.x + ex, 2), y=round(b.y + ey, 2))
+            replace(
+                b,
+                x=round(b.x + ex + self._noise(), 2),
+                y=round(b.y + ey + self._noise(), 2),
+            )
             for n, b in bricks.items()
             if not any(
                 o.top > b.top and math.dist((o.x, o.y), (b.x, b.y)) <= ON_SPOT_MM
@@ -157,6 +191,52 @@ class MuJoCoBody:
             self._collide(name, True)
             self.place(name, spot.x, spot.y, SHEET_Z + 1.0, spot.angle)
         self.settle(60)
+
+    def scatter_sheet(self, rng: random.Random) -> None:
+        """Stands every brick somewhere on the sheet, at least 140 mm apart, turned within 30 degrees."""
+        if self.held is not None:
+            self._collide(self.held.name, True)
+            self.held = None
+        (x0, x1), (y0, y1) = SHEET_BOX
+        names = sorted(self.cell.kinds)
+        chosen = []
+        for _ in range(400):
+            if len(chosen) == len(names):
+                break
+            spot = (rng.uniform(x0, x1), rng.uniform(y0, y1), rng.uniform(-30.0, 30.0))
+            if all(math.dist(spot[:2], other[:2]) >= APART_MM for other in chosen):
+                chosen.append(spot)
+        if len(chosen) < len(names):
+            raise RuntimeError("the sheet has no room for every brick")
+        self.on_table = ()
+        for name, (x, y, angle) in zip(names, chosen):
+            self._collide(name, True)
+            self.place(name, x, y, SHEET_Z + 1.0, angle)
+        self.settle(60)
+
+    def vary(self, rng: random.Random) -> None:
+        """Draws the light and the camera nudge the Isaac batch draws, and applies them."""
+        self.light = rng.uniform(400, 2000)
+        self.camera_shift = tuple(rng.uniform(-10, 10) for _ in range(3))
+        self.camera_turn = tuple(rng.uniform(-1, 1) for _ in range(3))
+        self._apply_scene()
+
+    def _noise(self) -> float:
+        if self.noise_mm == 0:
+            return 0.0
+        return self.rng.gauss(0, self.noise_mm)
+
+    def _apply_scene(self) -> None:
+        model = self.cell.model
+        scale = self.light / 1000.0
+        model.light_diffuse[self.cell.light] = (scale, scale, scale)
+        model.vis.headlight.diffuse[:] = scale
+        model.vis.headlight.ambient[:] = 0.3 * scale
+        turn = _euler_xyz(self.camera_turn)
+        shift = np.asarray(self.camera_shift, float) / 1000.0
+        for cid, pos, quat in self.cell.cameras.values():
+            model.cam_pos[cid] = pos + shift
+            model.cam_quat[cid] = _mul_quat(turn, quat)
 
     def truth(self) -> dict:
         """Every brick on the table by its name in blocks.json."""

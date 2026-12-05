@@ -1,6 +1,6 @@
 """Checks the measured cell in MuJoCo: the URDF poses, then a square of TOUCH moves.
 
-uv run python -m robot_loop.cmd.run_mujoco [--view] [--stack]
+uv run python -m robot_loop.cmd.run_mujoco [--view] [--stack] [--seed 7] [--attempts 1] [--anywhere]
 """
 
 import argparse
@@ -70,14 +70,33 @@ def tower_errors(body: MuJoCoBody) -> dict:
     return report
 
 
-def _one_stack(body: MuJoCoBody) -> int:
-    """One stack run through the same loop as the arm. Returns 0 when the tower is built."""
+def _sight(body: MuJoCoBody, seed: int):
+    """The batch's random stream, with the measured camera error and per-look noise on the body."""
     import random
 
+    from robot_loop.adapters.isaac.body import camera_error, look_noise_mm
+
+    body.rng = random.Random(seed + 1)
+    body.noise_mm = look_noise_mm()
+    rng = random.Random(seed)
+    body.camera_error = camera_error(rng)
+    return rng
+
+
+def _lay(body: MuJoCoBody, tower, rng, anywhere: bool) -> None:
+    if anywhere:
+        body.scatter_sheet(rng)
+    else:
+        body.scatter(tower.free, rng)
+    body.vary(rng)
+
+
+def _stacks(body: MuJoCoBody, seed: int, attempts: int, anywhere: bool) -> int:
+    """Stack runs through the same loop as the arm. Returns 0 when every tower is built."""
     from robot_loop.adapters import block_file
     from robot_loop.adapters.mujoco.body import ViewerClosed
     from robot_loop.adapters.robot import calibration
-    from robot_loop.application.stack_run import stack_run
+    from robot_loop.application.stack_run import run_cycles, stack_run
     from robot_loop.domain import stack
     from robot_loop.domain.policy import Policy
 
@@ -85,25 +104,58 @@ def _one_stack(body: MuJoCoBody) -> int:
     tower = stack.Tower(
         stack.ORDER, cal.stack, cal.targets, block_file.load(), cal.park
     )
-    rng = random.Random(0)
+    rng = _sight(body, seed)
+    ex, ey = body.camera_error
+    print(f"camera error  {ex:.2f} {ey:.2f} mm  seed {seed}")
     try:
-        body.scatter(tower.free, rng)
-        _steps, placed, why = stack_run(
+        _lay(body, tower, rng, anywhere)
+        if attempts == 1:
+            _steps, placed, why = stack_run(
+                body,
+                Policy(version=0),
+                tower,
+                "stack",
+                (),
+                "mujoco",
+                lambda t: None,
+                rng,
+                truth=body.truth,
+            )
+            print("tower built" if placed == stack.ORDER else f"stopped: {why}")
+            return 0 if placed == stack.ORDER else 1
+
+        def reset(why: str) -> bool:
+            print(f"  reset: {why}", flush=True)
+            _lay(body, tower, rng, anywhere)
+            return True
+
+        episodes = run_cycles(
             body,
             Policy(version=0),
             tower,
-            "stack",
-            (),
+            attempts,
             "mujoco",
             lambda t: None,
             rng,
+            reset,
             truth=body.truth,
         )
+        by_level = {level: [0, 0] for level in range(len(stack.ORDER))}
+        towers = {}
+        for ep in episodes:
+            if ep.task != "stack":
+                continue
+            by_level[ep.level][1] += 1
+            if ep.outcome == "placed":
+                by_level[ep.level][0] += 1
+                towers.setdefault(ep.stack_id, set()).add(ep.level)
+        built = sum(len(levels) == len(stack.ORDER) for levels in towers.values())
+        print(" ".join(f"L{level} {ok}/{n}" for level, (ok, n) in by_level.items()))
+        print(f"{built} of {attempts} towers, {len(episodes)} steps")
     except ViewerClosed:
         print("stopped: window closed")
         return 1
-    print("tower built" if placed == stack.ORDER else f"stopped: {why}")
-    return 0 if placed == stack.ORDER else 1
+    return 0
 
 
 def _playable() -> None:
@@ -139,17 +191,23 @@ def _aim(viewer, body: MuJoCoBody) -> None:
         cam.elevation = -25.0
 
 
-def stack_attempt(speed: float, view: bool = False) -> int:
-    """One stack. With a view, the window plays it live and stays open until closed."""
+def stack_attempt(
+    speed: float,
+    view: bool = False,
+    seed: int = 7,
+    attempts: int = 1,
+    anywhere: bool = False,
+) -> int:
+    """Stack runs. With a view, the window plays them and stays open until closed."""
     body = MuJoCoBody(speed=speed)
     if not view:
-        return _one_stack(body)
+        return _stacks(body, seed, attempts, anywhere)
     import mujoco.viewer
 
     with mujoco.viewer.launch_passive(body.cell.model, body.cell.data) as viewer:
         _aim(viewer, body)
         body.watch(viewer)
-        code = _one_stack(body)
+        code = _stacks(body, seed, attempts, anywhere)
         while viewer.is_running():
             viewer.sync()
             time.sleep(1 / 30)
@@ -167,13 +225,20 @@ def main():
     ap.add_argument(
         "--stack",
         action="store_true",
-        help="build one tower from the free spots in calibration/robot.json with policy v0",
+        help="build towers from the free spots in calibration/robot.json with policy v0",
+    )
+    ap.add_argument("--seed", type=int, default=7)
+    ap.add_argument("--attempts", type=int, default=1)
+    ap.add_argument(
+        "--anywhere",
+        action="store_true",
+        help="stand the bricks at random spots on the sheet instead of the free spots",
     )
     a = ap.parse_args()
     if a.stack:
         if a.view:
             _playable()
-        raise SystemExit(stack_attempt(a.speed, view=a.view))
+        raise SystemExit(stack_attempt(a.speed, a.view, a.seed, a.attempts, a.anywhere))
 
     cell = Cell()
     failed = False

@@ -18,6 +18,12 @@ DT = 1 / 120
 KP = 40000.0
 KV = 400.0
 SURFACES = ("plate", "sheet")  # the only cell links blocks collide with
+CAMERA_FOVY = 42.185
+# Measured poses in the MuJoCo world, USD camera convention, from the cell notes.
+CAMERAS = {
+    "cam_a": ([0.0447, 0.7264, 0.7880], [0.14871, 0.02655, 0.25003, 0.95638]),
+    "cam_b": ([-0.4210, 0.7201, 0.8026], [0.23684, 0.0606, -0.24281, -0.93876]),
+}
 
 
 def _meshes(spec, part_dir, part) -> list[str]:
@@ -77,6 +83,11 @@ def load(urdf=URDF):
         act.biasprm[1] = -KP
         act.biasprm[2] = -KV
     _add_bricks(spec, kinds)
+    for name, (pos, quat) in CAMERAS.items():
+        spec.worldbody.add_camera(name=name, pos=pos, quat=quat, fovy=CAMERA_FOVY)
+    spec.worldbody.add_light(
+        name="dome", pos=[0.0, 0.0, 1.5], dir=[0.0, 0.0, -1.0], castshadow=False
+    )
     model = spec.compile()
     model.opt.timestep = DT
     model.opt.integrator = mujoco.mjtIntegrator.mjINT_IMPLICITFAST
@@ -107,6 +118,15 @@ class Cell:
             )
             self.brick_adr[name] = int(self.model.jnt_qposadr[joint])
             self.brick_dof[name] = int(self.model.jnt_dofadr[joint])
+        self.cameras = {}
+        for name in CAMERAS:
+            cid = mujoco.mj_name2id(self.model, mujoco.mjtObj.mjOBJ_CAMERA, name)
+            self.cameras[name] = (
+                cid,
+                self.model.cam_pos[cid].copy(),
+                self.model.cam_quat[cid].copy(),
+            )
+        self.light = mujoco.mj_name2id(self.model, mujoco.mjtObj.mjOBJ_LIGHT, "dome")
         self.park()
 
     def frame_m(self, name) -> np.ndarray:
