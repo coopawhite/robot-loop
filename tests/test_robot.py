@@ -674,3 +674,11 @@ def test_a_stack_run_parks_the_empty_cup_before_every_look(controller):
     after_moves = [i for i in looks if i and calls[i - 1][0] == "move"]
     assert len(after_moves) == len(steps) == 4
     assert all(calls[i - 1][1][:2] == CAL.park[:2] for i in after_moves)
+
+
+def test_the_pitch_chart_is_a_png(tmp_path):
+    from robot_loop.adapters import chart
+
+    chart.write(tmp_path / "chart.png", {"sim": [(0, 0.1), (1, 0.4)], "robot": [(1, 0.25)]},
+                {("robot", 1): {0: (2, 4)}, ("sim", 0): {0: (5, 10), 1: (1, 4)}, ("sim", 1): {0: (8, 10), 1: (3, 5), 2: (1, 2)}})
+    assert (tmp_path / "chart.png").read_bytes()[:8] == b"\x89PNG\r\n\x1a\n"

@@ -97,3 +97,37 @@ def stack_rate(episodes: list[Episode], levels: int) -> float:
     runs = {ep.stack_id for ep in steps}
     built = {ep.stack_id for ep in steps if ep.level == levels - 1 and ep.reward}
     return len(built) / len(runs) if runs else 0.0
+
+
+def stack_steps(episodes: list[Episode]) -> dict[tuple[str, int], list[Episode]]:
+    """The stack steps that belong to a stack run, by source and policy version."""
+    out: dict[tuple[str, int], list[Episode]] = {}
+    for ep in episodes:
+        if ep.task == "stack" and ep.stack_id:
+            out.setdefault((ep.source, ep.policy_version), []).append(ep)
+    return out
+
+
+def rates_by_version(episodes: list[Episode], levels: int) -> dict[str, list[tuple[int, float]]]:
+    """Per source, the stack rate of each policy version, oldest version first."""
+    out: dict[str, list[tuple[int, float]]] = {}
+    for (source, version), steps in sorted(stack_steps(episodes).items()):
+        out.setdefault(source, []).append((version, stack_rate(steps, levels)))
+    return out
+
+
+def level_success(steps: list[Episode]) -> dict[int, tuple[int, int]]:
+    """Per level, the steps placed and the steps tried."""
+    out: dict[int, tuple[int, int]] = {}
+    for ep in steps:
+        placed, tried = out.get(ep.level, (0, 0))
+        out[ep.level] = (placed + ep.reward, tried + 1)
+    return dict(sorted(out.items()))
+
+
+def newest_versions(keys, n: int = 2) -> list[tuple[str, int]]:
+    """The newest `n` policy versions of each source among (source, version) keys, by source then version."""
+    out = []
+    for source in sorted({s for s, _ in keys}):
+        out += [(source, v) for v in sorted(v for s, v in keys if s == source)[-n:]]
+    return out
