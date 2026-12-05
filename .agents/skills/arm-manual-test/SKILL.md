@@ -29,6 +29,8 @@ Every command here is one line, runs from `~/robot-loop` in PowerShell, and work
 A stack run builds the tower at the stack spot from bricks standing on the free spots: the two khaki tall bricks first, then the two yellow bricks.
 
 1. Ask Alastair to stand each of the four bricks upright on its own free spot, with the stack spot empty. Run `look` again and check that it sees all four.
+
+   Before the first move, the run looks once and checks the cell: every brick of the tower is seen the right number of times, every brick is on the sheet, no two bricks are closer than 80 mm, and the stack spot is clear for a stack run or holds the full tower for an unstack run. It prints one line per problem, such as `Missing: yellow_2x4 (saw 1 of 2)` or `Something is on the stack spot: khaki_tall_2x4 at (-329, 377)`. Read each line to Alastair. He fixes the bricks and presses Enter to look again, or types `q` to stop. The arm doesn't move until the check passes.
 2. Give him this command, with the policy file filled in:
 
    `uv run python -m robot_loop.cmd.run_robot --policy policies/vN.json --suite test --task stack --address 192.168.1.10 --calibration calibration/robot.json --cameras 1,2`
