@@ -492,3 +492,73 @@ def lrmate_batch(
         name="bundles.tar.gz",
         description="Every step's telemetry bundle and the episode rows",
     )
+
+
+def configure_sorting_camera(body, seed):
+    import random
+
+    body.rng = random.Random(seed + 10000)
+    body.camera_error = (8, 6)
+    body.noise_mm = (2.0, 2.0)
+
+
+@antioch.scenario(tags=["lrmate", "sorting", "rgb"], capture=False, config=CONFIG, kit_cache=KIT_CACHE)
+def lrmate_sorting_rgb(run: antioch.ScenarioRun) -> None:
+    """Capture both cell cameras on held-out layout 1000, in replay and fresh Isaac trials."""
+    import json
+    from pathlib import Path
+
+    from PIL import Image
+
+    from robot_loop.adapters.fake.world import by_kind
+    from robot_loop.application.attempt import attempt
+    from robot_loop.domain.model import Block
+    from robot_loop.domain.policy import Policy, from_json
+    from robot_loop.domain.sorting import sort_targets, sort_verdict
+
+    case = json.loads(Path("sim/sorting_rgb_case.json").read_text())
+    out = Path("outputs/sorting-rgb")
+    body = build(out, speed=8.0)
+    kinds = by_kind(body.sim.kinds)
+    names = sorted(body.sim.kinds)
+
+    def setup(positions):
+        body.set_scene([(name, b["x"], b["y"], b["angle"]) for name, b in zip(names, positions, strict=True)])
+
+    def capture(label):
+        for _ in range(32):
+            body.sim.world.step(render=True)
+        for camera, pixels in body.sim.render().items():
+            path = out / f"{label}-{camera}.jpg"
+            Image.fromarray(pixels).save(path, quality=94)
+            run.add_artifact(path, description=f"Held-out layout 1000, {label}, Isaac RGB {camera}")
+            run.check(f"{label} {camera} RGB", pixels.shape == (1080,1920,3) and float(pixels.std()) > 5)
+
+    run.add_result("fixture_revision", case["source"])
+    run.add_result("layout_seed", case["seed"])
+    park = json.loads(Path("calibration/robot.json").read_text())["park"]
+    park_move = (park["x"], park["y"], park["height"], 0, 0)
+    run.add_result("replay-park", body.move(*park_move))
+    for label, key in (("replay-before","scatter"), ("replay-final","fake_final")):
+        setup(case[key])
+        capture(label)
+        run.add_result(label + "-poses", body.truth())
+
+    for label, policy in (("fresh-v0", Policy(0)), ("fresh-experimental", from_json(json.dumps(case["fake_policy"])))):
+        run.raise_if_cancelled()
+        setup(case["scatter"])
+        run.add_result(label + "-initial-park", body.move(*park_move))
+        configure_sorting_camera(body, case["seed"])
+        capture(label + "-before")
+        initial = body.look()
+        steps = []
+        for block, target in sort_targets(initial):
+            ep = attempt(body, policy, block, target, "sim", task="sort",
+                         others=tuple(b for b in initial if b != block))
+            steps.append({"kind": block.kind, "target": [target.x,target.y], "outcome": ep.outcome, "moves": ep.moves})
+        run.add_result(label + "-final-park", body.move(*park_move))
+        capture(label + "-final")
+        truth = body.truth()
+        run.add_result(label, {"steps": steps, "final": truth, "released": body.held is None,
+                             "truth_verdict": sort_verdict([Block(**b) for b in truth.values()], kinds),
+                             "observed_verdict": sort_verdict(body.look(), kinds)})

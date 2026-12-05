@@ -1,0 +1,131 @@
+{
+  "source": "38e8535428f7d76a6df50d3d2aadc050582aeabf",
+  "seed": 1000,
+  "scatter": [
+    {
+      "colour": "khaki",
+      "kind": "khaki_tall_2x4",
+      "x": -337.0258118822555,
+      "y": 320.5891153357044,
+      "angle": 0.0,
+      "top": 76.8
+    },
+    {
+      "colour": "khaki",
+      "kind": "khaki_tall_2x4",
+      "x": -50.65072817262808,
+      "y": 313.90946050475975,
+      "angle": 0.0,
+      "top": 76.8
+    },
+    {
+      "colour": "yellow",
+      "kind": "yellow_2x4",
+      "x": -65.96276771297474,
+      "y": 191.04051224412632,
+      "angle": 0.0,
+      "top": 38.4
+    },
+    {
+      "colour": "yellow",
+      "kind": "yellow_2x4",
+      "x": -316.6793007189831,
+      "y": 195.09476678677748,
+      "angle": 0.0,
+      "top": 38.4
+    }
+  ],
+  "fake_final": [
+    {
+      "colour": "khaki",
+      "kind": "khaki_tall_2x4",
+      "x": -67.13130511020273,
+      "y": 589.3799047205273,
+      "angle": 0.0,
+      "top": 76.8
+    },
+    {
+      "colour": "khaki",
+      "kind": "khaki_tall_2x4",
+      "x": -64.75856867537864,
+      "y": 479.8614230029806,
+      "angle": 0.0,
+      "top": 76.8
+    },
+    {
+      "colour": "yellow",
+      "kind": "yellow_2x4",
+      "x": -324.110411066914,
+      "y": 477.51988527433434,
+      "angle": 0.0,
+      "top": 38.4
+    },
+    {
+      "colour": "yellow",
+      "kind": "yellow_2x4",
+      "x": -322.5328230932024,
+      "y": 585.6890492069356,
+      "angle": 0.0,
+      "top": 38.4
+    }
+  ],
+  "fake_policy": {
+    "version": 1,
+    "trained_on": [
+      "fake"
+    ],
+    "hover_mm": 50.0,
+    "seat_mm": 0.0,
+    "default": {
+      "dx": 0.0,
+      "dy": 0.0,
+      "angle": 0.0,
+      "press": 0.0
+    },
+    "corrections": {
+      "khaki_tall_2x4": {
+        "dx": -7.79,
+        "dy": -6.04,
+        "angle": 0.0,
+        "press": 0.0
+      },
+      "yellow_2x4": {
+        "dx": -7.93,
+        "dy": -5.98,
+        "angle": 0.0,
+        "press": 0.0
+      }
+    },
+    "slopes": {
+      "khaki_tall_2x4": {
+        "at": [
+          -210.2,
+          258.5
+        ],
+        "dx": [
+          -0.0003,
+          -0.0005
+        ],
+        "dy": [
+          0.0004,
+          0.0036
+        ]
+      },
+      "yellow_2x4": {
+        "at": [
+          -164.4,
+          269.6
+        ],
+        "dx": [
+          -0.0034,
+          0.0004
+        ],
+        "dy": [
+          -0.0009,
+          -0.0051
+        ]
+      }
+    },
+    "shared": []
+  }
+}

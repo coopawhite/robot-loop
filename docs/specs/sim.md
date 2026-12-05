@@ -82,3 +82,7 @@ Runs the full arm through one stack run and one unstack run per cycle, with vers
 - It reports each version's stack rate and the steps placed at each level.
 - The network policy stacks at least as often as version 0.
 - The run uploads `bundles.tar.gz`, which holds each version's telemetry bundles, with their 640 px before and after pictures from both cameras, and its episode rows, under a folder named for the version.
+
+### Sorting RGB evidence
+
+`lrmate_sorting_rgb` saves separate before and final 1920 × 1080 RGB JPEGs from cam_a and cam_b for each mode. Replay positions come from the recorded fake-world trial. Fresh comparisons execute all four simulated pick-and-place attempts and report moves, final brick poses and independent observation and truth verdicts. RGB checks require a complete nonblank frame. Task failure is a measured outcome.
