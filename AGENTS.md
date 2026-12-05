@@ -109,7 +109,7 @@ The network policy trains and is evaluated in the sim too. `rl_train` saves `v1.
 
 ```bash
 uv run antioch scenario run rl_train --set episodes=3000 --set seed=1 --timeout 1h --no-stream --session SESSION_ID
-uv run antioch scenario run rl_stack_eval --set cycles=10 --set policy=policies/v1.json --timeout 45m --no-stream --session SESSION_ID
+uv run antioch scenario run rl_stack_eval --set seed=7 --set cycles=30 --set policy=policies/v4.json --timeout 75m --no-stream --session SESSION_ID
 ```
 
 ### Training

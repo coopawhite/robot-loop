@@ -151,3 +151,17 @@ def test_network_policies_stay_out_of_the_table_learner_and_its_numbering_counts
     )
     assert local.latest_policy(tmp_path).name == "v0.json"
     assert local.next_version(tmp_path) == 2
+
+
+def test_with_no_correction_a_brick_lands_as_far_from_the_spot_as_the_camera_error():
+    from types import SimpleNamespace
+
+    from robot_loop.adapters import block_file
+    from robot_loop.adapters.isaac.fast import FastStack
+
+    spot = Target(-325.0, 333.0)
+    body = SimpleNamespace(sim=SimpleNamespace(kinds=block_file.load()), noise_mm=0.0)
+    env = FastStack(body, spot, (Target(-54.0, 333.0, 0.0),), random.Random(4))
+    for _ in range(20):
+        x, y, _ = env.landing(lambda obs: [0.0] * bandit.ACTIONS, "khaki_tall_2x4_1", 0, (-8.0, -6.0))
+        assert math.dist((x, y), (spot.x, spot.y)) == pytest.approx(10.0, abs=1e-6)
