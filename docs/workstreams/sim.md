@@ -4,7 +4,7 @@ Owner: Paul. Read `AGENTS.md`, `sim/AGENTS.md`, `docs/specs/sim.md`, `docs/specs
 
 ## Before anything
 
-Ask Cooper before any Antioch session or scenario run, and tell him how many runs and roughly how long. Release the session as soon as each check finishes. Copy the sync section of `antioch.example.yaml` into your own `antioch.yaml`.
+Ask Cooper before any Antioch session or scenario run, and tell him how many runs and roughly how long. Release the session as soon as each check finishes. Runs go to the team's project in the committed `antioch.yaml`: sign in with `uv run antioch auth login` and `uv run antioch auth switch --org org_HnzN6KJUhcYpReO2`, start your own session with `uv run antioch session new`, and change `antioch.yaml` only in a pull request.
 
 ## Goal
 
@@ -22,7 +22,7 @@ The sim matches the real cell closely enough that a policy's stack rate in the s
 
 ## Owns
 
-`sim/`, `robot_loop/adapters/isaac/`, `robot_loop/cmd/sync_sim.py`, `Dockerfile` and `antioch.example.yaml`. The camera files in `calibration/cameras/` and `blocks.json` belong to the cell stream; ask it for changes.
+`sim/`, `robot_loop/adapters/isaac/`, `robot_loop/cmd/sync_sim.py`, `Dockerfile` and `antioch.yaml`. The camera files in `calibration/cameras/` and `blocks.json` belong to the cell stream; ask it for changes.
 
 ## Report
 
