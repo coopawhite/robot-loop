@@ -1,6 +1,6 @@
 """Prints success per source and policy version, the stack rate and placed steps per level, and the top causes.
 
-uv run python -m robot_loop.cmd.report [--from basin|r2|local] [--since TIME] [--chart PATH]
+uv run python -m robot_loop.cmd.report [--from basin|r2|local] [--source robot] [--since TIME] [--chart PATH]
 """
 
 import argparse
@@ -18,10 +18,11 @@ def main():
     ap.add_argument("--from", dest="kind", choices=wiring.READERS, default="basin")
     ap.add_argument("--root", default="outputs/telemetry", help="folder for --from local")
     ap.add_argument("--since", help="ISO 8601 time; older attempts are ignored")
+    ap.add_argument("--source", action="append", default=[], help="only this source's attempts, such as robot; repeatable")
     ap.add_argument("--chart", type=Path, help="a PNG file for the stack rate per version and step success per level")
     a = ap.parse_args()
     reader = wiring.open_reader(a.kind, a.root)
-    eps = reader.episodes(a.since)
+    eps = reader.episodes(a.since, tuple(a.source))
     groups = defaultdict(list)
     for ep in eps:
         groups[(ep.source, ep.policy_version)].append(ep)

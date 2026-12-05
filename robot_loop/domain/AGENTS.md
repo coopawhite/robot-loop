@@ -9,6 +9,7 @@ The rules of the pick-and-place loop as plain data and pure functions. Nothing h
 - `bandit.py` turns one stack step into a bandit episode: what the network policy sees, how its action becomes bounded corrections, and the reward. Its tests are in `tests/test_bandit.py`.
 - `cell.py` checks the cell before a stack or unstack run's first move, and returns each problem as a plain sentence.
 - `tool.py` turns a cup target into the flange target, from the cup's offset from the flange axis.
+- `perception.py` pairs what the cameras report with the true blocks and sums up the error per kind.
 - `camera.py` holds a webcam's lens and pose, and `lift`, which moves a point seen on the plate to its true place at a block's height.
 - `bundle.py` lays an attempt out as the files of a bundle, `log.py` turns episodes and labels into JSON lines and back, and `mcap_episode.py` records an attempt, or a whole session, as an MCAP file.
 - `triage.py` groups failed attempts into clusters with their pick, landing, seat and camera errors, builds the triage model's prompt, validates its proposal, applies a policy fix, and judges an A/B with Wilson and Newcombe intervals. Its tests are in `tests/test_triage.py`.
