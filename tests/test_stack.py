@@ -1,11 +1,17 @@
 import itertools
 import math
+import random
+from collections import defaultdict
 from dataclasses import replace
+from pathlib import Path
 
 import pytest
 
 from robot_loop.adapters import block_file
+from robot_loop.adapters.fake.world import World
+from robot_loop.adapters.robot import calibration
 from robot_loop.application.attempt import attempt
+from robot_loop.application.stack_run import run_cycles
 from robot_loop.domain import log, stack
 from robot_loop.domain.judge import judge
 from robot_loop.domain.learn import train
@@ -21,6 +27,7 @@ from robot_loop.domain.moves import (
 from robot_loop.domain.policy import Policy, from_json, to_json
 
 KINDS = block_file.load()
+FAKE_CALIBRATION = Path(__file__).resolve().parents[1] / "calibration/fake.json"
 SPOT = Target(-200.0, 440.0)
 FREE = (Target(-400.0, 280.0), Target(0.0, 280.0))
 KHAKI, YELLOW = "khaki_tall_2x4", "yellow_2x4"
@@ -228,3 +235,42 @@ def test_plan_pushes_the_placed_brick_home_only_when_the_policy_seats(seat, push
     let_go = [m[3] for m in moves].index(CUP_LET_GO)
     after = moves[let_go + 1:-1]
     assert [pytest.approx(m[2]) for m in after] == pushes and all(m[3] == CUP_OFF for m in after)
+
+
+class WorldBody:
+    """The pretend table without the pretend controller: every move arrives."""
+
+    def __init__(self, world):
+        self.world = world
+
+    def look(self):
+        return self.world.seen()
+
+    def move(self, x, y, height, cup, angle):
+        self.world.arrived(x, y, height, cup)
+        return "arrived"
+
+    def snapshot(self):
+        return ""
+
+    def state(self):
+        return {}
+
+    def images(self):
+        return {}
+
+
+def test_stack_runs_explore_at_most_2_mm_where_a_brick_goes_onto_studs():
+    rng = random.Random(4)
+    world = World(blocks=[], rng=rng)
+    spots = tuple(calibration.load(FAKE_CALIBRATION).targets)
+    world.scatter(spots, rng)
+    tower = stack.Tower(stack.ORDER, calibration.load(FAKE_CALIBRATION).stack, spots, KINDS)
+    eps = run_cycles(WorldBody(world), Policy(0), tower, 3, "fake", lambda t: None, rng, lambda _: False, 10.0,
+                     say=lambda _: None)
+    drawn = defaultdict(float)
+    for ep in eps:
+        key = (ep.task, ep.level > 0)
+        drawn[key] = max(drawn[key], abs(ep.correction.dx), abs(ep.correction.dy))
+    assert 0.0 < drawn[("stack", True)] <= 2.0
+    assert drawn[("stack", False)] > 2.0 and drawn[("unstack", True)] > 2.0
