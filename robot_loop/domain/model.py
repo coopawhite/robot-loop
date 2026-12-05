@@ -14,6 +14,7 @@ CAUSES = (
     "move_rejected",
     "out_of_reach",
     "handshake_lost",
+    "timeout",
     "operator_stop",
     "unknown",
 )
