@@ -11,6 +11,7 @@ One row per `lrmate_batch` stack run on Antioch, in the order the runs started. 
 | 18751a7f85754f05aa8a219da31e42cc | 2026-12-05 02:53 | 61201f9 | v2 | 7 | off | 20.98, 588.15 | L0 30/30, L1 24/30, L2 4/29, L3 0/4 | 0 of 30 |
 | 21c84187d57d48e1b4b930f435ff621c | 2026-12-05 03:02 | cc45997 | v2 | 7 | on | 20.98, 588.15 | L0 50/77, L1 8/73, L2 2/19, L3 1/2 | 1 of 60 |
 | c5ed80f1ba4e4c55bf52555955e15e92 | 2026-12-05 03:16 | dc0e0af | v3 | 7 | on | 32.26, 585.33 | L0 48/76, L1 7/68, L2 0/13 | 0 of 60 |
+| 4c4422aa0475478e8840ce5cc10baeda | 2026-12-05 03:36 | a9eb9d6 | v5 | 7 | on | 32.26, 585.33 | L0 53/75, L1 10/80, L2 1/20, L3 0/1 | 0 of 60 |
 
 ## Policies
 
@@ -22,10 +23,13 @@ One row per `lrmate_batch` stack run on Antioch, in the order the runs started. 
 - v4 is the RL network policy (#113).
 - v5 continues the JSON line from v3, trained from eb372, 0a23fef9, 21c84187 and c5ed80f1. Its pick correction for `khaki_tall_2x4` is (-3.55, -7.79) mm. Its place press is 3 mm at khaki level 1 and 2 mm at yellow level 2.
 
+- v6 builds on v5, trained from the five seed-7 exploration batches with press counted only from bricks that landed within 3 mm and capped at 2 mm (#120). Its pick corrections are (-3.76, -7.99) mm for `khaki_tall_2x4` and (-2.09, -5.39) mm for `yellow_2x4`, and its press is 2 mm at khaki level 1 and yellow level 2.
+
 ## Changes on main between runs
 
 - #24 (01:44) trains place corrections per `kind@level` with `press`. v1 predates it, and v2 uses it.
 - #62 (02:12) makes the cameras wait up to 600 s for a new session's first frame.
 - #72 (02:24) runs a sitting's sim runs on one warm session.
 - #22 renames the 2x4 brick `yellow_2x4`. eb372's rows name it `off_white_2x4`.
+- #120 counts press only from bricks that landed within 3 mm of the target, and caps it at 2 mm.
 - #84 (e9f2d4b, 03:02) moves the sheet, the cameras and the URDF's sheet and camera joints by (+11.28, -2.82) mm, so `sheet_to_world` is x 32.26, y 585.33. The stack spot and the free spots don't move, and the sim's camera error comes from the seed, so runs before and after it compare directly.
