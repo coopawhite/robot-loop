@@ -1,0 +1,9 @@
+{"t": 0.031, "wall": "2026-12-05 13:05:10", "kind": "start", "mode": "real", "host": "192.168.1.10", "plan_sha": "ca9a1f938d292afa", "cfg_hash": "850fe9adc94c86a2", "proof": "2026-12-05 13:05:10", "vacuum": "none"}
+{"t": 1.047, "wall": "2026-12-05 13:05:11", "kind": "live_precheck", "pose": [120.003, 439.992, -25.024, 179.997, 0.002, 39.125], "R10": 2.0, "PR21": [-189.485, 473.568, -325.0, -180.0, 0.0, 39.125], "listing_diffs": [], "first_move_mm": 362.8}
+{"t": 6.047, "wall": "2026-12-05 13:05:16", "kind": "approved", "phrase": null, "by": "T1 deadman start (Alastair started the run file; no typing)", "attempts": 1}
+{"t": 6.047, "wall": "2026-12-05 13:05:16", "kind": "attempt_start", "attempt": 1, "of": 1}
+{"t": 6.687, "wall": "2026-12-05 13:05:17", "kind": "send", "step": 0, "label": "pick: hover over yellow_2x4 (pick the yellow brick)", "target": [-166.4, 436.9, -247.66000000000003, -180.0, 0.0, 39.025], "R11": -166.4, "R12": 436.9, "R13": 77.3, "expected_joints": [110.9, 16.1, -57.8, 0.0, -32.2, -71.8]}
+{"t": 67.031, "wall": "2026-12-05 13:06:17", "kind": "robot_error", "step": 0, "error": "TOUCH did not answer in time (is it running? step mode off?)"}
+{"t": 67.047, "wall": "2026-12-05 13:06:17", "kind": "run_end", "ok": false, "reason": "#1: TOUCH did not answer in time (is it running? step mode off?)", "completed": 0, "total": 12, "stopped_at": 0, "max_readback_err_mm": 0.0, "seconds": 61.0}
+{"t": 67.047, "wall": "2026-12-05 13:06:17", "kind": "attempt_end", "attempt": 1, "ok": false, "reason": "#1: TOUCH did not answer in time (is it running? step mode off?)", "completed": 0}
+{"t": 67.047, "wall": "2026-12-05 13:06:17", "kind": "summary", "ok": false, "reason": "#1: TOUCH did not answer in time (is it running? step mode off?)"}

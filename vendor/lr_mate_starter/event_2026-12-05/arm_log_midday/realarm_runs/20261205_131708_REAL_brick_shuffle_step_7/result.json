@@ -1,0 +1,20 @@
+{
+ "ok": false,
+ "reason": "#7: TOUCH did not answer in time (is it running? step mode off?)",
+ "attempts": 1,
+ "attempts_done": 0,
+ "completed": 5,
+ "total": 12,
+ "max_readback_err_mm": 0.0,
+ "stopped_at": 6,
+ "per_attempt": [
+  {
+   "attempt": 1,
+   "ok": false,
+   "reason": "#7: TOUCH did not answer in time (is it running? step mode off?)",
+   "completed": 5,
+   "total": 12,
+   "max_readback_err_mm": 0.0
+  }
+ ]
+}

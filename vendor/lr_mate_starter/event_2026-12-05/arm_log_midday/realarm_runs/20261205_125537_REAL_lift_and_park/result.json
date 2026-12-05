@@ -1,0 +1,20 @@
+{
+ "ok": true,
+ "reason": "all steps done",
+ "attempts": 1,
+ "attempts_done": 1,
+ "completed": 2,
+ "total": 2,
+ "max_readback_err_mm": 0.0,
+ "stopped_at": null,
+ "per_attempt": [
+  {
+   "attempt": 1,
+   "ok": true,
+   "reason": "all steps done",
+   "completed": 2,
+   "total": 2,
+   "max_readback_err_mm": 0.0
+  }
+ ]
+}

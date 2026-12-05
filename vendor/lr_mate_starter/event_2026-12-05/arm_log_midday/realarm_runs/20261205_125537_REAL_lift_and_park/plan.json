@@ -1,0 +1,30 @@
+{
+ "name": "lift and park",
+ "source": "claude",
+ "frame": "LR Mate world frame, mm, cup tip",
+ "made_by": "tools/lift_park.py from the live position",
+ "steps": [
+  {
+   "op": "move",
+   "xyz_mm": [
+    120.0,
+    440.0,
+    -25.0
+   ],
+   "yaw_deg": 0.0,
+   "speed_pct": 20.0,
+   "note": "straight up to 300 mm above the sheet"
+  },
+  {
+   "op": "move",
+   "xyz_mm": [
+    120.0,
+    440.0,
+    -25.0
+   ],
+   "yaw_deg": 0.0,
+   "speed_pct": 20.0,
+   "note": "across to the park spot off the sheet's +X side"
+  }
+ ]
+}

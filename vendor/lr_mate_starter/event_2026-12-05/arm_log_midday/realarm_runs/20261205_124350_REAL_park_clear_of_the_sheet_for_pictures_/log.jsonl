@@ -1,0 +1,11 @@
+{"t": 0.016, "wall": "2026-12-05 12:43:50", "kind": "start", "mode": "real", "host": "192.168.1.10", "plan_sha": "59faeb4a724b1385", "cfg_hash": "850fe9adc94c86a2", "proof": "2026-12-05 12:43:50", "vacuum": "none"}
+{"t": 1.0, "wall": "2026-12-05 12:43:51", "kind": "live_precheck", "pose": [-189.479, 473.562, -225.015, 179.998, 0.0, 39.124], "R10": 2.0, "PR21": [-189.485, 473.568, -325.0, -180.0, 0.0, 39.125], "listing_diffs": [], "first_move_mm": 200.0}
+{"t": 6.016, "wall": "2026-12-05 12:43:56", "kind": "approved", "phrase": null, "by": "T1 deadman start (Alastair started the run file; no typing)", "attempts": 1}
+{"t": 6.016, "wall": "2026-12-05 12:43:56", "kind": "attempt_start", "attempt": 1, "of": 1}
+{"t": 6.656, "wall": "2026-12-05 12:43:57", "kind": "send", "step": 0, "label": "move to (-189, 474, -25) (straight up to 300 mm above the sheet centre)", "target": [-189.485, 473.568, -25.0, -180.0, 0.0, 39.125], "R11": -189.5, "R12": 473.6, "R13": 300.0, "expected_joints": [111.8, 4.3, -24.1, 0.0, -65.9, -72.7]}
+{"t": 12.719, "wall": "2026-12-05 12:44:03", "kind": "readback", "step": 0, "target": [-189.49, 473.57, -25.0], "readback": [-189.49, 473.57, -25.0, 180.0, -0.0, 39.12], "err_mm": 0.0, "R11": -189.49, "R12": 473.57, "R13": 300.0, "R14": 0, "R15": 0.0}
+{"t": 12.719, "wall": "2026-12-05 12:44:03", "kind": "send", "step": 1, "label": "move to (120, 440, -25) (across to the park spot off the +X side of the sheet, 300 mm up (clear of both cameras' view of the sheet))", "target": [120.0, 440.0, -25.0, -180.0, 0.0, 39.125], "R11": 120.0, "R12": 440.0, "R13": 300.0, "expected_joints": [74.7, -3.4, -24.1, 0.0, -65.9, -35.6]}
+{"t": 17.375, "wall": "2026-12-05 12:44:07", "kind": "readback", "step": 1, "target": [120.0, 440.0, -25.0], "readback": [120.0, 440.0, -25.0, 180.0, 0.0, 39.12], "err_mm": 0.0, "R11": 120.0, "R12": 440.0, "R13": 300.0, "R14": 0, "R15": 0.0}
+{"t": 17.375, "wall": "2026-12-05 12:44:07", "kind": "run_end", "ok": true, "reason": "all steps done", "completed": 2, "total": 2, "stopped_at": null, "max_readback_err_mm": 0.0, "seconds": 11.36}
+{"t": 17.375, "wall": "2026-12-05 12:44:07", "kind": "attempt_end", "attempt": 1, "ok": true, "reason": "all steps done", "completed": 2}
+{"t": 17.375, "wall": "2026-12-05 12:44:07", "kind": "summary", "ok": true, "reason": "all steps done"}

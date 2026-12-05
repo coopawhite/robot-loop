@@ -1,0 +1,30 @@
+{
+ "name": "park clear of the sheet (for pictures)",
+ "source": "claude",
+ "made_by": "Claude, 5 Dec 12:45; checked with collide/model.py: 125 mm and 213 mm least clearance to the modelled arm, poles and base",
+ "frame": "LR Mate world frame, mm, cup tip",
+ "steps": [
+  {
+   "op": "move",
+   "xyz_mm": [
+    -189.485,
+    473.568,
+    -25.0
+   ],
+   "yaw_deg": 0.0,
+   "speed_pct": 20.0,
+   "note": "straight up to 300 mm above the sheet centre"
+  },
+  {
+   "op": "move",
+   "xyz_mm": [
+    120.0,
+    440.0,
+    -25.0
+   ],
+   "yaw_deg": 0.0,
+   "speed_pct": 20.0,
+   "note": "across to the park spot off the +X side of the sheet, 300 mm up (clear of both cameras' view of the sheet)"
+  }
+ ]
+}

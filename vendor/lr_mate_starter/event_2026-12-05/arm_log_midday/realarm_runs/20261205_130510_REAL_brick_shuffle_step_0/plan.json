@@ -1,0 +1,58 @@
+{
+ "name": "brick shuffle step 0",
+ "source": "claude",
+ "frame": "LR Mate world frame, mm, cup tip",
+ "made_by": "tools/brick_shuffle.py",
+ "steps": [
+  {
+   "op": "pick",
+   "xyz_mm": [
+    -166.4,
+    436.9,
+    -297.66
+   ],
+   "yaw_deg": -0.1,
+   "speed_pct": 20.0,
+   "approach_mm": 50.0,
+   "retreat_mm": 60.0,
+   "part": "yellow_2x4",
+   "note": "pick the yellow brick"
+  },
+  {
+   "op": "place",
+   "xyz_mm": [
+    -300,
+    360,
+    -296.66
+   ],
+   "yaw_deg": 0.0,
+   "speed_pct": 20.0,
+   "approach_mm": 50.0,
+   "retreat_mm": 60.0,
+   "part": "yellow_2x4",
+   "note": "put it down at (-300, 360), angle 0"
+  },
+  {
+   "op": "move",
+   "xyz_mm": [
+    -300,
+    360,
+    -25.0
+   ],
+   "yaw_deg": 0.0,
+   "speed_pct": 20.0,
+   "note": "straight up to 300 mm"
+  },
+  {
+   "op": "move",
+   "xyz_mm": [
+    120.0,
+    440.0,
+    -25.0
+   ],
+   "yaw_deg": 0.0,
+   "speed_pct": 20.0,
+   "note": "park off the sheet's +X side, wrist at 0"
+  }
+ ]
+}
