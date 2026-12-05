@@ -1,11 +1,12 @@
 {
-  "health": "error",
-  "last_attempt": "2026-12-05T04:10:06Z",
-  "last_success": "2026-12-05T04:09:25Z",
+  "health": "ok",
+  "last_attempt": "2026-12-05T04:10:27Z",
+  "last_success": "2026-12-05T04:10:44Z",
+  "error": null,
   "data": {
     "repo": "coopawhite/robot-loop",
-    "main_sha": "ffcb9f97df8d592bb43119a49a6f6c7a9aab0138",
-    "collected_at": "2026-12-05T04:09:25Z",
+    "main_sha": "ba8c146093e98c11577fed66bc13ca23ace0ac1a",
+    "collected_at": "2026-12-05T04:10:44Z",
     "issues": [
       {
         "number": 145,
@@ -715,7 +716,7 @@
         ],
         "state": "open",
         "created_at": "2026-12-05T04:04:11Z",
-        "updated_at": "2026-12-05T04:05:40Z",
+        "updated_at": "2026-12-05T04:10:11Z",
         "closed_at": null,
         "merged_at": null,
         "summary": "**Merges after #107.** This branch is based on #107's `feat/sim-seen-error`, because it uses #107's `camera_model=calibrated` and cup offset. ## What it does It drives the sim through the same moves and brick placements as real-arm steps, then compares what the sim predicts with what really happened. - **Domain** (`robot_loop/domain/replay.py`, pure, tested in `tests/test_domain.py`): - `shuffle_steps` turns a sessio…",
@@ -729,11 +730,14 @@
         "files": [
           "AGENTS.md",
           "docs/specs/sim.md",
+          "robot_loop/adapters/isaac/body.py",
+          "robot_loop/adapters/isaac/touch.py",
           "robot_loop/application/AGENTS.md",
           "robot_loop/application/replay.py",
           "robot_loop/cmd/AGENTS.md",
           "robot_loop/cmd/replay.py",
           "robot_loop/domain/AGENTS.md",
+          "robot_loop/domain/camera.py",
           "robot_loop/domain/replay.py",
           "sim/AGENTS.md",
           "sim/lrmate.py",
@@ -742,12 +746,51 @@
           "tests/test_sim.py"
         ],
         "files_complete": true,
-        "mergeability": "mergeable",
-        "mergeable_state": "clean",
+        "mergeability": "unknown",
+        "mergeable_state": "unknown",
         "draft": true,
         "head": "feat/real-to-sim-replay",
         "base": "feat/sim-seen-error",
-        "head_sha": "5fa5922bddf16c0a1def8cc7c20886d8947b5d7b"
+        "head_sha": "bb84e8467661a9139a83a4a4bd10ff6546b84a67"
+      },
+      {
+        "number": 146,
+        "title": "feat(learn): share one camera correction across block kinds",
+        "kind": "PR",
+        "url": "https://github.com/coopawhite/robot-loop/pull/146",
+        "author": "micahvdk",
+        "assignees": [
+          "micahvdk"
+        ],
+        "labels": [],
+        "state": "open",
+        "created_at": "2026-12-05T04:10:08Z",
+        "updated_at": "2026-12-05T04:10:10Z",
+        "closed_at": null,
+        "merged_at": null,
+        "summary": "## Why Each block kind was learning the camera error on its own. That error belongs to the cell: the real cup arrives 5–10 mm off, and the pretend arm's measured tool offset is the same for every kind. A new kind started from zero until it had three attempts of its own, and ten spread attempts before the correction could vary across the sheet. ## Changes `train --foundation` and `run_fake --foundation` fit one camera…",
+        "references": [],
+        "requested_mentions": [],
+        "files": [
+          "AGENTS.md",
+          "docs/specs/policy.md",
+          "docs/workstreams/learning.md",
+          "robot_loop/cmd/AGENTS.md",
+          "robot_loop/cmd/run_fake.py",
+          "robot_loop/cmd/train.py",
+          "robot_loop/domain/AGENTS.md",
+          "robot_loop/domain/foundation.py",
+          "robot_loop/domain/learn.py",
+          "robot_loop/domain/policy.py",
+          "tests/test_domain.py"
+        ],
+        "files_complete": true,
+        "mergeability": "mergeable",
+        "mergeable_state": "clean",
+        "draft": true,
+        "head": "foundation-models",
+        "base": "main",
+        "head_sha": "0a7f0a58a7bec0539d6fcfb89c43d31762194aa3"
       },
       {
         "number": 139,
@@ -1411,8 +1454,8 @@
           "tests/test_stack.py"
         ],
         "files_complete": true,
-        "mergeability": "conflicting",
-        "mergeable_state": "dirty",
+        "mergeability": "unknown",
+        "mergeable_state": "unknown",
         "draft": true,
         "head": "fix/stack-aim-park",
         "base": "main",
@@ -1471,8 +1514,8 @@
           "tests/test_stack.py"
         ],
         "files_complete": true,
-        "mergeability": "conflicting",
-        "mergeable_state": "dirty",
+        "mergeability": "unknown",
+        "mergeable_state": "unknown",
         "draft": true,
         "head": "feat/camera-correction-loop",
         "base": "main",
@@ -1508,8 +1551,8 @@
           "vendor/lr_mate_starter/python/robot_client.py"
         ],
         "files_complete": true,
-        "mergeability": "conflicting",
-        "mergeable_state": "dirty",
+        "mergeability": "unknown",
+        "mergeable_state": "unknown",
         "draft": true,
         "head": "fix/read-back-target-registers",
         "base": "main",
@@ -5490,6 +5533,13 @@
     "comment_count": 362,
     "activity": [
       {
+        "kind": "PR opened",
+        "author": "micahvdk",
+        "timestamp": "2026-12-05T04:10:08Z",
+        "summary": "#146 feat(learn): share one camera correction across block kinds",
+        "url": "https://github.com/coopawhite/robot-loop/pull/146"
+      },
+      {
         "kind": "Issue opened",
         "author": "SamualAllan",
         "timestamp": "2026-12-05T04:08:33Z",
@@ -6181,21 +6231,25 @@
         "timestamp": "2026-12-05T03:24:16Z",
         "summary": "Ack — #110 is the backfill. I'll dry-run sim and fake from main, and upload only if both report 0 failed.",
         "url": "https://github.com/coopawhite/robot-loop/issues/17#issuecomment-7431031810"
-      },
-      {
-        "kind": "Issue/PR comment",
-        "author": "SamualAllan",
-        "timestamp": "2026-12-05T03:24:10Z",
-        "summary": "Must-fix at `804d9b1`: `adapters/isaac/body.py:SimBody.camera_setups()` reads `self.setups`, but `setups` belongs to `self.sim` (`SimCell`). SimBody never assigns that attribute. Executed the exact extracted method with a minimal body-shaped stand-in containing `sim.setups`: it raises `AttributeError` for the missing `setups`. Static tracing shows the newly changed `application/batch.py:run_batch` and `application/st…",
-        "url": "https://github.com/coopawhite/robot-loop/pull/112#issuecomment-7431030679"
       }
     ],
     "overlaps": [
       {
         "left": 142,
+        "right": 146,
+        "files": [
+          "AGENTS.md",
+          "robot_loop/cmd/AGENTS.md",
+          "robot_loop/domain/AGENTS.md",
+          "tests/test_domain.py"
+        ]
+      },
+      {
+        "left": 142,
         "right": 131,
         "files": [
           "docs/specs/sim.md",
+          "robot_loop/adapters/isaac/body.py",
           "sim/AGENTS.md",
           "sim/lrmate.py",
           "tests/test_sim.py"
@@ -6217,7 +6271,9 @@
         "right": 107,
         "files": [
           "docs/specs/sim.md",
+          "robot_loop/adapters/isaac/body.py",
           "robot_loop/domain/AGENTS.md",
+          "robot_loop/domain/camera.py",
           "sim/AGENTS.md",
           "sim/lrmate.py",
           "tests/test_domain.py",
@@ -6237,6 +6293,52 @@
         "left": 142,
         "right": 50,
         "files": [
+          "robot_loop/adapters/isaac/body.py",
+          "robot_loop/domain/AGENTS.md",
+          "tests/test_domain.py"
+        ]
+      },
+      {
+        "left": 146,
+        "right": 100,
+        "files": [
+          "AGENTS.md",
+          "robot_loop/cmd/AGENTS.md",
+          "robot_loop/domain/AGENTS.md",
+          "tests/test_domain.py"
+        ]
+      },
+      {
+        "left": 146,
+        "right": 107,
+        "files": [
+          "docs/specs/policy.md",
+          "robot_loop/domain/AGENTS.md",
+          "robot_loop/domain/learn.py",
+          "tests/test_domain.py"
+        ]
+      },
+      {
+        "left": 146,
+        "right": 80,
+        "files": [
+          "AGENTS.md",
+          "robot_loop/cmd/AGENTS.md",
+          "robot_loop/domain/AGENTS.md"
+        ]
+      },
+      {
+        "left": 146,
+        "right": 48,
+        "files": [
+          "robot_loop/cmd/run_fake.py"
+        ]
+      },
+      {
+        "left": 146,
+        "right": 50,
+        "files": [
+          "robot_loop/cmd/run_fake.py",
           "robot_loop/domain/AGENTS.md",
           "tests/test_domain.py"
         ]
@@ -8594,6 +8696,5 @@
       }
     ],
     "coverage": "All open issues/PRs, paginated. Closed work updated within 14 days. Issue/PR and inline comments updated within that window; submitted reviews for open/recent PRs. Latest 100 comments/activity/quoted integration notes shown. Main SHA is remote only. No commit push feed, deployments, CI logs, hardware or configuration inspected."
-  },
-  "error": "Collection failed (GitHub access, timeout, response or build error). Last good data retained; run collect again to retry."
+  }
 }
