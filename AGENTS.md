@@ -159,6 +159,14 @@ uv run python -m robot_loop.cmd.suite policies/vN.json --antioch-session SESSION
 uv run python -m robot_loop.cmd.suite policies/vN.json --incumbent M    # the gate from the table alone
 ```
 
+### Photoreal sim frames (experiment)
+
+`photoreal` repaints sim bundles' before frames with an OpenAI image model, using real shots from the same cameras as references. Its frames look real, but the bricks in them move by a median 1.3 mm and most khaki bricks are lost, so they are not used for training. `docs/research/imagegen-sim2real/` has the numbers.
+
+```bash
+OPENAI_API_KEY=$(security find-generic-password -s robot-loop-openai -w) uv run python -m robot_loop.cmd.photoreal BUNDLES --refs REAL1 REAL2 --out OUT --n 6
+```
+
 ### Triage with an OpenAI model
 
 The fast failure loop; Alloy's daily digest on #104 is the backstop. `triage` clusters the failed attempts since its checkpoint in `runs/triage/`, sends them with the known causes, the rules, its earlier rounds in `runs/triage/` and the suite's verdicts from `docs/suite.md` to the newest GPT model the key can use, and writes the validated proposal to `runs/triage/TIME.json`. With `--antioch-session` it A/B tests the top policy fix on `lrmate_batch` against the base policy, then opens a draft pull request when the change wins beyond the noise, or comments the result on #104.
