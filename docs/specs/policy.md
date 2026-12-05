@@ -20,9 +20,9 @@ A policy is a JSON file in `policies/`, named `v<version>.json`. It maps what th
 ```
 
 - `corrections` holds pick corrections keyed by block kind and place corrections keyed by `kind@level`. A key that is missing uses `default`.
-- A pick correction moves the cup over the block. A place correction moves the target, and its `press` is how many millimetres below the seated height the cup lets go. Stack steps use the correction for their level. Unstack and place steps set the block down on the plate, so they use the correction for level 0.
+- A pick correction moves the cup over the block. A place correction moves the target, and its `press` is how many millimetres below the seated height the place height is. Stack steps use the correction for their level. Unstack and place steps set the block down on the plate, so they use the correction for level 0.
 - `dx` and `dy` are millimetres in robot WORLD; `angle` is degrees about the vertical.
-- `seat_mm` is how far below the let-go height the empty cup pushes a placed block after letting go. At 0, or when the key is missing, the plan sends no push.
+- `seat_mm` is how far below the place height the empty cup pushes a placed block after letting go. At 0, or when the key is missing, the plan sends no push.
 - `slopes` is optional and holds, per block kind, how its pick correction changes with where the block is seen: `dx += dx[0]·(x − at[0]) + dx[1]·(y − at[1])`, and the same for `dy`. A kind with no slope uses its correction everywhere, so files without `slopes` behave as before.
 - `trained_on` lists the run files the learner read, so any version can be rebuilt.
 
