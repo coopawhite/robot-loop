@@ -1,57 +1,111 @@
-"""Pushes one attempt's recording into Alloy Storage.
+"""Publishes run and session recordings to Alloy Storage.
 
 Alloy accepts an MCAP and a JSON sidecar whose name contains "metadata", whose keys become mission filters.
 """
 
 import json
+import logging
 import os
+import shutil
 import tempfile
+from collections import defaultdict
 from functools import cache
+from hashlib import sha256
 from pathlib import Path
 
-from robot_loop.domain.mcap_episode import mission_metadata
+from robot_loop.domain.bundle import episode_mcap
+from robot_loop.domain.mcap_episode import encode_run, ns
 
 TIMEOUT = 10
 METADATA = "metadata.json"
 
 
-def alloy_bundle(files: dict[str, bytes], manifest_key: str) -> dict[str, bytes] | None:
-    """The recording and its mission filters, or nothing when this manifest is not an attempt."""
-    if "/labels/" in manifest_key:
-        return None
-    prefix = manifest_key.rsplit("/", 1)[0] + "/"
-    episode, mcap = (
-        files.get(prefix + "episode.json"),
-        files.get(prefix + "episode.mcap"),
-    )
-    if episode is None or mcap is None:
-        return None
-    return {"metadata.json": json.dumps(mission_metadata(json.loads(episode))).encode(), "episode.mcap": mcap}
+log = logging.getLogger(__name__)
 
 
-class Alloy:
-    """Buffers one bundle and uploads it when its manifest arrives."""
-
-    def __init__(self, upload=None):
-        self._files: dict[str, bytes] = {}
-        self._upload = upload or upload_recording
-
-    def put(self, key: str, body: bytes, content_type: str) -> None:
-        group = "/".join(key.split("/")[:4]) + "/"
-        for name in [k for k in self._files if not k.startswith(group)]:
-            del self._files[name]
-        self._files[key] = body
-        if not key.endswith("/manifest.json"):
-            return
-        bundle = alloy_bundle(self._files, key)
+def publish_runs(store, manifests, upload, since: str = "") -> tuple[int, int]:
+    """Publishes one recording per batch from complete attempt manifests."""
+    groups = defaultdict(list)
+    invalid = set()
+    sent = failed = 0
+    for key in sorted(set(manifests)):
+        if "/labels/" in key:
+            continue
         prefix = key.rsplit("/", 1)[0] + "/"
-        for name in [k for k in self._files if k.startswith(prefix)]:
-            del self._files[name]
-        if bundle is not None:
-            self._upload(bundle, key.split("/")[3])
+        group = None
+        try:
+            manifest = json.loads(store.get(key))
+            source = manifest.get("source") or key.split("/")[1]
+            episode_id = manifest.get("episode_id") or key.split("/")[3]
+            batch_id = manifest.get("batch_id", "")
+            if batch_id:
+                group = (source, batch_id, "")
+            raw = store.get(prefix + "episode.json")
+            row = json.loads(raw)
+            batch_id = row.get("batch_id") or batch_id
+            group = (row.get("source") or source, batch_id, "" if batch_id else episode_id)
+            groups[group].append((ns(row["time"]), row, raw, prefix, manifest))
+        except Exception as e:  # noqa: BLE001 - an unreadable batch must not stop other uploads
+            log.warning("%s failed: %r", key, e)
+            if group is None:
+                failed += 1
+            else:
+                invalid.add(group)
+
+    failed += len(invalid)
+    for group, episodes in groups.items():
+        if group in invalid or (since and all(row["time"][:10] < since for _, row, *_ in episodes)):
+            continue
+        source, batch_id, _ = group
+        episodes.sort(key=lambda entry: (entry[0], entry[1]["id"]))
+        rows = [row for _, row, *_ in episodes]
+        metadata = {
+            "recording": "run", "source": source, "batch_id": batch_id,
+            "started_at": rows[0]["time"],
+            "ended_at": max((r.get("ended_at") or r["time"] for r in rows), key=ns),
+            "attempts": len(rows),
+            "failed_attempts": sum(r["outcome"] != "placed" for r in rows),
+        }
+        for field in ("task", "policy_version"):
+            values = {r[field] for r in rows if field in r}
+            if len(values) == 1:
+                metadata[field] = values.pop()
+        digest = sha256(json.dumps(group).encode()).hexdigest()[:24]
+        name = f"run-{digest}"
+        try:
+            with tempfile.TemporaryDirectory() as folder:
+                path = Path(folder) / "run.mcap"
+                with path.open("wb") as out:
+                    records = (
+                        (row, _read_mcap(store, raw, prefix, manifest))
+                        for _, row, raw, prefix, manifest in episodes
+                    )
+                    encode_run(out, records, metadata)
+                upload({METADATA: json.dumps(metadata).encode(), path.name: path}, name)
+            sent += 1
+        except Exception as e:  # noqa: BLE001 - Alloy failures must not stop the next run
+            log.warning("Alloy run %s failed: %r", batch_id or rows[0]["id"], e)
+            failed += 1
+    return sent, failed
 
 
-def upload_recording(files: dict[str, bytes], name: str) -> None:
+def _read_mcap(store, raw: bytes, prefix: str, manifest: dict) -> bytes:
+    from botocore.exceptions import ClientError
+
+    try:
+        return store.get(prefix + "episode.mcap")
+    except FileNotFoundError:
+        pass
+    except ClientError as e:
+        if e.response["Error"]["Code"] not in {"NoSuchKey", "404", "NotFound"}:
+            raise
+    files = {"episode.json": raw}
+    for key in manifest.get("images", ()):
+        files[key.removeprefix(prefix)] = store.get(key)
+    return episode_mcap(files)
+
+
+def upload_recording(files: dict[str, bytes | Path], name: str) -> None:
     """Uploads an MCAP and its metadata.json to robot-loop/<name>; a complete earlier upload counts as done."""
     from alloy import storage
 
@@ -59,7 +113,10 @@ def upload_recording(files: dict[str, bytes], name: str) -> None:
     with tempfile.TemporaryDirectory() as folder:
         root = Path(folder)
         for file, body in files.items():
-            (root / file).write_bytes(body)
+            if isinstance(body, Path):
+                shutil.copyfile(body, root / file)
+            else:
+                (root / file).write_bytes(body)
         # alloy-sdk 0.1.5 has no default data host, and it cannot overwrite.
         path = f"robot-loop/{name}"
         base_url = os.environ.get("ALLOY_DATA_URL") or "https://data.usealloy.ai"
@@ -73,19 +130,17 @@ def upload_recording(files: dict[str, bytes], name: str) -> None:
             )
         except storage.AlloyStorageConflictError:
             stored = _stored(storage, path, base_url)
-            recording = next(f for f in files if f != METADATA)
-            if recording in stored:
-                return
-            if METADATA not in stored:
+            present = stored.intersection(files)
+            if not present:
                 raise
-            # alloy-sdk uploads metadata.json first, so a failed upload leaves it without the recording.
-            storage.upload_file(
-                str(root / recording),
-                path=path,
-                base_url=base_url,
-                overwrite=False,
-                timeout=TIMEOUT,
-            )
+            for missing in files.keys() - present:
+                storage.upload_file(
+                    str(root / missing),
+                    path=path,
+                    base_url=base_url,
+                    overwrite=False,
+                    timeout=TIMEOUT,
+                )
 
 
 def _stored(storage, path: str, base_url: str) -> set[str]:

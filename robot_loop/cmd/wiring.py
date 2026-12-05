@@ -70,17 +70,26 @@ def r2():
     return R2()
 
 
-def remote(later=None):
-    """R2, and Alloy Storage when ALLOY_API_KEY is set, uploading through later when it is given."""
-    from robot_loop.application.publish import Fanout
+def alloy_enabled() -> bool:
+    return bool(os.environ.get("ALLOY_API_KEY"))
 
-    load_env()
-    sinks = [r2()]
-    if os.environ.get("ALLOY_API_KEY"):
-        from robot_loop.adapters.alloy import Alloy
 
-        sinks.append(Alloy(later))
-    return sinks[0] if len(sinks) == 1 else Fanout(sinks)
+def publish_alloy(folder, episodes=None) -> tuple[int, int]:
+    from robot_loop.adapters.alloy import publish_runs, upload_recording
+    from robot_loop.domain.bundle import prefix
+
+    if not alloy_enabled():
+        return 0, 0
+    keys = folder.keys("raw", "manifest.json")
+    if episodes is not None:
+        expected = {prefix(ep) + "manifest.json" for ep in episodes}
+        if missing := expected.difference(keys):
+            print(f"Alloy skipped the run: {len(missing)} attempt bundles are missing locally.")
+            return 0, 1
+        keys = expected
+    sent, failed = publish_runs(folder, keys, upload_recording)
+    print(f"Alloy: {sent} runs delivered, {failed} failed.")
+    return sent, failed
 
 
 def local(root):

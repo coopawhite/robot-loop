@@ -1,8 +1,6 @@
+import io
 import json
-import logging
 import sys
-import threading
-import time
 import types
 from dataclasses import replace
 from pathlib import Path
@@ -10,72 +8,27 @@ from pathlib import Path
 import boto3
 import pytest
 from botocore.config import Config
+from mcap.reader import make_reader
 
 from robot_loop.adapters.alloy import (
     TIMEOUT,
-    Alloy,
     _limit_s3,
-    alloy_bundle,
     upload_recording,
 )
 from robot_loop.adapters.local import Folder, upload
 from robot_loop.application.publish import (
     Fanout,
-    Later,
     publish,
     publish_label,
     publish_or_keep,
 )
-from robot_loop.cmd import run_robot, wiring
+from robot_loop.cmd import run_robot, sync_sim, wiring
 from robot_loop.cmd.backfill_alloy import backfill
 from robot_loop.domain.bundle import Telemetry, files
-from robot_loop.domain.mcap_episode import mission_metadata
+from robot_loop.domain.mcap_episode import ns
 from robot_loop.domain.model import Block, Correction, Episode, Label, Target
 
-pytestmark = pytest.mark.filterwarnings("ignore::pytest.PytestUnhandledThreadExceptionWarning")
-
 MANIFEST = "raw/fake/2026-12-05/abc/manifest.json"
-ROW = {"id": "abc", "source": "sim", "policy_version": 3, "outcome": "dropped", "cause": "drop_in_carry",
-       "block": {"kind": "2x4", "colour": "red", "x": 1.0}, "moves": [{"answer": "arrived"}]}
-FILTERS = json.dumps({
-    "recording": "episode", "episode_id": "abc", "source": "sim", "batch_id": "", "policy_version": 3,
-    "task": "place", "level": 0, "stack_id": "", "outcome": "dropped", "cause": "drop_in_carry",
-    "labelled_by": "", "block": {"kind": "2x4", "colour": "red"},
-}).encode()
-FILES = {
-    "raw/fake/2026-12-05/abc/episode.json": json.dumps(ROW).encode(),
-    "raw/fake/2026-12-05/abc/episode.mcap": b"mcap",
-    "raw/fake/2026-12-05/abc/images/after-cam.jpg": b"jpg",
-    MANIFEST: b"{}",
-}
-
-
-@pytest.mark.parametrize(
-    "key,files,expected",
-    [
-        (MANIFEST, FILES, {"metadata.json": FILTERS, "episode.mcap": b"mcap"}),
-        ("raw/fake/2026-12-05/abc/labels/t/manifest.json", FILES, None),
-        (MANIFEST, {MANIFEST: b"{}"}, None),
-    ],
-)
-def test_alloy_gets_the_recording_and_the_episode_row(key, files, expected):
-    assert alloy_bundle(files, key) == expected
-
-
-def test_the_manifest_uploads_one_attempt_and_leaves_pictures_behind():
-    sent = {}
-
-    def upload(files, episode_id):
-        sent["files"] = files
-        sent["episode_id"] = episode_id
-
-    sink = Alloy(upload)
-    for key, body in FILES.items():
-        sink.put(key, body, "application/octet-stream")
-    assert sent == {
-        "episode_id": "abc",
-        "files": {"metadata.json": FILTERS, "episode.mcap": b"mcap"},
-    }
 
 
 @pytest.mark.parametrize(
@@ -124,6 +77,7 @@ class _Page(list):
     [
         (("episode.mcap", "metadata.json"), []),
         (("metadata.json",), ["episode.mcap"]),
+        (("episode.mcap",), ["metadata.json"]),
     ],
 )
 def test_a_repeated_upload_sends_only_what_is_missing(monkeypatch, names, resent):
@@ -150,7 +104,7 @@ def test_a_repeated_upload_sends_only_what_is_missing(monkeypatch, names, resent
 
     upload_recording({"metadata.json": b"{}", "episode.mcap": b"mcap"}, "abc")
 
-    assert [(name, body) for name, body, _ in sent] == [(n, b"mcap") for n in resent]
+    assert [(name, body) for name, body, _ in sent] == [(n, b"{}" if n == "metadata.json" else b"mcap") for n in resent]
     for *_, kwargs in sent:
         assert kwargs["path"] == "robot-loop/abc"
         assert kwargs["timeout"] == TIMEOUT
@@ -192,14 +146,6 @@ def test_the_sdks_s3_clients_time_out_and_try_twice(monkeypatch):
     assert config.retries["total_max_attempts"] == 2
     monkeypatch.setattr(boto3, "DEFAULT_SESSION", None)
     _limit_s3.cache_clear()
-
-
-def test_an_unfinished_attempt_is_dropped_when_the_next_one_starts():
-    sink = Alloy(lambda files, episode_id: None)
-    sink.put("raw/fake/2026-12-05/old/episode.json", b"old", "application/json")
-    sink.put("raw/fake/2026-12-05/old/images/before-cam.jpg", b"jpg", "image/jpeg")
-    sink.put("raw/fake/2026-12-05/new/episode.json", b"new", "application/json")
-    assert list(sink._files) == ["raw/fake/2026-12-05/new/episode.json"]
 
 
 def _episode(episode_id):
@@ -284,66 +230,38 @@ def test_the_fallback_message_names_the_sink_that_failed(tmp_path, remote, name)
     assert name in said[0]
 
 
-def test_a_full_queue_drops_the_newest_episode_and_logs_its_id(caplog):
-    gate = threading.Event()
-    done = []
+def _capture(sent):
+    def upload(bundle, name):
+        sent[name] = (json.loads(bundle["metadata.json"]), bundle["run.mcap"].read_bytes())
 
-    def slow(files, episode_id):
-        gate.wait(5)
-        done.append(episode_id)
-
-    later = Later(slow, size=1)
-    later({}, "e1")
-    time.sleep(0.3)
-    later({}, "e2")
-    later({}, "e3")
-    assert "Dropped episode e3" in caplog.text
-    gate.set()
-    later.close(5)
-    assert done == ["e1", "e2"]
+    return upload
 
 
-@pytest.mark.parametrize("crash", [Exception("down"), SystemExit()])
-def test_close_logs_the_episodes_still_unsent(caplog, crash):
-    gate = threading.Event()
-
-    def stuck(files, episode_id):
-        gate.wait(5)
-        raise crash
-
-    later = Later(stuck, size=4)
-    later({}, "e1")
-    time.sleep(0.3)
-    later({}, "e2")
-    with caplog.at_level(logging.WARNING):
-        later.close(0.2)
-    gate.set()
-    assert "e1, e2" in caplog.text
-
-
-def test_main_drains_alloy_before_it_returns(tmp_path, monkeypatch):
-    sent = []
-    closed = []
+def test_main_saves_attempts_and_publishes_one_run(tmp_path, monkeypatch):
+    sent = {}
+    events = []
 
     class Body:
         def close(self):
-            closed.append(list(sent))
+            events.append("closed")
 
-    def slow_upload(files, episode_id):
-        time.sleep(0.3)
-        sent.append((episode_id, sorted(files)))
+    def upload(bundle, name):
+        assert events == ["closed"]
+        _capture(sent)(bundle, name)
 
     def attempts(body, policy, targets, n, explore_mm, source, rng, keep, remote, local_sink, batch_id):
         for episode_id in ("e1", "e2"):
-            publish_or_keep(Telemetry(_episode(episode_id), {"before-cam.jpg": b"jpg"}), remote, local_sink, print)
-        return []
+            episode = replace(_episode(episode_id), batch_id=batch_id)
+            keep(episode)
+            publish_or_keep(Telemetry(episode), remote, local_sink, print)
+            assert not sent
 
     monkeypatch.setenv("ALLOY_API_KEY", "x")
-    monkeypatch.setattr(wiring, "r2", lambda: Folder(tmp_path / "r2"))
-    monkeypatch.setattr(wiring, "load_env", lambda: None)
-    monkeypatch.setattr(run_robot, "upload_recording", slow_upload)
+    r2 = Folder(tmp_path / "r2")
+    monkeypatch.setattr(wiring, "r2", lambda: r2)
+    monkeypatch.setattr("robot_loop.adapters.alloy.upload_recording", upload)
     monkeypatch.setattr(run_robot, "RobotBody", lambda *a: Body())
-    monkeypatch.setattr(run_robot, "Camera", lambda *a: None)  # never open the laptop's webcam
+    monkeypatch.setattr(run_robot, "Camera", lambda *a: None)
     monkeypatch.setattr(run_robot.calibration, "load", lambda p: types.SimpleNamespace(targets=(), stack=None, park=None))
     monkeypatch.setattr(run_robot.local, "load_policy", lambda p: None)
     monkeypatch.setattr(run_robot, "run", attempts)
@@ -353,36 +271,67 @@ def test_main_drains_alloy_before_it_returns(tmp_path, monkeypatch):
 
     run_robot.main()
 
-    both = [("e1", ["episode.mcap", "metadata.json"]), ("e2", ["episode.mcap", "metadata.json"])]
-    assert sent == both
-    assert closed == [both]
+    assert len(r2.keys("raw", "manifest.json")) == 2
+    (meta, data), = sent.values()
+    assert meta["recording"] == "run"
+    assert meta["attempts"] == 2
+    assert len(list(make_reader(io.BytesIO(data)).iter_messages(topics="/episode"))) == 2
 
 
-def test_the_alloy_backfill_sends_each_attempt_and_makes_a_missing_mcap(tmp_path):
+def test_backfill_keeps_run_timing_and_restores_an_old_attempt_mcap(tmp_path):
     store = Folder(tmp_path)
-    for episode_id in ("stored", "made", "broken"):
-        ep = _episode(episode_id)
-        publish(
-            store,
-            files(Telemetry(replace(ep, source="sim"), {"after-cam_a.jpg": b"jpg"})),
-        )
-    root = tmp_path / "raw/sim/2026-12-05"
-    written = (root / "made/episode.mcap").read_bytes()
-    (root / "made/episode.mcap").unlink()
-    (root / "broken/episode.json").unlink()
-    publish_label(
-        store,
-        replace(_episode("stored"), source="sim"),
-        Label("stored", "placed", "", "op", "2026-12-06T00:00:00+00:00"),
-    )
+    first = replace(_episode("first"), source="sim", batch_id="batch", stack_id="stack",
+                    time="2026-12-05T23:59:58+00:00", ended_at="2026-12-05T23:59:59+00:00")
+    last = replace(first, id="last", level=1,
+                   time="2026-12-06T00:00:15+00:00", ended_at="2026-12-06T00:00:17+00:00")
+    for ep in (first, last):
+        publish(store, files(Telemetry(ep, {"after-cam_a.jpg": b"jpg"})))
+    (tmp_path / "raw/sim/2026-12-06/last/episode.mcap").unlink()
+    publish_label(store, last, Label("last", "placed", "", "op", "2026-12-06T00:05:00+00:00"))
     sent = {}
 
-    assert backfill(store, lambda files, name: sent.update({name: files}), "sim") == (
-        2,
-        1,
-    )
-    assert sorted(sent) == ["made", "stored"]
-    assert sent["stored"]["episode.mcap"] == (root / "stored/episode.mcap").read_bytes()
-    assert sent["made"]["episode.mcap"] == written
-    row = json.loads((root / "made/episode.json").read_bytes())
-    assert json.loads(sent["made"]["metadata.json"]) == mission_metadata(row)
+    assert backfill(store, _capture(sent), "sim", since="2026-12-06") == (1, 0)
+    assert backfill(store, _capture(sent), "sim") == (1, 0)
+    (meta, data), = sent.values()
+    assert meta["batch_id"] == "batch"
+    assert meta["attempts"] == 2
+    reader = make_reader(io.BytesIO(data))
+    stats = reader.get_summary().statistics
+    assert stats.message_end_time - stats.message_start_time == 19_000_000_000
+    entries = [(m.log_time, json.loads(m.data)) for _, _, m in reader.iter_messages(topics="/run/attempt")]
+    assert [(t, row["episode_id"], row["stack_id"], row["level"]) for t, row in entries] == [
+        (ns(first.time), "first", "stack", 0), (ns(last.time), "last", "stack", 1),
+    ]
+    assert len(list(reader.iter_messages(topics="/camera/cam_a"))) == 2
+
+
+def test_backfill_does_not_upload_an_incomplete_run_or_guess_a_legacy_boundary(tmp_path):
+    store = Folder(tmp_path)
+    for episode_id, batch in (("first", "batch"), ("broken", "batch"), ("legacy1", ""), ("legacy2", "")):
+        episode = replace(_episode(episode_id), source="sim", batch_id=batch)
+        publish(store, files(Telemetry(episode)))
+    (tmp_path / "raw/sim/2026-12-05/broken/episode.json").unlink()
+    sent = {}
+
+    assert backfill(store, _capture(sent), "sim") == (2, 1)
+    assert all(meta["attempts"] == 1 and not meta["batch_id"] for meta, _ in sent.values())
+
+
+def test_sync_sim_retries_alloy_for_each_policy_even_when_r2_already_has_the_attempts(tmp_path, monkeypatch):
+    unpacked = tmp_path / "unpacked"
+    r2 = Folder(tmp_path / "r2")
+    for name in ("v0", "v1"):
+        ep = replace(_episode(name), source="sim", batch_id=f"scenario-{name}")
+        publish(Folder(unpacked / name / "telemetry"), files(Telemetry(ep)))
+        publish(r2, files(Telemetry(ep)))
+    sent = {}
+    monkeypatch.setenv("ALLOY_API_KEY", "x")
+    monkeypatch.setattr(wiring, "load_env", lambda: None)
+    monkeypatch.setattr(wiring, "r2", lambda: r2)
+    monkeypatch.setattr(sync_sim, "download", lambda *_: None)
+    monkeypatch.setattr(sync_sim, "extract", lambda *_: unpacked)
+    monkeypatch.setattr("robot_loop.adapters.alloy.upload_recording", _capture(sent))
+    monkeypatch.setattr(sys, "argv", ["sync_sim", "scenario", "--runs", str(tmp_path / "rows"), "--require-alloy"])
+
+    assert sync_sim.main() == 0
+    assert {meta["batch_id"] for meta, _ in sent.values()} == {"scenario-v0", "scenario-v1"}
