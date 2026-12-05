@@ -9,7 +9,7 @@ from robot_loop.adapters import block_file
 from robot_loop.application.attempt import attempt, planned
 from robot_loop.domain import cell, log, stack
 from robot_loop.domain.judge import judge, suggest_cause
-from robot_loop.domain.learn import label, train
+from robot_loop.domain.learn import label, mean_landing_mm, train
 from robot_loop.domain.model import Block, Correction, Episode, Target
 from robot_loop.domain.moves import (
     CUP_GRIP,
@@ -286,6 +286,24 @@ def test_rates_by_version_gives_each_source_its_stack_rate_per_version_oldest_fi
 def test_level_success_counts_placed_and_tried_steps_per_level():
     steps = [run_step("sim", 0, "a", 0, "placed"), run_step("sim", 0, "a", 1, "dropped"), run_step("sim", 0, "b", 0, "placed")]
     assert stack.level_success(steps) == {0: (2, 2), 1: (0, 1)}
+
+
+def test_reset_steps_are_counted_by_source_and_version():
+    eps = [run_step("robot", 8, "", 0, "placed", task="reset"), run_step("robot", 8, "", 0, "dropped", task="reset"),
+           run_step("robot", 10, "", 0, "placed", task="reset"), run_step("robot", 8, "a", 0, "placed")]
+    assert stack.reset_steps(eps) == {("robot", 8): 2, ("robot", 10): 1}
+
+
+@pytest.mark.parametrize(
+    ("steps", "mean"),
+    [
+        ([("placed", (3.0, 4.0)), ("not_seated", (6.0, 8.0)), ("dropped", (0.0, 0.0))], 7.5),
+        ([("placed", (40.0, 0.0))], None),
+        ([("dropped", (0.0, 0.0))], None),
+    ],
+)
+def test_mean_landing_error_averages_the_bricks_seen_near_their_target(steps, mean):
+    assert mean_landing_mm([stacked(outcome, landed) for outcome, landed in steps]) == mean
 
 
 def test_newest_versions_keeps_each_sources_newest_two_when_one_source_is_ahead():

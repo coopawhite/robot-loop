@@ -21,7 +21,7 @@ def main():
     ap.add_argument("--outcome", default="", choices=["", *OUTCOMES])
     ap.add_argument("--note", default="")
     ap.add_argument("--from", dest="kind", choices=wiring.READERS, default="basin")
-    ap.add_argument("--root", default="outputs/telemetry", help="folder for --from local")
+    ap.add_argument("--root", default="outputs/telemetry", help="folder for --from local, or of dated rows files for --from rows")
     ap.add_argument("--publish", choices=["local", "r2"], default="r2")
     a = ap.parse_args()
     found = wiring.open_reader(a.kind, a.root).episodes(episode_id=a.id)

@@ -17,7 +17,7 @@ from robot_loop.domain.learn import train
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--from", dest="kind", choices=wiring.READERS, default="basin")
-    ap.add_argument("--root", default="outputs/telemetry", help="folder for --from local")
+    ap.add_argument("--root", default="outputs/telemetry", help="folder for --from local, or of dated rows files for --from rows")
     ap.add_argument("--since", help="ISO 8601 time; older attempts are ignored")
     ap.add_argument("--weight", action="append", default=[], metavar="SOURCE=W")
     ap.add_argument("--policies", default="policies")

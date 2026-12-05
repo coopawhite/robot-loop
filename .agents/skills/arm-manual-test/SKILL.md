@@ -71,7 +71,7 @@ The arm laptop has no R2 keys, so its attempts stay in `runs/robot/telemetry` un
 1. Ask him to paste the last lines it printed.
 2. `python -m zipfile -c telemetry.zip runs\robot\telemetry`
 3. Send `telemetry.zip` to Paul, on a USB stick or attached to a comment on the stack issue.
-4. Until Paul has uploaded it, `python -m robot_loop.cmd.report --from local --root runs/robot/telemetry --since START` reads the results. Put the start time in place of START, and read him the `robot` rows.
+4. Until Paul has uploaded it, `python -m robot_loop.cmd.report --from rows --root runs/robot --source robot --since START` reads the results. Put the start time in place of START, and read him the `robot` rows.
 5. Comment on the stack issue: the policy file, the steps, how many were placed, the stack rate, and anything the arm did that the code didn't expect.
 
 ## Training the next real version

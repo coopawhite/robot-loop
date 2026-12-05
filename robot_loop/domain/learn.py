@@ -110,6 +110,12 @@ def landing_error(ep: Episode) -> tuple[float, float] | None:
     return min(near, key=lambda e: math.hypot(*e)) if near else None
 
 
+def mean_landing_mm(steps: list[Episode]) -> float | None:
+    """The mean distance from target of the bricks the steps placed where the cameras saw them, or None when none did."""
+    errors = [math.hypot(*e) for e in map(landing_error, steps) if e is not None]
+    return fmean(errors) if errors else None
+
+
 def train_places(episodes, old: Policy, weight) -> dict[str, Correction]:
     """Per kind@level, the place correction that cancels the mean landing error.
 

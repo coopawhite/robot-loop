@@ -1,24 +1,32 @@
-"""Prints success per source and policy version, the stack rate and placed steps per level, and the top causes.
+"""Prints success per source and policy version, then per version whether it is a table or a network policy, the stack
+rate, placed steps per level, mean place error and reset steps, and the top causes.
 
-uv run python -m robot_loop.cmd.report [--from basin|r2|local] [--source robot] [--since TIME] [--chart PATH]
+uv run python -m robot_loop.cmd.report [--from basin|r2|local|rows] [--root DIR] [--source robot] [--since TIME] [--chart PATH]
 """
 
 import argparse
 from collections import Counter, defaultdict
 from pathlib import Path
 
-from robot_loop.adapters import chart
+from robot_loop.adapters import chart, local
 from robot_loop.cmd import wiring
 from robot_loop.domain import stack
-from robot_loop.domain.learn import success_rate
+from robot_loop.domain.learn import mean_landing_mm, success_rate
+
+
+def policy_kind(folder: Path, version: int) -> str:
+    """`net` for a network policy, `table` for a table policy, and `?` when the folder lacks the version's file."""
+    path = folder / f"v{version}.json"
+    return ("net" if local.is_network(path) else "table") if path.exists() else "?"
 
 
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--from", dest="kind", choices=wiring.READERS, default="basin")
-    ap.add_argument("--root", default="outputs/telemetry", help="folder for --from local")
+    ap.add_argument("--root", default="outputs/telemetry", help="folder for --from local, or of dated rows files for --from rows")
     ap.add_argument("--since", help="ISO 8601 time; older attempts are ignored")
     ap.add_argument("--source", action="append", default=[], help="only this source's attempts, such as robot; repeatable")
+    ap.add_argument("--policies", type=Path, default=Path("policies"), help="the policy files that tell table from net")
     ap.add_argument("--chart", type=Path, help="a PNG file for the stack rate per version and step success per level")
     a = ap.parse_args()
     reader = wiring.open_reader(a.kind, a.root)
@@ -30,13 +38,22 @@ def main():
     for (source, version), group in sorted(groups.items()):
         causes = Counter(ep.cause for ep in group if ep.cause)
         print(f"{source:<6} {version:>7} {len(group):>8} {success_rate(group):>7.0%}  {dict(causes.most_common(3))}")
-    stacked = stack.stack_steps(eps)
-    if stacked:
-        print(f"\n{'source':<6} {'version':>7} {'runs':>5} {'stacked':>8}  placed steps per level")
-        for (source, version), steps in sorted(stacked.items()):
-            runs = len({ep.stack_id for ep in steps})
+    stacked, resets = stack.stack_steps(eps), stack.reset_steps(eps)
+    if stacked or resets:
+        print(
+            f"\n{'source':<6} {'version':>7} {'policy':>6} {'runs':>5} {'stacked':>8} {'place mm':>8} {'resets':>6}  "
+            "placed steps per level"
+        )
+        for source, version in sorted(stacked.keys() | resets.keys()):
+            steps = stacked.get((source, version), [])
+            rate = f"{stack.stack_rate(steps, len(stack.ORDER)):.0%}" if steps else "-"
+            error = mean_landing_mm(steps)
+            place_mm = f"{error:.1f}" if error is not None else "-"
             per_level = " ".join(f"L{lvl} {p}/{t}" for lvl, (p, t) in stack.level_success(steps).items())
-            print(f"{source:<6} {version:>7} {runs:>5} {stack.stack_rate(steps, len(stack.ORDER)):>8.0%}  {per_level}")
+            print(
+                f"{source:<6} {version:>7} {policy_kind(a.policies, version):>6} {len({ep.stack_id for ep in steps}):>5} "
+                f"{rate:>8} {place_mm:>8} {resets.get((source, version), 0):>6}  {per_level}"
+            )
     if a.chart and not stacked:
         print("\nno stack runs to chart")
     elif a.chart:

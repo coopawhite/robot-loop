@@ -161,6 +161,15 @@ def stack_steps(episodes: list[Episode]) -> dict[tuple[str, int], list[Episode]]
     return out
 
 
+def reset_steps(episodes: list[Episode]) -> dict[tuple[str, int], int]:
+    """The reset steps forever mode made, counted by source and policy version."""
+    out: dict[tuple[str, int], int] = {}
+    for ep in episodes:
+        if ep.task == "reset":
+            out[(ep.source, ep.policy_version)] = out.get((ep.source, ep.policy_version), 0) + 1
+    return out
+
+
 def rates_by_version(episodes: list[Episode], levels: int) -> dict[str, list[tuple[int, float]]]:
     """Per source, the stack rate of each policy version, oldest version first."""
     out: dict[str, list[tuple[int, float]]] = {}
