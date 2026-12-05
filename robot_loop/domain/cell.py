@@ -28,6 +28,14 @@ def at(b: Block) -> str:
     return f"{b.kind} at ({b.x:.0f}, {b.y:.0f})"
 
 
+def unsafe(seen: list[Block], tower: Tower, task: str) -> list[str]:
+    """The problems an unattended run never starts with: something on the stack spot before a stack run."""
+    if task != "stack":
+        return []
+    spot = tower.spot
+    return [f"Something is on the stack spot: {at(b)}" for b in seen if math.dist((b.x, b.y), (spot.x, spot.y)) < CLEAR_MM]
+
+
 def problems(seen: list[Block], tower: Tower, task: str) -> list[str]:
     """What stops the run from starting: for a stack run, every brick loose with the stack spot clear; for unstack, the full tower."""
     spot = tower.spot
@@ -40,7 +48,7 @@ def problems(seen: list[Block], tower: Tower, task: str) -> list[str]:
                 out.append(f"Missing: {kind} (saw {got[kind]} of {want[kind]})")
             elif got[kind] > want[kind]:
                 out.append(f"Too many: {kind} (saw {got[kind]}, the tower takes {want[kind]})")
-        out += [f"Something is on the stack spot: {at(b)}" for b in near_spot]
+        out += unsafe(seen, tower, task)
     else:
         if not tower_stands(seen, tower.order, spot, tower.kinds):
             out.append(f"The stack spot doesn't hold the full tower of {len(tower.order)} bricks")

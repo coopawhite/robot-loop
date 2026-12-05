@@ -1168,15 +1168,25 @@ def test_a_step_whose_after_look_loses_the_cameras_stays_unjudged_and_the_next_l
     assert [ep.level for ep in steps] == [0, 2, 3] and len(published) == 3
 
 
-def test_an_unattended_run_logs_why_the_cell_check_stopped_it(controller):
+@pytest.mark.parametrize(
+    ("blocks", "stops"),
+    [([Block("yellow", "yellow_2x4", -325.0, 333.0, 0.0, 38.4)], True), ([], False)],
+    ids=["brick_on_the_stack_spot", "every_brick_missing"],
+)
+def test_an_unattended_run_stops_before_moving_only_for_an_unsafe_cell_and_logs_why(controller, blocks, stops):
     from robot_loop.adapters.fake.body import FakeBody
     from robot_loop.adapters.fake.world import World
     from robot_loop.domain import stack
 
-    body = FakeBody(World(blocks=[], rng=random.Random(1)), controller)
+    body = FakeBody(World(blocks=list(blocks), rng=random.Random(1)), controller)
     body.limits = CAL.limits
     tower = stack.Tower(stack.ORDER, CAL.stack, CAL.targets, block_file.load(), CAL.park)
     logged = []
     steps = robot_run.run_stack_auto(body, Policy(version=0), tower, 1, 0.0, "fake", random.Random(1), lambda ep: None,
-                                     None, None, ask=lambda _: "", say=lambda _: None, log_stop=logged.append)
-    assert steps == [] and len(logged) == 1 and logged[0].startswith("the cell isn't set up: ")
+                                     None, None, ask=lambda p: "" if p.startswith("Stand the blocks") else "q", say=lambda _: None,
+                                     log_stop=logged.append)
+    assert steps == []
+    if stops:
+        assert len(logged) == 1 and logged[0].startswith("starting isn't safe: Something is on the stack spot: yellow_2x4")
+    else:
+        assert not any(reason.startswith("starting isn't safe") for reason in logged)
