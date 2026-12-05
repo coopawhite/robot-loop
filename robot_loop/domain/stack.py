@@ -8,6 +8,7 @@ from robot_loop.domain.model import Block, BlockKind, Episode, Target
 
 ON_SPOT_MM = 32.0  # half a brick's short side
 CLEAR_MM = 80.0  # a free spot this far from every block has room for a brick
+SQUARE_WITHIN = 0.15  # vision gives a block whose sides differ by less than this share of the long side a 90 degree period
 ORDER = ("khaki_tall_2x4", "khaki_tall_2x4", "yellow_2x4", "yellow_2x4")
 
 
@@ -23,11 +24,29 @@ def kind_of(name: str) -> str:
     return name.rsplit("_", 1)[0]
 
 
-def body_height(kind: str, kinds: dict[str, BlockKind]) -> float:
+def facts(kind: str, kinds: dict[str, BlockKind]) -> BlockKind:
     for k in kinds.values():
         if kind_of(k.name) == kind:
-            return k.height
+            return k
     raise KeyError(f"no block of kind {kind!r} in blocks.json")
+
+
+def body_height(kind: str, kinds: dict[str, BlockKind]) -> float:
+    return facts(kind, kinds).height
+
+
+def period(kind: BlockKind) -> float:
+    """The turn after which a block looks the same from above: 90 degrees for a square or round footprint, else 180."""
+    long, short = kind.footprint
+    return 90.0 if long - short < SQUARE_WITHIN * long else 180.0
+
+
+def aim(spot: Target, surface: float, under: list[Block], kinds: dict[str, BlockKind]) -> Target:
+    """The brick seen on top of the tower, turned to the equivalent of its yaw nearest the spot's angle, or the spot when none is."""
+    if not under:
+        return replace(spot, surface=surface)
+    top, turn = under[0], period(facts(under[0].kind, kinds))
+    return Target(top.x, top.y, spot.angle + (top.angle - spot.angle + turn / 2) % turn - turn / 2, surface)
 
 
 def on_spot(seen: list[Block], spot: Target) -> list[Block]:
@@ -59,7 +78,7 @@ def next_step(
     if not loose:
         return None
     block = min(loose, key=lambda b: math.dist((b.x, b.y), (spot.x, spot.y)))
-    return Step(block, replace(spot, surface=surface(placed, kinds)), len(placed))
+    return Step(block, aim(spot, surface(placed, kinds), on_spot(seen, spot), kinds), len(placed))
 
 
 def next_unstack(seen: list[Block], placed: tuple[str, ...], spot: Target, free: tuple[Target, ...]) -> Step | None:
