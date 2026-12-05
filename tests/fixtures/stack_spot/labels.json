@@ -1,0 +1,11 @@
+{
+  "about": "After-frames of real stack steps (runs/robot/2026-12-05.jsonl, 640 px snapshots). Each label is the khaki tower top on the stack spot: x and y where the cup let the top brick go, and its seated top; empty means the brick fell and the spot holds no khaki.",
+  "pairs": {
+    "20261205T161432653013": {"episode": "c5d140e7e3ff46b0a2ccb87b2be96f81", "x": -329.99, "y": 327.19, "top": 153.6},
+    "20261205T164815146776": {"episode": "40010adcf9554ca6a78ef401be0e3c58", "x": -311.99, "y": 336.34, "empty": true},
+    "20261205T164835822062": {"episode": "2874c766e6534f9e8e93692ba6cc0ad6", "x": -311.83, "y": 337.08, "top": 76.8},
+    "20261205T165802669186": {"episode": "16a6f3a18f074d7aac92cfc779984f1a", "x": -325.12, "y": 331.56, "top": 76.8},
+    "20261205T174416442053": {"episode": "3cc53e23932d428090726ecda76b286d", "x": -325.0, "y": 331.95, "top": 153.6},
+    "20261205T180437469844": {"episode": "77e7744ac8524536b2afaee1f1f940ed", "x": -325.0, "y": 331.95, "top": 153.6}
+  }
+}
