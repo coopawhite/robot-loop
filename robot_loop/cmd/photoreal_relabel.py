@@ -1,6 +1,6 @@
 """Copies sim bundles with the picked brick, what was seen afterwards and the outcome taken from `look` on other frames.
 
-uv run python -m robot_loop.cmd.photoreal_relabel BUNDLES --out DIR [--frames DIR] [--batch sim-photoreal]
+uv run python -m robot_loop.cmd.photoreal_relabel BUNDLES --out DIR [--frames DIR | --variant b0 --refs DIR... --real DIR] [--batch sim-photoreal]
 """
 
 import argparse
@@ -13,7 +13,7 @@ from statistics import median
 
 import cv2
 
-from robot_loop.adapters import block_file
+from robot_loop.adapters import block_file, composite
 from robot_loop.adapters.robot import calibration, cameras
 from robot_loop.adapters.robot.vision import make_vision
 from robot_loop.domain import log
@@ -23,16 +23,25 @@ from robot_loop.domain.stack import body_height
 from robot_loop.ports import NoSheet
 
 
-def frame(path: Path, setup):
+def frame(f, setup):
     """A picture at its camera file's size; the translated and bundle frames keep the camera's aspect."""
-    f = cv2.imread(str(path))
     if f is None:
         return None
     if abs(f.shape[1] * setup.height - f.shape[0] * setup.width) > f.shape[0]:
         raise ValueError(
-            f"{path} is {f.shape[1]}x{f.shape[0]}, not the shape of {setup.name}'s {setup.width}x{setup.height}"
+            f"a {f.shape[1]}x{f.shape[0]} frame is not the shape of {setup.name}'s {setup.width}x{setup.height}"
         )
     return cv2.resize(f, (setup.width, setup.height), interpolation=cv2.INTER_CUBIC)
+
+
+def picture(path: Path, ref: Path | None, cam: str, stats):
+    """The frame at path, or with a real ref, the b0 composite of it."""
+    f = cv2.imread(str(path))
+    return (
+        f
+        if ref is None
+        else composite.b0(f, cv2.imread(str(ref / f"{cam}.jpg")), stats)
+    )
 
 
 def main():
@@ -56,31 +65,55 @@ def main():
     ap.add_argument(
         "--batch", default="sim-photoreal", help="prefixed to each copy's batch id"
     )
+    ap.add_argument(
+        "--variant",
+        choices=("b0",),
+        help="b0 builds each frame from the bundle's render pasted on a --refs frame, recoloured to the --real bricks",
+    )
+    ap.add_argument(
+        "--refs",
+        type=Path,
+        nargs="+",
+        help="real shot folders with cam_a.jpg and cam_b.jpg",
+    )
+    ap.add_argument(
+        "--real",
+        type=Path,
+        help="a folder of real shot folders to take the bricks' colours from",
+    )
     ap.add_argument("--calibration", type=Path, default=Path("calibration/robot.json"))
     a = ap.parse_args()
 
     setups = [cameras.load(cameras.path_for(n)) for n in ("cam_a", "cam_b")]
     kinds = block_file.load()
     look = make_vision(calibration.load(a.calibration), setups, kinds)
+    stats = (
+        composite.brick_stats(sorted(a.real.glob("*/cam_*.jpg"))) if a.variant else None
+    )
     errors, same, skipped = defaultdict(lambda: ([], [])), [0, 0], defaultdict(int)
-    for path in sorted(a.bundles.rglob("episode.json")):
+    for n, path in enumerate(sorted(a.bundles.rglob("episode.json"))):
         folder = path.parent
         ep = log.from_line(path.read_text())
         pictures = {
-            when: [
-                a.frames / ep.id / f"{when}-{s.name}.png"
-                if a.frames
-                else folder / "images" / f"{when}-{s.name}.jpg"
-                for s in setups
-            ]
+            (when, s.name): a.frames / ep.id / f"{when}-{s.name}.png"
+            if a.frames
+            else folder / "images" / f"{when}-{s.name}.jpg"
             for when in ("before", "after")
+            for s in setups
         }
-        if not all(p.exists() for ps in pictures.values() for p in ps):
+        if not all(p.exists() for p in pictures.values()):
             skipped["no frames"] += 1
             continue
+
+        ref = a.refs[n % len(a.refs)] if a.variant else None
         try:
             before, after = (
-                look([frame(p, s) for p, s in zip(pictures[w], setups)])
+                look(
+                    [
+                        frame(picture(pictures[w, s.name], ref, s.name, stats), s)
+                        for s in setups
+                    ]
+                )
                 for w in ("before", "after")
             )
         except NoSheet:
