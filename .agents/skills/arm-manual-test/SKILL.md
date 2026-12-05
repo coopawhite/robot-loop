@@ -66,16 +66,23 @@ The `test` suite is 10 attempts with no exploration. For an air pick, add `--n 1
 
 ## After the run
 
+The arm laptop has no R2 keys, so its attempts stay in `runs/robot/telemetry` until Paul publishes them. Each line is one PowerShell command, run in the robot-loop folder in the laptop's venv.
+
 1. Ask him to paste the last lines it printed.
-2. If it printed `upload failed`, the laptop had no internet. Once the phone tether is back, run `uv run python -m robot_loop.cmd.upload_bundles runs/robot/telemetry`.
-3. Run `uv run python -m robot_loop.cmd.report --from r2 --since START`, with the start time in place of START, and read him the `robot` rows. The second table gives the stack runs, the stack rate and the steps placed at each level.
-4. Comment on the stack issue: the policy file, the steps, how many were placed, the stack rate, and anything the arm did that the code didn't expect.
+2. `python -m zipfile -c telemetry.zip runs\robot\telemetry`
+3. Send `telemetry.zip` to Paul, on a USB stick or attached to a comment on the stack issue.
+4. Until Paul has uploaded it, `python -m robot_loop.cmd.report --from local --root runs/robot/telemetry --since START` reads the results. Put the start time in place of START, and read him the `robot` rows.
+5. Comment on the stack issue: the policy file, the steps, how many were placed, the stack rate, and anything the arm did that the code didn't expect.
 
 ## Training the next real version
 
-The learning owner, or Alastair's Claude when he asks, trains the next version from real attempts alone, once they are in R2:
+Paul publishes the zip from his laptop and trains the next version from real attempts alone, in robot-loop on `main`:
 
-1. `uv run python -m robot_loop.cmd.train --from r2 --source robot --base policies/v0.json`
-2. `uv run python -m robot_loop.cmd.report --from r2`, reading the `robot` rows
+1. `python3 -m zipfile -e telemetry.zip runs/arm/DATE`
+2. `uv run python -m robot_loop.cmd.upload_bundles runs/arm/DATE/telemetry`. It skips the bundles R2 already holds (#140), so the whole folder can go up every time.
+3. `uv run python -m robot_loop.cmd.train --from r2 --source robot --base policies/v0.json`
+4. `uv run python -m robot_loop.cmd.report --from r2`, reading the `robot` rows
 
-Step 1 writes the next `policies/vN.json`, built on v0 from the `robot` attempts only, and its `trained_on` lists only `r2:robot`. On later rounds, `--base` is the newest version trained this way. Commit the new file in a pull request, and name it on the stack issue before any run uses it.
+`docs/specs/pipeline.md`, under "Real attempts from the arm laptop", has the same steps with the key wrapper Paul's laptop uses.
+
+Step 3 writes the next `policies/vN.json`, built on v0 from the `robot` attempts only, and its `trained_on` lists only `r2:robot`. On later rounds, `--base` is the newest version trained this way. Commit the new file in a pull request, and name it on the stack issue before any run uses it.

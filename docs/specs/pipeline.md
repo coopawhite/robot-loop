@@ -65,9 +65,19 @@ The Worker sends a failed attempt's prompt and its after picture to the vision m
 - `scripts/cloudflare/setup.sh all` builds everything in the signed-in Wrangler account. `scripts/cloudflare/setup.sh sinks` recreates the sinks and pipelines, which a change to the pipeline SQL or the catalog token needs because neither can be changed in place. `scripts/cloudflare/setup.sh streams` recreates the streams from `pipeline/schemas/` and then runs `sinks`; its new stream ids go into `pipeline/wrangler.jsonc` before the Worker deploys.
 - A catalog sink makes its table and can't write to one that exists. So each of the three stops before deleting anything while a `robot.*` table exists, unless it is given `--drop-tables`, which purges all four tables. It also stops when it can't list the tables or a table fails to drop.
 - R2 `raw/` is the source of truth. After a drop, `uv run python -m robot_loop.cmd.replay_raw` rebuilds every table by rewriting each manifest in place, and the distinct episodes per source in `robot.episodes` should match the episode manifests under R2 `raw/<source>/`, leaving out the `labels/` manifests. Reviews are written again by Workers AI, so their text changes.
-- `uv run python -m robot_loop.cmd.upload_bundles FOLDER` uploads bundles saved locally while the network was down. It and `sync_sim` carry on past a failed bundle, print how many failed, and exit 1 when any did.
+- `uv run python -m robot_loop.cmd.upload_bundles FOLDER` uploads bundles saved locally, to R2 and to Alloy, keyed by their path below FOLDER. It skips a bundle whose manifest R2 already holds, so a folder can be uploaded again without writing any row twice, and a label saved inside an attempt's folder goes up as its own bundle. It and `sync_sim` carry on past a failed bundle, print how many failed, and exit 1 when any did.
 - `uv run python -m robot_loop.cmd.backfill_alloy --source sim` pushes every attempt bundle under R2 `raw/sim/` to Alloy at `robot-loop/<episode_id>`. A bundle without `episode.mcap` gets one made from its `episode.json` and pictures. A recording Alloy already holds counts as done, so the backfill can run again. It carries on past a failed bundle and exits 1 when any failed. `--dry-run` builds every recording and uploads none, and runs first because Alloy can't overwrite a recording.
 - `pnpm --dir pipeline exec wrangler tail robot-loop-pipeline` shows the Worker processing each batch.
+
+## Real attempts from the arm laptop
+
+The arm laptop has no R2 or Alloy keys, so `run_robot` there saves every bundle under `runs/robot/telemetry/raw/robot/`. A run against the pretend controller saves under `raw/fake/` instead, because its address is a loopback one. Paul's laptop publishes them and trains the next real version:
+
+1. Alastair, on the arm laptop in the robot-loop folder after a run: `python -m zipfile -c telemetry.zip runs\robot\telemetry`, then hands Paul the zip on a USB stick or as an attachment on the stack issue. Python's zip writes `/` paths, which macOS unzips correctly.
+2. Paul, in robot-loop on `main`: `python3 -m zipfile -e ~/Downloads/telemetry.zip runs/arm/DATE`.
+3. Publish it: `FNOX_AGE_KEY_FILE=~/.ssh/id_ed25519 fnox exec -- uv run python -m robot_loop.cmd.upload_bundles runs/arm/DATE/telemetry`. Each attempt lands in R2 under `raw/robot/<date>/<episode_id>/` with its manifest last, the Worker adds its rows, and Alloy gets its recording. Bundles already in R2 are skipped, so the whole folder can go up every time. If Alloy failed for any, `backfill_alloy --source robot --since DATE` sends them.
+4. Train on v0 from real attempts alone: `FNOX_AGE_KEY_FILE=~/.ssh/id_ed25519 fnox exec -- uv run python -m robot_loop.cmd.train --from r2 --source robot --base policies/v0.json --since START`, with START the first run to keep. Its `trained_on` must list only `r2:robot`. On later rounds, `--base` is the newest version trained this way.
+5. Open a pull request with the new `policies/vN.json`, after checking the number is free on `main` and in `gh pr list`, then name the version on the stack issue. The arm runs it only after it merges.
 
 ## Checks
 

@@ -81,18 +81,27 @@ def save_policy(folder, policy: Policy) -> Path:
 
 
 def bundle_files(root: Path) -> list[list[Path]]:
-    """Every bundle under root as its files, the manifest last."""
+    """Every bundle under root as its files, the manifest last; a label bundle inside an attempt's folder is its own bundle."""
     bundles = []
     for manifest in sorted(Path(root).rglob("manifest.json")):
-        files = sorted(p for p in manifest.parent.rglob("*") if p.is_file() and p != manifest)
+        files = sorted(p for p in manifest.parent.rglob("*") if p.is_file() and p != manifest and _owner(p) == manifest)
         bundles.append([*files, manifest])
     return bundles
 
 
-def upload(root: Path, sink) -> tuple[int, int]:
-    """Sends every bundle under root to the sink, keyed by its path below root, and returns how many it sent and how many failed."""
+def _owner(path: Path) -> Path:
+    """The manifest of the nearest folder above path that has one."""
+    return next(d / "manifest.json" for d in path.parents if (d / "manifest.json").exists())
+
+
+def upload(root: Path, sink, done=frozenset()) -> tuple[int, int]:
+    """Sends every bundle under root whose manifest key is not in done to the sink, keyed by its path below root.
+
+    Returns how many it sent and how many failed."""
     sent = failed = 0
     for files in bundle_files(root):
+        if files[-1].relative_to(root).as_posix() in done:
+            continue
         try:
             for f in files:
                 sink.put(f.relative_to(root).as_posix(), f.read_bytes(), TYPES.get(f.suffix, "application/octet-stream"))
