@@ -1,0 +1,437 @@
+{
+  "camera_dropout": {
+    "id": "aad9ab9ec99746e284771dcbc1d35229",
+    "artifact_sha256": "befa892b1e7d2e2ce804c1e4be544082af28f222ae88964512bd161858078896",
+    "checks": [
+      {
+        "detail": "8/8",
+        "passed": true,
+        "criterion": "matched starting poses and targets"
+      },
+      {
+        "detail": "0/8",
+        "passed": true,
+        "criterion": "no injection in v0 controls"
+      },
+      {
+        "detail": "8/8",
+        "passed": true,
+        "criterion": "observable effects match injected faults"
+      },
+      {
+        "detail": "8/8",
+        "passed": true,
+        "criterion": "observed fault injection"
+      },
+      {
+        "detail": "8/8",
+        "passed": true,
+        "criterion": "injection on every eligible trial"
+      }
+    ],
+    "scores": {
+      "injected": {
+        "count": 8,
+        "n": 8,
+        "ci95": [
+          0.6755924351161198,
+          1
+        ]
+      },
+      "v0_placed": {
+        "count": 8,
+        "n": 8,
+        "ci95": [
+          0.6755924351161198,
+          1
+        ]
+      },
+      "faulted_placed": {
+        "count": 0,
+        "n": 8,
+        "ci95": [
+          0,
+          0.32440756488388023
+        ]
+      },
+      "detected": {
+        "count": 8,
+        "n": 8,
+        "ci95": [
+          0.6755924351161198,
+          1
+        ]
+      },
+      "silent_failure": {
+        "count": 0,
+        "n": 8,
+        "ci95": [
+          0,
+          0.32440756488388023
+        ]
+      },
+      "recovered_after_detection": {
+        "count": 0,
+        "n": 8,
+        "ci95": [
+          0,
+          0.32440756488388023
+        ]
+      },
+      "detected_and_recovered": {
+        "count": 0,
+        "n": 8,
+        "ci95": [
+          0,
+          0.32440756488388023
+        ]
+      }
+    }
+  },
+  "move_timeout": {
+    "id": "96e30f189e4f40aa8d9fc6ece30a6058",
+    "artifact_sha256": "34a4eda4318f0faac0573e42e125380aeb3fbd9911c8f8a6133f6d430995897b",
+    "checks": [
+      {
+        "detail": "8/8",
+        "passed": true,
+        "criterion": "matched starting poses and targets"
+      },
+      {
+        "detail": "0/8",
+        "passed": true,
+        "criterion": "no injection in v0 controls"
+      },
+      {
+        "detail": "8/8",
+        "passed": true,
+        "criterion": "observable effects match injected faults"
+      },
+      {
+        "detail": "8/8",
+        "passed": true,
+        "criterion": "observed fault injection"
+      },
+      {
+        "detail": "8/8",
+        "passed": true,
+        "criterion": "injection on every eligible trial"
+      }
+    ],
+    "scores": {
+      "injected": {
+        "count": 8,
+        "n": 8,
+        "ci95": [
+          0.6755924351161198,
+          1
+        ]
+      },
+      "v0_placed": {
+        "count": 8,
+        "n": 8,
+        "ci95": [
+          0.6755924351161198,
+          1
+        ]
+      },
+      "faulted_placed": {
+        "count": 0,
+        "n": 8,
+        "ci95": [
+          0,
+          0.32440756488388023
+        ]
+      },
+      "detected": {
+        "count": 8,
+        "n": 8,
+        "ci95": [
+          0.6755924351161198,
+          1
+        ]
+      },
+      "silent_failure": {
+        "count": 0,
+        "n": 8,
+        "ci95": [
+          0,
+          0.32440756488388023
+        ]
+      },
+      "recovered_after_detection": {
+        "count": 0,
+        "n": 8,
+        "ci95": [
+          0,
+          0.32440756488388023
+        ]
+      },
+      "detected_and_recovered": {
+        "count": 0,
+        "n": 8,
+        "ci95": [
+          0,
+          0.32440756488388023
+        ]
+      }
+    }
+  },
+  "carry_drop": {
+    "id": "92af068cff804375b10f5244fcd575e0",
+    "artifact_sha256": "bd9b13613a57e7e7a90e612bd220fe92455e17f6aaa885b1dccc825bacdfb866",
+    "checks": [
+      {
+        "detail": "8/8",
+        "passed": true,
+        "criterion": "matched starting poses and targets"
+      },
+      {
+        "detail": "0/8",
+        "passed": true,
+        "criterion": "no injection in v0 controls"
+      },
+      {
+        "detail": "8/8",
+        "passed": true,
+        "criterion": "observable effects match injected faults"
+      },
+      {
+        "detail": "8/8",
+        "passed": true,
+        "criterion": "observed fault injection"
+      }
+    ],
+    "scores": {
+      "injected": {
+        "count": 8,
+        "n": 8,
+        "ci95": [
+          0.6755924351161198,
+          1
+        ]
+      },
+      "v0_placed": {
+        "count": 8,
+        "n": 8,
+        "ci95": [
+          0.6755924351161198,
+          1
+        ]
+      },
+      "faulted_placed": {
+        "count": 0,
+        "n": 8,
+        "ci95": [
+          0,
+          0.32440756488388023
+        ]
+      },
+      "detected": {
+        "count": 8,
+        "n": 8,
+        "ci95": [
+          0.6755924351161198,
+          1
+        ]
+      },
+      "silent_failure": {
+        "count": 0,
+        "n": 8,
+        "ci95": [
+          0,
+          0.32440756488388023
+        ]
+      },
+      "recovered_after_detection": {
+        "count": 0,
+        "n": 8,
+        "ci95": [
+          0,
+          0.32440756488388023
+        ]
+      },
+      "detected_and_recovered": {
+        "count": 0,
+        "n": 8,
+        "ci95": [
+          0,
+          0.32440756488388023
+        ]
+      }
+    }
+  },
+  "seal_leak": {
+    "id": "4b9c09e274764c1cbfec80131db88554",
+    "artifact_sha256": "f1e563a2a626ec6aeeed3c4224e42e3a42442298973d2b0d78110beffb17d78c",
+    "checks": [
+      {
+        "detail": "8/8",
+        "passed": true,
+        "criterion": "matched starting poses and targets"
+      },
+      {
+        "detail": "0/8",
+        "passed": true,
+        "criterion": "no injection in v0 controls"
+      },
+      {
+        "detail": "5/5",
+        "passed": true,
+        "criterion": "observable effects match injected faults"
+      },
+      {
+        "detail": "5/8",
+        "passed": true,
+        "criterion": "observed fault injection"
+      }
+    ],
+    "scores": {
+      "injected": {
+        "count": 5,
+        "n": 8,
+        "ci95": [
+          0.30574239460262737,
+          0.8631557141764026
+        ]
+      },
+      "v0_placed": {
+        "count": 8,
+        "n": 8,
+        "ci95": [
+          0.6755924351161198,
+          1
+        ]
+      },
+      "faulted_placed": {
+        "count": 3,
+        "n": 8,
+        "ci95": [
+          0.13684428582359742,
+          0.6942576053973727
+        ]
+      },
+      "detected": {
+        "count": 5,
+        "n": 5,
+        "ci95": [
+          0.5655175352168251,
+          1
+        ]
+      },
+      "silent_failure": {
+        "count": 0,
+        "n": 5,
+        "ci95": [
+          0,
+          0.43448246478317476
+        ]
+      },
+      "recovered_after_detection": {
+        "count": 0,
+        "n": 5,
+        "ci95": [
+          0,
+          0.43448246478317476
+        ]
+      },
+      "detected_and_recovered": {
+        "count": 0,
+        "n": 5,
+        "ci95": [
+          0,
+          0.43448246478317476
+        ]
+      }
+    }
+  },
+  "camera_bias": {
+    "id": "4a0a58fbf1fb4349887bee78b2342fb6",
+    "artifact_sha256": "29e2bfa93d65c564988551e34d82ca8e605c9bd2670d11fdce2adec308915c98",
+    "checks": [
+      {
+        "detail": "8/8",
+        "passed": true,
+        "criterion": "matched starting poses and targets"
+      },
+      {
+        "detail": "0/8",
+        "passed": true,
+        "criterion": "no injection in v0 controls"
+      },
+      {
+        "detail": "8/8",
+        "passed": true,
+        "criterion": "observable effects match injected faults"
+      },
+      {
+        "detail": "8/8",
+        "passed": true,
+        "criterion": "observed fault injection"
+      },
+      {
+        "detail": "8/8",
+        "passed": true,
+        "criterion": "injection on every eligible trial"
+      }
+    ],
+    "scores": {
+      "injected": {
+        "count": 8,
+        "n": 8,
+        "ci95": [
+          0.6755924351161198,
+          1
+        ]
+      },
+      "v0_placed": {
+        "count": 8,
+        "n": 8,
+        "ci95": [
+          0.6755924351161198,
+          1
+        ]
+      },
+      "faulted_placed": {
+        "count": 0,
+        "n": 8,
+        "ci95": [
+          0,
+          0.32440756488388023
+        ]
+      },
+      "detected": {
+        "count": 8,
+        "n": 8,
+        "ci95": [
+          0.6755924351161198,
+          1
+        ]
+      },
+      "silent_failure": {
+        "count": 0,
+        "n": 8,
+        "ci95": [
+          0,
+          0.32440756488388023
+        ]
+      },
+      "recovered_after_detection": {
+        "count": 0,
+        "n": 8,
+        "ci95": [
+          0,
+          0.32440756488388023
+        ]
+      },
+      "detected_and_recovered": {
+        "count": 0,
+        "n": 8,
+        "ci95": [
+          0,
+          0.32440756488388023
+        ]
+      }
+    }
+  }
+}
