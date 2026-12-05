@@ -1,0 +1,60 @@
+shots: ['shuffle_00', 'shuffle_01', 'shuffle_02', 'shuffle_03', 'shuffle_04', 'shuffle_05', 'shuffle_06', 'yellow_1']
+
+cam_a vs cam_b (topin fit): position mm, angle deg
+  shuffle_00   0.76   0.5
+  shuffle_01   0.88   0.5
+  shuffle_02   1.98   0.5
+  shuffle_03   2.73   1.0
+  shuffle_04   0.82   0.5
+  shuffle_05   1.60   0.0
+  shuffle_06   2.69   1.0
+  yellow_1     2.21   0.5
+
+== topin, yellow_1 excluded, n=7
+  R=39.125+R15 c only : c=( -5.13,  3.34)+-2.53  rms  8.77  max 13.53
+  R=39.125-R15 c only : c=( -6.80,  2.93)+-2.23  rms  7.72  max 13.49
+  R=39.125+R15 c+shift: c=( -2.18, -3.55)+-0.48  shift=(-11.45,  0.89)+-0.48  rms  1.14  max  1.32
+  R=39.125-R15 c+shift: c=( -0.40,  3.57)+-0.82  shift=( -9.16, -3.62)+-0.82  rms  1.97  max  3.27
+  angle slope +1: long axis = 139.08 + R15  rms  1.26  max  1.64
+  angle slope -1: long axis =  23.99 - R15  rms 51.48  max 83.44
+  per shot: R15, world offset (meas - flange), resid c-only(+), resid c+shift(+), angle resid
+    shuffle_00     0.0  (-11.79, -2.46)   5.99  (-0.90, 0.78) 1.19   1.61
+    shuffle_01    90.0  ( -6.22,  2.19)  10.75  ( 1.09, 0.75) 1.32   1.61
+    shuffle_02    45.0  ( -8.07, -0.58)   5.94  ( 0.06, 1.06) 1.07   0.61
+    shuffle_03   -60.0  (-14.61, -2.91)  13.53  ( 0.14,-1.26) 1.26  -0.14
+    shuffle_04    30.0  (-10.08, -2.58)   5.23  (-1.17,-0.17) 1.18  -0.39
+    shuffle_05   -30.0  (-12.57, -2.92)   8.82  ( 0.47, 0.04) 0.47  -1.64
+    shuffle_06    75.0  ( -7.01, -0.86)   7.97  ( 0.30,-1.21) 1.25  -1.64
+
+== topin, yellow_1 included, n=8
+  R=39.125+R15 c only : c=( -5.53,  3.61)+-2.22  rms  8.30  max 13.54
+  R=39.125-R15 c only : c=( -6.99,  3.25)+-1.95  rms  7.29  max 13.29
+  R=39.125+R15 c+shift: c=( -2.06, -3.34)+-0.53  shift=(-11.25,  1.02)+-0.53  rms  1.33  max  2.04
+  R=39.125-R15 c+shift: c=( -0.33,  3.40)+-0.77  shift=( -9.02, -3.51)+-0.77  rms  1.93  max  3.31
+  angle slope +1: long axis = 139.42 + R15  rms  1.48  max  2.37
+  angle slope -1: long axis = 144.99 - R15  rms 48.72  max 84.70
+  per shot: R15, world offset (meas - flange), resid c-only(+), resid c+shift(+), angle resid
+    shuffle_00     0.0  (-11.79, -2.46)   5.52  (-1.06, 0.41) 1.13   1.27
+    shuffle_01    90.0  ( -6.22,  2.19)  11.15  ( 1.13, 0.65) 1.30   1.27
+    shuffle_02    45.0  ( -8.07, -0.58)   6.01  ( 0.06, 0.79) 0.79   0.27
+    shuffle_03   -60.0  (-14.61, -2.91)  13.54  (-0.25,-1.55) 1.57  -0.48
+    shuffle_04    30.0  (-10.08, -2.58)   4.91  (-1.22,-0.49) 1.31  -0.73
+    shuffle_05   -30.0  (-12.57, -2.92)   8.61  ( 0.18,-0.32) 0.37  -1.98
+    shuffle_06    75.0  ( -7.01, -0.86)   8.23  ( 0.34,-1.37) 1.41  -1.98
+    yellow_1      -0.1  ( -9.93, -0.99)   3.38  ( 0.81, 1.87) 2.04   2.37
+
+== iou, yellow_1 excluded, n=7
+  R=39.125+R15 c only : c=( -6.04,  2.53)+-2.56  rms  8.88  max 13.47
+  R=39.125-R15 c only : c=( -7.18,  1.71)+-2.37  rms  8.21  max 14.57
+  R=39.125+R15 c+shift: c=( -1.97, -3.84)+-0.59  shift=(-11.54, -1.00)+-0.59  rms  1.41  max  1.78
+  R=39.125-R15 c+shift: c=( -0.63,  3.52)+-0.96  shift=( -8.89, -5.40)+-0.96  rms  2.31  max  3.36
+  angle slope +1: long axis = 138.87 + R15  rms  1.39  max  1.93
+  angle slope -1: long axis =  28.25 - R15  rms 51.33  max 78.69
+
+== iou, yellow_1 included, n=8
+  R=39.125+R15 c only : c=( -6.48,  2.66)+-2.24  rms  8.40  max 13.38
+  R=39.125-R15 c only : c=( -7.47,  1.94)+-2.07  rms  7.74  max 14.46
+  R=39.125+R15 c+shift: c=( -1.85, -3.66)+-0.59  shift=(-11.35, -0.89)+-0.59  rms  1.49  max  1.93
+  R=39.125-R15 c+shift: c=( -0.59,  3.33)+-0.89  shift=( -8.71, -5.32)+-0.89  rms  2.25  max  3.54
+  angle slope +1: long axis = 139.20 + R15  rms  1.57  max  2.34
+  angle slope -1: long axis = 144.12 - R15  rms 48.98  max 85.82
