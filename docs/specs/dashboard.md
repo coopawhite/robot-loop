@@ -45,3 +45,63 @@ Run `uv run pytest -q` and `uv run ruff check .`. Collector-only tests need no d
 On Linux with authenticated `gh`, run `python3 site/dashboard.py collect`, then `python3 site/dashboard.py serve --port 8765`. Open `http://127.0.0.1:8765/?source=local` to use the local snapshot. The server is loopback-only and serves only dashboard assets. Generated snapshots, locks and screenshots are ignored by git.
 
 With Firefox installed, `python3 site/dashboard_browser_check.py` verifies rendering, safe text/links, filters, refresh persistence, failure retention, empty repositories and mobile overflow using a temporary server/profile.
+
+## Live robot panel
+
+The dashboard includes a read-only Three.js view of the measured LR Mate cell.
+The bundled URDF and visual STL meshes come from
+`vendor/lr_mate_starter/event_2026-12-05/cell/urdf/`; inferred cell/tool dimensions
+remain inferred. The view applies the six measured FANUC pendant angles in
+degrees, with `URDF J3 = FANUC J3 + FANUC J2`. The cup coordinate is forward
+kinematics in FANUC WORLD, not an independent tool measurement. Blocks are not tracked.
+
+The browser reads `GET /api/robot-state` once per second after each request
+finishes (four-second timeout). This feed is independent of the GitHub snapshot.
+The endpoint returns 204 until a publisher supplies a sample:
+
+```json
+{
+  "version": 1,
+  "source": "robot",
+  "captured_at": "2026-12-05T05:00:00.000Z",
+  "joints_deg": [0, 20, -20, 0, -70, 0]
+}
+```
+
+`captured_at` is the actual controller-read completion time in UTC, never the
+time an old reading is retransmitted. `joints_deg` is six finite numbers in
+J1–J6 order, in the controller convention, each within ±720 degrees.
+Capture times over one second ahead of the receiving clock are rejected.
+The publisher should send a new reading about once per second, subject to
+controller testing; this is a monitoring view, not a real-time control loop.
+
+The Worker accepts `POST /api/robot-state` with
+`Authorization: Bearer <ROBOT_TELEMETRY_TOKEN>`. A deployer provisions that
+Worker secret and gives it only to the arm-side publisher, never the browser.
+POST bodies are capped at 4096 bytes; samples older than 30 seconds, invalid
+samples, duplicate/out-of-order timestamps and concurrent superseded writes are
+refused. R2's conditional write protects the latest sample against racing uploads.
+The Worker adds `received_at`. `live/robot-state.json` is an ephemeral latest-state
+snapshot, not an episode archive; attempts, labels and reviews remain append-only.
+GET is public and no-store; it exposes only these joint readings and timestamps.
+It never accesses the robot controller.
+
+With no reading, the model is explicitly labelled **reference pose** and numeric
+readouts are empty. **Preview model** opts into clearly labelled synthetic motion,
+and **Return to live** restores the measured pose or reference pose. No preview
+sample is uploaded. Measured poses interpolate briefly between samples, freeze
+after a feed failure or five seconds without a fresh capture, and keep a visible
+age/stale/disconnected indicator. Invalid or older samples retain the last valid
+pose. WebGL failure leaves numerical readings available. The browser pauses
+fetching while hidden and rendering while hidden or offscreen.
+
+Local `site/dashboard.py serve` returns 204 for telemetry and serves the model,
+so the panel can be inspected with **Preview model** without hardware access.
+All Three.js assets are pinned and served locally; provenance and the license
+are in `site/public/dashboard/robot/`. Only Alastair's Claude at the arm laptop
+may connect the real controller feed under the root instructions. The documented
+read-only angle endpoint is `/KCL/show%20var%20$SCR_GRP[1].$MCH_ANG`; capture/parsing
+and physical pose alignment must be verified there before claiming hardware live.
+
+Checks: `node --experimental-default-type=module --test site/robot_state.test.mjs`
+and `python3 site/robot_browser_check.py`, in addition to the dashboard checks.

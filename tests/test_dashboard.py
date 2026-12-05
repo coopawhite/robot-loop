@@ -286,11 +286,20 @@ class DashboardTests(unittest.TestCase):
                 self.assertIn(
                     "script-src 'self'", response.headers["Content-Security-Policy"]
                 )
+            with urlopen(base + "/api/robot-state") as response:
+                self.assertEqual(response.status, 204)
+            for path in dashboard.ROBOT_ASSETS:
+                with urlopen(base + path) as response:
+                    self.assertEqual(response.status, 200)
+                    self.assertTrue(response.read(1))
             for path in [
                 "/.collect.lock",
                 "/../dashboard.py",
                 "/%2e%2e/dashboard.py",
                 "/.opencode/todo.md",
+                "/robot/../../dashboard.py",
+                "/robot/%2e%2e/%2e%2e/dashboard.py",
+                "/robot/model/",
             ]:
                 with self.assertRaises(HTTPError) as error:
                     urlopen(base + path)

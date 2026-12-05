@@ -1,0 +1,101 @@
+<?xml version="1.0"?>
+<robot name="lrmate200ic5l_cell">
+  <!-- MuJoCo reads this; other URDF parsers ignore it -->
+  <mujoco><compiler balanceinertia="true" discardvisual="false" fusestatic="false"/></mujoco>
+  <material name="yellow"><color rgba="0.91 0.72 0.09 1"/></material>
+  <material name="dark"><color rgba="0.16 0.16 0.16 1"/></material>
+  <link name="base_link">
+    <visual><geometry><mesh filename="meshes/base_link.stl"/></geometry><material name="dark"/></visual>
+    <collision><geometry><mesh filename="meshes/base_link_col.stl"/></geometry></collision>
+    <inertial><mass value="9.0"/><origin xyz="0 0 0"/><inertia ixx="0.0900" iyy="0.0900" izz="0.0900" ixy="0" ixz="0" iyz="0"/></inertial>
+  </link>
+  <link name="link_1">
+    <visual><geometry><mesh filename="meshes/link_1.stl"/></geometry><material name="yellow"/></visual>
+    <collision><geometry><mesh filename="meshes/link_1_col.stl"/></geometry></collision>
+    <inertial><mass value="6.0"/><origin xyz="0 0 0"/><inertia ixx="0.0600" iyy="0.0600" izz="0.0600" ixy="0" ixz="0" iyz="0"/></inertial>
+  </link>
+  <link name="link_2">
+    <visual><geometry><mesh filename="meshes/link_2.stl"/></geometry><material name="yellow"/></visual>
+    <collision><geometry><mesh filename="meshes/link_2_col.stl"/></geometry></collision>
+    <inertial><mass value="5.0"/><origin xyz="0 0 0"/><inertia ixx="0.0500" iyy="0.0500" izz="0.0500" ixy="0" ixz="0" iyz="0"/></inertial>
+  </link>
+  <link name="link_3">
+    <visual><geometry><mesh filename="meshes/link_3.stl"/></geometry><material name="yellow"/></visual>
+    <collision><geometry><mesh filename="meshes/link_3_col.stl"/></geometry></collision>
+    <inertial><mass value="4.5"/><origin xyz="0 0 0"/><inertia ixx="0.0450" iyy="0.0450" izz="0.0450" ixy="0" ixz="0" iyz="0"/></inertial>
+  </link>
+  <link name="link_4">
+    <visual><geometry><mesh filename="meshes/link_4.stl"/></geometry><material name="yellow"/></visual>
+    <collision><geometry><mesh filename="meshes/link_4_col.stl"/></geometry></collision>
+    <inertial><mass value="2.5"/><origin xyz="0 0 0"/><inertia ixx="0.0250" iyy="0.0250" izz="0.0250" ixy="0" ixz="0" iyz="0"/></inertial>
+  </link>
+  <link name="link_5">
+    <visual><geometry><mesh filename="meshes/link_5.stl"/></geometry><material name="yellow"/></visual>
+    <collision><geometry><mesh filename="meshes/link_5_col.stl"/></geometry></collision>
+    <inertial><mass value="1.5"/><origin xyz="0 0 0"/><inertia ixx="0.0150" iyy="0.0150" izz="0.0150" ixy="0" ixz="0" iyz="0"/></inertial>
+  </link>
+  <link name="link_6">
+    <visual><geometry><mesh filename="meshes/link_6.stl"/></geometry><material name="dark"/></visual>
+    <collision><geometry><mesh filename="meshes/link_6_col.stl"/></geometry></collision>
+    <inertial><mass value="0.5"/><origin xyz="0 0 0"/><inertia ixx="0.0050" iyy="0.0050" izz="0.0050" ixy="0" ixz="0" iyz="0"/></inertial>
+  </link>
+  <joint name="joint_1" type="revolute"><parent link="base_link"/><child link="link_1"/><origin xyz="0 0 0.33" rpy="0 0 0"/><axis xyz="0 0 1"/><limit lower="-2.9671" upper="2.9671" effort="100.0" velocity="4.7124"/><dynamics damping="1.0"/></joint>
+  <joint name="joint_2" type="revolute"><parent link="link_1"/><child link="link_2"/><origin xyz="0.075 0 0" rpy="0 0 0"/><axis xyz="0 1 0"/><limit lower="-1.5708" upper="2.4435" effort="100.0" velocity="4.7124"/><dynamics damping="1.0"/></joint>
+  <joint name="joint_3" type="revolute"><parent link="link_2"/><child link="link_3"/><origin xyz="0 0 0.4" rpy="0 0 0"/><axis xyz="0 -1 0"/><limit lower="-2.5831" upper="4.0143" effort="60.0" velocity="4.7124"/><dynamics damping="1.0"/></joint>
+  <joint name="joint_4" type="revolute"><parent link="link_3"/><child link="link_4"/><origin xyz="0 0 0.075" rpy="0 0 0"/><axis xyz="-1 0 0"/><limit lower="-3.3161" upper="3.3161" effort="12.0" velocity="7.8540"/><dynamics damping="1.0"/></joint>
+  <joint name="joint_5" type="revolute"><parent link="link_4"/><child link="link_5"/><origin xyz="0.41 0 0" rpy="0 0 0"/><axis xyz="0 -1 0"/><limit lower="-2.0944" upper="2.0944" effort="12.0" velocity="7.8540"/><dynamics damping="1.0"/></joint>
+  <joint name="joint_6" type="revolute"><parent link="link_5"/><child link="link_6"/><origin xyz="0.08 0 0" rpy="0 0 0"/><axis xyz="-1 0 0"/><limit lower="-6.2832" upper="6.2832" effort="6.0" velocity="12.5664"/><dynamics damping="1.0"/></joint>
+  <link name="flange"/>
+  <joint name="joint_6-flange" type="fixed"><parent link="link_6"/><child link="flange"/><origin xyz="0 0 0"/></joint>
+  <link name="tool0"/>
+  <joint name="link_6-tool0" type="fixed"><parent link="flange"/><child link="tool0"/><origin xyz="0 0 0" rpy="3.141592653589793 -1.5707963267948966 0"/></joint>
+
+  <!-- ===== cell additions (build_cell.py, 2026-12-05); values from cell_measured.json ===== -->
+  <material name="grey"><color rgba="0.6 0.6 0.62 1"/></material>
+  <material name="white"><color rgba="0.95 0.95 0.95 1"/></material>
+  <material name="black"><color rgba="0.05 0.05 0.05 1"/></material>
+  <!-- suction tool: stem + 42 mm cup, cup tip 250.283 mm from the flange (INFERRED); stem diameter GUESS -->
+  <link name="suction_tool">
+    <visual><origin xyz="0 0 0.110141"/><geometry><cylinder radius="0.008" length="0.220283"/></geometry><material name="dark"/></visual>
+    <visual><origin xyz="0 0 0.235283"/><geometry><cylinder radius="0.021" length="0.030"/></geometry><material name="black"/></visual>
+    <collision><origin xyz="0 0 0.235283"/><geometry><cylinder radius="0.021" length="0.030"/></geometry></collision>
+    <inertial><mass value="0.45"/><origin xyz="0 0 0.08"/><inertia ixx="0.002" iyy="0.002" izz="0.0002" ixy="0" ixz="0" iyz="0"/></inertial>
+  </link>
+  <joint name="tool0-suction_tool" type="fixed"><parent link="tool0"/><child link="suction_tool"/><origin xyz="0 0 0"/></joint>
+  <link name="cup_tip"/>
+  <joint name="tool0-cup_tip" type="fixed"><parent link="tool0"/><child link="cup_tip"/><origin xyz="0 0 0.250283" rpy="0 0 0"/></joint>
+  <link name="tool_marker_48"><visual><geometry><box size="0.030 0.030 0.002"/></geometry><material name="white"/></visual></link>
+  <joint name="tool0-tool_marker_48" type="fixed"><parent link="tool0"/><child link="tool_marker_48"/><origin xyz="-0.041900 -0.022500 0.050800" rpy="0 0 0"/></joint>
+  <link name="tool_marker_49"><visual><geometry><box size="0.030 0.030 0.002"/></geometry><material name="white"/></visual></link>
+  <joint name="tool0-tool_marker_49" type="fixed"><parent link="tool0"/><child link="tool_marker_49"/><origin xyz="0.024600 0.022500 0.058300" rpy="0 0 0"/></joint>
+  <!-- wrist camera: GUESS pose (no calibration) -->
+  <link name="wrist_cam_optical"/>
+  <joint name="tool0-wrist_cam_optical" type="fixed"><parent link="tool0"/><child link="wrist_cam_optical"/><origin xyz="0.000000 0.060000 0.060000" rpy="0.260290 -0.000000 0.000000"/></joint>
+  <!-- FANUC WORLD frame: 330 mm above the mounting face (INFERRED) -->
+  <link name="fanuc_world"/>
+  <joint name="base_link-fanuc_world" type="fixed"><parent link="base_link"/><child link="fanuc_world"/><origin xyz="0 0 0.33" rpy="0 0 0"/></joint>
+  <!-- plate (top at world Z -330, i.e. the base_link origin plane), extent INFERRED from one photo, thickness GUESS -->
+  <link name="plate">
+    <visual><origin xyz="-0.1750 0.2850 -0.005"/><geometry><box size="0.550 0.810 0.010"/></geometry><material name="grey"/></visual>
+    <collision><origin xyz="-0.1750 0.2850 -0.005"/><geometry><box size="0.550 0.810 0.010"/></geometry></collision>
+  </link>
+  <joint name="fanuc_world-plate" type="fixed"><parent link="fanuc_world"/><child link="plate"/><origin xyz="0 0 -0.33" rpy="0 0 0"/></joint>
+  <!-- calibration sheet frame (sheet convention: x along ids 0->5, y down the sheet, z INTO the board), MEASURED -->
+  <link name="sheet">
+    <visual><origin xyz="0.210 0.1485 0.0025"/><geometry><box size="0.420 0.297 0.005"/></geometry><material name="white"/></visual>
+    <collision><origin xyz="0.210 0.1485 0.0025"/><geometry><box size="0.420 0.297 0.005"/></geometry></collision>
+  </link>
+  <joint name="fanuc_world-sheet" type="fixed"><parent link="fanuc_world"/><child link="sheet"/><origin xyz="0.031943 0.288333 -0.325000" rpy="3.141593 -0.000000 3.140511"/></joint>
+  <link name="pr21_cup_tip"/>
+  <joint name="fanuc_world-pr21_cup_tip" type="fixed"><parent link="fanuc_world"/><child link="pr21_cup_tip"/><origin xyz="-0.189485 0.473568 -0.325000" rpy="3.141593 0 0.682860"/></joint>
+  <!-- pole camera A: OpenCV optical frame (+Z forward, +Y down), MEASURED 20261205_104804 -->
+  <link name="cam_a_optical"/>
+  <joint name="fanuc_world-cam_a_optical" type="fixed"><parent link="fanuc_world"/><child link="cam_a_optical"/><origin xyz="0.055985 0.723559 0.457999" rpy="-2.633760 0.023572 2.839207"/></joint>
+  <link name="cam_a_usd"/>
+  <joint name="cam_a_optical-cam_a_usd" type="fixed"><parent link="cam_a_optical"/><child link="cam_a_usd"/><origin xyz="0 0 0" rpy="3.141593 0 0"/></joint>
+  <!-- pole camera B: OpenCV optical frame (+Z forward, +Y down), MEASURED 20261205_104804 -->
+  <link name="cam_b_optical"/>
+  <joint name="fanuc_world-cam_b_optical" type="fixed"><parent link="fanuc_world"/><child link="cam_b_optical"/><origin xyz="-0.409744 0.717328 0.472595" rpy="-2.635699 -0.001229 -2.647645"/></joint>
+  <link name="cam_b_usd"/>
+  <joint name="cam_b_optical-cam_b_usd" type="fixed"><parent link="cam_b_optical"/><child link="cam_b_usd"/><origin xyz="0 0 0" rpy="3.141593 0 0"/></joint>
+</robot>

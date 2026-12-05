@@ -1,0 +1,24 @@
+.robot-panel{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:linear-gradient(130deg,#142434,#101925)}
+.robot-layout{display:grid;grid-template-columns:minmax(0,1fr) 270px}
+#robot-viewport{position:relative;min-width:0;height:420px;background:radial-gradient(ellipse at 50% 40%,#243b4c55,transparent 70%)}
+#robot-viewport canvas{display:block;width:100%;height:100%;touch-action:none}
+#robot-overlay{position:absolute;top:18px;left:20px;right:20px;pointer-events:none;color:var(--amber);font:11px/1.5 ui-monospace,monospace;letter-spacing:1.4px}
+.robot-readings{padding:24px;border-left:1px solid var(--line)}
+.robot-readings h3{margin:0 0 14px;font-size:13px;color:var(--muted);font-weight:500}
+.robot-joints{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:0 0 24px}
+.robot-joints div{border-bottom:1px solid var(--line);padding-bottom:8px}
+.robot-joints dt{font-size:11px;color:var(--muted)}
+.robot-joints dd{margin:3px 0 0;font:19px ui-monospace,monospace}
+#robot-cup{font:12px/1.8 ui-monospace,monospace;overflow-wrap:anywhere}
+.robot-controls{display:flex;gap:10px;flex-wrap:wrap;padding:14px 20px;border-top:1px solid var(--line);align-items:center}
+.robot-controls button{cursor:pointer;font-size:12px}
+.robot-controls button:hover{border-color:var(--accent)}
+.robot-controls span{font-size:12px;color:var(--muted);margin-left:auto}
+.robot-caption{padding:0 20px 16px;font-size:12px;color:var(--muted)}
+#robot-status{padding:5px 10px;border-radius:20px;background:#263442;color:var(--muted);font-size:12px}
+#robot-status[data-state=live]{background:#193c31;color:var(--accent)}
+#robot-status[data-state=stale],#robot-status[data-state=preview]{background:#3a3020;color:var(--amber)}
+#robot-status[data-state=offline],#robot-status[data-state=clock-error]{background:#3d282c;color:var(--red)}
+#robot-age{font:11px/1.6 ui-monospace,monospace;color:var(--muted);margin-top:22px}
+.robot-caption a{white-space:nowrap}
+@media(max-width:760px){.robot-layout{grid-template-columns:1fr}#robot-viewport{height:330px}.robot-readings{border-left:0;border-top:1px solid var(--line);padding:18px}.robot-joints{grid-template-columns:repeat(3,1fr);margin-bottom:16px}.robot-controls span{margin-left:0;width:100%}#robot-age{margin-top:12px}}

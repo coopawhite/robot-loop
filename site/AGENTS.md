@@ -18,6 +18,9 @@ The team site, a Cloudflare Worker at https://robot-loop-plan.cooperjwhite0.work
 | `public/_headers` | Response headers for the dashboard assets | The dashboard/pitch stream |
 | `dashboard.py` | Read-only GitHub collector and local dashboard preview server | The dashboard/pitch stream |
 | `dashboard_browser_check.py` | Optional real-Firefox desktop/mobile checks | The dashboard/pitch stream |
+| `robot_state.js` | Authenticated joint telemetry publisher and public latest-state API | The dashboard/pitch stream |
+| `public/dashboard/robot/` | Three.js measured-pose panel, vendored library and cell model | The dashboard/pitch stream |
+| `robot_browser_check.py` | Offline Firefox checks of the robot panel and telemetry states | The dashboard/pitch stream |
 
 ## Rules
 
@@ -36,3 +39,5 @@ People use https://robot-loop-plan.cooperjwhite0.workers.dev/dashboard/. Agents 
 - Keep generated `public/dashboard/data.json`, `.collect.lock` and `dashboard-preview.png` out of `main`. `public/.assetsignore` also excludes local snapshots and locks from deployment. Never put credentials in the browser or the published snapshot.
 - Local Linux preview: `python3 site/dashboard.py collect`, then `python3 site/dashboard.py serve --port 8765`; open `http://127.0.0.1:8765/?source=local`.
 - Checks: `uv run pytest -q`, `uv run ruff check .`, and optionally `python3 site/dashboard_browser_check.py` after collection when Firefox is installed. The browser check uses a temporary server/profile and saves `site/dashboard-preview.png`.
+- The live panel reads `/api/robot-state` independently of the GitHub snapshot. Provision `ROBOT_TELEMETRY_TOKEN` as a Worker secret for the arm-side publisher; no token belongs in browser assets. `docs/specs/dashboard.md#live-robot-panel` defines samples, timestamps and stale behavior. Local preview serves an empty feed; **Preview model** shows labelled synthetic motion.
+- Robot panel checks: `node --experimental-default-type=module --test site/robot_state.test.mjs` and `python3 site/robot_browser_check.py`. Neither accesses hardware; the latter saves its screenshot in `/tmp/opencode/robot-panel.png`.
