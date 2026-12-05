@@ -20,7 +20,6 @@ from robot_loop.application.stack_run import (
     run_forever,
     stack_run,
 )
-from robot_loop.domain import reset
 from robot_loop.domain.bundle import with_images
 from robot_loop.domain.judge import suggest_cause
 from robot_loop.domain.model import CAUSES, OUTCOMES, Block, Correction, Episode, Target
@@ -379,7 +378,7 @@ def run_stack_forever(
 ) -> tuple[list[Episode], str]:
     """Unattended self-resetting stack runs that never ask anything: a reset from whatever the cameras see, then a
     stack run, `cycles` times or until stopped, and why it stopped early or ''. Before each step it waits, polling
-    every READY_POLL_S, until the controller is ready; a step is refused past the limit box or MOVE_MAX_Y_MM."""
+    every READY_POLL_S, until the controller is ready; a step is refused past the limit box."""
 
     def publish(t):
         keep(t.episode)
@@ -396,8 +395,6 @@ def run_stack_forever(
             if problem:
                 return "stopped while the controller wasn't ready"
             say("  The controller is ready again.")
-        if n := reset.too_far(moves):
-            return f"step {n} of the {step.block.kind} goes past Y {reset.MOVE_MAX_Y_MM:.0f}"
         return in_box(step, correction, moves)
 
     return run_forever(

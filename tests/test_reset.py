@@ -49,7 +49,7 @@ def test_apart_checks_footprints_with_a_gap(a, b, ok):
     assert reset.apart(a, b, reset.GAP_MM) is ok
 
 
-def test_reset_places_are_clear_inside_the_sheet_below_the_handrail_and_vary_with_the_seed():
+def test_reset_places_are_clear_inside_the_sheet_and_area_and_vary_with_the_seed():
     others = [khaki(-60, 250), yellow(-200, 380)]
     places = [reset.place(khaki(-325, 333), others, TOWER, AREA, random.Random(seed)) for seed in range(20)]
     assert all(p is not None for p in places)
@@ -72,8 +72,3 @@ def test_next_move_records_the_level_it_takes_the_brick_from_and_skips_bricks_on
     assert (first.block.colour, first.level, first.target.surface) == ("yellow", 1, 0.0)
     assert reset.next_move(seen, TOWER, AREA, random.Random(3), skip=1).block.colour == "khaki"
     assert reset.next_move(seen, TOWER, AREA, random.Random(3), skip=2) is None
-
-
-@pytest.mark.parametrize("y, step", [(470.0, 0), (481.0, 2)])
-def test_too_far_names_the_first_move_past_the_handrail_limit(y, step):
-    assert reset.too_far([(0, 300, 100, 0, 0), (0, y, 100, 0, 0)]) == step

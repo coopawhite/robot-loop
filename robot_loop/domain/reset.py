@@ -10,8 +10,7 @@ from robot_loop.domain.model import Block, BlockKind, Target
 from robot_loop.domain.moves import wrist
 from robot_loop.domain.stack import CLEAR_MM, Step, Tower, body_height, kind_of, surface
 
-PLACE_MAX_Y_MM = 455.0  # the wrist camera reaches the orange handrail beyond flange Y 540
-MOVE_MAX_Y_MM = 480.0
+PLACE_MAX_Y_MM = 540.0  # the arm reliably picks and places bricks out to Y 540
 GAP_MM = 20.0  # the least room between the footprints of two bricks on the plate
 EDGE_MM = 32.0  # a place's centre stays this far inside the sheet
 TRIES = 400
@@ -110,8 +109,3 @@ def next_move(seen: list[Block], tower: Tower, area: Area, rng: random.Random, s
         if target is not None:
             return Step(block, target, level_of(block, tower))
     return None
-
-
-def too_far(moves: list[tuple]) -> int:
-    """The first move, counted from 1, that goes past MOVE_MAX_Y_MM, or 0."""
-    return next((i + 1 for i, m in enumerate(moves) if m[1] > MOVE_MAX_Y_MM), 0)

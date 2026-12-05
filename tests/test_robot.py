@@ -1083,7 +1083,6 @@ def test_forever_mode_resets_a_messy_cell_itself_and_runs_stack_runs_with_no_inp
     assert why == "" and tasks[:3] == ["reset"] * 3 and tasks.count("stack") == 8 and tasks.count("reset") >= 7
     assert stack.stack_rate(done, 4) == 1.0 and len(kept) == len(done)
     assert all(ep.note.startswith("reset seed ") for ep in done if ep.task == "reset")
-    assert all(m["to"][1] <= reset.MOVE_MAX_Y_MM for ep in done for m in ep.moves)
     assert all(CAL.limits.allows(*m["to"][:3], m["to"][4]) for ep in done for m in ep.moves)
 
 

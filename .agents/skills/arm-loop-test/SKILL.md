@@ -40,14 +40,14 @@ When a camera gives no picture of the sheet, the run prints `Camera problem:` wi
 
 ## Forever mode
 
-Forever mode needs no reset by hand and asks nothing, not even to start. Before each stack run it looks and resets the cell itself: it takes any tower or part tower down top first, and moves every brick on or near the stack spot, on another brick, or closer than 80 mm to another, to a random clear place on the sheet below Y 455. Those steps are attempts with task `reset`. A failed stack run goes straight to the next reset. Every move past the limit box or Y 480 is refused. When the controller isn't ready (TOUCH stopped, the deadman let go, an alarm) it waits, asking again every 5 s, and carries on once it's ready. It stops on the STOP file, when a camera is lost, or after 5 resets in a row that leave the cell unusable (one brick missing, an extra brick, or a brick it can't move).
+Forever mode needs no reset by hand and asks nothing, not even to start. Before each stack run it looks and resets the cell itself: it takes any tower or part tower down top first, and moves every brick on or near the stack spot, on another brick, or closer than 80 mm to another, to a random clear place on the sheet at Y 540 or less. Those steps are attempts with task `reset`. A failed stack run goes straight to the next reset. Every move past the limit box is refused. When the controller isn't ready (TOUCH stopped, the deadman let go, an alarm) it waits, asking again every 5 s, and carries on once it's ready. It stops on the STOP file, when a camera is lost, or after 5 resets in a row that leave the cell unusable (one brick missing, an extra brick, or a brick it can't move).
 
 Do the "Before the run" steps, except that the bricks may stand anywhere on the sheet. Then give Alastair one of these:
 
 - One batch: `.venv\Scripts\python.exe -m robot_loop.cmd.run_robot --policy policies/v0.json --suite learn --n 5 --task stack --forever --address 192.168.1.10 --calibration calibration/robot.json --cameras 0,1`
 - With restarts and the newest code: `.venv\Scripts\python.exe -m robot_loop.cmd.arm_forever --policy policies/v0.json --suite learn --runs 5 --cameras 0,1`. Each restart rebases onto `origin/main` (keeping the current code on a conflict) and runs 5 stack runs, and `runs/robot/forever.log` names the commit and policy of each. Without `--policy` it takes the newest table policy in `policies/`, which may be one trained in the sim, so keep `--policy` until a real-trained version exists.
 
-The new moves to watch for: the cup picks bricks from the tower (tops up to 230.4 mm, as an unstack run does) and sets them on the plate at random places and angles, never further than Y 455.
+The new moves to watch for: the cup picks bricks from the tower (tops up to 230.4 mm, as an unstack run does) and sets them on the plate at random places and angles, never further than Y 540.
 
 ## While it runs
 
