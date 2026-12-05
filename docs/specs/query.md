@@ -16,9 +16,9 @@ attempt ─┬─▶ R2 raw/ ─▶ Worker and Workers AI ─▶ robot.episodes,
 
 ## Alloy
 
-- Each attempt is pushed to Alloy Storage at path `robot-loop/<episode_id>` (`episode.mcap` and `metadata.json`) when `ALLOY_API_KEY` is set. The SDK stores that path under `uploads/sdk-uploads/`. The key is created under Data → API keys. Uploads go to `https://data.usealloy.ai`, or to `ALLOY_DATA_URL` when that is set. A repeated upload leaves a complete recording in place.
+- Each completed batch is pushed to Alloy as one `run.mcap` with a `metadata.json` sidecar when `ALLOY_API_KEY` is set. Filter missions by `batch_id`, then find the requested `episode_id` on the `/run/attempt` topic. Historical per-attempt missions can still be found by their episode metadata. Uploads use `ALLOY_DATA_URL` or `https://data.usealloy.ai` and reuse an existing complete recording.
 - Agents reach Alloy through its MCP server, which signs in through the browser. Each person connects it once in their own Claude Code or Codex.
-- Alloy Scenarios hold the failure modes the team has confirmed, so Alloy flags them on every new attempt. Its release comparisons check one policy version against another.
+- Alloy Scenarios hold the failure modes the team has confirmed, so Alloy flags them in newly uploaded recordings. Its release comparisons check one policy version against another.
 
 ## How a question is answered
 
