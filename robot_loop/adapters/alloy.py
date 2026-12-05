@@ -1,57 +1,145 @@
-"""Pushes one attempt's recording into Alloy Storage.
+"""Publishes run and session recordings to Alloy Storage.
 
 Alloy accepts an MCAP and a JSON sidecar whose name contains "metadata", whose keys become mission filters.
 """
 
 import json
+import logging
 import os
+import shutil
 import tempfile
+from collections import defaultdict
 from functools import cache
+from hashlib import file_digest, sha256
 from pathlib import Path
 
-from robot_loop.domain.mcap_episode import mission_metadata
+from robot_loop.domain.bundle import episode_mcap
+from robot_loop.domain.mcap_episode import encode_run, ns
 
 TIMEOUT = 10
 METADATA = "metadata.json"
 
 
-def alloy_bundle(files: dict[str, bytes], manifest_key: str) -> dict[str, bytes] | None:
-    """The recording and its mission filters, or nothing when this manifest is not an attempt."""
-    if "/labels/" in manifest_key:
-        return None
-    prefix = manifest_key.rsplit("/", 1)[0] + "/"
-    episode, mcap = (
-        files.get(prefix + "episode.json"),
-        files.get(prefix + "episode.mcap"),
-    )
-    if episode is None or mcap is None:
-        return None
-    return {"metadata.json": json.dumps(mission_metadata(json.loads(episode))).encode(), "episode.mcap": mcap}
+log = logging.getLogger(__name__)
 
 
-class Alloy:
-    """Buffers one bundle and uploads it when its manifest arrives."""
-
-    def __init__(self, upload=None):
-        self._files: dict[str, bytes] = {}
-        self._upload = upload or upload_recording
-
-    def put(self, key: str, body: bytes, content_type: str) -> None:
-        group = "/".join(key.split("/")[:4]) + "/"
-        for name in [k for k in self._files if not k.startswith(group)]:
-            del self._files[name]
-        self._files[key] = body
-        if not key.endswith("/manifest.json"):
-            return
-        bundle = alloy_bundle(self._files, key)
-        prefix = key.rsplit("/", 1)[0] + "/"
-        for name in [k for k in self._files if k.startswith(prefix)]:
-            del self._files[name]
-        if bundle is not None:
-            self._upload(bundle, key.split("/")[3])
+RUNS = "runs/"
+SEAL = "run.json"
 
 
-def upload_recording(files: dict[str, bytes], name: str) -> None:
+def seal_run(store, source: str, batch_id: str, attempts) -> str:
+    """Persists the expected attempts after a run has stopped."""
+    keys = sorted(set(attempts))
+    if not keys:
+        raise ValueError("cannot seal a run with no attempts")
+    if source not in {"robot", "sim", "fake"}:
+        raise ValueError(f"unknown run source: {source}")
+    identity = (source, batch_id, "" if batch_id else keys[0])
+    name = "run-" + sha256(json.dumps(identity).encode()).hexdigest()[:24]
+    key = f"{RUNS}{source}/{name}/{SEAL}"
+    seal = json.dumps({"source": source, "batch_id": batch_id, "attempts": keys}, sort_keys=True).encode()
+    save_seal(store, key, seal)
+    return key
+
+
+def save_seal(store, key: str, seal: bytes) -> None:
+    try:
+        existing = _get_or_missing(store, key)
+    except FileNotFoundError:
+        store.put(key, seal, "application/json")
+    else:
+        if existing != seal:
+            raise ValueError(f"existing run inventory differs at {key}")
+
+
+def seal_archive(store, manifests) -> list[str]:
+    """Seals runs from an archive known to contain their complete attempts."""
+    groups = defaultdict(list)
+    for key in manifests:
+        if "/labels/" in key:
+            continue
+        row = _read_row(store, key)[0]
+        batch_id = row.get("batch_id") or ""
+        groups[(row["source"], batch_id, "" if batch_id else key)].append(key)
+    return [seal_run(store, source, batch_id, keys) for (source, batch_id, _), keys in groups.items()]
+
+
+def publish_runs(store, seals, upload, since: str = "") -> tuple[int, int]:
+    """Publishes sealed runs only when all their expected attempts can be read."""
+    sent = failed = 0
+    for key in sorted(set(seals)):
+        try:
+            seal = json.loads(store.get(key))
+            attempts = seal["attempts"]
+            if not attempts or any("/labels/" in a or not a.startswith(f"raw/{seal['source']}/") for a in attempts):
+                raise ValueError("invalid run inventory")
+            if since and all(a.split("/")[2] < since for a in attempts):
+                continue
+            episodes = sorted((_read_row(store, a) for a in attempts), key=lambda e: (ns(e[0]["time"]), e[0]["id"]))
+            rows = [row for row, *_ in episodes]
+            if any((r["source"], r.get("batch_id") or "") != (seal["source"], seal["batch_id"]) for r in rows):
+                raise ValueError("attempt belongs to a different run")
+            if len({r["id"] for r in rows}) != len(rows):
+                raise ValueError("duplicate episode in run inventory")
+            metadata = {
+                "recording": "run", "source": seal["source"], "batch_id": seal["batch_id"],
+                "started_at": rows[0]["time"],
+                "ended_at": max((r.get("ended_at") or r["time"] for r in rows), key=ns),
+                "attempts": len(rows),
+                "failed_attempts": sum(r["outcome"] != "placed" for r in rows),
+            }
+            for field in ("task", "policy_version"):
+                values = {r[field] for r in rows if field in r}
+                if len(values) == 1:
+                    metadata[field] = values.pop()
+            with tempfile.TemporaryDirectory() as folder:
+                path = Path(folder) / "run.mcap"
+                with path.open("wb") as out:
+                    records = (
+                        (row, _read_mcap(store, raw, prefix, manifest))
+                        for row, raw, prefix, manifest in episodes
+                    )
+                    encode_run(out, records, metadata)
+                upload({METADATA: json.dumps(metadata).encode(), path.name: path}, Path(key).parent.name)
+            sent += 1
+        except Exception as e:  # noqa: BLE001 - Alloy failures must not stop the next run
+            log.warning("Alloy run %s failed: %r", key, e)
+            failed += 1
+    return sent, failed
+
+
+def _read_row(store, key):
+    manifest = json.loads(store.get(key))
+    prefix = key.rsplit("/", 1)[0] + "/"
+    raw = store.get(prefix + "episode.json")
+    row = json.loads(raw)
+    if manifest.get("episode_id", row["id"]) != row["id"]:
+        raise ValueError("episode manifest and row disagree")
+    return row, raw, prefix, manifest
+
+
+def _get_or_missing(store, key: str) -> bytes:
+    from botocore.exceptions import ClientError
+
+    try:
+        return store.get(key)
+    except ClientError as e:
+        if e.response["Error"]["Code"] not in {"NoSuchKey", "404", "NotFound"}:
+            raise
+        raise FileNotFoundError(key) from e
+
+
+def _read_mcap(store, raw: bytes, prefix: str, manifest: dict) -> bytes:
+    try:
+        return _get_or_missing(store, prefix + "episode.mcap")
+    except FileNotFoundError:
+        files = {"episode.json": raw}
+        for key in manifest.get("images", ()):
+            files[key.removeprefix(prefix)] = store.get(key)
+        return episode_mcap(files)
+
+
+def upload_recording(files: dict[str, bytes | Path], name: str) -> None:
     """Uploads an MCAP and its metadata.json to robot-loop/<name>; a complete earlier upload counts as done."""
     from alloy import storage
 
@@ -59,7 +147,10 @@ def upload_recording(files: dict[str, bytes], name: str) -> None:
     with tempfile.TemporaryDirectory() as folder:
         root = Path(folder)
         for file, body in files.items():
-            (root / file).write_bytes(body)
+            if isinstance(body, Path):
+                shutil.copyfile(body, root / file)
+            else:
+                (root / file).write_bytes(body)
         # alloy-sdk 0.1.5 has no default data host, and it cannot overwrite.
         path = f"robot-loop/{name}"
         base_url = os.environ.get("ALLOY_DATA_URL") or "https://data.usealloy.ai"
@@ -73,24 +164,25 @@ def upload_recording(files: dict[str, bytes], name: str) -> None:
             )
         except storage.AlloyStorageConflictError:
             stored = _stored(storage, path, base_url)
-            recording = next(f for f in files if f != METADATA)
-            if recording in stored:
-                return
-            if METADATA not in stored:
+            present = stored.keys() & files.keys()
+            if not present:
                 raise
-            # alloy-sdk uploads metadata.json first, so a failed upload leaves it without the recording.
-            storage.upload_file(
-                str(root / recording),
-                path=path,
-                base_url=base_url,
-                overwrite=False,
-                timeout=TIMEOUT,
-            )
+            if "run.mcap" in files:
+                for present_file in present:
+                    _verify_stored(storage, stored[present_file], root / present_file, base_url)
+            for missing in sorted(files.keys() - present):
+                storage.upload_file(
+                    str(root / missing),
+                    path=path,
+                    base_url=base_url,
+                    overwrite=False,
+                    timeout=TIMEOUT,
+                )
 
 
-def _stored(storage, path: str, base_url: str) -> set[str]:
+def _stored(storage, path: str, base_url: str) -> dict[str, str]:
     """The file names this path already holds."""
-    found, token = set(), None
+    found, token = {}, None
     while True:
         page = storage.list_files(
             path=path,
@@ -99,10 +191,19 @@ def _stored(storage, path: str, base_url: str) -> set[str]:
             continuation_token=token,
             timeout=TIMEOUT,
         )
-        found.update(Path(item.key).name for item in page)
+        found.update((Path(item.key).name, item.key) for item in page)
         token = page.next_token
         if not token:
             return found
+
+
+def _verify_stored(storage, key: str, expected: Path, base_url: str) -> None:
+    with tempfile.TemporaryDirectory() as folder:
+        saved = Path(folder) / expected.name
+        storage.download_file(key, saved, base_url=base_url, timeout=TIMEOUT)
+        with saved.open("rb") as actual, expected.open("rb") as wanted:
+            if file_digest(actual, "sha256").digest() != file_digest(wanted, "sha256").digest():
+                raise ValueError(f"existing Alloy recording differs at {key}")
 
 
 @cache

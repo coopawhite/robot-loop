@@ -219,3 +219,36 @@ def test_sim_camera_error_is_as_large_as_the_measured_marker_to_cup_bias():
 
     sizes = [math.hypot(*camera_error(random.Random(seed))) for seed in range(200)]
     assert 7.6 <= min(sizes) and max(sizes) <= 12.2 and max(sizes) - min(sizes) > 3
+
+
+def test_the_real_camera_draws_around_the_real_arms_measured_bias_with_its_look_noise():
+    import random
+    import statistics
+
+    from robot_loop.adapters.isaac.body import NOISE_MODEL, real_camera
+
+    real = json.loads(NOISE_MODEL.read_text())["real_arm"]
+    draws = [real_camera(random.Random(seed)) for seed in range(400)]
+    for i, axis in enumerate(("x", "y")):
+        errors = [error[i] for error, _ in draws]
+        assert abs(statistics.fmean(errors) - real["camera_bias_mm"][axis]) < 0.3
+        assert abs(statistics.stdev(errors) - real["camera_bias_sigma_mm"][axis]) < 0.25
+    assert {noise for _, noise in draws} == {(real["look_noise_sigma_mm"]["x"], real["look_noise_sigma_mm"]["y"])}
+
+
+def test_sorting_camera_configuration_drives_fresh_simbody_look():
+    import random
+
+    from robot_loop.adapters.isaac.body import SimBody
+    from robot_loop.domain.model import Block
+    from sim.lrmate import configure_sorting_camera
+
+    body = SimBody.__new__(SimBody)
+    body.held = None
+    body.on_table = ("yellow_2x4_1",)
+    block = Block("yellow", "yellow_2x4", -100.0, 300.0, 0, 38.4)
+    body.truth_of = lambda name: block
+    configure_sorting_camera(body, 1000)
+    expected = random.Random(11000)
+    assert body.look() == [replace(block, x=round(-92 + expected.gauss(0, 2), 2),
+                                   y=round(306 + expected.gauss(0, 2), 2))]

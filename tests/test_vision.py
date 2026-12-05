@@ -396,7 +396,9 @@ def test_a_webcam_that_grants_less_than_asked_warns_and_reports_its_fps(kept, fp
     cam = Camera("0", capture=StubbornWebcam(kept))
     cam.close()
     assert cam.fps == fps
-    assert f"Warning: camera 0 runs {says}, not MJPG at 1920x1080 and 30 fps." in capsys.readouterr().err
+    err = capsys.readouterr().err
+    assert f"Warning: camera 0 runs {says}, not MJPG at 1920x1080 and 30 fps." in err
+    assert "camera 0: " + says.replace("'", "") in err
 
 
 def test_closing_a_webcam_stops_its_reader_before_releasing_it():

@@ -28,6 +28,8 @@ These policies are sim results and never run on the real arm. With `camera=servo
 | `7ff44c27` | 04:33 | `47b118c` | Paul | 30 | 7 | `v8`, with `v4` in `tables` | 9/49, 2/14, 1/2, 0/1 | 0/30 | `v4` (network): 27/30, 12/34, 5/13, 3/5, 3/30 | 28/30, 5/28, 1/5, 0/1 | 0/30 |
 | `30ce6114` | 04:35 | `a79cb7f` | Paul | 20 | 11 | `v8`, with `v4` and `v9` in `tables` | 3/38, 0/8 | 0/20 | `v4` (network): 19/20, 5/27, 2/5, 1/2, 1/20; `v9`: 0/60 at level 0, 0/20 | 20/20, 6/20, 1/6, 0/1 | 0/20 |
 | `16f0c1db` | 04:37 | `e097a4e`, look camera | Sam | 30 | 7 | `a02f5989`'s network, not committed | 30/30, 26/30, 24/26, 22/24 | 22/30 | none | 30/30, 16/30, 3/16, 2/3 | 2/30 |
+| `165205f4` | 05:13 | `0040200`, look A/B control | Sam | 30 | 7 | `a02f5989`'s network | 30/30, 26/30, 24/26, 22/24 | 22/30 | none | 30/30, 16/30, 3/16, 2/3 | 2/30 |
+| `596625b6` | 05:26 | `8ba2945`, look A/B candidate (#139) | Sam | 30 | 7 | `a02f5989`'s network | 30/30, 29/30, 22/31, 20/22 | 20/30 | none | 30/30, 10/30, 3/10, 0/3 | 0/30 |
 
 ## What differs between runs
 
@@ -49,7 +51,7 @@ These policies are sim results and never run on the real arm. With `camera=servo
 
 ## Sam's run records and artifacts
 
-The first five runs passed their scenario checks. Both look-camera runs failed their improvement checks after completing every episode or cycle. The full-stack check accepts a network stack rate equal to version 0; a passing check alone does not establish an improvement.
+The first five runs passed their scenario checks. The look-camera training and evaluations failed their improvement checks after completing every episode or cycle. The full-stack check accepts a network stack rate equal to version 0; a passing check alone does not establish an improvement.
 
 | Run | Antioch record |
 |---|---|
@@ -82,3 +84,20 @@ One complete tower in 30 cycles is an observed result, not evidence of reliable 
 The training artifacts remain named `v1.pt` and `v1.json` within the run; they have no assigned repository policy version. Evaluation synced an unchanged copy at `policies/rl-look-seed4/v1.json`. Local evidence is in `outputs/rl-look/` and `outputs/rl-look-eval/`. The evaluation's `bundles.tar.gz` contains 285 episode MCAPs and 1,140 images. Its SHA256 was verified as `2efd012f96e762f4f8bf917e1052e92047a598ed21ede02039d45f8eeebbd965`. Publishing this policy-nested archive is tracked in #145 and #148.
 
 Both look runs used session `ses-2A2F4V09X86VT8MBREC3GZQSFH` and simulator image digest `sha256:1004859df8e5e46b6ef060b32a0fe30a991a1b7e861ac3519eee8d41250dba08`. The session was released after the evaluation.
+
+### Observed-brick targeting A/B (#139)
+
+The [control run 165205f424f947058bdca5d59a1e8e67](https://console.antioch.com/scenarios/165205f424f947058bdca5d59a1e8e67?org_id=org_HnzN6KJUhcYpReO2) used fixed-spot targeting at `0040200` and took 13m39s. The [candidate run 596625b6e96b4eaabf71ac8c6e1d227b](https://console.antioch.com/scenarios/596625b6e96b4eaabf71ac8c6e1d227b?org_id=org_HnzN6KJUhcYpReO2) used `8ba2945` on `research/54-look-target-ab`: #139's `e93edc4` cherry-picked onto that same base, aiming upper levels at the observed brick below. It took 7m38s. Candidate validation passed 473 tests, 9 subtests and ruff.
+
+Both runs used `camera=look`, seed 7, 30 cycles per policy, speed 5 and identical seed-4 network weights. They ran sequentially in Sam's session `ses-105JXQK82RTWV9575MDWJEJTS5`, with simulator image digest `sha256:1004859df8e5e46b6ef060b32a0fe30a991a1b7e861ac3519eee8d41250dba08`. The control exactly reproduced `16f0c1db`'s complete-tower and per-level counts.
+
+| Policy | Fixed spot, towers (95% Wilson) | Observed brick below, towers (95% Wilson) |
+|---|---|---|
+| v0 | 22/30, 73.3% (55.6–85.8%) | 20/30, 66.7% (48.8–80.8%) |
+| Look-trained network | 2/30, 6.7% (1.8–21.3%) | 0/30, 0.0% (0.0–11.4%) |
+
+Observed-brick targeting improves v0's level-1 placements from 26/30 to 29/30 but reduces level-2 placements from 24/26 to 22/31. The network's level-1 placements fall from 16/30 to 10/30. All attempted v0 unstack steps succeed in both runs, as do the control network's; the candidate network completes no tower to unstack. Every policy completes all 30 cycles. Both runs fail the network-versus-v0 stack-rate check.
+
+Verdict: no observed benefit; retain fixed-spot targeting and do not merge #139 on this evidence. The marginal tower-rate intervals overlap; these intervals describe each rate, not a paired treatment-effect test, and do not establish a statistically clear regression.
+
+Evidence is downloaded under `outputs/rl-look-target-ab/{control,candidate}/`. Both archive and log checksums match Antioch. The control archive contains 285 MCAPs and 1,140 images (SHA256 `9d77e583d555c734771629dab8f724f2f498024375cf132f413e9aba8ed9872c`); the candidate contains 266 MCAPs and 1,064 images (SHA256 `370130994f76b379054b427b91565e68c54e7c0c8ef16cfba2b1d98ebbb44f6b`). Publishing handoff is on #145. The session is released.

@@ -1,0 +1,51 @@
+{
+  "version": 12,
+  "trained_on": [
+    "r2:robot=34"
+  ],
+  "hover_mm": 50.0,
+  "seat_mm": 0.0,
+  "default": {
+    "dx": 0.0,
+    "dy": 0.0,
+    "angle": 0.0,
+    "press": 0.0
+  },
+  "corrections": {
+    "khaki_tall_2x4": {
+      "dx": -3.29,
+      "dy": -6.54,
+      "angle": 0.0,
+      "press": 0.0
+    },
+    "khaki_tall_2x4@0": {
+      "dx": -2.09,
+      "dy": 0.34,
+      "angle": 0.0,
+      "press": 0.0
+    },
+    "khaki_tall_2x4@1": {
+      "dx": -0.91,
+      "dy": -1.41,
+      "angle": 0.0,
+      "press": 0.0
+    }
+  },
+  "slopes": {
+    "khaki_tall_2x4": {
+      "at": [
+        -223.6,
+        448.5
+      ],
+      "dx": [
+        0.0033,
+        -0.0031
+      ],
+      "dy": [
+        0.0084,
+        -0.0147
+      ]
+    }
+  },
+  "shared": []
+}

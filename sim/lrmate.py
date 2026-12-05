@@ -300,8 +300,11 @@ def lrmate_batch(
         5.0, ge=0.5, le=10.0, description="Move speed as a multiple of 100 mm/s"
     ),
     policy: str = "",
+    camera: str = "seeded",
 ) -> None:
-    """A batch of single-brick attempts (task place), or of stack runs each followed by an unstack run (task stack)."""
+    """A batch of single-brick attempts (task place), or of stack runs each followed by an unstack run (task stack).
+
+    `camera` is `seeded`, a measured marker bias in a direction the seed draws, or `real`, the real arm's measured bias and look noise."""
     import random
     import tarfile
     import time
@@ -309,7 +312,7 @@ def lrmate_batch(
     from pathlib import Path
 
     from robot_loop.adapters import block_file, local
-    from robot_loop.adapters.isaac.body import camera_error
+    from robot_loop.adapters.isaac.body import camera_error, real_camera
     from robot_loop.adapters.robot import calibration
     from robot_loop.application.batch import run_batch
     from robot_loop.application.publish import publish_telemetry
@@ -319,6 +322,8 @@ def lrmate_batch(
 
     if task not in ("place", "stack"):
         raise ValueError(f"task must be place or stack, not {task!r}")
+    if camera not in ("seeded", "real"):
+        raise ValueError(f"camera must be seeded or real, not {camera!r}")
     out = Path("outputs/batch") / run.scenario_run_id
     body = build(out / "shots", speed=speed, seed=seed + 1)
     rng = random.Random(seed)
@@ -329,10 +334,13 @@ def lrmate_batch(
             policy = local.load_policy(local.latest_policy("policies"))
         except FileNotFoundError:
             policy = Policy(version=0)
-    body.camera_error = camera_error(rng)
+    if camera == "real":
+        body.camera_error, body.noise_mm = real_camera(rng)
+    else:
+        body.camera_error = camera_error(rng)
     rows = out / "runs" / "sim" / f"{run.scenario_run_id}.jsonl"
     sink = local.Folder(out / "telemetry")
-    batch_id = f"sim-{run.scenario_run_id}"
+    batch_id = f"sim-real-{run.scenario_run_id}" if camera == "real" else f"sim-{run.scenario_run_id}"
 
     started = time.time()
     if task == "stack":
@@ -369,6 +377,7 @@ def lrmate_batch(
         "task": task,
         "steps": len(episodes),
         "policy_version": policy.version,
+        "camera": camera,
         "camera_error_mm": list(body.camera_error),
         "outcomes": dict(outcomes),
         "success_rate": outcomes["placed"] / max(1, len(episodes)),
@@ -399,11 +408,18 @@ def lrmate_batch(
     )
 
 
+def configure_sorting_camera(body, seed):
+    import random
+
+    body.rng = random.Random(seed + 10000)
+    body.camera_error = (8, 6)
+    body.noise_mm = (2.0, 2.0)
+
+
 @antioch.scenario(tags=["lrmate", "sorting", "rgb"], capture=False, config=CONFIG, kit_cache=KIT_CACHE)
 def lrmate_sorting_rgb(run: antioch.ScenarioRun) -> None:
     """Capture both cell cameras on held-out layout 1000, in replay and fresh Isaac trials."""
     import json
-    import random
     from pathlib import Path
 
     from PIL import Image
@@ -446,9 +462,7 @@ def lrmate_sorting_rgb(run: antioch.ScenarioRun) -> None:
         run.raise_if_cancelled()
         setup(case["scatter"])
         run.add_result(label + "-initial-park", body.move(*park_move))
-        body.rng = random.Random(case["seed"] + 10000)
-        body.camera_error = (8, 6)
-        body.noise_mm = 2
+        configure_sorting_camera(body, case["seed"])
         capture(label + "-before")
         initial = body.look()
         steps = []
