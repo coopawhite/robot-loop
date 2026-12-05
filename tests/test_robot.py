@@ -194,7 +194,7 @@ def test_an_unreachable_target_times_out_and_the_body_reports_what_to_fix(
     )
     body = RobotBody(controller, wide, [], tmp_path, timeout_s=1.0)
     assert body.move(-505, 695, 300, 0, 0) == "timeout"
-    assert "TOUCH is not running" in body.ready()
+    assert "TOUCH2 is not running" in body.ready()
 
 
 def scripted(answers):
@@ -957,33 +957,111 @@ def test_the_robot_body_reads_the_pose_only_after_a_grip_a_let_go_or_a_move_that
     assert body.state()["tool"]
 
 
-@pytest.mark.parametrize(
-    ("line", "speed", "answer"),
-    [(3, 200, "arrived:late"), (15, 200, "timeout:at target"), (3, 0.01, "timeout")],
-)
-def test_a_move_whose_arrival_never_reads_back_is_late_only_at_its_pose_with_touch_waiting(tmp_path, line, speed, answer):
+def in_process_fake(do_get):
+    """A fake_robot served in this process whose Handler answers GETs through `do_get(handler, super_get)` first."""
     import importlib.util
 
     spec = importlib.util.spec_from_file_location("fake_robot", FAKE)
     fake = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(fake)
 
-    class Withholding(fake.Handler):
+    class Scripted(fake.Handler):
         def do_GET(self):
-            if "show tasks" in urllib.parse.unquote(self.path).lower():
-                return self._send(f"TOUCH Line: {line} Status:{'PAUSED' if self.ctl.alarm else 'RUNNING'}")
-            if "numreg" in self.path.lower():
-                return self._send(self.ctl.numreg().replace("[10] = 2 ", "[10] = 1 "))
-            return super().do_GET()
+            return do_get(self, super().do_GET)
 
-    fake.Handler = Withholding
+    fake.Handler = Scripted
+    return fake
+
+
+@pytest.mark.parametrize(
+    ("line", "speed", "answer"),
+    [(3, 200, "arrived:late"), (15, 200, "timeout:at target"), (3, 0.01, "timeout")],
+)
+def test_a_move_whose_arrival_never_reads_back_is_late_only_at_its_pose_with_touch_waiting(tmp_path, line, speed, answer):
+    withhold, armed = [False], [False]
+
+    def do_get(handler, super_get):
+        path = urllib.parse.unquote(handler.path).lower()
+        if withhold[0] and "comset" in path and "sindx=10&" in path and "svalue=1&" in path:
+            armed[0] = True
+        if armed[0] and "show tasks" in path:
+            return handler._send(f"  4  Task:    ATSHELL   Line: 1060  Status:RUNNING\n  6  Task:    TOUCH2   Line: {line}  Status:RUNNING")
+        if armed[0] and "numreg" in path:
+            return handler._send(handler.ctl.numreg().replace("[10] = 2 ", "[10] = 1 "))
+        return super_get()
+
+    fake = in_process_fake(do_get)
     port = free_port()
-    srv = fake.serve(port, speed=speed)
+    srv = fake.serve(port, speed=200)
     try:
         body = RobotBody(f"127.0.0.1:{port}", CAL, [], tmp_path, timeout_s=1.0)
+        assert body.move(-200.0, 400.0, 150.0, 0, 0.0) == "arrived"
+        withhold[0] = True
+        fake.Handler.ctl.speed = speed
         assert body.move(-200.0, 400.0, 100.0, 0, 0.0) == answer
     finally:
         srv.shutdown()
+
+
+@pytest.mark.parametrize("cup", [1, 2])
+def test_a_move_whose_go_is_ignored_at_the_pose_it_already_holds_is_never_late(tmp_path, cup):
+    ignore = [False]
+
+    def do_get(handler, super_get):
+        if ignore[0] and "comset" in handler.path.lower() and "sValue=1&sIndx=10&" in handler.path:
+            return handler._send("ComSet done")
+        return super_get()
+
+    fake = in_process_fake(do_get)
+    port = free_port()
+    srv = fake.serve(port, speed=200)
+    try:
+        body = RobotBody(f"127.0.0.1:{port}", CAL, [], tmp_path, timeout_s=0.5)
+        assert body.move(-200.0, 400.0, 100.0, 0, 0.0) == "arrived"
+        ignore[0] = True
+        assert body.move(-200.0, 400.0, 100.0, cup, 0.0) == "timeout:at target"
+    finally:
+        srv.shutdown()
+
+
+@pytest.mark.parametrize(
+    ("tasks", "ready"),
+    [
+        ("  4  Task:    ATSHELL   Line: 1060  Status:RUNNING\n  6  Task:    TOUCH2   Line: 3  Status:PAUSED", False),
+        ("  4  Task:    ATSHELL   Line: 1060  Status:RUNNING\n  6  Task:    TOUCH2   Line: 15  Status:RUNNING", False),
+        ("  4  Task:    ATSHELL   Line: 1060  Status:RUNNING\n  6  Task:    TOUCH2   Line: 3  Status:RUNNING", True),
+    ],
+)
+def test_the_controller_is_ready_only_with_touch2_running_at_its_wait_line(tmp_path, tasks, ready):
+    def do_get(handler, super_get):
+        if "show tasks" in urllib.parse.unquote(handler.path).lower():
+            return handler._send(tasks)
+        return super_get()
+
+    fake = in_process_fake(do_get)
+    port = free_port()
+    srv = fake.serve(port, speed=200)
+    try:
+        assert (RobotBody(f"127.0.0.1:{port}", CAL, [], tmp_path).ready() == "") == ready
+    finally:
+        srv.shutdown()
+
+
+def test_touch2s_row_is_read_from_the_real_controllers_task_listing():
+    from robot_client import touch_task
+
+    readout = (ROOT / "tests/fixtures/kit/from_robot/robot_readout_1220.txt").read_text()
+    assert touch_task(readout) == (3, "PAUSED")
+    assert touch_task("  4  Task:    ATSHELL   Line: 1060  Status:RUNNING") is None
+
+
+def test_the_pose_reads_numbers_written_without_a_leading_digit(tmp_path):
+    body = RobotBody("127.0.0.1:9", CAL, [], tmp_path)
+    body.bot.get = lambda path, params=None: "X:  -.125   Y:  400.000   Z:  .000\nW:  180.000   P:  .000   R:  39.125"
+    assert body.bot.position() == {"x": -0.125, "y": 400.0, "z": 0.0, "w": 180.0, "p": 0.0, "r": 39.125}
+    body.bot.taught_point = lambda: {"z": 0.0, "r": 39.125}
+    body.bot.position = lambda: {"x": -0.125, "y": 400.0, "z": 0.0}
+    assert not body.at(-0.125, 400.0, 0.0, 0.0)
 
 
 @pytest.mark.parametrize(
@@ -1004,7 +1082,7 @@ def test_a_move_writes_only_the_registers_that_change_and_reads_them_all_back(co
     assert bot.move_to(-175.0, 400.0, 120.0, cup=0, angle=30.0) == "arrived"
     writes.clear()
     assert bot.move_to(-175.0, 400.0, 60.0, cup=1, angle=30.0) == "arrived"
-    assert writes == [13, 14, 10]
+    assert writes == [10, 13, 14, 10]
     assert [bot.get_reg(i) for i in (11, 12, 13, 14, 15)] == [-175.0, 400.0, 60.0, 1, 30.0]
 
 
