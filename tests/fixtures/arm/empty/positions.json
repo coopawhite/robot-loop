@@ -80,5 +80,6 @@
    "exposure_read": -7.0,
    "colour_settings_took": true
   }
- ]
+ ],
+ "note_exposure": "taken at exposure -7, which shows 100 Hz light flicker bands (8-11 % row-to-row brightness spread between shots). Every shot from yellow_1 on uses exposure -6, gain 0. 'empty' will be retaken at -6."
 }
