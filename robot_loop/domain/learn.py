@@ -28,10 +28,12 @@ def weighted_mean(pairs: list[tuple[float, float]]) -> float:
 
 
 def picked_truth(ep: Episode) -> dict | None:
-    """The picked block's true pose: a flat pose, or the only block of its kind in a scene keyed by name; else None."""
+    """The picked block's true pose: a flat pose, the block of that name in a scene keyed by name, or the only block of its kind there; else None."""
     truth = ep.truth or {}
     if "x" in truth:
         return truth
+    if ep.block.name:
+        return truth.get(ep.block.name)
     same = [b for b in truth.values() if isinstance(b, dict) and b.get("kind") == ep.block.kind]
     return same[0] if len(same) == 1 else None
 

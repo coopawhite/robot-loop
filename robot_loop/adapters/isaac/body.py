@@ -24,6 +24,8 @@ from robot_loop.adapters.isaac.touch import (
     lip_world,
     straight_line,
 )
+from robot_loop.adapters.robot import calibration
+from robot_loop.adapters.robot.vision import marker_corners
 from robot_loop.domain import camera
 from robot_loop.domain.model import Block, BlockKind, Target
 from robot_loop.domain.moves import CUP_GRIP
@@ -35,6 +37,8 @@ DROP_MM = 1.0  # bricks are set down this far above the sheet
 SHEET_X, SHEET_Y = (-327.0, -52.0), (352.0, 528.0)  # brick centres that keep a brick turned up to 30 degrees on the sheet
 CAMERAS = ("cam_a", "cam_b")
 CAMERA_FILES = Path("calibration/cameras")
+CALIBRATION = Path("calibration/robot.json")
+MARKERS = 24  # the sheet's ArUco markers, ids 0 to 23
 APERTURE_M = 0.036
 DT = 1 / 120
 RENDER_TIMEOUT_S = 600.0  # a new session builds its shaders before its first frame, which takes minutes
@@ -85,16 +89,19 @@ def seen_angle(kind: BlockKind, yaw):
     return (yaw + period / 2) % period - period / 2
 
 
-def camera_error(rng: random.Random, path=NOISE_MODEL) -> tuple[float, float]:
-    """A hidden camera error in a random direction, as large as the measured marker-to-cup bias."""
-    bias = json.loads(Path(path).read_text())["servo"]["measured"]["marker_to_cup_bias"]["per_part_stale_corrected"]
-    sizes = [part["magnitude_mm"] for part in bias.values()]
-    size, turn = rng.uniform(min(sizes), max(sizes)), rng.uniform(0, 2 * math.pi)
-    return round(size * math.cos(turn), 2), round(size * math.sin(turn), 2)
+def sheet_markers() -> list[tuple[float, float]]:
+    """Every sheet marker's corners in WORLD mm, where calibration/robot.json registers the sheet."""
+    cal = calibration.load(CALIBRATION)
+    return [tuple(float(v) for v in cal.to_world(*p)) for i in range(MARKERS) for p in marker_corners(i)]
 
 
-def look_noise_mm(path=NOISE_MODEL) -> float:
-    return json.loads(Path(path).read_text())["cube_find"]["randomise"]["per_camera_xy_mm_sigma"]
+def sight(setups: dict[str, camera.CameraSetup], rng: random.Random | None = None, path=NOISE_MODEL) -> camera.Sight:
+    """What the cameras see: drawn within the noise model with rng, or exactly as calibrated, with only the look noise, without it."""
+    noise = json.loads(Path(path).read_text())
+    cameras, markers = list(setups.values()), sheet_markers()
+    if rng is None:
+        return camera.calibrated(cameras, markers, SHEET_Z, noise["cube_find"]["randomise"]["per_camera_xy_mm_sigma"])
+    return camera.draw(rng, cameras, markers, SHEET_Z, noise)
 
 
 class SimCell:
@@ -203,7 +210,7 @@ def small_jpeg(path, width=640) -> bytes:
 
 
 class SimBody:
-    """The Body port on a SimCell: TOUCH moves, the suction rule, cameras with a hidden error."""
+    """The Body port on a SimCell: TOUCH moves, the suction rule, and cameras that see through a Sight."""
 
     def __init__(self, sim: SimCell, out="outputs/sim", speed=1.0, rng=None):
         self.sim = sim
@@ -211,8 +218,7 @@ class SimBody:
         self.out.mkdir(parents=True, exist_ok=True)
         self.speed = speed
         self.rng = rng or random.Random(0)
-        self.camera_error = (0.0, 0.0)
-        self.noise_mm = look_noise_mm()
+        self.sight = sight(sim.setups)
         self.on_table: tuple[str, ...] = ()
         self.held: Held | None = None
         self.shots: list[dict[str, Path]] = []
@@ -230,20 +236,17 @@ class SimBody:
     # The Body port.
 
     def look(self) -> list[Block]:
-        """Every brick on the table that no other brick or the cup hides, with the hidden camera error and noise."""
+        """Every brick on the table that no other brick or the cup hides, named from blocks.json, where the batch's sight puts it."""
         held = self.held.name if self.held else None
         bricks = {n: self.truth_of(n) for n in self.on_table if n != held}
-        ex, ey = self.camera_error
+        cup = (float(self.lip[0]), float(self.lip[1]))
         return [
-            replace(
-                b,
-                x=round(b.x + ex + self.rng.gauss(0, self.noise_mm), 2),
-                y=round(b.y + ey + self.rng.gauss(0, self.noise_mm), 2),
-            )
+            replace(b, x=round(x, 2), y=round(y, 2), name=n)
             for n, b in bricks.items()
             if not any(
                 o.top > b.top and math.dist((o.x, o.y), (b.x, b.y)) <= ON_SPOT_MM for m, o in bricks.items() if m != n
             )
+            for x, y in [camera.see(self.sight, b.x, b.y, b.top, cup, self.rng)]
         ]
 
     def move(self, x, y, height, cup, angle) -> str:

@@ -146,9 +146,11 @@ def rl_stack_eval(
     """The full arm builds towers with version 0, any table policies and the network policy, each cycle from the same layout and camera error."""
     import random
     from collections import defaultdict
+    from dataclasses import replace
     from pathlib import Path
 
     from robot_loop.adapters import block_file, local, net_policy
+    from robot_loop.adapters.isaac.body import sight
     from robot_loop.adapters.isaac.fast import measured_bias
     from robot_loop.adapters.robot import calibration
     from robot_loop.application.publish import publish_telemetry
@@ -175,7 +177,7 @@ def rl_stack_eval(
         for name, p in versions.items():
             rng = random.Random(seed * 1000 + cycle)
             body.rng = random.Random(seed * 1000 + cycle + 500)
-            body.camera_error = measured_bias(rng)
+            body.sight = replace(sight(body.sim.setups, rng), shift=measured_bias(rng))
             body.scatter(tower.free, rng)
             rows = out / name / "runs" / "sim" / f"{run.scenario_run_id}.jsonl"
             sink = local.Folder(out / name / "telemetry")

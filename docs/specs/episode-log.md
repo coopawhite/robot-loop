@@ -8,7 +8,7 @@ One attempt is one episode, and one episode is one JSON line in `runs/robot/<dat
 | `source` | `"robot"`, `"sim"` or `"fake"` | Which body ran it |
 | `policy_version` | int | The policy file in use |
 | `time` | ISO 8601 | When the attempt started |
-| `block` | object | `colour`, `kind`, `x`, `y`, `angle`, `top` as the cameras reported them |
+| `block` | object | `colour`, `kind`, `x`, `y`, `angle`, `top` as the cameras reported them, and `name`, the brick's name in `blocks.json`, which only the sim fills; the episodes table has no column for it |
 | `target` | object | `x`, `y`, `angle` where the block should end up |
 | `correction` | object | `dx`, `dy`, `angle` the policy applied |
 | `moves` | list | Each move sent, its answer, its `sent_at` and `done_at` times, and the `state` the arm reported after it |

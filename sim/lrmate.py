@@ -309,7 +309,7 @@ def lrmate_batch(
     from pathlib import Path
 
     from robot_loop.adapters import block_file, local
-    from robot_loop.adapters.isaac.body import camera_error
+    from robot_loop.adapters.isaac.body import sight
     from robot_loop.adapters.robot import calibration
     from robot_loop.application.batch import run_batch
     from robot_loop.application.publish import publish_telemetry
@@ -329,7 +329,7 @@ def lrmate_batch(
             policy = local.load_policy(local.latest_policy("policies"))
         except FileNotFoundError:
             policy = Policy(version=0)
-    body.camera_error = camera_error(rng)
+    body.sight = sight(body.sim.setups, rng)
     rows = out / "runs" / "sim" / f"{run.scenario_run_id}.jsonl"
     sink = local.Folder(out / "telemetry")
     batch_id = f"sim-{run.scenario_run_id}"
@@ -369,7 +369,7 @@ def lrmate_batch(
         "task": task,
         "steps": len(episodes),
         "policy_version": policy.version,
-        "camera_error_mm": list(body.camera_error),
+        "sheet_shift_mm": [round(v, 2) for v in body.sight.shift],
         "outcomes": dict(outcomes),
         "success_rate": outcomes["placed"] / max(1, len(episodes)),
         "seconds_per_step": wall / max(1, len(episodes)),

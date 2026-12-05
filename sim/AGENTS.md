@@ -51,7 +51,7 @@ The sim stream runs these from the repo root, signed in to Antioch with your own
    uv run antioch session new --idle-timeout 45m
    ```
 
-1. Run an exploration batch. Each of its `attempts` is a stack run followed by an unstack run around the stack spot and free spots in `calibration/robot.json`, and it uses the newest policy in `policies/`. The seed sets the hidden camera error, and `--set policy=policies/vN.json` runs a version other than the newest.
+1. Run an exploration batch. Each of its `attempts` is a stack run followed by an unstack run around the stack spot and free spots in `calibration/robot.json`, and it uses the newest policy in `policies/`. The seed draws the cameras' sight (where they really sit, their lenses and the sheet's registration error), and `--set policy=policies/vN.json` runs a version other than the newest.
 
    ```bash
    uv run antioch scenario run lrmate_batch --set task=stack --set attempts=60 --set explore_mm=10 --set seed=7 --timeout 75m --no-stream --session SESSION_ID
@@ -71,7 +71,7 @@ The sim stream runs these from the repo root, signed in to Antioch with your own
    uv run python -m robot_loop.cmd.train --from local --root outputs/sim-sync/RUN_ID/unpacked/telemetry
    ```
 
-4. Evaluate the new version with the same seed and no exploration, so that it faces the same camera error.
+4. Evaluate the new version with the same seed and no exploration, so that it faces the same sight.
 
    ```bash
    uv run antioch scenario run lrmate_batch --set task=stack --set attempts=30 --set explore_mm=0 --set seed=7 --timeout 60m --no-stream --session SESSION_ID

@@ -212,10 +212,12 @@ def test_a_sim_attempt_publishes_both_cameras_calibration_and_frames():
     assert {"/camera/cam_a/calibration", "/camera/cam_b/calibration", "/tf"} <= set(topics(mcap))
 
 
-def test_sim_camera_error_is_as_large_as_the_measured_marker_to_cup_bias():
+def test_a_sim_batch_registers_the_sheet_off_by_the_noise_models_residual():
     import random
 
-    from robot_loop.adapters.isaac.body import camera_error
+    from robot_loop.adapters.isaac.body import sight
+    from robot_loop.domain import camera
 
-    sizes = [math.hypot(*camera_error(random.Random(seed))) for seed in range(200)]
-    assert 7.6 <= min(sizes) and max(sizes) <= 12.2 and max(sizes) - min(sizes) > 3
+    setups = {c: camera.from_dict(json.loads((ROOT / f"calibration/cameras/{c}.json").read_text())) for c in ("cam_a", "cam_b")}
+    shifts = [v for seed in range(200) for v in sight(setups, random.Random(seed)).shift]
+    assert math.sqrt(sum(v * v for v in shifts) / len(shifts)) == pytest.approx(1.3, abs=0.2)

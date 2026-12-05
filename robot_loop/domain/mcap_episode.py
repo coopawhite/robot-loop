@@ -14,7 +14,7 @@ from robot_loop.domain.labels import first_label
 from robot_loop.domain.model import Episode
 
 NUM, STR = {"type": "number"}, {"type": "string"}
-BLOCK = {"type": "object", "properties": {k: STR for k in ("colour", "kind")} | {k: NUM for k in ("x", "y", "angle", "top")}}
+BLOCK = {"type": "object", "properties": {k: STR for k in ("colour", "kind", "name")} | {k: NUM for k in ("x", "y", "angle", "top")}}
 SCHEMAS = {
     "/episode": {
         "title": "robot_loop.Episode",
