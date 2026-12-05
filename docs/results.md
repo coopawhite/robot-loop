@@ -15,7 +15,7 @@ Each version is evaluated on 30 stack runs with seed 7 and no exploration. Seed 
 | v0 | `49579701408e49c68d2482a422583665` | 6/38 | 0/6 | none tried | none tried | 0 of 30 |
 | v1 | `36bb04f3d7334ba99b45a4bcdd251fad` | 24/30 | 15/24 | 1/17 | 0/3 | 0 of 30 |
 | v2 | `18751a7f85754f05aa8a219da31e42cc` | 30/30 | 24/30 | 4/29 | 0/4 | 0 of 30 |
-| v3 | TODO: evaluation run | TODO | TODO | TODO | TODO | TODO |
+| v3 | `e9e2529d2a0645688554389dc1fdf539` | 30/30 | 22/32 | 9/22 | 1/9 | 1 of 30 |
 
 The first full tower came in exploration, where each pick gets a random 10 mm added: v2 built one in 1 of 60 stack runs, in run `21c84187d57d48e1b4b930f435ff621c`, with 50 of 77 placed at level 0, 8 of 73 at level 1, 2 of 19 at level 2 and 1 of 2 at level 3.
 
