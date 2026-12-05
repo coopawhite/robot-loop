@@ -320,10 +320,10 @@ def test_a_later_fit_keeps_the_shared_slope_on_a_kind_it_does_not_see():
     ("kind", "outcome", "correction", "want"),
     [
         ("yellow_2x4", "not_lifted", ZERO, (-6.0, 3.0)),
-        ("khaki_tall_2x4", "not_lifted", ZERO, None),
-        ("khaki_tall_2x4", "placed", Correction(4.0, 1.0), (4.0, 1.0)),
+        ("khaki_tall_2x4", "not_lifted", ZERO, (-6.0, 3.0)),
+        ("khaki_tall_2x4", "placed", Correction(4.0, 1.0), (-6.0, 3.0)),
     ],
-    ids=["the only one of its kind", "a twin teaches nothing when it fails", "a twin teaches its correction when placed"],
+    ids=["the only one of its kind", "the nearest twin", "a placed twin still teaches true minus seen"],
 )
 def test_learner_reads_the_picked_blocks_pose_from_a_sim_scene(kind, outcome, correction, want):
     policy = train([sim_step(kind, x, y, outcome, correction) for x, y in GRID], Policy(version=0))

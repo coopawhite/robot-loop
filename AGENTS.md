@@ -103,6 +103,16 @@ It prints the stack rate for each policy version as it learns. Add `--foundation
 uv run python -m robot_loop.cmd.look_eval --scenes 20 --noise 3
 ```
 
+### The local cell
+
+Anyone may run it. MuJoCo loads the measured cell on this machine. It needs no Antioch session and no credentials.
+
+```bash
+uv run python -m robot_loop.cmd.run_mujoco
+```
+
+It prints the cup tip against the URDF at each pose in `sim/expected_poses.json`, the plate height, the drift of a 100 mm square, and how far a tower of a D7 on a D7 with a D2 on top settles from seated. `--stack` scatters the four bricks and builds towers through the same stack run as the arm, with policy v0 unless `--policy` names one. `policies/v16.json` is the local seed-7 place, a −1.05 mm shift in Y on levels 1 to 3. The hidden camera is the real arm's, drawn once per batch around its measured bias, with that arm's look noise. A brick landing within 4.75 mm of the brick below seats on it. `--policy` selects a policy file and `--explore` adds a random poke to each pick. `--anywhere` stands the bricks at random spots on the sheet. `--view` opens the MuJoCo window on the finished pose. `--stack --view` plays the attempt in the window, and the dome light and both measured cameras take the same nudge as an Isaac batch. `robot_loop/cmd/AGENTS.md` lists the options.
+
 ### The sim on Antioch
 
 Anyone may run it. Everyone uses their own Antioch login and one session of their own for the sitting, in the team's one project in `antioch.yaml`, and releases it when their runs end. A new session's first run spends about five minutes compiling shaders, and later runs on it skip that.
