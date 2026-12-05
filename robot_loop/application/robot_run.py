@@ -15,7 +15,11 @@ from robot_loop.application.attempt import (
 )
 from robot_loop.application.cell_check import cell_ready
 from robot_loop.application.publish import publish_or_keep
-from robot_loop.application.stack_run import NotReady, run_cycles, run_forever, stack_run
+from robot_loop.application.stack_run import (
+    run_cycles,
+    run_forever,
+    stack_run,
+)
 from robot_loop.domain import reset
 from robot_loop.domain.bundle import with_images
 from robot_loop.domain.judge import suggest_cause
@@ -27,6 +31,7 @@ CUPS = {0: "off", 1: "grip", 2: "let go"}
 
 RETRIES = 3
 RETRY_S = 2.0
+READY_POLL_S = 5.0
 RESEATS = 1  # times a stack run sets a brick down again when it isn't seated
 
 
@@ -370,10 +375,11 @@ def run_stack_auto(
 
 def run_stack_forever(
     body, policy, tower, area, cycles, explore_mm, source, rng, keep, remote, local, say=print, batch_id="",
-    stopped=lambda: False,
-) -> list[Episode]:
+    stopped=lambda: False, sleep=lambda s: None,
+) -> tuple[list[Episode], str]:
     """Unattended self-resetting stack runs that never ask anything: a reset from whatever the cameras see, then a
-    stack run, `cycles` times or until stopped. A step is refused past the limit box or MOVE_MAX_Y_MM."""
+    stack run, `cycles` times or until stopped, and why it stopped early or ''. Before each step it waits, polling
+    every READY_POLL_S, until the controller is ready; a step is refused past the limit box or MOVE_MAX_Y_MM."""
 
     def publish(t):
         keep(t.episode)
@@ -383,7 +389,13 @@ def run_stack_forever(
 
     def check(step, correction, moves) -> str:
         if problem := body.ready():
-            raise NotReady(problem)
+            say(f"  Waiting: {problem}.")
+            while problem and not stopped():
+                sleep(READY_POLL_S)
+                problem = body.ready()
+            if problem:
+                return "stopped while the controller wasn't ready"
+            say("  The controller is ready again.")
         if n := reset.too_far(moves):
             return f"step {n} of the {step.block.kind} goes past Y {reset.MOVE_MAX_Y_MM:.0f}"
         return in_box(step, correction, moves)

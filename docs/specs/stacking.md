@@ -30,7 +30,7 @@ class Target:
     angle: float = 0.0
     surface: float = 0.0  # mm above the plate that the block's bottom rests on
 
-# Correction gains press (mm). Episode gains task ("place", the default, "stack" or "unstack"), level (int), stack_id (str)
+# Correction gains press (mm). Episode gains task ("place", the default, "stack", "unstack" or "reset"), level (int), stack_id (str)
 # and place (the place correction used for the block's kind and level).
 
 # robot_loop/domain/stack.py
@@ -78,6 +78,16 @@ def stack_rate(episodes: list[Episode], levels: int) -> float:
 - The judge calls a step `placed` when a block of that kind is within 10 mm of the target and its top is within 5 mm of `surface` plus its body height. A step whose block sits more than 5 mm too high, such as one resting on its studs, is `not_seated`. When the block of that kind at the target sits more than 5 mm too low, or none is there, the step is `not_lifted` if a block of that kind is still within 15 mm of where the picked block stood, and `dropped` otherwise.
 - On the real arm the cameras report tops only at whole-brick levels, so a stack run there (`run_robot --task stack`) also calls a `placed` step onto a brick `not_seated`, with cause `place_offset`, when the cup let go more than 6 mm (`ON_STUDS_MM`) from where the cameras saw the brick under it before the step. A brick let go that far off can't find the holes for the studs and rests on them.
 - A stack run on the real arm then reseats a `not_seated` step onto a brick once (`RESEATS` in `robot_run.py`); other runs don't reseat. The reseat is a new attempt of the same level and `stack_id`, with no pick correction and the note `reseat of <id>`. Its moves are: rise to the carry height over where the cup let go, drop to the hover height, grip at the top the brick has on its studs (seated top plus 6.8 mm, less the body's grip press), rise 10 mm (`RESEAT_LIFT_MM`) or to the let-go height if that is higher, move over the brick under it as the cameras saw it before the step, turned to its angle the short way, let go at the step's let-go height, push with the empty cup as the step does, and rise to the carry height, then park. Its place correction is that x, y and angle less the target's, with the step's press. Each reseat passes the run's check, so an attended run shows its moves and waits for `yes`.
+
+## Forever mode
+
+`run_robot --task stack --forever` runs on the real arm with no one answering anything. It loops a self-reset and a stack run, for `--n` stack runs or until the STOP file, and never asks for input.
+
+- **Reset.** `robot_loop/domain/reset.py` decides it from what the cameras see. A brick is out of place when its top stands more than 5 mm above its own body height (it rests on another brick, so a tower or part tower is taken down top first), when it is closer than 80 mm (`CLEAR_MM`) to the stack spot, when it is closer than 80 mm to another brick (the one with the higher top moves), or when it is off the sheet. The reset moves the highest such brick first, one step at a time, looking after each, and takes at most 12 steps (`RESET_STEPS`).
+- **Places.** Each brick goes to a random place drawn from a generator seeded per reset: x and y uniform in the limit box, with y no more than 455 mm (`PLACE_MAX_Y_MM`), and the angle 0 or 90 degrees give or take 15. A place is kept when its centre is at least 32 mm inside the sheet on both axes, at least 80 mm from every other brick and from the stack spot, and its 128 x 64 footprint is at least 20 mm (`GAP_MM`) from every other brick's footprint and from a brick's footprint on the stack spot. Up to 400 draws are tried, and a brick with no place is left where it is.
+- A reset step is an attempt with task `reset`, its level the tower bricks under the brick it picks, its target on the plate with surface 0, the level-0 place correction, no exploration, and the note `reset seed <seed>`. It parks like every step.
+- **Refusals.** Every step of forever mode, reset or stack, is refused when a move leaves the limit box or goes past Y 480 mm (`MOVE_MAX_Y_MM`). A refused reset step leaves its brick and tries the next one. A refused stack step ends the stack run, like a failure.
+- After the reset, the cell check (`cell.py`) must pass for a stack run. A reset that leaves problems counts as bad, and 5 bad resets in a row (`BAD_RESETS`) stop the loop. A stack run that ends early, after three failed steps or when the next step isn't possible, goes straight to the next reset. When the controller isn't ready before a step (TOUCH stopped, the deadman let go, an alarm), the loop waits, asking again every 5 s (`READY_POLL_S`), and carries on once it is ready, or ends on the STOP file. A lost camera stops the loop, and `run_robot` then exits with 1, as it does after 5 bad resets.
 
 ## Perception
 

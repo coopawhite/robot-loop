@@ -1059,3 +1059,79 @@ def test_a_move_the_controller_refuses_answers_with_its_code(controller):
 )
 def test_a_rejected_move_of_any_kind_is_a_move_rejected_cause(answers, cause):
     assert robot_run.cause_for([{"answer": a} for a in answers]) == cause
+
+
+def test_forever_mode_resets_a_messy_cell_itself_and_runs_stack_runs_with_no_input(controller, tmp_path):
+    from robot_loop.domain import reset
+
+    arm = FakeArm(controller)
+    arm.world.blocks = [
+        Block("khaki", "khaki_tall_2x4", -325.0, 333.0, 0.0, 76.8),
+        Block("yellow", "yellow_2x4", -325.0, 333.0, 0.0, 115.2),
+        Block("khaki", "khaki_tall_2x4", -100.0, 250.0, 90.0, 76.8),
+        Block("yellow", "yellow_2x4", -130.0, 300.0, 0.0, 38.4),
+    ]
+    sheet = tuple(tuple(map(float, c)) for c in vision.sheet_corners(CAL))
+    cell = replace(tower(), park=(100.0, 440.0, 280.0), sheet=sheet)
+    area = reset.Area(sheet, CAL.limits.x, (CAL.limits.y[0], reset.PLACE_MAX_Y_MM))
+    kept = []
+    done, why = robot_run.run_stack_forever(
+        arm, Policy(version=0), cell, area, 2, 0.0, "fake", random.Random(4), kept.append, None, Folder(tmp_path),
+        say=lambda _: None,
+    )
+    tasks = [ep.task for ep in done]
+    assert why == "" and tasks[:3] == ["reset"] * 3 and tasks.count("stack") == 8 and tasks.count("reset") >= 7
+    assert stack.stack_rate(done, 4) == 1.0 and len(kept) == len(done)
+    assert all(ep.note.startswith("reset seed ") for ep in done if ep.task == "reset")
+    assert all(m["to"][1] <= reset.MOVE_MAX_Y_MM for ep in done for m in ep.moves)
+    assert all(CAL.limits.allows(*m["to"][:3], m["to"][4]) for ep in done for m in ep.moves)
+
+
+def forever_cell():
+    from robot_loop.domain import reset
+
+    sheet = tuple(tuple(map(float, c)) for c in vision.sheet_corners(CAL))
+    area = reset.Area(sheet, CAL.limits.x, (CAL.limits.y[0], reset.PLACE_MAX_Y_MM))
+    return replace(tower(), park=(100.0, 440.0, 280.0), sheet=sheet), area
+
+
+def test_forever_mode_stops_without_asking_after_five_resets_leave_the_cell_unusable(controller, tmp_path):
+    arm = FakeArm(controller)
+    arm.world.blocks = [Block("khaki", "khaki_tall_2x4", -325.0, 333.0, 0.0, 76.8)]
+    lines = []
+    done, why = robot_run.run_stack_forever(
+        arm, Policy(version=0), *forever_cell(), None, 0.0, "fake", random.Random(4), lambda ep: None,
+        None, Folder(tmp_path), say=lines.append,
+    )
+    assert why == "5 resets in a row left the cell unusable"
+    assert [ep.task for ep in done] == ["reset"] and sum("isn't ready after reset" in line for line in lines) == 5
+
+
+class Pendant(FakeArm):
+    """A controller that isn't ready for its first `polls` checks."""
+
+    def __init__(self, controller, polls):
+        super().__init__(controller)
+        self.polls = polls
+
+    def ready(self):
+        self.polls -= 1
+        return "TOUCH is stopped" if self.polls >= 0 else ""
+
+
+@pytest.mark.parametrize("stop_after, tasks", [(None, ["reset"] + ["stack"] * 4), (1, [])])
+def test_forever_mode_waits_for_the_controller_and_stops_on_the_stop_file_while_waiting(controller, tmp_path, stop_after, tasks):
+    arm, slept = Pendant(controller, polls=3), []
+    arm.world.blocks = [
+        Block("khaki", "khaki_tall_2x4", -325.0, 333.0, 0.0, 76.8),
+        Block("khaki", "khaki_tall_2x4", -60.0, 250.0, 90.0, 76.8),
+        Block("yellow", "yellow_2x4", -200.0, 250.0, 90.0, 38.4),
+        Block("yellow", "yellow_2x4", -60.0, 400.0, 0.0, 38.4),
+    ]
+    stopped = (lambda: len(slept) >= stop_after) if stop_after else (lambda: False)
+    done, why = robot_run.run_stack_forever(
+        arm, Policy(version=0), *forever_cell(), 1, 0.0, "fake", random.Random(4), lambda ep: None,
+        None, Folder(tmp_path), say=lambda _: None, stopped=stopped, sleep=slept.append,
+    )
+    assert (why, [ep.task for ep in done]) == ("", tasks)
+    assert slept == [robot_run.READY_POLL_S] * (stop_after or 3)

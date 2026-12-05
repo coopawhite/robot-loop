@@ -38,6 +38,17 @@ It pauses and asks for a reset in three cases: when the controller needs attenti
 
 When a camera gives no picture of the sheet, the run prints `Camera problem:` with the camera's name and looks again three times, 2 s apart. If the camera is still out, the run stops with `Stopped:`. If the arm moved during that step, the run says so, and the cup may still hold a brick: Alastair runs `CUP_OFF.bat` from the arm kit to release it. The moves of an unjudged step are in `runs/robot/interrupted.jsonl`. Check that camera's cable and view, then start the run again.
 
+## Forever mode
+
+Forever mode needs no reset by hand and asks nothing, not even to start. Before each stack run it looks and resets the cell itself: it takes any tower or part tower down top first, and moves every brick on or near the stack spot, on another brick, or closer than 80 mm to another, to a random clear place on the sheet below Y 455. Those steps are attempts with task `reset`. A failed stack run goes straight to the next reset. Every move past the limit box or Y 480 is refused. When the controller isn't ready (TOUCH stopped, the deadman let go, an alarm) it waits, asking again every 5 s, and carries on once it's ready. It stops on the STOP file, when a camera is lost, or after 5 resets in a row that leave the cell unusable (one brick missing, an extra brick, or a brick it can't move).
+
+Do the "Before the run" steps, except that the bricks may stand anywhere on the sheet. Then give Alastair one of these:
+
+- One batch: `.venv\Scripts\python.exe -m robot_loop.cmd.run_robot --policy policies/v0.json --suite learn --n 5 --task stack --forever --address 192.168.1.10 --calibration calibration/robot.json --cameras 0,1`
+- With restarts and the newest code: `.venv\Scripts\python.exe -m robot_loop.cmd.arm_forever --policy policies/v0.json --suite learn --runs 5 --cameras 0,1`. Each restart rebases onto `origin/main` (keeping the current code on a conflict) and runs 5 stack runs, and `runs/robot/forever.log` names the commit and policy of each. Without `--policy` it takes the newest table policy in `policies/`, which may be one trained in the sim, so keep `--policy` until a real-trained version exists.
+
+The new moves to watch for: the cup picks bricks from the tower (tops up to 230.4 mm, as an unstack run does) and sets them on the plate at random places and angles, never further than Y 455.
+
 ## While it runs
 
 - To stop it at the end of the current cycle, create the stop file with `uv run python -c "open('runs/robot/STOP', 'w').close()"`. You may do this yourself whenever Alastair asks or something looks wrong, because it never moves the arm. The run finishes the stack run and the unstack run it is in, then ends. To stop at once, Alastair presses the e-stop.

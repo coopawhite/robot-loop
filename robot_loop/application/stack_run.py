@@ -140,10 +140,6 @@ RESET_STEPS = 12  # steps one reset may take
 BAD_RESETS = 5  # resets in a row that leave the cell unusable before the loop stops
 
 
-class NotReady(Exception):
-    """The controller isn't ready to move, so an unattended loop stops."""
-
-
 def reset_run(
     body: Body,
     policy: Policy,
@@ -171,7 +167,7 @@ def reset_run(
         if step is None:
             break
         height, others = stack.body_height(step.block.kind, tower.kinds), tuple(b for b in seen if b != step.block)
-        _, moves = planned(policy, step.block, step.target, 0.0, rng, height, step.level, others, "reset", None, grip_press_of(body))
+        _, moves = planned(policy, step.block, step.target, 0.0, rng, height, step.level, others, "reset", tower.park, grip_press_of(body))
         stop = check(step, Correction(), moves)
         if stop:
             say(f"  reset leaves the {step.block.kind} at X {step.block.x:.0f} Y {step.block.y:.0f}: {stop}")
@@ -179,7 +175,7 @@ def reset_run(
             continue
         ep = attempt(
             body, policy, step.block, step.target, source, rng=rng, truth=truth(), batch_id=batch_id,
-            height=height, others=others, level=step.level, task="reset",
+            height=height, others=others, level=step.level, task="reset", park=tower.park,
         )
         ep = label(replace(ep, note=note))
         publish(with_images(ep, body.images(), body.camera_setups()))
@@ -206,41 +202,38 @@ def run_forever(
     truth=lambda: None,
     reseats: int = 0,
     cycles: int | None = None,
-) -> list[Episode]:
-    """Resets the cell from whatever the cameras see, then runs a stack run, `cycles` times or until `stopped()`.
+) -> tuple[list[Episode], str]:
+    """Resets the cell from whatever the cameras see, then runs a stack run, `cycles` times or until `stopped()`: the
+    steps, and why the loop stopped early or ''.
 
-    Each reset draws its own seed from `rng` and notes it on its steps. The loop stops when `check` raises NotReady,
-    or when BAD_RESETS resets in a row leave a cell that a stack run can't start from."""
+    Each reset draws its own seed from `rng` and notes it on its steps. The loop stops early when BAD_RESETS resets
+    in a row leave a cell that a stack run can't start from."""
     episodes, bad, done, seen = [], 0, 0, None
-    try:
-        while not stopped() and (cycles is None or done < cycles):
-            seed = rng.randrange(2**32)
-            say(f"\nReset, seed {seed}")
-            steps, seen = reset_run(
-                body, policy, tower, area, source, publish, random.Random(seed), f"reset seed {seed}", batch_id, say,
-                check=check, label=label, truth=truth, seen=seen,
-            )
-            episodes += steps
-            if seen is None:
-                seen = body.look()
-            if problems := cell.problems(seen, tower, "stack"):
-                bad += 1
-                for problem in problems:
-                    say(f"  {problem}")
-                say(f"  The cell isn't ready after reset {bad} of {BAD_RESETS} in a row.")
-                if bad >= BAD_RESETS:
-                    say(f"Stopped: {bad} resets in a row left the cell unusable.")
-                    break
-                continue
-            bad = 0
-            say(f"\nStack run {done + 1}" + (f" of {cycles}" if cycles else ""))
-            steps, placed, why = stack_run(
-                body, policy, tower, "stack", (), source, publish, rng, explore_mm, batch_id, say,
-                check=check, label=label, truth=truth, reseats=reseats, seen=seen,
-            )
-            episodes += steps
-            done, seen = done + 1, None
-            say(f"  Stack run {'built the tower' if not why else 'ended: ' + why}, tower {list(placed)}.")
-    except NotReady as e:
-        say(f"Stopped: {e}.")
-    return episodes
+    while not stopped() and (cycles is None or done < cycles):
+        seed = rng.randrange(2**32)
+        say(f"\nReset, seed {seed}")
+        steps, seen = reset_run(
+            body, policy, tower, area, source, publish, random.Random(seed), f"reset seed {seed}", batch_id, say,
+            check=check, label=label, truth=truth, seen=seen,
+        )
+        episodes += steps
+        if seen is None:
+            seen = body.look()
+        if problems := cell.problems(seen, tower, "stack"):
+            bad += 1
+            for problem in problems:
+                say(f"  {problem}")
+            say(f"  The cell isn't ready after reset {bad} of {BAD_RESETS} in a row.")
+            if bad >= BAD_RESETS:
+                return episodes, f"{bad} resets in a row left the cell unusable"
+            continue
+        bad = 0
+        say(f"\nStack run {done + 1}" + (f" of {cycles}" if cycles else ""))
+        steps, placed, why = stack_run(
+            body, policy, tower, "stack", (), source, publish, rng, explore_mm, batch_id, say,
+            check=check, label=label, truth=truth, reseats=reseats, seen=seen,
+        )
+        episodes += steps
+        done, seen = done + 1, None
+        say(f"  Stack run {'built the tower' if not why else 'ended: ' + why}, tower {list(placed)}.")
+    return episodes, ""

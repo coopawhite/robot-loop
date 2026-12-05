@@ -3,6 +3,7 @@
 uv run python -m robot_loop.cmd.run_robot --policy policies/v0.json --suite test --cameras 0,1 [--auto | --forever]
     [--task place|stack|unstack]
 The default address is the pretend controller; the operator passes the real controller's address.
+It exits with 1 when a camera is lost or --forever stops early, so arm_forever stops too.
 """
 
 import argparse
@@ -104,6 +105,7 @@ def main():
 
         if a.task != "place" and cal.stack is None:
             ap.error(f"{cal_path} has no stack spot")
+        failed = False
         try:
             if a.task == "place":
                 args = (body, policy, cal.targets, a.n or default_n, explore_mm, source, rng, keep, *sinks)
@@ -118,11 +120,14 @@ def main():
                     tuple(tuple(map(float, c)) for c in vision.sheet_corners(cal)),
                 )
                 if a.forever:
-                    print(f"Create {stop} to stop after the current reset and stack run. Seed {a.seed}.")
+                    print(f"Create {stop} to stop after the current reset and stack run.")
                     lim = cal.limits
                     area = reset.Area(tower.sheet, lim.x, (lim.y[0], min(lim.y[1], reset.PLACE_MAX_Y_MM)))
-                    run_stack_forever(body, policy, tower, area, a.n, explore_mm, source, rng, keep, *sinks,
-                                      batch_id=batch_id, stopped=stop.exists)
+                    _, why = run_stack_forever(body, policy, tower, area, a.n, explore_mm, source, rng, keep, *sinks,
+                                               batch_id=batch_id, stopped=stop.exists, sleep=time.sleep)
+                    if why:
+                        print(f"\nStopped: {why}.")
+                        failed = True
                 elif a.auto:
                     print(f"Create {stop} to stop after the current stack and unstack cycle.")
                     run_stack_auto(body, policy, tower, a.n or 1, explore_mm, source, rng, keep, *sinks,
@@ -131,6 +136,7 @@ def main():
                     placed = stack.ORDER if a.task == "unstack" else ()
                     run_stack(body, policy, tower, a.task, placed, explore_mm, source, rng, keep, *sinks, batch_id=batch_id)
         except CameraLost as e:
+            failed = True
             if e.moved:
                 print(f"\nStopped: {e}. The arm moved during this step, which is left unjudged. The cup may still hold a brick;"
                       " run CUP_OFF.bat in the arm kit to release it.")
@@ -139,6 +145,8 @@ def main():
         print(f"\n{sum(ep.reward for ep in kept)} of {len(kept)} {'attempts' if a.task == 'place' else 'steps'} placed.")
         if any(ep.task == "stack" for ep in kept):
             print(f"{stack.stack_rate(kept, len(stack.ORDER)):.0%} of stack runs built the tower.")
+    if failed:
+        raise SystemExit(1)
 
 
 if __name__ == "__main__":
