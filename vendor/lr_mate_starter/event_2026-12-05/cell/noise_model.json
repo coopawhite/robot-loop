@@ -1019,7 +1019,7 @@
      "1570c079a5c549f4a50d4e75cfa2451b"
     ]
    },
-   "note": "These are several mm, not the camera's 1 mm: sigma 6.4 to 6.7 mm per axis over all 13 steps. A constant camera bias cancels here, because the brick is picked off-centre and placed off-centre by the same amount and seen with the same bias. The spread follows the wrist's turn between pick and place: 3.7 mm rms for turns up to 15 degrees and 12.1 mm rms for turns near 90 degrees. That points at the cup's offset from the wrist axis, which turns with the wrist (cup_offset_mm), or the brick slipping on the cup while it turns, rather than at the cameras. Whether each run's laptop had 9608362's cup offset live is not recorded per episode. Episodes are robot.episodes rows with source robot, 2026-12-05 04:44 to 05:10 UTC."
+   "note": "These are several mm, not the camera's 1 mm: sigma 6.4 to 6.7 mm per axis over all 13 steps. The spread follows the wrist's turn between pick and place: 3.7 mm rms for turns up to 15 degrees and 12.1 mm rms for turns near 90 degrees. A constant camera bias b shows here as b minus b turned by the wrist's turn: nothing with no turn, and 1.41 times |b| at 90 degrees. The shots bound b to about 2 mm, which would give under 3 mm at 90 degrees, so the cameras don't explain the 12.1 mm. A place correction held in WORLD rather than in the brick's frame misses by 2 sin(turn/2) times its size, which at 8.5 mm gives 12.1 mm at 90 degrees and 2.2 mm at 15 degrees (#207). Episodes are robot.episodes rows with source robot, 2026-12-05 04:44 to 05:10 UTC."
   }
  }
 }
