@@ -82,6 +82,7 @@ class RobotBody:
     ):
         self.bot = Robot(address, timeout_s=timeout_s)
         self.limits = calibration.limits
+        self.park = calibration.park
         self.cameras = list(cameras)
         self.vision = vision or make_vision(calibration)
         self.picture_dir = Path(picture_dir)
