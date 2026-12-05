@@ -136,7 +136,7 @@ def test_stack_rate_counts_runs_whose_top_level_was_placed():
         return Episode("i", "fake", 0, "t", b, SPOT, Correction(), outcome, task="stack", level=level, stack_id=stack_id)
 
     eps = [ep("a", 2, "placed"), ep("a", 3, "placed"), ep("b", 0, "placed"), ep("b", 1, "dropped"), ep("", 0, "dropped")]
-    assert stack.stack_rate(eps, 4) == 0.5
+    assert stack.towers(eps, 4) == (1, 2) and stack.stack_rate(eps, 4) == 0.5
 
 
 def stacked(outcome, landed, stack_id="s1"):
@@ -284,13 +284,13 @@ def run_step(source, version, stack_id, level, outcome, task="stack"):
                    task=task, level=level, stack_id=stack_id)
 
 
-def test_rates_by_version_gives_each_source_its_stack_rate_per_version_oldest_first():
+def test_rates_by_version_gives_each_source_its_towers_and_runs_per_version_oldest_first():
     eps = [
         run_step("sim", 1, "a", 3, "placed"), run_step("sim", 1, "b", 0, "dropped"),
         run_step("sim", 0, "c", 3, "placed"), run_step("robot", 0, "d", 1, "not_seated"),
         run_step("robot", 0, "", 3, "placed"), run_step("robot", 0, "e", 0, "placed", task="unstack"),
     ]
-    assert stack.rates_by_version(eps, 4) == {"robot": [(0, 0.0)], "sim": [(0, 1.0), (1, 0.5)]}
+    assert stack.rates_by_version(eps, 4) == {"robot": [(0, 0, 1)], "sim": [(0, 1, 1), (1, 1, 2)]}
 
 
 def test_level_success_counts_placed_and_tried_steps_per_level():
