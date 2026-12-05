@@ -6,6 +6,7 @@ uv run python -m robot_loop.cmd.sync_sim RUN_ID
 import argparse
 from pathlib import Path
 
+from robot_loop.adapters.alloy import seal_archive
 from robot_loop.adapters.antioch import download, extract, keep_rows
 from robot_loop.adapters.local import Folder, bundle_files, upload
 from robot_loop.cmd import wiring
@@ -37,7 +38,9 @@ def main():
         failed += errors
         kept += keep_rows(root.parent, Path(a.runs) / root.parent.relative_to(unpacked))
         if not errors:
-            _, errors = wiring.publish_alloy(Folder(root))
+            store = Folder(root)
+            seals = seal_archive(store, store.keys("raw/", "manifest.json"))
+            _, errors = wiring.publish_alloy(store, r2, seals)
             failed += errors
     print(f"Run {a.run_id}: {sent} attempt bundles uploaded, {failed} failures; rows in {', '.join(map(str, kept))}")
     return 1 if failed else 0

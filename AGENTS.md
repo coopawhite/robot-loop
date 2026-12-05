@@ -163,7 +163,7 @@ Between steps the arm moves to the park pose in `calibration/robot.json`, where 
 
 ### Publishing and the tables
 
-Every attempt is a bundle in the `robot-loop` R2 bucket, and the pipeline Worker turns each bundle into rows in `robot.episodes`, `robot.frames` and `robot.reviews`. Commands that publish read `R2_*`, `WRANGLER_BASIN_SQL_AUTH_TOKEN` and `ALLOY_API_KEY` from `fnox.toml`. `ALLOY_API_KEY` adds a whole-run MCAP to Alloy after the arm's attempt loop has finished. `backfill_alloy` assembles completed runs from the attempts already in R2, and needs `ALLOY_API_KEY` too.
+Every attempt is a bundle in the `robot-loop` R2 bucket, and the pipeline Worker turns each bundle into rows in `robot.episodes`, `robot.frames` and `robot.reviews`. Commands that publish read `R2_*`, `WRANGLER_BASIN_SQL_AUTH_TOKEN` and `ALLOY_API_KEY` from `fnox.toml`. `ALLOY_API_KEY` adds a whole-run MCAP to Alloy after the arm's attempt loop has finished. `backfill_alloy` assembles runs whose completed-attempt inventories are already in R2, and needs `ALLOY_API_KEY` too.
 
 ```bash
 uv run python -m robot_loop.cmd.upload_bundles runs/robot/telemetry
@@ -177,7 +177,7 @@ Alastair's kit (`realarm`) runs and #37 step folders are turned into one session
 uv run python -m robot_loop.cmd.import_kit FOLDER... [--attach TOUCH2.LS] --upload
 ```
 
-R2 holds the raw bundles, Basin answers SQL over the tables, and Alloy records complete runs with their attempt IDs and helps explain why failures happen. `docs/specs/pipeline.md` and `docs/specs/query.md` hold the contracts, and the `failure-analysis` skill combines Basin and Alloy.
+The arm saves each run's completed-attempt inventory beside its bundles. Use `upload_bundles FOLDER --seal-complete` only for a historical folder verified to contain every attempt of its runs. R2 holds the raw bundles, Basin answers SQL over the tables, and Alloy records complete runs with their attempt IDs and helps explain why failures happen. `docs/specs/pipeline.md` and `docs/specs/query.md` hold the contracts, and the `failure-analysis` skill combines Basin and Alloy.
 
 ## Antioch
 

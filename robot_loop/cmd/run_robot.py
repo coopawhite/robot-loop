@@ -87,10 +87,9 @@ def main():
 
         telemetry = local.Folder(a.out / "telemetry")
         remote = remote_sink()
-        if remote is not None and wiring.alloy_enabled():
-            remote = Fanout((remote, telemetry))
-        sinks = (remote, telemetry)
-        uploads.callback(wiring.publish_alloy, telemetry, kept)
+        sink = Fanout((remote, telemetry)) if remote is not None else None
+        sinks = (sink, telemetry)
+        uploads.callback(wiring.finish_run, telemetry, kept, remote)
         batch_id = f"robot-{datetime.now(UTC):%Y%m%d-%H%M%S}-{uuid4().hex[:8]}"
         stop = a.out / "STOP"
 

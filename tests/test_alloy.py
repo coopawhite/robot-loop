@@ -13,6 +13,8 @@ from mcap.reader import make_reader
 from robot_loop.adapters.alloy import (
     TIMEOUT,
     _limit_s3,
+    seal_archive,
+    seal_run,
     upload_recording,
 )
 from robot_loop.adapters.local import Folder, upload
@@ -286,6 +288,7 @@ def test_backfill_keeps_run_timing_and_restores_an_old_attempt_mcap(tmp_path):
                    time="2026-12-06T00:00:15+00:00", ended_at="2026-12-06T00:00:17+00:00")
     for ep in (first, last):
         publish(store, files(Telemetry(ep, {"after-cam_a.jpg": b"jpg"})))
+    seal_archive(store, store.keys("raw/sim/", "manifest.json"))
     (tmp_path / "raw/sim/2026-12-06/last/episode.mcap").unlink()
     publish_label(store, last, Label("last", "placed", "", "op", "2026-12-06T00:05:00+00:00"))
     sent = {}
@@ -310,6 +313,7 @@ def test_backfill_does_not_upload_an_incomplete_run_or_guess_a_legacy_boundary(t
     for episode_id, batch in (("first", "batch"), ("broken", "batch"), ("legacy1", ""), ("legacy2", "")):
         episode = replace(_episode(episode_id), source="sim", batch_id=batch)
         publish(store, files(Telemetry(episode)))
+    seal_archive(store, store.keys("raw/sim/", "manifest.json"))
     (tmp_path / "raw/sim/2026-12-05/broken/episode.json").unlink()
     sent = {}
 
@@ -335,3 +339,63 @@ def test_sync_sim_retries_alloy_for_each_policy_even_when_r2_already_has_the_att
 
     assert sync_sim.main() == 0
     assert {meta["batch_id"] for meta, _ in sent.values()} == {"scenario-v0", "scenario-v1"}
+
+
+def test_backfill_waits_for_the_complete_run_inventory(tmp_path):
+    store = Folder(tmp_path)
+    base = replace(_episode("first"), source="sim", batch_id="batch")
+    second = replace(base, id="second")
+    sent = {}
+    publish(store, files(Telemetry(base)))
+
+    assert backfill(store, _capture(sent), "sim") == (0, 0)
+    keys = [f"raw/sim/2026-12-05/{episode.id}/manifest.json" for episode in (base, second)]
+    seal_run(store, "sim", "batch", keys)
+    assert backfill(store, _capture(sent), "sim") == (0, 1)
+    assert not sent
+
+    publish(store, files(Telemetry(second)))
+    assert backfill(store, _capture(sent), "sim") == (1, 0)
+    (meta, _), = sent.values()
+    assert meta["attempts"] == 2
+
+
+@pytest.mark.parametrize(
+    "existing,repairs",
+    [
+        ({"metadata.json": b'{"attempts": 1}'}, None),
+        ({"metadata.json": b'{"attempts": 2}'}, ["run.mcap"]),
+        ({"metadata.json": b'{"attempts": 2}', "run.mcap": b"partial"}, None),
+        ({"metadata.json": b'{"attempts": 2}', "run.mcap": b"whole"}, []),
+        ({"run.mcap": b"partial"}, None),
+        ({"run.mcap": b"whole"}, ["metadata.json"]),
+    ],
+)
+def test_run_upload_checks_existing_content_before_repair(monkeypatch, existing, repairs):
+    storage = types.ModuleType("alloy.storage")
+    storage.AlloyStorageConflictError = type("AlloyStorageConflictError", (Exception,), {})
+
+    def conflict(*_args, **_kwargs):
+        raise storage.AlloyStorageConflictError("exists")
+
+    def download(key, destination, **_kwargs):
+        destination.write_bytes(existing[Path(key).name])
+
+    sent = []
+    storage.upload_folder = conflict
+    storage.list_files = lambda **_kwargs: _Page(existing)
+    storage.download_file = download
+    storage.upload_file = lambda local_path, **_kwargs: sent.append(Path(local_path).name)
+    package = types.ModuleType("alloy")
+    package.storage = storage
+    monkeypatch.setitem(sys.modules, "alloy", package)
+    monkeypatch.setitem(sys.modules, "alloy.storage", storage)
+    files_to_send = {"metadata.json": b'{"attempts": 2}', "run.mcap": b"whole"}
+
+    if repairs is None:
+        with pytest.raises(ValueError, match="existing Alloy recording differs"):
+            upload_recording(files_to_send, "abc")
+        assert not sent
+    else:
+        upload_recording(files_to_send, "abc")
+        assert sent == repairs

@@ -87,10 +87,8 @@ def main():
         world.bias, world.slope = MEASURED_BIAS, MEASURED_SLOPE
     body = FakeBody(world, a.address)
     telemetry = local.Folder(out / "telemetry")
-    sink = wiring.r2() if a.publish == "r2" else telemetry
-    alloy = a.publish == "r2" and wiring.alloy_enabled()
-    if alloy:
-        sink = Fanout((sink, telemetry))
+    remote = wiring.r2() if a.publish == "r2" else None
+    sink = Fanout((remote, telemetry)) if remote is not None else telemetry
     cal = calibration.load(SEEING_CALIBRATION if a.see else CALIBRATION)
     if a.see:
         setups = [cameras.load(cameras.path_for(n)) for n in CAMERA_NAMES if cameras.path_for(n).exists()]
@@ -142,8 +140,7 @@ def main():
                     keep=lambda ep, rows=rows: local.append_rows(rows, [ep]),
                     batch_id=f"{batch}-{suite}",
                 )
-            if alloy:
-                wiring.publish_alloy(telemetry, done)
+            wiring.finish_run(telemetry, done, remote)
             if suite == "eval":
                 shown = {
                     ("shared" if k == "*" else k): (round(c.dx, 1), round(c.dy, 1))

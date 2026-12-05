@@ -74,21 +74,49 @@ def alloy_enabled() -> bool:
     return bool(os.environ.get("ALLOY_API_KEY"))
 
 
-def publish_alloy(folder, episodes=None) -> tuple[int, int]:
-    from robot_loop.adapters.alloy import publish_runs, upload_recording
+def finish_run(folder, episodes, remote) -> tuple[int, int]:
+    from robot_loop.adapters.alloy import seal_run
     from robot_loop.domain.bundle import prefix
 
-    if not alloy_enabled():
+    if not episodes:
         return 0, 0
-    keys = folder.keys("raw", "manifest.json")
-    if episodes is not None:
-        expected = {prefix(ep) + "manifest.json" for ep in episodes}
-        if missing := expected.difference(keys):
-            print(f"Alloy skipped the run: {len(missing)} attempt bundles are missing locally.")
-            return 0, 1
-        keys = expected
-    sent, failed = publish_runs(folder, keys, upload_recording)
-    print(f"Alloy: {sent} runs delivered, {failed} failed.")
+    first = episodes[0]
+    key = seal_run(folder, first.source, first.batch_id, (prefix(ep) + "manifest.json" for ep in episodes))
+    return publish_alloy(folder, remote, [key]) if remote is not None else (0, 0)
+
+
+def publish_alloy(folder, remote, seals) -> tuple[int, int]:
+    import json
+    import logging
+
+    from robot_loop.adapters.alloy import publish_runs, save_seal, upload_recording
+
+    if not seals:
+        return 0, 0
+    log = logging.getLogger(__name__)
+    try:
+        delivered = set(remote.keys("raw/", "manifest.json"))
+    except Exception as e:  # noqa: BLE001 - the local inventory remains available for retry
+        log.warning("Run inventories saved locally: %r", e)
+        return 0, len(seals)
+    failed = 0
+    ready = []
+    for key in seals:
+        try:
+            seal = folder.get(key)
+            if not delivered.issuperset(json.loads(seal)["attempts"]):
+                raise ValueError("the run is missing attempt bundles in R2")
+            save_seal(remote, key, seal)
+            ready.append(key)
+        except Exception as e:  # noqa: BLE001 - keep failed run inventories for retry
+            log.warning("%s was saved locally: %r", key, e)
+            failed += 1
+
+    sent = 0
+    if alloy_enabled() and ready:
+        sent, errors = publish_runs(remote, ready, upload_recording)
+        failed += errors
+        print(f"Alloy: {sent} runs delivered, {failed} failed.")
     return sent, failed
 
 

@@ -5,12 +5,12 @@ uv run python -m robot_loop.cmd.backfill_alloy [--source sim] [--since 2026-12-0
 
 import argparse
 
-from robot_loop.adapters.alloy import publish_runs, upload_recording
+from robot_loop.adapters.alloy import RUNS, SEAL, publish_runs, upload_recording
 from robot_loop.cmd import wiring
 
 
 def backfill(store, upload, source: str, since: str = "") -> tuple[int, int]:
-    return publish_runs(store, store.keys(f"raw/{source}/", "manifest.json"), upload, since)
+    return publish_runs(store, store.keys(f"{RUNS}{source}/", SEAL), upload, since)
 
 
 def main():
