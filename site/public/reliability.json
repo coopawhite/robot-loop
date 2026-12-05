@@ -1,0 +1,263 @@
+{
+  "generated_at": "2026-12-05T02:29:23.294246+00:00",
+  "tower_levels": 4,
+  "stack_rates": [],
+  "steps": [],
+  "kinds": [
+    {
+      "source": "sim",
+      "version": 0,
+      "kind": "khaki_tall_2x4",
+      "attempts": 143,
+      "placed": 20,
+      "rate": 0.13986
+    },
+    {
+      "source": "sim",
+      "version": 0,
+      "kind": "off_white_2x4",
+      "attempts": 7,
+      "placed": 0,
+      "rate": 0.0
+    },
+    {
+      "source": "sim",
+      "version": 0,
+      "kind": "brick_2x3",
+      "attempts": 108,
+      "placed": 8,
+      "rate": 0.074074
+    },
+    {
+      "source": "sim",
+      "version": 0,
+      "kind": "brick_2x4",
+      "attempts": 104,
+      "placed": 34,
+      "rate": 0.326923
+    },
+    {
+      "source": "sim",
+      "version": 0,
+      "kind": "cap_2x2",
+      "attempts": 80,
+      "placed": 22,
+      "rate": 0.275
+    },
+    {
+      "source": "sim",
+      "version": 0,
+      "kind": "cube",
+      "attempts": 108,
+      "placed": 28,
+      "rate": 0.259259
+    },
+    {
+      "source": "fake",
+      "version": 0,
+      "kind": "brick_2x3",
+      "attempts": 3,
+      "placed": 1,
+      "rate": 0.333333
+    },
+    {
+      "source": "fake",
+      "version": 0,
+      "kind": "brick_2x4",
+      "attempts": 7,
+      "placed": 5,
+      "rate": 0.714286
+    },
+    {
+      "source": "fake",
+      "version": 0,
+      "kind": "cap_2x2",
+      "attempts": 7,
+      "placed": 4,
+      "rate": 0.571429
+    },
+    {
+      "source": "fake",
+      "version": 0,
+      "kind": "cube",
+      "attempts": 7,
+      "placed": 1,
+      "rate": 0.142857
+    }
+  ],
+  "attempts": [
+    {
+      "source": "sim",
+      "version": 0,
+      "attempts": 550,
+      "picked": 194,
+      "placed": 112,
+      "pick_rate": 0.352727,
+      "place_rate": 0.203636
+    },
+    {
+      "source": "fake",
+      "version": 0,
+      "attempts": 24,
+      "picked": 11,
+      "placed": 11,
+      "pick_rate": 0.458333,
+      "place_rate": 0.458333
+    }
+  ],
+  "outcomes": [
+    {
+      "source": "sim",
+      "version": 0,
+      "outcome": "not_lifted",
+      "n": 356
+    },
+    {
+      "source": "sim",
+      "version": 0,
+      "outcome": "dropped",
+      "n": 72
+    },
+    {
+      "source": "sim",
+      "version": 0,
+      "outcome": "not_seated",
+      "n": 10
+    },
+    {
+      "source": "fake",
+      "version": 0,
+      "outcome": "not_lifted",
+      "n": 13
+    }
+  ],
+  "causes": [],
+  "reviews": [
+    {
+      "source": "fake",
+      "version": 0,
+      "suggested_cause": "seal_fail",
+      "n": 13
+    }
+  ],
+  "batches": [
+    {
+      "batch_id": "fake-20261204-075723-v0-eval",
+      "source": "fake",
+      "version": 0,
+      "started_at": "2026-12-04T07:57:23.130000Z",
+      "attempts": 6,
+      "placed": 4,
+      "rate": 0.666667
+    },
+    {
+      "batch_id": "fake-20261204-075723-v0-learn",
+      "source": "fake",
+      "version": 0,
+      "started_at": "2026-12-04T07:57:32.233000Z",
+      "attempts": 4,
+      "placed": 0,
+      "rate": 0.0
+    },
+    {
+      "batch_id": "fake-20261205-010734-v0-eval",
+      "source": "fake",
+      "version": 0,
+      "started_at": "2026-12-05T01:07:34.261000Z",
+      "attempts": 2,
+      "placed": 1,
+      "rate": 0.5
+    },
+    {
+      "batch_id": "fake-20261205-010734-v0-learn",
+      "source": "fake",
+      "version": 0,
+      "started_at": "2026-12-05T01:07:37.073000Z",
+      "attempts": 2,
+      "placed": 1,
+      "rate": 0.5
+    },
+    {
+      "batch_id": "sim-eb372cacf90c449f8aeb35978a550ee9",
+      "source": "sim",
+      "version": 0,
+      "started_at": "2026-12-05T01:56:21.472000Z",
+      "attempts": 150,
+      "placed": 20,
+      "rate": 0.133333
+    }
+  ],
+  "unbatched": 410,
+  "pick_errors": [
+    {
+      "source": "sim",
+      "version": 0,
+      "kind": "khaki_tall_2x4",
+      "n": 143,
+      "mean_mm": 9.366
+    },
+    {
+      "source": "sim",
+      "version": 0,
+      "kind": "off_white_2x4",
+      "n": 7,
+      "mean_mm": 10.632
+    },
+    {
+      "source": "sim",
+      "version": 0,
+      "kind": "brick_2x3",
+      "n": 108,
+      "mean_mm": 8.069
+    },
+    {
+      "source": "sim",
+      "version": 0,
+      "kind": "brick_2x4",
+      "n": 104,
+      "mean_mm": 8.014
+    },
+    {
+      "source": "sim",
+      "version": 0,
+      "kind": "cap_2x2",
+      "n": 80,
+      "mean_mm": 8.027
+    },
+    {
+      "source": "sim",
+      "version": 0,
+      "kind": "cube",
+      "n": 108,
+      "mean_mm": 8.03
+    },
+    {
+      "source": "fake",
+      "version": 0,
+      "kind": "brick_2x3",
+      "n": 3,
+      "mean_mm": 6.329
+    },
+    {
+      "source": "fake",
+      "version": 0,
+      "kind": "brick_2x4",
+      "n": 7,
+      "mean_mm": 6.157
+    },
+    {
+      "source": "fake",
+      "version": 0,
+      "kind": "cap_2x2",
+      "n": 7,
+      "mean_mm": 6.872
+    },
+    {
+      "source": "fake",
+      "version": 0,
+      "kind": "cube",
+      "n": 7,
+      "mean_mm": 6.903
+    }
+  ]
+}

@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Robot-loop reliability</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Semi+Condensed:wght@600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: the numbers the pitch reads off the wall
+   IDEA the yellow plate, with the arm and the sim side by side
+   PICTURE one score per version, then steps, failures, batches and pick error
+   COLOUR FANUC yellow, near-black ink, white ground
+   TYPE Barlow Semi Condensed for the figures, Barlow for the words
+   LAYOUT the scores across the yellow band; everything else stacks, on a phone and on a projector */
+:root{color-scheme:light;--bg:#fff;--ink:#141414;--soft:#5b5b57;--line:#d9d7cf;--y:#ffc600;--panel:#f6f5f0}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.45 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Barlow Semi Condensed",Barlow,sans-serif;line-height:1.05;letter-spacing:-.01em;margin:0 0 12px;text-wrap:balance}
+h1{font-size:clamp(40px,6vw,72px);margin-bottom:8px}
+h2{font-size:clamp(28px,3.6vw,40px)}
+h3{font-size:clamp(22px,2.4vw,28px);margin-top:22px}
+p{margin:0 0 12px;max-width:70ch}
+a{color:inherit;text-decoration-color:var(--y);text-decoration-thickness:3px;text-underline-offset:3px}
+code{font:16px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+.plate{background:var(--y)}
+.alt{background:var(--panel)}
+.wrap{max-width:1100px;margin:0 auto}
+.lead{font-size:clamp(18px,2vw,22px);max-width:40ch}
+.stamp{font-size:16px;margin-top:8px}
+.note{color:var(--soft);font-size:16px}
+figure{margin:0}
+.chart{display:block;width:100%;height:auto;background:#fff;border:2px solid var(--ink)}
+figcaption{font-size:16px;margin-top:10px;max-width:70ch}
+table{border-collapse:collapse;width:100%;font-size:18px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600;border-bottom:2px solid var(--ink)}
+th:first-child,td:first-child{padding-left:0}
+.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.kind{display:grid;grid-template-columns:minmax(9em,1.4fr) repeat(auto-fit,minmax(8em,1fr));gap:8px 18px;align-items:end;border-top:2px solid var(--ink);padding:14px 0}
+.kind b{display:block;font:700 28px "Barlow Semi Condensed",sans-serif}
+.kind .fig{font:700 32px/1 "Barlow Semi Condensed",sans-serif;font-variant-numeric:tabular-nums}
+.trend{display:grid;grid-template-columns:minmax(8em,14em) minmax(0,1fr) 5.5em;gap:8px 12px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.trend b{display:block;font-size:18px}
+.trend .meta{display:block;font-size:14px;color:var(--soft);overflow-wrap:anywhere}
+.track{height:22px;background:#fff;border:2px solid var(--ink);border-radius:2px;overflow:hidden}
+.alt .track{background:var(--panel)}
+.track span{display:block;height:100%;background:var(--ink)}
+.pct{font:700 22px "Barlow Semi Condensed",sans-serif;text-align:right;font-variant-numeric:tabular-nums}
+.next{display:flex;flex-wrap:wrap;gap:10px 22px;font-weight:600}
+footer{font-size:16px;color:var(--soft)}
+@media(max-width:700px){
+  .kind{grid-template-columns:1fr 1fr}
+  .kind .name{grid-column:1 / -1}
+  .trend{grid-template-columns:1fr auto}
+  .trend .track{grid-column:1 / -1;order:3}
+}
+@media(max-width:600px){
+  table{font-size:16px}
+  .stack thead{display:none}
+  .stack tr{display:grid;padding:12px 0;border-bottom:1px solid var(--line)}
+  .stack td{border:0;padding:2px 0;text-align:left}
+  .stack td::before{content:attr(data-l);display:block;font-size:13px;color:var(--soft);font-weight:400}
+}
+</style>
+</head>
+<body>
+
+<section class="band plate">
+<div class="wrap">
+<h1>How reliable the arm is</h1>
+<p class="lead">Stack rate and step success are the chart. Brick kind, pick and place, failures, batches and pick error follow.</p>
+<p class="stamp" id="stamp">Loading the snapshot…</p>
+</div>
+</section>
+
+<section class="band">
+<div class="wrap">
+<figure>
+<img class="chart" src="stack-chart.png" alt="Stack rate per policy version, one line per source, and step success per level for the newest two versions.">
+<figcaption>Stack rate per policy version, one line per source, and step success per level for the newest two versions. <code>robot_loop.cmd.report --from r2 --chart site/public/stack-chart.png</code> writes this file. <code>--since TIME</code> limits it to recent attempts.</figcaption>
+</figure>
+</div>
+</section>
+
+<main id="app"></main>
+
+<footer class="band">
+<div class="wrap">
+<nav class="next" aria-label="Site">
+<a href="index.html">Team process</a>
+<a href="progress.html">Progress</a>
+<a href="measure.html">Measure the cell</a>
+<a href="onboarding.html">Onboarding</a>
+<a href="plan.html">The plan</a>
+</nav>
+<p>The chart is <code>site/public/stack-chart.png</code>. The other numbers are <code>site/public/reliability.json</code>, rebuilt with <code>uv run python -m robot_loop.cmd.report --json</code>. Deploy with <code>site/deploy.sh</code>. The page does not query the tables.</p>
+</div>
+</footer>
+
+<script>
+const SOURCE = {robot: 'Arm', sim: 'Sim', fake: 'Pretend'};
+const KIND = {
+  khaki_tall_2x4: 'Khaki tall', off_white_2x4: 'Off-white', yellow_2x4: 'Yellow',
+  brick_2x4: 'Brick 2×4', brick_2x3: 'Brick 2×3', cap_2x2: 'Cap 2×2', cube: 'Cube',
+};
+const KIND_ORDER = ['khaki_tall_2x4', 'off_white_2x4', 'yellow_2x4'];
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
+const pct = rate => rate == null ? '—' : Math.round(rate * 100) + '%';
+const kindName = k => KIND[k] || k;
+const kindRank = k => { const i = KIND_ORDER.indexOf(k); return [i < 0 ? KIND_ORDER.length : i, k]; };
+const rowsOf = (doc, key) => doc[key] || [];
+const findRow = (rows, source, version) => rows.find(r => r.source === source && r.version === version);
+
+function sources(doc) {
+  const have = new Set(rowsOf(doc, 'attempts').map(r => r.source));
+  return ['robot', 'sim', 'fake'].filter(s => s !== 'fake' || have.has(s));
+}
+function versions(doc) {
+  const found = new Set();
+  for (const key of ['attempts', 'stack_rates', 'kinds', 'steps']) {
+    for (const row of rowsOf(doc, key)) found.add(row.version);
+  }
+  return [...found].sort((a, b) => a - b);
+}
+function unique(rows, key) {
+  const seen = [];
+  for (const row of rows) if (!seen.includes(row[key])) seen.push(row[key]);
+  return seen;
+}
+function table(headers, body) {
+  if (!body.length) return '<p class="note">None in this snapshot.</p>';
+  const head = headers.map(h => `<th${h.n ? ' class="n"' : ''}>${esc(h.t)}</th>`).join('');
+  const rows = body.map(cells => `<tr>${cells.map((c, i) => `<td data-l="${esc(headers[i].t)}"${headers[i].n ? ' class="n"' : ''}>${esc(c)}</td>`).join('')}</tr>`).join('');
+  return `<table class="stack"><thead><tr>${head}</tr></thead><tbody>${rows}</tbody></table>`;
+}
+function when(iso) {
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return iso || '';
+  return d.toLocaleString('en-AU', {timeZone: 'Australia/Sydney', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', hour12: false});
+}
+
+function kinds(doc) {
+  const src = sources(doc);
+  const kindRows = rowsOf(doc, 'kinds');
+  const names = unique(kindRows, 'kind').sort((a, b) => kindRank(a)[0] - kindRank(b)[0] || kindRank(a)[1].localeCompare(kindRank(b)[1]));
+  const blocks = versions(doc).map(version => names.map(kind => {
+    const cells = src.map(source => {
+      const row = kindRows.find(r => r.version === version && r.kind === kind && r.source === source);
+      return `<div><span class="note">${esc(SOURCE[source] || source)}</span><div class="fig">${row ? esc(pct(row.rate)) : '—'}</div><span class="note">${row ? esc(row.placed + ' of ' + row.attempts) : '0'}</span></div>`;
+    }).join('');
+    return `<div class="kind"><div class="name"><b>${esc(kindName(kind))}</b><code>${esc(kind)}</code></div>${cells}</div>`;
+  }).join('')).join('');
+  return `<h2>Per brick kind</h2><p class="note">Every attempt of that kind. <code>off_white_2x4</code> and <code>khaki_tall_2x4</code> are the tower bricks. Step success per level is in the chart above.</p>${blocks || '<p class="note">No attempts in this snapshot.</p>'}`;
+}
+
+function picks(doc) {
+  const src = sources(doc);
+  const body = [];
+  for (const version of versions(doc)) {
+    for (const source of src) {
+      const row = findRow(rowsOf(doc, 'attempts'), source, version);
+      body.push(row ? [
+        `v${version}`, SOURCE[source] || source, String(row.attempts),
+        `${pct(row.pick_rate)} · ${row.picked}`, `${pct(row.place_rate)} · ${row.placed}`,
+      ] : [`v${version}`, SOURCE[source] || source, '0', '—', '—']);
+    }
+  }
+  return `<h2>Pick and place</h2><p class="note">Picked means the brick left its start: placed, dropped or not seated. Placed means the judge called the step placed.</p>`
+    + table([{t: 'Version'}, {t: 'Source'}, {t: 'Attempts', n: true}, {t: 'Picked', n: true}, {t: 'Placed', n: true}], body);
+}
+
+function counted(doc, key, field, title, caption) {
+  const body = rowsOf(doc, key).map(row => [`v${row.version}`, SOURCE[row.source] || row.source, row[field], String(row.n)]);
+  return `<h3>${title}</h3><p class="note">${caption}</p>`
+    + table([{t: 'Version'}, {t: 'Source'}, {t: 'Cause'}, {t: 'Count', n: true}], body);
+}
+
+function failures(doc) {
+  return `<h2>Why attempts failed</h2>`
+    + counted(doc, 'outcomes', 'outcome', 'Judge outcomes', 'dropped, not_lifted, not_seated, move_failed.')
+    + counted(doc, 'causes', 'cause', 'Labelled causes', 'The cause on the newest label, when one was set.')
+    + counted(doc, 'reviews', 'suggested_cause', 'Workers AI', 'Suggested causes from robot.reviews, joined to the attempt.');
+}
+
+function trend(doc) {
+  const batches = rowsOf(doc, 'batches');
+  const lines = batches.map(row => {
+    const width = Math.max(0, Math.min(100, Math.round((row.rate || 0) * 100)));
+    const stack = row.runs ? ` · stack ${row.stacked} of ${row.runs}` : '';
+    const label = `${pct(row.rate)}, ${row.placed} of ${row.attempts} placed${stack}`;
+    return `<div class="trend"><div><b>${esc(SOURCE[row.source] || row.source)} v${esc(row.version)}</b><span class="meta">${esc(when(row.started_at))}</span><span class="meta">${esc(row.batch_id)}</span></div>`
+      + `<div class="track" role="img" aria-label="${esc(label)}"><span style="width:${width}%"></span></div>`
+      + `<div class="pct">${esc(pct(row.rate))}<div class="meta">${esc(row.placed + '/' + row.attempts)}${esc(stack)}</div></div></div>`;
+  }).join('');
+  const extra = doc.unbatched ? `<p class="note">${esc(doc.unbatched)} attempts have no batch id, so they stay in the totals and off this list.</p>` : '';
+  return `<h2>Success per batch</h2><p class="note">Oldest first. The bar is the share the judge called placed.</p>${lines || '<p class="note">No batches in this snapshot.</p>'}${extra}`;
+}
+
+function errors(doc) {
+  const list = rowsOf(doc, 'pick_errors');
+  if (!list.length) return '<h2>Pick error</h2><p class="note">No true poses in this snapshot. The sim records one per attempt.</p>';
+  const body = list.map(row => [`v${row.version}`, SOURCE[row.source] || row.source, row.kind, row.mean_mm.toFixed(1) + ' mm', String(row.n)]);
+  return `<h2>Pick error</h2><p class="note">Millimetres from the pose the cameras reported to the true pose. Two bricks of one kind use the nearer true pose.</p>`
+    + table([{t: 'Version'}, {t: 'Source'}, {t: 'Kind'}, {t: 'Mean', n: true}, {t: 'Attempts', n: true}], body);
+}
+
+function render(doc) {
+  const total = rowsOf(doc, 'attempts').reduce((sum, row) => sum + row.attempts, 0);
+  const built = doc.generated_at ? when(doc.generated_at) + ' Sydney' : 'undated';
+  document.getElementById('stamp').textContent = `Snapshot ${built} · ${total} attempts`;
+  const parts = [kinds(doc), picks(doc), failures(doc), trend(doc), errors(doc)];
+  document.getElementById('app').innerHTML = parts.map((html, i) => `<section class="band${i % 2 ? '' : ' alt'}"><div class="wrap">${html}</div></section>`).join('');
+}
+
+fetch('reliability.json', {cache: 'no-cache'}).then(r => {
+  if (!r.ok) throw new Error(String(r.status));
+  return r.json();
+}).then(render).catch(() => {
+  document.getElementById('stamp').textContent = 'No snapshot yet. From the repo, run robot_loop.cmd.report --json.';
+});
+</script>
+</body>
+</html>

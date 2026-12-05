@@ -13,6 +13,10 @@ The team site, a Cloudflare Worker at https://robot-loop-plan.cooperjwhite0.work
 | `public/measure.html` | The form that collects the controller, sheet, stack spot, camera, block and rules measurements | The stream that needs a new measurement |
 | `public/progress.html` | The progress page, with live GitHub counts per stream | The orchestration agent |
 | `public/progress.json` | The stages, each stream's owner and its next step, which the progress page shows | The orchestration agent, when a stream's next step changes |
+| `public/reliability.html` | The reliability page: the pitch chart, then brick kind, pick and place, failures, batches and pick error | Learning |
+| `public/reliability.json` | The snapshot `report --json` writes, which the reliability page reads | Learning, by running `report --json` |
+| `public/stack-chart.png` | The pitch chart `report --chart` writes, which the reliability page embeds | Learning, by running `report --chart` |
+| `public/sitemap.xml` | The pages on the site | Whoever adds a page |
 
 ## Rules
 

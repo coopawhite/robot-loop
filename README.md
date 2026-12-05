@@ -118,7 +118,7 @@ The adapters are the last thing to read, and you only need the one you are worki
 | `policies/` | Policy files; `v0.json` trusts the cameras exactly |
 | `runs/` | One JSON line per attempt, from every body |
 | `docs/specs/` | The contracts the code builds towards, each with its checks |
-| `site/` | The team site at https://robot-loop-plan.cooperjwhite0.workers.dev: the process for the day, onboarding, and the plan; deploy it with `site/deploy.sh` |
+| `site/` | The team site at https://robot-loop-plan.cooperjwhite0.workers.dev: the process for the day, the reliability page, onboarding, and the plan; deploy it with `site/deploy.sh` |
 | `docs/orchestration.md` | The plan for the day: state, blockers, workstreams and how workers run |
 | `vendor/lr_mate_starter/` | Alastair's starter pack: handover notes, robot client, pretend controller, URDF |
 

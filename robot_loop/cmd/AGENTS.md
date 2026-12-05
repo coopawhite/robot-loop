@@ -12,7 +12,7 @@ Run one from the repo root with `uv run python -m robot_loop.cmd.NAME`. A comman
 | `camera_pose` | Fits a camera's pose to the A3 sheet's markers and writes its file | `camera_pose --camera cam_a [--device 0 \| --image shot.jpg]` |
 | `camera_lens` | Fits a camera's lens to pictures of the tilted A3 sheet and writes its file | `camera_lens --camera cam_a [--images a.jpg b.jpg]` |
 | `train` | Reads attempts and writes the next `policies/vN.json`, weighting real attempts above simulated ones | `train [--from basin\|r2\|local] [--since TIME] [--weight robot=1 --weight sim=0.2]` |
-| `report` | Prints success per source and version, the stack rate and placed steps per level, and the top causes. `--chart` also writes the pitch chart: one PNG with the stack rate per policy version for each source, and step success per level for the newest two versions of each source | `report --from r2 [--since TIME] [--chart runs/stack-chart.png]` |
+| `report` | Prints success per source and version, the stack rate and placed steps per level, and the top causes. `--json` writes `site/public/reliability.json` for the reliability page. `--chart` writes the pitch chart the page embeds | `report [--json] [--from r2] [--since TIME] [--chart site/public/stack-chart.png]` |
 | `query` | Runs one read-only SQL query against the robot tables | `query [--json] "SELECT ... FROM robot.episodes"` |
 | `relabel` | Publishes a new label for an attempt; the newest label is the true one | `relabel ID CAUSE --by operator\|triage-agent [--outcome OUTCOME] [--note TEXT]` |
 | `sync_sim` | Downloads a batch run's bundles from Antioch, uploads them to R2 and keeps its episode rows in `runs/sim/` | `sync_sim RUN_ID` |
@@ -40,7 +40,7 @@ Alastair starts every command that moves the real arm, at the arm, with the e-st
 - An unattended run adds `--auto` and runs `--n` cycles of a stack run and an unstack run. It checks that the controller is ready before each step, and pauses for Alastair to stand the bricks on the free spots when a run stops early.
 - The stack spot, the free spots and the park pose come from `stack`, `targets` and `park` in the calibration file. With a park pose, each step ends with the empty cup there, clear of both cameras, before they look.
 - Creating `runs/robot/STOP` ends an unattended run after the current stack and unstack cycle: `uv run python -c "open('runs/robot/STOP', 'w').close()"`. Anyone may create it, because it never moves the arm.
-- `report` and `train` read the stack steps from the R2 bundles with `--from r2`. The tables carry the stack columns only once #17's stream rebuild has run.
+- `report` and `train` read the stack steps from the R2 bundles with `--from r2`. The tables carry the stack columns only once #17's stream rebuild has run. `report --json` writes `site/public/reliability.json` from the tables, and `report --from r2 --chart site/public/stack-chart.png` refreshes the chart the reliability page embeds.
 - Against the pretend arm, run `python vendor/lr_mate_starter/python/fake_robot.py --port 18080` and pass `--address 127.0.0.1:18080`. Pass picture files to `--cameras` in place of webcam numbers. Anyone may do this. Its attempts go to R2 as source `fake` whenever `.env` holds the R2 keys.
 
 ## Rules
