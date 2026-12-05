@@ -5,10 +5,11 @@ Needs R2_ACCOUNT_ID, R2_BUCKET and WRANGLER_BASIN_SQL_AUTH_TOKEN.
 
 import json
 import os
+import sys
 import urllib.error
 import urllib.request
 
-from robot_loop.domain.model import Block, Correction, Episode, Review, Target
+from robot_loop.domain.model import TASKS, Block, Correction, Episode, Review, Target
 
 URL = "https://api.sql.cloudflarestorage.com/api/v1/accounts/{account}/basin-sql/query/{bucket}"
 
@@ -115,8 +116,17 @@ class BasinReader:
             raise RuntimeError(f"Basin SQL {e.code}: {e.read()[:300].decode()}") from None
 
     def episodes(self, since=None, sources=(), episode_id=None) -> list[Episode]:
-        rows = self.query(episodes_sql(since, sources, episode_id))
-        return [episode_from_row(r) for r in newest_per_episode(rows, "started_at")]
+        rows = newest_per_episode(self.query(episodes_sql(since, sources, episode_id)), "started_at")
+        kept, skipped = [], {}
+        for row in rows:
+            task = row.get("task") or "place"
+            if task not in TASKS:
+                skipped[task] = skipped.get(task, 0) + 1
+                continue
+            kept.append(episode_from_row(row))
+        for task, n in sorted(skipped.items()):
+            print(f"skipped {n} rows with task {task}", file=sys.stderr)
+        return kept
 
     def reviews(self, since=None) -> list[Review]:
         rows = self.query("SELECT * FROM robot.reviews")
