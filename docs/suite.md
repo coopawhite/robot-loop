@@ -1,6 +1,6 @@
 # Regression suite
 
-Every `robot_loop.cmd.suite` run, one row per version, cell and run, appended by the command and never edited. A cell is seed/camera/layout/physics, with `jittered` the default layout: `look` is `lrmate_batch`'s `camera=real` and `servo` its `camera=seeded`. Seeds 1 to 11 are the training bank and 12 to 21 the regression bank. Towers count full towers of stack runs, and level 0 placed counts level-0 bricks placed of those tried, each with its Wilson 95% interval. The gate pools every run of a version per cell.
+Every `robot_loop.cmd.suite` run, one row per version, cell and run, appended by the command and never edited. A cell is seed/camera/layout/physics, with `jittered` the default layout: `look` is `lrmate_batch`'s `camera=real` and `servo` its `camera=seeded`. Seeds 1 to 11 are the training bank and 12 to 21 the regression bank. Towers count full towers of stack runs, and level 0 placed counts level-0 bricks placed of those tried, each with its Wilson 95% interval. The gate takes each version's newest run per cell, because a rerun replays the same seeded cases, and needs every cell of the suite on both sides.
 
 | Version | Cell | Run | Towers | Level 0 placed |
 |---|---|---|---|---|

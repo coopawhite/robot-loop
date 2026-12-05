@@ -15,6 +15,7 @@ PHYSICS = ("nominal",)
 N = 10
 REGRESSION = "regression-"
 LAUNCHERS = ("triage", "suite")  # an lrmate_batch run's origin when one of these commands launched it
+INCOMPLETE = "incomplete"
 HEADER = "| Version | Cell | Run | Towers | Level 0 placed |\n|---|---|---|---|---|"
 
 
@@ -82,6 +83,12 @@ def result(version: int, cell: Cell, run_id: str, results: dict) -> Result:
     return Result(version, cell.name, run_id, (a.stacked, a.runs), a.levels.get(0, (0, 0)))
 
 
+def complete(outcome: str | None, results: dict, n: int) -> bool:
+    """A suite run counts only when it passed its checks and ran the cell's whole budget of stack runs."""
+    return (outcome == "passed" and results.get("stack_runs") == n
+            and "stack@0" in results.get("placed_by_level", {}))
+
+
 def table_row(r: Result) -> str:
     return f"| v{r.version} | {r.cell} | `{r.run_id}` | {rate(*r.towers)} | {rate(*r.level0)} |"
 
@@ -96,24 +103,32 @@ def parse(text: str) -> list[Result]:
 
 
 def pooled(results: list[Result], version: int) -> dict[str, tuple[tuple[int, int], tuple[int, int]]]:
-    """Each cell's towers and level-0 placed for one version, summed over every suite run of it."""
-    out: dict[str, tuple[tuple[int, int], tuple[int, int]]] = {}
-    for r in {r.run_id: r for r in results if r.version == version}.values():
-        (tk, tn), (lk, ln) = out.get(r.cell, ((0, 0), (0, 0)))
-        out[r.cell] = ((tk + r.towers[0], tn + r.towers[1]), (lk + r.level0[0], ln + r.level0[1]))
-    return out
+    """Each cell's towers and level-0 placed for one version, from its newest suite run: a rerun replays the same
+    seeded cases, so adding it would count the same evidence twice."""
+    return {r.cell: (r.towers, r.level0) for r in results if r.version == version}
 
 
-def gate(candidate: dict, incumbent: dict) -> dict[str, str]:
-    """Each of the incumbent's cells with "pass" or why it fails.
+def missing(found: dict, expected: list[Cell]) -> list[Cell]:
+    """The expected cells with no run, or with no trials, in one version's pooled results."""
+    return [c for c in expected if not all(n for _, n in found.get(c.name, ((0, 0), (0, 0))))]
+
+
+def gate(candidate: dict, incumbent: dict, expected: list[Cell] | None = None) -> dict[str, str]:
+    """Each expected cell, by default the incumbent's, with "pass", INCOMPLETE when the incumbent has no trials in it,
+    or why the candidate fails.
 
     A cell passes when the candidate's Wilson lower bound on towers and on level-0 placed are each at least the
     incumbent's, so promotion needs every cell to pass."""
     out = {}
-    for cell, inc in sorted(incumbent.items()):
-        if cell not in candidate:
+    names = [c.name for c in expected] if expected is not None else list(incumbent)
+    for cell in sorted(names):
+        if missing(incumbent, [cell_of(cell)]):
+            out[cell] = INCOMPLETE
+            continue
+        if missing(candidate, [cell_of(cell)]):
             out[cell] = "not run"
             continue
+        inc = incumbent[cell]
         worse = [
             f"{what} {rate(*c)} below {rate(*i)}"
             for what, c, i in zip(("towers", "level 0"), candidate[cell], inc)
