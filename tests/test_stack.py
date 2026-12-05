@@ -1,7 +1,7 @@
 import itertools
 import math
 import random
-from dataclasses import replace
+from dataclasses import asdict, replace
 
 import pytest
 
@@ -91,6 +91,31 @@ def test_the_carried_block_clears_where_it_rests_and_where_it_goes(task, level):
     assert carry >= grip_height(block)
     moves = plan(block, target, height, Correction(), Correction(), 50, carry)
     assert [m[2] for m in moves][3:5] == [carry, carry]
+
+
+def test_a_real_stack_step_judges_the_second_look_when_the_first_misses_the_khaki():
+    picked = brick(KHAKI, -400.0, 280.0, 76.8)
+    standing = brick(KHAKI, -200.0, 440.0, 153.6)
+    looks = [[brick(YELLOW, 0.0, 280.0, 38.4)], [standing]]
+
+    class Body:
+        def look(self):
+            return looks.pop(0)
+
+        def move(self, *_):
+            return "arrived"
+
+        def snapshot(self):
+            return ""
+
+        def state(self):
+            return {}
+
+    ep = attempt(
+        Body(), Policy(0), picked, Target(-200.0, 440.0, surface=76.8), "robot",
+        height=76.8, level=1, task="stack",
+    )
+    assert ep.outcome == "placed" and ep.seen == [asdict(standing)] and looks == []
 
 
 def test_the_place_correction_is_recorded_on_the_episode():
