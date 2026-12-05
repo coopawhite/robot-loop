@@ -7,7 +7,7 @@ from datetime import UTC, datetime
 
 from robot_loop.domain.judge import judge
 from robot_loop.domain.model import Block, Correction, Episode, Target
-from robot_loop.domain.moves import carry_height, explore, parked, plan
+from robot_loop.domain.moves import GRIP_PRESS_MM, carry_height, explore, parked, plan
 from robot_loop.domain.policy import Policy
 from robot_loop.ports import Body
 
@@ -18,6 +18,11 @@ class CameraLost(Exception):
     def __init__(self, message: str, moved: bool):
         super().__init__(message)
         self.moved = moved
+
+
+def grip_press_of(body) -> float:
+    """How far the body's cup presses into a block's top to grip it: its own `grip_press_mm`, or the default."""
+    return getattr(body, "grip_press_mm", GRIP_PRESS_MM)
 
 
 def now() -> str:
@@ -38,6 +43,7 @@ def moves_for(
     height: float,
     others: list[Block],
     park: tuple[float, float, float] | None = None,
+    grip_press: float = GRIP_PRESS_MM,
 ) -> list[tuple]:
     moves = plan(
         block,
@@ -48,6 +54,7 @@ def moves_for(
         policy.hover_mm,
         carry_height(block, others, target.surface, height),
         policy.seat_mm,
+        grip_press,
     )
     return parked(moves, park)
 
@@ -63,13 +70,14 @@ def planned(
     others: tuple[Block, ...] = (),
     task: str = "place",
     park: tuple[float, float, float] | None = None,
+    grip_press: float = GRIP_PRESS_MM,
 ) -> tuple[Correction, list[tuple]]:
     """The pick correction and moves `attempt` will use, found by replaying its random draw on a copy of the generator."""
     probe = random.Random()
     probe.setstate(rng.getstate())
     c = explore(policy.correction(block), explore_mm, probe)
     place = place_for(policy, block.kind, task, level)
-    return c, moves_for(policy, block, target, c, place, block.top if height is None else height, list(others), park)
+    return c, moves_for(policy, block, target, c, place, block.top if height is None else height, list(others), park, grip_press)
 
 
 def attempt(
@@ -97,7 +105,7 @@ def attempt(
     place = place_for(policy, block.kind, task, level)
     before = body.snapshot()
     moves, outcome = [], None
-    for step in moves_for(policy, block, target, correction, place, height, list(others), park):
+    for step in moves_for(policy, block, target, correction, place, height, list(others), park, grip_press_of(body)):
         sent_at = now()
         answer = body.move(*step)
         moves.append({"to": [round(v, 2) for v in step], "answer": answer, "sent_at": sent_at, "done_at": now(),
