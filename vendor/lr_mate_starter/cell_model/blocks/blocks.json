@@ -1,0 +1,52 @@
+{
+  "blocks": [
+    {
+      "name": "off_white_2x4_1",
+      "colour": "off_white",
+      "footprint_mm": [ 128.0, 64.0 ],
+      "height_mm": 38.4,
+      "stud_height_mm": 6.8,
+      "stud_diameter_mm": 19.2,
+      "mass_g": 78.6,
+      "cup_room_mm": 10.2,
+      "model": "vendor/lr_mate_starter/event_2026-12-05/cad/parts/D2_brick_2x4/D2_brick_2x4.step",
+      "mesh": "vendor/lr_mate_starter/event_2026-12-05/cad/parts/D2_brick_2x4/D2_brick_2x4.usda"
+    },
+    {
+      "name": "off_white_2x4_2",
+      "colour": "off_white",
+      "footprint_mm": [ 128.0, 64.0 ],
+      "height_mm": 38.4,
+      "stud_height_mm": 6.8,
+      "stud_diameter_mm": 19.2,
+      "mass_g": 78.6,
+      "cup_room_mm": 10.2,
+      "model": "vendor/lr_mate_starter/event_2026-12-05/cad/parts/D2_brick_2x4/D2_brick_2x4.step",
+      "mesh": "vendor/lr_mate_starter/event_2026-12-05/cad/parts/D2_brick_2x4/D2_brick_2x4.usda"
+    },
+    {
+      "name": "khaki_tall_2x4_1",
+      "colour": "khaki",
+      "footprint_mm": [ 128.0, 64.0 ],
+      "height_mm": 76.8,
+      "stud_height_mm": 6.8,
+      "stud_diameter_mm": 19.2,
+      "mass_g": 137.0,
+      "cup_room_mm": 10.2,
+      "model": "vendor/lr_mate_starter/event_2026-12-05/cad/parts/D7_tall_brick_2x4/D7_tall_brick_2x4.step",
+      "mesh": "vendor/lr_mate_starter/event_2026-12-05/cad/parts/D7_tall_brick_2x4/D7_tall_brick_2x4.usda"
+    },
+    {
+      "name": "khaki_tall_2x4_2",
+      "colour": "khaki",
+      "footprint_mm": [ 128.0, 64.0 ],
+      "height_mm": 76.8,
+      "stud_height_mm": 6.8,
+      "stud_diameter_mm": 19.2,
+      "mass_g": 137.0,
+      "cup_room_mm": 10.2,
+      "model": "vendor/lr_mate_starter/event_2026-12-05/cad/parts/D7_tall_brick_2x4/D7_tall_brick_2x4.step",
+      "mesh": "vendor/lr_mate_starter/event_2026-12-05/cad/parts/D7_tall_brick_2x4/D7_tall_brick_2x4.usda"
+    }
+  ]
+}

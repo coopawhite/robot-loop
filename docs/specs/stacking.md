@@ -4,7 +4,7 @@ The challenge task. The arm stacks four Lego-style blocks into one tower, and it
 
 ## The problem
 
-- There are four blocks: two off-white and two khaki, all of different sizes. Their shapes come from the CAD files in `vendor/lr_mate_starter/cell_model/blocks/`. The `blocks.json` file beside them gives each block's name, colour, footprint, body height, stud size, mass, cup room, CAD file and mesh. `robot_loop.adapters.block_file.load()` reads it into `BlockKind` values, keyed by name.
+- There are four blocks. Two are off-white 2x4 bricks (D2, 128 x 64 x 38.4 mm), and two are khaki tall 2x4 bricks (D7, 128 x 64 x 76.8 mm). All four have the same footprint, so the cameras tell the pairs apart by colour, and the two blocks in a pair are interchangeable. `vendor/lr_mate_starter/cell_model/blocks/blocks.json` gives each block's name, colour, footprint, body height, stud size, mass, cup room, and the paths of its CAD model and USD mesh in `vendor/lr_mate_starter/event_2026-12-05/cad/parts/`. `robot_loop.adapters.block_file.load()` reads it into `BlockKind` values, keyed by name.
 - The blocks start upright, each on one of the free spots. The organisers' rules, recorded in the measurements form, override this and the stack order.
 - The goal is one tower at the stack spot. The default order puts the largest footprint at the bottom. Each block's studs sit inside the block above.
 - The arm picks with a suction cup and moves in x, y, height and an angle about the vertical. It can't turn a block over.

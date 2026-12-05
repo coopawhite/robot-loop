@@ -451,7 +451,7 @@ def sheet_seen_by(setup, cal=CAL) -> np.ndarray:
     )
 
 
-SHEET_CENTRE = (-210.0, 298.5, -330.0)
+SHEET_CENTRE = (-210.0, 298.5, -325.0)
 
 
 @pytest.mark.parametrize(
@@ -519,3 +519,8 @@ def test_block_file_reads_each_block_by_name(tmp_path):
     (tmp_path / "blocks.json").write_text(json.dumps({"blocks": [entry]}))
     kind = block_file.load(tmp_path / "blocks.json")["khaki_2x4"]
     assert (kind.footprint, kind.height, kind.cup_room, kind.mesh) == ((64.0, 32.0), 19.2, 8.0, "khaki_2x4.usd")
+
+
+def test_every_block_names_a_cad_model_and_mesh_that_exist():
+    for kind in block_file.load().values():
+        assert (ROOT / kind.model).is_file() and (ROOT / kind.mesh).is_file(), kind.name
