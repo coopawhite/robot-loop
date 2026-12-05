@@ -6,6 +6,8 @@ A FANUC LR Mate 200iC/5L picks and places coloured blocks, and learns from its o
 
 Only Alastair's own Claude, the one working with him at the arm laptop, may move the real arm or talk to the robot at `192.168.1.10`, and only when Alastair asks it to in that session, with the controller in T1 and Alastair at the pendant holding the deadman and the e-stop in reach. No other agent or stream moves the arm or talks to `192.168.1.10`. Alastair starts every unattended (`--auto`) run himself. Agents write and test robot code against `vendor/lr_mate_starter/python/fake_robot.py`, which listens on `127.0.0.1:8080`.
 
+Only Alastair's Claude, on the arm PC, opens camera devices. Every other agent runs `look`, `run_robot` and the arm skills against saved pictures, such as `tests/fixtures/arm/` or a shots folder, and never against a device number, because on a laptop device 0 or 1 is its own webcam. `look` with no `--cameras` opens the devices in the camera files, so always pass picture files.
+
 ## Where code goes
 
 The code is one package, `robot_loop/`, in the ports-and-adapters layers of the Go services in the monorepo. Each layer may import only the layers beneath it, and `tests/test_architecture.py` enforces it.
@@ -117,7 +119,7 @@ uv run python -m robot_loop.cmd.camera_pose --camera cam_a
 uv run --env-file .env python -m robot_loop.cmd.run_robot --policy policies/vN.json --suite test --task stack --address 192.168.1.10 --calibration calibration/robot.json --cameras 1,2
 ```
 
-`look` prints the blocks the webcams see and never talks to the controller. `camera_pose` refits a camera to the A3 sheet's markers whenever a camera has moved. The `run_robot` command above is the attended run: it shows each attempt's moves and waits for `yes`, then shows the judged outcome. After an attended run goes well, Alastair starts the same command with `--auto` himself, and the arm then resets itself between attempts. An unattended stack run cycles a stack run and an unstack run, and `--n` sets the number of cycles.
+`look` prints the blocks the webcams see and never talks to the controller. Dry runs on any other machine pass pictures instead, as in `--cameras tests/fixtures/arm/scatter/cam_a.jpg,tests/fixtures/arm/scatter/cam_b.jpg`. `camera_pose` refits a camera to the A3 sheet's markers whenever a camera has moved. The `run_robot` command above is the attended run: it shows each attempt's moves and waits for `yes`, then shows the judged outcome. After an attended run goes well, Alastair starts the same command with `--auto` himself, and the arm then resets itself between attempts. An unattended stack run cycles a stack run and an unstack run, and `--n` sets the number of cycles.
 
 Between steps the arm moves to the park pose in `calibration/robot.json`, where it is clear of every camera, so the judge sees the whole table. `uv run python -c "open('runs/robot/STOP', 'w').close()"` ends an unattended run after the current attempt or cycle, and the file must be deleted before the next run. Every command here is one line, so it runs in PowerShell on the arm laptop. Attempts land in `runs/robot/` and are published to R2, or kept in `runs/robot/telemetry/` for `upload_bundles` when the upload fails.
 
