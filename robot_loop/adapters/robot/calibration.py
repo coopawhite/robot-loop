@@ -1,4 +1,4 @@
-"""The calibration file: where the A3 sheet sits in robot WORLD, the laptop's limit box and the drop spots."""
+"""The calibration file: where the A3 sheet sits in robot WORLD, the limit box, the stack spot and the free spots."""
 
 import json
 import math
@@ -37,6 +37,7 @@ class Calibration:
     targets: tuple[Target, ...]
     square_kind: str = "cube"
     plate_z: float = -325.0
+    stack: Target | None = None
 
     def to_world(self, x: float, y: float) -> tuple[float, float]:
         c, s = (
@@ -44,6 +45,10 @@ class Calibration:
             math.sin(math.radians(self.rotation_deg)),
         )
         return (c * x - s * y + self.offset[0], s * x + c * y + self.offset[1])
+
+
+def target(t: dict) -> Target:
+    return Target(t["x"], t["y"], t.get("angle", 0.0))
 
 
 def from_dict(d: dict) -> Calibration:
@@ -57,11 +62,10 @@ def from_dict(d: dict) -> Calibration:
             height=tuple(lim["height"]),
             angle=tuple(lim.get("angle", (-90.0, 90.0))),
         ),
-        targets=tuple(
-            Target(t["x"], t["y"], t.get("angle", 0.0)) for t in d["targets"]
-        ),
+        targets=tuple(map(target, d["targets"])),
         square_kind=d.get("square_kind", "cube"),
         plate_z=w["z"],
+        stack=target(d["stack"]) if "stack" in d else None,
     )
 
 

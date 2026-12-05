@@ -6,14 +6,28 @@ from dataclasses import asdict
 from datetime import UTC, datetime
 
 from robot_loop.domain.judge import judge
-from robot_loop.domain.model import Block, Episode, Target
-from robot_loop.domain.moves import explore, plan
+from robot_loop.domain.model import Block, Correction, Episode, Target
+from robot_loop.domain.moves import carry_height, explore, plan
 from robot_loop.domain.policy import Policy
 from robot_loop.ports import Body
 
 
 def now() -> str:
     return datetime.now(UTC).isoformat()
+
+
+def moves_for(
+    policy: Policy, block: Block, target: Target, pick: Correction, height: float, level: int, others: list[Block]
+) -> list[tuple]:
+    return plan(
+        block,
+        target,
+        height,
+        pick,
+        policy.place(block.kind, level),
+        policy.hover_mm,
+        carry_height(others, target.surface, height),
+    )
 
 
 def attempt(
@@ -26,13 +40,20 @@ def attempt(
     rng: random.Random | None = None,
     truth: dict | None = None,
     batch_id: str = "",
+    height: float | None = None,
+    others: tuple[Block, ...] = (),
+    level: int = 0,
+    task: str = "stack",
+    stack_id: str = "",
 ) -> Episode:
+    """`height` is the block's body height, which is its top when it stands on the plate."""
     rng = rng or random.Random()
+    height = block.top if height is None else height
     started = now()
     correction = explore(policy.correction(block), explore_mm, rng)
     before = body.snapshot()
     moves, outcome = [], None
-    for step in plan(block, target, correction, policy.hover_mm):
+    for step in moves_for(policy, block, target, correction, height, level, list(others)):
         sent_at = now()
         answer = body.move(*step)
         moves.append({"to": [round(v, 2) for v in step], "answer": answer, "sent_at": sent_at, "done_at": now(),
@@ -42,7 +63,7 @@ def attempt(
             break
     seen = body.look()
     if outcome is None:
-        outcome = judge(block, target, seen, expected_top=block.top)
+        outcome = judge(block, target, seen, height)
     after = body.snapshot()
     return Episode(
         id=uuid.uuid4().hex,
@@ -60,4 +81,7 @@ def attempt(
         batch_id=batch_id,
         ended_at=now(),
         seen=[asdict(b) for b in seen],
+        task=task,
+        level=level,
+        stack_id=stack_id,
     )

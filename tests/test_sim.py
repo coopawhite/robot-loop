@@ -58,7 +58,7 @@ def test_ik_points_the_cup_down_at_the_target(arm, home):
 def test_a_square_is_reachable_and_an_outside_target_is_not(arm, home):
     corners = [
         lip_world(x, y, 100.0)
-        for x, y in [(-175, 300), (-75, 300), (-75, 400), (-175, 400), (-175, 300)]
+        for x, y in [(-240, 420), (-140, 420), (-140, 520), (-240, 520), (-240, 420)]
     ]
     q = home
     for a, b in pairwise(corners):
@@ -77,7 +77,7 @@ def test_limit_box_matches_the_pretend_controller():
 
     assert fake_robot.LIMITS == LIMITS
     assert {k: fake_robot.PR21[k] for k in PR21} == PR21
-    assert inside_limits(-175, 300, 100, 0) and not inside_limits(200, 300, 100, 0)
+    assert inside_limits(-189, 473, 100, 0) and not inside_limits(200, 473, 100, 0)
 
 
 def test_suction_needs_the_lip_within_the_cup_room_on_a_flat_top():

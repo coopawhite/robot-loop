@@ -7,13 +7,13 @@ import numpy as np
 from robot_loop.adapters.isaac.kinematics import Arm, ik, tool_down
 
 LIMITS = {
-    "x": (-470, 140),
-    "y": (120, 760),
-    "h": (0, 250),
+    "x": (-505, 105),
+    "y": (185, 695),
+    "h": (0, 300),
     "angle": (-90, 90),
 }  # matches fake_robot.py
-PR21 = {"x": -175.0, "y": 300.0, "z": -300.0}  # cup pressed on a 30 mm block, WORLD mm
-PLATE_Z = -330.0
+PR21 = {"x": -189.485, "y": 473.568, "z": -325.0}  # cup tip on the sheet, WORLD mm
+PLATE_Z = -325.0
 PLUNGER_MM = 35.0
 LINE_STEP_MM = 2.0
 MAX_JOINT_JUMP = 0.2  # rad between neighbouring path points; more means the solver changed arm configuration

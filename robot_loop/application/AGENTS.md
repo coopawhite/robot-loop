@@ -5,6 +5,7 @@ The use cases: the loops that drive a body and publish what happened. They reach
 - `attempt.py` runs one attempt through any `Body`.
 - `batch.py` runs a batch of randomised attempts on the pretend or simulated arm.
 - `robot_run.py` runs a policy on an arm, attended or unattended.
+- `stack_run.py` runs stack and unstack runs, one attempt per block, and cycles of both.
 - `publish.py` sends a bundle to a sink, with its manifest last.
 
 ## Rules

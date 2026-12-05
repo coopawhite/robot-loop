@@ -1,4 +1,4 @@
-"""The policy file: a correction per block kind, applied before each pick."""
+"""The policy file: a pick correction per block kind, and a place correction per kind and level."""
 
 import json
 from dataclasses import dataclass, field
@@ -17,12 +17,16 @@ class Policy:
     def correction(self, block: Block) -> Correction:
         return self.corrections.get(block.kind, self.default)
 
+    def place(self, kind: str, level: int) -> Correction:
+        return self.corrections.get(f"{kind}@{level}", self.default)
+
 
 def to_json(policy: Policy) -> str:
     c = lambda k: {
         "dx": round(k.dx, 2),
         "dy": round(k.dy, 2),
         "angle": round(k.angle, 2),
+        "press": round(k.press, 2),
     }
     return (
         json.dumps(

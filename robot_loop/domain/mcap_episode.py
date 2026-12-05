@@ -19,9 +19,10 @@ SCHEMAS = {
         "type": "object",
         "properties": {
             "episode_id": STR, "batch_id": STR, "source": STR, "policy_version": {"type": "integer"},
+            "task": STR, "level": {"type": "integer"}, "stack_id": STR,
             "block": BLOCK,
-            "target": {"type": "object", "properties": {k: NUM for k in ("x", "y", "angle")}},
-            "correction": {"type": "object", "properties": {k: NUM for k in ("dx", "dy", "angle")}},
+            "target": {"type": "object", "properties": {k: NUM for k in ("x", "y", "angle", "surface")}},
+            "correction": {"type": "object", "properties": {k: NUM for k in ("dx", "dy", "angle", "press")}},
             "truth": {"type": ["object", "null"]},
         },
     },
@@ -142,6 +143,7 @@ def encode(ep: Episode, images: dict[str, bytes]) -> bytes:
     start, end = ns(ep.time), ns(ep.ended_at or ep.time)
     put(ch["/episode"], start, {
         "episode_id": ep.id, "batch_id": ep.batch_id, "source": ep.source, "policy_version": ep.policy_version,
+        "task": ep.task, "level": ep.level, "stack_id": ep.stack_id,
         "block": vars(ep.block), "target": vars(ep.target), "correction": vars(ep.correction), "truth": ep.truth,
     })
     pose_ch = joints_ch = encode_joints = None
@@ -169,6 +171,7 @@ def encode(ep: Episode, images: dict[str, bytes]) -> bytes:
         put(cameras[camera], t, {"timestamp": stamp(t), "frame_id": camera,
                                  "format": "jpeg", "data": base64.b64encode(body).decode()})
     w.add_metadata(name="robot-loop", data={"episode_id": ep.id, "batch_id": ep.batch_id, "source": ep.source,
-                                            "policy_version": str(ep.policy_version)})
+                                            "policy_version": str(ep.policy_version), "task": ep.task,
+                                            "level": str(ep.level), "stack_id": ep.stack_id})
     w.finish()
     return out.getvalue()

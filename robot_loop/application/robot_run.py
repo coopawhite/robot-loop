@@ -6,11 +6,11 @@
 import random
 from dataclasses import replace
 
-from robot_loop.application.attempt import attempt
+from robot_loop.application.attempt import attempt, moves_for
 from robot_loop.application.publish import publish_or_keep
 from robot_loop.domain.bundle import with_images
 from robot_loop.domain.model import CAUSES, OUTCOMES, Block, Correction, Episode, Target
-from robot_loop.domain.moves import explore, plan
+from robot_loop.domain.moves import explore
 from robot_loop.domain.policy import Policy
 
 CUPS = {0: "off", 1: "grip", 2: "let go"}
@@ -23,7 +23,7 @@ def planned(
     probe = random.Random()
     probe.setstate(rng.getstate())
     c = explore(policy.correction(block), explore_mm, probe)
-    return c, plan(block, target, c, policy.hover_mm)
+    return c, moves_for(policy, block, target, c, block.top, 0, [])
 
 
 def outside_limits(moves: list[tuple], limits) -> list[int]:
