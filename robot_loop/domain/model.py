@@ -44,6 +44,7 @@ class Block:
     y: float
     angle: float  # degrees about the vertical
     top: float  # mm above the plate
+    name: str = ""  # the block's name in blocks.json, which only the sim knows
 
 
 @dataclass(frozen=True)

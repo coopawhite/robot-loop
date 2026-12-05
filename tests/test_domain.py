@@ -14,7 +14,7 @@ from robot_loop.domain.learn import train
 from robot_loop.domain.model import Block, Correction, Episode, Target
 from robot_loop.domain.moves import CUP_LET_GO, plan
 from robot_loop.domain.policy import Policy, Slope, from_json, to_json
-from robot_loop.domain.tool import flange_for
+from robot_loop.domain.tool import CUP_OFFSET_SIGMA_MM, flange_for, real_cup, turned
 
 CUBE = Block("red", "cube", -200.0, 300.0, 0.0, 60.0)
 TARGET = Target(-200.0, 600.0)
@@ -40,9 +40,16 @@ def test_policy_file_round_trips():
     assert from_json(to_json(p)) == p
 
 
-def test_episode_row_round_trips():
-    ep = episode()
+@pytest.mark.parametrize("name", ["", "khaki_tall_2x4_2"])
+def test_episode_row_round_trips(name):
+    ep = replace(episode(), block=replace(CUBE, name=name))
     assert log.from_line(log.to_line(ep)) == ep
+
+
+def test_an_episode_row_from_before_block_names_reads_with_no_name():
+    line = json.loads(log.to_line(episode()))
+    del line["block"]["name"]
+    assert log.from_line(json.dumps(line)).block.name == ""
 
 
 def test_unknown_outcome_is_rejected():
@@ -133,7 +140,7 @@ def test_real_attempts_outweigh_simulated_ones(real, sim):
     assert train(eps, Policy(version=0)).correction(CUBE).dx == pytest.approx(10 * real / (real + 0.2 * sim))
 
 
-def sim_step(kind, x, y, outcome="not_lifted", correction=ZERO):
+def sim_step(kind, x, y, outcome="not_lifted", correction=ZERO, name=""):
     """A sim step on a kind seen 6, -3 mm off, with the scene as SimBody.truth records it: two khaki twins and a yellow brick."""
     scene = {
         "khaki_tall_2x4_1": (x, y) if kind == "khaki_tall_2x4" else (-150.0, 560.0),
@@ -144,21 +151,27 @@ def sim_step(kind, x, y, outcome="not_lifted", correction=ZERO):
         name: {"colour": "", "kind": name.rsplit("_", 1)[0], "x": bx, "y": by, "angle": 0.0, "top": 38.4}
         for name, (bx, by) in scene.items()
     }
-    return Episode("id", "sim", 0, "2026-12-05T00:00:00+00:00", Block("", kind, x + 6.0, y - 3.0, 0.0, 38.4), TARGET,
+    return Episode("id", "sim", 0, "2026-12-05T00:00:00+00:00", Block("", kind, x + 6.0, y - 3.0, 0.0, 38.4, name), TARGET,
                    correction, outcome, truth=truth)
 
 
 @pytest.mark.parametrize(
-    ("kind", "outcome", "correction", "want"),
+    ("kind", "outcome", "correction", "name", "want"),
     [
-        ("yellow_2x4", "not_lifted", ZERO, (-6.0, 3.0)),
-        ("khaki_tall_2x4", "not_lifted", ZERO, None),
-        ("khaki_tall_2x4", "placed", Correction(4.0, 1.0), (4.0, 1.0)),
+        ("yellow_2x4", "not_lifted", ZERO, "", (-6.0, 3.0)),
+        ("khaki_tall_2x4", "not_lifted", ZERO, "", None),
+        ("khaki_tall_2x4", "placed", Correction(4.0, 1.0), "", (4.0, 1.0)),
+        ("khaki_tall_2x4", "not_lifted", ZERO, "khaki_tall_2x4_1", (-6.0, 3.0)),
     ],
-    ids=["the only one of its kind", "a twin teaches nothing when it fails", "a twin teaches its correction when placed"],
+    ids=[
+        "the only one of its kind",
+        "an unnamed twin teaches nothing when it fails",
+        "an unnamed twin teaches its correction when placed",
+        "a named twin teaches from its own true pose",
+    ],
 )
-def test_learner_reads_the_picked_blocks_pose_from_a_sim_scene(kind, outcome, correction, want):
-    policy = train([sim_step(kind, x, y, outcome, correction) for x, y in GRID], Policy(version=0))
+def test_learner_reads_the_picked_blocks_pose_from_a_sim_scene(kind, outcome, correction, name, want):
+    policy = train([sim_step(kind, x, y, outcome, correction, name) for x, y in GRID], Policy(version=0))
     c = policy.correction(Block("", kind, -200.0, 300.0, 0.0, 38.4))
     assert (kind in policy.corrections) == (want is not None)
     if want is not None:
@@ -397,6 +410,121 @@ def test_lift_puts_a_point_seen_on_the_plate_back_at_its_height(height):
     s = (eye[2] - plate_z) / (eye[2] - plate_z - height)
     seen = (eye[0] + (top[0] - eye[0]) * s, eye[1] + (top[1] - eye[1]) * s)
     assert math.dist(camera.lift(seen, eye, plate_z, height), top) < 1e-9
+
+
+CAMS = [
+    camera.c920("cam_a", 1, camera.Pose((44.4, 726.9, 458.1), (-67.5, 304.8, -325.0), 2.82)),
+    camera.c920("cam_b", 2, camera.Pose((-421.7, 720.0, 472.5), (-212.3, 330.7, -325.0), -0.04)),
+]
+MARKS = [(float(x), float(y)) for x in range(-390, 30, 60) for y in range(300, 600, 40)]
+FAR = (1000.0, 1000.0, 1000.0)
+BRICKS = [(-300.0, 330.0, 38.4), (-60.0, 520.0, 76.8), (-190.0, 440.0, 230.4)]
+
+
+def seen_error(sight, x, y, top, cup=FAR):
+    sx, sy = camera.see(sight, x, y, top, cup, random.Random(0))
+    return sx - x, sy - y
+
+
+@pytest.mark.parametrize("k1", [-0.1, 0.0, 0.1])
+def test_projection_puts_the_aim_point_at_the_image_centre_and_bends_the_rest_by_k1(k1):
+    c = replace(CAMS[0], intrinsics=replace(CAMS[0].intrinsics, distortion=(k1, 0, 0, 0, 0)))
+    i = c.intrinsics
+    assert camera.project(c, c.pose.look_at) == pytest.approx((i.cx, i.cy))
+    corner = (-300.0, 330.0, -325.0)
+    bent, straight = camera.project(c, corner), camera.project(CAMS[0], corner)
+    out = math.dist(bent, (i.cx, i.cy)) - math.dist(straight, (i.cx, i.cy))
+    assert (out > 1.0, out < -1.0) == (k1 > 0, k1 < 0)
+
+
+@pytest.mark.parametrize(
+    "h", [((1.0, 0.0, 5.0), (0.0, 1.0, -3.0), (0.0, 0.0, 1.0)), ((0.3, -0.1, -250.0), (0.05, -0.4, 600.0), (1e-5, 2e-4, 1.0))]
+)
+def test_a_homography_is_recovered_from_its_point_pairs(h):
+    pts = [(float(u), float(v)) for u in range(0, 1920, 320) for v in range(0, 1080, 270)]
+    fitted = camera.homography([(p, camera.apply(h, p)) for p in pts])
+    assert math.dist(camera.apply(fitted, (777.0, 333.0)), camera.apply(h, (777.0, 333.0))) < 1e-6
+
+
+@pytest.mark.parametrize("brick", BRICKS)
+def test_cameras_as_calibrated_see_each_brick_where_its_top_is(brick):
+    assert math.hypot(*seen_error(camera.calibrated(CAMS, MARKS, -325.0), *brick)) < 1e-6
+
+
+@pytest.mark.parametrize("top", [0.0, 38.4, 230.4])
+def test_a_camera_off_its_file_pose_sees_a_brick_off_by_the_shift_scaled_by_its_top(top):
+    shift = (6.0, -4.0, 0.0)
+    pose = CAMS[0].pose
+    real = replace(CAMS[0], pose=replace(
+        pose,
+        position=tuple(p + d for p, d in zip(pose.position, shift)),
+        look_at=tuple(p + d for p, d in zip(pose.look_at, shift)),
+    ))
+    sight = camera.calibrated([real], MARKS, -325.0)
+    sight = replace(sight, cameras=(replace(sight.cameras[0], eye=pose.position),))
+    scale = top / (CAMS[0].pose.position[2] + 325.0)
+    assert seen_error(sight, -200.0, 420.0, top) == pytest.approx((-shift[0] * scale, -shift[1] * scale), abs=1e-6)
+@pytest.mark.parametrize(
+    ("shift", "turn", "scale"), [((8.0, -5.0), 0.0, 1.0), ((0.0, 0.0), 0.2, 1.0), ((0.0, 0.0), 0.0, 0.994)]
+)
+@pytest.mark.parametrize("brick", BRICKS)
+def test_a_misregistered_sheet_moves_each_brick_by_its_shift_turn_and_scale(shift, turn, scale, brick):
+    sight = replace(camera.calibrated(CAMS, MARKS, -325.0), shift=shift, turn_deg=turn, scale=scale)
+    (cx, cy), (x, y, _), a = sight.centre, brick, math.radians(turn)
+    want = (
+        cx + scale * (math.cos(a) * (x - cx) - math.sin(a) * (y - cy)) + shift[0] - x,
+        cy + scale * (math.sin(a) * (x - cx) + math.cos(a) * (y - cy)) + shift[1] - y,
+    )
+    assert seen_error(sight, *brick) == pytest.approx(want, abs=1e-6)
+
+
+@pytest.mark.parametrize(("biases", "want"), [(((3.0, 1.0), (3.0, 1.0)), (3.0, 1.0)), (((3.0, 1.0), (-3.0, -1.0)), (0.0, 0.0))])
+def test_the_two_cameras_are_averaged(biases, want):
+    sight = camera.calibrated(CAMS, MARKS, -325.0)
+    sight = replace(sight, cameras=tuple(replace(c, bias=b) for c, b in zip(sight.cameras, biases)))
+    assert seen_error(sight, -190.0, 440.0, 38.4) == pytest.approx(want, abs=1e-6)
+
+
+TOP = (-190.0, 440.0, -325.0 + 38.4)
+EYE = CAMS[0].pose.position
+
+
+@pytest.mark.parametrize(
+    ("cup", "want"),
+    [
+        (tuple((e + t) / 2 for e, t in zip(EYE, TOP)), 20.0),
+        ((TOP[0], TOP[1], TOP[2] + 100.0), 0.0),
+        ((120.0, 440.0, -25.0), 0.0),
+    ],
+    ids=["cup between the camera and the brick", "cup at carry height straight above the brick", "cup parked"],
+)
+def test_a_brick_is_seen_far_off_only_when_the_cup_blocks_the_cameras_view(cup, want):
+    sight = replace(camera.calibrated(CAMS[:1], MARKS, -325.0), outlier_p=1.0, outlier_mm=(20.0, 20.0))
+    assert math.hypot(*seen_error(sight, *TOP[:2], 38.4, cup)) == pytest.approx(want, abs=1e-6)
+
+
+NOISE = json.loads((Path(__file__).parents[1] / "vendor/lr_mate_starter/event_2026-12-05/cell/noise_model.json").read_text())
+
+
+@pytest.mark.parametrize(("a", "b", "same"), [(3, 3, True), (3, 4, False)])
+def test_one_seed_draws_one_sight(a, b, same):
+    draw = lambda seed: camera.draw(random.Random(seed), CAMS, MARKS, -325.0, NOISE)
+    assert (draw(a) == draw(b)) == same
+
+
+@pytest.mark.parametrize("angle", [-90.0, -21.0, 0.0, 45.0, 90.0])
+def test_a_flange_aimed_for_the_measured_cup_puts_that_cup_on_the_target(angle):
+    cup = (0.53, -4.47)
+    fx, fy = flange_for(-200.0, 400.0, angle, cup)
+    cx, cy = turned(cup, angle)
+    assert (fx + cx, fy + cy) == pytest.approx((-200.0, 400.0))
+
+
+def test_the_real_cup_sits_within_the_measured_offsets_uncertainty():
+    measured = (0.53, -4.47)
+    errors = [r - m for seed in range(400) for r, m in zip(real_cup(random.Random(seed), measured), measured)]
+    assert abs(fmean(errors)) < 0.1
+    assert math.sqrt(fmean(e * e for e in errors)) == pytest.approx(CUP_OFFSET_SIGMA_MM, rel=0.15)
 
 
 @pytest.mark.parametrize(("surface", "let_go"), [(0.0, 36.4), (153.6, 190.0 + 6.8 + 1.0)])

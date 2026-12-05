@@ -212,10 +212,43 @@ def test_a_sim_attempt_publishes_both_cameras_calibration_and_frames():
     assert {"/camera/cam_a/calibration", "/camera/cam_b/calibration", "/tf"} <= set(topics(mcap))
 
 
-def test_sim_camera_error_is_as_large_as_the_measured_marker_to_cup_bias():
+def test_a_sim_batch_registers_the_sheet_off_by_the_noise_models_residual():
     import random
 
-    from robot_loop.adapters.isaac.body import camera_error
+    from robot_loop.adapters.isaac.body import sight
+    from robot_loop.domain import camera
 
-    sizes = [math.hypot(*camera_error(random.Random(seed))) for seed in range(200)]
-    assert 7.6 <= min(sizes) and max(sizes) <= 12.2 and max(sizes) - min(sizes) > 3
+    setups = {c: camera.from_dict(json.loads((ROOT / f"calibration/cameras/{c}.json").read_text())) for c in ("cam_a", "cam_b")}
+    shifts = [v for seed in range(200) for v in sight(setups, random.Random(seed)).shift]
+    assert math.sqrt(sum(v * v for v in shifts) / len(shifts)) == pytest.approx(1.3, abs=0.2)
+
+
+def test_by_default_the_sim_sees_bricks_exactly_as_main_did_and_names_them():
+    import random
+    from dataclasses import replace
+
+    from robot_loop.adapters.isaac.body import SimBody
+    from robot_loop.domain.model import Block
+    from robot_loop.domain.stack import ON_SPOT_MM
+
+    bricks = {
+        "khaki_tall_2x4_1": Block("khaki", "khaki_tall_2x4", -325.0, 333.0, 0.0, 76.8),
+        "khaki_tall_2x4_2": Block("khaki", "khaki_tall_2x4", -325.4, 333.2, 0.5, 153.6),
+        "yellow_2x4_1": Block("yellow", "yellow_2x4", -54.0, 333.0, 90.0, 38.4),
+        "yellow_2x4_2": Block("yellow", "yellow_2x4", -120.0, 480.0, -30.0, 38.4),
+    }
+    body = SimBody.__new__(SimBody)
+    body.truth_of = bricks.__getitem__
+    body.on_table, body.held, body.lip = tuple(sorted(bricks)), None, np.array([-325.0, 333.0, -100.0])
+    body.camera_error, body.noise_mm, body.sight, body.rng = (5.32, 7.41), 1.5, None, random.Random(7)
+
+    rng = random.Random(7)  # SimBody.look on main, before the camera model
+    ex, ey = body.camera_error
+    want = [
+        replace(b, x=round(b.x + ex + rng.gauss(0, 1.5), 2), y=round(b.y + ey + rng.gauss(0, 1.5), 2))
+        for n, b in bricks.items()
+        if not any(o.top > b.top and math.dist((o.x, o.y), (b.x, b.y)) <= ON_SPOT_MM for m, o in bricks.items() if m != n)
+    ]
+    got = body.look()
+    assert [replace(b, name="") for b in got] == want
+    assert [b.name for b in got] == ["khaki_tall_2x4_2", "yellow_2x4_1", "yellow_2x4_2"]

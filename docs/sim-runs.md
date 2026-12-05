@@ -29,3 +29,4 @@ One row per `lrmate_batch` stack run on Antioch, in the order the runs started. 
 - #72 (02:24) runs a sitting's sim runs on one warm session.
 - #22 renames the 2x4 brick `yellow_2x4`. eb372's rows name it `off_white_2x4`.
 - #84 (e9f2d4b, 03:02) moves the sheet, the cameras and the URDF's sheet and camera joints by (+11.28, -2.82) mm, so `sheet_to_world` is x 32.26, y 585.33. The stack spot and the free spots don't move, and the sim's camera error comes from the seed, so runs before and after it compare directly.
+- #107 adds `camera_model=calibrated`, which sees bricks through cameras, a sheet registration and a cup drawn per batch after #84 and #106. The default, `constant`, is unchanged, so seed 7 still draws the (5.32, 7.41) mm camera error and the runs above compare with later default runs. Calibrated runs start their own chain from v0 and don't compare with these.

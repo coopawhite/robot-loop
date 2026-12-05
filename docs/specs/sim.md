@@ -44,7 +44,18 @@ Until the suction test in #21 is recorded, these are defaults, not measurements:
 
 ## 4. `lrmate_batch`
 
-Runs a batch through the simulated body and uploads every step's bundle and the episode rows as the run's artifact. The body hides a camera error from the cameras: a random direction, with a size between the smallest and largest marker-to-cup bias in `cell/noise_model.json` (7.7 to 12.2 mm), plus that file's per-camera noise on each look.
+Runs a batch through the simulated body and uploads every step's bundle and the episode rows as the run's artifact. `camera_model` picks how the cameras see. `look` names each brick from `blocks.json` either way, so the learner reads each twin's own true pose.
+
+With `camera_model=constant`, the default, the body hides a camera error from the cameras: a random direction, with a size between the smallest and largest marker-to-cup bias in `cell/noise_model.json` (7.7 to 12.2 mm), plus that file's per-camera noise on each look. The cup sits on the flange, and `move` sends the target itself.
+
+With `camera_model=calibrated`, the seed draws the batch's sight, `robot_loop.domain.camera.draw`, once, so one batch looks like one calibration. `look` puts each brick's top through it, by the same route as the real vision:
+
+- Each camera really sits off its file in `calibration/cameras/` by the extrinsic noise in `cell/noise_model.json` (5 mm, 0.3 degrees) and has its own lens (fx 1330 to 1470 px, centre within 20 px, k1 within ±0.1).
+- Its homography from pixels to the plate is fitted to the sheet markers' corners as it really sees them, with 0.7 px of corner noise. The top's pixel goes through it onto the plate and is lifted to the top's height from where the camera's file puts the lens, as `lift` does on the arm.
+- The sheet is registered off by what is left after #84's correction, from `sheet2robot` in the noise model: shifted by 1.3 mm in each of x and y (one sigma), turned by 0.2 degrees (one sigma) and scaled by 0.994 to 1.002 about its centre.
+- Each camera has its own bias of 0 to 3 mm, and noise of 1.5 mm on each look. When the cup's lip lies within its 21 mm radius of the line from a camera to the brick's top, that camera sees the brick 15 to 40 mm off half the time. A cup at carry height straight above a brick stays out of the line. The two cameras are averaged.
+- The error comes out at about 2 mm (median; 4 mm at the 90th percentile), like the 0.7 to 2.4 mm residuals #84 left on the arm. Within a batch it changes by 1 to 3 mm with where the brick is and its top, and the cameras disagree by about 2 mm.
+- The sim's cup sits off the flange axis like the arm's. `move` aims the flange with `flange_for` and `cup_offset_mm` from `calibration/robot.json`, as the real body does, and checks the limit box on that flange. The seed draws where the cup really sits: the measured offset plus 0.5 mm per axis (one sigma), how closely the fits on #58 agree. So the cup lands within about 0.5 to 1 mm of its target, off in a direction that turns with the wrist.
 
 - With `task=place`, it runs N single-brick attempts, each with a random brick, pose, lighting and camera offset, all kept on the sheet.
 - With `task=stack`, it runs N cycles of a stack run followed by an unstack run through `run_cycles`, from the bricks standing on the free spots in `calibration/robot.json`, around its stack spot. It scatters the bricks and varies the lighting and camera offset at the start and whenever a run stops early. It reports the stack rate and the steps placed at each level.

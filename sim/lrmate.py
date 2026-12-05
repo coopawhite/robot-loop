@@ -300,6 +300,10 @@ def lrmate_batch(
         5.0, ge=0.5, le=10.0, description="Move speed as a multiple of 100 mm/s"
     ),
     policy: str = "",
+    camera_model: str = antioch.param(
+        "constant",
+        description="constant: a hidden camera error and noise; calibrated: cameras, sheet and cup drawn within noise_model.json",
+    ),
 ) -> None:
     """A batch of single-brick attempts (task place), or of stack runs each followed by an unstack run (task stack)."""
     import random
@@ -319,6 +323,8 @@ def lrmate_batch(
 
     if task not in ("place", "stack"):
         raise ValueError(f"task must be place or stack, not {task!r}")
+    if camera_model not in ("constant", "calibrated"):
+        raise ValueError(f"camera_model must be constant or calibrated, not {camera_model!r}")
     out = Path("outputs/batch") / run.scenario_run_id
     body = build(out / "shots", speed=speed, seed=seed + 1)
     rng = random.Random(seed)
@@ -330,6 +336,8 @@ def lrmate_batch(
         except FileNotFoundError:
             policy = Policy(version=0)
     body.camera_error = camera_error(rng)
+    if camera_model == "calibrated":
+        body.calibrate(rng)
     rows = out / "runs" / "sim" / f"{run.scenario_run_id}.jsonl"
     sink = local.Folder(out / "telemetry")
     batch_id = f"sim-{run.scenario_run_id}"
@@ -370,6 +378,7 @@ def lrmate_batch(
         "steps": len(episodes),
         "policy_version": policy.version,
         "camera_error_mm": list(body.camera_error),
+        "camera_model": camera_model,
         "outcomes": dict(outcomes),
         "success_rate": outcomes["placed"] / max(1, len(episodes)),
         "seconds_per_step": wall / max(1, len(episodes)),
