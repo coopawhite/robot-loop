@@ -1,13 +1,46 @@
 {
   "health": "ok",
-  "last_attempt": "2026-12-05T03:58:58Z",
-  "last_success": "2026-12-05T03:59:12Z",
+  "last_attempt": "2026-12-05T03:59:21Z",
+  "last_success": "2026-12-05T03:59:34Z",
   "error": null,
   "data": {
     "repo": "coopawhite/robot-loop",
-    "main_sha": "f3c7ce5d56f33006e416dc333887479fe54b325b",
-    "collected_at": "2026-12-05T03:59:12Z",
+    "main_sha": "c9950c16b2048515cc0dc9ed232f5ff7b97f6e9f",
+    "collected_at": "2026-12-05T03:59:34Z",
     "issues": [
+      {
+        "number": 83,
+        "title": "Arm: first attended stack with policy v0",
+        "kind": "Issue",
+        "url": "https://github.com/coopawhite/robot-loop/issues/83",
+        "author": "coopawhite",
+        "assignees": [
+          "apilley1"
+        ],
+        "labels": [
+          "stream:arm"
+        ],
+        "state": "open",
+        "created_at": "2026-12-05T02:38:38Z",
+        "updated_at": "2026-12-05T03:58:53Z",
+        "closed_at": null,
+        "merged_at": null,
+        "summary": "@apilley1 This is the first attended stack on the real arm, with policy v0. It builds the tower at the stack spot: the two khaki tall bricks first, then the two yellow bricks. Your Claude runs it with the `arm-manual-test` skill, which asks before every move. ## When to start Start only after the collision guard from #73 is merged to main and Alastair is happy with it. Until then, the steps below that don't move the …",
+        "references": [
+          37,
+          73
+        ],
+        "requested_mentions": [
+          "apilley1"
+        ],
+        "inferred_owners": [
+          {
+            "login": "Hommus",
+            "basis": "Author of referencing open PR #140",
+            "url": "https://github.com/coopawhite/robot-loop/pull/140"
+          }
+        ]
+      },
       {
         "number": 43,
         "title": "Sim stack batches to v1",
@@ -90,39 +123,6 @@
           "micahvdk"
         ],
         "inferred_owners": []
-      },
-      {
-        "number": 83,
-        "title": "Arm: first attended stack with policy v0",
-        "kind": "Issue",
-        "url": "https://github.com/coopawhite/robot-loop/issues/83",
-        "author": "coopawhite",
-        "assignees": [
-          "apilley1"
-        ],
-        "labels": [
-          "stream:arm"
-        ],
-        "state": "open",
-        "created_at": "2026-12-05T02:38:38Z",
-        "updated_at": "2026-12-05T03:58:53Z",
-        "closed_at": null,
-        "merged_at": null,
-        "summary": "@apilley1 This is the first attended stack on the real arm, with policy v0. It builds the tower at the stack spot: the two khaki tall bricks first, then the two yellow bricks. Your Claude runs it with the `arm-manual-test` skill, which asks before every move. ## When to start Start only after the collision guard from #73 is merged to main and Alastair is happy with it. Until then, the steps below that don't move the …",
-        "references": [
-          37,
-          73
-        ],
-        "requested_mentions": [
-          "apilley1"
-        ],
-        "inferred_owners": [
-          {
-            "login": "Hommus",
-            "basis": "Author of referencing open PR #140",
-            "url": "https://github.com/coopawhite/robot-loop/pull/140"
-          }
-        ]
       },
       {
         "number": 73,
@@ -687,7 +687,7 @@
         ],
         "files_complete": true,
         "mergeability": "mergeable",
-        "mergeable_state": "unstable",
+        "mergeable_state": "clean",
         "draft": false,
         "head": "feat/real-attempts-in",
         "base": "main",
@@ -1355,8 +1355,8 @@
           "tests/test_stack.py"
         ],
         "files_complete": true,
-        "mergeability": "conflicting",
-        "mergeable_state": "dirty",
+        "mergeability": "unknown",
+        "mergeable_state": "unknown",
         "draft": true,
         "head": "fix/stack-aim-park",
         "base": "main",
@@ -1415,8 +1415,8 @@
           "tests/test_stack.py"
         ],
         "files_complete": true,
-        "mergeability": "conflicting",
-        "mergeable_state": "dirty",
+        "mergeability": "unknown",
+        "mergeable_state": "unknown",
         "draft": true,
         "head": "feat/camera-correction-loop",
         "base": "main",
@@ -1452,8 +1452,8 @@
           "vendor/lr_mate_starter/python/robot_client.py"
         ],
         "files_complete": true,
-        "mergeability": "conflicting",
-        "mergeable_state": "dirty",
+        "mergeability": "unknown",
+        "mergeable_state": "unknown",
         "draft": true,
         "head": "fix/read-back-target-registers",
         "base": "main",
@@ -6255,20 +6255,20 @@
     "dependencies": [
       {
         "kind": "Reported dependency / integration note",
-        "summary": "- #28 makes the correction depend on where the block is. Should v1 come from the current learner, or should we wait for #28? I'd train v1 with the current learner now and compare #28 against it in a second batch.",
-        "url": "https://github.com/coopawhite/robot-loop/issues/43",
-        "source": "#43 description",
-        "references": [
-          28
-        ]
-      },
-      {
-        "kind": "Reported dependency / integration note",
         "summary": "Start only after the collision guard from #73 is merged to main and Alastair is happy with it. Until then, the steps below that don't move the arm can still be done.",
         "url": "https://github.com/coopawhite/robot-loop/issues/83",
         "source": "#83 description",
         "references": [
           73
+        ]
+      },
+      {
+        "kind": "Reported dependency / integration note",
+        "summary": "- #28 makes the correction depend on where the block is. Should v1 come from the current learner, or should we wait for #28? I'd train v1 with the current learner now and compare #28 against it in a second batch.",
+        "url": "https://github.com/coopawhite/robot-loop/issues/43",
+        "source": "#43 description",
+        "references": [
+          28
         ]
       },
       {
