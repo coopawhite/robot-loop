@@ -104,3 +104,5 @@ Whoever holds a free Antioch login runs these from the repo root, on one warm se
    ```
 
 5. Open a pull request with `policies/v1.pt` and `policies/v1.json`. Put the run ids, the training curve and both versions' stack rates in its description.
+
+Only the sim stream trains policies, and a policy runs on Antioch or the arm only once its pull request has merged, so each version number names one file.
