@@ -181,6 +181,18 @@ footer p{max-width:none}
 </section>
 
 <section class="band">
+<div class="wrap">
+<h2>The real arm now runs continuously</h2>
+<ul class="lessons">
+<li><b>Stack, unstack, repeat</b>The arm builds the tower, takes it apart onto the free spots and starts again, with no one at the keyboard. Every attempt goes to R2 and the next version trains on it.</li>
+<li><b>Vision failures keep the run going</b>When the cameras miss a brick, the run plans from the cell it remembers. A brick that only one camera sees still counts, and a step whose cameras drop out is kept out of training instead of ending the run.</li>
+<li><b>Recovers from lost handshakes</b>When a move's confirmation goes missing, the run checks the arm's pose and the controller's program line, and carries on if the move really finished.</li>
+<li class="safe"><b>Every stop is logged</b>Each stop and its reason goes to a log, and every refused move records who refused it, so the next fix comes from the data.</li>
+</ul>
+</div>
+</section>
+
+<section class="band">
 <div class="wrap renders">
 <figure>
 <img src="media/antioch-tower.gif" width="640" height="360" alt="Antioch render from camera A: the arm places two khaki tall bricks and two yellow bricks one by one into a tower on the sheet.">
