@@ -121,7 +121,7 @@ def test_sync_uploads_each_bundle_with_its_manifest_last(tmp_path):
             tar.addfile(info, io.BytesIO(body))
     folder = extract(archive, tmp_path / "unpacked")
     sink = Sink()
-    assert upload(folder / "telemetry", sink) == 1
+    assert upload(folder / "telemetry", sink) == (1, 0)
     assert sink.keys[-1] == "raw/sim/2026-12-04/a/manifest.json"
     assert len(sink.keys) == 3
     assert [p.name for p in keep_rows(folder, tmp_path / "runs")] == ["run1.jsonl"]

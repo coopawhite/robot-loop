@@ -1,6 +1,6 @@
 # Telemetry pipeline
 
-Every finished attempt is published as a bundle in R2, and Cloudflare turns it into tables and an AI review. When `ALLOY_API_KEY` is set, the same attempt's recording is also pushed to Alloy Storage. Each sink receives the whole bundle on its own, and the attempt is saved locally when any remote sink fails. The domain only calls `publish_telemetry`; everything after the upload runs in Cloudflare and Alloy.
+Every finished attempt is published as a bundle in R2, and Cloudflare turns it into tables and an AI review. When `ALLOY_API_KEY` is set, the same attempt's recording is also pushed to Alloy Storage. R2 is the source of truth and receives each bundle first. If R2 fails, the attempt is saved locally. A failure from Alloy is logged with the sink's name and never raised, so Alloy cannot block R2, the backfill or an attempt. The domain only calls `publish_telemetry`; everything after the upload runs in Cloudflare and Alloy.
 
 ```text
 body finishes an attempt
@@ -14,7 +14,9 @@ body finishes an attempt
   -> agents and the trainer query with Basin SQL
 ```
 
-Alloy receives `episode.mcap` and `metadata.json` (the episode row) at path `robot-loop/<episode_id>`, under `uploads/sdk-uploads/`, through the Storage SDK. Pictures stay in R2. [query.md](query.md) covers both readers.
+Alloy receives `episode.mcap` and `metadata.json` (the episode row) at path `robot-loop/<episode_id>`, under `uploads/sdk-uploads/`, through the Storage SDK. Pictures reach Alloy inside the mcap and are not uploaded on their own. SDK and S3 calls time out after 10 s and make at most 2 attempts. A path that holds `metadata.json` but no `episode.mcap` gets only the missing recording, and a conflict on a complete recording counts as done.
+
+On the real arm, `run_robot` writes R2 inline and pushes each bundle to Alloy on a background thread, so an attempt never waits on Alloy. Its queue holds at most 8 recordings and logs each episode id it drops. `run_robot` closes the thread before the cameras, waits at most 30 s, and logs the episode ids still unsent. Pictures are never queued. [query.md](query.md) covers both readers.
 
 ## The bundle
 
@@ -59,7 +61,7 @@ The Worker sends a failed attempt's prompt and its after picture to the vision m
 ## Operating it
 
 - `scripts/cloudflare/setup.sh all` builds everything in the signed-in Wrangler account. `scripts/cloudflare/setup.sh sinks` recreates the sinks and pipelines, which pipeline SQL and catalog tokens require because neither can be changed in place.
-- `uv run python -m robot_loop.cmd.upload_bundles FOLDER` uploads bundles saved locally while the network was down.
+- `uv run python -m robot_loop.cmd.upload_bundles FOLDER` uploads bundles saved locally while the network was down. It and `sync_sim` carry on past a failed bundle, print how many failed, and exit 1 when any did.
 - `uv run python -m robot_loop.cmd.replay_raw` sends every raw bundle through the pipeline again, by rewriting each manifest in place. R2 `raw/` is the source of truth, so the tables can always be rebuilt from it.
 - `pnpm --dir pipeline exec wrangler tail robot-loop-pipeline` shows the Worker processing each batch.
 

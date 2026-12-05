@@ -1,11 +1,15 @@
-"""Pushes one attempt's recording, or one session's, into Alloy Storage.
+"""Pushes one attempt's recording into Alloy Storage.
 
 Alloy accepts an MCAP and a JSON sidecar whose name contains "metadata". Pictures stay in R2.
 """
 
 import os
 import tempfile
+from functools import cache
 from pathlib import Path
+
+TIMEOUT = 10
+METADATA = "metadata.json"
 
 
 def alloy_bundle(files: dict[str, bytes], manifest_key: str) -> dict[str, bytes] | None:
@@ -48,6 +52,7 @@ def upload_recording(files: dict[str, bytes], name: str) -> None:
     """Uploads an MCAP and its metadata.json to robot-loop/<name>; a complete earlier upload counts as done."""
     from alloy import storage
 
+    _limit_s3()
     with tempfile.TemporaryDirectory() as folder:
         root = Path(folder)
         for file, body in files.items():
@@ -57,21 +62,59 @@ def upload_recording(files: dict[str, bytes], name: str) -> None:
         base_url = os.environ.get("ALLOY_DATA_URL") or "https://data.usealloy.ai"
         try:
             storage.upload_folder(
-                str(root), path=path, base_url=base_url, overwrite=False
+                str(root),
+                path=path,
+                base_url=base_url,
+                overwrite=False,
+                timeout=TIMEOUT,
             )
         except storage.AlloyStorageConflictError:
-            if not _stored(storage, path, base_url, set(files)):
+            stored = _stored(storage, path, base_url)
+            recording = next(f for f in files if f != METADATA)
+            if recording in stored:
+                return
+            if METADATA not in stored:
                 raise
+            # alloy-sdk uploads metadata.json first, so a failed upload leaves it without the recording.
+            storage.upload_file(
+                str(root / recording),
+                path=path,
+                base_url=base_url,
+                overwrite=False,
+                timeout=TIMEOUT,
+            )
 
 
-def _stored(storage, path: str, base_url: str, names: set[str]) -> bool:
-    """Whether this path already holds every named file."""
+def _stored(storage, path: str, base_url: str) -> set[str]:
+    """The file names this path already holds."""
     found, token = set(), None
     while True:
         page = storage.list_files(
-            path=path, base_url=base_url, recursive=True, continuation_token=token
+            path=path,
+            base_url=base_url,
+            recursive=True,
+            continuation_token=token,
+            timeout=TIMEOUT,
         )
         found.update(Path(item.key).name for item in page)
         token = page.next_token
         if not token:
-            return names <= found
+            return found
+
+
+@cache
+def _limit_s3() -> None:
+    """Gives the SDK's S3 clients the same timeout and at most two attempts."""
+    import boto3
+    from botocore.config import Config
+    from botocore.session import get_session
+
+    session = get_session()
+    session.set_default_client_config(
+        Config(
+            connect_timeout=TIMEOUT,
+            read_timeout=TIMEOUT,
+            retries={"mode": "standard", "total_max_attempts": 2},
+        )
+    )
+    boto3.setup_default_session(botocore_session=session)

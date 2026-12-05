@@ -70,8 +70,8 @@ def r2():
     return R2()
 
 
-def remote():
-    """R2, and Alloy Storage when ALLOY_API_KEY is set."""
+def remote(later=None):
+    """R2, and Alloy Storage when ALLOY_API_KEY is set, uploading through later when it is given."""
     from robot_loop.application.publish import Fanout
 
     load_env()
@@ -79,7 +79,7 @@ def remote():
     if os.environ.get("ALLOY_API_KEY"):
         from robot_loop.adapters.alloy import Alloy
 
-        sinks.append(Alloy())
+        sinks.append(Alloy(later))
     return sinks[0] if len(sinks) == 1 else Fanout(sinks)
 
 
