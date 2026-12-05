@@ -616,6 +616,26 @@ def test_an_attended_stack_run_asks_before_each_step_and_builds_the_tower(contro
     assert len(list(tmp_path.rglob("manifest.json"))) == 4
 
 
+def test_an_attended_stack_run_looks_once_at_the_cell_and_once_after_each_step(controller, tmp_path):
+    arm = FakeArm(controller)
+    arm.scatter(CAL.targets, random.Random(2))
+    looks = []
+
+    class Counting:
+        def __getattr__(self, name):
+            return getattr(arm, name)
+
+        def look(self):
+            looks.append(len(arm.sent))
+            return arm.look()
+
+    done = robot_run.run_stack(
+        Counting(), Policy(version=0), tower(), "stack", (), 0.0, "fake", random.Random(1), lambda ep: None, None,
+        Folder(tmp_path), ask=lambda p: "yes" if "yes" in p else "", say=lambda s: None,
+    )
+    assert len(done) == 4 and looks == [0, *(sum(len(ep.moves) for ep in done[: i + 1]) for i in range(4))]
+
+
 def test_a_stack_step_outside_the_box_stops_the_run_before_the_arm_moves(controller, tmp_path):
     from robot_loop.adapters.robot.calibration import Limits
 

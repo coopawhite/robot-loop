@@ -312,7 +312,8 @@ def run_stack(
     """One attended stack or unstack run: the operator approves each step's moves and confirms each outcome."""
     in_box = outside_box(body.limits, say)
 
-    if not cell_ready(body, tower, task, ask, say, auto=False):
+    seen = cell_ready(body, tower, task, ask, say, auto=False)
+    if seen is None:
         return []
 
     def check(step, correction, moves) -> str:
@@ -330,7 +331,7 @@ def run_stack(
 
     steps, placed, why = stack_run(
         body, policy, tower, task, placed, source, publish, rng, explore_mm, batch_id, say,
-        check=check, label=operator_label(ask, say), reseats=RESEATS,
+        check=check, label=operator_label(ask, say), reseats=RESEATS, seen=seen,
     )
     say(f"\n{task.capitalize()} run {'finished' if not why else 'stopped: ' + why}, tower {list(placed)}.")
     return steps
@@ -343,7 +344,8 @@ def run_stack_auto(
     """Unattended cycles of a stack run and an unstack run, pausing for the operator to scatter the blocks when a run stops."""
     if ask("Stand the blocks on the free spots with the arm clear, then press Enter to start, or q: ").strip().lower() == "q":
         return []
-    if not cell_ready(body, tower, "stack", ask, say, auto=True):
+    seen = cell_ready(body, tower, "stack", ask, say, auto=True)
+    if seen is None:
         return []
 
     def publish(t):
@@ -360,5 +362,6 @@ def run_stack_auto(
 
     return run_cycles(
         body, policy, tower, cycles, source, publish, rng, reset, explore_mm, batch_id, say,
-        check=check, label=lambda ep: replace(ep, cause=cause_for(ep.moves) or ep.cause), stopped=stopped, reseats=RESEATS,
+        check=check, label=lambda ep: replace(ep, cause=cause_for(ep.moves) or ep.cause), stopped=stopped,
+        reseats=RESEATS, seen=seen,
     )

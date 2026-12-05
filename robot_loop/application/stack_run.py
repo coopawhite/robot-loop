@@ -13,7 +13,7 @@ from robot_loop.application.attempt import (
 )
 from robot_loop.domain import stack
 from robot_loop.domain.bundle import Telemetry, with_images
-from robot_loop.domain.model import Correction, Episode
+from robot_loop.domain.model import Block, Correction, Episode
 from robot_loop.domain.policy import Policy
 from robot_loop.ports import Body
 
@@ -36,17 +36,20 @@ def stack_run(
     cancelled=lambda: None,
     truth=lambda: None,
     reseats: int = 0,
+    seen: list[Block] | None = None,
 ) -> tuple[list[Episode], tuple[str, ...], str]:
     """Runs one stack or unstack run from `placed`: its steps, the tower's kinds after it, and why it stopped early or ''.
 
     `check(step, correction, moves)` answers why the planned step must not move, or ''; `label(ep)` gives the episode
     as published; `cancelled()` raises to end the run before a step; `truth()` gives the true scene recorded with each step.
     With `reseats` above 0, a step onto a brick that the cup let go off its studs is not_seated, and a not_seated step
-    is picked up and set down on the brick under it, as seen before the step, up to `reseats` more times."""
+    is picked up and set down on the brick under it, as seen before the step, up to `reseats` more times.
+    `seen` is what the cameras saw since the arm last moved; a step that moved looks again, and the next step plans from it."""
     stack_id, steps, failures = uuid.uuid4().hex, [], 0
     while not stack.done(task, placed, tower.order):
         cancelled()
-        seen = body.look()
+        if seen is None:
+            seen = body.look()
         if task == "stack":
             step = stack.next_step(seen, placed, tower.order, tower.spot, tower.kinds)
         else:
@@ -80,6 +83,7 @@ def stack_run(
             publish(with_images(ep, body.images(), body.camera_setups()))
             steps.append(ep)
             say(f"  {task} level {step.level} {step.block.kind}, reseat {n + 1}: {ep.outcome}")
+        seen = None if ep.outcome == "move_failed" else [Block(**b) for b in ep.seen]
         if ep.reward:
             placed, failures = stack.after(task, placed, step.block.kind), 0
         else:
@@ -107,8 +111,11 @@ def run_cycles(
     cancelled=lambda: None,
     truth=lambda: None,
     reseats: int = 0,
+    seen: list[Block] | None = None,
 ) -> list[Episode]:
-    """Builds and takes down the tower `cycles` times from scattered blocks; `reset(reason)` scatters them again, or answers False to stop."""
+    """Builds and takes down the tower `cycles` times from scattered blocks; `reset(reason)` scatters them again, or answers False to stop.
+
+    `seen` is what the cameras saw before the first step, when the arm hasn't moved since."""
     episodes = []
     for _ in range(cycles):
         if stopped():
@@ -117,8 +124,9 @@ def run_cycles(
         for task in ("stack", "unstack"):
             steps, placed, why = stack_run(
                 body, policy, tower, task, placed, source, publish, rng, explore_mm, batch_id, say,
-                check=check, label=label, cancelled=cancelled, truth=truth, reseats=reseats,
+                check=check, label=label, cancelled=cancelled, truth=truth, reseats=reseats, seen=seen,
             )
+            seen = None
             episodes += steps
             if why:
                 if not reset(why):
