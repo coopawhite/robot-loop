@@ -34,14 +34,14 @@ The task is `docs/specs/stacking.md`, and `docs/workstreams/README.md` lists the
 
 ## Running workers
 
-The lead runs in Rex and spawns each worker with the `general-tools:spawn-session` skill, in its own worktree at `~/projects/robot-loop-wt-<name>` cut from `origin/main`. Copy `.env` into the worktree, never into git. A worker opens a pull request, marks it ready and squash-merges it, then reports with the pull request URL and closes. The lead confirms each merge on `main` with the tests before telling anyone it landed.
+The lead runs in Rex and spawns each worker with the `general-tools:spawn-session` skill, in its own worktree at `~/projects/robot-loop-wt-<name>` cut from `origin/main`. Secrets come from `fnox.toml` in the worktree. Never commit `.env`. A worker opens a pull request, marks it ready and squash-merges it, then reports with the pull request URL and closes. The lead confirms each merge on `main` with the tests before telling anyone it landed.
 
 ## Rules for every agent
 
 - Only Alastair's own Claude at the arm laptop may start runs on the real arm or read the controller at `192.168.1.10`, when Alastair asks it to in that session, in T1 with him at the pendant holding the deadman and the e-stop in reach. No other agent moves the arm or talks to `192.168.1.10`, and Alastair starts unattended runs himself.
 - Ask Cooper before any Antioch session or scenario run. Antioch runs under his login, the organisers watch usage, and the account has one session at a time.
 - Data is append-only. Attempts, labels and reviews are never edited.
-- Secrets live in `.env` and are never committed or printed. Antioch's secrets are shared with every team, so R2 keys never go there.
+- Secrets live in `fnox.toml` and are never printed. An optional `.env` is never committed. Antioch's secrets are shared with every team, so R2 keys never go there.
 
 ## Resources
 

@@ -1,6 +1,6 @@
 """Runs a policy version on the arm and publishes every attempt.
 
-uv run --env-file .env python -m robot_loop.cmd.run_robot --policy policies/v0.json --suite test --cameras 0,1 [--auto]
+uv run python -m robot_loop.cmd.run_robot --policy policies/v0.json --suite test --cameras 0,1 [--auto]
     [--task place|stack|unstack]
 The default address is the pretend controller; the operator passes the real controller's address.
 """

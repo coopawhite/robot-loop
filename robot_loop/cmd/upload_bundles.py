@@ -1,6 +1,6 @@
 """Uploads telemetry bundles saved in a local folder to R2, each bundle's manifest last.
 
-uv run --env-file .env python -m robot_loop.cmd.upload_bundles runs/robot/telemetry
+uv run python -m robot_loop.cmd.upload_bundles runs/robot/telemetry
 """
 
 import argparse

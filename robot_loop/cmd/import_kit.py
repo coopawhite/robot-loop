@@ -1,6 +1,6 @@
 """Turns Alastair's kit folders (run logs, capture sessions, read-outs, #37 step folders) into one session MCAP.
 
-uv run --env-file .env python -m robot_loop.cmd.import_kit FOLDER... [--attach FILE] [--upload]
+uv run python -m robot_loop.cmd.import_kit FOLDER... [--attach FILE] [--upload]
 """
 
 import argparse
