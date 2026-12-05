@@ -381,6 +381,7 @@ def lrmate_batch(
     layout: str = antioch.param(
         "jittered", description="Stack runs start near the free spots (jittered), on them (fixed) or anywhere on the sheet"
     ),
+    origin: str = antioch.param("", description="triage or suite when they launched the run; the triage loop skips those"),
 ) -> None:
     """A batch of single-brick attempts (task place), or of stack runs each followed by an unstack run (task stack).
 
@@ -407,6 +408,8 @@ def lrmate_batch(
         raise ValueError(f"layout must be one of {cell.LAYOUTS}, not {layout!r}")
     if camera not in ("seeded", "real"):
         raise ValueError(f"camera must be seeded or real, not {camera!r}")
+    if origin not in ("", *suite.LAUNCHERS):
+        raise ValueError(f"origin must be empty or one of {suite.LAUNCHERS}, not {origin!r}")
     out = Path("outputs/batch") / run.scenario_run_id
     physics = tune_physics(device, fabric, threads)
     print(f"physics: {physics}", flush=True)

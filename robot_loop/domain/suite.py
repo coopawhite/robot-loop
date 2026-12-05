@@ -14,6 +14,7 @@ LAYOUTS = ("jittered",)
 PHYSICS = ("nominal",)
 N = 10
 REGRESSION = "regression-"
+LAUNCHERS = ("triage", "suite")  # an lrmate_batch run's origin when one of these commands launched it
 HEADER = "| Version | Cell | Run | Towers | Level 0 placed |\n|---|---|---|---|---|"
 
 
@@ -56,7 +57,7 @@ def cell_of(name: str) -> Cell:
 def row(cell: Cell, policy: str, n: int) -> dict:
     """The lrmate_batch row that runs one cell: n stack runs with no exploration."""
     out = {"task": "stack", "attempts": n, "seed": cell.seed, "explore_mm": 0, "policy": policy,
-           "camera": CAMERAS[cell.camera]}
+           "camera": CAMERAS[cell.camera], "origin": "suite"}
     return out | {"layout": cell.layout} | ({"physics": cell.physics} if cell.physics != PHYSICS[0] else {})
 
 

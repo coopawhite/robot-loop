@@ -114,3 +114,22 @@ def test_suite_runs_one_row_per_cell_appends_the_table_and_gates(tmp_path, monke
     out = capsys.readouterr().out
     assert "v15 against v14: promote" in out
     assert synced == [ids[0], ids[1]] * 2
+
+
+@pytest.mark.parametrize(("base_rows", "suites", "promoted"), [(False, [14, 15], True), (True, [15], False)])
+def test_the_gate_runs_the_base_first_only_when_the_table_lacks_it(tmp_path, monkeypatch, base_rows, suites, promoted):
+    monkeypatch.chdir(tmp_path)
+    (tmp_path / "v14.json").write_text(to_json(Policy(14)))
+    (tmp_path / "v15.json").write_text(to_json(Policy(15)))
+    table = tmp_path / "suite.md"
+    if base_rows:
+        suite_cmd.append(table, [suite.Result(14, c.name, f"old{i}", (5, 5), (5, 5)) for i, c in enumerate(suite.cells())])
+    ran = []
+    monkeypatch.setattr(suite_cmd, "sync_all", lambda run_ids: [])
+    monkeypatch.setattr(antioch, "run_all", lambda c: ran.append(json.loads(c[c.index("--rows") + 1])) or
+                        [f"{len(ran)}{i:031x}" for i in range(len(suite.cells()))])
+    monkeypatch.setattr(antioch, "record", lambda run_id: {
+        "params": suite.row(suite.cells()[int(run_id[1:], 16)], "{}", 5), "outcome": "passed",
+        "results": {"stack_runs": 5, "stack_rate": 0.4, "placed_by_level": {"stack@0": "5/5"}}})
+    assert suite_cmd.gate(tmp_path / "v14.json", tmp_path / "v15.json", "ses", 5, table=table) == promoted
+    assert [json.loads(rows[0]["policy"])["version"] for rows in ran] == suites

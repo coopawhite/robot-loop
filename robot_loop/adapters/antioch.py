@@ -1,4 +1,5 @@
-"""Antioch scenario runs: running a batch on a session, reading its results, and unpacking its bundles and rows."""
+"""Antioch scenario runs and sessions: listing finished runs, running a batch on a session, reading its results,
+and unpacking its bundles and rows."""
 
 import json
 import re
@@ -36,7 +37,7 @@ def keep_rows(folder: Path, runs: Path) -> list[Path]:
 
 def batch_command(session: str, policy: str, seed: int, attempts: int, timeout: str = "20m") -> list[str]:
     """One lrmate_batch stack run on a warm session, with no exploration; policy is a synced path or a policy's JSON."""
-    row = {"task": "stack", "attempts": attempts, "seed": seed, "explore_mm": 0, "policy": policy}
+    row = {"task": "stack", "attempts": attempts, "seed": seed, "explore_mm": 0, "policy": policy, "origin": "triage"}
     return rows_command(session, [row], timeout)
 
 
@@ -75,3 +76,42 @@ def record(run_id: str) -> dict:
 def results(run_id: str) -> dict:
     """A finished run's results, as the scenario recorded them."""
     return record(run_id).get("results") or {}
+
+
+def finished(scenario: str, since: str = "2d") -> list[dict]:
+    """The project's completed runs of one scenario, by every member, queued within since."""
+    out = subprocess.run(
+        ["uv", "run", "antioch", "scenario", "list", "--scenario", scenario, "--phase", "completed", "--since", since,
+         "--limit", "200", "--json"],
+        check=True, capture_output=True, text=True,
+    ).stdout
+    return json.loads(out)["items"]
+
+
+def new_session(idle_timeout: str) -> str:
+    """Starts a session on the current login and returns its id."""
+    out = subprocess.run(
+        ["uv", "run", "antioch", "session", "new", "--idle-timeout", idle_timeout, "--json"],
+        check=True, capture_output=True, text=True,
+    ).stdout
+    return re.search(r"\bses-[0-9A-Z]+\b", out)[0]
+
+
+def sessions() -> list[dict]:
+    """The current login's active sessions in this project."""
+    out = subprocess.run(
+        ["uv", "run", "antioch", "session", "list", "--json"], check=True, capture_output=True, text=True
+    ).stdout
+    return json.loads(out)
+
+
+def alive(session: str) -> bool:
+    """Whether a session still runs; one that idled out or was released does not."""
+    done = subprocess.run(
+        ["uv", "run", "antioch", "session", "status", session, "--json"], check=False, capture_output=True, text=True
+    )
+    return done.returncode == 0 and '"error"' not in done.stdout
+
+
+def release(session: str) -> None:
+    subprocess.run(["uv", "run", "antioch", "session", "release", session], check=False)

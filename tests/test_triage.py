@@ -209,7 +209,8 @@ def test_triage_sends_the_candidate_itself_not_its_unsynced_path(triage_run):
     sent = triage_run("--antioch-session", "ses")
     rows = [json.loads(c[c.index("--rows") + 1]) for c in sent["commands"]]
     assert all("--set" not in c for c in sent["commands"])
-    assert rows[0] == {"task": "stack", "attempts": 10, "seed": 7, "explore_mm": 0, "policy": "policies/v9.json"}
+    assert rows[0] == {"task": "stack", "attempts": 10, "seed": 7, "explore_mm": 0, "policy": "policies/v9.json",
+                       "origin": "triage"}
     candidate = from_json(rows[1]["policy"])
     assert candidate.version == 10 and candidate.place("yellow_2x4", 1) == Correction(-2.0, -3.0, 0.0, 2.0)
 
@@ -232,6 +233,16 @@ def test_triage_publishes_the_pinned_version_while_main_leaves_it_free(triage_ru
     _branch, files, _message, _title, body, _label = triage_run("--antioch-session", "ses")["prs"][0]
     assert from_json(files["policies/v10.json"]).version == 10
     assert "pinned" not in body
+
+
+@pytest.mark.parametrize("passes", [True, False])
+def test_with_the_gate_an_ab_winner_opens_a_pull_request_only_when_it_passes_the_suite(triage_run, monkeypatch, passes):
+    comments = []
+    monkeypatch.setattr(triage_cmd.suite_cmd, "gate", lambda base, candidate, session: passes)
+    monkeypatch.setattr(github, "comment", lambda issue, body: comments.append(body) or "https://comment")
+    sent = triage_run("--antioch-session", "ses", "--gate")
+    assert (len(sent["prs"]), len(comments)) == ((1, 0) if passes else (0, 1))
+    assert passes or "fails the regression suite gate" in comments[0]
 
 
 def test_draft_pr_refuses_to_replace_a_policy_on_main(tmp_path, monkeypatch):

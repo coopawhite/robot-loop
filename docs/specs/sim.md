@@ -66,6 +66,7 @@ Runs a batch through the simulated body and uploads every step's bundle and the 
 - It runs physics with Fabric on and PhysX on 0 CPU threads, which ran 0.95 s/step against 1.54 s/step with identical outcomes and poses on PR #131's A/B. `fabric=false` and `threads=-1` keep Isaac's own, and `device` picks cpu or cuda. It reports the physics device, whether Fabric is on and the thread count.
 - It keeps each step's pictures in memory as 640 px thumbnails and writes no 1080p files.
 - `policy` is a policy file's path, or a table policy's JSON itself, which `--rows` passes whole, so a candidate that isn't synced still runs.
+- `origin` is `triage` or `suite` on the runs those commands launch, and empty otherwise. `robot_loop.cmd.triage_loop` starts no round for a run with an origin.
 
 ## 5. `rl_train`
 
