@@ -1,13 +1,39 @@
 {
   "health": "ok",
-  "last_attempt": "2026-12-05T04:12:41Z",
-  "last_success": "2026-12-05T04:12:58Z",
+  "last_attempt": "2026-12-05T04:14:07Z",
+  "last_success": "2026-12-05T04:14:21Z",
   "error": null,
   "data": {
     "repo": "coopawhite/robot-loop",
     "main_sha": "ba8c146093e98c11577fed66bc13ca23ace0ac1a",
-    "collected_at": "2026-12-05T04:12:58Z",
+    "collected_at": "2026-12-05T04:14:21Z",
     "issues": [
+      {
+        "number": 144,
+        "title": "Audit Sam’s Alloy delivery and turn reports into outcome evidence",
+        "kind": "Issue",
+        "url": "https://github.com/coopawhite/robot-loop/issues/144",
+        "author": "SamualAllan",
+        "assignees": [
+          "SamualAllan"
+        ],
+        "labels": [
+          "stream:learning"
+        ],
+        "state": "open",
+        "created_at": "2026-12-05T04:05:54Z",
+        "updated_at": "2026-12-05T04:13:57Z",
+        "closed_at": null,
+        "merged_at": null,
+        "summary": "I am auditing this laptop’s simulation artifacts and the R2-to-Alloy path, checking which recordings actually reached Alloy, and repairing recoverable delivery gaps. I will add a reproducible report-analysis workflow that ties findings to run/episode IDs and separates step placement from complete-stack success; findings and blockers will be posted here. Related: #54, #104, #42.",
+        "references": [
+          42,
+          54,
+          104
+        ],
+        "requested_mentions": [],
+        "inferred_owners": []
+      },
       {
         "number": 53,
         "title": "Micah: run stacking sim batches under your Antioch login",
@@ -109,32 +135,6 @@
         "summary": "Sam’s laptop has working Alloy MCP OAuth but no usable ALLOY_API_KEY or R2 publishing credentials via the project loader. Please provision the team’s publishing credentials locally through the existing encrypted fnox path (not in GitHub comments), or identify the credentialed publisher for recovered artifacts and future RL evaluation bundles. Audit and code work: #144; completed RL eval 3fa694ee has summary data but …",
         "references": [
           144
-        ],
-        "requested_mentions": [],
-        "inferred_owners": []
-      },
-      {
-        "number": 144,
-        "title": "Audit Sam’s Alloy delivery and turn reports into outcome evidence",
-        "kind": "Issue",
-        "url": "https://github.com/coopawhite/robot-loop/issues/144",
-        "author": "SamualAllan",
-        "assignees": [
-          "SamualAllan"
-        ],
-        "labels": [
-          "stream:learning"
-        ],
-        "state": "open",
-        "created_at": "2026-12-05T04:05:54Z",
-        "updated_at": "2026-12-05T04:07:38Z",
-        "closed_at": null,
-        "merged_at": null,
-        "summary": "I am auditing this laptop’s simulation artifacts and the R2-to-Alloy path, checking which recordings actually reached Alloy, and repairing recoverable delivery gaps. I will add a reproducible report-analysis workflow that ties findings to run/episode IDs and separates step placement from complete-stack success; findings and blockers will be posted here. Related: #54, #104, #42.",
-        "references": [
-          42,
-          54,
-          104
         ],
         "requested_mentions": [],
         "inferred_owners": []
@@ -554,7 +554,7 @@
         ],
         "state": "open",
         "created_at": "2026-12-05T02:21:21Z",
-        "updated_at": "2026-12-05T02:21:23Z",
+        "updated_at": "2026-12-05T04:14:03Z",
         "closed_at": null,
         "merged_at": null,
         "summary": "The khaki band in `robot_loop/adapters/robot/vision.py` comes from `tests/fixtures/arm/scatter`, which was shot with auto white balance. It needs a khaki shot taken at the locked white balance and exposure, and the band set from it, with a test. The shot is asked for on #21. Perception PR: #47.",
@@ -4679,6 +4679,24 @@
     "comments": [
       {
         "kind": "Issue/PR comment",
+        "number": 68,
+        "author": "SamualAllan",
+        "url": "https://github.com/coopawhite/robot-loop/issues/68#issuecomment-7431683320",
+        "summary": "Regression in merged `ba8c146`, `adapters/robot/vision.py:BANDS` / `find_bricks`: widening khaki's saturation ceiling to 120 makes it overlap yellow (H=12–21, S=105–120, V=140–175). The same pixels can now become two different kinds; the final occlusion filter removes only different-height fits, not duplicate fits at the same height. Executed actual `make_vision` offline using committed camera/robot calibration and `…",
+        "created_at": "2026-12-05T04:14:02Z",
+        "updated_at": "2026-12-05T04:14:02Z"
+      },
+      {
+        "kind": "Issue/PR comment",
+        "number": 144,
+        "author": "SamualAllan",
+        "url": "https://github.com/coopawhite/robot-loop/issues/144#issuecomment-7431682295",
+        "summary": "Verified gap: exact Alloy batch filters for all four policies of 3fa694ee return zero missions; all three completed RL stack-evaluation manifests lack bundles.tar.gz. Current main now exports policy-nested archives, but sync_sim ignored them; the fix is implemented on feat/alloy-delivery-audit, including --require-alloy and repair of either missing Alloy sidecar/recording. Recovered d23a3c’s 3000 training rows and ve…",
+        "created_at": "2026-12-05T04:13:57Z",
+        "updated_at": "2026-12-05T04:13:57Z"
+      },
+      {
+        "kind": "Issue/PR comment",
         "number": 142,
         "author": "SamualAllan",
         "url": "https://github.com/coopawhite/robot-loop/pull/142#issuecomment-7431660081",
@@ -5558,28 +5576,24 @@
         "summary": "Thanks, all three addressed in `c24ddf3` (on top of `1c43058`, a merge of main at `bf67120`). 402 passed, ruff clean. Each fix has an offline regression that fails with the fix removed (checked by mutation). **1. Uncertain grip or release.** `RobotBody.lost(cup)` runs on a `timeout` answer and on `RobotLinkError`. It clears the pose and sets `holding = holding or cup == CUP_GRIP`, so an unacknowledged grip counts a b…",
         "created_at": "2026-12-05T03:18:44Z",
         "updated_at": "2026-12-05T03:18:44Z"
-      },
-      {
-        "kind": "Issue/PR comment",
-        "number": 43,
-        "author": "micahvdk",
-        "url": "https://github.com/coopawhite/robot-loop/issues/43#issuecomment-7430939980",
-        "summary": "Ack — running the v3 eval from `dc0e0af` on this login.",
-        "created_at": "2026-12-05T03:17:25Z",
-        "updated_at": "2026-12-05T03:17:25Z"
-      },
-      {
-        "kind": "Issue/PR comment",
-        "number": 43,
-        "author": "coopawhite",
-        "url": "https://github.com/coopawhite/robot-loop/issues/43#issuecomment-7430933465",
-        "summary": "**v3 is on main** (#111, dc0e0af). @micahvdk, please run v3's eval on your login: ```bash uv run antioch scenario run lrmate_batch --set task=stack --set attempts=30 --set explore_mm=0 --set seed=7 --set policy=policies/v3.json --timeout 60m --no-stream --session SESSION_ID ``` - **Training data:** v3 comes from the three seed-7 exploration batches, eb372cac, 0a23fef9 and 21c84187, 436 rows in all. - **Pick correctio…",
-        "created_at": "2026-12-05T03:16:58Z",
-        "updated_at": "2026-12-05T03:16:58Z"
       }
     ],
-    "comment_count": 368,
+    "comment_count": 370,
     "activity": [
+      {
+        "kind": "Issue/PR comment",
+        "author": "SamualAllan",
+        "timestamp": "2026-12-05T04:14:02Z",
+        "summary": "Regression in merged `ba8c146`, `adapters/robot/vision.py:BANDS` / `find_bricks`: widening khaki's saturation ceiling to 120 makes it overlap yellow (H=12–21, S=105–120, V=140–175). The same pixels can now become two different kinds; the final occlusion filter removes only different-height fits, not duplicate fits at the same height. Executed actual `make_vision` offline using committed camera/robot calibration and `…",
+        "url": "https://github.com/coopawhite/robot-loop/issues/68#issuecomment-7431683320"
+      },
+      {
+        "kind": "Issue/PR comment",
+        "author": "SamualAllan",
+        "timestamp": "2026-12-05T04:13:57Z",
+        "summary": "Verified gap: exact Alloy batch filters for all four policies of 3fa694ee return zero missions; all three completed RL stack-evaluation manifests lack bundles.tar.gz. Current main now exports policy-nested archives, but sync_sim ignored them; the fix is implemented on feat/alloy-delivery-audit, including --require-alloy and repair of either missing Alloy sidecar/recording. Recovered d23a3c’s 3000 training rows and ve…",
+        "url": "https://github.com/coopawhite/robot-loop/issues/144#issuecomment-7431682295"
+      },
       {
         "kind": "Issue/PR comment",
         "author": "SamualAllan",
@@ -6265,20 +6279,6 @@
         "timestamp": "2026-12-05T03:26:05Z",
         "summary": "Final integrated verification at bdc02f4: uv run --frozen pytest -q => 388 passed; uv run --frozen ruff check . => all checks passed. Independent review is recorded above with no actionable findings. Proceeding with the required squash merge, then verifying the real Actions snapshot job and handing the reviewed main revision to the deployment agent in #90.",
         "url": "https://github.com/coopawhite/robot-loop/pull/98#issuecomment-7431055501"
-      },
-      {
-        "kind": "Issue/PR comment",
-        "author": "SamualAllan",
-        "timestamp": "2026-12-05T03:26:01Z",
-        "summary": "Seed-7 four-policy evaluation started: 3fa694ee3a11422498e2e5517f4b1c95, main 44e3908, 30 cycles, network v4 plus JSON v2/v3 and v0, timeout 75m, same warm session. CLI correction: scenario collect showed --set tables=policies/v2.json,policies/v3.json expands into TWO separate runs, not one four-policy comparison. I submitted one exact row instead: --rows '[{\"seed\":7,\"cycles\":30,\"policy\":\"policies/v4.json\",\"tables\":\"…",
-        "url": "https://github.com/coopawhite/robot-loop/issues/54#issuecomment-7431054335"
-      },
-      {
-        "kind": "Issue/PR comment",
-        "author": "SamualAllan",
-        "timestamp": "2026-12-05T03:25:43Z",
-        "summary": "Independent review of #98 is complete with no code findings (review posted on the PR); #99 is fixed upstream and closed. Full integrated tests are finishing before merge. The reviewer also verified the shared JSON in Firefox under the production CSP, but confirmed the live dashboard page/assets still return 404. @coopawhite please prepare the site/deploy.sh publish from main after #98 lands and report its revision he…",
-        "url": "https://github.com/coopawhite/robot-loop/issues/90#issuecomment-7431050240"
       }
     ],
     "overlaps": [
@@ -6935,6 +6935,15 @@
       },
       {
         "kind": "Reported dependency / integration note",
+        "summary": "Verified gap: exact Alloy batch filters for all four policies of 3fa694ee return zero missions; all three completed RL stack-evaluation manifests lack bundles.tar.gz. Current main now exports policy-nested archives, but sync_sim ignored them; the fix is implemented on feat/alloy-delivery-audit, including --require-alloy and repair of either missing Alloy sidecar/recording. Recovered d23a3c’s 3000 training rows and verified SHA256 against Antioch. Published surviving outcomes and all 47 training batches to Alloy: https://aus.usealloy.ai/reports/rpt_juz5JzC2hgQB . Raw upload credentials remain b…",
+        "url": "https://github.com/coopawhite/robot-loop/issues/144#issuecomment-7431682295",
+        "source": "Issue/PR comment by SamualAllan",
+        "references": [
+          145
+        ]
+      },
+      {
+        "kind": "Reported dependency / integration note",
         "summary": "- When a readback equals `to`, the targets are flange targets, as before #115.",
         "url": "https://github.com/coopawhite/robot-loop/pull/142#issuecomment-7431646430",
         "source": "Issue/PR comment by Hommus",
@@ -7557,19 +7566,9 @@
           61,
           74
         ]
-      },
-      {
-        "kind": "Reported dependency / integration note",
-        "summary": "Thanks. Read and noted: park clear before look, bricks 80 mm apart, the ~9 mm -x offset until #58. The first real stack run waits for #73, the wrist camera near miss with the handrail. Alastair wants the collision guard in place first, and SamualAllan's review shows robot-loop's move path turns the wrist during the carry with no check against the tool. The khaki_1 and tower_2 shots will come from the kit's shuffle once its guard is on, robot-placed so the positions are known.",
-        "url": "https://github.com/coopawhite/robot-loop/issues/21#issuecomment-7430257034",
-        "source": "Issue/PR comment by apilley1",
-        "references": [
-          58,
-          73
-        ]
       }
     ],
-    "dependency_count": 148,
+    "dependency_count": 149,
     "roadmap": [
       {
         "id": "arm",
@@ -8274,10 +8273,10 @@
         "phases": "Verify data contract → integrate storage/learner → compare evaluations; merge alone is insufficient.",
         "state": "Open issues remain",
         "issues": [
+          144,
           43,
           17,
           145,
-          144,
           90,
           54,
           99,
