@@ -29,7 +29,7 @@ from robot_loop.domain.moves import CUP_GRIP
 from robot_loop.domain.stack import ON_SPOT_MM, kind_of
 
 NOISE_MODEL = Path("vendor/lr_mate_starter/event_2026-12-05/cell/noise_model.json")
-COLOURS = {"off_white": (0.95, 0.94, 0.9), "khaki": (0.627, 0.494, 0.306)}
+COLOURS = {"yellow": (0.96, 0.8, 0.1), "khaki": (0.627, 0.494, 0.306)}
 DROP_MM = 1.0  # bricks are set down this far above the sheet
 SHEET_X, SHEET_Y = (-327.0, -52.0), (352.0, 528.0)  # brick centres that keep a brick turned up to 30 degrees on the sheet
 CAMERAS = ("cam_a", "cam_b")

@@ -1,24 +1,38 @@
+import itertools
+import math
+import random
+from dataclasses import replace
+
 import pytest
 
 from robot_loop.adapters import block_file
-from robot_loop.application.attempt import attempt
+from robot_loop.application.attempt import attempt, planned
 from robot_loop.domain import log, stack
 from robot_loop.domain.judge import judge
+from robot_loop.domain.learn import train
 from robot_loop.domain.model import Block, Correction, Episode, Target
-from robot_loop.domain.moves import carry_height, grip_height, place_height, plan
+from robot_loop.domain.moves import (
+    CUP_LET_GO,
+    CUP_OFF,
+    carry_height,
+    grip_height,
+    parked,
+    place_height,
+    plan,
+)
 from robot_loop.domain.policy import Policy, from_json, to_json
 
 KINDS = block_file.load()
 SPOT = Target(-200.0, 440.0)
 FREE = (Target(-400.0, 280.0), Target(0.0, 280.0))
-KHAKI, WHITE = "khaki_tall_2x4", "off_white_2x4"
+KHAKI, YELLOW = "khaki_tall_2x4", "yellow_2x4"
 
 
 def brick(kind, x, y, top):
-    return Block("khaki" if kind == KHAKI else "off_white", kind, x, y, 0.0, top)
+    return Block("khaki" if kind == KHAKI else "yellow", kind, x, y, 0.0, top)
 
 
-LOOSE = [brick(KHAKI, -400, 280, 76.8), brick(WHITE, 0, 280, 38.4), brick(WHITE, 0, 600, 38.4)]
+LOOSE = [brick(KHAKI, -400, 280, 76.8), brick(YELLOW, 0, 280, 38.4), brick(YELLOW, 0, 600, 38.4)]
 
 
 def top_of(placed):
@@ -27,7 +41,7 @@ def top_of(placed):
 
 @pytest.mark.parametrize(
     ("placed", "kind", "surface"),
-    [((), KHAKI, 0.0), ((KHAKI,), KHAKI, 76.8), ((KHAKI, KHAKI), WHITE, 153.6), ((KHAKI, KHAKI, WHITE), WHITE, 192.0)],
+    [((), KHAKI, 0.0), ((KHAKI,), KHAKI, 76.8), ((KHAKI, KHAKI), YELLOW, 153.6), ((KHAKI, KHAKI, YELLOW), YELLOW, 192.0)],
 )
 def test_next_step_takes_the_next_kind_onto_the_tower(placed, kind, surface):
     step = stack.next_step(LOOSE + top_of(placed), placed, stack.ORDER, SPOT, KINDS)
@@ -39,9 +53,9 @@ def test_next_step_takes_the_next_kind_onto_the_tower(placed, kind, surface):
     ("seen", "placed"),
     [
         ([brick(KHAKI, -200, 440, 76.8)], (KHAKI,)),  # the only khaki left stands on the spot
-        ([brick(WHITE, 0, 280, 38.4)], ()),
+        ([brick(YELLOW, 0, 280, 38.4)], ()),
         ([], stack.ORDER),
-        (LOOSE + [brick(WHITE, -200, 440, 192.0 + 6.8)], (KHAKI, KHAKI, WHITE)),  # the top brick rests on its studs
+        (LOOSE + [brick(YELLOW, -200, 440, 192.0 + 6.8)], (KHAKI, KHAKI, YELLOW)),  # the top brick rests on its studs
         (LOOSE, (KHAKI, KHAKI)),  # the tower fell
         (LOOSE + [brick(KHAKI, -200, 440, 76.8)], (KHAKI, KHAKI)),  # the tower is one brick short
     ],
@@ -74,7 +88,7 @@ def test_the_carried_block_clears_where_it_rests_and_where_it_goes(task, level):
     assert carry - height >= max(target.surface, block.top - height) + 25.0
     assert carry >= grip_height(block)
     moves = plan(block, target, height, Correction(), Correction(), 50, carry)
-    assert [m[2] for m in moves][2:4] == [carry, carry]
+    assert [m[2] for m in moves][3:5] == [carry, carry]
 
 
 def test_the_place_correction_is_recorded_on_the_episode():
@@ -92,15 +106,15 @@ def test_the_place_correction_is_recorded_on_the_episode():
             return {}
 
     place = Correction(dx=1.0, press=2.0)
-    ep = attempt(Still(), Policy(1, {f"{WHITE}@3": place}), brick(WHITE, 0, 280, 38.4), SPOT, "fake", level=3)
+    ep = attempt(Still(), Policy(1, {f"{YELLOW}@3": place}), brick(YELLOW, 0, 280, 38.4), SPOT, "fake", level=3, task="stack")
     assert ep.place == place
     assert log.from_line(log.to_line(ep)).place == place
 
 
 def test_place_corrections_are_keyed_by_kind_and_level():
-    p = Policy(1, {WHITE: Correction(1.0), f"{WHITE}@3": Correction(dx=2.0, press=1.5)})
-    assert p.place(WHITE, 3).press == 1.5
-    assert p.place(WHITE, 2) == Correction()
+    p = Policy(1, {YELLOW: Correction(1.0), f"{YELLOW}@3": Correction(dx=2.0, press=1.5)})
+    assert p.place(YELLOW, 3).press == 1.5
+    assert p.place(YELLOW, 2) == Correction()
     assert from_json(to_json(p)) == p
 
 
@@ -110,15 +124,123 @@ def test_place_corrections_are_keyed_by_kind_and_level():
 )
 def test_judge_checks_the_top_against_the_surface(top, still, outcome):
     """Seated, resting on its studs, the tower fell, and the twin below while the picked brick stayed put."""
-    before = brick(WHITE, 0, 280, 38.4)
-    after = [brick(WHITE, -202, 441, top)] + [brick(WHITE, x, y, 38.4) for x, y in still]
+    before = brick(YELLOW, 0, 280, 38.4)
+    after = [brick(YELLOW, -202, 441, top)] + [brick(YELLOW, x, y, 38.4) for x, y in still]
     assert judge(before, Target(-200, 440, surface=153.6), after, 38.4) == outcome
 
 
 def test_stack_rate_counts_runs_whose_top_level_was_placed():
     def ep(stack_id, level, outcome):
-        b = brick(WHITE, 0, 0, 38.4)
-        return Episode("i", "fake", 0, "t", b, SPOT, Correction(), outcome, level=level, stack_id=stack_id)
+        b = brick(YELLOW, 0, 0, 38.4)
+        return Episode("i", "fake", 0, "t", b, SPOT, Correction(), outcome, task="stack", level=level, stack_id=stack_id)
 
-    eps = [ep("a", 2, "placed"), ep("a", 3, "placed"), ep("b", 0, "placed"), ep("b", 1, "dropped")]
+    eps = [ep("a", 2, "placed"), ep("a", 3, "placed"), ep("b", 0, "placed"), ep("b", 1, "dropped"), ep("", 0, "dropped")]
     assert stack.stack_rate(eps, 4) == 0.5
+
+
+def stacked(outcome, landed, stack_id="s1"):
+    target = Target(-200, 440, surface=153.6)
+    seen = [{"colour": "yellow", "kind": YELLOW, "x": target.x + landed[0], "y": target.y + landed[1],
+             "angle": 0.0, "top": 192.0}]
+    return Episode("i", "robot", 0, "t", brick(YELLOW, 0, 280, 38.4), target, Correction(), outcome,
+                   task="stack", level=2, stack_id=stack_id, seen=seen)
+
+
+def test_place_training_cancels_where_blocks_landed_per_kind_and_level():
+    eps = [stacked("placed", (3.0 + i, -2.0)) for i in (-1, 0, 1)]
+    learned = train(eps, Policy(0)).place(YELLOW, 2)
+    assert (learned.dx, learned.dy) == (pytest.approx(-3.0), pytest.approx(2.0))
+    assert train(eps, Policy(0)).place(YELLOW, 3) == Correction()
+
+
+def test_place_training_skips_stack_steps_without_a_stack_id():
+    eps = [stacked("placed", (3.0 + i, -2.0), stack_id="") for i in (-1, 0, 1)]
+    assert train(eps, Policy(0)).place(YELLOW, 2) == Correction()
+
+
+@pytest.mark.parametrize(("outcomes", "press"), [(["placed"] * 4, 0.0), (["not_seated", "placed", "placed"], 1.0)])
+def test_place_training_presses_harder_when_blocks_sit_high(outcomes, press):
+    eps = [stacked(o, (0.0, 0.0)) for o in outcomes]
+    assert train(eps, Policy(0)).place(YELLOW, 2).press == press
+
+
+@pytest.mark.parametrize("outcome", ["placed", "not_lifted", "dropped", "move_failed"])
+def test_place_training_never_learns_from_the_brick_underneath(outcome):
+    target = Target(-200, 440, surface=76.8)
+    under = {"colour": "khaki", "kind": KHAKI, "x": -202.0, "y": 441.0, "angle": 0.0, "top": 76.8}
+    still = {"colour": "khaki", "kind": KHAKI, "x": -400.0, "y": 280.0, "angle": 0.0, "top": 76.8}
+    eps = [
+        Episode("i", "robot", 0, "t", brick(KHAKI, -400, 280, 76.8), target, Correction(), outcome,
+                task="stack", level=1, seen=[under, still])
+        for _ in range(3)
+    ]
+    assert train(eps, Policy(0)).place(KHAKI, 1) == Correction()
+
+
+def stack_step_moves(level, spot, at):
+    height = stack.body_height(stack.ORDER[level], KINDS)
+    block = brick(stack.ORDER[level], *at, height)
+    target = replace(spot, surface=stack.surface(stack.ORDER[:level], KINDS))
+    others = [brick(stack.ORDER[level - 1], spot.x, spot.y, target.surface)] if level else []
+    return plan(block, target, height, Correction(), Correction(), 50, carry_height(block, others, target.surface, height))
+
+
+@pytest.mark.parametrize("level", [1, 2, 3])
+def test_the_cup_never_passes_through_the_tower_between_steps(level):
+    spot, at = Target(-175, 520), (-250, 440)
+    path = stack_step_moves(level - 1, spot, at)[-1:] + stack_step_moves(level, spot, at)
+    top = stack.surface(stack.ORDER[:level], KINDS)
+    for (x0, y0, h0, *_), (x1, y1, h1, *_) in itertools.pairwise(path):
+        for i in range(101):
+            f = i / 100
+            x, y, h = x0 + f * (x1 - x0), y0 + f * (y1 - y0), h0 + f * (h1 - h0)
+            if math.dist((x, y), (spot.x, spot.y)) <= 85:
+                assert h >= top + 10, (x, y, h)
+
+
+@pytest.mark.parametrize(("seen", "correction", "angle"), [(89, 3, -88), (-89, -3, 88), (45, 0, 45), (90, 0, -90)])
+def test_plan_turns_the_wrist_by_half_a_turn_to_stay_within_90_degrees(seen, correction, angle):
+    block = Block("khaki", KHAKI, 0, 280, seen, 76.8)
+    moves = plan(block, Target(-200, 440, seen), 76.8, Correction(angle=correction), Correction(angle=correction), 50, 120)
+    assert [m[4] for m in moves] == pytest.approx([angle] * len(moves))
+
+
+@pytest.mark.parametrize(("press", "seat", "pushes"), [(0.0, 0.0, []), (0.0, 2.0, [190.0]), (4.0, 2.0, [186.0])])
+def test_plan_pushes_the_placed_brick_below_where_it_let_go_only_when_the_policy_seats(press, seat, pushes):
+    target, place = Target(-200, 440, surface=153.6), Correction(press=press)
+    moves = plan(brick(YELLOW, 0, 280, 38.4), target, 38.4, Correction(), place, 50, 230, seat)
+    let_go = [m[3] for m in moves].index(CUP_LET_GO)
+    after = moves[let_go + 1:-1]
+    assert [pytest.approx(m[2]) for m in after] == pushes and all(m[3] == CUP_OFF for m in after)
+
+
+def test_an_unstack_step_places_with_the_level_0_correction_and_keeps_its_level():
+    class Still:
+        def look(self):
+            return []
+
+        def move(self, *_):
+            return "arrived"
+
+        def snapshot(self):
+            return ""
+
+        def state(self):
+            return {}
+
+    policy = Policy(1, {f"{YELLOW}@3": Correction(dx=4.0, dy=-3.0, press=6.0)})
+    top, free = brick(YELLOW, -200, 440, 230.4), Target(0.0, 280.0)
+    _, moves = planned(policy, top, free, 0.0, random.Random(1), 38.4, 3, (), "unstack")
+    let_go = next(m for m in moves if m[3] == CUP_LET_GO)
+    assert let_go[:3] == (pytest.approx(0.0), pytest.approx(280.0), pytest.approx(38.4))
+    ep = attempt(Still(), policy, top, free, "fake", height=38.4, level=3, task="unstack")
+    assert (ep.place, ep.level) == (Correction(), 3)
+
+
+@pytest.mark.parametrize(
+    ("park", "last"),
+    [(None, None), ((100.0, 650.0, 280.0), (100.0, 650.0, 280.0, CUP_OFF, 30.0)), ((100.0, 650.0, 50.0), (100.0, 650.0, 120.0, CUP_OFF, 30.0))],
+)
+def test_the_empty_cup_parks_no_lower_than_it_left_the_target(park, last):
+    moves = [(0.0, 280.0, 120.0, CUP_LET_GO, 30.0), (0.0, 280.0, 120.0, CUP_OFF, 30.0)]
+    assert parked(moves, park) == (moves if park is None else [*moves, last])
