@@ -1,12 +1,12 @@
 {
   "health": "ok",
-  "last_attempt": "2026-12-05T08:04:42Z",
-  "last_success": "2026-12-05T08:05:15Z",
+  "last_attempt": "2026-12-05T08:14:31Z",
+  "last_success": "2026-12-05T08:15:02Z",
   "error": null,
   "data": {
     "repo": "coopawhite/robot-loop",
     "main_sha": "99211e3aac21ae20ff54cbbef11f2cae0a892bb5",
-    "collected_at": "2026-12-05T08:05:15Z",
+    "collected_at": "2026-12-05T08:15:02Z",
     "issues": [
       {
         "number": 281,
@@ -1421,6 +1421,92 @@
     ],
     "pulls": [
       {
+        "number": 279,
+        "title": "feat(learning): policy v17 from photoreal-relabelled sim attempts, with relabel and real-check tools",
+        "kind": "PR",
+        "url": "https://github.com/coopawhite/robot-loop/pull/279",
+        "author": "Hommus",
+        "assignees": [],
+        "labels": [
+          "stream:learning",
+          "needs-review"
+        ],
+        "state": "open",
+        "created_at": "2026-12-05T07:37:27Z",
+        "updated_at": "2026-12-05T08:14:22Z",
+        "closed_at": null,
+        "merged_at": null,
+        "summary": "Adds `policies/v17.json`, a table policy for the real arm whose pick corrections come from sim attempts relabelled on photoreal composite frames, together with the relabel, train and offline real-check tools that made it. Places stay at v0's zero. It also brings #278's photoreal experiment code (all new files) that this builds on. Additive only, for the demo freeze: new files plus two small changes, both off by defau…",
+        "references": [
+          278
+        ],
+        "requested_mentions": [],
+        "files": [
+          "AGENTS.md",
+          "docs/research/imagegen-sim2real/judge.py",
+          "docs/research/imagegen-sim2real/masks.py",
+          "docs/research/imagegen-sim2real/measure.py",
+          "docs/research/imagegen-sim2real/realcheck.py",
+          "docs/research/imagegen-sim2real/scale.py",
+          "docs/research/imagegen-sim2real/spend.py",
+          "docs/research/imagegen-sim2real/stats.py",
+          "docs/research/imagegen-sim2real/summ.py",
+          "policies/v17.json",
+          "robot_loop/adapters/AGENTS.md",
+          "robot_loop/adapters/composite.py",
+          "robot_loop/adapters/openai_image.py",
+          "robot_loop/cmd/AGENTS.md",
+          "robot_loop/cmd/photoreal.py",
+          "robot_loop/cmd/photoreal_relabel.py",
+          "robot_loop/cmd/real_check.py",
+          "robot_loop/cmd/train.py",
+          "robot_loop/domain/sim2real.py",
+          "tests/test_sim2real.py",
+          "tests/test_stack.py"
+        ],
+        "files_complete": true,
+        "mergeability": "mergeable",
+        "mergeable_state": "clean",
+        "draft": false,
+        "head": "explore/imagegen-train",
+        "base": "main",
+        "head_sha": "b97fae8550c272c08dafb58a8d4c04ff1736d986"
+      },
+      {
+        "number": 283,
+        "title": "feat(sim): realism check and geometry-keeping fallbacks for photoreal frames",
+        "kind": "PR",
+        "url": "https://github.com/coopawhite/robot-loop/pull/283",
+        "author": "Hommus",
+        "assignees": [],
+        "labels": [
+          "stream:sim"
+        ],
+        "state": "open",
+        "created_at": "2026-12-05T08:06:08Z",
+        "updated_at": "2026-12-05T08:06:09Z",
+        "closed_at": null,
+        "merged_at": null,
+        "summary": "Worker C's part of the sim-to-real image experiment, based on `explore/imagegen-sim2real`. Results are in `docs/research/imagegen-sim2real/realism.md`. - **Realism check** of raw sim, p3 and real frames: what `look` finds per colour with the branch bands and with #280's khaki bands, HSV earth mover's distance to real per region (sheet, bricks, background) with a focus on the khaki band, and a blind test where `gpt-6.…",
+        "references": [
+          280
+        ],
+        "requested_mentions": [],
+        "files": [
+          "docs/research/imagegen-sim2real/fallback.py",
+          "docs/research/imagegen-sim2real/real_labels.json",
+          "docs/research/imagegen-sim2real/realism.md",
+          "docs/research/imagegen-sim2real/realism.py"
+        ],
+        "files_complete": true,
+        "mergeability": "mergeable",
+        "mergeable_state": "clean",
+        "draft": true,
+        "head": "explore/imagegen-realism",
+        "base": "explore/imagegen-sim2real",
+        "head_sha": "0115749cf8d525fdb540870ffdc6dd7da14418a6"
+      },
+      {
         "number": 282,
         "title": "docs(site): animated pitch of the robot loop",
         "kind": "PR",
@@ -1487,53 +1573,6 @@
         "head": "feat/arm-landing",
         "base": "main",
         "head_sha": "1dd319c48b85a929df5bee424bc9401d591711da"
-      },
-      {
-        "number": 279,
-        "title": "feat(sim): relabel sim attempts from photoreal frames and check policies against real landings",
-        "kind": "PR",
-        "url": "https://github.com/coopawhite/robot-loop/pull/279",
-        "author": "Hommus",
-        "assignees": [],
-        "labels": [
-          "stream:sim"
-        ],
-        "state": "open",
-        "created_at": "2026-12-05T07:37:27Z",
-        "updated_at": "2026-12-05T07:40:00Z",
-        "closed_at": null,
-        "merged_at": null,
-        "summary": "Builds the training half of the photoreal experiment on top of #278, ready for when a prompt variant passes the fidelity check. No frames are translated at scale yet: the orchestrator is holding that until a variant passes. ## What it adds - `photoreal --when before after` also translates the after frames, which the judge needs. - `photoreal_relabel BUNDLES --frames DIR --out OUT` copies each sim bundle with the pick…",
-        "references": [
-          278
-        ],
-        "requested_mentions": [],
-        "files": [
-          "AGENTS.md",
-          "docs/research/imagegen-sim2real/judge.py",
-          "docs/research/imagegen-sim2real/masks.py",
-          "docs/research/imagegen-sim2real/measure.py",
-          "docs/research/imagegen-sim2real/realcheck.py",
-          "docs/research/imagegen-sim2real/scale.py",
-          "docs/research/imagegen-sim2real/spend.py",
-          "docs/research/imagegen-sim2real/stats.py",
-          "docs/research/imagegen-sim2real/summ.py",
-          "robot_loop/adapters/AGENTS.md",
-          "robot_loop/adapters/composite.py",
-          "robot_loop/cmd/AGENTS.md",
-          "robot_loop/cmd/photoreal.py",
-          "robot_loop/cmd/photoreal_relabel.py",
-          "robot_loop/cmd/real_check.py",
-          "robot_loop/domain/sim2real.py",
-          "tests/test_sim2real.py"
-        ],
-        "files_complete": true,
-        "mergeability": "conflicting",
-        "mergeable_state": "dirty",
-        "draft": true,
-        "head": "explore/imagegen-train",
-        "base": "explore/imagegen-sim2real",
-        "head_sha": "adf14eb9c716a18f0f25a471285a70d94c10f0e2"
       },
       {
         "number": 278,
@@ -9712,6 +9751,13 @@
     "activity": [
       {
         "kind": "PR opened",
+        "author": "Hommus",
+        "timestamp": "2026-12-05T08:06:08Z",
+        "summary": "#283 feat(sim): realism check and geometry-keeping fallbacks for photoreal frames",
+        "url": "https://github.com/coopawhite/robot-loop/pull/283"
+      },
+      {
+        "kind": "PR opened",
         "author": "coopawhite",
         "timestamp": "2026-12-05T08:04:21Z",
         "summary": "#282 docs(site): animated pitch of the robot loop",
@@ -9735,7 +9781,7 @@
         "kind": "PR opened",
         "author": "Hommus",
         "timestamp": "2026-12-05T07:37:27Z",
-        "summary": "#279 feat(sim): relabel sim attempts from photoreal frames and check policies against real landings",
+        "summary": "#279 feat(learning): policy v17 from photoreal-relabelled sim attempts, with relabel and real-check tools",
         "url": "https://github.com/coopawhite/robot-loop/pull/279"
       },
       {
@@ -10402,23 +10448,187 @@
         "timestamp": "2026-12-05T06:22:22Z",
         "summary": "The fresh current-main compatibility run with the (x,y) noise pair has completed: https://console.antioch.com/scenarios/b957a1aee0e24090ba1c4b2015118210?org_id=org_HnzN6KJUhcYpReO2 . Independent final containment is 1/4 for v0 and 3/4 for the experimental correction; both observed and true full-cycle verdicts remained outside_zone. Twelve original JPEGs and signed-by-content hashes are archived in #228 under docs/res…",
         "url": "https://github.com/coopawhite/robot-loop/pull/212#issuecomment-7433301700"
-      },
-      {
-        "kind": "Issue/PR comment",
-        "author": "SamualAllan",
-        "timestamp": "2026-12-05T06:22:19Z",
-        "summary": "First full-stack screen complete: penalty=1 network e3dc8db8fcd14918940c48c71f5923fc built 2/10 towers vs v0 7/10 (seed=7, look, speed=5, source 9027d99). Improvement check failed; downloading full results/episode archive. This is a small screening sample, not evidence to extend the candidate yet; remaining penalty=0.25 and penalty=0 screens determine whether there is any relative benefit.",
-        "url": "https://github.com/coopawhite/robot-loop/issues/54#issuecomment-7433301173"
       }
     ],
     "overlaps": [
       {
-        "left": 265,
-        "right": 279,
+        "left": 279,
+        "right": 265,
+        "files": [
+          "AGENTS.md",
+          "robot_loop/adapters/AGENTS.md",
+          "robot_loop/cmd/AGENTS.md",
+          "tests/test_stack.py"
+        ]
+      },
+      {
+        "left": 279,
+        "right": 278,
+        "files": [
+          "AGENTS.md",
+          "docs/research/imagegen-sim2real/judge.py",
+          "docs/research/imagegen-sim2real/masks.py",
+          "docs/research/imagegen-sim2real/measure.py",
+          "docs/research/imagegen-sim2real/realcheck.py",
+          "docs/research/imagegen-sim2real/scale.py",
+          "docs/research/imagegen-sim2real/spend.py",
+          "docs/research/imagegen-sim2real/stats.py",
+          "docs/research/imagegen-sim2real/summ.py",
+          "robot_loop/adapters/AGENTS.md",
+          "robot_loop/adapters/openai_image.py",
+          "robot_loop/cmd/AGENTS.md",
+          "robot_loop/cmd/photoreal.py",
+          "robot_loop/domain/sim2real.py",
+          "tests/test_sim2real.py"
+        ]
+      },
+      {
+        "left": 279,
+        "right": 167,
         "files": [
           "AGENTS.md",
           "robot_loop/adapters/AGENTS.md",
           "robot_loop/cmd/AGENTS.md"
+        ]
+      },
+      {
+        "left": 279,
+        "right": 247,
+        "files": [
+          "AGENTS.md"
+        ]
+      },
+      {
+        "left": 279,
+        "right": 216,
+        "files": [
+          "AGENTS.md",
+          "robot_loop/adapters/AGENTS.md",
+          "robot_loop/cmd/AGENTS.md"
+        ]
+      },
+      {
+        "left": 279,
+        "right": 228,
+        "files": [
+          "AGENTS.md"
+        ]
+      },
+      {
+        "left": 279,
+        "right": 246,
+        "files": [
+          "tests/test_stack.py"
+        ]
+      },
+      {
+        "left": 279,
+        "right": 212,
+        "files": [
+          "AGENTS.md"
+        ]
+      },
+      {
+        "left": 279,
+        "right": 227,
+        "files": [
+          "AGENTS.md",
+          "robot_loop/adapters/AGENTS.md"
+        ]
+      },
+      {
+        "left": 279,
+        "right": 184,
+        "files": [
+          "AGENTS.md"
+        ]
+      },
+      {
+        "left": 279,
+        "right": 182,
+        "files": [
+          "AGENTS.md",
+          "robot_loop/adapters/AGENTS.md",
+          "robot_loop/cmd/AGENTS.md"
+        ]
+      },
+      {
+        "left": 279,
+        "right": 139,
+        "files": [
+          "tests/test_stack.py"
+        ]
+      },
+      {
+        "left": 279,
+        "right": 207,
+        "files": [
+          "tests/test_stack.py"
+        ]
+      },
+      {
+        "left": 279,
+        "right": 187,
+        "files": [
+          "AGENTS.md",
+          "robot_loop/adapters/AGENTS.md"
+        ]
+      },
+      {
+        "left": 279,
+        "right": 176,
+        "files": [
+          "AGENTS.md"
+        ]
+      },
+      {
+        "left": 279,
+        "right": 142,
+        "files": [
+          "AGENTS.md",
+          "robot_loop/cmd/AGENTS.md"
+        ]
+      },
+      {
+        "left": 279,
+        "right": 148,
+        "files": [
+          "AGENTS.md",
+          "robot_loop/adapters/AGENTS.md",
+          "robot_loop/cmd/AGENTS.md"
+        ]
+      },
+      {
+        "left": 279,
+        "right": 100,
+        "files": [
+          "AGENTS.md",
+          "robot_loop/adapters/AGENTS.md",
+          "robot_loop/cmd/AGENTS.md",
+          "tests/test_stack.py"
+        ]
+      },
+      {
+        "left": 279,
+        "right": 80,
+        "files": [
+          "AGENTS.md",
+          "robot_loop/cmd/AGENTS.md"
+        ]
+      },
+      {
+        "left": 279,
+        "right": 48,
+        "files": [
+          "tests/test_stack.py"
+        ]
+      },
+      {
+        "left": 279,
+        "right": 50,
+        "files": [
+          "robot_loop/adapters/AGENTS.md",
+          "tests/test_stack.py"
         ]
       },
       {
@@ -10608,145 +10818,6 @@
           "robot_loop/adapters/isaac/body.py",
           "robot_loop/application/stack_run.py",
           "tests/test_stack.py"
-        ]
-      },
-      {
-        "left": 279,
-        "right": 278,
-        "files": [
-          "AGENTS.md",
-          "docs/research/imagegen-sim2real/judge.py",
-          "docs/research/imagegen-sim2real/masks.py",
-          "docs/research/imagegen-sim2real/measure.py",
-          "docs/research/imagegen-sim2real/realcheck.py",
-          "docs/research/imagegen-sim2real/scale.py",
-          "docs/research/imagegen-sim2real/spend.py",
-          "docs/research/imagegen-sim2real/stats.py",
-          "docs/research/imagegen-sim2real/summ.py",
-          "robot_loop/adapters/AGENTS.md",
-          "robot_loop/cmd/AGENTS.md",
-          "robot_loop/cmd/photoreal.py",
-          "robot_loop/domain/sim2real.py",
-          "tests/test_sim2real.py"
-        ]
-      },
-      {
-        "left": 279,
-        "right": 167,
-        "files": [
-          "AGENTS.md",
-          "robot_loop/adapters/AGENTS.md",
-          "robot_loop/cmd/AGENTS.md"
-        ]
-      },
-      {
-        "left": 279,
-        "right": 247,
-        "files": [
-          "AGENTS.md"
-        ]
-      },
-      {
-        "left": 279,
-        "right": 216,
-        "files": [
-          "AGENTS.md",
-          "robot_loop/adapters/AGENTS.md",
-          "robot_loop/cmd/AGENTS.md"
-        ]
-      },
-      {
-        "left": 279,
-        "right": 228,
-        "files": [
-          "AGENTS.md"
-        ]
-      },
-      {
-        "left": 279,
-        "right": 212,
-        "files": [
-          "AGENTS.md"
-        ]
-      },
-      {
-        "left": 279,
-        "right": 227,
-        "files": [
-          "AGENTS.md",
-          "robot_loop/adapters/AGENTS.md"
-        ]
-      },
-      {
-        "left": 279,
-        "right": 184,
-        "files": [
-          "AGENTS.md"
-        ]
-      },
-      {
-        "left": 279,
-        "right": 182,
-        "files": [
-          "AGENTS.md",
-          "robot_loop/adapters/AGENTS.md",
-          "robot_loop/cmd/AGENTS.md"
-        ]
-      },
-      {
-        "left": 279,
-        "right": 187,
-        "files": [
-          "AGENTS.md",
-          "robot_loop/adapters/AGENTS.md"
-        ]
-      },
-      {
-        "left": 279,
-        "right": 176,
-        "files": [
-          "AGENTS.md"
-        ]
-      },
-      {
-        "left": 279,
-        "right": 142,
-        "files": [
-          "AGENTS.md",
-          "robot_loop/cmd/AGENTS.md"
-        ]
-      },
-      {
-        "left": 279,
-        "right": 148,
-        "files": [
-          "AGENTS.md",
-          "robot_loop/adapters/AGENTS.md",
-          "robot_loop/cmd/AGENTS.md"
-        ]
-      },
-      {
-        "left": 279,
-        "right": 100,
-        "files": [
-          "AGENTS.md",
-          "robot_loop/adapters/AGENTS.md",
-          "robot_loop/cmd/AGENTS.md"
-        ]
-      },
-      {
-        "left": 279,
-        "right": 80,
-        "files": [
-          "AGENTS.md",
-          "robot_loop/cmd/AGENTS.md"
-        ]
-      },
-      {
-        "left": 279,
-        "right": 50,
-        "files": [
-          "robot_loop/adapters/AGENTS.md"
         ]
       },
       {
@@ -13960,7 +14031,7 @@
           173
         ],
         "prs": [
-          279,
+          283,
           278,
           247,
           255,
@@ -14008,7 +14079,7 @@
           23
         ],
         "open_prs": [
-          279,
+          283,
           278,
           247,
           212,
@@ -14167,6 +14238,7 @@
           258
         ],
         "prs": [
+          279,
           274,
           275,
           271,
@@ -14233,6 +14305,7 @@
           19
         ],
         "open_prs": [
+          279,
           247,
           216,
           228,
