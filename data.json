@@ -1,13 +1,38 @@
 {
   "health": "ok",
-  "last_attempt": "2026-12-05T04:00:11Z",
-  "last_success": "2026-12-05T04:00:26Z",
+  "last_attempt": "2026-12-05T04:00:40Z",
+  "last_success": "2026-12-05T04:00:51Z",
   "error": null,
   "data": {
     "repo": "coopawhite/robot-loop",
     "main_sha": "c9950c16b2048515cc0dc9ed232f5ff7b97f6e9f",
-    "collected_at": "2026-12-05T04:00:26Z",
+    "collected_at": "2026-12-05T04:00:51Z",
     "issues": [
+      {
+        "number": 54,
+        "title": "Sam: run the RL policy training under your Antioch login",
+        "kind": "Issue",
+        "url": "https://github.com/coopawhite/robot-loop/issues/54",
+        "author": "coopawhite",
+        "assignees": [
+          "Hommus",
+          "SamualAllan"
+        ],
+        "labels": [
+          "stream:sim"
+        ],
+        "state": "open",
+        "created_at": "2026-12-05T01:54:22Z",
+        "updated_at": "2026-12-05T04:00:20Z",
+        "closed_at": null,
+        "merged_at": null,
+        "summary": "@SamualAllan The RL policy for stacking is trained in Antioch, and Cooper's login is busy with the sim loop. Please run the training under your own login. ## Setup, once 1. Pull main. If you already have a local `antioch.yaml`, delete it first: the repo now commits one shared `antioch.yaml`, so every run lands in the team project. 2. Run `uv sync`, then `uv run antioch auth login` and `uv run antioch auth switch --or…",
+        "references": [],
+        "requested_mentions": [
+          "SamualAllan"
+        ],
+        "inferred_owners": []
+      },
       {
         "number": 83,
         "title": "Arm: first attended stack with policy v0",
@@ -68,31 +93,6 @@
             "url": "https://github.com/coopawhite/robot-loop/pull/107"
           }
         ]
-      },
-      {
-        "number": 54,
-        "title": "Sam: run the RL policy training under your Antioch login",
-        "kind": "Issue",
-        "url": "https://github.com/coopawhite/robot-loop/issues/54",
-        "author": "coopawhite",
-        "assignees": [
-          "Hommus",
-          "SamualAllan"
-        ],
-        "labels": [
-          "stream:sim"
-        ],
-        "state": "open",
-        "created_at": "2026-12-05T01:54:22Z",
-        "updated_at": "2026-12-05T03:49:25Z",
-        "closed_at": null,
-        "merged_at": null,
-        "summary": "@SamualAllan The RL policy for stacking is trained in Antioch, and Cooper's login is busy with the sim loop. Please run the training under your own login. ## Setup, once 1. Pull main. If you already have a local `antioch.yaml`, delete it first: the repo now commits one shared `antioch.yaml`, so every run lands in the team project. 2. Run `uv sync`, then `uv run antioch auth login` and `uv run antioch auth switch --or…",
-        "references": [],
-        "requested_mentions": [
-          "SamualAllan"
-        ],
-        "inferred_owners": []
       },
       {
         "number": 53,
@@ -4431,6 +4431,15 @@
     "comments": [
       {
         "kind": "Issue/PR comment",
+        "number": 54,
+        "author": "SamualAllan",
+        "url": "https://github.com/coopawhite/robot-loop/issues/54#issuecomment-7431504300",
+        "summary": "Look-camera training submitted: a02f5989bc2e46d1af6309cc81c380e6, main 8a6ced3, episodes=3000, seed=4, camera=look, test=300, default version=1, timeout=1h. Session ses-2A2F4V09X86VT8MBREC3GZQSFH is ready under my login; allocation took about 9 minutes including capacity queueing. Following the run now; results will download to outputs/rl-look.",
+        "created_at": "2026-12-05T04:00:20Z",
+        "updated_at": "2026-12-05T04:00:20Z"
+      },
+      {
+        "kind": "Issue/PR comment",
         "number": 83,
         "author": "Hommus",
         "url": "https://github.com/coopawhite/robot-loop/issues/83#issuecomment-7431485759",
@@ -4638,19 +4647,19 @@
       },
       {
         "kind": "Issue/PR comment",
-        "number": 54,
-        "author": "coopawhite",
-        "url": "https://github.com/coopawhite/robot-loop/issues/54#issuecomment-7431279927",
-        "summary": "@SamualAllan Paul runs the seed-3 retrain now with the servo bias (my comment above). Your next run is the look camera, once #125 merges. It trains on the real arm's 1.3 mm look noise with no marker bias. I'll post here when #125 is on main. Then: ```bash git checkout main && git pull && uv sync && git log -1 --oneline uv run antioch scenario run rl_train --set episodes=3000 --set seed=4 --set camera=look --timeout 1…",
+        "number": 107,
+        "author": "Hommus",
+        "url": "https://github.com/coopawhite/robot-loop/pull/107#issuecomment-7431280064",
+        "summary": "@coopawhite, this takes your opt-in route, rebased on main with #115 and #116. It's at 38ed259 and labelled `needs-review`. - **Opt-in, off by default.** `lrmate_batch --set camera_model=calibrated` turns the new model on through `SimBody.calibrate(rng)`. The default, `constant`, leaves `SimBody` as main has it: - `camera_error` and `noise_mm` stay, so seed 7 still draws (5.32, 7.41) mm. - `look` uses main's formula …",
         "created_at": "2026-12-05T03:42:44Z",
         "updated_at": "2026-12-05T03:42:44Z"
       },
       {
         "kind": "Issue/PR comment",
-        "number": 107,
-        "author": "Hommus",
-        "url": "https://github.com/coopawhite/robot-loop/pull/107#issuecomment-7431280064",
-        "summary": "@coopawhite, this takes your opt-in route, rebased on main with #115 and #116. It's at 38ed259 and labelled `needs-review`. - **Opt-in, off by default.** `lrmate_batch --set camera_model=calibrated` turns the new model on through `SimBody.calibrate(rng)`. The default, `constant`, leaves `SimBody` as main has it: - `camera_error` and `noise_mm` stay, so seed 7 still draws (5.32, 7.41) mm. - `look` uses main's formula …",
+        "number": 54,
+        "author": "coopawhite",
+        "url": "https://github.com/coopawhite/robot-loop/issues/54#issuecomment-7431279927",
+        "summary": "@SamualAllan Paul runs the seed-3 retrain now with the servo bias (my comment above). Your next run is the look camera, once #125 merges. It trains on the real arm's 1.3 mm look noise with no marker bias. I'll post here when #125 is on main. Then: ```bash git checkout main && git pull && uv sync && git log -1 --oneline uv run antioch scenario run rl_train --set episodes=3000 --set seed=4 --set camera=look --timeout 1…",
         "created_at": "2026-12-05T03:42:44Z",
         "updated_at": "2026-12-05T03:42:44Z"
       },
@@ -5319,19 +5328,17 @@
         "summary": "Two fail-closed gaps at `16db101`, reproduced offline with the actual extracted `RobotBody` methods and collision functions, synthetic controller replies and geometry only: 1. **`RobotBody.move`: an uncertain grip loses held-brick protection.** Starting with `holding=False`, if a `CUP_GRIP` move times out or raises `RobotLinkError` after the controller may have applied suction, only `pose` is invalidated; `holding` s…",
         "created_at": "2026-12-05T03:04:14Z",
         "updated_at": "2026-12-05T03:04:14Z"
-      },
-      {
-        "kind": "Issue/PR comment",
-        "number": 102,
-        "author": "coopawhite",
-        "url": "https://github.com/coopawhite/robot-loop/pull/102#issuecomment-7430763849",
-        "summary": "**Review: approve once `uv.lock` is reverted.** The test is good: it parses the URDF and checks it against `CAL` and the camera poses, it fails on the URDF before #84, and it restates no data. `uv.lock` changed by accident, though. It adds `exclude-newer` and downgrades filelock, idna and ipython_pygments_lexers. Run `git checkout origin/main -- uv.lock`, then merge.",
-        "created_at": "2026-12-05T03:03:57Z",
-        "updated_at": "2026-12-05T03:03:57Z"
       }
     ],
-    "comment_count": 354,
+    "comment_count": 355,
     "activity": [
+      {
+        "kind": "Issue/PR comment",
+        "author": "SamualAllan",
+        "timestamp": "2026-12-05T04:00:20Z",
+        "summary": "Look-camera training submitted: a02f5989bc2e46d1af6309cc81c380e6, main 8a6ced3, episodes=3000, seed=4, camera=look, test=300, default version=1, timeout=1h. Session ses-2A2F4V09X86VT8MBREC3GZQSFH is ready under my login; allocation took about 9 minutes including capacity queueing. Following the run now; results will download to outputs/rl-look.",
+        "url": "https://github.com/coopawhite/robot-loop/issues/54#issuecomment-7431504300"
+      },
       {
         "kind": "Issue/PR comment",
         "author": "Hommus",
@@ -5593,17 +5600,17 @@
       },
       {
         "kind": "Issue/PR comment",
-        "author": "coopawhite",
-        "timestamp": "2026-12-05T03:42:44Z",
-        "summary": "@SamualAllan Paul runs the seed-3 retrain now with the servo bias (my comment above). Your next run is the look camera, once #125 merges. It trains on the real arm's 1.3 mm look noise with no marker bias. I'll post here when #125 is on main. Then: ```bash git checkout main && git pull && uv sync && git log -1 --oneline uv run antioch scenario run rl_train --set episodes=3000 --set seed=4 --set camera=look --timeout 1…",
-        "url": "https://github.com/coopawhite/robot-loop/issues/54#issuecomment-7431279927"
-      },
-      {
-        "kind": "Issue/PR comment",
         "author": "Hommus",
         "timestamp": "2026-12-05T03:42:44Z",
         "summary": "@coopawhite, this takes your opt-in route, rebased on main with #115 and #116. It's at 38ed259 and labelled `needs-review`. - **Opt-in, off by default.** `lrmate_batch --set camera_model=calibrated` turns the new model on through `SimBody.calibrate(rng)`. The default, `constant`, leaves `SimBody` as main has it: - `camera_error` and `noise_mm` stay, so seed 7 still draws (5.32, 7.41) mm. - `look` uses main's formula …",
         "url": "https://github.com/coopawhite/robot-loop/pull/107#issuecomment-7431280064"
+      },
+      {
+        "kind": "Issue/PR comment",
+        "author": "coopawhite",
+        "timestamp": "2026-12-05T03:42:44Z",
+        "summary": "@SamualAllan Paul runs the seed-3 retrain now with the servo bias (my comment above). Your next run is the look camera, once #125 merges. It trains on the real arm's 1.3 mm look noise with no marker bias. I'll post here when #125 is on main. Then: ```bash git checkout main && git pull && uv sync && git log -1 --oneline uv run antioch scenario run rl_train --set episodes=3000 --set seed=4 --set camera=look --timeout 1…",
+        "url": "https://github.com/coopawhite/robot-loop/issues/54#issuecomment-7431279927"
       },
       {
         "kind": "PR opened",
@@ -6024,13 +6031,6 @@
         "timestamp": "2026-12-05T03:22:58Z",
         "summary": "Trained-policy stack evaluation submitted: 088aea44aec2469eadcf5585aff966b5 (10 cycles, seed=1, speed=5, --timeout 45m), on current main 1e39eaa and the same warm session/image. Main now already has a JSON policies/v3.json, so I preserved the downloaded network unchanged under policies/rl-seed1/v1.{json,pt} for evaluation rather than taking a global version number; the RL worker can assign its landing version. Import…",
         "url": "https://github.com/coopawhite/robot-loop/issues/54#issuecomment-7431015512"
-      },
-      {
-        "kind": "Issue/PR comment",
-        "author": "coopawhite",
-        "timestamp": "2026-12-05T03:22:51Z",
-        "summary": "Fixed at 272a5c0. `--dry-run` builds every recording with a no-op upload and prints \"would send N recordings\", and it is the first step in `pipeline/AGENTS.md`. The docstring and the `cmd/AGENTS.md` row say the command covers `raw/<source>/` with `sim` as the default. The test keeps the written MCAP and asserts the rebuilt one equals it. `episode_mcap` returns only the MCAP, and `alloy_bundle` names the files. Listin…",
-        "url": "https://github.com/coopawhite/robot-loop/pull/110#issuecomment-7431013948"
       }
     ],
     "overlaps": [
@@ -7746,8 +7746,8 @@
         "phases": "Confirm inputs/run identifiers → collect batch results → compare baseline and learned policy.",
         "state": "Open issues remain",
         "issues": [
-          43,
           54,
+          43,
           53,
           90,
           27,
@@ -7852,8 +7852,8 @@
         "phases": "Verify data contract → integrate storage/learner → compare evaluations; merge alone is insufficient.",
         "state": "Open issues remain",
         "issues": [
-          43,
           54,
+          43,
           90,
           17,
           99,
