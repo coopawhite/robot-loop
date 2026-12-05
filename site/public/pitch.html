@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Robot-loop in numbers</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Semi+Condensed:wght@600;700&display=swap" rel="stylesheet">
+<style>
+/* The pitch page: robot-loop's day in numbers, shown from a laptop.
+   Every number is inlined so the page works from file://. */
+:root{color-scheme:light;--bg:#fff;--ink:#141414;--soft:#5b5b57;--line:#d9d7cf;--y:#ffc600;--khaki:#b9a77a;--panel:#f6f5f0;--red:#c8102e}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Barlow Semi Condensed",Barlow,sans-serif;line-height:1.02;letter-spacing:-.01em;text-wrap:balance;margin:0}
+h1{font-size:clamp(40px,6.4vw,76px)}
+h2{font-size:clamp(28px,3.8vw,42px);margin-bottom:18px}
+p{margin:0 0 12px;max-width:62ch}
+a{color:inherit;text-decoration-color:var(--y);text-decoration-thickness:3px;text-underline-offset:3px}
+a:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+code{font:15px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace;overflow-wrap:anywhere}
+.band{padding:clamp(28px,4.5vw,64px) max(5vw,16px)}
+.alt{background:var(--panel)}
+.plate{background:var(--y)}
+.wrap{max-width:1240px;margin:0 auto}
+.lead{font-size:clamp(20px,2.2vw,26px);margin-top:16px;max-width:40ch}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:clamp(24px,4vw,56px);align-items:center}
+figure{margin:0}
+figcaption{font-size:16px;color:var(--soft);margin-top:10px;max-width:62ch}
+svg text{font-family:Barlow,system-ui,sans-serif;fill:#141414}
+.loop svg{display:block;width:100%;height:auto}
+.loop .st{fill:#fff;stroke:#141414;stroke-width:2}
+.loop .arm{fill:#141414}
+.loop .e{fill:none;stroke:#141414;stroke-width:2.5}
+.loop .t{font-size:19px;font-weight:600}
+.loop .arm+text{fill:var(--y)}
+.nums{display:grid;grid-template-columns:repeat(auto-fit,minmax(15rem,1fr));gap:28px 36px}
+.num{border-top:4px solid var(--ink);padding-top:10px}
+.num b{display:block;font:700 clamp(56px,7vw,92px)/.95 "Barlow Semi Condensed",sans-serif;letter-spacing:-.02em}
+.num span{display:block;font-size:20px;font-weight:600;margin-top:6px}
+.num small{display:block;font-size:15px;color:var(--soft);margin-top:4px}
+.chart svg{display:block;width:100%;max-width:900px;height:auto}
+.chart .bar{fill:var(--y);stroke:#141414;stroke-width:2}
+.chart .axis{stroke:#141414;stroke-width:2}
+.chart .grid{stroke:var(--line);stroke-width:1}
+.chart .v{font:700 30px "Barlow Semi Condensed",sans-serif}
+.chart .k{font-size:20px;font-weight:600}
+.chart .g{font-size:14px;fill:#5b5b57}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:clamp(24px,4vw,56px);align-items:start}
+.cal{display:flex;align-items:baseline;gap:18px;flex-wrap:wrap;margin:6px 0 16px}
+.cal b{font:700 clamp(48px,6vw,76px)/1 "Barlow Semi Condensed",sans-serif}
+.cal .from{color:var(--soft);text-decoration:line-through;text-decoration-color:var(--red);text-decoration-thickness:4px}
+.cal i{font-style:normal;font-size:22px;color:var(--soft)}
+table{border-collapse:collapse;width:100%;font-size:19px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:baseline}
+th{font-weight:600;font-size:16px;color:var(--soft)}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+tr.hi td{background:#fff4cc;font-weight:600}
+.lessons{display:grid;grid-template-columns:repeat(auto-fit,minmax(16rem,1fr));gap:24px 36px;list-style:none;margin:0;padding:0}
+.lessons li{border-top:4px solid var(--ink);padding-top:10px;font-size:20px}
+.lessons li.safe{border-top-color:var(--red)}
+.lessons b{display:block;font:700 34px/1.05 "Barlow Semi Condensed",sans-serif;margin-bottom:6px}
+footer{font-size:17px}
+footer p{max-width:none}
+@media(max-width:820px){.hero,.two{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){body{font-size:17px}table{font-size:16px}th,td{padding:7px 5px}.nums{gap:22px}}
+</style>
+</head>
+<body>
+
+<section class="band plate">
+<div class="wrap hero">
+<div>
+<h1>A robot arm that learns to stack from its own attempts</h1>
+<p class="lead">A FANUC LR Mate with a suction cup stacks two khaki and two yellow bricks into a tower 230.4 mm high. The same loop runs in a cloud simulator and on the real arm.</p>
+</div>
+<figure class="loop">
+<svg viewBox="0 0 660 300" role="img" aria-labelledby="loop-t">
+<title id="loop-t">The loop: measure the cell, run the sim, learn from attempts, run the real arm, learn again, and back to the real arm.</title>
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="#141414"/></marker></defs>
+<rect class="st" x="10" y="30" width="190" height="64" rx="6"/><text class="t" x="105" y="69" text-anchor="middle">Measure the cell</text>
+<rect class="st" x="235" y="30" width="190" height="64" rx="6"/><text class="t" x="330" y="69" text-anchor="middle">Sim on Antioch</text>
+<rect class="st" x="460" y="30" width="190" height="64" rx="6"/><text class="t" x="555" y="69" text-anchor="middle">Learn from attempts</text>
+<rect class="arm" x="460" y="200" width="190" height="64" rx="6"/><text class="t" x="555" y="239" text-anchor="middle">Real arm</text>
+<rect class="st" x="235" y="200" width="190" height="64" rx="6"/><text class="t" x="330" y="239" text-anchor="middle">Learn again</text>
+<path class="e" d="M200 62H231" marker-end="url(#ah)"/>
+<path class="e" d="M425 62H456" marker-end="url(#ah)"/>
+<path class="e" d="M555 94V196" marker-end="url(#ah)"/>
+<path class="e" d="M460 232H429" marker-end="url(#ah)"/>
+<path class="e" d="M330 264V286H590V268" marker-end="url(#ah)"/>
+</svg>
+</figure>
+</div>
+</section>
+
+<section class="band">
+<div class="wrap">
+<h2>One day, counted</h2>
+<div class="nums">
+<div class="num"><b>33</b><span>simulator runs</span><small>Antioch runs listed in <code>docs/sim-runs.md</code> (20) and <code>docs/rl-runs.md</code> (13)</small></div>
+<div class="num"><b>2,399</b><span>simulated attempts</span><small>Distinct episodes with source <code>sim</code> in <code>robot.episodes</code></small></div>
+<div class="num"><b>76</b><span>real-arm attempts</span><small>Distinct episodes with source <code>robot</code> today, not counting resets</small></div>
+<div class="num"><b>4</b><span>real towers built</span><small>Three by v12 and one by v7, counted from the bundles by <code>report --from r2 --source robot</code></small></div>
+<div class="num"><b>12,130</b><span>RL training episodes</span><small>Across 5 <code>rl_train</code> runs in <code>docs/rl-runs.md</code></small></div>
+<div class="num"><b>16</b><span>policies trained</span><small>Versions v0 to v15 in <code>policies/</code></small></div>
+<div class="num"><b>153</b><span>pull requests merged</span><small>Merged on 5 December, Sydney time, by <code>gh pr list --state merged</code></small></div>
+</div>
+</div>
+</section>
+
+<section class="band alt">
+<div class="wrap">
+<h2>In the sim, each version builds more full towers</h2>
+<figure class="chart">
+<svg viewBox="0 0 900 380" role="img" aria-labelledby="chart-t">
+<title id="chart-t">Full-tower rate on seed 7: v0 0%, v3 3.3%, v9 25%, v10 43%.</title>
+<line class="grid" x1="70" y1="40" x2="880" y2="40"/><text class="g" x="60" y="45" text-anchor="end">50%</text>
+<line class="grid" x1="70" y1="160" x2="880" y2="160"/><text class="g" x="60" y="165" text-anchor="end">25%</text>
+<line class="axis" x1="70" y1="280" x2="880" y2="280"/><text class="g" x="60" y="285" text-anchor="end">0%</text>
+<rect class="bar" x="110" y="278" width="140" height="2"/><text class="v" x="180" y="266" text-anchor="middle">0%</text><text class="k" x="180" y="312" text-anchor="middle">v0</text><text class="g" x="180" y="334" text-anchor="middle">0 of 30</text>
+<rect class="bar" x="310" y="264.2" width="140" height="15.8"/><text class="v" x="380" y="252" text-anchor="middle">3.3%</text><text class="k" x="380" y="312" text-anchor="middle">v3</text><text class="g" x="380" y="334" text-anchor="middle">1 of 30</text>
+<rect class="bar" x="510" y="160" width="140" height="120"/><text class="v" x="580" y="148" text-anchor="middle">25%</text><text class="k" x="580" y="312" text-anchor="middle">v9</text><text class="g" x="580" y="334" text-anchor="middle">15 of 60</text>
+<rect class="bar" x="710" y="73.6" width="140" height="206.4"/><text class="v" x="780" y="62" text-anchor="middle">43%</text><text class="k" x="780" y="312" text-anchor="middle">v10</text><text class="g" x="780" y="334" text-anchor="middle">26 of 60</text>
+</svg>
+<figcaption>Full towers out of stack runs, each version on the seed-7 schedule with no exploration (<code>docs/sim-runs.md</code>). v10's corrections differ from v9's by 1.4 mm or less, so part of its step up is run-to-run chance.</figcaption>
+</figure>
+</div>
+</section>
+
+<section class="band">
+<div class="wrap two">
+<div>
+<h2>On the real arm</h2>
+<p>Calibration brought the camera error down from</p>
+<div class="cal"><b class="from">11–12 mm</b><i>to</i><b>1–2 mm</b></div>
+<p>The sheet and the cameras moved by (+11.28, −2.82) mm to meet the arm's coordinates (#84).</p>
+<p>v12 is the first policy trained only on real attempts, 34 of them. Claude wrote v15 from all 56 real stack and unstack attempts.</p>
+</div>
+<div>
+<table>
+<thead><tr><th>Policy</th><th class="n">Towers</th><th class="n">Steps placed</th></tr></thead>
+<tbody>
+<tr><td>v0</td><td class="n">0 of 5</td><td class="n">2 of 7</td></tr>
+<tr><td>v7</td><td class="n">1 of 2</td><td class="n">4 of 5</td></tr>
+<tr><td>v8</td><td class="n">0 of 2</td><td class="n">1 of 4</td></tr>
+<tr><td>v9</td><td class="n">0 of 3</td><td class="n">2 of 9</td></tr>
+<tr><td>v10</td><td class="n">0 of 5</td><td class="n">9 of 20</td></tr>
+<tr class="hi"><td>v12, real attempts only</td><td class="n">3 of 8</td><td class="n">17 of 25</td></tr>
+<tr><td>v13</td><td class="n">0 of 3</td><td class="n">1 of 5</td></tr>
+<tr><td>v15, written by Claude</td><td class="n">0 of 2</td><td class="n">2 of 3</td></tr>
+</tbody>
+</table>
+<p style="font-size:16px;color:var(--soft);margin-top:10px">Counted from the bundles in R2 by <code>report --from r2 --source robot</code>.</p>
+</div>
+</div>
+</section>
+
+<section class="band alt">
+<div class="wrap">
+<h2>What the data taught us</h2>
+<ul class="lessons">
+<li><b>55 of 60 against 2 of 60</b>With the real camera error, the sim says v0 stacks 55 of 60 towers and an over-eager learner stacks 2 of 60.</li>
+<li><b>18% to 93%</b>RL wins under a systematic camera error, from 18% to 93% placed at level 0, and drifts without one.</li>
+<li><b>7 of 17 against 14 of 19</b>Bricks spin in the cup on big wrist turns. Turns of 45° or more placed 7 of 17 steps, and smaller turns placed 14 of 19.</li>
+<li class="safe"><b>Safety first</b>We added a collision guard after a near miss with the trolley rail, and fixed the controller handshake.</li>
+</ul>
+</div>
+</section>
+
+<footer class="band">
+<div class="wrap">
+<p>The code is at <a href="https://github.com/coopawhite/robot-loop">github.com/coopawhite/robot-loop</a>. Every number on this page has its run id or query in <code>docs/results.md</code>.</p>
+</div>
+</footer>
+
+</body>
+</html>
