@@ -5,7 +5,7 @@ import pytest
 from robot_loop.adapters.faults import Fault, FaultyObservation
 from robot_loop.domain.model import Block
 from robot_loop.ports import NoSheet
-from sim.fault_study import scores, wilson
+from sim.fault_study import effect_observed, scores, wilson
 
 
 def test_injection_matches_event_severity_rate_and_fires_once():
@@ -64,3 +64,35 @@ def test_fake_world_fault_changes_payload_state(kind):
         assert (world.blocks[0].x, world.blocks[0].y) == (-203, 430)
     assert world.held is None
     assert fault.fired
+
+
+@pytest.mark.parametrize(
+    ("kind", "reported", "x", "motion"),
+    [
+        ("camera_dropout", "no_sheet", None, ()),
+        ("camera_bias", "not_lifted", 18, ()),
+        ("move_timeout", "move_failed", 6, (("timeout", False, 0),)),
+        (
+            "seal_leak",
+            "not_lifted",
+            6,
+            (("arrived", False, 0), ("arrived", False, 0), ("arrived", False, 1)),
+        ),
+        ("carry_drop", "dropped", 6, (("arrived", True, 1), ("arrived", False, 1))),
+    ],
+)
+def test_injected_effect_requires_observed_evidence(kind, reported, x, motion):
+    baseline = {"episode": {"block": {"x": 6}}}
+    moves = [
+        {"answer": answer, "state": {"holding": holding}, "to": [0, 0, 0, cup]}
+        for answer, holding, cup in motion
+    ]
+    episode = None if x is None else {"block": {"x": x}, "moves": moves}
+    row = {"injected_fault": kind, "reported": reported, "episode": episode}
+    assert effect_observed(baseline, row, 12)
+    absent = {
+        **row,
+        "reported": "placed",
+        "episode": baseline["episode"] | {"moves": []},
+    }
+    assert not effect_observed(baseline, absent, 12)
