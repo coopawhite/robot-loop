@@ -1,4 +1,5 @@
 import itertools
+import json
 import math
 import random
 from dataclasses import replace
@@ -154,15 +155,36 @@ def test_place_training_cancels_where_blocks_landed_per_kind_and_level():
     assert train(eps, Policy(0)).place(YELLOW, 3) == Correction()
 
 
-def test_a_learned_place_correction_turns_with_the_wrist_like_the_brick_held_off_centre():
+@pytest.mark.parametrize("used", [(0.0, 0.0), (2.0, -1.0)])
+def test_a_learned_place_correction_turns_with_the_wrist_like_the_brick_held_off_centre(used):
     grip = (6.0, 2.0)
-    eps = [stacked("placed", turned((-grip[0], -grip[1]), angle), angle=angle) for angle in (0.0, 75.0, -45.0)]
-    place = train(eps, Policy(0)).place(YELLOW, 2)
+    eps = []
+    for angle in (0.0, 75.0, -45.0):
+        held = turned((-grip[0], -grip[1]), angle)
+        ep = stacked("placed", (used[0] + held[0], used[1] + held[1]), angle=angle)
+        let_go = {"to": [ep.target.x + used[0], ep.target.y + used[1], 200.0, CUP_LET_GO, angle]}
+        eps.append(replace(ep, place=Correction(*turned(used, -angle)), moves=[let_go]))
+    policy = train(eps, Policy(0))
     target = Target(-200, 440, 30.0, surface=153.6)
-    moves = plan(brick(YELLOW, 0, 280, 38.4), target, 38.4, Correction(), place, 50, 250)
+    moves = plan(brick(YELLOW, 0, 280, 38.4), target, 38.4, Correction(), policy.place(YELLOW, 2), 50, 250,
+                 place_frame=policy.place_frame)
     tx, ty, *_ = next(m for m in moves if m[3] == CUP_LET_GO)
     held = turned((-grip[0], -grip[1]), 30.0)
     assert (tx + held[0], ty + held[1]) == (pytest.approx(target.x), pytest.approx(target.y))
+
+
+@pytest.mark.parametrize(("text", "turns"), [("{}", False), ('{"place_frame": "world"}', False),
+                                             ('{"place_frame": "brick"}', True)])
+def test_a_policy_turns_its_place_correction_only_in_the_brick_frame(text, turns):
+    d = {"version": 1, "trained_on": [], "hover_mm": 50.0, "default": {}, "corrections": {}} | json.loads(text)
+    policy = from_json(json.dumps(d))
+    assert from_json(to_json(policy)).place_frame == policy.place_frame
+    target = Target(-200, 440, 90.0, surface=153.6)
+    moves = plan(brick(YELLOW, 0, 280, 38.4), target, 38.4, Correction(), Correction(3.0, 1.0), 50, 250,
+                 place_frame=policy.place_frame)
+    tx, ty, *_ = next(m for m in moves if m[3] == CUP_LET_GO)
+    offset = turned((3.0, 1.0), -90.0) if turns else (3.0, 1.0)
+    assert (tx, ty) == (pytest.approx(target.x + offset[0]), pytest.approx(target.y + offset[1]))
 
 
 def test_place_training_skips_stack_steps_without_a_stack_id():

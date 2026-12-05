@@ -54,12 +54,13 @@ def plan(
     carry: float,
     seat: float = 0.0,
     grip_press: float = GRIP_PRESS_MM,
+    place_frame: str = "world",
 ) -> list[tuple]:
     """Rise to carry height, pick `grip_press` into the block's top, carry, and let go clear of any studs below.
 
-    The place correction turns with the wrist, and the empty cup pushes the block `seat` below its place height when it was dropped or `seat` is above 0."""
+    A `brick` place frame turns the place correction with the wrist. The empty cup pushes the block `seat` below its place height when it was dropped or `seat` is above 0."""
     x, y, a = block.x + pick.dx, block.y + pick.dy, wrist(block.angle + pick.angle)
-    px, py = turned((place.dx, place.dy), turn(block, target, pick, place))
+    px, py = turned((place.dx, place.dy), turn(block, target, pick, place) if place_frame == "brick" else 0.0)
     tx, ty, ta = target.x + px, target.y + py, wrist(target.angle + place.angle)
     above = grip_height(block, grip_press) + hover
     placed_at = place_height(target, height, place.press)

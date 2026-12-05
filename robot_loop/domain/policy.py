@@ -30,6 +30,7 @@ class Policy:
     trained_on: tuple[str, ...] = ()
     slopes: dict[str, Slope] = field(default_factory=dict)
     shared: tuple[str, ...] = ()  # kinds whose correction is the residual on the shared slope
+    place_frame: str = "world"  # "brick": place dx and dy turn with the wrist between the pick and the place
 
     def correction(self, block: Block) -> Correction:
         own = block.kind in self.corrections
@@ -71,6 +72,7 @@ def to_json(policy: Policy) -> str:
                 },
                 "slopes": {kind: s(k) for kind, k in sorted(policy.slopes.items())},
                 "shared": list(policy.shared),
+                "place_frame": policy.place_frame,
             },
             indent=2,
         )
@@ -88,6 +90,7 @@ def from_json(text: str) -> Policy:
         seat_mm=d.get("seat_mm", 0.0),
         trained_on=tuple(d["trained_on"]),
         shared=tuple(d.get("shared", ())),
+        place_frame=d.get("place_frame", "world"),
         slopes={
             kind: Slope(tuple(k["at"]), tuple(k["dx"]), tuple(k["dy"]))
             for kind, k in d.get("slopes", {}).items()
