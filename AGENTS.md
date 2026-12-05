@@ -193,4 +193,4 @@ Run `PYTHONPATH=. UV_FROZEN=1 uv run python docs/research/colour-sort/study.py r
 
 ### Held-out sorting RGB
 
-Run `uv run antioch scenario run lrmate_sorting_rgb --no-stream --timeout 15m --session SESSION_ID` on an allocated session. Download the images with `uv run antioch scenario download RUN_ID --out runs/sorting-rgb`. Artifact names distinguish recorded-pose replay and fresh Isaac attempts.
+Run `uv run antioch scenario run lrmate_sorting_rgb --no-stream --timeout 15m --session SESSION_ID` on an allocated session. Download the images with `uv run antioch scenario download RUN_ID --output runs/sorting-rgb`. Artifact names distinguish recorded-pose replay and fresh Isaac attempts.

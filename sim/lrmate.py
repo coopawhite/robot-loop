@@ -424,6 +424,8 @@ def lrmate_sorting_rgb(run: antioch.ScenarioRun) -> None:
         body.set_scene([(name, b["x"], b["y"], b["angle"]) for name, b in zip(names, positions, strict=True)])
 
     def capture(label):
+        for _ in range(32):
+            body.sim.world.step(render=True)
         for camera, pixels in body.sim.render().items():
             path = out / f"{label}-{camera}.jpg"
             Image.fromarray(pixels).save(path, quality=94)
@@ -432,6 +434,9 @@ def lrmate_sorting_rgb(run: antioch.ScenarioRun) -> None:
 
     run.add_result("fixture_revision", case["source"])
     run.add_result("layout_seed", case["seed"])
+    park = json.loads(Path("calibration/robot.json").read_text())["park"]
+    park_move = (park["x"], park["y"], park["height"], 0, 0)
+    run.add_result("replay-park", body.move(*park_move))
     for label, key in (("replay-before","scatter"), ("replay-final","fake_final")):
         setup(case[key])
         capture(label)
@@ -440,8 +445,6 @@ def lrmate_sorting_rgb(run: antioch.ScenarioRun) -> None:
     for label, policy in (("fresh-v0", Policy(0)), ("fresh-experimental", from_json(json.dumps(case["fake_policy"])))):
         run.raise_if_cancelled()
         setup(case["scatter"])
-        park = json.loads(Path("calibration/robot.json").read_text())["park"]
-        park_move = (park["x"], park["y"], park["height"], 0, 0)
         run.add_result(label + "-initial-park", body.move(*park_move))
         body.rng = random.Random(case["seed"] + 10000)
         body.camera_error = (8, 6)
