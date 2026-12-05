@@ -242,3 +242,27 @@ def test_an_untested_proposal_is_retried_before_a_new_arrival_is_diagnosed(loop,
     loop(between=[arrive, lambda: None, lambda: None])
     first, second = "2026-12-05T010000Z.json", "2026-12-05T020000Z.json"
     assert tested == [first] * (failures + 1) + [second]
+
+
+def test_a_proposal_whose_ab_fails_three_times_is_abandoned_once_and_the_loop_moves_on(loop, monkeypatch):
+    tested, comments = [], []
+
+    def triage_main(argv):
+        loop.calls["triage"].append(argv)
+        if "--proposal" in argv:
+            tested.append(Path(argv[argv.index("--proposal") + 1]).name)
+            if tested[-1] == "2026-12-05T010000Z.json":
+                raise RuntimeError("session gone")
+            return 0
+        Path("runs/triage").mkdir(parents=True, exist_ok=True)
+        Path(f"runs/triage/2026-12-05T0{len(diagnoses(loop.calls))}0000Z.json").write_text(json.dumps({"candidate": "c"}))
+        return 0
+
+    monkeypatch.setattr(loop_cmd.triage_cmd, "main", triage_main)
+    monkeypatch.setattr(loop_cmd.github, "comment", lambda issue, body: comments.append((issue, body)))
+    loop.calls["runs"]["lrmate_batch"].append(rec("a"))
+    loop(between=[lambda: loop.calls["runs"]["lrmate_batch"].append(rec("b")), lambda: None, lambda: None])
+    first = "2026-12-05T010000Z.json"
+    assert tested == [first] * 3 + ["2026-12-05T020000Z.json"]
+    assert comments == [(104, f"A/B for `runs/triage/{first}` failed 3 times: RuntimeError('session gone'); moving on")]
+    assert json.loads(Path(f"runs/triage/{first}").read_text())["abandoned"] == "RuntimeError('session gone')"
