@@ -1,5 +1,6 @@
 """Shared wiring for the commands: the .env file, the reader named by --from, and the sinks."""
 
+import atexit
 import os
 from pathlib import Path
 
@@ -34,16 +35,20 @@ def r2():
     return R2()
 
 
-def remote():
-    """R2, and Alloy Storage when ALLOY_API_KEY is set."""
-    from robot_loop.application.publish import Fanout
+def remote(background=False):
+    """R2, and Alloy Storage when ALLOY_API_KEY is set, pushed from a background thread when background is true."""
+    from robot_loop.application.publish import Fanout, Later
 
     load_env()
     sinks = [r2()]
     if os.environ.get("ALLOY_API_KEY"):
         from robot_loop.adapters.alloy import Alloy
 
-        sinks.append(Alloy())
+        alloy = Alloy()
+        if background:
+            alloy = Later(alloy)
+            atexit.register(alloy.close, 30)
+        sinks.append(alloy)
     return sinks[0] if len(sinks) == 1 else Fanout(sinks)
 
 

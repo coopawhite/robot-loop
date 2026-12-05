@@ -116,7 +116,7 @@ Between steps the arm moves to the park pose in `calibration/robot.json`, where 
 
 ### Publishing and the tables
 
-Every attempt is a bundle in the `robot-loop` R2 bucket, and the pipeline Worker turns each bundle into rows in `robot.episodes`, `robot.frames` and `robot.reviews`. Commands that publish read `R2_*` and `WRANGLER_BASIN_SQL_AUTH_TOKEN` from `.env`, and `ALLOY_API_KEY` adds a push to Alloy.
+Every attempt is a bundle in the `robot-loop` R2 bucket, and the pipeline Worker turns each bundle into rows in `robot.episodes`, `robot.frames` and `robot.reviews`. Commands that publish read `R2_*` and `WRANGLER_BASIN_SQL_AUTH_TOKEN` from `.env`, and `ALLOY_API_KEY` adds a best-effort push to Alloy that never blocks R2 and runs off the arm's attempt loop.
 
 ```bash
 uv run --env-file .env python -m robot_loop.cmd.upload_bundles runs/robot/telemetry

@@ -1,11 +1,13 @@
 """Files on this machine: a folder laid out like the bucket, episode rows as JSON lines, policy files and saved bundles."""
 
+import logging
 from pathlib import Path
 
 from robot_loop.domain import log
 from robot_loop.domain.model import Episode
 from robot_loop.domain.policy import Policy, from_json, to_json
 
+logger = logging.getLogger(__name__)
 TYPES = {".json": "application/json", ".jpg": "image/jpeg"}
 
 
@@ -67,10 +69,15 @@ def bundle_files(root: Path) -> list[list[Path]]:
     return bundles
 
 
-def upload(root: Path, sink) -> int:
-    """Sends every bundle under root to the sink, keyed by its path below root, and returns how many it sent."""
-    bundles = bundle_files(root)
-    for files in bundles:
-        for f in files:
-            sink.put(f.relative_to(root).as_posix(), f.read_bytes(), TYPES.get(f.suffix, "application/octet-stream"))
-    return len(bundles)
+def upload(root: Path, sink) -> tuple[int, int]:
+    """Sends every bundle under root to the sink, keyed by its path below root, and returns how many it sent and how many failed."""
+    sent = failed = 0
+    for files in bundle_files(root):
+        try:
+            for f in files:
+                sink.put(f.relative_to(root).as_posix(), f.read_bytes(), TYPES.get(f.suffix, "application/octet-stream"))
+            sent += 1
+        except Exception as e:  # noqa: BLE001 - one failed bundle must not stop the rest
+            logger.warning("%s failed: %r", files[-1].parent, e)
+            failed += 1
+    return sent, failed

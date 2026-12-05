@@ -9,7 +9,7 @@ One module or folder per outside thing. Each adapter provides a port from `robot
 | `isaac/` | The simulated arm in Isaac Sim on Antioch: `body.py` is the `Body`, `cell.py` builds the stage, `kinematics.py` solves the arm and `touch.py` holds the TOUCH program's limits and cup rule | `Scene` |
 | `fake/` | Alastair's pretend controller for moves (`body.py`) plus a pretend table of blocks and suction (`world.py`), for laptop runs and tests | `Scene` |
 | `r2.py` | The `robot-loop` bucket in R2 | `TelemetrySink`, and a store for `bundles.py` |
-| `alloy.py` | Alloy Storage, one recording per attempt | `TelemetrySink` |
+| `alloy.py` | Alloy Storage, one recording per attempt. Pictures reach Alloy inside the mcap. Calls time out after 10 s with at most 2 attempts, and a half-finished upload gets only its missing `episode.mcap` | `TelemetrySink` |
 | `local.py` | A folder laid out like the bucket, JSON-lines rows, policy files and saved bundles | `TelemetrySink`, and a store for `bundles.py` |
 | `bundles.py` | Attempts and labels read back from raw bundles | `EpisodeReader` |
 | `basin.py` | The Iceberg tables through Basin SQL | `EpisodeReader` |
@@ -33,5 +33,6 @@ One module or folder per outside thing. Each adapter provides a port from `robot
 - Import `robot_loop.domain`, `robot_loop.ports`, other adapters and the outside library. Never import `robot_loop.application` or `robot_loop.cmd`.
 - If an adapter starts deciding things about blocks, moves or labels, move that logic into `robot_loop/domain/` with a test.
 - `robot/` is the only code that may address `192.168.1.10`. Against the real arm only Alastair runs it, or his own Claude at the arm laptop when he asks it to, in T1 with him at the pendant holding the deadman and the e-stop in reach.
+- A sink that is not R2 is best-effort: `Fanout` logs its failure and never raises it, and `run_robot` wraps Alloy in `Later` so it runs off the attempt loop.
 - A new adapter or port adds its row here and, if it has a command, to the root's "Running the loops".
 - Test adapters against their stand-ins: `fake_robot.py` on a free port, recorded images, or a temporary folder. Tests never reach R2, Basin or Antioch.

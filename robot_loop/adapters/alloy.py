@@ -7,6 +7,9 @@ import os
 import tempfile
 from pathlib import Path
 
+TIMEOUT = 10
+METADATA, MCAP = "metadata.json", "episode.mcap"
+
 
 def alloy_bundle(files: dict[str, bytes], manifest_key: str) -> dict[str, bytes] | None:
     """The recording and the episode row, or nothing when this manifest is not an attempt."""
@@ -47,6 +50,7 @@ class Alloy:
 def _upload(files: dict[str, bytes], episode_id: str) -> None:
     from alloy import storage
 
+    _limit_s3()
     with tempfile.TemporaryDirectory() as folder:
         root = Path(folder)
         for name, body in files.items():
@@ -56,21 +60,57 @@ def _upload(files: dict[str, bytes], episode_id: str) -> None:
         base_url = os.environ.get("ALLOY_DATA_URL") or "https://data.usealloy.ai"
         try:
             storage.upload_folder(
-                str(root), path=path, base_url=base_url, overwrite=False
+                str(root),
+                path=path,
+                base_url=base_url,
+                overwrite=False,
+                timeout=TIMEOUT,
             )
         except storage.AlloyStorageConflictError:
-            if not _stored(storage, path, base_url):
+            stored = _stored(storage, path, base_url)
+            if MCAP in stored:
+                return
+            if METADATA not in stored:
                 raise
+            # alloy-sdk uploads metadata.json first, so a failed upload leaves it without the recording.
+            storage.upload_file(
+                str(root / MCAP),
+                path=path,
+                base_url=base_url,
+                overwrite=False,
+                timeout=TIMEOUT,
+            )
 
 
-def _stored(storage, path: str, base_url: str) -> bool:
-    """Whether this path already holds the recording and the episode row."""
+def _stored(storage, path: str, base_url: str) -> set[str]:
+    """The file names this path already holds."""
     found, token = set(), None
     while True:
         page = storage.list_files(
-            path=path, base_url=base_url, recursive=True, continuation_token=token
+            path=path,
+            base_url=base_url,
+            recursive=True,
+            continuation_token=token,
+            timeout=TIMEOUT,
         )
         found.update(Path(item.key).name for item in page)
         token = page.next_token
         if not token:
-            return {"episode.mcap", "metadata.json"} <= found
+            return found
+
+
+def _limit_s3() -> None:
+    """Gives the SDK's S3 clients the same timeout and at most two attempts."""
+    import boto3
+    from botocore.config import Config
+    from botocore.session import get_session
+
+    session = get_session()
+    session.set_default_client_config(
+        Config(
+            connect_timeout=TIMEOUT,
+            read_timeout=TIMEOUT,
+            retries={"mode": "standard", "total_max_attempts": 2},
+        )
+    )
+    boto3.setup_default_session(botocore_session=session)
