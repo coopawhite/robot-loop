@@ -3,6 +3,7 @@
 Alloy accepts an MCAP and a JSON sidecar whose name contains "metadata". Pictures stay in R2.
 """
 
+import os
 import tempfile
 from pathlib import Path
 
@@ -50,6 +51,10 @@ def _upload(files: dict[str, bytes], episode_id: str) -> None:
         root = Path(folder)
         for name, body in files.items():
             (root / name).write_bytes(body)
+        # alloy-sdk 0.1.5 has no default data host.
         storage.upload_folder(
-            str(root), path=f"robot-loop/{episode_id}", overwrite=False
+            str(root),
+            path=f"robot-loop/{episode_id}",
+            base_url=os.environ.get("ALLOY_DATA_URL") or "https://data.usealloy.ai",
+            overwrite=False,
         )

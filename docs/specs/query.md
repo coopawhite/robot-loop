@@ -3,9 +3,9 @@
 Two stores describe the same attempts, and the improvement agents read both. The Cloudflare tables answer how often something happens. Alloy answers why. They share one key, `episode_id`, which every bundle carries.
 
 ```text
-R2 raw/ ─┬─▶ Worker and Workers AI ─▶ robot.episodes, robot.frames, robot.reviews ─┐
-         │                                                                        ├─▶ agents and people
-         └─▶ Alloy import ─▶ Alloy's own store, Scenarios and release comparisons ─┘
+attempt ─┬─▶ R2 raw/ ─▶ Worker and Workers AI ─▶ robot.episodes, robot.frames, robot.reviews ─┐
+         │                                                                                    ├─▶ agents and people
+         └─▶ Alloy Storage ─▶ Scenarios and release comparisons ──────────────────────────────┘
 ```
 
 ## The tables
@@ -16,7 +16,7 @@ R2 raw/ ─┬─▶ Worker and Workers AI ─▶ robot.episodes, robot.frames, 
 
 ## Alloy
 
-- Each attempt is pushed to Alloy Storage as `robot-loop/<episode_id>/episode.mcap` and `metadata.json` when `ALLOY_API_KEY` is set. The key is created under Data → API keys. The SDK sends uploads to `https://data.usealloy.ai`.
+- Each attempt is pushed to Alloy Storage at path `robot-loop/<episode_id>` (`episode.mcap` and `metadata.json`) when `ALLOY_API_KEY` is set. The SDK stores that path under `uploads/sdk-uploads/`. The key is created under Data → API keys. Uploads go to `https://data.usealloy.ai`, or to `ALLOY_DATA_URL` when that is set.
 - Agents reach Alloy through its MCP server, which signs in through the browser. Each person connects it once in their own Claude Code or Codex.
 - Alloy Scenarios hold the failure modes the team has confirmed, so Alloy flags them on every new attempt. Its release comparisons check one policy version against another.
 

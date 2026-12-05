@@ -14,7 +14,7 @@ body finishes an attempt
   -> agents and the trainer query with Basin SQL
 ```
 
-Alloy receives `episode.mcap` and `metadata.json` (the episode row) at `robot-loop/<episode_id>` through the Storage SDK. Pictures stay in R2. [query.md](query.md) covers both readers.
+Alloy receives `episode.mcap` and `metadata.json` (the episode row) at path `robot-loop/<episode_id>`, under `uploads/sdk-uploads/`, through the Storage SDK. Pictures stay in R2. [query.md](query.md) covers both readers.
 
 ## The bundle
 
@@ -49,6 +49,7 @@ The Worker sends a failed attempt's prompt and its after picture to the vision m
 | Who | Needs | Where it lives |
 |---|---|---|
 | Laptops and Alastair's robot laptop | R2 access key for the bucket | `.env`, never committed; see `.env.example` |
+| Laptops and Alastair's robot laptop | Alloy API key, when attempts should also land in Alloy | `ALLOY_API_KEY` in `.env`, never committed; see `.env.example` |
 | Antioch scenarios | nothing; a batch saves its bundles as the run's artifact and `robot_loop/cmd/sync_sim.py` uploads them from a laptop | the laptop's `.env` |
 | The Worker | nothing; it uses its R2, AI and stream bindings | `pipeline/wrangler.jsonc` |
 | Agents querying tables | a token with Basin SQL read, Basin Catalog read and R2 read | `WRANGLER_BASIN_SQL_AUTH_TOKEN` in `.env` |

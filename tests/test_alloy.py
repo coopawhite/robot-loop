@@ -1,6 +1,9 @@
+import sys
+import types
+
 import pytest
 
-from robot_loop.adapters.alloy import Alloy, alloy_bundle
+from robot_loop.adapters.alloy import Alloy, _upload, alloy_bundle
 from robot_loop.adapters.local import Folder
 from robot_loop.application.publish import Fanout, publish_or_keep
 from robot_loop.domain.bundle import Telemetry
@@ -41,6 +44,37 @@ def test_the_manifest_uploads_one_attempt_and_leaves_pictures_behind():
         "episode_id": "abc",
         "files": {"metadata.json": b'{"id":"abc"}', "episode.mcap": b"mcap"},
     }
+
+
+@pytest.mark.parametrize(
+    "configured,host",
+    [
+        (None, "https://data.usealloy.ai"),
+        ("https://data-dev.usealloy.ai", "https://data-dev.usealloy.ai"),
+    ],
+)
+def test_upload_uses_the_data_host(monkeypatch, configured, host):
+    seen = {}
+
+    def upload_folder(_folder, **kwargs):
+        seen.update(kwargs)
+
+    storage = types.ModuleType("alloy.storage")
+    storage.upload_folder = upload_folder
+    package = types.ModuleType("alloy")
+    package.storage = storage
+    monkeypatch.setitem(sys.modules, "alloy", package)
+    monkeypatch.setitem(sys.modules, "alloy.storage", storage)
+    if configured is None:
+        monkeypatch.delenv("ALLOY_DATA_URL", raising=False)
+    else:
+        monkeypatch.setenv("ALLOY_DATA_URL", configured)
+
+    _upload({"metadata.json": b"{}", "episode.mcap": b"mcap"}, "abc")
+
+    assert seen["base_url"] == host
+    assert seen["path"] == "robot-loop/abc"
+    assert seen["overwrite"] is False
 
 
 def test_an_unfinished_attempt_is_dropped_when_the_next_one_starts():
