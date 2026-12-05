@@ -7,10 +7,10 @@ The rules of the pick-and-place loop as plain data and pure functions. Nothing h
 - `stack.py` picks the next block for a stack or unstack run, finds the tower's surface under it, and counts the stack rate.
 - `policy.py` holds the pick correction per block kind, with an optional slope over where the block is seen, and the place correction per kind and level, `learn.py` trains the next one, and `labels.py` holds the append-only label rules.
 - `camera.py` holds a webcam's lens and pose, and `lift`, which moves a point seen on the plate to its true place at a block's height.
-- `bundle.py`, `log.py` and `mcap_episode.py` turn an attempt into the keys and bytes that get published.
+- `bundle.py` lays an attempt out as the files of a bundle, `log.py` turns episodes and labels into JSON lines and back, and `mcap_episode.py` records an attempt as an MCAP file.
 
 ## Rules
 
 - Import only the standard library, `robot_loop.domain` and pure helpers such as `mcap`. `tests/test_architecture.py` enforces this.
 - Functions take values and return values. They never read the clock, the network, files or environment variables.
-- Every rule has a test in `tests/test_domain.py`.
+- Every rule has a test in `tests/`, in `test_domain.py` or `test_stack.py`.
