@@ -43,7 +43,7 @@ When the pull request is ready, mark it ready with `gh pr ready` and add the `ne
 
 A pull request that adds or changes a command, a scenario, a calibration file, a skill or a team process also updates the `AGENTS.md` of each folder it touches, and the root's "Running the loops", in the same pull request.
 
-A pull request changes `uv.lock` only when it changes the dependencies in `pyproject.toml`. Some machines' uv settings rewrite `uv.lock` with `exclude-newer` and older package versions on any `uv run`, so run `git checkout origin/main -- uv.lock` before committing.
+A pull request changes `uv.lock` only when it changes the dependencies in `pyproject.toml`. Some machines' uv settings rewrite `uv.lock` with `exclude-newer` and older package versions on any `uv run`, so run uv with `UV_FROZEN=1`, stage files by name and never with `git commit -a`, and run `git checkout origin/main -- uv.lock` before committing.
 
 ## Team process
 
