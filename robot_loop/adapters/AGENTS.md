@@ -7,7 +7,7 @@ One module or folder per outside thing. Each adapter provides a port from `robot
 | `robot/` | The real arm through `robot_client.py` (`body.py`), the webcams and camera files (`cameras.py`), the calibration file (`calibration.py`) and block vision (`vision.py`) | `Body` |
 | `block_file.py` | `blocks.json`, the block facts beside the CAD models, in `vendor/lr_mate_starter/cell_model/blocks/` | none; bodies and vision call it |
 | `isaac/` | The simulated arm in Isaac Sim on Antioch: `body.py` is the `Body`, `cell.py` builds the stage, `kinematics.py` solves the arm, `fast.py` runs one-step stack episodes for `rl_train` and `touch.py` holds the TOUCH program's limits and cup rule | `Scene` |
-| `fake/` | Alastair's pretend controller for moves (`body.py`) plus a pretend table of blocks and suction (`world.py`), for laptop runs and tests | `Scene` |
+| `fake/` | Alastair's pretend controller for moves (`body.py`), a pretend table of blocks and suction (`world.py`), and pretend webcams (`camera.py`) that draw the marker sheet and bricks from the camera files, for laptop runs and tests | `Scene` |
 | `r2.py` | The `robot-loop` bucket in R2 | `TelemetrySink`, and a store for `bundles.py` |
 | `alloy.py` | Alloy Storage, one recording per attempt or session, beside a `metadata.json` of mission filters. Pictures reach Alloy inside the mcap. Calls time out after 10 s with at most 2 attempts, and a half-finished upload gets only its missing `episode.mcap` | `TelemetrySink` |
 | `kit.py` | Alastair's kit folders on disk: run logs, capture sessions with their video, robot read-outs and #37 step folders | none; `import_kit` calls it |
@@ -29,7 +29,14 @@ One module or folder per outside thing. Each adapter provides a port from `robot
 - It finds bricks by colour. `BANDS` in `vision.py` holds the khaki and yellow bands, measured on the real bricks. A kind whose colour has no band, or two kinds of one colour, make `make_vision` raise.
 - `robot/body.py` locks every webcam at focus 0, and each named camera at its own white balance and exposure from `COLOUR_LOCK` with gain 0, with DirectShow on Windows. The bands hold only at these settings, so pictures for tests are taken with them too.
 - `Camera` reads each webcam on its own thread and returns only a frame taken after the time asked for. `RobotBody.look` asks for frames from 0.25 s after the last move.
-- `tests/test_vision.py` tests it on synthetic pictures from `tests/scene.py` and on the real shots in `tests/fixtures/arm/`. Run them with `uv run pytest -q tests/test_vision.py`.
+- `tests/test_vision.py` tests it on synthetic pictures from `fake/camera.py` and on the real shots in `tests/fixtures/arm/`. Run them with `uv run pytest -q tests/test_vision.py`.
+
+## Seeing in the pretend loop
+
+`fake/camera.py`'s `make_eyes` draws both cameras' pictures of the pretend table and runs `make_vision` on them, so `World.seen` reports what the real vision finds rather than the true blocks plus a made-up bias. The pictures can come from cameras moved `moved_mm` off their files, with sensor noise and a brightness change, while vision still uses the files. A world without eyes keeps its bias and noise model.
+
+- Positions come back within about 1 mm with the cameras where their files say, and still within a few millimetres with them moved 15 mm, because the sheet markers place the plate in every picture. Only the height correction uses a camera's pose.
+- Khaki is the weak colour. With sensor noise of 6 grey levels, or 5% less light with noise of 3, vision misses every khaki brick in the drawn pictures, while yellow holds.
 
 ## Rules
 

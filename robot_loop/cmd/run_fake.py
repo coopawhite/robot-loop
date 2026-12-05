@@ -1,7 +1,7 @@
 """Runs rounds of evaluate, learn and retrain against the pretend arm, and prints success per version.
 
 python vendor/lr_mate_starter/python/fake_robot.py --speed 50     (in another window)
-uv run python -m robot_loop.cmd.run_fake --rounds 4 [--task stack]
+uv run python -m robot_loop.cmd.run_fake --rounds 4 [--task stack] [--see]
 """
 
 import argparse
@@ -12,8 +12,10 @@ from pathlib import Path
 
 from robot_loop.adapters import block_file, local
 from robot_loop.adapters.fake.body import FakeBody
+from robot_loop.adapters.fake.camera import make_eyes
 from robot_loop.adapters.fake.world import MEASURED_BIAS, MEASURED_SLOPE, World
-from robot_loop.adapters.robot import calibration
+from robot_loop.adapters.robot import calibration, cameras
+from robot_loop.adapters.robot.body import CAMERA_NAMES
 from robot_loop.application.batch import run_batch
 from robot_loop.application.publish import publish_telemetry
 from robot_loop.application.stack_run import run_cycles
@@ -23,6 +25,7 @@ from robot_loop.domain.learn import success_rate, train
 from robot_loop.domain.policy import Policy
 
 CALIBRATION = Path("calibration/fake.json")
+SEEING_CALIBRATION = Path("calibration/robot.json")  # the sheet the camera files were fitted to
 
 
 def level_rates(episodes) -> str:
@@ -62,6 +65,13 @@ def main():
         default="constant",
         help="measured adds the arm's tool offset and an error that varies with where the block is",
     )
+    ap.add_argument(
+        "--see",
+        action="store_true",
+        help="render both cameras' pictures of the table and find the blocks in them with the real vision, on the real sheet",
+    )
+    ap.add_argument("--moved-mm", type=float, default=0.0, help="with --see, how far each camera has moved from its file")
+    ap.add_argument("--noise", type=float, default=0.0, help="with --see, sensor noise in grey levels")
     a = ap.parse_args()
 
     out = Path(a.out)
@@ -74,7 +84,10 @@ def main():
         world.bias, world.slope = MEASURED_BIAS, MEASURED_SLOPE
     body = FakeBody(world, a.address)
     sink = wiring.remote() if a.publish == "r2" else local.Folder(out / "telemetry")
-    cal = calibration.load(CALIBRATION)
+    cal = calibration.load(SEEING_CALIBRATION if a.see else CALIBRATION)
+    if a.see:
+        setups = [cameras.load(cameras.path_for(n)) for n in CAMERA_NAMES if cameras.path_for(n).exists()]
+        world.eyes = make_eyes(cal, setups, block_file.load(), rng, a.moved_mm, a.noise)
     tower = stack.Tower(stack.ORDER, cal.stack, cal.targets, block_file.load(), cal.park)
 
     def scatter(reason: str) -> bool:

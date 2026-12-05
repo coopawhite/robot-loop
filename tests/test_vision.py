@@ -1,5 +1,6 @@
 import json
 import math
+import random
 import re
 import threading
 import time
@@ -9,12 +10,13 @@ from pathlib import Path
 import cv2
 import numpy as np
 import pytest
-from scene import Brick, render
 
 from robot_loop.adapters import block_file
+from robot_loop.adapters.fake.camera import Brick, make_eyes, render
+from robot_loop.adapters.fake.world import World
 from robot_loop.adapters.robot import calibration, cameras, vision
 from robot_loop.adapters.robot.body import COLOUR_LOCK, Camera
-from robot_loop.domain.model import BlockKind
+from robot_loop.domain.model import Block, BlockKind
 from robot_loop.domain.tool import flange_for
 from robot_loop.ports import NoSheet
 
@@ -369,3 +371,19 @@ def test_flange_for_puts_the_cup_on_each_brick_the_arm_placed():
                 errors.append(math.dist(flange, (b["x"], b["y"])))
     assert len(errors) >= 8
     assert math.sqrt(sum(e * e for e in errors) / len(errors)) < FIT_RMS_MM
+
+
+def test_a_seeing_world_reports_the_tower_top_that_vision_finds_in_its_pictures():
+    under = Block("khaki", "khaki_tall_2x4", *STACK, 0.0, KHAKI)
+    top = Block("yellow", "yellow_2x4", *STACK, 0.0, KHAKI + YELLOW)
+    alone = Block("yellow", "yellow_2x4", -54.0, 333.0, 90.0, YELLOW)
+    world = World(
+        [under, top, alone],
+        eyes=make_eyes(CAL, CAMS, KINDS, random.Random(0), noise=2.0),
+    )
+    seen = world.seen()
+    assert [b.kind for b in seen] == ["yellow_2x4", "yellow_2x4"]
+    assert sorted(b.top for b in seen) == pytest.approx([alone.top, top.top])
+    for truth in (top, alone):
+        b = nearest(seen, truth.x, truth.y)
+        assert math.dist((b.x, b.y), (truth.x, truth.y)) < 2.0

@@ -6,7 +6,8 @@ Run one from the repo root with `uv run python -m robot_loop.cmd.NAME`. A comman
 
 | Command | What it does | Usage |
 |---|---|---|
-| `run_fake` | Runs rounds of evaluate, learn and retrain against the pretend arm and prints success per version | `run_fake --task stack --rounds 4` after starting `fake_robot.py` |
+| `run_fake` | Runs rounds of evaluate, learn and retrain against the pretend arm and prints success per version. `--see` finds the blocks with the real vision in drawn pictures of the real sheet, about 2 s a look | `run_fake --task stack --rounds 4 [--see --noise 2 --moved-mm 5]` after starting `fake_robot.py` |
+| `look_eval` | Scores the real vision on drawn pictures of random tables and towers: found, missed and extra bricks, bias, and the x, y, top and yaw error per kind | `look_eval --scenes 20 [--moved-mm 10] [--noise 3] [--light 0.9]` |
 | `run_robot` | Runs a policy version on the arm and publishes every attempt; attended unless `--auto` | `run_robot --policy policies/v1.json --suite test --task stack --cameras tests/fixtures/arm/scatter/cam_a.jpg,tests/fixtures/arm/scatter/cam_b.jpg` against `fake_robot.py`; Alastair's Claude adds `--address 192.168.1.10 --calibration calibration/robot.json --cameras 1,2` on the arm PC |
 | `look` | Prints the bricks the webcams see in robot WORLD millimetres, without talking to the controller | `look --cameras tests/fixtures/arm/scatter/cam_a.jpg,tests/fixtures/arm/scatter/cam_b.jpg [--save DIR]` |
 | `camera_pose` | Fits a camera's pose to the A3 sheet's markers and writes its file | `camera_pose --camera cam_a [--device 0 \| --image shot.jpg]` |

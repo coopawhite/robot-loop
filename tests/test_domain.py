@@ -8,7 +8,7 @@ from statistics import fmean
 
 import pytest
 
-from robot_loop.domain import camera, kit, log
+from robot_loop.domain import camera, kit, log, perception
 from robot_loop.domain.judge import judge
 from robot_loop.domain.learn import train
 from robot_loop.domain.model import Block, Correction, Episode, Target
@@ -534,3 +534,49 @@ def test_a_session_sits_under_its_local_date_and_start_time():
 @pytest.mark.parametrize(("angle", "flange"), [(0.0, (99.0, 200.0)), (90.0, (100.0, 199.0)), (-90.0, (100.0, 201.0))])
 def test_flange_for_moves_the_flange_back_by_the_cup_offset_turned_counter_clockwise_with_the_angle(angle, flange):
     assert flange_for(100.0, 200.0, angle, (1.0, 0.0)) == pytest.approx(flange)
+
+
+YELLOW_TRUE = Block("yellow", "yellow_2x4", -100.0, 300.0, 10.0, 38.4)
+KHAKI_TRUE = Block("khaki", "khaki_tall_2x4", -250.0, 400.0, 90.0, 76.8)
+
+
+@pytest.mark.parametrize(
+    "seen, found, missed, extra",
+    [
+        ([replace(YELLOW_TRUE, x=-97.0, y=304.0, angle=-168.0)], 1, 0, 0),
+        ([replace(YELLOW_TRUE, x=-50.0)], 0, 1, 1),
+        ([replace(YELLOW_TRUE, kind="khaki_tall_2x4", colour="khaki")], 0, 1, 1),
+        ([], 0, 1, 0),
+    ],
+    ids=["near", "too_far", "wrong_kind", "unseen"],
+)
+def test_match_pairs_a_true_block_with_a_near_report_of_its_kind(
+    seen, found, missed, extra
+):
+    sightings, extras = perception.match([YELLOW_TRUE], seen, 40.0)
+    yellow = next(
+        e for e in perception.summarise(sightings, extras) if e.kind == "yellow_2x4"
+    )
+    assert (yellow.found, yellow.missed, len(extras)) == (found, missed, extra)
+
+
+def test_summarise_reports_the_bias_and_the_folded_angle_error():
+    seen = replace(
+        YELLOW_TRUE,
+        x=YELLOW_TRUE.x + 3.0,
+        y=YELLOW_TRUE.y + 4.0,
+        angle=YELLOW_TRUE.angle - 178.0,
+        top=76.8,
+    )
+    (errors,) = perception.summarise(*perception.match([YELLOW_TRUE], [seen], 40.0))
+    assert errors.bias == (3.0, 4.0)
+    assert errors.xy_max == 5.0
+    assert errors.top_max == pytest.approx(seen.top - YELLOW_TRUE.top)
+    assert errors.angle_max == pytest.approx(2.0)
+
+
+def test_match_gives_each_report_to_the_closest_true_block():
+    near = replace(YELLOW_TRUE, x=YELLOW_TRUE.x + 30.0)
+    seen = replace(YELLOW_TRUE, x=YELLOW_TRUE.x + 25.0)
+    sightings, extras = perception.match([YELLOW_TRUE, near], [seen], 40.0)
+    assert [s.seen for s in sightings] == [None, seen] and extras == []
