@@ -69,7 +69,7 @@ Median per frame, at 640x360. The translated frames match the real ones in light
 
 ## Spend
 
-Round 2 brought the total to about 230 edits and about US$11 (`spend.py`), plus about 75 throughput-test edits at quality low (about US$1.50), so about US$12.50 in all. Round 1 was about 160 edits, all on `gpt-image-2.6-*`: 125 sunburst medium, 24 sunburst high and 12 flare medium. That is about US$6.60 at gpt-image-1.5's published token rates, about $0.04 an edit; the 2.6 price list was not available. There were also 50 judge calls to `gpt-6.2-sol`. The key's limit is 20 input images a minute.
+Round 3 added 1,250 frames (about US$52), so the experiment comes to about 1,500 edits and US$64 in all. Round 2 brought the total to about 230 edits and about US$11 (`spend.py`), plus about 75 throughput-test edits at quality low (about US$1.50), so about US$12.50 in all. Round 1 was about 160 edits, all on `gpt-image-2.6-*`: 125 sunburst medium, 24 sunburst high and 12 flare medium. That is about US$6.60 at gpt-image-1.5's published token rates, about $0.04 an edit; the 2.6 price list was not available. There were also 50 judge calls to `gpt-6.2-sol`. The key's limit is 20 input images a minute.
 
 ## Round 2: making the AI frames geometry-safe
 
@@ -112,6 +112,32 @@ Image edits return no `x-ratelimit-*` headers. The 429 text names an "input-imag
 - 3 images per call, 20 parallel: 26.6 calls a minute, with 149 429s retried along the way.
 
 Each call takes 18 to 25 s, so the 7 a minute of round 1 came from running only 2 or 3 workers. `/v1/batches` accepts both `/v1/images/edits` (base64 `images`) and `/v1/images/generations`; a 2-item test of each was still `in_progress` after 5 minutes.
+
+## Round 3: a policy from AI frames (v20, #288)
+
+- **Colour fix (`fix.py`).** Inside the render's brick masks (eroded 1 px, feathered 1 px), hue is set to 17. Saturation and brightness are rescaled from their 5th to 95th percentile into the middle of the real bands: khaki S 55–95, V 95–160; yellow S 150–235, V 160–245. The AI's shading stays, and the colour is guaranteed to sit inside `vision.BANDS`.
+- **The wild fits** were khaki two-brick towers fitted one level low, about 33 mm off through parallax. The raw render does this too.
+- **The rule (no truth).** Drop a translated brick when a raw-render brick of the same kind (sim-band `look`) within 40 mm disagrees on its level or sits more than 4 mm away.
+- **Result on f24b** (30 episodes), registration + band fix + rule:
+  - khaki 25/30, bias (+0.1, +3.4) mm, median 1.38, p90 4.13 mm (without the rule, p90 18.7);
+  - yellow 48/56, median 1.05, p90 3.33 mm (the raw render with sim bands is 1.91 / 4.04);
+  - 9 extras.
+- **Full run.**
+  - Before frames: p3 for all 638 marker-era attempts v18 used, 1,276 frames at 10 workers, about 8 to 10 a minute because of 429s. One frame was refused by the safety system, so `photoreal` now skips refused frames.
+  - After frames: the render with the band fix (no AI).
+  - `pipe.py` builds the frames. `relab.py` (8 shards) relabels 552 of them with B's `relabel()`; 86 skipped because the picked brick wasn't seen.
+  - Picked brick from truth, median per shard: khaki 0.9 to 1.3 mm as `look` saw it, against 1.6 to 2.9 mm as the sim logged it.
+- **5-fold held-out `real_check`** (`cvai.py`, 87 landed real steps), mean mm from the right pick correction and the steps moved toward it:
+
+| Policy | khaki | yellow |
+|---|---|---|
+| v0 | 5.19 (0/53) | 6.90 (0/34) |
+| v18 | 5.00 (25/53) | 6.95 (16/34) |
+| v18 recipe, held out | 5.04 (24/53) | 6.97 (15/34) |
+| **AI recipe (v20), held out** | **4.80 (32/53)** | **6.91 (19/34)** |
+| Real only | 4.79 (26/53) | 6.90 (0/34) |
+
+v20 is trained with `train --picks-only --base policies/v0.json` on the 552 relabelled sim attempts and the 235 real ones. It beats v18 on both kinds and is #288.
 
 ## What might work instead
 

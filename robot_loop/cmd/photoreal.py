@@ -93,6 +93,10 @@ def main():
                     flush=True,
                 )
                 time.sleep(wait)
+            # The safety system sometimes refuses a frame; that frame is skipped.
+            except openai.BadRequestError as e:
+                print(f"{ep.name} {cam}: refused, {str(e)[:120]}", flush=True)
+                return
         else:
             return
         out.parent.mkdir(exist_ok=True)

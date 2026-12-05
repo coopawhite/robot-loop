@@ -24,6 +24,30 @@ def row(name, frames_of, look, ids):
         seen = run_look(look, frames_of(eid))
         if seen is None:
             continue
+        if os.environ.get("CONSIST") and look is REAL_LOOK:
+            ref = (
+                run_look(
+                    SIM_LOOK,
+                    [
+                        full(f"{root}/{eid}/images/before-{c}.jpg")
+                        for c in ("cam_a", "cam_b")
+                    ],
+                )
+                or []
+            )
+
+            def bad(b, ref=ref):
+                near = [
+                    r
+                    for r in ref
+                    if r.kind == b.kind and math.dist((r.x, r.y), (b.x, b.y)) <= 40
+                ]
+                return bool(near) and min(
+                    math.dist((r.x, r.y), (b.x, b.y)) + 1000 * (r.top != b.top)
+                    for r in near
+                ) > float(os.environ["CONSIST"])
+
+            seen = [b for b in seen if not bad(b)]
         s, ex = perception.match(tr, seen, 40)
         extra += len(ex)
         n += 1
