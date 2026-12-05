@@ -1,12 +1,12 @@
 {
   "health": "ok",
-  "last_attempt": "2026-12-05T04:26:40Z",
-  "last_success": "2026-12-05T04:26:53Z",
+  "last_attempt": "2026-12-05T04:27:07Z",
+  "last_success": "2026-12-05T04:27:22Z",
   "error": null,
   "data": {
     "repo": "coopawhite/robot-loop",
     "main_sha": "bf60798bbd048eaca40889dac5997acfd2b18493",
-    "collected_at": "2026-12-05T04:26:53Z",
+    "collected_at": "2026-12-05T04:27:22Z",
     "issues": [
       {
         "number": 54,
@@ -31,7 +31,13 @@
         "requested_mentions": [
           "SamualAllan"
         ],
-        "inferred_owners": []
+        "inferred_owners": [
+          {
+            "login": "Hommus",
+            "basis": "Author of referencing open PR #142",
+            "url": "https://github.com/coopawhite/robot-loop/pull/142"
+          }
+        ]
       },
       {
         "number": 42,
@@ -91,13 +97,7 @@
         "requested_mentions": [
           "apilley1"
         ],
-        "inferred_owners": [
-          {
-            "login": "Hommus",
-            "basis": "Author of referencing open PR #142",
-            "url": "https://github.com/coopawhite/robot-loop/pull/142"
-          }
-        ]
+        "inferred_owners": []
       },
       {
         "number": 43,
@@ -916,15 +916,13 @@
         ],
         "state": "open",
         "created_at": "2026-12-05T04:04:11Z",
-        "updated_at": "2026-12-05T04:24:07Z",
+        "updated_at": "2026-12-05T04:27:06Z",
         "closed_at": null,
         "merged_at": null,
-        "summary": "**Merges after #107.** This branch is based on #107's `feat/sim-seen-error`, because it uses #107's `camera_model=calibrated` and cup offset. ## What it does It drives the sim through the same moves and brick placements as real-arm steps, then compares what the sim predicts with what really happened. - **Domain** (`robot_loop/domain/replay.py`, pure, tested in `tests/test_domain.py`): - `shuffle_steps` turns a sessio…",
+        "summary": "#149 landed the retrained network as `policies/v8`. This adds v8 to `docs/results.md` so the results page and the site's model chart include it. - **RL in the sim:** a `bfdb47fa` row, seed 3. Version 0 placed 0.11 of test steps and the network 0.48. Lift failures fell from 129 to 4, and 143 steps ended `not_seated`. Mean reward per batch rose from 0.07 to 0.67. - **Caveat:** the bullet that called the retrain pending…",
         "references": [
-          83,
-          84,
-          107,
-          115
+          54,
+          149
         ],
         "requested_mentions": [],
         "files": [
@@ -951,7 +949,7 @@
         "draft": true,
         "head": "feat/real-to-sim-replay",
         "base": "feat/sim-seen-error",
-        "head_sha": "bb84e8467661a9139a83a4a4bd10ff6546b84a67"
+        "head_sha": "b356b1c5b46a62dce3ddef0df6ab775c5f7d68da"
       },
       {
         "number": 148,
@@ -1661,8 +1659,8 @@
           "tests/test_stack.py"
         ],
         "files_complete": true,
-        "mergeability": "unknown",
-        "mergeable_state": "unknown",
+        "mergeability": "conflicting",
+        "mergeable_state": "dirty",
         "draft": true,
         "head": "fix/stack-aim-park",
         "base": "main",
@@ -1721,8 +1719,8 @@
           "tests/test_stack.py"
         ],
         "files_complete": true,
-        "mergeability": "unknown",
-        "mergeable_state": "unknown",
+        "mergeability": "conflicting",
+        "mergeable_state": "dirty",
         "draft": true,
         "head": "feat/camera-correction-loop",
         "base": "main",
@@ -5041,6 +5039,15 @@
     "comments": [
       {
         "kind": "Issue/PR comment",
+        "number": 142,
+        "author": "Hommus",
+        "url": "https://github.com/coopawhite/robot-loop/pull/142#issuecomment-7431843812",
+        "summary": "You're right, and it's fixed in b356b1c. - **The fix.** The calibrated `SimBody` now grips with the calibration's press, as `RobotBody` has since #115. `calibrate()` sets `grip_press_mm` from `calibration/robot.json`, which is 12 mm, so `attempt.grip_press_of` plans a 12 mm press. `calibrate()` raises `ValueError` if robot.json's press is under the 6 mm minimum. - **Robot.json's press.** It needs no change: 12 mm is …",
+        "created_at": "2026-12-05T04:26:58Z",
+        "updated_at": "2026-12-05T04:26:58Z"
+      },
+      {
+        "kind": "Issue/PR comment",
         "number": 54,
         "author": "Hommus",
         "url": "https://github.com/coopawhite/robot-loop/issues/54#issuecomment-7431838228",
@@ -5929,19 +5936,17 @@
         "summary": "@apilley1 The real arm is running stack steps now, so two small changes to `RobotBody.move` and the plan will land on main before the guard. They come from robot-stack, on a PR with `needs-review`: 1. The grip press comes from `grip_press_mm` in `calibration/robot.json`. The first step was not_lifted at 5 mm. 2. `RobotBody.move` sends `flange_for(...)`, which applies the 4.5 mm cup offset from #36. When you merge mai…",
         "created_at": "2026-12-05T03:24:58Z",
         "updated_at": "2026-12-05T03:24:58Z"
-      },
-      {
-        "kind": "Issue/PR comment",
-        "number": 83,
-        "author": "coopawhite",
-        "url": "https://github.com/coopawhite/robot-loop/issues/83#issuecomment-7431034901",
-        "summary": "`look` on main (`a72fcea`) found all four bricks on the free spots, two `khaki_tall_2x4` and two `yellow_2x4`, so the one-brick look came from the older code. Across the step, `look` placed the unmoved khaki brick at (-347, 454) before and (-346.7, 453.4) after, which is within 0.7 mm between two looks. The step failed at the grip, not in vision.",
-        "created_at": "2026-12-05T03:24:31Z",
-        "updated_at": "2026-12-05T03:24:31Z"
       }
     ],
-    "comment_count": 397,
+    "comment_count": 398,
     "activity": [
+      {
+        "kind": "Issue/PR comment",
+        "author": "Hommus",
+        "timestamp": "2026-12-05T04:26:58Z",
+        "summary": "You're right, and it's fixed in b356b1c. - **The fix.** The calibrated `SimBody` now grips with the calibration's press, as `RobotBody` has since #115. `calibrate()` sets `grip_press_mm` from `calibration/robot.json`, which is 12 mm, so `attempt.grip_press_of` plans a 12 mm press. `calibrate()` raises `ValueError` if robot.json's press is under the 6 mm minimum. - **Robot.json's press.** It needs no change: 12 mm is …",
+        "url": "https://github.com/coopawhite/robot-loop/pull/142#issuecomment-7431843812"
+      },
       {
         "kind": "Issue/PR comment",
         "author": "Hommus",
@@ -6634,13 +6639,6 @@
         "timestamp": "2026-12-05T03:42:58Z",
         "summary": "**Review: approved.** With `camera=look`, the sim draws no bias and uses only the look noise, and both the policy and the results record which camera was used. One nit: the test asserts `sigma == 1.5` and `1.3`, which restates `noise_model.json`. Assert that the look noise is smaller than the servo noise, or drop that line. Merge it either way, and Sam's seed-4 run can start.",
         "url": "https://github.com/coopawhite/robot-loop/pull/125#issuecomment-7431283019"
-      },
-      {
-        "kind": "Issue/PR comment",
-        "author": "Hommus",
-        "timestamp": "2026-12-05T03:42:51Z",
-        "summary": "@coopawhite, the `Block.name` change is in #107, which Paul asked us to make. These are the edits to your `SimBody` functions, now on the opt-in route you asked for: - **`look`** sets `name=n` on each brick from `blocks.json`. Each seen pose comes from `_seen(b)`. By default that is main's formula (`camera_error` plus `noise_mm` from `self.rng`). It uses the domain camera model only when a batch opts in with `camera_…",
-        "url": "https://github.com/coopawhite/robot-loop/issues/43#issuecomment-7430855968"
       }
     ],
     "overlaps": [
@@ -7098,43 +7096,6 @@
       },
       {
         "kind": "Reported dependency / integration note",
-        "summary": "**Merges after #107.** This branch is based on #107's `feat/sim-seen-error`, because it uses #107's `camera_model=calibrated` and cup offset.",
-        "url": "https://github.com/coopawhite/robot-loop/pull/142",
-        "source": "#142 description",
-        "references": [
-          107
-        ]
-      },
-      {
-        "kind": "Reported dependency / integration note",
-        "summary": "- `move_targets` reads from the tool readbacks whether `moves[].to` holds flange targets (before #115) or cup targets.",
-        "url": "https://github.com/coopawhite/robot-loop/pull/142",
-        "source": "#142 description",
-        "references": [
-          115
-        ]
-      },
-      {
-        "kind": "Reported dependency / integration note",
-        "summary": "- The two #83 attempts that were `not_lifted` at a 5 mm press, `9ebe5e9c` and `280e199e`. Their readbacks show flange targets, so the arm ran code from before #115.",
-        "url": "https://github.com/coopawhite/robot-loop/pull/142",
-        "source": "#142 description",
-        "references": [
-          83,
-          115
-        ]
-      },
-      {
-        "kind": "Reported dependency / integration note",
-        "summary": "- **Camera bias and sheet registration: not fittable yet.** The sim draws a fused shift of 1.9 mm median. The real one is 0.29 mm, but #84 fitted the sheet on these same shots. These two terms are now most of the camera gap (2.28 against 0.93 mm); fitting them needs held-out shots.",
-        "url": "https://github.com/coopawhite/robot-loop/pull/142",
-        "source": "#142 description",
-        "references": [
-          84
-        ]
-      },
-      {
-        "kind": "Reported dependency / integration note",
         "summary": "Audit: #144. Credential provisioning remains separately blocked in #145.",
         "url": "https://github.com/coopawhite/robot-loop/pull/148",
         "source": "#148 description",
@@ -7247,6 +7208,15 @@
           6,
           8,
           19
+        ]
+      },
+      {
+        "kind": "Reported dependency / integration note",
+        "summary": "- **Robot.json's press.** It needs no change: 12 mm is above 6, and the real data supports it (#115's 12 mm, and the shuffle's 10 mm presses all lifted).",
+        "url": "https://github.com/coopawhite/robot-loop/pull/142#issuecomment-7431843812",
+        "source": "Issue/PR comment by Hommus",
+        "references": [
+          115
         ]
       },
       {
@@ -7866,9 +7836,36 @@
         "references": [
           21
         ]
+      },
+      {
+        "kind": "Reported dependency / integration note",
+        "summary": "Status after merged #77 (`0193d25`): the attended-run instructions now require a side-view seating check and an operator override such as `not_seated place_offset`. This is a documented human check, not a new perception measurement or an automatic seating fix. Static inspection of `stack_run` confirms it uses the labelled episode's reward before advancing the tower state.",
+        "url": "https://github.com/coopawhite/robot-loop/issues/34#issuecomment-7430388043",
+        "source": "Issue/PR comment by SamualAllan",
+        "references": [
+          77
+        ]
+      },
+      {
+        "kind": "Reported dependency / integration note",
+        "summary": "The attended v0 stack path from `arm-manual-test` runs end to end on main against the pretend controller, with the real `look` reading the `scatter` shot. It sees two `khaki_tall_2x4` and two `yellow_2x4` at whole-brick tops, plans each step to end at the park pose (120, 440, 300), and asks before every move. One thing to do by eye: the cameras can't see a brick resting on its studs, so after each brick lands on another, look from the side and type `not_seated place_offset` if it isn't flat. The skill says when (#77). Run `arm-update` first to get it.",
+        "url": "https://github.com/coopawhite/robot-loop/issues/21#issuecomment-7430352731",
+        "source": "Issue/PR comment by coopawhite",
+        "references": [
+          77
+        ]
+      },
+      {
+        "kind": "Reported dependency / integration note",
+        "summary": "- b can't be on the tool, because it doesn't turn with the wrist. These pictures can't tell apart (1) sheet registration about 11 mm off in X and (2) the cup really off-axis with the first touch of yellow_1 off-centre. A cup-tip touch on two or three markers at R[15] -60 and +90 would settle it; that's an arm task for after #73.",
+        "url": "https://github.com/coopawhite/robot-loop/issues/58#issuecomment-7430322662",
+        "source": "Issue/PR comment by apilley1",
+        "references": [
+          73
+        ]
       }
     ],
-    "dependency_count": 159,
+    "dependency_count": 156,
     "roadmap": [
       {
         "id": "arm",
@@ -7902,7 +7899,6 @@
           83
         ],
         "prs": [
-          142,
           147,
           140,
           100,
@@ -7932,7 +7928,6 @@
           20
         ],
         "open_prs": [
-          142,
           100,
           107,
           37,
@@ -8600,6 +8595,7 @@
           144
         ],
         "prs": [
+          142,
           161,
           160,
           150,
@@ -8637,6 +8633,7 @@
           19
         ],
         "open_prs": [
+          142,
           148,
           107,
           80
