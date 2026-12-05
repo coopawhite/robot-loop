@@ -12,7 +12,7 @@ Run one from the repo root with `uv run python -m robot_loop.cmd.NAME`. A comman
 | `camera_pose` | Fits a camera's pose to the A3 sheet's markers and writes its file | `camera_pose --camera cam_a [--device 0 \| --image shot.jpg]` |
 | `camera_lens` | Fits a camera's lens to pictures of the tilted A3 sheet and writes its file | `camera_lens --camera cam_a [--images a.jpg b.jpg]` |
 | `train` | Reads attempts and writes the next `policies/vN.json`, weighting real attempts above simulated ones | `train [--from basin\|r2\|local] [--since TIME] [--weight robot=1 --weight sim=0.2]` |
-| `report` | Prints success per source and version, the stack rate and placed steps per level, and the top causes | `report [--from basin\|r2\|local] [--since TIME]` |
+| `report` | Prints success per source and version, the stack rate and placed steps per level, and the top causes. `--chart` also writes the pitch chart: one PNG with the stack rate per policy version for each source, and step success per level for the newest two versions | `report --from r2 [--since TIME] [--chart runs/stack-chart.png]` |
 | `query` | Runs one read-only SQL query against the robot tables | `query [--json] "SELECT ... FROM robot.episodes"` |
 | `relabel` | Publishes a new label for an attempt; the newest label is the true one | `relabel ID CAUSE --by operator\|triage-agent [--outcome OUTCOME] [--note TEXT]` |
 | `sync_sim` | Downloads a batch run's bundles from Antioch, uploads them to R2 and keeps its episode rows in `runs/sim/` | `sync_sim RUN_ID` |

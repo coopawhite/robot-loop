@@ -253,3 +253,22 @@ def test_an_unstack_step_places_with_the_level_0_correction_and_keeps_its_level(
 def test_the_empty_cup_parks_no_lower_than_it_left_the_target(park, last):
     moves = [(0.0, 280.0, 120.0, CUP_LET_GO, 30.0), (0.0, 280.0, 120.0, CUP_OFF, 30.0)]
     assert parked(moves, park) == (moves if park is None else [*moves, last])
+
+
+def run_step(source, version, stack_id, level, outcome, task="stack"):
+    return Episode("i", source, version, "t", brick(YELLOW, 0, 0, 38.4), SPOT, Correction(), outcome,
+                   task=task, level=level, stack_id=stack_id)
+
+
+def test_rates_by_version_gives_each_source_its_stack_rate_per_version_oldest_first():
+    eps = [
+        run_step("sim", 1, "a", 3, "placed"), run_step("sim", 1, "b", 0, "dropped"),
+        run_step("sim", 0, "c", 3, "placed"), run_step("robot", 0, "d", 1, "not_seated"),
+        run_step("robot", 0, "", 3, "placed"), run_step("robot", 0, "e", 0, "placed", task="unstack"),
+    ]
+    assert stack.rates_by_version(eps, 4) == {"robot": [(0, 0.0)], "sim": [(0, 1.0), (1, 0.5)]}
+
+
+def test_level_success_counts_placed_and_tried_steps_per_level():
+    steps = [run_step("sim", 0, "a", 0, "placed"), run_step("sim", 0, "a", 1, "dropped"), run_step("sim", 0, "b", 0, "placed")]
+    assert stack.level_success(steps) == {0: (2, 2), 1: (0, 1)}
