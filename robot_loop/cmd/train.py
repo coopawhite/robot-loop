@@ -12,6 +12,12 @@ from robot_loop.adapters import local
 from robot_loop.cmd import wiring
 from robot_loop.domain.foundation import train_foundation
 from robot_loop.domain.learn import train
+from robot_loop.domain.model import Episode
+
+
+def origin(ep: Episode) -> str:
+    """The attempt's source, as `sim/real` for a sim batch on the real arm's camera model."""
+    return f"{ep.source}/real" if ep.batch_id.startswith("sim-real-") else ep.source
 
 
 def main():
@@ -28,7 +34,7 @@ def main():
     weights = {k: float(v) for k, v in (w.split("=") for w in a.weight)}
     sources = tuple(a.source)
     eps = [ep for ep in wiring.open_reader(a.kind, a.root).episodes(a.since, sources) if not sources or ep.source in sources]
-    used = tuple(f"{a.kind}:{s}={n}" for s, n in sorted(Counter(ep.source for ep in eps).items()))
+    used = tuple(f"{a.kind}:{s}={n}" for s, n in sorted(Counter(map(origin, eps)).items()))
     old = local.load_policy(a.base or local.latest_policy(a.policies))
     fit = train_foundation if a.foundation else train
     new = replace(fit(eps, old, used, weights), version=local.next_version(a.policies))
