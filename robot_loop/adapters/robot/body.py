@@ -17,6 +17,7 @@ from robot_loop.adapters.robot import cameras as camera_files
 from robot_loop.adapters.robot.calibration import Calibration
 from robot_loop.adapters.robot.vision import Vision, make_vision
 from robot_loop.domain.model import Block
+from robot_loop.domain.tool import flange_for
 
 sys.path.insert(
     0, str(Path(__file__).resolve().parents[3] / "vendor/lr_mate_starter/python")
@@ -166,6 +167,7 @@ class RobotBody:
     ):
         self.bot = Robot(address, timeout_s=timeout_s)
         self.limits = calibration.limits
+        self.cup_offset, self.grip_press_mm = calibration.cup_offset, calibration.grip_press
         self.cameras = list(cameras)
         self.vision = vision or make_vision(
             calibration,
@@ -192,6 +194,8 @@ class RobotBody:
         )
 
     def move(self, x, y, height, cup, angle) -> str:
+        """Sends the flange where the cup tip lands on x and y."""
+        x, y = flange_for(x, y, angle, self.cup_offset)
         if not self.limits.allows(x, y, height, angle):
             return "rejected"
         try:

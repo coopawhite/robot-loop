@@ -4,7 +4,7 @@ import random
 import uuid
 from collections.abc import Callable
 
-from robot_loop.application.attempt import attempt, planned
+from robot_loop.application.attempt import attempt, grip_press_of, planned
 from robot_loop.domain import stack
 from robot_loop.domain.bundle import Telemetry, with_images
 from robot_loop.domain.model import Episode
@@ -45,7 +45,7 @@ def stack_run(
         if step is None:
             return steps, placed, "the tower or the next block isn't where the step needs it"
         height, others = stack.body_height(step.block.kind, tower.kinds), tuple(b for b in seen if b != step.block)
-        stop = check(step, *planned(policy, step.block, step.target, explore_mm, rng, height, step.level, others, task, tower.park))
+        stop = check(step, *planned(policy, step.block, step.target, explore_mm, rng, height, step.level, others, task, tower.park, grip_press_of(body)))
         if stop:
             return steps, placed, stop
         ep = label(attempt(

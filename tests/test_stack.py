@@ -301,3 +301,25 @@ SET_UP = [brick(KHAKI, -350, 550, 76.8), brick(KHAKI, -150, 550, 76.8), brick(YE
 def test_the_cell_check_says_in_plain_words_what_stops_a_run_starting(task, seen, problems):
     tower = stack.Tower(stack.ORDER, SPOT, FREE, KINDS, sheet=SHEET)
     assert cell.problems(seen, tower, task) == problems
+
+
+@pytest.mark.parametrize(("body_press", "grip"), [(None, 33.4), (12.0, 26.4)])
+def test_an_attempt_grips_as_deep_as_the_body_presses(body_press, grip):
+    class Still:
+        def look(self):
+            return []
+
+        def move(self, *_):
+            return "arrived"
+
+        def snapshot(self):
+            return ""
+
+        def state(self):
+            return {}
+
+    body = Still()
+    if body_press is not None:
+        body.grip_press_mm = body_press
+    ep = attempt(body, Policy(0), brick(YELLOW, 0, 280, 38.4), SPOT, "fake")
+    assert next(m["to"][2] for m in ep.moves if m["to"][3] == 1) == pytest.approx(grip)
