@@ -349,6 +349,29 @@ def test_upload_sends_each_manifest_last(tmp_path):
     assert len(files) == 3
 
 
+def test_a_label_saved_inside_an_attempt_is_its_own_bundle(tmp_path):
+    from robot_loop.adapters.local import bundle_files
+
+    b = tmp_path / "raw/robot/2026-12-05/e1"
+    (b / "labels/t1").mkdir(parents=True)
+    for name in ("episode.json", "manifest.json", "labels/t1/label.json", "labels/t1/manifest.json"):
+        (b / name).write_bytes(b"x")
+    bundles = {tuple(p.relative_to(b).as_posix() for p in files) for files in bundle_files(tmp_path)}
+    assert bundles == {("episode.json", "manifest.json"), ("labels/t1/label.json", "labels/t1/manifest.json")}
+
+
+def test_upload_skips_the_bundles_already_published(tmp_path):
+    from robot_loop.adapters.local import Folder, upload
+
+    saved = tmp_path / "saved"
+    for eid in ("e1", "e2"):
+        for name in ("episode.json", "manifest.json"):
+            Folder(saved).put(f"raw/robot/2026-12-05/{eid}/{name}", b"x", "")
+    remote = Folder(tmp_path / "r2")
+    assert upload(saved, remote, {"raw/robot/2026-12-05/e1/manifest.json"}) == (1, 0)
+    assert remote.keys("raw/", "manifest.json") == ["raw/robot/2026-12-05/e2/manifest.json"]
+
+
 def test_query_table_aligns_columns():
     from robot_loop.cmd.query import table
 
