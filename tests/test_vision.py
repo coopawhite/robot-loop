@@ -241,21 +241,15 @@ def test_the_real_scatter_shows_two_bricks_of_each_kind_standing_on_the_sheet():
     )
 
 
-CUP_MM = (
-    -2.41,
-    -3.80,
-)  # the cup tip from the flange axis, in the flange frame at R 0 (#58)
-
-
 def centre(brick: dict) -> tuple[float, float]:
-    """A measured brick's centre: its x and y, plus the cup's offset turned by R when they are the flange's."""
+    """A measured brick's centre: its x and y, or the cup tip's place when they are the flange's (it has an `r`)."""
     if "r" not in brick:
         return brick["x"], brick["y"]
-    r = math.radians(brick["r"])
-    c, s = math.cos(r), math.sin(r)
-    return brick["x"] + c * CUP_MM[0] - s * CUP_MM[1], brick["y"] + s * CUP_MM[
-        0
-    ] + c * CUP_MM[1]
+    a = math.radians(brick["angle"])
+    cx, cy = CAL.cup_offset
+    return brick["x"] + math.cos(a) * cx - math.sin(a) * cy, brick["y"] + math.sin(
+        a
+    ) * cx + math.cos(a) * cy
 
 
 def expected(bricks: list[dict]) -> list[dict]:
