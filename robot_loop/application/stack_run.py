@@ -168,7 +168,7 @@ def reset_run(
     seen: list[Block] | None = None,
     record: list[stack.Step] = (),
 ) -> tuple[list[Episode], list[Block] | None, list[stack.Step]]:
-    """Moves each brick out of place, highest first, to a random clear place: the reset steps, each noted `note`, the
+    """Moves each brick out of place, highest first, to its place in a spread layout of all of them: the reset steps, each noted `note`, the
     last look, and the bricks of `record` still on the stack spot.
 
     `record` is the tower the last stack run left, bottom up; its bricks come off first, top first and blind, gripped
@@ -180,7 +180,7 @@ def reset_run(
         if seen is None:
             seen = body.look()
         if pending:
-            step = reset.blind(pending[-1], seen, tower, area, rng)
+            step = reset.blind(pending, seen, tower, area, rng)
             if step is None:
                 say(f"  reset finds no clear place for the recorded {pending[-1].block.kind} at level {pending[-1].level}")
                 return steps, seen, pending

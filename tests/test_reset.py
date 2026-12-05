@@ -50,21 +50,80 @@ def test_apart_checks_footprints_with_a_gap(a, b, ok):
     assert reset.apart(a, b, reset.GAP_MM) is ok
 
 
-def test_reset_places_are_clear_inside_the_sheet_and_area_and_vary_with_the_seed():
-    others = [khaki(-60, 250), yellow(-200, 380)]
-    places = [reset.place(khaki(-325, 333), others, TOWER, AREA, random.Random(seed)) for seed in range(20)]
-    assert all(p is not None for p in places)
-    assert len({(p.x, p.y) for p in places}) == 20
-    for p in places:
-        assert p.y <= reset.PLACE_MAX_Y_MM and cell.inside(p.x, p.y, SHEET)
-        assert all(math.dist((p.x, p.y), (o.x, o.y)) >= stack.CLEAR_MM for o in [*others, SPOT])
-        assert reset.clear(p.x, p.y, p.angle, "khaki_tall_2x4", others, TOWER, AREA)
+@pytest.mark.parametrize(
+    "a, b, gap",
+    [
+        ((0, 0, 0, 128, 64), (150, 0, 0, 128, 64), 22.0),
+        ((0, 0, 0, 128, 64), (138, 74, 0, 128, 64), math.hypot(10, 10)),  # corner to corner
+        ((0, 0, 0, 128, 64), (100, 0, 90, 128, 64), 4.0),
+        ((0, 0, 0, 128, 64), (118, 0, 0, 128, 64), -10.0),
+    ],
+)
+def test_gap_is_the_least_distance_between_footprints_or_minus_the_overlap(a, b, gap):
+    assert reset.gap(a, b) == pytest.approx(gap)
+
+
+@pytest.mark.parametrize(
+    "target, placed, n",
+    [
+        (Target(-60.0, 333.0), [Target(-190.0, 340.0)], 1),  # carried right over it
+        (Target(-60.0, 333.0), [Target(-190.0, 480.0)], 0),
+        (Target(-60.0, 333.0), [Target(-30.0, 333.0)], 1),  # set down beside it
+    ],
+)
+def test_crossings_counts_the_placed_bricks_a_carry_passes(target, placed, n):
+    assert reset.crossings(khaki(-325, 333), target, placed) == n
+
+
+def real_cell():
+    from pathlib import Path
+
+    from robot_loop.adapters.robot import calibration, vision
+
+    real = calibration.load(Path(__file__).parent.parent / "calibration/robot.json")
+    sheet = tuple(tuple(map(float, c)) for c in vision.sheet_corners(real))
+    tower = stack.Tower(stack.ORDER, real.stack, real.targets, KINDS, real.park, sheet)
+    area = reset.Area(sheet, real.limits.x, (real.limits.y[0], min(real.limits.y[1], reset.PLACE_MAX_Y_MM)))
+    return tower, area
+
+
+def least_gap(blocks, targets, tower, fixed=()):
+    feet = [(t.x, t.y, t.angle, *reset.footprint(KINDS, b.kind)) for b, t in zip(blocks, targets, strict=True)]
+    feet.append((tower.spot.x, tower.spot.y, tower.spot.angle, 128.0, 64.0))
+    feet += [(b.x, b.y, b.angle, *reset.footprint(KINDS, b.kind)) for b in fixed]
+    n = len(targets)
+    return min(reset.gap(a, b) for i, a in enumerate(feet[:n]) for b in feet[i + 1:])
+
+
+def test_a_plan_on_the_real_sheet_places_a_whole_tower_well_apart_and_varies_with_the_seed():
+    tower, area = real_cell()
+    s = tower.spot
+    bricks = [Block("", kind, s.x, s.y, 0.0, stack.surface(tower.order[: n + 1], KINDS)) for n, kind in enumerate(tower.order)]
+    bricks.reverse()
+    plans = [reset.plan(bricks, [], tower, area, random.Random(seed)) for seed in range(20)]
+    gaps = [least_gap(bricks, p, tower) for p in plans]
+    assert all(None not in p for p in plans)
+    assert min(gaps) >= reset.GAP_MM and sum(gaps) / len(gaps) >= 45.0  # random places kept 27 mm on average
+    assert len({tuple(p) for p in plans}) == len(plans)
+    for p in [t for plan in plans for t in plan]:
+        assert p.y <= reset.PLACE_MAX_Y_MM and cell.inside(p.x, p.y, tower.sheet)
+        assert -15.0 <= min(abs(p.angle), 90.0 - abs(p.angle)) <= 15.0
+
+
+def test_a_plan_keeps_clear_of_the_bricks_that_stay_and_of_the_movers_still_to_come():
+    tower, area = real_cell()
+    fixed = [khaki(-60, 470, angle=90.0), yellow(-200, 360)]
+    movers = [yellow(-325, 333, top=115.2), khaki(-325, 333), yellow(-150, 500)]
+    for seed in range(10):
+        p = reset.plan(movers, fixed, tower, area, random.Random(seed))
+        assert least_gap(movers, p, tower, fixed) >= reset.GAP_MM
+        assert reset.gap((p[0].x, p[0].y, p[0].angle, 128.0, 64.0), (-150.0, 500.0, 0.0, 128.0, 64.0)) >= reset.GAP_MM
 
 
 @pytest.mark.parametrize("others, found", [([], True), ([khaki(-54, 333)], False)])
-def test_a_place_is_none_when_no_clear_place_is_left(others, found):
+def test_a_plan_leaves_a_brick_unplaced_when_no_clear_place_is_left(others, found):
     tiny = reset.Area(SHEET, (-54.0, -54.0), (333.0, 333.0))
-    assert (reset.place(yellow(-325, 333), others, TOWER, tiny, random.Random(1)) is not None) is found
+    assert (reset.plan([yellow(-325, 333)], others, TOWER, tiny, random.Random(1))[0] is not None) is found
 
 
 def test_next_move_records_the_level_it_takes_the_brick_from_and_skips_bricks_on_request():
