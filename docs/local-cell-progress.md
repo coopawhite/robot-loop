@@ -24,6 +24,7 @@ The camera column says whether the arm looked at a picture. `numeric` adds the m
 | 07:42 | same layouts, yellow aimed on the brick | v0 | fixed free spots | same | no | none | 0/5, level 0 missed |
 | 07:42 | same layouts, yellow aimed on the brick | v12 | fixed free spots | same | no | none | 5/5 |
 | 07:44 | Antioch [b02b8d91](https://console.antioch.com/scenarios/b02b8d91a8f74bcdbe0f91aac90dfff8?org_id=org_HnzN6KJUhcYpReO2), session revision, not this branch | v16 | jittered, ±20 mm | numeric, seeded, error (5.32, 7.41) mm | no | Isaac seat | 0/30, levels 28/47, 4/34, 0/6 |
+| 07:49 | Antioch [200c3254](https://console.antioch.com/scenarios/200c32547b064747a68ef8ec28c80115?org_id=org_HnzN6KJUhcYpReO2), same session revision | v16 | jittered, ±20 mm | numeric, real camera, seed 7 (−0.17, 1.05) mm | no | Isaac seat | 28/30, levels 30/30, 29/30, 29/29, 28/29 |
 
 The jittered Antioch batch placed 30/30, 29/30, 29/29, 28/29 and missed twice with `not_seated`. On the local cell both policies place about 63 of 111 level-0 bricks and then rest on the studs when the 6.5 mm landing spread is on. v16's −1.05 mm shift does not beat v0 there, so it stays as it is.
 
@@ -41,7 +42,7 @@ Alloy's report on the 22 real v16 episodes ([rpt_Y6dGK8uJAfLY](https://aus.useal
 
 Aiming every brick back on the shifted khaki made the second khaki land 6.3 mm off, so the yellow was never reached. Aiming only a brick that has no pick offset of its own, on these same five layouts: v0's first brick stays dropped, 5 of 5, and v12 places every level, 5 towers of 5.
 
-The jittered batch on the Antioch session used a camera error of (5.32, 7.41) mm and built no towers: 28 of 47 level-0 steps placed, 4 of 34 level 1, and 0 of 6 level 2. That run is the session's revision, not the yellow-aim commit.
+The jittered batch on the Antioch session used a camera error of (5.32, 7.41) mm and built no towers: 28 of 47 level-0 steps placed, 4 of 34 level 1, and 0 of 6 level 2. That run is the session's revision, not the yellow-aim commit. The same revision with the real camera at seed 7, error (−0.17, 1.05) mm, built 28 of 30, the same level counts as the earlier jittered batch. The two misses are `not_seated`.
 
 `feat/khaki-relook` at `fd94f35` looks once more before a real stack step is called dropped, and keeps the second look only when that look says the brick is placed. The judge itself does not look again. The branch is unmerged. `feat/move-handshake` still has no commit of its own.
 
