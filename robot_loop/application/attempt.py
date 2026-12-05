@@ -4,12 +4,20 @@ import random
 import uuid
 from dataclasses import asdict
 from datetime import UTC, datetime
+from typing import Literal
 
 from robot_loop.domain.judge import judge
 from robot_loop.domain.model import Block, Correction, Episode, Target
-from robot_loop.domain.moves import GRIP_PRESS_MM, carry_height, explore, parked, plan
+from robot_loop.domain.moves import (
+    CUP_OFF,
+    GRIP_PRESS_MM,
+    carry_height,
+    explore,
+    parked,
+    plan,
+)
 from robot_loop.domain.policy import Policy
-from robot_loop.ports import Body
+from robot_loop.ports import Body, GripSignal
 
 
 class CameraLost(Exception):
@@ -96,6 +104,7 @@ def attempt(
     task: str = "place",
     stack_id: str = "",
     park: tuple[float, float, float] | None = None,
+    grip_check: Literal["off", "signal", "vision"] = "off",
 ) -> Episode:
     """`height` is the block's body height, which is its top when it stands on the plate."""
     rng = rng or random.Random()
@@ -105,13 +114,38 @@ def attempt(
     place = place_for(policy, block.kind, task, level)
     before = body.snapshot()
     moves, outcome = [], None
-    for step in moves_for(policy, block, target, correction, place, height, list(others), park, grip_press_of(body)):
+    plan_steps = moves_for(policy, block, target, correction, place, height, list(others), park, grip_press_of(body))
+    signal = body if grip_check == "signal" and isinstance(body, GripSignal) else None
+
+    def send(step):
         sent_at = now()
         answer = body.move(*step)
         moves.append({"to": [round(v, 2) for v in step], "answer": answer, "sent_at": sent_at, "done_at": now(),
                       "state": body.state()})
-        if answer != "arrived":
+        return answer
+
+    for index, step in enumerate(plan_steps):
+        if send(step) != "arrived":
             outcome = "move_failed"
+            break
+        if grip_check == "off" or index not in (2, 3):
+            continue
+        held = signal.holding() if signal is not None else None
+        if index == 3 and held is None:
+            try:
+                on_table = any(
+                    (candidate.kind, candidate.colour) == (block.kind, block.colour)
+                    for candidate in body.look()
+                )
+            except CameraLost:
+                on_table = True
+            held = not on_table
+        if held is False:
+            moves[-1]["grip_check"] = "missed_grasp" if index == 2 else "dropped"
+            outcome = "not_lifted" if index == 2 else "dropped"
+            x, y, z, _, angle = plan_steps[3]
+            if send((x, y, z, CUP_OFF, angle)) != "arrived" or park is not None and send(plan_steps[-1]) != "arrived":
+                outcome = "move_failed"
             break
     try:
         seen = body.look()

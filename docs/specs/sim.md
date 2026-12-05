@@ -4,6 +4,8 @@ The simulation runs on Antioch, with Isaac Sim 6.0.1 on one cloud GPU. The accou
 
 The scenarios build on each other. Each one is done when its checks pass in a recorded run.
 
+The `lrmate_grip_check` scenario replays v0 with both checks disabled, with a grip signal, and with the simulated table observation. It checks pre-carry interception for two injected fault strata and placement for clean controls. It records per-attempt timing, paired clean-step timing differences, outcomes, and Wilson intervals.
+
 ## 1. `lrmate_model_check`
 
 Imports `vendor/lr_mate_starter/event_2026-12-05/cell/urdf/lrmate200ic5l_cell.urdf` with a fixed base and position drives, moves through a set of joint poses, and saves a picture.

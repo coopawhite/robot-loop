@@ -20,6 +20,8 @@ One module or folder per outside thing. Each adapter provides a port from `robot
 | `chart.py` | The pitch chart as a PNG: the stack rate per version for each source, and step success per level | none; `report --chart` calls it |
 | `net_policy.py` | The network policy in PyTorch, its training step, and loading `policies/v<N>.pt` | none; `local.load_policy` and `sim/rl.py` call it |
 
+The fake and Isaac bodies expose the optional `GripSignal` port from their simulated attachment state.
+
 ## Vision
 
 `robot/vision.py` turns one frame from each camera into the bricks on the sheet, and `RobotBody.look` calls it.

@@ -1,0 +1,1080 @@
+{
+  "trials": [
+    {
+      "seed": 29155,
+      "fault": "seal",
+      "mode": "signal",
+      "outcome": "not_lifted",
+      "empty_carry": false,
+      "intercepted": true,
+      "step_seconds": 0.19806158300343668
+    },
+    {
+      "seed": 29155,
+      "fault": "clean",
+      "mode": "signal",
+      "outcome": "placed",
+      "empty_carry": false,
+      "intercepted": false,
+      "step_seconds": 0.26763012500305194
+    },
+    {
+      "seed": 29155,
+      "fault": "seal",
+      "mode": "vision",
+      "outcome": "dropped",
+      "empty_carry": false,
+      "intercepted": true,
+      "step_seconds": 0.19164316700334894
+    },
+    {
+      "seed": 29155,
+      "fault": "lift",
+      "mode": "vision",
+      "outcome": "dropped",
+      "empty_carry": false,
+      "intercepted": true,
+      "step_seconds": 0.15492233300028602
+    },
+    {
+      "seed": 29155,
+      "fault": "lift",
+      "mode": "off",
+      "outcome": "not_lifted",
+      "empty_carry": true,
+      "intercepted": false,
+      "step_seconds": 0.3153688750026049
+    },
+    {
+      "seed": 29155,
+      "fault": "lift",
+      "mode": "signal",
+      "outcome": "dropped",
+      "empty_carry": false,
+      "intercepted": true,
+      "step_seconds": 0.23871320900070714
+    },
+    {
+      "seed": 29155,
+      "fault": "clean",
+      "mode": "vision",
+      "outcome": "placed",
+      "empty_carry": false,
+      "intercepted": false,
+      "step_seconds": 0.26401150000310736
+    },
+    {
+      "seed": 29155,
+      "fault": "seal",
+      "mode": "off",
+      "outcome": "not_lifted",
+      "empty_carry": true,
+      "intercepted": false,
+      "step_seconds": 0.3198831670015352
+    },
+    {
+      "seed": 29155,
+      "fault": "clean",
+      "mode": "off",
+      "outcome": "placed",
+      "empty_carry": false,
+      "intercepted": false,
+      "step_seconds": 0.37207800000032876
+    },
+    {
+      "seed": 29156,
+      "fault": "lift",
+      "mode": "signal",
+      "outcome": "dropped",
+      "empty_carry": false,
+      "intercepted": true,
+      "step_seconds": 0.2617503749934258
+    },
+    {
+      "seed": 29156,
+      "fault": "seal",
+      "mode": "vision",
+      "outcome": "dropped",
+      "empty_carry": false,
+      "intercepted": true,
+      "step_seconds": 0.16128133299935143
+    },
+    {
+      "seed": 29156,
+      "fault": "lift",
+      "mode": "vision",
+      "outcome": "dropped",
+      "empty_carry": false,
+      "intercepted": true,
+      "step_seconds": 0.16407141699892236
+    },
+    {
+      "seed": 29156,
+      "fault": "clean",
+      "mode": "vision",
+      "outcome": "placed",
+      "empty_carry": false,
+      "intercepted": false,
+      "step_seconds": 0.30631570799596375
+    },
+    {
+      "seed": 29156,
+      "fault": "lift",
+      "mode": "off",
+      "outcome": "not_lifted",
+      "empty_carry": true,
+      "intercepted": false,
+      "step_seconds": 0.35263554099947214
+    },
+    {
+      "seed": 29156,
+      "fault": "seal",
+      "mode": "signal",
+      "outcome": "not_lifted",
+      "empty_carry": false,
+      "intercepted": true,
+      "step_seconds": 0.22806295799819054
+    },
+    {
+      "seed": 29156,
+      "fault": "clean",
+      "mode": "signal",
+      "outcome": "placed",
+      "empty_carry": false,
+      "intercepted": false,
+      "step_seconds": 0.3091464170065592
+    },
+    {
+      "seed": 29156,
+      "fault": "clean",
+      "mode": "off",
+      "outcome": "placed",
+      "empty_carry": false,
+      "intercepted": false,
+      "step_seconds": 0.35665529100515414
+    },
+    {
+      "seed": 29156,
+      "fault": "seal",
+      "mode": "off",
+      "outcome": "not_lifted",
+      "empty_carry": true,
+      "intercepted": false,
+      "step_seconds": 0.3581614580034511
+    },
+    {
+      "seed": 29157,
+      "fault": "clean",
+      "mode": "vision",
+      "outcome": "placed",
+      "empty_carry": false,
+      "intercepted": false,
+      "step_seconds": 0.29088291600055527
+    },
+    {
+      "seed": 29157,
+      "fault": "clean",
+      "mode": "off",
+      "outcome": "placed",
+      "empty_carry": false,
+      "intercepted": false,
+      "step_seconds": 0.401028000000224
+    },
+    {
+      "seed": 29157,
+      "fault": "clean",
+      "mode": "signal",
+      "outcome": "placed",
+      "empty_carry": false,
+      "intercepted": false,
+      "step_seconds": 0.3317866249999497
+    },
+    {
+      "seed": 29157,
+      "fault": "lift",
+      "mode": "off",
+      "outcome": "not_lifted",
+      "empty_carry": true,
+      "intercepted": false,
+      "step_seconds": 0.32968345799599774
+    },
+    {
+      "seed": 29157,
+      "fault": "seal",
+      "mode": "vision",
+      "outcome": "dropped",
+      "empty_carry": false,
+      "intercepted": true,
+      "step_seconds": 0.1795254999960889
+    },
+    {
+      "seed": 29157,
+      "fault": "lift",
+      "mode": "signal",
+      "outcome": "dropped",
+      "empty_carry": false,
+      "intercepted": true,
+      "step_seconds": 0.167931125004543
+    },
+    {
+      "seed": 29157,
+      "fault": "seal",
+      "mode": "signal",
+      "outcome": "not_lifted",
+      "empty_carry": false,
+      "intercepted": true,
+      "step_seconds": 0.13833841699670302
+    },
+    {
+      "seed": 29157,
+      "fault": "seal",
+      "mode": "off",
+      "outcome": "not_lifted",
+      "empty_carry": true,
+      "intercepted": false,
+      "step_seconds": 0.2770197920035571
+    },
+    {
+      "seed": 29157,
+      "fault": "lift",
+      "mode": "vision",
+      "outcome": "dropped",
+      "empty_carry": false,
+      "intercepted": true,
+      "step_seconds": 0.18671549999999115
+    },
+    {
+      "seed": 29158,
+      "fault": "clean",
+      "mode": "signal",
+      "outcome": "placed",
+      "empty_carry": false,
+      "intercepted": false,
+      "step_seconds": 0.321566291997442
+    },
+    {
+      "seed": 29158,
+      "fault": "seal",
+      "mode": "off",
+      "outcome": "not_lifted",
+      "empty_carry": true,
+      "intercepted": false,
+      "step_seconds": 0.3240807920010411
+    },
+    {
+      "seed": 29158,
+      "fault": "clean",
+      "mode": "off",
+      "outcome": "placed",
+      "empty_carry": false,
+      "intercepted": false,
+      "step_seconds": 0.34676704100274947
+    },
+    {
+      "seed": 29158,
+      "fault": "lift",
+      "mode": "vision",
+      "outcome": "dropped",
+      "empty_carry": false,
+      "intercepted": true,
+      "step_seconds": 0.226231665998057
+    },
+    {
+      "seed": 29158,
+      "fault": "clean",
+      "mode": "vision",
+      "outcome": "placed",
+      "empty_carry": false,
+      "intercepted": false,
+      "step_seconds": 0.265859958002693
+    },
+    {
+      "seed": 29158,
+      "fault": "lift",
+      "mode": "signal",
+      "outcome": "dropped",
+      "empty_carry": false,
+      "intercepted": true,
+      "step_seconds": 0.2186438749995432
+    },
+    {
+      "seed": 29158,
+      "fault": "seal",
+      "mode": "vision",
+      "outcome": "dropped",
+      "empty_carry": false,
+      "intercepted": true,
+      "step_seconds": 0.16665950000606244
+    },
+    {
+      "seed": 29158,
+      "fault": "lift",
+      "mode": "off",
+      "outcome": "not_lifted",
+      "empty_carry": true,
+      "intercepted": false,
+      "step_seconds": 0.26302304200362414
+    },
+    {
+      "seed": 29158,
+      "fault": "seal",
+      "mode": "signal",
+      "outcome": "not_lifted",
+      "empty_carry": false,
+      "intercepted": true,
+      "step_seconds": 0.26337429200066254
+    },
+    {
+      "seed": 29159,
+      "fault": "seal",
+      "mode": "signal",
+      "outcome": "not_lifted",
+      "empty_carry": false,
+      "intercepted": true,
+      "step_seconds": 0.18998975000431528
+    },
+    {
+      "seed": 29159,
+      "fault": "clean",
+      "mode": "signal",
+      "outcome": "placed",
+      "empty_carry": false,
+      "intercepted": false,
+      "step_seconds": 0.3257588749984279
+    },
+    {
+      "seed": 29159,
+      "fault": "lift",
+      "mode": "signal",
+      "outcome": "dropped",
+      "empty_carry": false,
+      "intercepted": true,
+      "step_seconds": 0.24700620800285833
+    },
+    {
+      "seed": 29159,
+      "fault": "seal",
+      "mode": "vision",
+      "outcome": "dropped",
+      "empty_carry": false,
+      "intercepted": true,
+      "step_seconds": 0.18963595799868926
+    },
+    {
+      "seed": 29159,
+      "fault": "seal",
+      "mode": "off",
+      "outcome": "not_lifted",
+      "empty_carry": true,
+      "intercepted": false,
+      "step_seconds": 0.2821038750043954
+    },
+    {
+      "seed": 29159,
+      "fault": "clean",
+      "mode": "vision",
+      "outcome": "placed",
+      "empty_carry": false,
+      "intercepted": false,
+      "step_seconds": 0.31207120799808763
+    },
+    {
+      "seed": 29159,
+      "fault": "lift",
+      "mode": "off",
+      "outcome": "not_lifted",
+      "empty_carry": true,
+      "intercepted": false,
+      "step_seconds": 0.3370863750024
+    },
+    {
+      "seed": 29159,
+      "fault": "lift",
+      "mode": "vision",
+      "outcome": "dropped",
+      "empty_carry": false,
+      "intercepted": true,
+      "step_seconds": 0.20380716700310586
+    },
+    {
+      "seed": 29159,
+      "fault": "clean",
+      "mode": "off",
+      "outcome": "placed",
+      "empty_carry": false,
+      "intercepted": false,
+      "step_seconds": 0.2881154589995276
+    },
+    {
+      "seed": 29160,
+      "fault": "seal",
+      "mode": "off",
+      "outcome": "not_lifted",
+      "empty_carry": true,
+      "intercepted": false,
+      "step_seconds": 0.33872204100043746
+    },
+    {
+      "seed": 29160,
+      "fault": "clean",
+      "mode": "signal",
+      "outcome": "placed",
+      "empty_carry": false,
+      "intercepted": false,
+      "step_seconds": 0.3228742909996072
+    },
+    {
+      "seed": 29160,
+      "fault": "clean",
+      "mode": "off",
+      "outcome": "placed",
+      "empty_carry": false,
+      "intercepted": false,
+      "step_seconds": 0.37470716599636944
+    },
+    {
+      "seed": 29160,
+      "fault": "lift",
+      "mode": "vision",
+      "outcome": "dropped",
+      "empty_carry": false,
+      "intercepted": true,
+      "step_seconds": 0.272144834001665
+    },
+    {
+      "seed": 29160,
+      "fault": "seal",
+      "mode": "signal",
+      "outcome": "not_lifted",
+      "empty_carry": false,
+      "intercepted": true,
+      "step_seconds": 0.13130512500356417
+    },
+    {
+      "seed": 29160,
+      "fault": "lift",
+      "mode": "off",
+      "outcome": "not_lifted",
+      "empty_carry": true,
+      "intercepted": false,
+      "step_seconds": 0.24599104200024158
+    },
+    {
+      "seed": 29160,
+      "fault": "clean",
+      "mode": "vision",
+      "outcome": "placed",
+      "empty_carry": false,
+      "intercepted": false,
+      "step_seconds": 0.33285412499390077
+    },
+    {
+      "seed": 29160,
+      "fault": "seal",
+      "mode": "vision",
+      "outcome": "dropped",
+      "empty_carry": false,
+      "intercepted": true,
+      "step_seconds": 0.26255366699479055
+    },
+    {
+      "seed": 29160,
+      "fault": "lift",
+      "mode": "signal",
+      "outcome": "dropped",
+      "empty_carry": false,
+      "intercepted": true,
+      "step_seconds": 0.18340658400120446
+    },
+    {
+      "seed": 29161,
+      "fault": "seal",
+      "mode": "vision",
+      "outcome": "dropped",
+      "empty_carry": false,
+      "intercepted": true,
+      "step_seconds": 0.187624207996123
+    },
+    {
+      "seed": 29161,
+      "fault": "clean",
+      "mode": "signal",
+      "outcome": "placed",
+      "empty_carry": false,
+      "intercepted": false,
+      "step_seconds": 0.2605002920026891
+    },
+    {
+      "seed": 29161,
+      "fault": "clean",
+      "mode": "vision",
+      "outcome": "placed",
+      "empty_carry": false,
+      "intercepted": false,
+      "step_seconds": 0.33864325000467943
+    },
+    {
+      "seed": 29161,
+      "fault": "lift",
+      "mode": "signal",
+      "outcome": "dropped",
+      "empty_carry": false,
+      "intercepted": true,
+      "step_seconds": 0.19059283399838023
+    },
+    {
+      "seed": 29161,
+      "fault": "lift",
+      "mode": "off",
+      "outcome": "not_lifted",
+      "empty_carry": true,
+      "intercepted": false,
+      "step_seconds": 0.3014296249966719
+    },
+    {
+      "seed": 29161,
+      "fault": "clean",
+      "mode": "off",
+      "outcome": "placed",
+      "empty_carry": false,
+      "intercepted": false,
+      "step_seconds": 0.30953391699586064
+    },
+    {
+      "seed": 29161,
+      "fault": "seal",
+      "mode": "off",
+      "outcome": "not_lifted",
+      "empty_carry": true,
+      "intercepted": false,
+      "step_seconds": 0.3051631670023198
+    },
+    {
+      "seed": 29161,
+      "fault": "seal",
+      "mode": "signal",
+      "outcome": "not_lifted",
+      "empty_carry": false,
+      "intercepted": true,
+      "step_seconds": 0.21291391699924134
+    },
+    {
+      "seed": 29161,
+      "fault": "lift",
+      "mode": "vision",
+      "outcome": "dropped",
+      "empty_carry": false,
+      "intercepted": true,
+      "step_seconds": 0.16742708400124684
+    },
+    {
+      "seed": 29162,
+      "fault": "lift",
+      "mode": "vision",
+      "outcome": "dropped",
+      "empty_carry": false,
+      "intercepted": true,
+      "step_seconds": 0.1594068749982398
+    },
+    {
+      "seed": 29162,
+      "fault": "seal",
+      "mode": "signal",
+      "outcome": "not_lifted",
+      "empty_carry": false,
+      "intercepted": true,
+      "step_seconds": 0.1449090000023716
+    },
+    {
+      "seed": 29162,
+      "fault": "clean",
+      "mode": "off",
+      "outcome": "placed",
+      "empty_carry": false,
+      "intercepted": false,
+      "step_seconds": 0.27802508299646433
+    },
+    {
+      "seed": 29162,
+      "fault": "lift",
+      "mode": "signal",
+      "outcome": "dropped",
+      "empty_carry": false,
+      "intercepted": true,
+      "step_seconds": 0.24925687499489868
+    },
+    {
+      "seed": 29162,
+      "fault": "clean",
+      "mode": "vision",
+      "outcome": "placed",
+      "empty_carry": false,
+      "intercepted": false,
+      "step_seconds": 0.2535139590036124
+    },
+    {
+      "seed": 29162,
+      "fault": "clean",
+      "mode": "signal",
+      "outcome": "placed",
+      "empty_carry": false,
+      "intercepted": false,
+      "step_seconds": 0.3279467499960447
+    },
+    {
+      "seed": 29162,
+      "fault": "lift",
+      "mode": "off",
+      "outcome": "not_lifted",
+      "empty_carry": true,
+      "intercepted": false,
+      "step_seconds": 0.28969483300170396
+    },
+    {
+      "seed": 29162,
+      "fault": "seal",
+      "mode": "vision",
+      "outcome": "dropped",
+      "empty_carry": false,
+      "intercepted": true,
+      "step_seconds": 0.22315420899394667
+    },
+    {
+      "seed": 29162,
+      "fault": "seal",
+      "mode": "off",
+      "outcome": "not_lifted",
+      "empty_carry": true,
+      "intercepted": false,
+      "step_seconds": 0.34477749999496154
+    },
+    {
+      "seed": 29163,
+      "fault": "clean",
+      "mode": "signal",
+      "outcome": "placed",
+      "empty_carry": false,
+      "intercepted": false,
+      "step_seconds": 0.3708545000044978
+    },
+    {
+      "seed": 29163,
+      "fault": "seal",
+      "mode": "off",
+      "outcome": "not_lifted",
+      "empty_carry": true,
+      "intercepted": false,
+      "step_seconds": 0.3088849999985541
+    },
+    {
+      "seed": 29163,
+      "fault": "lift",
+      "mode": "signal",
+      "outcome": "dropped",
+      "empty_carry": false,
+      "intercepted": true,
+      "step_seconds": 0.19295608299580636
+    },
+    {
+      "seed": 29163,
+      "fault": "clean",
+      "mode": "vision",
+      "outcome": "placed",
+      "empty_carry": false,
+      "intercepted": false,
+      "step_seconds": 0.2890592910043779
+    },
+    {
+      "seed": 29163,
+      "fault": "lift",
+      "mode": "vision",
+      "outcome": "dropped",
+      "empty_carry": false,
+      "intercepted": true,
+      "step_seconds": 0.20224295800289838
+    },
+    {
+      "seed": 29163,
+      "fault": "lift",
+      "mode": "off",
+      "outcome": "not_lifted",
+      "empty_carry": true,
+      "intercepted": false,
+      "step_seconds": 0.26133904100424843
+    },
+    {
+      "seed": 29163,
+      "fault": "seal",
+      "mode": "signal",
+      "outcome": "not_lifted",
+      "empty_carry": false,
+      "intercepted": true,
+      "step_seconds": 0.20061858300323365
+    },
+    {
+      "seed": 29163,
+      "fault": "seal",
+      "mode": "vision",
+      "outcome": "dropped",
+      "empty_carry": false,
+      "intercepted": true,
+      "step_seconds": 0.18562083299912047
+    },
+    {
+      "seed": 29163,
+      "fault": "clean",
+      "mode": "off",
+      "outcome": "placed",
+      "empty_carry": false,
+      "intercepted": false,
+      "step_seconds": 0.26839304200257175
+    },
+    {
+      "seed": 29164,
+      "fault": "clean",
+      "mode": "off",
+      "outcome": "placed",
+      "empty_carry": false,
+      "intercepted": false,
+      "step_seconds": 0.365577291995578
+    },
+    {
+      "seed": 29164,
+      "fault": "clean",
+      "mode": "signal",
+      "outcome": "placed",
+      "empty_carry": false,
+      "intercepted": false,
+      "step_seconds": 0.374122332999832
+    },
+    {
+      "seed": 29164,
+      "fault": "seal",
+      "mode": "vision",
+      "outcome": "dropped",
+      "empty_carry": false,
+      "intercepted": true,
+      "step_seconds": 0.19394095900497632
+    },
+    {
+      "seed": 29164,
+      "fault": "clean",
+      "mode": "vision",
+      "outcome": "placed",
+      "empty_carry": false,
+      "intercepted": false,
+      "step_seconds": 0.294123125000624
+    },
+    {
+      "seed": 29164,
+      "fault": "lift",
+      "mode": "vision",
+      "outcome": "dropped",
+      "empty_carry": false,
+      "intercepted": true,
+      "step_seconds": 0.17965525000181515
+    },
+    {
+      "seed": 29164,
+      "fault": "seal",
+      "mode": "off",
+      "outcome": "not_lifted",
+      "empty_carry": true,
+      "intercepted": false,
+      "step_seconds": 0.26632891700137407
+    },
+    {
+      "seed": 29164,
+      "fault": "lift",
+      "mode": "signal",
+      "outcome": "dropped",
+      "empty_carry": false,
+      "intercepted": true,
+      "step_seconds": 0.23135829200327862
+    },
+    {
+      "seed": 29164,
+      "fault": "seal",
+      "mode": "signal",
+      "outcome": "not_lifted",
+      "empty_carry": false,
+      "intercepted": true,
+      "step_seconds": 0.1137325830059126
+    },
+    {
+      "seed": 29164,
+      "fault": "lift",
+      "mode": "off",
+      "outcome": "not_lifted",
+      "empty_carry": true,
+      "intercepted": false,
+      "step_seconds": 0.2654985420012963
+    },
+    {
+      "seed": 29165,
+      "fault": "seal",
+      "mode": "vision",
+      "outcome": "dropped",
+      "empty_carry": false,
+      "intercepted": true,
+      "step_seconds": 0.22058649999962654
+    },
+    {
+      "seed": 29165,
+      "fault": "clean",
+      "mode": "off",
+      "outcome": "placed",
+      "empty_carry": false,
+      "intercepted": false,
+      "step_seconds": 0.30721570800233167
+    },
+    {
+      "seed": 29165,
+      "fault": "lift",
+      "mode": "off",
+      "outcome": "not_lifted",
+      "empty_carry": true,
+      "intercepted": false,
+      "step_seconds": 0.3189846659952309
+    },
+    {
+      "seed": 29165,
+      "fault": "clean",
+      "mode": "vision",
+      "outcome": "placed",
+      "empty_carry": false,
+      "intercepted": false,
+      "step_seconds": 0.3407525419970625
+    },
+    {
+      "seed": 29165,
+      "fault": "seal",
+      "mode": "off",
+      "outcome": "not_lifted",
+      "empty_carry": true,
+      "intercepted": false,
+      "step_seconds": 0.2889063340044231
+    },
+    {
+      "seed": 29165,
+      "fault": "clean",
+      "mode": "signal",
+      "outcome": "placed",
+      "empty_carry": false,
+      "intercepted": false,
+      "step_seconds": 0.2930071249938919
+    },
+    {
+      "seed": 29165,
+      "fault": "seal",
+      "mode": "signal",
+      "outcome": "not_lifted",
+      "empty_carry": false,
+      "intercepted": true,
+      "step_seconds": 0.15108341699669836
+    },
+    {
+      "seed": 29165,
+      "fault": "lift",
+      "mode": "signal",
+      "outcome": "dropped",
+      "empty_carry": false,
+      "intercepted": true,
+      "step_seconds": 0.18393883300450398
+    },
+    {
+      "seed": 29165,
+      "fault": "lift",
+      "mode": "vision",
+      "outcome": "dropped",
+      "empty_carry": false,
+      "intercepted": true,
+      "step_seconds": 0.18807920900144381
+    },
+    {
+      "seed": 29166,
+      "fault": "clean",
+      "mode": "signal",
+      "outcome": "placed",
+      "empty_carry": false,
+      "intercepted": false,
+      "step_seconds": 0.30536145900259726
+    },
+    {
+      "seed": 29166,
+      "fault": "seal",
+      "mode": "signal",
+      "outcome": "not_lifted",
+      "empty_carry": false,
+      "intercepted": true,
+      "step_seconds": 0.184641833002388
+    },
+    {
+      "seed": 29166,
+      "fault": "clean",
+      "mode": "off",
+      "outcome": "placed",
+      "empty_carry": false,
+      "intercepted": false,
+      "step_seconds": 0.3220323339992319
+    },
+    {
+      "seed": 29166,
+      "fault": "lift",
+      "mode": "signal",
+      "outcome": "dropped",
+      "empty_carry": false,
+      "intercepted": true,
+      "step_seconds": 0.19082733300456312
+    },
+    {
+      "seed": 29166,
+      "fault": "clean",
+      "mode": "vision",
+      "outcome": "placed",
+      "empty_carry": false,
+      "intercepted": false,
+      "step_seconds": 0.30762816700007534
+    },
+    {
+      "seed": 29166,
+      "fault": "lift",
+      "mode": "vision",
+      "outcome": "dropped",
+      "empty_carry": false,
+      "intercepted": true,
+      "step_seconds": 0.18610508299752837
+    },
+    {
+      "seed": 29166,
+      "fault": "seal",
+      "mode": "vision",
+      "outcome": "dropped",
+      "empty_carry": false,
+      "intercepted": true,
+      "step_seconds": 0.16172212499805028
+    },
+    {
+      "seed": 29166,
+      "fault": "lift",
+      "mode": "off",
+      "outcome": "not_lifted",
+      "empty_carry": true,
+      "intercepted": false,
+      "step_seconds": 0.3171922090041335
+    },
+    {
+      "seed": 29166,
+      "fault": "seal",
+      "mode": "off",
+      "outcome": "not_lifted",
+      "empty_carry": true,
+      "intercepted": false,
+      "step_seconds": 0.2739318749954691
+    }
+  ],
+  "summary": {
+    "off": {
+      "empty_carries": {
+        "count": 24,
+        "n": 24,
+        "wilson95": [
+          0.8620194241710247,
+          1
+        ]
+      },
+      "fault_intercepts": {
+        "count": 0,
+        "n": 24,
+        "wilson95": [
+          0,
+          0.13798057582897535
+        ]
+      },
+      "clean_placements": {
+        "count": 12,
+        "n": 12,
+        "wilson95": [
+          0.7574992425007574,
+          1
+        ]
+      },
+      "clean_step_delta_seconds": {
+        "median": 0.0,
+        "bootstrap95": [
+          0.0,
+          0.0
+        ],
+        "n": 12
+      }
+    },
+    "signal": {
+      "empty_carries": {
+        "count": 0,
+        "n": 24,
+        "wilson95": [
+          0,
+          0.13798057582897535
+        ]
+      },
+      "fault_intercepts": {
+        "count": 24,
+        "n": 24,
+        "wilson95": [
+          0.8620194241710247,
+          1
+        ]
+      },
+      "clean_placements": {
+        "count": 12,
+        "n": 12,
+        "wilson95": [
+          0.7574992425007574,
+          1
+        ]
+      },
+      "clean_step_delta_seconds": {
+        "median": -0.020935812000971055,
+        "bootstrap95": [
+          -0.0504332499949669,
+          0.023094228501577163
+        ],
+        "n": 12
+      }
+    },
+    "vision": {
+      "empty_carries": {
+        "count": 0,
+        "n": 24,
+        "wilson95": [
+          0,
+          0.13798057582897535
+        ]
+      },
+      "fault_intercepts": {
+        "count": 24,
+        "n": 24,
+        "wilson95": [
+          0.8620194241710247,
+          1
+        ]
+      },
+      "clean_placements": {
+        "count": 12,
+        "n": 12,
+        "wilson95": [
+          0.7574992425007574,
+          1
+        ]
+      },
+      "clean_step_delta_seconds": {
+        "median": -0.033182082497660303,
+        "bootstrap95": [
+          -0.07618062499750522,
+          0.022310999000183074
+        ],
+        "n": 12
+      }
+    }
+  }
+}

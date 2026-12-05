@@ -274,6 +274,9 @@ class SimBody:
         self.shots.append(shot)
         return str(shot["cam_a"])
 
+    def holding(self) -> bool:
+        return self.held is not None
+
     def state(self) -> dict:
         x, y, z = (round(float(v), 2) for v in self.lip)
         return {
@@ -282,7 +285,7 @@ class SimBody:
                 "name": JOINTS,
                 "position": [round(float(v), 5) for v in self.q],
             },
-            "holding": self.held is not None,
+            "holding": self.holding(),
         }
 
     def camera_setups(self):

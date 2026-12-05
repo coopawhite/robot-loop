@@ -2,6 +2,8 @@
 
 The challenge task. The arm stacks four Lego-style blocks into one tower, and it learns from its own attempts to fail less. This spec fixes the words, the contract between the streams and the checks that say a stream is done.
 
+In the opt-in fake and simulated grip-check experiment, a false grip signal at contact records `missed_grasp` on the move and returns `not_lifted`. A failed check at lift returns `dropped` before horizontal carry. The attempt retracts with suction off and parks if the caller supplied a park pose. The default check mode is off.
+
 ## The problem
 
 - There are four blocks. Two are yellow 2x4 bricks (D2, 128 x 64 x 38.4 mm), and two are khaki tall 2x4 bricks (D7, 128 x 64 x 76.8 mm). All four have the same footprint, so the cameras tell the pairs apart by colour, and the two blocks in a pair are interchangeable. `vendor/lr_mate_starter/cell_model/blocks/blocks.json` gives each block's name, colour, footprint, body height, stud size, mass, cup room, and the paths of its CAD model and USD mesh in `vendor/lr_mate_starter/event_2026-12-05/cad/parts/`. `robot_loop.adapters.block_file.load()` reads it into `BlockKind` values, keyed by name.

@@ -1,6 +1,6 @@
 """What the application needs from the outside world: a body to move, and places to publish and read attempts."""
 
-from typing import Protocol
+from typing import Protocol, runtime_checkable
 
 from robot_loop.domain.camera import CameraSetup
 from robot_loop.domain.model import Block, Episode, Review, Target
@@ -8,6 +8,15 @@ from robot_loop.domain.model import Block, Episode, Review, Target
 
 class NoSheet(Exception):
     """A camera gave no picture, or its picture doesn't show the sheet, so `Body.look` can't see the table."""
+
+
+@runtime_checkable
+class GripSignal(Protocol):
+    """An optional measurement of whether the body holds its payload."""
+
+    def holding(self) -> bool | None:
+        """Return None when no trustworthy signal is available."""
+        ...
 
 
 class Body(Protocol):

@@ -10,11 +10,19 @@ Run one from the repo root with `uv run antioch scenario run NAME --no-stream`, 
 | `lrmate_cell_check` | Builds the measured cell, checks the cup tip against PR[21] and that a tower seats on its studs |
 | `lrmate_touch_moves` | Checks straight-line moves, the limit box and out-of-reach moves |
 | `lrmate_pick_place` | Checks that suction picks a brick and places it, and that a cup landing outside the cup room does not lift |
+| `lrmate_grip_check` | Compares v0, grip signal, and table-observation fallback across paired clean, failed-seal, and loss-at-lift trials |
 | `lrmate_batch` | Runs a batch of attempts: `--set task=place` for single bricks, `--set task=stack` for stack runs each followed by an unstack run; other options are `attempts`, `seed`, `explore_mm` and `speed` |
 | `rl_train` | Trains the network policy on fast one-step stack episodes and tests it against version 0; see below |
 | `rl_stack_eval` | Runs the full arm through stack cycles with version 0 and with a network policy, each cycle from the same layout and camera error; see below |
 
 `expected_poses.json` holds the joint poses and where the URDF puts the flange and cup. `scripts/make_expected_poses.py` writes it.
+
+With an allocated session, smoke-test the grip comparison with one matched seed, then run with the default ten seeds for estimates.
+
+```bash
+UV_FROZEN=1 uv run antioch scenario run lrmate_grip_check --set seed=15501 --set seeds=1 --no-stream --session SESSION_ID
+UV_FROZEN=1 uv run antioch scenario run lrmate_grip_check --set seed=15501 --set seeds=10 --no-stream --session SESSION_ID
+```
 
 ## Rules
 

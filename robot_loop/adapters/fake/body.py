@@ -32,8 +32,11 @@ class FakeBody:
     def snapshot(self):
         return ""
 
+    def holding(self) -> bool:
+        return self.world.held is not None
+
     def state(self):
-        return {"holding": self.world.held is not None}
+        return {"holding": self.holding()}
 
     def images(self):
         return {}
