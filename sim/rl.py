@@ -229,6 +229,38 @@ def rl_stack_eval(
     )
 
 
+def paired_completion(after: list[bool], before: list[bool]) -> dict:
+    """Estimate the net gain using matched wins and losses."""
+    from math import sqrt
+    from statistics import NormalDist
+
+    pairs = list(zip(after, before, strict=True))
+    total = len(pairs)
+    wins = sum(a and not b for a, b in pairs)
+    losses = sum(b and not a for a, b in pairs)
+    # Two 97.5% Wilson intervals give a Bonferroni-adjusted interval for the difference.
+    z = NormalDist().inv_cdf(0.9875)
+
+    def wilson(count):
+        fraction = count / total
+        scale = 1 + z**2 / total
+        center = (fraction + z**2 / (2 * total)) / scale
+        half = (
+            z * sqrt(fraction * (1 - fraction) / total + z**2 / (4 * total**2)) / scale
+        )
+        return max(0.0, center - half), min(1.0, center + half)
+
+    win_low, win_high = wilson(wins)
+    loss_low, loss_high = wilson(losses)
+    return {
+        "wins": wins,
+        "losses": losses,
+        "n": total,
+        "gain": (wins - losses) / total,
+        "gain_interval_95": [win_low - loss_high, win_high - loss_low],
+    }
+
+
 @antioch.scenario(tags=["lrmate", "rl"], capture=False, config=CONFIG)
 def rl_feedback_eval(
     run: antioch.ScenarioRun,
@@ -309,12 +341,7 @@ def rl_feedback_eval(
     selected = max(learners, key=development_counts.__getitem__)
     test = {mode: evaluate(mode, "holdout", holdout) for mode in ("v0", *learners)}
 
-    def paired(after, before):
-        return {
-            "wins": sum(a and not b for a, b in zip(test[after], test[before])),
-            "losses": sum(b and not a for a, b in zip(test[after], test[before])),
-            "n": holdout,
-        }
+    selected_vs_current = paired_completion(test[selected], test["current"])
 
     run.add_results(
         {
@@ -323,8 +350,10 @@ def rl_feedback_eval(
             "training_episodes_per_arm": episodes,
             "holdout_placed": {mode: sum(outcomes) for mode, outcomes in test.items()},
             "holdout_n_per_arm": holdout,
-            "current_vs_binary": paired("current", "binary"),
-            "selected_vs_current": paired(selected, "current"),
+            "current_vs_binary": paired_completion(test["current"], test["binary"]),
+            "selected_vs_current": selected_vs_current,
+            "holdout_improvement_supported": selected_vs_current["gain_interval_95"][0]
+            > 0,
         }
     )
     path = out / "episodes.jsonl"
