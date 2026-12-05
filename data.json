@@ -1,13 +1,38 @@
 {
   "health": "ok",
-  "last_attempt": "2026-12-05T04:37:21Z",
-  "last_success": "2026-12-05T04:37:34Z",
+  "last_attempt": "2026-12-05T04:37:45Z",
+  "last_success": "2026-12-05T04:38:01Z",
   "error": null,
   "data": {
     "repo": "coopawhite/robot-loop",
     "main_sha": "e097a4e0cec7e6e2e8743252b0d105f4aa6f6da8",
-    "collected_at": "2026-12-05T04:37:34Z",
+    "collected_at": "2026-12-05T04:38:01Z",
     "issues": [
+      {
+        "number": 54,
+        "title": "Sam: run the RL policy training under your Antioch login",
+        "kind": "Issue",
+        "url": "https://github.com/coopawhite/robot-loop/issues/54",
+        "author": "coopawhite",
+        "assignees": [
+          "Hommus",
+          "SamualAllan"
+        ],
+        "labels": [
+          "stream:sim"
+        ],
+        "state": "open",
+        "created_at": "2026-12-05T01:54:22Z",
+        "updated_at": "2026-12-05T04:37:25Z",
+        "closed_at": null,
+        "merged_at": null,
+        "summary": "@SamualAllan The RL policy for stacking is trained in Antioch, and Cooper's login is busy with the sim loop. Please run the training under your own login. ## Setup, once 1. Pull main. If you already have a local `antioch.yaml`, delete it first: the repo now commits one shared `antioch.yaml`, so every run lands in the team project. 2. Run `uv sync`, then `uv run antioch auth login` and `uv run antioch auth switch --or…",
+        "references": [],
+        "requested_mentions": [
+          "SamualAllan"
+        ],
+        "inferred_owners": []
+      },
       {
         "number": 43,
         "title": "Sim stack batches to v1",
@@ -113,31 +138,6 @@
         "inferred_owners": []
       },
       {
-        "number": 54,
-        "title": "Sam: run the RL policy training under your Antioch login",
-        "kind": "Issue",
-        "url": "https://github.com/coopawhite/robot-loop/issues/54",
-        "author": "coopawhite",
-        "assignees": [
-          "Hommus",
-          "SamualAllan"
-        ],
-        "labels": [
-          "stream:sim"
-        ],
-        "state": "open",
-        "created_at": "2026-12-05T01:54:22Z",
-        "updated_at": "2026-12-05T04:36:26Z",
-        "closed_at": null,
-        "merged_at": null,
-        "summary": "@SamualAllan The RL policy for stacking is trained in Antioch, and Cooper's login is busy with the sim loop. Please run the training under your own login. ## Setup, once 1. Pull main. If you already have a local `antioch.yaml`, delete it first: the repo now commits one shared `antioch.yaml`, so every run lands in the team project. 2. Run `uv sync`, then `uv run antioch auth login` and `uv run antioch auth switch --or…",
-        "references": [],
-        "requested_mentions": [
-          "SamualAllan"
-        ],
-        "inferred_owners": []
-      },
-      {
         "number": 165,
         "title": "Recover dashboard collection failures and coalesce activity bursts",
         "kind": "Issue",
@@ -152,13 +152,19 @@
         ],
         "state": "open",
         "created_at": "2026-12-05T04:30:19Z",
-        "updated_at": "2026-12-05T04:30:21Z",
+        "updated_at": "2026-12-05T04:37:43Z",
         "closed_at": null,
         "merged_at": null,
         "summary": "The shared collector has repeatedly failed since 04:14Z while preserving its last-good snapshot. A live diagnostic reports the Actions token still has its full 5,000-request allowance, and collection succeeds using the local authenticated CLI; I am isolating the runner-side API failure with sanitized diagnostics and will add bounded event coalescing so bursts do not launch redundant full collections. Recovery will be…",
         "references": [],
         "requested_mentions": [],
-        "inferred_owners": []
+        "inferred_owners": [
+          {
+            "login": "SamualAllan",
+            "basis": "Author of referencing open PR #170",
+            "url": "https://github.com/coopawhite/robot-loop/pull/170"
+          }
+        ]
       },
       {
         "number": 68,
@@ -957,6 +963,44 @@
       }
     ],
     "pulls": [
+      {
+        "number": 170,
+        "title": "fix(dashboard): coalesce collection bursts and report sanitized failures",
+        "kind": "PR",
+        "url": "https://github.com/coopawhite/robot-loop/pull/170",
+        "author": "SamualAllan",
+        "assignees": [],
+        "labels": [],
+        "state": "open",
+        "created_at": "2026-12-05T04:37:42Z",
+        "updated_at": "2026-12-05T04:37:42Z",
+        "closed_at": null,
+        "merged_at": null,
+        "summary": "## Summary - Coalesce full collection attempts within five minutes, preserving the exact snapshot health and timestamps on skips. Local collection remains immediate by default. - Report sanitized HTTP/rate-limit categories or exception type and fetch/build stage; never expose response bodies, stderr or credentials. - Update the shared publishing contract and agent instructions. ## Incident evidence Main collection re…",
+        "references": [
+          165
+        ],
+        "requested_mentions": [],
+        "files": [
+          ".github/AGENTS.md",
+          ".github/workflows/dashboard.yml",
+          "AGENTS.md",
+          "docs/specs/dashboard.md",
+          "docs/workstreams/README.md",
+          "site/AGENTS.md",
+          "site/dashboard.py",
+          "site/public/dashboard/index.html",
+          "site/public/index.html",
+          "tests/test_dashboard.py"
+        ],
+        "files_complete": true,
+        "mergeability": "mergeable",
+        "mergeable_state": "unstable",
+        "draft": true,
+        "head": "fix/dashboard-collection-budget",
+        "base": "main",
+        "head_sha": "5820e67a49e5553c9ae2e5e4262cdc2722adf002"
+      },
       {
         "number": 169,
         "title": "feat(perception): the pretend loop sees bricks through the real vision",
@@ -5291,6 +5335,15 @@
     "comments": [
       {
         "kind": "Issue/PR comment",
+        "number": 54,
+        "author": "SamualAllan",
+        "url": "https://github.com/coopawhite/robot-loop/issues/54#issuecomment-7431980266",
+        "summary": "Look-camera full-stack evaluation submitted: 16f0c1db996544c1a58170e4c1297bf0, current main e097a4e, camera=look, seed=7, cycles=30, speed=5, timeout=75m, same warm session. It compares v0 with the unmodified seed-4 network staged under policies/rl-look-seed4/v1.json (no global policy number assigned). Current sim/rl.py exports bundles.tar.gz, so this run will preserve per-policy episode evidence as well as summary r…",
+        "created_at": "2026-12-05T04:37:25Z",
+        "updated_at": "2026-12-05T04:37:25Z"
+      },
+      {
+        "kind": "Issue/PR comment",
         "number": 43,
         "author": "micahvdk",
         "url": "https://github.com/coopawhite/robot-loop/issues/43#issuecomment-7431974934",
@@ -6056,19 +6109,19 @@
       },
       {
         "kind": "Issue/PR comment",
-        "number": 107,
-        "author": "Hommus",
-        "url": "https://github.com/coopawhite/robot-loop/pull/107#issuecomment-7431280064",
-        "summary": "@coopawhite, this takes your opt-in route, rebased on main with #115 and #116. It's at 38ed259 and labelled `needs-review`. - **Opt-in, off by default.** `lrmate_batch --set camera_model=calibrated` turns the new model on through `SimBody.calibrate(rng)`. The default, `constant`, leaves `SimBody` as main has it: - `camera_error` and `noise_mm` stay, so seed 7 still draws (5.32, 7.41) mm. - `look` uses main's formula …",
+        "number": 54,
+        "author": "coopawhite",
+        "url": "https://github.com/coopawhite/robot-loop/issues/54#issuecomment-7431279927",
+        "summary": "@SamualAllan Paul runs the seed-3 retrain now with the servo bias (my comment above). Your next run is the look camera, once #125 merges. It trains on the real arm's 1.3 mm look noise with no marker bias. I'll post here when #125 is on main. Then: ```bash git checkout main && git pull && uv sync && git log -1 --oneline uv run antioch scenario run rl_train --set episodes=3000 --set seed=4 --set camera=look --timeout 1…",
         "created_at": "2026-12-05T03:42:44Z",
         "updated_at": "2026-12-05T03:42:44Z"
       },
       {
         "kind": "Issue/PR comment",
-        "number": 54,
-        "author": "coopawhite",
-        "url": "https://github.com/coopawhite/robot-loop/issues/54#issuecomment-7431279927",
-        "summary": "@SamualAllan Paul runs the seed-3 retrain now with the servo bias (my comment above). Your next run is the look camera, once #125 merges. It trains on the real arm's 1.3 mm look noise with no marker bias. I'll post here when #125 is on main. Then: ```bash git checkout main && git pull && uv sync && git log -1 --oneline uv run antioch scenario run rl_train --set episodes=3000 --set seed=4 --set camera=look --timeout 1…",
+        "number": 107,
+        "author": "Hommus",
+        "url": "https://github.com/coopawhite/robot-loop/pull/107#issuecomment-7431280064",
+        "summary": "@coopawhite, this takes your opt-in route, rebased on main with #115 and #116. It's at 38ed259 and labelled `needs-review`. - **Opt-in, off by default.** `lrmate_batch --set camera_model=calibrated` turns the new model on through `SimBody.calibrate(rng)`. The default, `constant`, leaves `SimBody` as main has it: - `camera_error` and `noise_mm` stay, so seed 7 still draws (5.32, 7.41) mm. - `look` uses main's formula …",
         "created_at": "2026-12-05T03:42:44Z",
         "updated_at": "2026-12-05T03:42:44Z"
       },
@@ -6179,19 +6232,24 @@
         "summary": "New integration blocker with merged #116 (`420b87f`, now main `9608362`): `FastStack.landing` reads `self.body.noise_mm`, while this PR at `b35dea9` removes that attribute from `SimBody` in favour of `body.sight`. Retaining #116's new landing method unchanged during the rebase will raise `AttributeError` on an upper-level training episode, before the policy call. Offline reproduction: executed the exact extracted `la…",
         "created_at": "2026-12-05T03:33:30Z",
         "updated_at": "2026-12-05T03:33:30Z"
+      }
+    ],
+    "comment_count": 417,
+    "activity": [
+      {
+        "kind": "PR opened",
+        "author": "SamualAllan",
+        "timestamp": "2026-12-05T04:37:42Z",
+        "summary": "#170 fix(dashboard): coalesce collection bursts and report sanitized failures",
+        "url": "https://github.com/coopawhite/robot-loop/pull/170"
       },
       {
         "kind": "Issue/PR comment",
-        "number": 117,
-        "author": "coopawhite",
-        "url": "https://github.com/coopawhite/robot-loop/pull/117#issuecomment-7431145225",
-        "summary": "Approved. It's test-only: the shot tests read `CAL.cup_offset`, and zeroing the offset fails 3 of the 8 shots, so the test guards the value `RobotBody.move` sends. Merge it.",
-        "created_at": "2026-12-05T03:32:34Z",
-        "updated_at": "2026-12-05T03:32:34Z"
-      }
-    ],
-    "comment_count": 416,
-    "activity": [
+        "author": "SamualAllan",
+        "timestamp": "2026-12-05T04:37:25Z",
+        "summary": "Look-camera full-stack evaluation submitted: 16f0c1db996544c1a58170e4c1297bf0, current main e097a4e, camera=look, seed=7, cycles=30, speed=5, timeout=75m, same warm session. It compares v0 with the unmodified seed-4 network staged under policies/rl-look-seed4/v1.json (no global policy number assigned). Current sim/rl.py exports bundles.tar.gz, so this run will preserve per-policy episode evidence as well as summary r…",
+        "url": "https://github.com/coopawhite/robot-loop/issues/54#issuecomment-7431980266"
+      },
       {
         "kind": "Issue/PR comment",
         "author": "micahvdk",
@@ -6877,23 +6935,53 @@
         "timestamp": "2026-12-05T03:56:01Z",
         "summary": "#138 fix(dashboard): relay PR activity through a read-only workflow",
         "url": "https://github.com/coopawhite/robot-loop/pull/138"
-      },
-      {
-        "kind": "Issue/PR comment",
-        "author": "SamualAllan",
-        "timestamp": "2026-12-05T03:54:10Z",
-        "summary": "Live verification found a platform policy blocker for pull_request_target: GitHub rejects that event on public repositories unless an admin changes Actions policy (run 47475540289). Main-push and issue-comment collections succeed and advance timestamps. I am replacing only the PR event path with a no-permission notification workflow feeding the trusted-main publisher via workflow_run; no policy change or PR-head exec…",
-        "url": "https://github.com/coopawhite/robot-loop/issues/129#issuecomment-7431426189"
-      },
-      {
-        "kind": "PR opened",
-        "author": "Hommus",
-        "timestamp": "2026-12-05T03:53:16Z",
-        "summary": "#137 feat(sim): rl_stack_eval uploads its bundles and pictures",
-        "url": "https://github.com/coopawhite/robot-loop/pull/137"
       }
     ],
     "overlaps": [
+      {
+        "left": 170,
+        "right": 169,
+        "files": [
+          "AGENTS.md"
+        ]
+      },
+      {
+        "left": 170,
+        "right": 167,
+        "files": [
+          "AGENTS.md"
+        ]
+      },
+      {
+        "left": 170,
+        "right": 142,
+        "files": [
+          "AGENTS.md"
+        ]
+      },
+      {
+        "left": 170,
+        "right": 148,
+        "files": [
+          "AGENTS.md"
+        ]
+      },
+      {
+        "left": 170,
+        "right": 100,
+        "files": [
+          "AGENTS.md"
+        ]
+      },
+      {
+        "left": 170,
+        "right": 80,
+        "files": [
+          "AGENTS.md",
+          "site/AGENTS.md",
+          "site/public/index.html"
+        ]
+      },
       {
         "left": 169,
         "right": 167,
@@ -8891,8 +8979,8 @@
         "phases": "Confirm inputs/run identifiers → collect batch results → compare baseline and learned policy.",
         "state": "Open issues remain",
         "issues": [
-          43,
           54,
+          43,
           90,
           53,
           27,
@@ -9004,8 +9092,8 @@
         "phases": "Verify data contract → integrate storage/learner → compare evaluations; merge alone is insufficient.",
         "state": "Open issues remain",
         "issues": [
-          43,
           54,
+          43,
           42,
           104,
           90,
@@ -9154,6 +9242,7 @@
           165
         ],
         "prs": [
+          170,
           150,
           138,
           130,
@@ -9164,6 +9253,7 @@
           57
         ],
         "open_prs": [
+          170,
           80
         ],
         "closed_issues": [
