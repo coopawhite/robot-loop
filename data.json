@@ -1,12 +1,12 @@
 {
   "health": "ok",
-  "last_attempt": "2026-12-05T04:27:07Z",
-  "last_success": "2026-12-05T04:27:22Z",
+  "last_attempt": "2026-12-05T04:28:17Z",
+  "last_success": "2026-12-05T04:28:33Z",
   "error": null,
   "data": {
     "repo": "coopawhite/robot-loop",
-    "main_sha": "bf60798bbd048eaca40889dac5997acfd2b18493",
-    "collected_at": "2026-12-05T04:27:22Z",
+    "main_sha": "b78c92ece1c7ef4fb7f82a43e8e628d058404764",
+    "collected_at": "2026-12-05T04:28:33Z",
     "issues": [
       {
         "number": 54,
@@ -31,13 +31,7 @@
         "requested_mentions": [
           "SamualAllan"
         ],
-        "inferred_owners": [
-          {
-            "login": "Hommus",
-            "basis": "Author of referencing open PR #142",
-            "url": "https://github.com/coopawhite/robot-loop/pull/142"
-          }
-        ]
+        "inferred_owners": []
       },
       {
         "number": 42,
@@ -97,7 +91,13 @@
         "requested_mentions": [
           "apilley1"
         ],
-        "inferred_owners": []
+        "inferred_owners": [
+          {
+            "login": "Hommus",
+            "basis": "Author of referencing open PR #142",
+            "url": "https://github.com/coopawhite/robot-loop/pull/142"
+          }
+        ]
       },
       {
         "number": 43,
@@ -443,7 +443,13 @@
           47
         ],
         "requested_mentions": [],
-        "inferred_owners": []
+        "inferred_owners": [
+          {
+            "login": "coopawhite",
+            "basis": "Author of referencing open PR #163",
+            "url": "https://github.com/coopawhite/robot-loop/pull/163"
+          }
+        ]
       },
       {
         "number": 53,
@@ -905,6 +911,38 @@
     ],
     "pulls": [
       {
+        "number": 163,
+        "title": "fix(vision): one colour per pixel, one kind per place, and fits that keep a big blob's ends",
+        "kind": "PR",
+        "url": "https://github.com/coopawhite/robot-loop/pull/163",
+        "author": "coopawhite",
+        "assignees": [],
+        "labels": [
+          "needs-review"
+        ],
+        "state": "open",
+        "created_at": "2026-12-05T04:27:55Z",
+        "updated_at": "2026-12-05T04:27:59Z",
+        "closed_at": null,
+        "merged_at": null,
+        "summary": "`look` reads one colour for each pixel and one kind for each place, and its fit no longer drops the ends of a blob bigger than one brick. The khaki band that sees khaki under the arm laptop's light stays as it is. The three vision tests that fail on main pass again, with no bound loosened. ## Colour The khaki band runs to saturation 120 and the yellow band starts at 105, and both run up to hue 21, so a pixel can sit …",
+        "references": [
+          68
+        ],
+        "requested_mentions": [],
+        "files": [
+          "robot_loop/adapters/robot/vision.py",
+          "tests/test_vision.py"
+        ],
+        "files_complete": true,
+        "mergeability": "unknown",
+        "mergeable_state": "unknown",
+        "draft": false,
+        "head": "fix/vision-colour-ownership",
+        "base": "main",
+        "head_sha": "0af388e045e871814f9287de46926bed772c6d21"
+      },
+      {
         "number": 142,
         "title": "feat(sim): replay real arm steps and measure the sim-to-real gap",
         "kind": "PR",
@@ -916,13 +954,15 @@
         ],
         "state": "open",
         "created_at": "2026-12-05T04:04:11Z",
-        "updated_at": "2026-12-05T04:27:06Z",
+        "updated_at": "2026-12-05T04:27:38Z",
         "closed_at": null,
         "merged_at": null,
-        "summary": "#149 landed the retrained network as `policies/v8`. This adds v8 to `docs/results.md` so the results page and the site's model chart include it. - **RL in the sim:** a `bfdb47fa` row, seed 3. Version 0 placed 0.11 of test steps and the network 0.48. Lift failures fell from 129 to 4, and 143 steps ended `not_seated`. Mean reward per batch rose from 0.07 to 0.67. - **Caveat:** the bullet that called the retrain pending…",
+        "summary": "**Merges after #107.** This branch is based on #107's `feat/sim-seen-error`, because it uses #107's `camera_model=calibrated` and cup offset. ## What it does It drives the sim through the same moves and brick placements as real-arm steps, then compares what the sim predicts with what really happened. - **Domain** (`robot_loop/domain/replay.py`, pure, tested in `tests/test_domain.py`): - `shuffle_steps` turns a sessio…",
         "references": [
-          54,
-          149
+          83,
+          84,
+          107,
+          115
         ],
         "requested_mentions": [],
         "files": [
@@ -990,8 +1030,8 @@
           "tests/test_sync_sim.py"
         ],
         "files_complete": true,
-        "mergeability": "mergeable",
-        "mergeable_state": "clean",
+        "mergeability": "unknown",
+        "mergeable_state": "unknown",
         "draft": false,
         "head": "feat/alloy-delivery-audit",
         "base": "main",
@@ -1019,8 +1059,8 @@
           "tests/test_stack.py"
         ],
         "files_complete": true,
-        "mergeability": "mergeable",
-        "mergeable_state": "clean",
+        "mergeability": "unknown",
+        "mergeable_state": "unknown",
         "draft": true,
         "head": "fix/aim-at-brick-below",
         "base": "main",
@@ -1056,8 +1096,8 @@
           "tests/test_sim.py"
         ],
         "files_complete": true,
-        "mergeability": "conflicting",
-        "mergeable_state": "dirty",
+        "mergeability": "unknown",
+        "mergeable_state": "unknown",
         "draft": true,
         "head": "perf/sim-steps",
         "base": "main",
@@ -1106,8 +1146,8 @@
           "tests/test_stack.py"
         ],
         "files_complete": true,
-        "mergeability": "conflicting",
-        "mergeable_state": "dirty",
+        "mergeability": "unknown",
+        "mergeable_state": "unknown",
         "draft": false,
         "head": "feat/collision-guard",
         "base": "main",
@@ -1161,8 +1201,8 @@
           "tests/test_sim.py"
         ],
         "files_complete": true,
-        "mergeability": "mergeable",
-        "mergeable_state": "clean",
+        "mergeability": "unknown",
+        "mergeable_state": "unknown",
         "draft": false,
         "head": "feat/sim-seen-error",
         "base": "main",
@@ -1505,8 +1545,8 @@
           "vendor/lr_mate_starter/event_2026-12-05/arm_log_midday/realarm_runs/README.md"
         ],
         "files_complete": true,
-        "mergeability": "conflicting",
-        "mergeable_state": "dirty",
+        "mergeability": "unknown",
+        "mergeable_state": "unknown",
         "draft": true,
         "head": "data/arm-log-2026-12-05",
         "base": "main",
@@ -1572,8 +1612,8 @@
           "vendor/lr_mate_starter/event_2026-12-05/buildloop/tests/test_buildloop_perception.py"
         ],
         "files_complete": true,
-        "mergeability": "mergeable",
-        "mergeable_state": "clean",
+        "mergeability": "unknown",
+        "mergeable_state": "unknown",
         "draft": true,
         "head": "feat/buildloop-kit",
         "base": "main",
@@ -1615,8 +1655,8 @@
           "tests/test_reliability.py"
         ],
         "files_complete": true,
-        "mergeability": "conflicting",
-        "mergeable_state": "dirty",
+        "mergeability": "unknown",
+        "mergeable_state": "unknown",
         "draft": true,
         "head": "micah/issue-42-reliability-dashboard",
         "base": "main",
@@ -1659,8 +1699,8 @@
           "tests/test_stack.py"
         ],
         "files_complete": true,
-        "mergeability": "conflicting",
-        "mergeable_state": "dirty",
+        "mergeability": "unknown",
+        "mergeable_state": "unknown",
         "draft": true,
         "head": "fix/stack-aim-park",
         "base": "main",
@@ -1719,8 +1759,8 @@
           "tests/test_stack.py"
         ],
         "files_complete": true,
-        "mergeability": "conflicting",
-        "mergeable_state": "dirty",
+        "mergeability": "unknown",
+        "mergeable_state": "unknown",
         "draft": true,
         "head": "feat/camera-correction-loop",
         "base": "main",
@@ -1756,8 +1796,8 @@
           "vendor/lr_mate_starter/python/robot_client.py"
         ],
         "files_complete": true,
-        "mergeability": "conflicting",
-        "mergeable_state": "dirty",
+        "mergeability": "unknown",
+        "mergeable_state": "unknown",
         "draft": true,
         "head": "fix/read-back-target-registers",
         "base": "main",
@@ -1765,6 +1805,31 @@
       }
     ],
     "recent": [
+      {
+        "number": 162,
+        "title": "docs: RL run 7ff44c27",
+        "kind": "PR",
+        "url": "https://github.com/coopawhite/robot-loop/pull/162",
+        "author": "coopawhite",
+        "assignees": [],
+        "labels": [],
+        "state": "merged",
+        "created_at": "2026-12-05T04:27:50Z",
+        "updated_at": "2026-12-05T04:28:01Z",
+        "closed_at": "2026-12-05T04:27:58Z",
+        "merged_at": "2026-12-05T04:27:58Z",
+        "summary": "`docs/rl-runs.md` gains Paul's full-arm comparison of version 0 with networks `v4` and `v8`, and what it shows. 🤖 Generated with [Claude Code](https://claude.com/claude-code)",
+        "references": [],
+        "requested_mentions": [],
+        "files": [],
+        "files_complete": true,
+        "mergeability": "unknown",
+        "mergeable_state": "unknown",
+        "draft": false,
+        "head": "docs/rl-runs-v8-eval",
+        "base": "main",
+        "head_sha": "f57d1c98a0a1a5392762115b3d9ecbd02d4b3fc2"
+      },
       {
         "number": 146,
         "title": "feat(learn): share one camera correction across block kinds",
@@ -5941,6 +6006,20 @@
     "comment_count": 398,
     "activity": [
       {
+        "kind": "PR opened",
+        "author": "coopawhite",
+        "timestamp": "2026-12-05T04:27:55Z",
+        "summary": "#163 fix(vision): one colour per pixel, one kind per place, and fits that keep a big blob's ends",
+        "url": "https://github.com/coopawhite/robot-loop/pull/163"
+      },
+      {
+        "kind": "PR opened",
+        "author": "coopawhite",
+        "timestamp": "2026-12-05T04:27:50Z",
+        "summary": "#162 docs: RL run 7ff44c27",
+        "url": "https://github.com/coopawhite/robot-loop/pull/162"
+      },
+      {
         "kind": "Issue/PR comment",
         "author": "Hommus",
         "timestamp": "2026-12-05T04:26:58Z",
@@ -6625,20 +6704,6 @@
         "timestamp": "2026-12-05T03:43:16Z",
         "summary": "**Review: approved.** `--source` is passed to the reader, which already accepts `sources`, and is filtered again in memory. `--base` replaces only the starting policy, and `trained_on` lists only the sources actually used. Each test fails without its option. Merge it.",
         "url": "https://github.com/coopawhite/robot-loop/pull/127#issuecomment-7431286754"
-      },
-      {
-        "kind": "Issue/PR comment",
-        "author": "SamualAllan",
-        "timestamp": "2026-12-05T03:43:04Z",
-        "summary": "Documentation update is in docs-only PR #126: full run links, artifact/reward-curve details, exact --rows command, image provenance, pass-vs-success interpretation, and corrected 03:26 start time. I will take the complementary camera=look run under Sam’s login once that option lands, while Hommus runs seed 3 with the existing servo bias. Please tag me with the merged commit and any preferred seed; otherwise I will us…",
-        "url": "https://github.com/coopawhite/robot-loop/issues/54#issuecomment-7431284237"
-      },
-      {
-        "kind": "Issue/PR comment",
-        "author": "coopawhite",
-        "timestamp": "2026-12-05T03:42:58Z",
-        "summary": "**Review: approved.** With `camera=look`, the sim draws no bias and uses only the look noise, and both the policy and the results record which camera was used. One nit: the test asserts `sigma == 1.5` and `1.3`, which restates `noise_model.json`. Assert that the look noise is smaller than the servo noise, or drop that line. Merge it either way, and Sam's seed-4 run can start.",
-        "url": "https://github.com/coopawhite/robot-loop/pull/125#issuecomment-7431283019"
       }
     ],
     "overlaps": [
@@ -7092,6 +7157,43 @@
         "source": "#21 description",
         "references": [
           16
+        ]
+      },
+      {
+        "kind": "Reported dependency / integration note",
+        "summary": "**Merges after #107.** This branch is based on #107's `feat/sim-seen-error`, because it uses #107's `camera_model=calibrated` and cup offset.",
+        "url": "https://github.com/coopawhite/robot-loop/pull/142",
+        "source": "#142 description",
+        "references": [
+          107
+        ]
+      },
+      {
+        "kind": "Reported dependency / integration note",
+        "summary": "- `move_targets` reads from the tool readbacks whether `moves[].to` holds flange targets (before #115) or cup targets.",
+        "url": "https://github.com/coopawhite/robot-loop/pull/142",
+        "source": "#142 description",
+        "references": [
+          115
+        ]
+      },
+      {
+        "kind": "Reported dependency / integration note",
+        "summary": "- The two #83 attempts that were `not_lifted` at a 5 mm press, `9ebe5e9c` and `280e199e`. Their readbacks show flange targets, so the arm ran code from before #115.",
+        "url": "https://github.com/coopawhite/robot-loop/pull/142",
+        "source": "#142 description",
+        "references": [
+          83,
+          115
+        ]
+      },
+      {
+        "kind": "Reported dependency / integration note",
+        "summary": "- **Camera bias and sheet registration: not fittable yet.** The sim draws a fused shift of 1.9 mm median. The real one is 0.29 mm, but #84 fitted the sheet on these same shots. These two terms are now most of the camera gap (2.28 against 0.93 mm); fitting them needs held-out shots.",
+        "url": "https://github.com/coopawhite/robot-loop/pull/142",
+        "source": "#142 description",
+        "references": [
+          84
         ]
       },
       {
@@ -7827,45 +7929,9 @@
         "references": [
           17
         ]
-      },
-      {
-        "kind": "Reported dependency / integration note",
-        "summary": "Until this merges, `run_robot` stays off the real arm, and `look` with nothing moving is still fine. The other asks on #21 wait, so Alastair's time goes to the guard and then the first stack.",
-        "url": "https://github.com/coopawhite/robot-loop/issues/73#issuecomment-7430390494",
-        "source": "Issue/PR comment by coopawhite",
-        "references": [
-          21
-        ]
-      },
-      {
-        "kind": "Reported dependency / integration note",
-        "summary": "Status after merged #77 (`0193d25`): the attended-run instructions now require a side-view seating check and an operator override such as `not_seated place_offset`. This is a documented human check, not a new perception measurement or an automatic seating fix. Static inspection of `stack_run` confirms it uses the labelled episode's reward before advancing the tower state.",
-        "url": "https://github.com/coopawhite/robot-loop/issues/34#issuecomment-7430388043",
-        "source": "Issue/PR comment by SamualAllan",
-        "references": [
-          77
-        ]
-      },
-      {
-        "kind": "Reported dependency / integration note",
-        "summary": "The attended v0 stack path from `arm-manual-test` runs end to end on main against the pretend controller, with the real `look` reading the `scatter` shot. It sees two `khaki_tall_2x4` and two `yellow_2x4` at whole-brick tops, plans each step to end at the park pose (120, 440, 300), and asks before every move. One thing to do by eye: the cameras can't see a brick resting on its studs, so after each brick lands on another, look from the side and type `not_seated place_offset` if it isn't flat. The skill says when (#77). Run `arm-update` first to get it.",
-        "url": "https://github.com/coopawhite/robot-loop/issues/21#issuecomment-7430352731",
-        "source": "Issue/PR comment by coopawhite",
-        "references": [
-          77
-        ]
-      },
-      {
-        "kind": "Reported dependency / integration note",
-        "summary": "- b can't be on the tool, because it doesn't turn with the wrist. These pictures can't tell apart (1) sheet registration about 11 mm off in X and (2) the cup really off-axis with the first touch of yellow_1 off-centre. A cup-tip touch on two or three markers at R[15] -60 and +90 would settle it; that's an arm task for after #73.",
-        "url": "https://github.com/coopawhite/robot-loop/issues/58#issuecomment-7430322662",
-        "source": "Issue/PR comment by apilley1",
-        "references": [
-          73
-        ]
       }
     ],
-    "dependency_count": 156,
+    "dependency_count": 160,
     "roadmap": [
       {
         "id": "arm",
@@ -7899,6 +7965,7 @@
           83
         ],
         "prs": [
+          142,
           147,
           140,
           100,
@@ -7928,6 +7995,7 @@
           20
         ],
         "open_prs": [
+          142,
           100,
           107,
           37,
@@ -8101,6 +8169,7 @@
           68
         ],
         "prs": [
+          163,
           107,
           117,
           37,
@@ -8118,6 +8187,7 @@
           45
         ],
         "open_prs": [
+          163,
           107,
           37,
           48,
@@ -8595,7 +8665,6 @@
           144
         ],
         "prs": [
-          142,
           161,
           160,
           150,
@@ -8633,7 +8702,6 @@
           19
         ],
         "open_prs": [
-          142,
           148,
           107,
           80
