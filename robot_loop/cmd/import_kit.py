@@ -12,7 +12,12 @@ from pathlib import Path
 
 from robot_loop.adapters import kit as kit_files
 from robot_loop.domain import kit
-from robot_loop.domain.mcap_episode import encode_session, topics
+from robot_loop.domain.mcap_episode import (
+    calibration,
+    camera_frames,
+    encode_session,
+    topics,
+)
 
 BLOCKS = Path("vendor/lr_mate_starter/cell_model/blocks/blocks.json")
 
@@ -34,7 +39,9 @@ def main():
         raise SystemExit("nothing the kit recorded was found in " + ", ".join(map(str, a.folders)))
     messages = kit.one_label_per_shot(messages)
     start, end = min(t for _, t, _ in messages), max(t for _, t, _ in messages)
-    messages += [kit.calibration(c, start) for c in kit_files.cameras(a.cameras)]
+    setups = kit_files.cameras(a.cameras)
+    messages += [(f"/camera/{c.name}/calibration", start, calibration(c, start)) for c in setups]
+    messages += [("/tf", t, frames) for t, frames in camera_frames(setups, start, end)]
     commit = subprocess.run(["git", "rev-parse", "HEAD"], check=True, capture_output=True, text=True).stdout.strip()
     attachments |= {"robot.json": Path("calibration/robot.json").read_bytes(), "blocks.json": BLOCKS.read_bytes(),
                     "commit.txt": commit.encode()}
@@ -43,7 +50,7 @@ def main():
 
     key = kit.session_key(start)
     session = key.split("/")[-2]
-    meta = {"session_id": f"{key.split('/')[2]}-{session}", "source": "robot", "started_at": kit.iso(start),
+    meta = {"recording": "session", "session_id": f"{key.split('/')[2]}-{session}", "source": "robot", "started_at": kit.iso(start),
             "ended_at": kit.iso(end), "inputs": ", ".join(f.name for f in a.folders), "robot_loop_commit": commit}
     path = a.out / f"{meta['session_id']}.mcap"
     path.parent.mkdir(parents=True, exist_ok=True)

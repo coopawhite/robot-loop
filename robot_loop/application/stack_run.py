@@ -52,7 +52,7 @@ def stack_run(
             body, policy, step.block, step.target, source, explore_mm, rng, truth=truth(), batch_id=batch_id,
             height=height, others=others, level=step.level, task=task, stack_id=stack_id, park=tower.park,
         ))
-        publish(with_images(ep, body.images()))
+        publish(with_images(ep, body.images(), body.camera_setups()))
         steps.append(ep)
         say(f"  {task} level {step.level} {step.block.kind}: {ep.outcome}")
         if ep.reward:

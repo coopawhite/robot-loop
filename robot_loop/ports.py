@@ -2,6 +2,7 @@
 
 from typing import Protocol
 
+from robot_loop.domain.camera import CameraSetup
 from robot_loop.domain.model import Block, Episode, Review, Target
 
 
@@ -29,6 +30,10 @@ class Body(Protocol):
 
     def images(self) -> dict[str, bytes]:
         """The last two snapshots as JPEGs named before-<camera>.jpg and after-<camera>.jpg."""
+        ...
+
+    def camera_setups(self) -> tuple[CameraSetup, ...]:
+        """The lens and pose of each camera behind images()."""
         ...
 
 

@@ -197,7 +197,7 @@ def run(
         labelled = operator_label(ask, say)(
             attempt(body, policy, block, target, source, explore_mm, rng, batch_id=batch_id, others=others)
         )
-        t = with_images(labelled, body.images())
+        t = with_images(labelled, body.images(), body.camera_setups())
         keep(t.episode)
         say(f"  Published {publish_or_keep(t, remote, local, say)}")
         done.append(t.episode)
@@ -255,7 +255,7 @@ def run_auto(
         else:
             ep = attempt(body, policy, block, target, source, explore_mm, rng, batch_id=batch_id, others=others)
             ep = replace(ep, cause=cause_for(ep.moves))
-            t = with_images(ep, body.images())
+            t = with_images(ep, body.images(), body.camera_setups())
             keep(t.episode)
             say(f"  {len(done) + 1}/{n} {ep.outcome}" + (f" ({ep.cause})" if ep.cause else "") + f", published {publish_or_keep(t, remote, local, say)}")
             done.append(t.episode)

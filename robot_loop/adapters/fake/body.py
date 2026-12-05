@@ -38,6 +38,9 @@ class FakeBody:
     def images(self):
         return {}
 
+    def camera_setups(self):
+        return ()
+
     def randomise(self, rng):
         """Puts one random block on the table and returns a random target and the block's true pose."""
         truth = random_block(rng, self.world.kinds)

@@ -221,6 +221,87 @@ def test_telemetry_bundle_ends_with_its_manifest():
     ]
 
 
+CAM_A = camera.from_dict(json.loads((Path(__file__).parents[1] / "calibration/cameras/cam_a.json").read_text()))
+
+
+def jpeg(width: int, height: int) -> bytes:
+    """A JPEG's start, an APP0 segment and a baseline frame header: enough to read its size."""
+    sof = b"\xff\xc0\x00\x11\x08" + height.to_bytes(2, "big") + width.to_bytes(2, "big") + b"\x03" + bytes(9)
+    return b"\xff\xd8\xff\xe0\x00\x04\x00\x00" + sof
+
+
+@pytest.mark.parametrize(
+    ("body", "width"),
+    [(jpeg(640, 360), 640), (jpeg(1920, 1080), 1920), (b"\xff\xd8\xff\xe0\x00\x04\x00\x00", None), (b"j", None)],
+)
+def test_a_jpeg_width_comes_from_its_frame_header(body, width):
+    from robot_loop.domain.mcap_episode import jpeg_width
+
+    assert jpeg_width(body) == width
+
+
+@pytest.mark.parametrize(
+    "pose",
+    [
+        camera.Pose((55.7, 724.1, 458.1), (-56.2, 302.0, -325.0), 2.82),
+        camera.Pose((-410.4, 717.2, 472.5), (-201.0, 327.9, -325.0), -0.04),
+        camera.Pose((-200.0, 300.0, 400.0), (-200.0, 300.0, -330.0), -30.0),
+        camera.Pose((0.0, 0.0, 400.0), (0.0, 0.0, -330.0), 180.0),
+        camera.Pose((0.0, 0.0, 400.0), (0.0, 0.0, -330.0), 90.0),
+    ],
+)
+def test_a_camera_frame_turns_world_axes_onto_the_camera_axes(pose):
+    from robot_loop.domain.mcap_episode import camera_frame
+
+    setup = replace(CAM_A, pose=pose)
+    frame = camera_frame(setup, 0)
+    q = frame["rotation"]
+    x, y, z, w = (q[k] for k in "xyzw")
+
+    def turn(v):
+        t = [2 * (y * v[2] - z * v[1]), 2 * (z * v[0] - x * v[2]), 2 * (x * v[1] - y * v[0])]
+        return [v[0] + w * t[0] + y * t[2] - z * t[1], v[1] + w * t[1] + z * t[0] - x * t[2],
+                v[2] + w * t[2] + x * t[1] - y * t[0]]
+
+    for axis, expected in zip(((1, 0, 0), (0, 1, 0), (0, 0, 1)), camera.axes(pose)):
+        assert turn(axis) == pytest.approx(list(expected), abs=1e-9)
+    assert frame["translation"] == pytest.approx({k: v / 1000 for k, v in zip("xyz", pose.position)})
+    assert (frame["parent_frame_id"], frame["child_frame_id"]) == ("world", "cam_a")
+
+
+@pytest.mark.parametrize(
+    ("start", "end", "times"),
+    [(0, 0, [0]), (0, 2_500_000_000, [0, 10**9, 2 * 10**9, 2_500_000_000]), (5, 10**9 + 5, [5, 10**9 + 5])],
+)
+def test_camera_frames_repeat_each_second_and_at_the_end(start, end, times):
+    from robot_loop.domain.mcap_episode import camera_frames
+
+    assert [t for t, _ in camera_frames((CAM_A,), start, end)] == times
+    assert camera_frames((), start, end) == []
+
+
+@pytest.mark.parametrize(("width", "expected"), [(None, (1920, 1080, 1400.0)), (640, (640, 360, 1400 / 3))])
+def test_calibration_scales_the_lens_to_the_pictures_width(width, expected):
+    from robot_loop.domain.mcap_episode import calibration
+
+    lens = calibration(CAM_A, 0, width)
+    assert (lens["width"], lens["height"], lens["K"][0]) == pytest.approx(expected)
+    assert lens["K"][2] == pytest.approx(960 * lens["width"] / 1920)
+
+
+@pytest.mark.parametrize(
+    ("meta", "record"),
+    [
+        ({"outcome": "placed", "level": 2}, {"outcome": "placed", "level": "2"}),
+        ({"block": {"kind": "2x4", "colour": "red"}}, {"block.kind": "2x4", "block.colour": "red"}),
+    ],
+)
+def test_metadata_records_hold_flat_strings(meta, record):
+    from robot_loop.domain.mcap_episode import flat
+
+    assert flat(meta) == record
+
+
 def test_mcap_holds_every_move_its_state_what_was_seen_the_label_and_pictures():
     from mcap.reader import make_reader
     from mcap_ros2.decoder import DecoderFactory
@@ -233,12 +314,18 @@ def test_mcap_holds_every_move_its_state_what_was_seen_the_label_and_pictures():
                         "joints": {"name": ["joint_1", "joint_2"], "position": [0.1, -0.2]}}}]
     seen = [{"colour": "red", "kind": "cube", "x": 1.0, "y": 2.0, "angle": 0.0, "top": 30.0}]
     ep = Episode(**{**episode("placed").__dict__, "moves": moves, "seen": seen, "ended_at": "2026-12-05T00:00:03+00:00"})
-    data = encode(ep, {"before-cam_a.jpg": b"j", "after-cam_a.jpg": b"k"})
+    data = encode(ep, {"before-cam_a.jpg": jpeg(640, 360), "after-cam_a.jpg": jpeg(640, 360)}, (CAM_A,))
     messages = {}
     for schema, ch, msg in make_reader(io.BytesIO(data)).iter_messages():
         if ch.message_encoding == "json":
             messages.setdefault(ch.topic, []).append((schema.name, json.loads(msg.data)))
-    assert sorted(messages) == ["/arm/tool_pose", "/camera/cam_a", "/episode", "/label", "/moves", "/seen"]
+    assert sorted(messages) == ["/arm/tool_pose", "/camera/cam_a", "/camera/cam_a/calibration", "/episode", "/label",
+                                "/moves", "/seen", "/tf"]
+    [(_, lens)] = messages["/camera/cam_a/calibration"]
+    assert (lens["frame_id"], lens["width"], lens["K"][0]) == ("cam_a", 640, pytest.approx(CAM_A.intrinsics.fx / 3))
+    children = [f["child_frame_id"] for name, m in messages["/tf"] for f in m["transforms"]]
+    assert {n for n, _ in messages["/tf"]} == {"foxglove.FrameTransforms"}
+    assert children.count("cam_a") == 4 and children.count("tool") == 1
     name, pose = messages["/arm/tool_pose"][0]
     assert name == "foxglove.PoseInFrame" and pose["pose"]["position"] == {"x": 0.5, "y": -0.15, "z": 0.04}
     [(_, _, _, joints)] = make_reader(io.BytesIO(data), decoder_factories=[DecoderFactory()]).iter_decoded_messages(

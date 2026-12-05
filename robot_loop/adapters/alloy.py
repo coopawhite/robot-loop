@@ -1,19 +1,22 @@
 """Pushes one attempt's recording into Alloy Storage.
 
-Alloy accepts an MCAP and a JSON sidecar whose name contains "metadata". Pictures stay in R2.
+Alloy accepts an MCAP and a JSON sidecar whose name contains "metadata", whose keys become mission filters.
 """
 
+import json
 import os
 import tempfile
 from functools import cache
 from pathlib import Path
+
+from robot_loop.domain.mcap_episode import mission_metadata
 
 TIMEOUT = 10
 METADATA = "metadata.json"
 
 
 def alloy_bundle(files: dict[str, bytes], manifest_key: str) -> dict[str, bytes] | None:
-    """The recording and the episode row, or nothing when this manifest is not an attempt."""
+    """The recording and its mission filters, or nothing when this manifest is not an attempt."""
     if "/labels/" in manifest_key:
         return None
     prefix = manifest_key.rsplit("/", 1)[0] + "/"
@@ -23,7 +26,7 @@ def alloy_bundle(files: dict[str, bytes], manifest_key: str) -> dict[str, bytes]
     )
     if episode is None or mcap is None:
         return None
-    return {"metadata.json": episode, "episode.mcap": mcap}
+    return {"metadata.json": json.dumps(mission_metadata(json.loads(episode))).encode(), "episode.mcap": mcap}
 
 
 class Alloy:

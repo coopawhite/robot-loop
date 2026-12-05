@@ -139,19 +139,6 @@ def readout_messages(text: str) -> list[Message]:
     return out
 
 
-def calibration(camera: dict, t: int) -> Message:
-    """A calibration/cameras/*.json file as a foxglove.CameraCalibration, with its pose kept beside it."""
-    i = camera["intrinsics"]
-    fx, fy, cx, cy = i["fx"], i["fy"], i["cx"], i["cy"]
-    return (f"/camera/{camera['name']}/calibration", t, {
-        "timestamp": {"sec": t // 10**9, "nsec": t % 10**9}, "frame_id": camera["name"],
-        "width": camera["image_size"][0], "height": camera["image_size"][1],
-        "distortion_model": "plumb_bob", "D": i.get("distortion", []),
-        "K": [fx, 0, cx, 0, fy, cy, 0, 0, 1], "R": [1, 0, 0, 0, 1, 0, 0, 0, 1],
-        "P": [fx, 0, cx, 0, 0, fy, cy, 0, 0, 0, 1, 0], "pose": camera.get("pose", {}),
-    })
-
-
 def operator_messages(notes: str, t: int) -> list[Message]:
     return [("/operator", t, {"note": line.strip()}) for line in notes.splitlines() if line.strip()]
 

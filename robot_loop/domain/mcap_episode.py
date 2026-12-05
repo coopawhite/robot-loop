@@ -6,8 +6,10 @@ import base64
 import io
 import json
 import math
+from dataclasses import asdict
 from datetime import datetime
 
+from robot_loop.domain.camera import CameraSetup, axes, to_dict
 from robot_loop.domain.labels import first_label
 from robot_loop.domain.model import Episode
 
@@ -96,6 +98,18 @@ CALIBRATION = {
         "pose": {"type": "object", "description": "the camera's place in WORLD millimetres from its calibration file"},
     },
 }
+XYZ = {"type": "object", "properties": {k: NUM for k in "xyz"}}
+XYZW = {"type": "object", "properties": {k: NUM for k in "xyzw"}}
+TRANSFORMS = {
+    "title": "foxglove.FrameTransforms",
+    "type": "object",
+    "properties": {"transforms": {"type": "array", "items": {"type": "object", "properties": {
+        "timestamp": {"type": "object", "properties": {"sec": {"type": "integer"}, "nsec": {"type": "integer"}}},
+        "parent_frame_id": STR, "child_frame_id": STR, "translation": XYZ, "rotation": XYZW,
+    }}}},
+}
+TOOL_FRAME = "tool"
+SECOND = 10**9
 EVENT = {"type": "object", "description": "one line of the kit's log, as written"}
 SESSION_SCHEMAS = {
     "/moves": SCHEMAS["/moves"],
@@ -159,6 +173,92 @@ def tool_pose(tool: dict, t: int) -> dict:
     }
 
 
+def rotation(columns) -> dict:
+    """The unit quaternion of a rotation whose columns are the turned frame's x, y and z axes in its parent."""
+    (m00, m10, m20), (m01, m11, m21), (m02, m12, m22) = columns
+    if m00 + m11 + m22 > 0:
+        s = math.sqrt(1 + m00 + m11 + m22) * 2
+        q = ((m21 - m12) / s, (m02 - m20) / s, (m10 - m01) / s, s / 4)
+    elif m00 > m11 and m00 > m22:
+        s = math.sqrt(1 + m00 - m11 - m22) * 2
+        q = (s / 4, (m01 + m10) / s, (m02 + m20) / s, (m21 - m12) / s)
+    elif m11 > m22:
+        s = math.sqrt(1 + m11 - m00 - m22) * 2
+        q = ((m01 + m10) / s, s / 4, (m12 + m21) / s, (m02 - m20) / s)
+    else:
+        s = math.sqrt(1 + m22 - m00 - m11) * 2
+        q = ((m02 + m20) / s, (m12 + m21) / s, s / 4, (m10 - m01) / s)
+    return dict(zip("xyzw", q))
+
+
+def transform(child: str, t: int, translation: dict, turn: dict) -> dict:
+    return {"timestamp": stamp(t), "parent_frame_id": "world", "child_frame_id": child,
+            "translation": translation, "rotation": turn}
+
+
+def camera_frame(setup: CameraSetup, t: int) -> dict:
+    """Where a camera sits in `world`, in metres, with OpenCV axes: x right, y down, z along its view."""
+    position = dict(zip("xyz", (v / 1000 for v in setup.pose.position)))
+    return transform(setup.name, t, position, rotation(axes(setup.pose)))
+
+
+def tool_frame(tool: dict, t: int) -> dict:
+    pose = tool_pose(tool, t)["pose"]
+    return transform(TOOL_FRAME, t, pose["position"], pose["orientation"])
+
+
+def camera_frames(setups, start: int, end: int) -> list[tuple[int, dict]]:
+    """The cameras' frames once a second from start, and at end, so a viewer that seeks anywhere finds them."""
+    if not setups:
+        return []
+    return [(t, {"transforms": [camera_frame(s, t) for s in setups]}) for t in [*range(start, end, SECOND), end]]
+
+
+def calibration(setup: CameraSetup, t: int, width: int | None = None) -> dict:
+    """A camera's lens as a foxglove.CameraCalibration for pictures `width` pixels wide, with its pose kept beside it."""
+    k = (width or setup.width) / setup.width
+    i = setup.intrinsics
+    fx, fy, cx, cy = i.fx * k, i.fy * k, i.cx * k, i.cy * k
+    return {
+        "timestamp": stamp(t), "frame_id": setup.name,
+        "width": round(setup.width * k), "height": round(setup.height * k),
+        "distortion_model": "plumb_bob", "D": list(i.distortion),
+        "K": [fx, 0, cx, 0, fy, cy, 0, 0, 1], "R": [1, 0, 0, 0, 1, 0, 0, 0, 1],
+        "P": [fx, 0, cx, 0, 0, fy, cy, 0, 0, 0, 1, 0], "pose": to_dict(setup)["pose"],
+    }
+
+
+def jpeg_width(body: bytes) -> int | None:
+    """A JPEG's width from its frame header, or None when the bytes are not a JPEG."""
+    i = 2
+    while body[:2] == b"\xff\xd8" and i + 9 <= len(body) and body[i] == 0xFF:
+        marker, length = body[i + 1], int.from_bytes(body[i + 2:i + 4], "big")
+        if 0xC0 <= marker <= 0xCF and marker not in (0xC4, 0xC8, 0xCC):
+            return int.from_bytes(body[i + 7:i + 9], "big")
+        i += 2 + length
+    return None
+
+
+def mission_metadata(row: dict) -> dict:
+    """An episode row's facts that Alloy turns into mission filters; `block` flattens to block.kind and block.colour."""
+    block = row.get("block") or {}
+    return {
+        "recording": "episode", "episode_id": row["id"], "source": row["source"],
+        "batch_id": row.get("batch_id", ""), "policy_version": row["policy_version"],
+        "task": row.get("task", "place"), "level": row.get("level", 0), "stack_id": row.get("stack_id", ""),
+        "outcome": row["outcome"], "cause": row.get("cause", ""), "labelled_by": row.get("labelled_by", ""),
+        "block": {"kind": block.get("kind", ""), "colour": block.get("colour", "")},
+    }
+
+
+def flat(meta: dict) -> dict[str, str]:
+    """Metadata as an MCAP metadata record's strings, nested keys joined with dots."""
+    out = {}
+    for k, v in meta.items():
+        out |= {f"{k}.{kk}": vv for kk, vv in flat(v).items()} if isinstance(v, dict) else {k: str(v)}
+    return out
+
+
 def _recorder(out):
     """An MCAP writer on `out` and a function that opens each topic's channel once, with its schema."""
     from mcap.writer import Writer
@@ -192,12 +292,12 @@ def _image(camera: str, t: int, body: bytes, fmt: str = "jpeg") -> dict:
     return {"timestamp": stamp(t), "frame_id": camera, "format": fmt, "data": base64.b64encode(body).decode()}
 
 
-def encode(ep: Episode, images: dict[str, bytes]) -> bytes:
+def encode(ep: Episode, images: dict[str, bytes], cameras: tuple[CameraSetup, ...] = ()) -> bytes:
     out = io.BytesIO()
     w, channel = _recorder(out)
 
-    def put(topic: str, t: int, msg: dict, seq: int = 0) -> None:
-        w.add_message(channel(topic, SCHEMAS[topic]), t, json.dumps(msg).encode(), t, seq)
+    def put(topic: str, t: int, msg: dict, seq: int = 0, schema: dict | None = None) -> None:
+        w.add_message(channel(topic, schema or SCHEMAS[topic]), t, json.dumps(msg).encode(), t, seq)
 
     start, end = ns(ep.time), ns(ep.ended_at or ep.time)
     put("/episode", start, {
@@ -206,13 +306,18 @@ def encode(ep: Episode, images: dict[str, bytes]) -> bytes:
         "block": vars(ep.block), "target": vars(ep.target), "correction": vars(ep.correction), "place": vars(ep.place),
         "truth": ep.truth,
     })
+    for setup in cameras:
+        width = next((jpeg_width(b) for n, b in sorted(images.items()) if n.endswith(f"-{setup.name}.jpg")), None)
+        put(f"/camera/{setup.name}/calibration", start, calibration(setup, start, width), schema=CALIBRATION)
+    for n, (t, msg) in enumerate(camera_frames(cameras, start, end)):
+        put("/tf", t, msg, n, TRANSFORMS)
     for i, m in enumerate(ep.moves):
         t = ns(m.get("done_at") or ep.time)
         put("/moves", t, {"index": i, **m}, i)
         state = m.get("state") or {}
         if "tool" in state:
-            msg = tool_pose(state["tool"], t)
-            w.add_message(channel("/arm/tool_pose", POSE), t, json.dumps(msg).encode(), t, i)
+            put("/arm/tool_pose", t, tool_pose(state["tool"], t), i, POSE)
+            put("/tf", t, {"transforms": [tool_frame(state["tool"], t)]}, i, TRANSFORMS)
         if "joints" in state:
             body = _joints(t, state["joints"]["name"], state["joints"]["position"])
             w.add_message(channel("/arm/joints", {"title": JOINT_STATE}), t, body, t, i)
@@ -223,9 +328,7 @@ def encode(ep: Episode, images: dict[str, bytes]) -> bytes:
         t = start if name.startswith("before") else end
         msg = _image(camera, t, body)
         w.add_message(channel(f"/camera/{camera}", IMAGE), t, json.dumps(msg).encode(), t, 0)
-    w.add_metadata(name="robot-loop", data={"episode_id": ep.id, "batch_id": ep.batch_id, "source": ep.source,
-                                            "policy_version": str(ep.policy_version), "task": ep.task,
-                                            "level": str(ep.level), "stack_id": ep.stack_id})
+    w.add_metadata(name="robot-loop", data=flat(mission_metadata(asdict(ep))))
     w.finish()
     return out.getvalue()
 
@@ -234,7 +337,8 @@ def session_schema(topic: str) -> dict:
     """The schema a session recording uses for a topic."""
     if topic.startswith("/camera/"):
         return CALIBRATION if topic.endswith("/calibration") else IMAGE
-    return {"/arm/tool_pose": POSE, "/arm/joints": {"title": JOINT_STATE}}.get(topic) or SESSION_SCHEMAS[topic]
+    known = {"/arm/tool_pose": POSE, "/arm/joints": {"title": JOINT_STATE}, "/tf": TRANSFORMS}
+    return known.get(topic) or SESSION_SCHEMAS[topic]
 
 
 def encode_session(out, messages, attachments: dict[str, bytes], metadata: dict[str, str]) -> None:
@@ -250,6 +354,9 @@ def encode_session(out, messages, attachments: dict[str, bytes], metadata: dict[
             body = _joints(t, msg["name"], msg["position"])
         elif topic == "/arm/tool_pose":
             body = json.dumps(tool_pose(msg, t)).encode()
+            frame = json.dumps({"transforms": [tool_frame(msg, t)]}).encode()
+            m = seq["/tf"] = seq.get("/tf", -1) + 1
+            w.add_message(channel("/tf", TRANSFORMS), t, frame, t, m)
         elif topic.startswith("/camera/") and "data" in msg:
             body = json.dumps(_image(topic.split("/")[2], t, msg["data"], msg["format"])).encode()
         else:

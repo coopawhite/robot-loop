@@ -27,7 +27,7 @@ def run_batch(
         cancelled()
         target, truth = body.randomise(rng)
         ep = attempt(body, policy, body.look()[0], target, source, explore_mm, rng, truth=truth, batch_id=batch_id)
-        t = with_images(ep, body.images())
+        t = with_images(ep, body.images(), body.camera_setups())
         publish_telemetry(sink, t)
         keep(t.episode)
         episodes.append(t.episode)
