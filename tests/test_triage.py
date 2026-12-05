@@ -220,3 +220,14 @@ def test_draft_pr_refuses_to_replace_a_policy_on_main(tmp_path, monkeypatch):
     assert github.main_versions("policies") == {10}
     with pytest.raises(FileExistsError, match="policies/v10.json"):
         github.draft_pr("triage/x", {"policies/v10.json": "{}"}, "m", "t", "b", "l")
+
+
+FOLLOWED = {"scenario_run_id": "a" * 32, "outcome": "passed", "params": {"seed": 7}, "results": {"stack_runs": 10}}
+
+
+@pytest.mark.parametrize(("read", "expected"), [(antioch.record, FOLLOWED), (antioch.results, FOLLOWED["results"])])
+def test_a_followed_run_is_read_from_its_record_not_the_summary_after_it(monkeypatch, read, expected):
+    summary = {"type": "summary", "total": 1, "counts": {"passed": 1}, "outcome": "passed"}
+    out = f"{json.dumps(FOLLOWED)}\n{json.dumps(summary)}\n"
+    monkeypatch.setattr(subprocess, "run", lambda *a, **k: SimpleNamespace(stdout=out))
+    assert read("a" * 32) == expected

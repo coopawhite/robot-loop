@@ -68,7 +68,8 @@ def record(run_id: str) -> dict:
         ["uv", "run", "antioch", "scenario", "show", run_id, "--follow", "--json"],
         check=True, capture_output=True, text=True,
     ).stdout
-    return json.loads(out.strip().splitlines()[-1])
+    lines = [json.loads(line) for line in out.splitlines() if line.startswith("{")]
+    return next(rec for rec in reversed(lines) if "scenario_run_id" in rec)
 
 
 def results(run_id: str) -> dict:
