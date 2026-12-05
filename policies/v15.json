@@ -1,0 +1,24 @@
+{
+  "version": 15,
+  "trained_on": [
+    "claude:r2:robot=56"
+  ],
+  "hover_mm": 50.0,
+  "seat_mm": 0.0,
+  "default": {
+    "dx": 0.0,
+    "dy": 0.0,
+    "angle": 0.0,
+    "press": 0.0
+  },
+  "corrections": {
+    "khaki_tall_2x4": {
+      "dx": -3.8,
+      "dy": -7.9,
+      "angle": 0.0,
+      "press": 0.0
+    }
+  },
+  "slopes": {},
+  "shared": []
+}
