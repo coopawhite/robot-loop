@@ -5,14 +5,14 @@ import antioch
 CONFIG = antioch.SimulationConfig(
     physics_dt=1 / 120,
     render_dt=1 / 120,
-    viewport_updates=True,
+    viewport_updates=False,
     extensions=["isaacsim.asset.importer.urdf"],
 )
 # The Dockerfile's Kit cache; a session on another engine, GPU or driver finds no match and compiles its shaders
 KIT_CACHE = "/opt/kit-cache"
 
 
-def build(out, speed=1.0, seed=0):
+def build(out, speed=1.0, seed=0, full_size=True):
     import random
 
     import omni.log
@@ -22,7 +22,7 @@ def build(out, speed=1.0, seed=0):
     omni.log.get_log().set_channel_level(
         "omni.physx.plugin", omni.log.Level.ERROR, omni.log.SettingBehavior.OVERRIDE
     )
-    return SimBody(SimCell(), out=out, speed=speed, rng=random.Random(seed))
+    return SimBody(SimCell(), out=out, speed=speed, rng=random.Random(seed), full_size=full_size)
 
 
 @antioch.scenario(tags=["lrmate", "validation"], capture=False, config=CONFIG, kit_cache=KIT_CACHE)
@@ -373,6 +373,10 @@ def lrmate_batch(
     ),
     policy: str = "",
     camera: str = "seeded",
+    device: str = antioch.param("", description="Physics device, cpu or cuda; empty keeps Isaac's choice"),
+    # A/B on PR #131 (16 v0 stack steps each): Fabric with 0 threads ran 0.95 s/step against 1.54 off, with identical outcomes
+    fabric: bool = antioch.param(True, description="Physics writes poses to Fabric instead of USD"),
+    threads: int = antioch.param(0, ge=-1, description="PhysX CPU threads; -1 keeps Isaac's choice"),
     see: bool = antioch.param(False, description="Find the bricks with the real vision in the rendered frames"),
 ) -> None:
     """A batch of single-brick attempts (task place), or of stack runs each followed by an unstack run (task stack).
@@ -386,6 +390,7 @@ def lrmate_batch(
 
     from robot_loop.adapters import block_file, local
     from robot_loop.adapters.isaac.body import camera_error, real_camera
+    from robot_loop.adapters.isaac.cell import tune_physics
     from robot_loop.adapters.robot import calibration
     from robot_loop.application.batch import run_batch
     from robot_loop.application.publish import publish_telemetry
@@ -398,7 +403,9 @@ def lrmate_batch(
     if camera not in ("seeded", "real"):
         raise ValueError(f"camera must be seeded or real, not {camera!r}")
     out = Path("outputs/batch") / run.scenario_run_id
-    body = build(out / "shots", speed=speed, seed=seed + 1)
+    physics = tune_physics(device, fabric, threads)
+    print(f"physics: {physics}", flush=True)
+    body = build(out / "shots", speed=speed, seed=seed + 1, full_size=False)
     rng = random.Random(seed)
     if policy:
         policy = local.load_policy(policy)
@@ -458,6 +465,7 @@ def lrmate_batch(
         "outcomes": dict(outcomes),
         "success_rate": outcomes["placed"] / max(1, len(episodes)),
         "seconds_per_step": wall / max(1, len(episodes)),
+        "physics": physics,
     }
     if task == "stack":
         by_level = defaultdict(list)

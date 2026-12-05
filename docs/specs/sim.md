@@ -62,6 +62,8 @@ Runs a batch through the simulated body and uploads every step's bundle and the 
 - With `see=true`, `look` is the real vision on the rendered frames, as in `lrmate_look_check`, and every step ends at the park pose so the arm hides no brick.
 - The cup drives a gripped brick as a kinematic body. The held brick never goes below the stud tops of a brick under it. On release, a brick whose centre is within 4.75 mm of the brick below, the CAD stud capture, is seated and centred on that brick. One further across that brick is released 0.5 mm above the studs, so it stays `not_seated`.
 - Every step is published as a row, and every row passes the episode-log checks.
+- It runs physics with Fabric on and PhysX on 0 CPU threads, which ran 0.95 s/step against 1.54 s/step with identical outcomes and poses on PR #131's A/B. `fabric=false` and `threads=-1` keep Isaac's own, and `device` picks cpu or cuda. It reports the physics device, whether Fabric is on and the thread count.
+- It keeps each step's pictures in memory as 640 px thumbnails and writes no 1080p files.
 
 ## 5. `rl_train`
 

@@ -10,7 +10,7 @@ CONFIG = antioch.SimulationConfig(
 )
 
 
-def build(out, speed=1.0, seed=0):
+def build(out, speed=1.0, seed=0, full_size=True):
     import random
 
     import omni.log
@@ -20,7 +20,7 @@ def build(out, speed=1.0, seed=0):
     omni.log.get_log().set_channel_level(
         "omni.physx.plugin", omni.log.Level.ERROR, omni.log.SettingBehavior.OVERRIDE
     )
-    return SimBody(SimCell(), out=out, speed=speed, rng=random.Random(seed))
+    return SimBody(SimCell(), out=out, speed=speed, rng=random.Random(seed), full_size=full_size)
 
 
 @antioch.scenario(tags=["lrmate", "rl"], capture=False, config=CONFIG)
@@ -167,7 +167,7 @@ def rl_stack_eval(
 
     out = Path("outputs/rl-eval") / run.scenario_run_id
     bias, noise = camera_model(camera)
-    body = build(out / "shots", speed=speed, seed=seed)
+    body = build(out / "shots", speed=speed, seed=seed, full_size=False)
     cal = calibration.load("calibration/robot.json")
     tower = stack.Tower(stack.ORDER, cal.stack, cal.targets, block_file.load())
     net = (

@@ -107,6 +107,30 @@ def add_block(stage, path, mesh, at):
     return prim
 
 
+def tune_physics(device="", fabric=False, threads=-1) -> dict:
+    """Sets the physics device (cpu or cuda), Fabric and PhysX's CPU threads before the cell is built, and returns what is in effect.
+
+    "", False and -1 keep Isaac's own. With Fabric on, world_matrix and position_in see the stage as built, not as simulated.
+    """
+    import antioch
+    import carb
+    from isaacsim.core.simulation_manager import SimulationManager
+
+    antioch.world()
+    settings = carb.settings.get_settings()
+    if threads >= 0:
+        settings.set_int("/persistent/physics/numThreads", threads)
+    if device:
+        SimulationManager.set_device(device)
+    if fabric:
+        SimulationManager.enable_fabric(True)
+    return {
+        "device": str(SimulationManager.get_device()),
+        "fabric": SimulationManager.is_fabric_enabled(),
+        "threads": settings.get("/persistent/physics/numThreads"),
+    }
+
+
 def add_marker_sheet(stage, corners, picture, path="/World/marker_sheet"):
     """The A3 marker sheet's picture on a flat quad; corners are the sheet's (0, 0), (420, 0), (420, 297) and (0, 297) on the stage."""
     from pxr import Gf, Sdf, UsdGeom, UsdShade
