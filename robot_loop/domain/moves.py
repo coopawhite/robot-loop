@@ -13,6 +13,7 @@ CARRY_CLEAR_MM = 25.0
 STUD_MM = 6.8  # every challenge brick's studs, from the CAD
 STUD_CAPTURE_MM = 4.75  # the chamfer pulls a brick onto the studs from this far, CAD stacking.self_align_capture_mm
 DROP_CLEAR_MM = 1.0  # how far above the stud tips below it a held brick is let go
+RESEAT_MM = 3.0
 
 
 def grip_height(block: Block, press: float = GRIP_PRESS_MM) -> float:
@@ -74,6 +75,13 @@ def plan(
         *pushed,
         (tx, ty, carry, CUP_OFF, ta),
     ]
+
+
+def reseat(block: Block, target: Target, height: float, press: float, carry: float) -> list[tuple]:
+    """The empty cup over a brick left on the studs, as seen, pressed `RESEAT_MM` below its place height, and back up."""
+    x, y, a = block.x, block.y, wrist(block.angle)
+    down = max(0.0, place_height(target, height, press) - RESEAT_MM)
+    return [(x, y, carry, CUP_OFF, a), (x, y, down, CUP_OFF, a), (x, y, carry, CUP_OFF, a)]
 
 
 def parked(moves: list[tuple], park: tuple[float, float, float] | None) -> list[tuple]:

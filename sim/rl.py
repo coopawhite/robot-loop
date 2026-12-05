@@ -150,6 +150,7 @@ def rl_stack_eval(
     tables: str = antioch.param("", description="Comma-separated table policy files to compare as well, such as policies/v3.json"),
     speed: float = antioch.param(5.0, ge=0.5, le=10.0, description="Move speed as a multiple of 100 mm/s"),
     camera: str = antioch.param("servo", description="The camera error: servo for the 8 to 12 mm marker bias, look for the look pipeline's 1.3 mm noise"),
+    reseat: int = antioch.param(0, ge=0, le=2, description="Empty-cup presses on a stack step judged not seated, before it fails"),
 ) -> None:
     """The full arm builds towers with version 0, any table policies and the network policy, each cycle from the same layout and camera error."""
     import random
@@ -199,10 +200,12 @@ def rl_stack_eval(
             episodes[name] += run_cycles(
                 body, p, tower, 1, "sim", publish, rng, lambda why: False, 0.0, f"sim-{run.scenario_run_id}-{name}",
                 say=lambda line: print(line, flush=True), cancelled=run.raise_if_cancelled, truth=body.truth,
+                reseats=reseat,
             )
     results = {}
     for name, eps in episodes.items():
         by_level = defaultdict(list)
+        pressed = [ep for ep in eps if any("reseat" in m for m in ep.moves)]
         for ep in eps:
             by_level[f"{ep.task}@{ep.level}"].append(ep.reward)
         results[name] = {
@@ -210,6 +213,8 @@ def rl_stack_eval(
             "stack_runs": len({ep.stack_id for ep in eps if ep.task == "stack"}),
             "steps": len(eps),
             "placed_by_level": {k: f"{sum(r)}/{len(r)}" for k, r in sorted(by_level.items())},
+            "reseated_steps": f"{sum(ep.reward for ep in pressed)}/{len(pressed)}",
+            "reseat_presses": sum(max(m.get("reseat", 0) for m in ep.moves) for ep in pressed),
         }
     run.add_results(results)
     zero, trained = results["version_0"], results[f"net_v{net.version}"]

@@ -4,7 +4,7 @@ import random
 import uuid
 from collections.abc import Callable
 
-from robot_loop.application.attempt import attempt, grip_press_of, planned
+from robot_loop.application.attempt import attempt, grip_press_of, planned, reseat
 from robot_loop.domain import stack
 from robot_loop.domain.bundle import Telemetry, with_images
 from robot_loop.domain.model import Episode
@@ -29,11 +29,13 @@ def stack_run(
     label=lambda ep: ep,
     cancelled=lambda: None,
     truth=lambda: None,
+    reseats: int = 0,
 ) -> tuple[list[Episode], tuple[str, ...], str]:
     """Runs one stack or unstack run from `placed`: its steps, the tower's kinds after it, and why it stopped early or ''.
 
     `check(step, correction, moves)` answers why the planned step must not move, or ''; `label(ep)` gives the episode
-    as published; `cancelled()` raises to end the run before a step; `truth()` gives the true scene recorded with each step."""
+    as published; `cancelled()` raises to end the run before a step; `truth()` gives the true scene recorded with each step;
+    a step judged not seated is pressed home up to `reseats` times."""
     stack_id, steps, failures = uuid.uuid4().hex, [], 0
     while not stack.done(task, placed, tower.order):
         cancelled()
@@ -48,10 +50,10 @@ def stack_run(
         stop = check(step, *planned(policy, step.block, step.target, explore_mm, rng, height, step.level, others, task, tower.park, grip_press_of(body)))
         if stop:
             return steps, placed, stop
-        ep = label(attempt(
+        ep = label(reseat(body, attempt(
             body, policy, step.block, step.target, source, explore_mm, rng, truth=truth(), batch_id=batch_id,
             height=height, others=others, level=step.level, task=task, stack_id=stack_id, park=tower.park,
-        ))
+        ), height, others, reseats))
         publish(with_images(ep, body.images(), body.camera_setups()))
         steps.append(ep)
         say(f"  {task} level {step.level} {step.block.kind}: {ep.outcome}")
@@ -81,6 +83,7 @@ def run_cycles(
     stopped=lambda: False,
     cancelled=lambda: None,
     truth=lambda: None,
+    reseats: int = 0,
 ) -> list[Episode]:
     """Builds and takes down the tower `cycles` times from scattered blocks; `reset(reason)` scatters them again, or answers False to stop."""
     episodes = []
@@ -91,7 +94,7 @@ def run_cycles(
         for task in ("stack", "unstack"):
             steps, placed, why = stack_run(
                 body, policy, tower, task, placed, source, publish, rng, explore_mm, batch_id, say,
-                check=check, label=label, cancelled=cancelled, truth=truth,
+                check=check, label=label, cancelled=cancelled, truth=truth, reseats=reseats,
             )
             episodes += steps
             if why:

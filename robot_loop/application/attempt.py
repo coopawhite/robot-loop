@@ -1,10 +1,12 @@
 """One pick-and-place attempt through any body."""
 
+import math
 import random
 import uuid
-from dataclasses import asdict
+from dataclasses import asdict, replace
 from datetime import UTC, datetime
 
+from robot_loop.domain import moves as plans
 from robot_loop.domain.judge import judge
 from robot_loop.domain.model import Block, Correction, Episode, Target
 from robot_loop.domain.moves import GRIP_PRESS_MM, carry_height, explore, parked, plan
@@ -143,3 +145,26 @@ def attempt(
         level=level,
         stack_id=stack_id,
     )
+
+
+def reseat(body: Body, ep: Episode, height: float, others: tuple[Block, ...], tries: int) -> Episode:
+    """The episode after up to `tries` empty-cup presses on its brick while it is judged not seated; each move carries `reseat`."""
+    for n in range(1, tries + 1):
+        if ep.outcome != "not_seated":
+            return ep
+        same = [b for b in body.look() if b.colour == ep.block.colour and b.kind == ep.block.kind]
+        if not same:
+            return ep
+        block = min(same, key=lambda b: math.dist((b.x, b.y), (ep.target.x, ep.target.y)))
+        carry = carry_height(block, list(others), ep.target.surface, height)
+        moved = []
+        for step in plans.reseat(block, ep.target, height, ep.place.press, carry):
+            answer = body.move(*step)
+            moved.append({"to": [round(v, 2) for v in step], "answer": answer, "sent_at": now(), "done_at": now(),
+                          "state": body.state(), "reseat": n})
+            if answer != "arrived":
+                return replace(ep, moves=ep.moves + moved, outcome="move_failed", ended_at=now())
+        seen = body.look()
+        ep = replace(ep, moves=ep.moves + moved, outcome=judge(ep.block, ep.target, seen, height),
+                     seen=[asdict(b) for b in seen], after_image=body.snapshot(), ended_at=now())
+    return ep

@@ -6,7 +6,7 @@ from dataclasses import replace
 import pytest
 
 from robot_loop.adapters import block_file
-from robot_loop.application.attempt import attempt, planned
+from robot_loop.application.attempt import attempt, planned, reseat
 from robot_loop.domain import cell, log, stack
 from robot_loop.domain.judge import judge, suggest_cause
 from robot_loop.domain.learn import train
@@ -21,6 +21,7 @@ from robot_loop.domain.moves import (
     plan,
     seats,
 )
+from robot_loop.domain.moves import reseat as reseat_moves
 from robot_loop.domain.policy import Policy, from_json, to_json
 
 KINDS = block_file.load()
@@ -400,3 +401,42 @@ def test_trained_on_names_the_sims_camera_model(source, batch_id, named):
 
     ep = Episode("i", source, 0, "t", brick(YELLOW, 0, 280, 38.4), SPOT, Correction(), "placed", batch_id=batch_id)
     assert origin(ep) == named
+
+
+def test_a_reseat_presses_the_empty_cup_on_the_seen_brick_below_its_place_height():
+    seen = Block("yellow", YELLOW, -195.0, 443.0, 100.0, 160.0)
+    moves = reseat_moves(seen, Target(-200, 440, surface=115.2), 38.4, 2.0, 230.0)
+    assert [m[:3] for m in moves] == [(-195.0, 443.0, 230.0), (-195.0, 443.0, pytest.approx(148.6)), (-195.0, 443.0, 230.0)]
+    assert all(m[3] == CUP_OFF and m[4] == -80.0 for m in moves)
+
+
+@pytest.mark.parametrize(
+    ("outcome", "tops", "tries", "presses", "after"),
+    [
+        ("placed", [], 2, 0, "placed"),
+        ("not_seated", [160.0, 153.6], 2, 1, "placed"),
+        ("not_seated", [160.0] * 4, 2, 2, "not_seated"),
+        ("not_seated", [], 0, 0, "not_seated"),
+    ],
+)
+def test_a_step_judged_not_seated_is_pressed_until_it_seats_or_the_tries_run_out(outcome, tops, tries, presses, after):
+    class Pressed:
+        def __init__(self):
+            self.tops = iter(tops)
+
+        def look(self):
+            return [brick(YELLOW, -201, 441, next(self.tops))]
+
+        def move(self, *_):
+            return "arrived"
+
+        def snapshot(self):
+            return ""
+
+        def state(self):
+            return {}
+
+    target = Target(-200, 440, surface=115.2)
+    ep = Episode("e", "sim", 0, "", brick(YELLOW, 0, 280, 38.4), target, Correction(), outcome, [])
+    out = reseat(Pressed(), ep, 38.4, (), tries)
+    assert out.outcome == after and max([m["reseat"] for m in out.moves], default=0) == presses
