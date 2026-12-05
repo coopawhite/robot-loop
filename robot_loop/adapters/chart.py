@@ -75,5 +75,5 @@ def write(
 
 
 def _spread(pct: list[float], bounds: list[tuple[float, float]]) -> list[list[float]]:
-    return [[p - 100 * lo for p, (lo, _) in zip(pct, bounds, strict=True)],
-            [100 * hi - p for p, (_, hi) in zip(pct, bounds, strict=True)]]
+    return [[max(0.0, p - 100 * lo) for p, (lo, _) in zip(pct, bounds, strict=True)],
+            [max(0.0, 100 * hi - p) for p, (_, hi) in zip(pct, bounds, strict=True)]]
