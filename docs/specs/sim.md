@@ -58,8 +58,8 @@ Trains the network policy in `robot_loop/adapters/net_policy.py` on one-step sta
 
 ## 6. `rl_stack_eval`
 
-Runs the full arm through one stack run and one unstack run per cycle, first with version 0 and then with a network policy file, or with an untrained network when `policy` is `untrained`. In each cycle both versions start from the layout, camera error and look noise drawn from `seed * 1000 + cycle`, with no exploration.
+Runs the full arm through one stack run and one unstack run per cycle, with version 0, with each table policy file in `tables`, and with a network policy file, or with an untrained network when `policy` is `untrained`. In each cycle both versions start from the layout, camera error and look noise drawn from `seed * 1000 + cycle`, with no exploration.
 
-- Both versions run every cycle.
+- Every version runs every cycle.
 - It reports each version's stack rate and the steps placed at each level.
 - The network policy stacks at least as often as version 0.
