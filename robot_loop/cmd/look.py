@@ -48,9 +48,10 @@ def main():
                     [cv2.IMWRITE_JPEG_QUALITY, 92],
                 )
 
-    for name, frame in zip(names, frames):
+    for name, frame, feed in zip(names, frames, feeds):
+        rate = "" if feed.fps is None else f" at {feed.fps:g} fps"
         print(
-            f"{name}: {'no picture' if frame is None else f'{frame.shape[1]}x{frame.shape[0]}'}"
+            f"{name}: {'no picture' if frame is None else f'{frame.shape[1]}x{frame.shape[0]}'}{rate}"
         )
     blocks = make_vision(calibration.load(a.calibration), setups, block_file.load())(
         frames

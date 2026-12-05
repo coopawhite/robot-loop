@@ -1,7 +1,7 @@
 """Runs rounds of evaluate, learn and retrain against the pretend arm, and prints success per version.
 
 python vendor/lr_mate_starter/python/fake_robot.py --speed 50     (in another window)
-uv run python -m robot_loop.cmd.run_fake --rounds 4 [--task stack] [--see]
+uv run python -m robot_loop.cmd.run_fake --rounds 4 [--task stack] [--foundation] [--see]
 """
 
 import argparse
@@ -21,6 +21,7 @@ from robot_loop.application.publish import publish_telemetry
 from robot_loop.application.stack_run import run_cycles
 from robot_loop.cmd import wiring
 from robot_loop.domain import stack
+from robot_loop.domain.foundation import train_foundation
 from robot_loop.domain.learn import success_rate, train
 from robot_loop.domain.policy import Policy
 
@@ -65,6 +66,7 @@ def main():
         default="constant",
         help="measured adds the arm's tool offset and an error that varies with where the block is",
     )
+    ap.add_argument("--foundation", action="store_true", help="share one camera correction across block kinds")
     ap.add_argument(
         "--see",
         action="store_true",
@@ -137,7 +139,7 @@ def main():
                 )
             if suite == "eval":
                 shown = {
-                    k: (round(c.dx, 1), round(c.dy, 1))
+                    ("shared" if k == "*" else k): (round(c.dx, 1), round(c.dy, 1))
                     for k, c in policy.corrections.items()
                 }
                 rate = (
@@ -147,7 +149,8 @@ def main():
                 )
                 print(f"{policy.version:>7}  {rate:>12}  {shown}")
         files = tuple(sorted(str(p) for p in runs.glob("*.jsonl")))
-        local.save_policy(policies, train(local.read_rows(runs), policy, files))
+        learn = train_foundation if a.foundation else train
+        local.save_policy(policies, learn(local.read_rows(runs), policy, files))
 
 
 if __name__ == "__main__":

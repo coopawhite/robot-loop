@@ -23,12 +23,14 @@ The `Dashboard snapshot` GitHub Actions workflow:
 
 1. Checks out `main` and runs the collector tests.
 2. Restores the previous snapshot from the separate `dashboard-data` branch when it exists.
-3. Runs the collector and atomically writes a new snapshot. A collection failure keeps last-good data and timestamps and publishes an error envelope; a first-run failure publishes an empty/error envelope.
+3. Runs `collect --min-interval 300`. An attempt less than five minutes after the previous attempt reuses the unchanged snapshot and makes no collection API calls. Otherwise collection atomically writes a new snapshot. A collection failure keeps last-good data and timestamps and publishes an error envelope; a first-run failure publishes an empty/error envelope.
 4. Commits only `data.json` on `dashboard-data`, using a job-scoped repository token. Collection failure is also reported as a failed workflow run.
 
 Triggers are every push to `main`, issue changes, issue/PR conversation-comment changes, PR changes/reviews, a five-minute cron, and `gh workflow run dashboard.yml`. PR events run `Dashboard PR activity`, a no-permission workflow whose only step is `true`. Its completion triggers the publisher via `workflow_run`. The publisher checks out and executes only trusted `main`, never a PR head, notifier artifact or event-provided shell text. Snapshot-branch pushes do not trigger collection.
 
 Runs are serialized; schedules can be delayed or disabled by GitHub, and fork PR workflows can require approval before running. The schedule and other repository events still collect those PRs and reviews. The browser refreshes every fifteen seconds and marks snapshots stale after fifteen minutes. It retains displayed data on fetch failure.
+
+Activity bursts are coalesced to at most one full attempt per five minutes, including after a failure. A skipped run can succeed while preserving an earlier error envelope; use snapshot health and timestamps to determine data freshness. Errors expose only a sanitized HTTP/rate-limit category or exception type and fetch/build stage, never API stderr, response bodies or credentials.
 
 To verify the PR event path, dispatch `gh workflow run dashboard-pr-event.yml`, then check for a successful publisher run whose event is `workflow_run` and an advancing snapshot timestamp.
 

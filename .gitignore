@@ -7,3 +7,4 @@ site/public/dashboard/.collect.lock
 site/dashboard-preview.png
 runs/
 kit-cache/*.tar
+policies/candidates/

@@ -47,7 +47,7 @@ jobs:
       - name: Collect public repository evidence
         id: collect
         continue-on-error: true
-        run: python3 site/dashboard.py collect
+        run: python3 site/dashboard.py collect --min-interval 300
       - name: Publish snapshot and collection health
         run: |
           cp site/public/dashboard/data.json "$RUNNER_TEMP/dashboard-data.json"

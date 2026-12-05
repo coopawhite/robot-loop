@@ -11,6 +11,7 @@ import cv2
 import numpy as np
 import pytest
 
+import robot_loop.adapters.fake.camera as scene
 from robot_loop.adapters import block_file
 from robot_loop.adapters.fake.camera import Brick, make_eyes, render
 from robot_loop.adapters.fake.world import World
@@ -140,6 +141,12 @@ def test_two_bricks_side_by_side_come_back_split_right_or_not_at_all(bricks):
     assert len(blocks) in (0, 2)
     for brick in bricks if blocks else []:
         assert_matches(nearest(blocks, brick.x, brick.y), brick)
+
+
+def test_a_brick_whose_colour_sits_in_both_bands_comes_back_as_one_kind(monkeypatch):
+    monkeypatch.setitem(scene.COLOURS_HSV, "khaki", ((18, 110, 160), (30, 6, 100)))
+    blocks = seen([khaki(-189.5, 514)])
+    assert [b.kind for b in blocks] == ["khaki_tall_2x4"]
 
 
 def test_four_scattered_bricks_are_each_found_once():
@@ -317,6 +324,9 @@ class QueuedWebcam:
         self.settings[prop] = value
         return True
 
+    def get(self, prop):
+        return self.settings.get(prop, 0)
+
     def release(self):
         self.released_while_grabbing = self.lock.locked()
 
@@ -350,6 +360,43 @@ def test_a_webcam_with_no_colour_lock_keeps_its_focus_lock(capsys):
     assert webcam.settings[cv2.CAP_PROP_FOCUS] == 0
     assert cv2.CAP_PROP_WB_TEMPERATURE not in webcam.settings
     assert "cam_c has no colour lock" in capsys.readouterr().err
+
+
+def test_a_webcam_asks_for_mjpg_before_its_size_and_for_30_fps(capsys):
+    webcam = QueuedWebcam()
+    cam = Camera("0", capture=webcam)
+    cam.close()
+    asked = list(webcam.settings)
+    assert webcam.settings[cv2.CAP_PROP_FOURCC] == cv2.VideoWriter_fourcc(*"MJPG")
+    assert asked.index(cv2.CAP_PROP_FOURCC) < min(asked.index(cv2.CAP_PROP_FRAME_WIDTH), asked.index(cv2.CAP_PROP_FRAME_HEIGHT))
+    assert webcam.settings[cv2.CAP_PROP_FPS] == 30 and cam.fps == 30
+    assert "Warning" not in capsys.readouterr().err
+
+
+class StubbornWebcam(QueuedWebcam):
+    """A webcam whose driver keeps some settings at its own values, as DirectShow does while reporting success."""
+
+    def __init__(self, kept: dict):
+        super().__init__()
+        self.kept = kept
+
+    def get(self, prop):
+        return self.kept.get(prop, super().get(prop))
+
+
+@pytest.mark.parametrize(
+    ("kept", "fps", "says"),
+    [
+        ({cv2.CAP_PROP_FOURCC: cv2.VideoWriter_fourcc(*"YUY2"), cv2.CAP_PROP_FPS: 5}, 5, "'YUY2' at 1920x1080 and 5 fps"),
+        ({cv2.CAP_PROP_FPS: 15}, 15, "'MJPG' at 1920x1080 and 15 fps"),
+        ({cv2.CAP_PROP_FRAME_WIDTH: 640, cv2.CAP_PROP_FRAME_HEIGHT: 480}, 30, "'MJPG' at 640x480 and 30 fps"),
+    ],
+)
+def test_a_webcam_that_grants_less_than_asked_warns_and_reports_its_fps(kept, fps, says, capsys):
+    cam = Camera("0", capture=StubbornWebcam(kept))
+    cam.close()
+    assert cam.fps == fps
+    assert f"Warning: camera 0 runs {says}, not MJPG at 1920x1080 and 30 fps." in capsys.readouterr().err
 
 
 def test_closing_a_webcam_stops_its_reader_before_releasing_it():

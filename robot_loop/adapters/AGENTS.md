@@ -14,7 +14,9 @@ One module or folder per outside thing. Each adapter provides a port from `robot
 | `local.py` | A folder laid out like the bucket, JSON-lines rows, policy files and saved bundles | `TelemetrySink`, and a store for `bundles.py` |
 | `bundles.py` | Attempts and labels read back from raw bundles | `EpisodeReader` |
 | `basin.py` | The Iceberg tables through Basin SQL | `EpisodeReader` |
-| `antioch.py` | Downloading a batch run's archive and unpacking its bundles and rows | none; `sync_sim` calls it |
+| `antioch.py` | Running `lrmate_batch` on a session and reading its results, and downloading a batch run's archive and unpacking its bundles and rows | none; `sync_sim` and `triage` call it |
+| `openai_llm.py` | OpenAI's Responses API: picks the newest GPT model the key lists and asks it for JSON that follows a schema. Reads `OPENAI_API_KEY` | none; `triage` calls it |
+| `github.py` | git and `gh`: a draft pull request from files on a fresh branch off `origin/main`, made in a throwaway worktree, and issue comments | none; `triage` calls it |
 | `chart.py` | The pitch chart as a PNG: the stack rate per version for each source, and step success per level | none; `report --chart` calls it |
 | `net_policy.py` | The network policy in PyTorch, its training step, and loading `policies/v<N>.pt` | none; `local.load_policy` and `sim/rl.py` call it |
 
@@ -28,6 +30,7 @@ One module or folder per outside thing. Each adapter provides a port from `robot
 - It needs a frame from both cameras, and each must show the sheet. Otherwise `look` raises `ValueError` naming the camera.
 - It finds bricks by colour. `BANDS` in `vision.py` holds the khaki and yellow bands, measured on the real bricks. A kind whose colour has no band, or two kinds of one colour, make `make_vision` raise.
 - `robot/body.py` locks every webcam at focus 0, and each named camera at its own white balance and exposure from `COLOUR_LOCK` with gain 0, with DirectShow on Windows. The bands hold only at these settings, so pictures for tests are taken with them too.
+- `Camera` asks each webcam for MJPG at 1920x1080 and 30 fps, warns when the driver grants less, and reports the granted fps in each camera's calibration in the bundle and in `look`'s output.
 - `Camera` reads each webcam on its own thread and returns only a frame taken after the time asked for. `RobotBody.look` asks for frames from 0.25 s after the last move.
 - `tests/test_vision.py` tests it on synthetic pictures from `fake/camera.py` and on the real shots in `tests/fixtures/arm/`. Run them with `uv run pytest -q tests/test_vision.py`.
 
@@ -36,7 +39,7 @@ One module or folder per outside thing. Each adapter provides a port from `robot
 `fake/camera.py`'s `make_eyes` draws both cameras' pictures of the pretend table and runs `make_vision` on them, so `World.seen` reports what the real vision finds rather than the true blocks plus a made-up bias. The pictures can come from cameras moved `moved_mm` off their files, with sensor noise and a brightness change, while vision still uses the files. A world without eyes keeps its bias and noise model.
 
 - Positions come back within about 1 mm with the cameras where their files say, and still within a few millimetres with them moved 15 mm, because the sheet markers place the plate in every picture. Only the height correction uses a camera's pose.
-- Khaki is the weak colour. With sensor noise of 6 grey levels, or 5% less light with noise of 3, vision misses every khaki brick in the drawn pictures, while yellow holds.
+- Khaki is the weak colour. With sensor noise of 6 grey levels, vision misses every khaki brick in the drawn pictures, while yellow holds; 5% less light with noise of 3 still finds them all.
 
 ## Rules
 
