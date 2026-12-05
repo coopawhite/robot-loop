@@ -38,3 +38,8 @@ def ready_session(sessions: list[dict]) -> str | None:
     """The first of the login's sessions that is running and ready to queue runs on."""
     return next((s["session_id"] for s in sessions if s.get("state") == "running" and s.get("access_phase") == "ready"),
                 None)
+
+
+def acted(log: dict) -> bool:
+    """Whether a triage log's A/B already ended in a pull request or a #104 comment, so a retry would duplicate it."""
+    return bool(log.get("pr") or log.get("comment"))

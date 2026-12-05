@@ -33,11 +33,32 @@ def test_a_cell_passes_when_neither_lower_bound_falls_below_the_incumbents(candi
     assert suite.promote(verdicts) == (verdict == "pass")
 
 
+@pytest.mark.parametrize(
+    ("candidate", "incumbent", "verdict"),
+    [
+        (((0, 0), (0, 0)), ((0, 10), (0, 30)), "not run"),
+        (((1, 10), (5, 10)), ((0, 0), (0, 0)), suite.INCOMPLETE),
+        (((1, 10), (5, 10)), None, suite.INCOMPLETE),
+    ],
+)
+def test_a_cell_with_no_trials_on_either_side_never_passes(candidate, incumbent, verdict):
+    cell = suite.cells()[0]
+    verdicts = suite.gate({cell.name: candidate}, {cell.name: incumbent} if incumbent else {}, [cell])
+    assert verdicts == {cell.name: verdict} and not suite.promote(verdicts)
+
+
+def test_replaying_the_same_seeded_cell_does_not_turn_a_failed_gate_into_a_pass():
+    cell = suite.cells()[0].name
+    results = [suite.Result(16, cell, "i" * 32, (10, 10), (10, 10))]
+    results += [suite.Result(17, cell, f"{i:032x}", (9, 10), (9, 10)) for i in range(10)]
+    assert not suite.promote(suite.gate(suite.pooled(results, 17), suite.pooled(results, 16)))
+
+
 def test_no_incumbent_results_promote_nothing():
     assert not suite.promote(suite.gate({"7/look/fixed/nominal": ((1, 1), (1, 1))}, {}))
 
 
-def test_the_table_reads_back_and_pools_each_run_once_per_cell():
+def test_the_table_reads_back_and_the_gate_takes_each_cells_newest_run():
     rows = [
         suite.Result(14, "7/look/fixed/nominal", "a" * 32, (2, 5), (5, 5)),
         suite.Result(14, "7/look/fixed/nominal", "b" * 32, (1, 5), (4, 6)),
@@ -45,7 +66,7 @@ def test_the_table_reads_back_and_pools_each_run_once_per_cell():
     ]
     text = suite.HEADER + "\n" + "\n".join(suite.table_row(r) for r in [*rows, rows[0]])
     assert suite.parse(text) == [*rows, rows[0]]
-    assert suite.pooled(suite.parse(text), 14) == {"7/look/fixed/nominal": ((3, 10), (9, 11))}
+    assert suite.pooled(suite.parse(text), 14) == {"7/look/fixed/nominal": ((2, 5), (5, 5))}
 
 
 @pytest.mark.parametrize(
@@ -102,7 +123,7 @@ def test_suite_runs_one_row_per_cell_appends_the_table_and_gates(tmp_path, monke
     synced = []
     monkeypatch.setattr(suite_cmd, "sync_all", lambda run_ids: synced.extend(run_ids) or [])
     monkeypatch.setattr(antioch, "record", lambda run_id: {
-        "params": suite.row(cells[ids.index(run_id)], "{}", 5), "results": results, "outcome": "succeeded"})
+        "params": suite.row(cells[ids.index(run_id)], "{}", 5), "results": results, "outcome": "passed"})
     for policy in ("policies/v14.json", "v15.json"):
         monkeypatch.setattr("sys.argv", ["suite", policy, "--antioch-session", "ses", "--seeds", "7,12", "--n", "5",
                                          "--table", str(table)])
@@ -133,3 +154,57 @@ def test_the_gate_runs_the_base_first_only_when_the_table_lacks_it(tmp_path, mon
         "results": {"stack_runs": 5, "stack_rate": 0.4, "placed_by_level": {"stack@0": "5/5"}}})
     assert suite_cmd.gate(tmp_path / "v14.json", tmp_path / "v15.json", "ses", 5, table=table) == promoted
     assert [json.loads(rows[0]["policy"])["version"] for rows in ran] == suites
+
+
+@pytest.fixture
+def one_good_cell(tmp_path, monkeypatch):
+    """Antioch where only the first suite cell's run completes and every other run errors with no results."""
+    monkeypatch.chdir(tmp_path)
+    (tmp_path / "v14.json").write_text(to_json(Policy(14)))
+    (tmp_path / "v15.json").write_text(to_json(Policy(15)))
+    cells = suite.cells()
+    ran = []
+
+    def run_all(command):
+        rows = json.loads(command[command.index("--rows") + 1])
+        ran.append(rows)
+        return [f"{len(ran)}{cells.index(suite.cell_from_params(r)):031x}" for r in rows]
+
+    def record(run_id):
+        i = int(run_id[1:], 16)
+        good = i == 0
+        return {"params": suite.row(cells[i], "{}", 5), "outcome": "passed" if good else "errored",
+                "results": {"stack_runs": 5, "stack_rate": 1.0, "placed_by_level": {"stack@0": "5/5"}} if good else {}}
+
+    monkeypatch.setattr(suite_cmd, "sync_all", lambda run_ids: [])
+    monkeypatch.setattr(antioch, "run_all", run_all)
+    monkeypatch.setattr(antioch, "record", record)
+    return tmp_path / "suite.md", cells, ran
+
+
+@pytest.mark.parametrize("baseline", [0, 1])
+def test_one_good_cell_never_passes_the_gate_over_an_incomplete_baseline(one_good_cell, capsys, baseline):
+    table, cells, ran = one_good_cell
+    if baseline:
+        suite_cmd.append(table, [suite.Result(14, cells[0].name, "old", (5, 5), (5, 5))])
+    assert not suite_cmd.gate(table.parent / "v14.json", table.parent / "v15.json", "ses", 5, table=table)
+    assert len(ran[0]) == len(cells) - baseline
+    assert suite.INCOMPLETE in capsys.readouterr().out
+
+
+def test_a_candidate_with_errored_cells_fails_a_complete_baseline(one_good_cell):
+    table, cells, _ = one_good_cell
+    suite_cmd.append(table, [suite.Result(14, c.name, f"old{i}", (0, 5), (0, 5)) for i, c in enumerate(cells)])
+    assert not suite_cmd.gate(table.parent / "v14.json", table.parent / "v15.json", "ses", 5, table=table)
+
+
+def test_a_failed_or_short_run_is_left_out_of_the_table(tmp_path, monkeypatch):
+    cells = suite.cells((7,))
+    records = [{"outcome": "failed", "results": {"stack_runs": 5, "placed_by_level": {"stack@0": "0/5"}}},
+               {"outcome": "passed", "results": {"stack_runs": 2, "placed_by_level": {"stack@0": "2/2"}}}]
+    monkeypatch.setattr(antioch, "run_all", lambda c: ["a" * 32, "b" * 32])
+    monkeypatch.setattr(antioch, "record", lambda run_id: {"params": suite.row(cells["ab".index(run_id[0])], "{}", 5),
+                                                          **records["ab".index(run_id[0])]})
+    monkeypatch.setattr(suite_cmd, "sync_all", lambda run_ids: [])
+    (tmp_path / "v15.json").write_text(to_json(Policy(15)))
+    assert suite_cmd.run(tmp_path / "v15.json", "ses", cells, 5, "20m", tmp_path / "suite.md") == []
