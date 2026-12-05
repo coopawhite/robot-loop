@@ -1,12 +1,12 @@
 {
   "health": "ok",
-  "last_attempt": "2026-12-05T04:03:36Z",
-  "last_success": "2026-12-05T04:03:48Z",
+  "last_attempt": "2026-12-05T04:05:26Z",
+  "last_success": "2026-12-05T04:05:41Z",
   "error": null,
   "data": {
     "repo": "coopawhite/robot-loop",
-    "main_sha": "06c50dd703407da67a23f8ef725d646e38315d5c",
-    "collected_at": "2026-12-05T04:03:48Z",
+    "main_sha": "ffcb9f97df8d592bb43119a49a6f6c7a9aab0138",
+    "collected_at": "2026-12-05T04:05:41Z",
     "issues": [
       {
         "number": 90,
@@ -89,7 +89,13 @@
         "requested_mentions": [
           "apilley1"
         ],
-        "inferred_owners": []
+        "inferred_owners": [
+          {
+            "login": "Hommus",
+            "basis": "Author of referencing open PR #142",
+            "url": "https://github.com/coopawhite/robot-loop/pull/142"
+          }
+        ]
       },
       {
         "number": 43,
@@ -648,6 +654,52 @@
     ],
     "pulls": [
       {
+        "number": 142,
+        "title": "feat(sim): replay real arm steps and measure the sim-to-real gap",
+        "kind": "PR",
+        "url": "https://github.com/coopawhite/robot-loop/pull/142",
+        "author": "Hommus",
+        "assignees": [],
+        "labels": [
+          "stream:sim"
+        ],
+        "state": "open",
+        "created_at": "2026-12-05T04:04:11Z",
+        "updated_at": "2026-12-05T04:04:13Z",
+        "closed_at": null,
+        "merged_at": null,
+        "summary": "**Merges after #107.** This branch is based on #107's `feat/sim-seen-error`, because it uses #107's `camera_model=calibrated` and cup offset. ## What it does It drives the sim through the same moves and brick placements as real-arm steps, then compares what the sim predicts with what really happened. - **Domain** (`robot_loop/domain/replay.py`, pure, tested in `tests/test_domain.py`): - `shuffle_steps` turns a sessio…",
+        "references": [
+          83,
+          84,
+          107,
+          115
+        ],
+        "requested_mentions": [],
+        "files": [
+          "AGENTS.md",
+          "docs/specs/sim.md",
+          "robot_loop/application/AGENTS.md",
+          "robot_loop/application/replay.py",
+          "robot_loop/cmd/AGENTS.md",
+          "robot_loop/cmd/replay.py",
+          "robot_loop/domain/AGENTS.md",
+          "robot_loop/domain/replay.py",
+          "sim/AGENTS.md",
+          "sim/lrmate.py",
+          "sim/replays/2026-12-05-session-124350.json",
+          "tests/test_domain.py",
+          "tests/test_sim.py"
+        ],
+        "files_complete": true,
+        "mergeability": "mergeable",
+        "mergeable_state": "clean",
+        "draft": true,
+        "head": "feat/real-to-sim-replay",
+        "base": "feat/sim-seen-error",
+        "head_sha": "5fa5922bddf16c0a1def8cc7c20886d8947b5d7b"
+      },
+      {
         "number": 139,
         "title": "fix(stack): aim each level above 0 at the brick below as seen",
         "kind": "PR",
@@ -1155,8 +1207,8 @@
           "vendor/lr_mate_starter/event_2026-12-05/arm_log_midday/realarm_runs/README.md"
         ],
         "files_complete": true,
-        "mergeability": "conflicting",
-        "mergeable_state": "dirty",
+        "mergeability": "unknown",
+        "mergeable_state": "unknown",
         "draft": true,
         "head": "data/arm-log-2026-12-05",
         "base": "main",
@@ -1222,8 +1274,8 @@
           "vendor/lr_mate_starter/event_2026-12-05/buildloop/tests/test_buildloop_perception.py"
         ],
         "files_complete": true,
-        "mergeability": "mergeable",
-        "mergeable_state": "clean",
+        "mergeability": "unknown",
+        "mergeable_state": "unknown",
         "draft": true,
         "head": "feat/buildloop-kit",
         "base": "main",
@@ -1265,8 +1317,8 @@
           "tests/test_reliability.py"
         ],
         "files_complete": true,
-        "mergeability": "conflicting",
-        "mergeable_state": "dirty",
+        "mergeability": "unknown",
+        "mergeable_state": "unknown",
         "draft": true,
         "head": "micah/issue-42-reliability-dashboard",
         "base": "main",
@@ -1309,8 +1361,8 @@
           "tests/test_stack.py"
         ],
         "files_complete": true,
-        "mergeability": "conflicting",
-        "mergeable_state": "dirty",
+        "mergeability": "unknown",
+        "mergeable_state": "unknown",
         "draft": true,
         "head": "fix/stack-aim-park",
         "base": "main",
@@ -1369,8 +1421,8 @@
           "tests/test_stack.py"
         ],
         "files_complete": true,
-        "mergeability": "conflicting",
-        "mergeable_state": "dirty",
+        "mergeability": "unknown",
+        "mergeable_state": "unknown",
         "draft": true,
         "head": "feat/camera-correction-loop",
         "base": "main",
@@ -1406,8 +1458,8 @@
           "vendor/lr_mate_starter/python/robot_client.py"
         ],
         "files_complete": true,
-        "mergeability": "conflicting",
-        "mergeable_state": "dirty",
+        "mergeability": "unknown",
+        "mergeable_state": "unknown",
         "draft": true,
         "head": "fix/read-back-target-registers",
         "base": "main",
@@ -1415,6 +1467,33 @@
       }
     ],
     "recent": [
+      {
+        "number": 143,
+        "title": "data: policy v7, on v6, from six seed-7 sim stack batches",
+        "kind": "PR",
+        "url": "https://github.com/coopawhite/robot-loop/pull/143",
+        "author": "coopawhite",
+        "assignees": [],
+        "labels": [],
+        "state": "merged",
+        "created_at": "2026-12-05T04:05:11Z",
+        "updated_at": "2026-12-05T04:05:17Z",
+        "closed_at": "2026-12-05T04:05:17Z",
+        "merged_at": "2026-12-05T04:05:17Z",
+        "summary": "This PR adds `policies/v7.json`. It builds on v6 and was trained from the six seed-7 exploration batches, eb372cac to 24b20e80, 929 sim attempts in all. It also adds batch 24b20e80 to `docs/sim-runs.md`. - **Pick corrections:** `khaki_tall_2x4` (-3.90, -8.14) mm and `yellow_2x4` (-2.09, -5.39) mm. The seed-7 camera error is (5.32, 7.41) mm. - **Press:** 2 mm at khaki level 1 and yellow level 2. - **Batch 24b20e80** (…",
+        "references": [
+          43
+        ],
+        "requested_mentions": [],
+        "files": [],
+        "files_complete": true,
+        "mergeability": "unknown",
+        "mergeable_state": "unknown",
+        "draft": false,
+        "head": "feat/sim-policy-next",
+        "base": "main",
+        "head_sha": "e78b7a499c6f81a746b8b8c59f81c91221c65182"
+      },
       {
         "number": 141,
         "title": "docs: the arm laptop hands its attempts to Paul as telemetry.zip, and Paul publishes and trains",
@@ -5363,6 +5442,20 @@
       {
         "kind": "PR opened",
         "author": "coopawhite",
+        "timestamp": "2026-12-05T04:05:11Z",
+        "summary": "#143 data: policy v7, on v6, from six seed-7 sim stack batches",
+        "url": "https://github.com/coopawhite/robot-loop/pull/143"
+      },
+      {
+        "kind": "PR opened",
+        "author": "Hommus",
+        "timestamp": "2026-12-05T04:04:11Z",
+        "summary": "#142 feat(sim): replay real arm steps and measure the sim-to-real gap",
+        "url": "https://github.com/coopawhite/robot-loop/pull/142"
+      },
+      {
+        "kind": "PR opened",
+        "author": "coopawhite",
         "timestamp": "2026-12-05T04:03:10Z",
         "summary": "#141 docs: the arm laptop hands its attempts to Paul as telemetry.zip, and Paul publishes and trains",
         "url": "https://github.com/coopawhite/robot-loop/pull/141"
@@ -6045,23 +6138,59 @@
         "timestamp": "2026-12-05T03:23:28Z",
         "summary": "Approved. This is a data PR: v4.json points at the 43 kB network, and the log row is added. Merge it. The full-arm side-by-side is the number for the pitch.",
         "url": "https://github.com/coopawhite/robot-loop/pull/113#issuecomment-7431021753"
-      },
-      {
-        "kind": "Issue/PR comment",
-        "author": "coopawhite",
-        "timestamp": "2026-12-05T03:23:27Z",
-        "summary": "@micahvdk #110 is merged, so the attempts already in R2 can go to Alloy. Your fnox key decrypts `ALLOY_API_KEY`, so please run these from the repo root on an up-to-date `main`, after `uv sync`: 1. `uv run python -m robot_loop.cmd.backfill_alloy --source sim --dry-run` 2. `uv run python -m robot_loop.cmd.backfill_alloy --source fake --dry-run` 3. If both dry runs report 0 failed, run `uv run python -m robot_loop.cmd.b…",
-        "url": "https://github.com/coopawhite/robot-loop/issues/17#issuecomment-7431021539"
-      },
-      {
-        "kind": "Issue/PR comment",
-        "author": "SamualAllan",
-        "timestamp": "2026-12-05T03:23:06Z",
-        "summary": "Latest origin/main already contains the exact one-line Camera monkeypatch at tests/test_alloy.py:329, merged in #103 as f8feb9b114ed368759be93a6a2edff10b7bf2bf6. I discovered this in the isolated worktree before making changes; I am verifying the already-fixed targeted test offline and will post results here. PR #98 can incorporate that upstream commit rather than require a duplicate repair PR.",
-        "url": "https://github.com/coopawhite/robot-loop/issues/99#issuecomment-7431017290"
       }
     ],
     "overlaps": [
+      {
+        "left": 142,
+        "right": 131,
+        "files": [
+          "docs/specs/sim.md",
+          "sim/AGENTS.md",
+          "sim/lrmate.py",
+          "tests/test_sim.py"
+        ]
+      },
+      {
+        "left": 142,
+        "right": 100,
+        "files": [
+          "AGENTS.md",
+          "robot_loop/application/AGENTS.md",
+          "robot_loop/cmd/AGENTS.md",
+          "robot_loop/domain/AGENTS.md",
+          "tests/test_domain.py"
+        ]
+      },
+      {
+        "left": 142,
+        "right": 107,
+        "files": [
+          "docs/specs/sim.md",
+          "robot_loop/domain/AGENTS.md",
+          "sim/AGENTS.md",
+          "sim/lrmate.py",
+          "tests/test_domain.py",
+          "tests/test_sim.py"
+        ]
+      },
+      {
+        "left": 142,
+        "right": 80,
+        "files": [
+          "AGENTS.md",
+          "robot_loop/cmd/AGENTS.md",
+          "robot_loop/domain/AGENTS.md"
+        ]
+      },
+      {
+        "left": 142,
+        "right": 50,
+        "files": [
+          "robot_loop/domain/AGENTS.md",
+          "tests/test_domain.py"
+        ]
+      },
       {
         "left": 139,
         "right": 100,
@@ -6409,6 +6538,24 @@
         "references": [
           21,
           47
+        ]
+      },
+      {
+        "kind": "Reported dependency / integration note",
+        "summary": "**Merges after #107.** This branch is based on #107's `feat/sim-seen-error`, because it uses #107's `camera_model=calibrated` and cup offset.",
+        "url": "https://github.com/coopawhite/robot-loop/pull/142",
+        "source": "#142 description",
+        "references": [
+          107
+        ]
+      },
+      {
+        "kind": "Reported dependency / integration note",
+        "summary": "- #84 fitted the sheet shift on these same shots, so that b is zero by construction. It needs held-out shots, which are the remaining shuffle poses.",
+        "url": "https://github.com/coopawhite/robot-loop/pull/142",
+        "source": "#142 description",
+        "references": [
+          84
         ]
       },
       {
@@ -7160,28 +7307,9 @@
         "references": [
           62
         ]
-      },
-      {
-        "kind": "Reported dependency / integration note",
-        "summary": "Ack — seed 101 used a pre-#62 source snapshot. I will record the uploaded SHA, confirm it contains #62, and smoke-test first-frame acquisition before another batch.",
-        "url": "https://github.com/coopawhite/robot-loop/issues/53#issuecomment-7430196765",
-        "source": "Issue/PR comment by micahvdk",
-        "references": [
-          62
-        ]
-      },
-      {
-        "kind": "Reported dependency / integration note",
-        "summary": "Before spending another batch, please record the uploaded commit SHA and confirm it contains #62, then smoke-test first-frame acquisition and attach elapsed time/result. Increasing the timeout is not proof that cold rendering works; #53/#43 remain blocked until the actual run supplies evidence. No Antioch session was contacted by this review.",
-        "url": "https://github.com/coopawhite/robot-loop/issues/53#issuecomment-7430176851",
-        "source": "Issue/PR comment by SamualAllan",
-        "references": [
-          53,
-          62
-        ]
       }
     ],
-    "dependency_count": 141,
+    "dependency_count": 143,
     "roadmap": [
       {
         "id": "arm",
@@ -7215,6 +7343,7 @@
           83
         ],
         "prs": [
+          142,
           140,
           100,
           107,
@@ -7243,6 +7372,7 @@
           20
         ],
         "open_prs": [
+          142,
           100,
           107,
           37,
@@ -7789,6 +7919,8 @@
           54
         ],
         "prs": [
+          143,
+          142,
           137,
           133,
           131,
@@ -7814,6 +7946,7 @@
           23
         ],
         "open_prs": [
+          142,
           131,
           107
         ],
@@ -7899,6 +8032,7 @@
           61
         ],
         "prs": [
+          143,
           140,
           133,
           107,
