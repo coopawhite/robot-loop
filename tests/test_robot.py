@@ -209,7 +209,7 @@ def test_planned_moves_are_the_moves_attempted(controller, scene_png, tmp_path):
     c, moves = robot_run.planned(policy, block, target, 10.0, rng)
     ep = robot_run.attempt(body, policy, block, target, "fake", 10.0, rng)
     assert ep.correction == c
-    assert {"x", "y", "z"} <= set(ep.moves[0]["state"]["tool"])
+    assert {"x", "y", "z"} <= set(next(m for m in ep.moves if m["to"][3] == 1)["state"]["tool"])
     assert ep.seen and ep.seen[0]["colour"] == "red"
     assert [tuple(m["to"]) for m in ep.moves] == [
         tuple(round(v, 2) for v in m) for m in moves
@@ -934,3 +934,15 @@ def test_a_move_the_controller_refuses_answers_with_its_code(controller):
 )
 def test_a_rejected_move_of_any_kind_is_a_move_rejected_cause(answers, cause):
     assert robot_run.cause_for([{"answer": a} for a in answers]) == cause
+
+
+def test_the_robot_body_reads_the_pose_only_after_a_grip_a_let_go_or_a_move_that_did_not_arrive(controller, tmp_path):
+    body = RobotBody(controller, CAL, [], tmp_path)
+    reported = []
+    for cup in (0, 0, 1, 1, 1, 2, 0, 0):
+        assert body.move(-200.0, 400.0, 100.0, cup, 0.0) == "arrived"
+        reported.append(bool(body.state()))
+    assert reported == [False, False, True, False, False, True, False, False]
+    body.bot.move_to = lambda *a, **k: "timeout"
+    body.move(-200.0, 400.0, 100.0, 0, 0.0)
+    assert body.state()["tool"]
