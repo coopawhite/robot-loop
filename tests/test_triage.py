@@ -1,5 +1,6 @@
 import json
 import subprocess
+from dataclasses import replace
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -7,7 +8,7 @@ import pytest
 
 from robot_loop.adapters import antioch, github, openai_llm
 from robot_loop.cmd import triage as triage_cmd
-from robot_loop.domain import triage
+from robot_loop.domain import suite, triage
 from robot_loop.domain.model import Block, Correction, Episode, Target
 from robot_loop.domain.policy import Policy, from_json, to_json
 
@@ -214,3 +215,37 @@ def test_draft_pr_refuses_to_replace_a_policy_on_main(tmp_path, monkeypatch):
     assert github.main_versions("policies") == {10}
     with pytest.raises(FileExistsError, match="policies/v10.json"):
         github.draft_pr("triage/x", {"policies/v10.json": "{}"}, "m", "t", "b", "l")
+
+
+def test_the_prompt_holds_earlier_rounds_and_suite_verdicts_but_no_regression_bank_data(tmp_path, monkeypatch):
+    out = tmp_path / "triage"
+    out.mkdir()
+    past = {"model": "gpt", "since": "2026-12-04", "base_policy": "policies/v13.json", "version": 14,
+            "proposal": json.loads(proposal(fix(corrections=[CORRECTION]))),
+            "ab": {"better": False, "table": "| Placed, all levels | 9/30 | 10/30 |"}}
+    (out / "2026-12-04T000000Z.json").write_text(json.dumps(past))
+    (out / "checkpoint.json").write_text(json.dumps({"since": "2026-12-05"}))
+    table = tmp_path / "suite.md"
+    rows = [
+        suite.Result(14, "7/look/fixed/nominal", "a" * 32, (3, 10), (10, 10)),
+        suite.Result(14, "13/look/fixed/nominal", "b" * 32, (7, 13), (13, 13)),
+        suite.Result(15, "7/look/fixed/nominal", "c" * 32, (1, 10), (10, 10)),
+        suite.Result(15, "13/look/fixed/nominal", "d" * 32, (2, 13), (11, 13)),
+    ]
+    table.write_text(suite.HEADER + "\n" + "\n".join(map(suite.table_row, rows)) + "\n")
+    held = replace(step(5, "dropped"), id="held-out-step", batch_id=suite.batch_id(13, "r", "seeded"))
+    eps = [step(1, "placed"), step(2, "not_lifted"), held]
+    monkeypatch.setattr(triage_cmd.wiring, "open_reader", lambda kind, root: SimpleNamespace(episodes=lambda since: eps))
+    monkeypatch.setattr(openai_llm, "client", lambda: SimpleNamespace(models=SimpleNamespace(list=list)))
+    monkeypatch.setattr(openai_llm, "ask", lambda *args: proposal(fix(corrections=[CORRECTION])))
+    a = SimpleNamespace(since="2026-12-05", kind="local", root="", policy="policies/v14.json", policies="policies",
+                        model="gpt", out=str(out), suite=table)
+    text = triage_cmd.propose(a, "2026-12-05T010000Z", out / "checkpoint.json")["input"]
+    data = json.loads(text[text.index("{"):text.rindex("}") + 1])
+    assert data["history"]["triage_rounds"][0]["tested"] == "h0"
+    assert data["history"]["triage_rounds"][0]["ab"]["better"] is False
+    assert data["history"]["suite_verdicts"]["v15"] == {
+        "7/look/fixed/nominal": "towers 1/10 (2%–40%) below 3/10 (11%–60%)", "13/look/fixed/nominal": "fail"}
+    assert "held-out-step" not in text
+    assert [c["cluster"] for c in data["clusters"]] == ["sim v1 stack@0 khaki_tall_2x4 not_lifted"]
+    assert "/13" not in json.dumps(data["history"])
