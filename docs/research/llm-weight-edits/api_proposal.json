@@ -1,0 +1,8 @@
+{
+  "model": "gpt-6.2-sol",
+  "payload_sha256": "830c8ca4ad036ada093a3da672728950db2328ea2b3b848854981b17a85db0f5",
+  "answer": {
+    "scale": 0.75,
+    "rationale": "Within comparable brick and orientation groups, successful grips generally used smaller first-axis corrections. A 25% reduction moves the commands toward that range without removing lateral correction. The 1.3 mm camera noise and lack of trials at other scales make this an estimate, not a measured optimum."
+  }
+}
