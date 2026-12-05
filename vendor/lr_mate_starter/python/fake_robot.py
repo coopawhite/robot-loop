@@ -20,8 +20,8 @@ import argparse, math, re, threading, time, urllib.parse
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 # The limit box the robot program checks (mm). Alastair sets the real numbers on the pendant.
-LIMITS = {"x": (-470, 140), "y": (120, 760), "h": (0, 250), "angle": (-90, 90)}
-PR21 = {"x": -175.0, "y": 300.0, "z": -300.0, "w": 180.0, "p": 0.0, "r": 0.0}   # taught point: cup pressed on a 30 mm block
+LIMITS = {"x": (-505, 105), "y": (185, 695), "h": (0, 300), "angle": (-90, 90)}
+PR21 = {"x": -189.485, "y": 473.568, "z": -325.0, "w": 180.0, "p": 0.0, "r": 0.0}   # taught point: cup tip on the sheet
 TOOL_BELOW_FLANGE = 245.0     # cup lip below the flange face, mm
 MOVE_SPEED = 100.0            # mm/s, as in the motion line of TOUCH
 

@@ -216,10 +216,10 @@ def test_an_unreachable_target_times_out_and_the_body_reports_what_to_fix(
     controller, tmp_path
 ):
     wide = Calibration(
-        CAL.offset, 0.0, Limits((-500, 500), (0, 800), (0, 250)), CAL.targets
+        CAL.offset, 0.0, Limits((-600, 600), (0, 800), (0, 300)), CAL.targets
     )
     body = RobotBody(controller, wide, [], tmp_path, timeout_s=1.0)
-    assert body.move(-470, 760, 250, 0, 0) == "timeout"
+    assert body.move(-505, 695, 300, 0, 0) == "timeout"
     assert "TOUCH is not running" in body.ready()
 
 
@@ -524,3 +524,22 @@ def test_block_file_reads_each_block_by_name(tmp_path):
 def test_every_block_names_a_cad_model_and_mesh_that_exist():
     for kind in block_file.load().values():
         assert (ROOT / kind.model).is_file() and (ROOT / kind.mesh).is_file(), kind.name
+
+
+def test_the_fake_arm_builds_and_takes_down_the_tower_with_version_0(controller):
+    from robot_loop.adapters.fake.body import FakeBody
+    from robot_loop.adapters.fake.world import World
+    from robot_loop.application.stack_run import run_cycles
+    from robot_loop.domain import stack
+
+    rng = random.Random(2)
+    body = FakeBody(World(blocks=[], rng=rng), controller)
+    tower = stack.Tower(stack.ORDER, CAL.stack, CAL.targets, block_file.load())
+    body.scatter(tower.free, rng)
+    published = []
+    eps = run_cycles(body, Policy(version=0), tower, 2, "fake", published.append, rng, lambda _: False, say=lambda _: None)
+    assert [(ep.task, ep.level, ep.outcome) for ep in eps] == 2 * (
+        [("stack", lvl, "placed") for lvl in range(4)] + [("unstack", lvl, "placed") for lvl in (3, 2, 1, 0)]
+    )
+    assert len(published) == 16 and stack.stack_rate(eps, 4) == 1.0
+    assert all(CAL.limits.allows(*m["to"][:3], m["to"][4]) for ep in eps for m in ep.moves)

@@ -2,6 +2,7 @@
 
 from dataclasses import dataclass, field
 
+TASKS = ("stack", "unstack")
 OUTCOMES = ("placed", "not_lifted", "dropped", "not_seated", "move_failed")
 CAUSES = (
     "",
@@ -48,6 +49,7 @@ class Target:
     x: float
     y: float
     angle: float = 0.0
+    surface: float = 0.0  # mm above the plate that the block's bottom rests on
 
 
 @dataclass(frozen=True)
@@ -55,6 +57,7 @@ class Correction:
     dx: float = 0.0
     dy: float = 0.0
     angle: float = 0.0
+    press: float = 0.0  # mm below the seated height at which the cup lets go; place corrections only
 
 
 @dataclass(frozen=True)
@@ -77,12 +80,18 @@ class Episode:
     batch_id: str = ""
     ended_at: str = ""
     seen: list = field(default_factory=list)  # blocks the cameras saw after the moves, as dicts
+    task: str = "stack"  # stack or unstack
+    level: int = 0  # blocks under the placed block, or under the picked block when unstacking
+    stack_id: str = ""
+    place: Correction = field(default_factory=Correction)  # the place correction for the block's kind and level
 
     def __post_init__(self):
         if self.outcome not in OUTCOMES:
             raise ValueError(f"unknown outcome {self.outcome!r}")
         if self.cause not in CAUSES:
             raise ValueError(f"unknown cause {self.cause!r}")
+        if self.task not in TASKS:
+            raise ValueError(f"unknown task {self.task!r}")
 
     @property
     def reward(self) -> int:

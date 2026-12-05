@@ -30,27 +30,46 @@ class Target:
     angle: float = 0.0
     surface: float = 0.0  # mm above the plate that the block's bottom rests on
 
-# Episode gains: task ("stack" or "unstack"), level (int) and stack_id (str).
+# Correction gains press (mm). Episode gains task ("stack" or "unstack"), level (int), stack_id (str)
+# and place (the place correction used for the block's kind and level).
 
 # robot_loop/domain/stack.py
+ORDER = ("khaki_tall_2x4", "khaki_tall_2x4", "off_white_2x4", "off_white_2x4")
+
 @dataclass(frozen=True)
 class Step:
     block: Block   # the block to pick, as the cameras see it
     target: Target
     level: int
 
+@dataclass(frozen=True)
+class Tower:
+    order: tuple[str, ...]
+    spot: Target
+    free: tuple[Target, ...]
+    kinds: dict[str, BlockKind]   # blocks.json, keyed by name
+
 def next_step(seen: list[Block], placed: tuple[str, ...], order: tuple[str, ...],
               spot: Target, kinds: dict[str, BlockKind]) -> Step | None:
-    """The next block to put on the stack, or None when every block in order is placed."""
+    """The next block to put on the stack, or None when every block is placed, the next one isn't seen or the tower isn't as placed."""
 
-def next_unstack(seen: list[Block], free: tuple[Target, ...]) -> Step | None:
-    """The top block of the stack and a free spot for it, or None when no block is stacked."""
+def next_unstack(seen: list[Block], placed: tuple[str, ...], spot: Target,
+                 free: tuple[Target, ...]) -> Step | None:
+    """The top block of the stack and a free spot for it, or None when no block is stacked or none can move."""
+
+def stack_rate(episodes: list[Episode], levels: int) -> float:
+    """The share of stack runs whose top level was placed."""
 ```
 
-- The run loop keeps `placed`, which lists the block names already in the tower, because the cameras can't see the blocks under the top one.
-- When `next_step` needs a block the cameras can't find, the loop pauses for a reset. It never guesses.
-- The place height is `target.surface` plus the block's body height, minus the taught block height. The policy's `press` sets how far below that the cup lets go.
-- The judge calls a step `placed` when a block with that name is within 10 mm of the target, and its top is within 5 mm of `surface` plus its body height. A step whose block sits more than 5 mm too high is `not_seated`. Any block that should be in the tower but is found elsewhere makes the step `dropped`.
+- A block's kind is its name in `blocks.json` without the trailing number, so `khaki_tall_2x4_1` is a `khaki_tall_2x4`. `Block.kind` holds the kind.
+- The run loop keeps `placed`, which lists the kinds already in the tower, because the cameras can't see the blocks under the top one. A run ends when `placed` equals `order` (stack) or is empty (unstack).
+- `next_step` checks the tower first. The cameras must see one block on the stack spot, of the last kind in `placed`, with its top within 5 mm of the surface; with nothing placed, the spot must be empty. `next_unstack` only takes a block from the stack spot.
+- When the tower isn't as placed, or the next step needs a block the cameras can't find, the step functions return None and the loop pauses for a reset. It never guesses. A run also pauses after three failed steps in a row. After a reset, the blocks stand scattered and `placed` is empty.
+- `robot_loop/application/stack_run.py` holds the loop. `stack_run` runs one stack or unstack run, and `run_cycles` alternates a stack run with an unstack run.
+- Heights are millimetres of the cup lip above PR[21], which is the cup tip touching the sheet at WORLD z -325. The limit box, including its height, comes from the calibration file, and so do the stack spot (`stack`) and the free spots (`targets`).
+- The place height is `target.surface` plus the block's body height. The place correction's `press` sets how far below that the cup lets go.
+- The carry height is the highest of the target's surface, the surface the held block rests on and the tops of the other blocks seen, plus the held block's body height, plus 25 mm. The plan carries the block at that height, so it depends on the level.
+- The judge calls a step `placed` when a block of that kind is within 10 mm of the target and its top is within 5 mm of `surface` plus its body height. A step whose block sits more than 5 mm too high, such as one resting on its studs, is `not_seated`. When the block of that kind at the target sits more than 5 mm too low, or none is there, the step is `not_lifted` if a block of that kind is still within 15 mm of where the picked block stood, and `dropped` otherwise.
 
 ## Perception
 
@@ -61,7 +80,7 @@ def next_unstack(seen: list[Block], free: tuple[Target, ...]) -> Step | None:
 
 ## Policy
 
-- Pick corrections are keyed by block name. Place corrections are keyed by `name@level`. A missing key falls back to `default`.
+- Pick corrections are keyed by block kind. Place corrections are keyed by `kind@level`, such as `off_white_2x4@3`. A missing key falls back to `default`.
 - A correction has `dx`, `dy` and `angle`. A place correction also has `press`, in millimetres.
 - Version 0 has no corrections. A version reaches the arm only when its stack rate beats the current version's on the same starting layouts.
 

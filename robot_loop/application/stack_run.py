@@ -1,0 +1,82 @@
+"""Stack and unstack runs: one attempt per block until the tower stands or is taken down, and cycles of both."""
+
+import random
+import uuid
+from collections.abc import Callable
+
+from robot_loop.application.attempt import attempt
+from robot_loop.domain import stack
+from robot_loop.domain.bundle import Telemetry, with_images
+from robot_loop.domain.model import Episode
+from robot_loop.domain.policy import Policy
+from robot_loop.ports import Body
+
+
+def stack_run(
+    body: Body,
+    policy: Policy,
+    tower: stack.Tower,
+    task: str,
+    placed: tuple[str, ...],
+    source: str,
+    publish: Callable[[Telemetry], None],
+    rng: random.Random,
+    explore_mm: float = 0.0,
+    batch_id: str = "",
+    say=print,
+    max_failures: int = 3,
+) -> tuple[list[Episode], tuple[str, ...], str]:
+    """Runs one stack or unstack run from `placed`: its steps, the tower's kinds after it, and why it stopped early or ''."""
+    stack_id, steps, failures = uuid.uuid4().hex, [], 0
+    while not stack.done(task, placed, tower.order):
+        seen = body.look()
+        if task == "stack":
+            step = stack.next_step(seen, placed, tower.order, tower.spot, tower.kinds)
+        else:
+            step = stack.next_unstack(seen, placed, tower.spot, tower.free)
+        if step is None:
+            return steps, placed, "the tower or the next block isn't where the step needs it"
+        ep = attempt(
+            body, policy, step.block, step.target, source, explore_mm, rng, batch_id=batch_id,
+            height=stack.body_height(step.block.kind, tower.kinds), others=tuple(b for b in seen if b != step.block),
+            level=step.level, task=task, stack_id=stack_id,
+        )
+        publish(with_images(ep, body.images()))
+        steps.append(ep)
+        say(f"  {task} level {step.level} {step.block.kind}: {ep.outcome}")
+        if ep.reward:
+            placed, failures = stack.after(task, placed, step.block.kind), 0
+        else:
+            failures += 1
+            if failures >= max_failures:
+                return steps, placed, f"{failures} steps in a row failed"
+    return steps, placed, ""
+
+
+def run_cycles(
+    body: Body,
+    policy: Policy,
+    tower: stack.Tower,
+    cycles: int,
+    source: str,
+    publish: Callable[[Telemetry], None],
+    rng: random.Random,
+    reset: Callable[[str], bool],
+    explore_mm: float = 0.0,
+    batch_id: str = "",
+    say=print,
+) -> list[Episode]:
+    """Builds and takes down the tower `cycles` times from scattered blocks; `reset(reason)` scatters them again, or answers False to stop."""
+    episodes = []
+    for _ in range(cycles):
+        placed = ()
+        for task in ("stack", "unstack"):
+            steps, placed, stopped = stack_run(
+                body, policy, tower, task, placed, source, publish, rng, explore_mm, batch_id, say
+            )
+            episodes += steps
+            if stopped:
+                if not reset(stopped):
+                    return episodes
+                break
+    return episodes

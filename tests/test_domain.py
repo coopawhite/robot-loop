@@ -46,13 +46,14 @@ def test_unknown_outcome_is_rejected():
     [
         ([Block("red", "cube", -203.0, 604.0, 0.0, 60.0)], "placed"),
         ([Block("red", "cube", -203.0, 604.0, 0.0, 90.0)], "not_seated"),
+        ([Block("red", "cube", -203.0, 604.0, 0.0, 40.0)], "dropped"),
         ([Block("red", "cube", -201.0, 302.0, 0.0, 60.0)], "not_lifted"),
         ([Block("red", "cube", -100.0, 450.0, 0.0, 60.0)], "dropped"),
         ([], "dropped"),
     ],
 )
 def test_judge(after, outcome):
-    assert judge(CUBE, TARGET, after, expected_top=60.0) == outcome
+    assert judge(CUBE, TARGET, after, height=60.0) == outcome
 
 
 def test_learner_moves_towards_the_corrections_that_worked():

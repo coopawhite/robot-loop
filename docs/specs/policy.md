@@ -7,14 +7,16 @@ A policy is a JSON file in `policies/`, named `v<version>.json`. It maps what th
   "version": 0,
   "trained_on": [],
   "hover_mm": 50,
-  "default": {"dx": 0, "dy": 0, "angle": 0},
+  "default": {"dx": 0, "dy": 0, "angle": 0, "press": 0},
   "corrections": {
-    "brick_2x3": {"dx": 3.5, "dy": -1.0, "angle": 2}
+    "off_white_2x4": {"dx": 3.5, "dy": -1.0, "angle": 2, "press": 0},
+    "off_white_2x4@3": {"dx": -1.0, "dy": 0.5, "angle": 0, "press": 2.0}
   }
 }
 ```
 
-- `corrections` is keyed by block kind. A kind that is missing uses `default`.
+- `corrections` holds pick corrections keyed by block kind and place corrections keyed by `kind@level`. A key that is missing uses `default`.
+- A pick correction moves the cup over the block. A place correction moves the target, and its `press` is how many millimetres below the seated height the cup lets go.
 - `dx` and `dy` are millimetres in robot WORLD; `angle` is degrees about the vertical.
 - `trained_on` lists the run files the learner read, so any version can be rebuilt.
 - `v0.json` has no corrections: it trusts the cameras exactly and is the baseline every later version is compared against.

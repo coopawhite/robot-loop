@@ -40,6 +40,10 @@ class FakeBody:
 
     def randomise(self, rng):
         """Puts one random block on the table and returns a random target and the block's true pose."""
-        truth = random_block(rng)
+        truth = random_block(rng, self.world.kinds)
         self.world.blocks, self.world.held = [truth], None
         return Target(rng.uniform(-330, -80), rng.uniform(540, 640)), asdict(truth)
+
+    def scatter(self, spots: tuple[Target, ...], rng) -> None:
+        """Stands every challenge block on its own free spot."""
+        self.world.scatter(spots, rng)
