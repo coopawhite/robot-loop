@@ -182,15 +182,27 @@ def test_a_regression_seed_ab_never_runs_and_never_reaches_the_prompt(triage_run
         triage_run("--antioch-session", "ses", "--seed", seed)
     triage_run("--antioch-session", "ses", "--seed", "7")
     logged = json.loads(Path("runs/triage/T.json").read_text())
-    assert (logged["seed"], logged["bank"], logged["ab"]["seed"], logged["ab"]["bank"]) == (7, "training", 7, "training")
-    held = {**logged, "seed": int(seed), "ab": {**logged["ab"], "seed": int(seed), "table": "| held-out counts |"}}
-    legacy = {k: v for k, v in logged.items() if k not in ("seed", "bank")}
-    legacy["ab"] = {**{k: v for k, v in logged["ab"].items() if k not in ("seed", "bank")}, "table": "| legacy counts |"}
+    assert (logged["ab"]["seed"], logged["ab"]["bank"]) == (7, "training")
+    held = {**logged, "ab": {**logged["ab"], "seed": int(seed), "bank": "regression", "table": "| held-out counts |"}}
+    legacy = {**logged, "ab": {**{k: v for k, v in logged["ab"].items() if k not in ("seed", "bank")},
+                               "table": "| legacy counts |"}}
     Path("runs/triage/U.json").write_text(json.dumps(held))
     Path("runs/triage/V.json").write_text(json.dumps(legacy))
     past = triage_cmd.memory("runs/triage", Path("no-suite.md"), 9)
     assert [r["when"] for r in past["triage_rounds"]] == ["T"]
     assert "held-out counts" not in json.dumps(past) and "legacy counts" not in json.dumps(past)
+
+
+@pytest.mark.parametrize(("provenance", "marker"), [({"seed": 12, "bank": "regression"}, "held-out counts"), ({}, "legacy counts")])
+def test_replaying_a_logged_round_never_rewrites_its_ab_provenance(triage_run, provenance, marker):
+    triage_run("--antioch-session", "ses")
+    logged = json.loads(Path("runs/triage/T.json").read_text())
+    ab = {k: v for k, v in logged["ab"].items() if k not in ("seed", "bank")} | provenance | {"table": f"| {marker} |"}
+    Path("runs/triage/T.json").write_text(json.dumps({**logged, "ab": ab}))
+    assert triage_cmd.memory("runs/triage", Path("no-suite.md"), 9)["triage_rounds"] == []
+    triage_run()
+    assert json.loads(Path("runs/triage/T.json").read_text())["ab"] == ab
+    assert marker not in json.dumps(triage_cmd.memory("runs/triage", Path("no-suite.md"), 9))
 
 
 def test_triage_sends_the_candidate_itself_not_its_unsynced_path(triage_run):
@@ -253,9 +265,9 @@ def test_a_followed_run_is_read_from_its_record_not_the_summary_after_it(monkeyp
 def test_the_prompt_holds_earlier_rounds_and_suite_verdicts_but_no_regression_bank_data(tmp_path, monkeypatch):
     out = tmp_path / "triage"
     out.mkdir()
-    past = {"model": "gpt", "since": "2026-12-04", "base_policy": "policies/v13.json", "version": 14, "seed": 7,
+    past = {"model": "gpt", "since": "2026-12-04", "base_policy": "policies/v13.json", "version": 14,
             "proposal": json.loads(proposal(fix(corrections=[CORRECTION]))),
-            "ab": {"better": False, "table": "| Placed, all levels | 9/30 | 10/30 |"}}
+            "ab": {"better": False, "table": "| Placed, all levels | 9/30 | 10/30 |", "seed": 7, "bank": "training"}}
     (out / "2026-12-04T000000Z.json").write_text(json.dumps(past))
     (out / "checkpoint.json").write_text(json.dumps({"since": "2026-12-05"}))
     table = tmp_path / "suite.md"

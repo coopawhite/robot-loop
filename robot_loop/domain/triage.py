@@ -295,14 +295,16 @@ def prompt(found: list[Cluster], context: Context, limit: int = 30) -> str:
 
 
 def history(logs: dict[str, dict], suite: dict[str, dict[str, str]], training: tuple[int, ...]) -> dict:
-    """Earlier triage rounds on a training seed by their stamp, oldest first: hypotheses, the fix tested and its A/B and
-    pull request, and the suite's verdict per cell for each version. A round with no seed is left out."""
+    """Earlier triage rounds by their stamp, oldest first: hypotheses, the fix tested and its A/B and pull request, and
+    the suite's verdict per cell for each version. A round shows only if its own A/B says it ran on a training seed, or,
+    with no A/B, its log says its clusters left the regression bank out."""
     rounds = []
     for stamp, log in sorted(logs.items()):
-        if "proposal" not in log or log.get("seed") not in training:
+        ab = log.get("ab")
+        trusted = ab.get("seed") in training and ab.get("bank") == "training" if ab else log.get("inputs") == "training"
+        if "proposal" not in log or not trusted:
             continue
         top = testable(log["proposal"])
-        ab = log.get("ab")
         rounds.append({
             "when": stamp,
             "base_policy": log["base_policy"],

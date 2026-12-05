@@ -74,7 +74,7 @@ def propose(a, stamp: str, checkpoint: Path) -> dict | None:
     print(f"asking {model}")
     raw = openai_llm.ask(llm, model, triage.INSTRUCTIONS, text, triage.SCHEMA)
     log = {"model": model, "since": since, "base_policy": str(policy_path), "clusters": [c.name for c in found],
-           "input": text, "raw": raw}
+           "input": text, "raw": raw, "inputs": "training"}
     try:
         log["proposal"] = triage.validate(raw, tuple(heights))
     finally:
@@ -152,7 +152,6 @@ def main():
         if log is None:
             print("no new failures")
             return 0
-    log |= {"seed": a.seed, "bank": "training"}
     for h in log["proposal"]["hypotheses"]:
         print(f"\n{triage.hypothesis_text(h)}\nRefs #{h['issue']}")
     top = triage.testable(log["proposal"])
