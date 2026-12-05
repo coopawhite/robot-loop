@@ -2,7 +2,7 @@
 
 Each stream builds part of `docs/specs/stacking.md`. To start one, open Claude Code in the repo and type: `Read docs/workstreams/<stream>.md and start.`
 
-Every stream lists the files it owns. Never edit another stream's files; send its owner a message in the team chat instead. Every pull request is opened with `gh pr create --draft`, then marked ready and squash-merged, and its title is a Conventional Commit.
+Every stream lists the files it owns. Never edit another stream's files; open an issue with that stream's `stream:<name>` label instead, and check your own stream's issues at the start of every session. Every pull request follows "How changes land" in `AGENTS.md`: draft, ready with the `needs-review` label, a review from the orchestration agent, then a squash-merge.
 
 | Stream | Owner | Brief | Waits on |
 |---|---|---|---|
