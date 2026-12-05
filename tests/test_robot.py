@@ -18,7 +18,7 @@ import pytest
 from robot_loop.adapters import block_file, local
 from robot_loop.adapters.local import Folder
 from robot_loop.adapters.robot import calibration, cameras, vision
-from robot_loop.adapters.robot.body import FORMAT, Camera, RobotBody, to_jpeg
+from robot_loop.adapters.robot.body import FORMAT, Camera, RobotBody, Shot, to_jpeg
 from robot_loop.adapters.robot.calibration import Calibration, Limits
 from robot_loop.application import robot_run
 from robot_loop.application.attempt import CameraLost
@@ -229,6 +229,18 @@ def test_the_body_moves_the_pretend_arm_and_saves_pictures(
     }
 
 
+def test_the_body_keeps_a_photo_per_camera_after_each_move_between_its_snapshots(controller, scene_png, tmp_path):
+    body = RobotBody(controller, CAL, [Camera(scene_png), Camera(scene_png)], tmp_path, vision=sees_one_cube)
+    body.move(-175, 300, 100, 0, 0)
+    body.snapshot()
+    body.move(-175, 300, 120, 0, 0)
+    body.move(-175, 320, 120, 0, 0)
+    body.snapshot()
+    body.close()
+    assert sorted(body.images()) == [f"{when}-{cam}.jpg" for when in ("after", "before", "move01", "move02")
+                                     for cam in ("cam_a", "cam_b")]
+
+
 def test_an_unreachable_target_times_out_and_the_body_reports_what_to_fix(
     controller, tmp_path
 ):
@@ -299,6 +311,7 @@ def test_an_approved_attempt_is_confirmed_and_published(
     assert [Path(p).name for p in manifest["images"]] == [
         "after-cam_a.jpg",
         "before-cam_a.jpg",
+        *(f"move{i:02d}-cam_a.jpg" for i in range(1, len(ep.moves) + 1)),
     ]
     assert local.read_rows(out)[0].id == ep.id
     assert any("Judged" in line for line in said)
@@ -963,7 +976,7 @@ def test_each_look_and_snapshot_prints_its_camera_and_vision_times(controller, s
 
 
 class SlowCamera:
-    """A camera whose every read takes `delay` seconds, counting its reads."""
+    """A camera whose every read takes `delay` seconds, counting its reads; a move's photo request is not a read."""
 
     def __init__(self, image, delay=0.0):
         self.image, self.delay, self.reads = cv2.imread(str(image)), delay, 0
@@ -972,6 +985,9 @@ class SlowCamera:
         self.reads += 1
         time.sleep(self.delay)
         return self.image
+
+    def request(self, after=None):
+        return Shot(0.0, self.image)
 
     def close(self):
         pass

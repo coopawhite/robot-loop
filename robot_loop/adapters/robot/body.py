@@ -6,6 +6,7 @@ Alastair passes the controller's address; nothing here holds one.
 import sys
 import threading
 import time
+from concurrent.futures import Future, ThreadPoolExecutor
 from dataclasses import replace
 from datetime import datetime
 from pathlib import Path
@@ -225,10 +226,21 @@ class RobotBody:
         self.looked: tuple[list[np.ndarray | None] | None, float] = (None, 0.0)  # the last look's frames and when they came
         self.picture_dir = Path(picture_dir)
         self.shots: list[dict[str, Path]] = []
+        self.encoder = ThreadPoolExecutor(max_workers=1)
+        self.moved: list[Future] = []  # a photo per move since the last snapshot, each {camera: JPEG}
+        self.between: list[Future] = []  # the photos of the moves between the last two snapshots
 
     def close(self) -> None:
+        self.encoder.shutdown(wait=True)
         for c in self.cameras:
             c.close()
+
+    def photograph(self, after: float) -> None:
+        """Asks every camera for a frame taken after `after` and encodes it off the caller's thread."""
+        shots = [(name, c.request(after)) for name, c in zip(CAMERA_NAMES, self.cameras)]
+        self.moved.append(self.encoder.submit(
+            lambda: {name: to_jpeg(frame) for name, shot in shots if (frame := shot.wait()) is not None}
+        ))
 
     def frames(self, after: float | None = None) -> tuple[list[np.ndarray | None], list[float]]:
         """Each camera's frame, read from all cameras at once, and how long each read took in seconds."""
@@ -267,8 +279,10 @@ class RobotBody:
         try:
             answer = self.bot.move_to(x, y, height, cup=cup, angle=angle)
             self.arrived = time.monotonic()
+            self.photograph(self.arrived + SETTLE_S)
             return answer
         except RobotLinkError:
+            self.photograph(time.monotonic())
             try:
                 self.bot.set_reg(
                     10, 0
@@ -311,6 +325,7 @@ class RobotBody:
             path.write_bytes(to_jpeg(frame))
             saved[name] = path
         self.shots.append(saved)
+        self.between, self.moved = self.moved, []
         frames_from = timings(took) if took else "the last look's frames"
         print(f"snapshot: {frames_from}, total {time.monotonic() - started:.2f} s", file=sys.stderr)
         return str(next(iter(saved.values()), ""))
@@ -319,7 +334,13 @@ class RobotBody:
         return tuple(replace(s, fps=c.fps) for s, c in zip(self.setups, self.cameras))
 
     def images(self) -> dict[str, bytes]:
-        return {
+        """The last two snapshots, and a photo after each move between them named move<NN>-<camera>.jpg from 01."""
+        moves = {
+            f"move{i:02d}-{cam}.jpg": jpeg
+            for i, photo in enumerate(self.between, 1)
+            for cam, jpeg in photo.result().items()
+        }
+        return moves | {
             f"{when}-{cam}.jpg": path.read_bytes()
             for when, shot in zip(("before", "after"), self.shots[-2:])
             for cam, path in shot.items()

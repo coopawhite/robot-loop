@@ -36,7 +36,7 @@ Every bundle holds `episode.mcap`, the attempt's recording in the open [MCAP](ht
 | `/arm/joints` | `sensor_msgs/msg/JointState`, in radians | CDR (ROS 2) | move, when the arm reports its joints |
 | `/seen` | `robot_loop.Seen` | JSON | attempt, at its end |
 | `/label` | `robot_loop.Label` | JSON | attempt: its first label |
-| `/camera/<camera>` | `foxglove.CompressedImage` | JSON | picture, before and after |
+| `/camera/<camera>` | `foxglove.CompressedImage` | JSON | picture: before at the start, `move<NN>` when move NN ends, after at the end |
 | `/camera/<camera>/calibration` | `foxglove.CameraCalibration`, scaled to the pictures' width, plus the camera's `pose` and, from a webcam, the `fps` it granted | JSON | camera, at the start |
 | `/tf` | `foxglove.FrameTransforms`, in metres, parent `world` | JSON | second for the cameras (`world` to `cam_a`, `cam_b`, with OpenCV axes) from start to end; move for the tool (`world` to `tool`, the same pose as `/arm/tool_pose`) |
 

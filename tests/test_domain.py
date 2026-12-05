@@ -415,6 +415,19 @@ def test_mcap_holds_every_move_its_state_what_was_seen_the_label_and_pictures():
     assert messages["/seen"][0][1] == {"blocks": seen}
 
 
+@pytest.mark.parametrize(
+    ("name", "second"),
+    [("before-cam_a.jpg", 0), ("move01-cam_a.jpg", 2), ("move02-cam_b.jpg", 4), ("move03-cam_a.jpg", 9),
+     ("after-cam_a.jpg", 9)],
+)
+def test_each_picture_is_timed_when_it_was_taken(name, second):
+    from robot_loop.domain.mcap_episode import ns, picture_time
+
+    moves = [{"done_at": f"2026-12-05T00:00:0{s}+00:00"} for s in (2, 4)]
+    ep = replace(episode("placed"), time="2026-12-05T00:00:00+00:00", moves=moves, ended_at="2026-12-05T00:00:09+00:00")
+    assert picture_time(name, ep) == ns("2026-12-05T00:00:00+00:00") + second * 10**9
+
+
 def test_upload_sends_each_manifest_last(tmp_path):
     from robot_loop.adapters.local import bundle_files
 
