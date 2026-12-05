@@ -3,6 +3,7 @@
 from typing import Protocol
 
 from robot_loop.domain.model import Block, Episode, Review, Target
+from robot_loop.domain.servo import Sighting
 
 
 class Body(Protocol):
@@ -23,6 +24,11 @@ class Body(Protocol):
 
     def images(self) -> dict[str, bytes]:
         """The last two snapshots as JPEGs named before-<camera>.jpg and after-<camera>.jpg."""
+        ...
+
+    def cup_seen(self) -> Sighting | None:
+        """The cup's axis in WORLD x and y and the tool's yaw, from pictures taken after the last move arrived,
+        or None when the cameras cannot see the tool markers."""
         ...
 
 

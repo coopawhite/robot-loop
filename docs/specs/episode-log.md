@@ -11,7 +11,7 @@ One attempt is one episode, and one episode is one JSON line in `runs/robot/<dat
 | `block` | object | `colour`, `kind`, `x`, `y`, `angle`, `top` as the cameras reported them |
 | `target` | object | `x`, `y`, `angle` where the block should end up |
 | `correction` | object | `dx`, `dy`, `angle` the policy applied |
-| `moves` | list | Each move sent, its answer, its `sent_at` and `done_at` times, and the `state` the arm reported after it |
+| `moves` | list | Each move sent, its answer, its `sent_at` and `done_at` times, and the `state` the arm reported after it. A move the camera correction loop sent also has `servo`: `pick` or `place` |
 | `outcome` | string | `placed`, `not_lifted`, `dropped`, `not_seated` or `move_failed` |
 | `before_image`, `after_image` | string | Paths of the pictures |
 | `truth` | object | Simulation only: the true pose of every brick on the table before the step, keyed by its name in `blocks.json`, for measuring camera error |
@@ -21,6 +21,7 @@ One attempt is one episode, and one episode is one JSON line in `runs/robot/<dat
 | `ended_at` | ISO 8601 | When the attempt finished |
 | `note` | string | Free text from the operator |
 | `seen` | list | The blocks the cameras saw after the moves, which the judge used |
+| `servo` | list | Each camera correction look: `stage` (`pick` or `place`), `look` (0 first), `at`, `aim` and `cup` (WORLD x, y; `cup` null when not seen), `yaw`, `how`, `error` (mm), `verdict` (`nudge`, `done`, `blind` or `give_up`), `nudge` (dx, dy) and `reason`. Empty when the loop was off |
 
 `outcome` is the reward: `placed` is 1 and everything else is 0.
 
@@ -34,6 +35,7 @@ Every bundle holds `episode.mcap`, the attempt's recording in the open [MCAP](ht
 | `/moves` | `robot_loop.Move` | JSON | move, when it ends |
 | `/arm/tool_pose` | `foxglove.PoseInFrame`, in metres in the `world` frame | JSON | move, when the arm reports its tool pose |
 | `/arm/joints` | `sensor_msgs/msg/JointState`, in radians | CDR (ROS 2) | move, when the arm reports its joints |
+| `/servo` | `robot_loop.ServoLook` | JSON | camera correction look, when it was taken |
 | `/seen` | `robot_loop.Seen` | JSON | attempt, at its end |
 | `/label` | `robot_loop.Label` | JSON | attempt: its first label |
 | `/camera/<camera>` | `foxglove.CompressedImage` | JSON | picture, before and after |

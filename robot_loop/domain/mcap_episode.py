@@ -1,4 +1,4 @@
-"""One attempt as an MCAP recording: its facts, each move, the arm's pose and joints after it, what the cameras saw, its label and pictures.
+"""One attempt as an MCAP recording: its facts, each move, the arm's pose and joints after it, the camera correction looks, what the cameras saw, its label and pictures.
 
 Pictures, poses and joints use the open Foxglove and ROS 2 schemas; the attempt's own topics use robot_loop schemas."""
 
@@ -35,6 +35,18 @@ SCHEMAS = {
             "to": {"type": "array", "items": NUM, "description": "x, y, height, cup, angle"},
             "answer": STR, "sent_at": STR, "done_at": STR,
             "state": {"type": "object", "description": "what the arm reported after the move: tool, joints, holding"},
+            "servo": {"type": "string", "description": "pick or place when the camera correction loop sent the move"},
+        },
+    },
+    "/servo": {
+        "title": "robot_loop.ServoLook",
+        "type": "object",
+        "properties": {
+            "stage": STR, "look": {"type": "integer"}, "at": STR, "verdict": STR, "how": STR, "reason": STR,
+            "aim": {"type": "array", "items": NUM, "description": "x, y in WORLD mm"},
+            "cup": {"type": ["array", "null"], "items": NUM, "description": "x, y in WORLD mm, null when not seen"},
+            "yaw": {"type": ["number", "null"]}, "error": {"type": ["number", "null"]},
+            "nudge": {"type": "array", "items": NUM, "description": "dx, dy in mm"},
         },
     },
     "/seen": {"title": "robot_loop.Seen", "type": "object", "properties": {"blocks": {"type": "array", "items": BLOCK}}},
@@ -162,6 +174,8 @@ def encode(ep: Episode, images: dict[str, bytes]) -> bytes:
                    "name": state["joints"]["name"], "position": state["joints"]["position"],
                    "velocity": [], "effort": []}
             w.add_message(joints_ch, t, encode_joints(msg), t, i)
+    for i, look in enumerate(ep.servo):
+        put(ch["/servo"], ns(look.get("at") or ep.time), look, i)
     put(ch["/seen"], end, {"blocks": ep.seen})
     put(ch["/label"], end, vars(first_label(ep)))
     cameras: dict[str, int] = {}

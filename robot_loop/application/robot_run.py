@@ -121,6 +121,7 @@ def run(
     ask=input,
     say=print,
     batch_id="",
+    servo=None,
 ) -> list[Episode]:
     done = []
     for i in range(n):
@@ -134,6 +135,8 @@ def run(
         target = targets[i % len(targets)]
         c, moves = planned(policy, block, target, explore_mm, rng, others=others)
         say(describe_plan(block, target, c, moves))
+        if servo:
+            say(f"  Camera correction on: the cup may move up to {servo.max_total_mm:.0f} mm sideways at each hover.")
         bad = outside_limits(moves, body.limits)
         if bad:
             say(f"  Skipped: step {bad[0]} is outside the limit box.")
@@ -144,7 +147,7 @@ def run(
         if answer != "yes":
             continue
         labelled = operator_label(ask, say)(
-            attempt(body, policy, block, target, source, explore_mm, rng, batch_id=batch_id, others=others)
+            attempt(body, policy, block, target, source, explore_mm, rng, batch_id=batch_id, others=others, servo=servo)
         )
         t = with_images(labelled, body.images())
         keep(t.episode)
@@ -180,6 +183,7 @@ def run_auto(
     batch_id="",
     max_failures=3,
     stopped=lambda: False,
+    servo=None,
 ) -> list[Episode]:
     if ask("Reset the table with one block in view and the arm clear, then press Enter to start, or q: ").strip().lower() == "q":
         return []
@@ -202,7 +206,7 @@ def run_auto(
             failures += 1
             say(f"  Skipped: a move to X {target.x:.0f} Y {target.y:.0f} would leave the limit box.")
         else:
-            ep = attempt(body, policy, block, target, source, explore_mm, rng, batch_id=batch_id, others=others)
+            ep = attempt(body, policy, block, target, source, explore_mm, rng, batch_id=batch_id, others=others, servo=servo)
             ep = replace(ep, cause=cause_for(ep.moves))
             t = with_images(ep, body.images())
             keep(t.episode)
@@ -242,7 +246,8 @@ def operator_label(ask, say):
 
 
 def run_stack(
-    body, policy, tower, task, placed, explore_mm, source, rng, keep, remote, local, ask=input, say=print, batch_id=""
+    body, policy, tower, task, placed, explore_mm, source, rng, keep, remote, local, ask=input, say=print, batch_id="",
+    servo=None,
 ) -> list[Episode]:
     """One attended stack or unstack run: the operator approves each step's moves and confirms each outcome."""
     in_box = outside_box(body.limits, say)
@@ -250,6 +255,8 @@ def run_stack(
     def check(step, correction, moves) -> str:
         say(f"\n{task.capitalize()} level {step.level}")
         say(describe_plan(step.block, step.target, correction, moves))
+        if servo:
+            say(f"  Camera correction on: the cup may move up to {servo.max_total_mm:.0f} mm sideways at each hover.")
         if not wait_until_ready(body, ask):
             return "stopped by the operator"
         if why := in_box(step, correction, moves):
@@ -262,7 +269,7 @@ def run_stack(
 
     steps, placed, why = stack_run(
         body, policy, tower, task, placed, source, publish, rng, explore_mm, batch_id, say,
-        check=check, label=operator_label(ask, say),
+        check=check, label=operator_label(ask, say), servo=servo,
     )
     say(f"\n{task.capitalize()} run {'finished' if not why else 'stopped: ' + why}, tower {list(placed)}.")
     return steps
@@ -270,7 +277,7 @@ def run_stack(
 
 def run_stack_auto(
     body, policy, tower, cycles, explore_mm, source, rng, keep, remote, local, ask=input, say=print, batch_id="",
-    stopped=lambda: False,
+    stopped=lambda: False, servo=None,
 ) -> list[Episode]:
     """Unattended cycles of a stack run and an unstack run, pausing for the operator to scatter the blocks when a run stops."""
     if ask("Stand the blocks on the free spots with the arm clear, then press Enter to start, or q: ").strip().lower() == "q":
@@ -291,4 +298,5 @@ def run_stack_auto(
     return run_cycles(
         body, policy, tower, cycles, source, publish, rng, reset, explore_mm, batch_id, say,
         check=check, label=lambda ep: replace(ep, cause=cause_for(ep.moves)), stopped=stopped,
+        servo=servo,
     )

@@ -45,6 +45,7 @@ def test_next_step_takes_the_next_kind_onto_the_tower(placed, kind, surface):
     step = stack.next_step(LOOSE + top_of(placed), placed, stack.ORDER, SPOT, KINDS)
     assert (step.block.kind, step.target.surface, step.level) == (kind, pytest.approx(surface), len(placed))
     assert (step.target.x, step.target.y) == (SPOT.x, SPOT.y)
+    assert step.under == (top_of(placed)[0] if placed else None)
 
 
 @pytest.mark.parametrize(

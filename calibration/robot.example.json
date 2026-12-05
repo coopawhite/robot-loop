@@ -8,5 +8,11 @@
     {"x": -80, "y": 350, "angle": 0},
     {"x": -80, "y": 530, "angle": 0}
   ],
-  "square_kind": "cube"
+  "square_kind": "cube",
+  "tool_markers": {
+    "size_mm": 22.5,
+    "middle_mm": {"48": [-40.086, 1.064], "49": [40.103, -0.064]},
+    "cup_from_middle_mm": null,
+    "above_cup_tip_mm": null
+  }
 }
