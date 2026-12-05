@@ -10,6 +10,7 @@ from pathlib import Path
 import cv2
 import numpy as np
 
+from robot_loop.adapters.robot import cameras as camera_files
 from robot_loop.adapters.robot.calibration import Calibration
 from robot_loop.adapters.robot.vision import Vision, make_vision
 from robot_loop.domain.model import Block
@@ -21,7 +22,7 @@ from robot_client import Robot, RobotLinkError
 
 CAMERA_NAMES = ("cam_a", "cam_b", "cam_c")
 SNAPSHOT_WIDTH = 640
-FOCUS = 20  # C920 focus runs from 0 (far) to 255 (near) in steps of 5
+FOCUS = 0  # the camera files were fitted at this focus; C920 focus runs from 0 (far) to 255 (near) in steps of 5
 
 
 class Camera:
@@ -70,6 +71,12 @@ def to_jpeg(frame: np.ndarray, width: int = SNAPSHOT_WIDTH) -> bytes:
     return buf.tobytes()
 
 
+def eyes(count: int) -> list:
+    """The lens centre of each camera in WORLD from its camera file, or None where the file is missing."""
+    paths = [camera_files.path_for(name) for name in CAMERA_NAMES[:count]]
+    return [camera_files.load(p).pose.position if p.exists() else None for p in paths]
+
+
 class RobotBody:
     def __init__(
         self,
@@ -83,7 +90,7 @@ class RobotBody:
         self.bot = Robot(address, timeout_s=timeout_s)
         self.limits = calibration.limits
         self.cameras = list(cameras)
-        self.vision = vision or make_vision(calibration)
+        self.vision = vision or make_vision(calibration, eyes(len(self.cameras)))
         self.picture_dir = Path(picture_dir)
         self.shots: list[dict[str, Path]] = []
 
@@ -91,7 +98,7 @@ class RobotBody:
         return [c.read() for c in self.cameras]
 
     def look(self) -> list[Block]:
-        return self.vision([f for f in self.frames() if f is not None])
+        return self.vision(self.frames())
 
     def move(self, x, y, height, cup, angle) -> str:
         if not self.limits.allows(x, y, height, angle):

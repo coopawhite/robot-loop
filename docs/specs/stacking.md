@@ -80,6 +80,8 @@ def stack_rate(episodes: list[Episode], levels: int) -> float:
 - The cameras are Logitech C920s at 1920 x 1080. Their focus is fixed. Each camera has a file `calibration/cameras/<name>.json` holding its lens settings and its pose in robot WORLD. The pose is solved from the ArUco sheet by the `camera_pose` command, and `robot_loop.adapters.robot.cameras.load` reads the file.
 - A block's x and y are corrected for its height with `robot_loop.domain.camera.lift`. Its `top` is measured, not assumed from its name, so that the judge can tell a seated block from one resting on its studs. The top must be within 5 mm when two cameras see the block.
 - Yellow blocks are found on the white sheet by colour, with the yellow hue band kept clear of the khaki bricks at H 17 to 18.
+- Each brick is a box of its kind's footprint fitted to its outline in every camera that sees it, using each camera's lens centre from its camera file. The fit gives x, y, the yaw (repeating every 180 degrees) and the measured top; a tower comes back as its top brick, and a brick under a higher one is not reported.
+- The cameras' focus is 0, the focus at which the camera files were fitted.
 
 ## Policy
 
