@@ -1,4 +1,5 @@
-"""Clusters new failures, asks an OpenAI model for root causes and fixes, and with a session A/B tests the top policy fix in the sim.
+"""Clusters new failures outside the regression bank, asks an OpenAI model for root causes and fixes with its earlier
+rounds and the suite's verdicts, and with a session A/B tests the top policy fix in the sim.
 
 uv run python -m robot_loop.cmd.triage [--since TIME] [--model NAME] [--antioch-session ID] [--proposal runs/triage/TIME.json]
 """
@@ -18,10 +19,11 @@ from robot_loop.domain.policy import to_json
 
 NOISE_MODEL = Path("vendor/lr_mate_starter/event_2026-12-05/cell/noise_model.json")
 RESULTS = Path("docs/results.md")
+SUITE = Path("docs/suite.md")
 LABEL = "stream:learning"
 
 
-def context(policy_path: Path) -> triage.Context:
+def context(policy_path: Path, history: dict | None = None) -> triage.Context:
     kinds = block_file.load()
     noise = json.loads(NOISE_MODEL.read_text())
     bias = noise["servo"]["measured"]["marker_to_cup_bias"]["per_part_stale_corrected"].values()
@@ -44,26 +46,35 @@ def context(policy_path: Path) -> triage.Context:
         camera_error_mm=(min(sizes), max(sizes)),
         look_noise_mm=noise["cube_find"]["randomise"]["per_camera_xy_mm_sigma"],
         evaluations=RESULTS.read_text(),
+        history=history or {},
     )
+
+
+def memory(folder: str, table: Path, incumbent: int) -> dict:
+    """Earlier triage logs in folder and the suite's verdicts against the incumbent."""
+    logs = {p.stem: json.loads(p.read_text()) for p in Path(folder).glob("*.json") if p.stem != "checkpoint"}
+    results = suite.parse(table.read_text()) if table.exists() else []
+    return triage.history(logs, suite.verdicts(results, incumbent), suite.TRAINING_SEEDS)
 
 
 def propose(a, stamp: str, checkpoint: Path) -> dict | None:
     """Reads new attempts, asks the model and returns the log of its validated proposal, or None with nothing to triage."""
     since = a.since or (json.loads(checkpoint.read_text())["since"] if checkpoint.exists() else stamp[:10])
-    eps = wiring.open_reader(a.kind, a.root).episodes(since)
+    eps = [ep for ep in wiring.open_reader(a.kind, a.root).episodes(since) if not suite.held_out(ep)]
     heights = {stack.kind_of(k.name): k.height for k in block_file.load().values()}
     found = triage.clusters(eps, heights)
     print(f"{len({ep.id for ep in eps})} attempts since {since}, {sum(c.failed for c in found)} failed, {len(found)} clusters")
     if not found:
         return None
     policy_path = Path(a.policy or local.latest_policy(a.policies))
-    text = triage.prompt(found, context(policy_path))
+    past = memory(a.out, a.suite, local.load_policy(policy_path).version)
+    text = triage.prompt(found, context(policy_path, past))
     llm = openai_llm.client()
     model = a.model or openai_llm.best_model(m.id for m in llm.models.list())
     print(f"asking {model}")
     raw = openai_llm.ask(llm, model, triage.INSTRUCTIONS, text, triage.SCHEMA)
     log = {"model": model, "since": since, "base_policy": str(policy_path), "clusters": [c.name for c in found],
-           "input": text, "raw": raw}
+           "input": text, "raw": raw, "inputs": "training"}
     try:
         log["proposal"] = triage.validate(raw, tuple(heights))
     finally:
@@ -86,12 +97,12 @@ def ab(a, log: dict, top: dict, candidate: Path, version: int) -> None:
         run_id = antioch.run(antioch.batch_command(a.antioch_session, policy, a.seed, a.attempts))
         print(f"{name}: run {run_id}")
         sides.append(triage.arm(run_id, name, antioch.results(run_id)))
-    if a.seed not in suite.REGRESSION_SEEDS:
-        sync_all(s.run_id for s in sides)
+    sync_all(s.run_id for s in sides)
     base, change = sides
     table = triage.ab_table(base, change)
     win = triage.better(base, change)
-    log["ab"] = {"base": base.run_id, "change": change.run_id, "better": win, "table": table}
+    log["ab"] = {"base": base.run_id, "change": change.run_id, "better": win, "table": table, "seed": a.seed,
+                 "bank": "training"}
     print(table)
     head = f"Proposed by `{log['model']}` through `robot_loop.cmd.triage`, from failures since {log['since']}."
     ab_text = f"A/B on `lrmate_batch`, task stack, seed {a.seed}, {a.attempts} stack runs a side, explore 0:\n\n{table}"
@@ -125,11 +136,14 @@ def main():
     ap.add_argument("--policies", default="policies")
     ap.add_argument("--policy", help="the base policy; by default the newest table policy")
     ap.add_argument("--out", default="runs/triage")
+    ap.add_argument("--suite", type=Path, default=SUITE, help="the regression suite's table")
     ap.add_argument("--proposal", type=Path, help="a logged triage run to A/B test instead of asking again")
     ap.add_argument("--antioch-session", help="a warm session to run the A/B on; without it, stop after the proposal")
     ap.add_argument("--seed", type=int, default=7)
     ap.add_argument("--attempts", type=int, default=10, choices=range(1, 11), metavar="1-10")
     a = ap.parse_args()
+    if a.seed in suite.REGRESSION_SEEDS:
+        ap.error(f"seed {a.seed} is in the regression bank, which triage never runs on; pick one of {suite.TRAINING_SEEDS}")
     stamp = datetime.now(UTC).strftime("%Y-%m-%dT%H%M%SZ")
     if a.proposal:
         log, stamp = json.loads(a.proposal.read_text()), a.proposal.stem

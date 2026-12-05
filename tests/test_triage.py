@@ -1,5 +1,6 @@
 import json
 import subprocess
+from dataclasses import replace
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -7,7 +8,7 @@ import pytest
 
 from robot_loop.adapters import antioch, github, openai_llm
 from robot_loop.cmd import triage as triage_cmd
-from robot_loop.domain import triage
+from robot_loop.domain import suite, triage
 from robot_loop.domain.model import Block, Correction, Episode, Target
 from robot_loop.domain.policy import Policy, from_json, to_json
 
@@ -171,9 +172,37 @@ def triage_run(tmp_path, monkeypatch):
     return run
 
 
-@pytest.mark.parametrize(("seed", "synced"), [("7", ["base", "change"]), ("12", [])])
-def test_triage_publishes_both_arms_unless_they_ran_on_a_regression_seed(triage_run, seed, synced):
-    assert triage_run("--antioch-session", "ses", "--seed", seed)["synced"] == synced
+def test_triage_publishes_both_arms(triage_run):
+    assert triage_run("--antioch-session", "ses")["synced"] == ["base", "change"]
+
+
+@pytest.mark.parametrize("seed", ["12", "21"])
+def test_a_regression_seed_ab_never_runs_and_never_reaches_the_prompt(triage_run, seed):
+    with pytest.raises(SystemExit):
+        triage_run("--antioch-session", "ses", "--seed", seed)
+    triage_run("--antioch-session", "ses", "--seed", "7")
+    logged = json.loads(Path("runs/triage/T.json").read_text())
+    assert (logged["ab"]["seed"], logged["ab"]["bank"]) == (7, "training")
+    held = {**logged, "ab": {**logged["ab"], "seed": int(seed), "bank": "regression", "table": "| held-out counts |"}}
+    legacy = {**logged, "ab": {**{k: v for k, v in logged["ab"].items() if k not in ("seed", "bank")},
+                               "table": "| legacy counts |"}}
+    Path("runs/triage/U.json").write_text(json.dumps(held))
+    Path("runs/triage/V.json").write_text(json.dumps(legacy))
+    past = triage_cmd.memory("runs/triage", Path("no-suite.md"), 9)
+    assert [r["when"] for r in past["triage_rounds"]] == ["T"]
+    assert "held-out counts" not in json.dumps(past) and "legacy counts" not in json.dumps(past)
+
+
+@pytest.mark.parametrize(("provenance", "marker"), [({"seed": 12, "bank": "regression"}, "held-out counts"), ({}, "legacy counts")])
+def test_replaying_a_logged_round_never_rewrites_its_ab_provenance(triage_run, provenance, marker):
+    triage_run("--antioch-session", "ses")
+    logged = json.loads(Path("runs/triage/T.json").read_text())
+    ab = {k: v for k, v in logged["ab"].items() if k not in ("seed", "bank")} | provenance | {"table": f"| {marker} |"}
+    Path("runs/triage/T.json").write_text(json.dumps({**logged, "ab": ab}))
+    assert triage_cmd.memory("runs/triage", Path("no-suite.md"), 9)["triage_rounds"] == []
+    triage_run()
+    assert json.loads(Path("runs/triage/T.json").read_text())["ab"] == ab
+    assert marker not in json.dumps(triage_cmd.memory("runs/triage", Path("no-suite.md"), 9))
 
 
 def test_triage_sends_the_candidate_itself_not_its_unsynced_path(triage_run):
@@ -231,3 +260,37 @@ def test_a_followed_run_is_read_from_its_record_not_the_summary_after_it(monkeyp
     out = f"{json.dumps(FOLLOWED)}\n{json.dumps(summary)}\n"
     monkeypatch.setattr(subprocess, "run", lambda *a, **k: SimpleNamespace(stdout=out))
     assert read("a" * 32) == expected
+
+
+def test_the_prompt_holds_earlier_rounds_and_suite_verdicts_but_no_regression_bank_data(tmp_path, monkeypatch):
+    out = tmp_path / "triage"
+    out.mkdir()
+    past = {"model": "gpt", "since": "2026-12-04", "base_policy": "policies/v13.json", "version": 14,
+            "proposal": json.loads(proposal(fix(corrections=[CORRECTION]))),
+            "ab": {"better": False, "table": "| Placed, all levels | 9/30 | 10/30 |", "seed": 7, "bank": "training"}}
+    (out / "2026-12-04T000000Z.json").write_text(json.dumps(past))
+    (out / "checkpoint.json").write_text(json.dumps({"since": "2026-12-05"}))
+    table = tmp_path / "suite.md"
+    rows = [
+        suite.Result(14, "7/look/fixed/nominal", "a" * 32, (3, 10), (10, 10)),
+        suite.Result(14, "13/look/fixed/nominal", "b" * 32, (7, 13), (13, 13)),
+        suite.Result(15, "7/look/fixed/nominal", "c" * 32, (1, 10), (10, 10)),
+        suite.Result(15, "13/look/fixed/nominal", "d" * 32, (2, 13), (11, 13)),
+    ]
+    table.write_text(suite.HEADER + "\n" + "\n".join(map(suite.table_row, rows)) + "\n")
+    held = replace(step(5, "dropped"), id="held-out-step", batch_id=suite.batch_id(13, "r", "seeded"))
+    eps = [step(1, "placed"), step(2, "not_lifted"), held]
+    monkeypatch.setattr(triage_cmd.wiring, "open_reader", lambda kind, root: SimpleNamespace(episodes=lambda since: eps))
+    monkeypatch.setattr(openai_llm, "client", lambda: SimpleNamespace(models=SimpleNamespace(list=list)))
+    monkeypatch.setattr(openai_llm, "ask", lambda *args: proposal(fix(corrections=[CORRECTION])))
+    a = SimpleNamespace(since="2026-12-05", kind="local", root="", policy="policies/v14.json", policies="policies",
+                        model="gpt", out=str(out), suite=table)
+    text = triage_cmd.propose(a, "2026-12-05T010000Z", out / "checkpoint.json")["input"]
+    data = json.loads(text[text.index("{"):text.rindex("}") + 1])
+    assert data["history"]["triage_rounds"][0]["tested"] == "h0"
+    assert data["history"]["triage_rounds"][0]["ab"]["better"] is False
+    assert data["history"]["suite_verdicts"]["v15"] == {
+        "7/look/fixed/nominal": "towers 1/10 (2%–40%) below 3/10 (11%–60%)", "13/look/fixed/nominal": "fail"}
+    assert "held-out-step" not in text
+    assert [c["cluster"] for c in data["clusters"]] == ["sim v1 stack@0 khaki_tall_2x4 not_lifted"]
+    assert "/13" not in json.dumps(data["history"])

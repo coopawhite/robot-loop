@@ -7,7 +7,7 @@ import json
 import math
 import re
 from collections import defaultdict
-from dataclasses import dataclass, replace
+from dataclasses import dataclass, field, replace
 from statistics import mean, median
 
 from robot_loop.domain.model import Correction, Episode
@@ -91,6 +91,7 @@ class Context:
     camera_error_mm: tuple[float, float]  # the size range lrmate_batch draws its hidden camera error from
     look_noise_mm: float
     evaluations: str  # the results table of past evaluations, as markdown
+    history: dict = field(default_factory=dict)  # earlier triage rounds and the suite's verdicts, from history()
 
 
 @dataclass(frozen=True)
@@ -250,6 +251,9 @@ null and corrections empty for a code fix; leave diff empty for a policy fix.
 - A policy fix is A/B tested on lrmate_batch, task stack, explore_mm 0, the same seed against the base policy, with at \
 most 10 stack runs per side. Propose a change big enough to show in that test.
 - confidence is your probability, 0 to 1, that the fix raises the placed-step rate. issue is the most relevant issue.
+- history holds the earlier triage rounds, oldest first, with each tested fix's A/B, and the regression suite's \
+verdict per cell for each version. Do not propose again a fix whose A/B showed no gain unless you say what is different; \
+build on fixes that won or partly worked. A suite cell that fails is a regression to explain.
 - Order hypotheses by expected gain, at most 5."""
 
 
@@ -280,6 +284,7 @@ def prompt(found: list[Cluster], context: Context, limit: int = 30) -> str:
         },
         "base_policy_path": context.policy_path,
         "base_policy": json.loads(context.policy_json),
+        "history": context.history,
     }
     return (
         "Field notes: pick error is the commanded cup lip from the true brick centre. Landing error is the landed brick "
@@ -287,6 +292,33 @@ def prompt(found: list[Cluster], context: Context, limit: int = 30) -> str:
         "Camera error is where the cameras saw the picked brick less where it was. Real-arm rows have no truth, so "
         "those are null.\n\n" + json.dumps(data, indent=1) + "\n\nPast evaluations:\n" + context.evaluations
     )
+
+
+def history(logs: dict[str, dict], suite: dict[str, dict[str, str]], training: tuple[int, ...]) -> dict:
+    """Earlier triage rounds by their stamp, oldest first: hypotheses, the fix tested and its A/B and pull request, and
+    the suite's verdict per cell for each version. A round shows only if its own A/B says it ran on a training seed, or,
+    with no A/B, its log says its clusters left the regression bank out."""
+    rounds = []
+    for stamp, log in sorted(logs.items()):
+        ab = log.get("ab")
+        trusted = ab.get("seed") in training and ab.get("bank") == "training" if ab else log.get("inputs") == "training"
+        if "proposal" not in log or not trusted:
+            continue
+        top = testable(log["proposal"])
+        rounds.append({
+            "when": stamp,
+            "base_policy": log["base_policy"],
+            "hypotheses": [
+                {"title": h["title"], "root_cause": h["root_cause"], "confidence": h["confidence"],
+                 "fix": h["fix"]["description"]}
+                for h in log["proposal"]["hypotheses"]
+            ],
+            "tested": top["title"] if top else None,
+            "candidate_version": log.get("version"),
+            "ab": {"better": ab["better"], "table": ab["table"]} if ab else "not run",
+            "published_version": log.get("published_version"),
+        })
+    return {"triage_rounds": rounds, "suite_verdicts": suite}
 
 
 def _check_correction(c: dict, kinds: tuple[str, ...]) -> list[str]:
