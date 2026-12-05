@@ -4,39 +4,13 @@ import argparse
 import gzip
 import json
 from collections import Counter
-from dataclasses import replace
 from pathlib import Path
 
-from tasks import Reach, Sort
-from teaching import rollout
-
-from robot_loop.adapters.fake.world import World
-from robot_loop.domain.model import Block
-from robot_loop.domain.sorting import ZONES, sort_verdict
+from robot_loop.adapters.fake.teaching_tasks import Reach, Sort
+from robot_loop.adapters.fake.teaching_tasks import score_sorting as score_sort
+from robot_loop.application.teaching import rollout
+from robot_loop.domain.teaching_score import score_reach
 from robot_loop.domain.triage import wilson
-
-
-def score_sort(goal, evidence):
-    kinds = World([]).kinds
-    for source in ("world", "seen"):
-        blocks = [Block(**b) for b in evidence[source]]
-        if goal == 1:
-            blocks = [
-                replace(b, x=ZONES["yellow"].x + ZONES["khaki"].x - b.x) for b in blocks
-            ]
-        verdict = sort_verdict(blocks, kinds)
-        if verdict != "sorted":
-            return verdict
-    return "complete" if evidence["released"] else "still_held"
-
-
-def score_reach(goal, evidence):
-    last = evidence["trace"][-3:]
-    if len(last) == 3 and all(
-        abs(x - goal) <= 2 and abs(v) <= 1 for x, v, _, _ in last
-    ):
-        return "complete"
-    return "hold_unverified" if len(evidence["trace"]) < 30 else "deadline"
 
 
 def study(out):

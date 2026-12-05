@@ -1,9 +1,11 @@
 from copy import deepcopy
 
 import pytest
-from study import score_reach, score_sort
-from tasks import Sort
-from teaching import rollout
+
+from robot_loop.adapters.fake.teaching_tasks import Sort
+from robot_loop.adapters.fake.teaching_tasks import score_sorting as score_sort
+from robot_loop.application.teaching import rollout
+from robot_loop.domain.teaching_score import score_reach
 
 
 class OneStep:

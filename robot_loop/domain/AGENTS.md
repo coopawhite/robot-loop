@@ -23,3 +23,5 @@ The rules of the pick-and-place loop as plain data and pure functions. Nothing h
 - Every rule has a test in `tests/`, in `test_domain.py` or `test_stack.py`.
 
 `sorting.py` assigns four brick destinations and checks colour, complete CAD footprint, inventory and plate height in the final scene.
+
+`teaching_score.py` independently scores final sorting observations and reach-and-hold traces.

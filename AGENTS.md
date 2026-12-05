@@ -213,3 +213,14 @@ Run `PYTHONPATH=. UV_FROZEN=1 uv run python docs/research/colour-sort/study.py r
 ### Two-task teaching experiment
 
 Run `PYTHONPATH=. UV_FROZEN=1 uv run python docs/research/task-teaching/study.py runs/task-teaching` to train fresh sorting and reach-and-hold value tables and measure them on paired nominal and shifted trials. See `docs/research/task-teaching/protocol.md` for the task contracts and held-out metric.
+
+### Task-scoped fake teaching candidates
+
+Run the following from the repository root in a POSIX shell. Substitute `reach` for `sorting` to teach the reach-and-hold task.
+
+```sh
+candidate=$(UV_FROZEN=1 uv run python -m robot_loop.cmd.teach train --task sorting)
+UV_FROZEN=1 uv run python -m robot_loop.cmd.teach evaluate --task sorting --candidate "$candidate"
+```
+
+The first command prints the immutable candidate revision. The second reloads it, evaluates both nominal and shifted synthetic trials, and prints the evidence path under `runs/teaching/`.

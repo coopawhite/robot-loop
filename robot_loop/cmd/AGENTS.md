@@ -56,3 +56,5 @@ Alastair starts every command that moves the real arm, at the arm, with the e-st
 - Every command opens with a docstring of at most two lines plus one usage line. Secrets come from the environment, an optional `.env`, then fnox.
 - `run_robot` is the only command that talks to the real arm. Only Alastair's Claude runs it against `192.168.1.10`, and Alastair starts `--auto` himself.
 - A new or changed command updates its row here and the root's "Running the loops".
+
+`teach train --task sorting|reach [--episodes N] [--base REVISION]` prints the immutable candidate revision. `teach evaluate --task sorting|reach --candidate REVISION` evaluates it against its parent, or an empty table for the first generation. Both commands accept `--policies DIR`. Evaluation accepts `--runs DIR` for the evidence root.
