@@ -9,6 +9,7 @@ from pathlib import Path
 import cv2
 import numpy as np
 import pytest
+import scene
 from scene import Brick, render
 
 from robot_loop.adapters import block_file
@@ -138,6 +139,12 @@ def test_two_bricks_side_by_side_come_back_split_right_or_not_at_all(bricks):
     assert len(blocks) in (0, 2)
     for brick in bricks if blocks else []:
         assert_matches(nearest(blocks, brick.x, brick.y), brick)
+
+
+def test_a_brick_whose_colour_sits_in_both_bands_comes_back_as_one_kind(monkeypatch):
+    monkeypatch.setitem(scene.COLOURS_HSV, "khaki", ((18, 110, 160), (30, 6, 100)))
+    blocks = seen([khaki(-189.5, 514)])
+    assert [b.kind for b in blocks] == ["khaki_tall_2x4"]
 
 
 def test_four_scattered_bricks_are_each_found_once():
