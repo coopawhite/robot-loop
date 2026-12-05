@@ -1,5 +1,6 @@
-import atexit
+import logging
 import sys
+import threading
 import time
 import types
 from pathlib import Path
@@ -8,12 +9,20 @@ import boto3
 import pytest
 from botocore.config import Config
 
-from robot_loop.adapters.alloy import Alloy, _limit_s3, _upload, alloy_bundle
+from robot_loop.adapters.alloy import (
+    TIMEOUT,
+    Alloy,
+    _limit_s3,
+    alloy_bundle,
+    upload_bundle,
+)
 from robot_loop.adapters.local import Folder, upload
-from robot_loop.application.publish import Fanout, publish_or_keep
-from robot_loop.cmd import wiring
+from robot_loop.application.publish import Fanout, Later, publish_or_keep
+from robot_loop.cmd import run_robot, wiring
 from robot_loop.domain.bundle import Telemetry
 from robot_loop.domain.model import Block, Correction, Episode, Target
+
+pytestmark = pytest.mark.filterwarnings("ignore::pytest.PytestUnhandledThreadExceptionWarning")
 
 MANIFEST = "raw/fake/2026-12-05/abc/manifest.json"
 FILES = {
@@ -76,12 +85,12 @@ def test_upload_uses_the_data_host(monkeypatch, configured, host):
     else:
         monkeypatch.setenv("ALLOY_DATA_URL", configured)
 
-    _upload({"metadata.json": b"{}", "episode.mcap": b"mcap"}, "abc")
+    upload_bundle({"metadata.json": b"{}", "episode.mcap": b"mcap"}, "abc")
 
     assert seen["base_url"] == host
     assert seen["path"] == "robot-loop/abc"
     assert seen["overwrite"] is False
-    assert seen["timeout"] == 10
+    assert seen["timeout"] == TIMEOUT
 
 
 class _Page(list):
@@ -122,12 +131,12 @@ def test_a_repeated_upload_sends_only_what_is_missing(monkeypatch, names, resent
     monkeypatch.setitem(sys.modules, "alloy.storage", storage)
     monkeypatch.delenv("ALLOY_DATA_URL", raising=False)
 
-    _upload({"metadata.json": b"{}", "episode.mcap": b"mcap"}, "abc")
+    upload_bundle({"metadata.json": b"{}", "episode.mcap": b"mcap"}, "abc")
 
     assert [(name, body) for name, body, _ in sent] == [(n, b"mcap") for n in resent]
     for *_, kwargs in sent:
         assert kwargs["path"] == "robot-loop/abc"
-        assert kwargs["timeout"] == 10
+        assert kwargs["timeout"] == TIMEOUT
 
 
 def test_a_conflict_with_nothing_stored_is_raised(monkeypatch):
@@ -147,11 +156,12 @@ def test_a_conflict_with_nothing_stored_is_raised(monkeypatch):
     monkeypatch.setitem(sys.modules, "alloy.storage", storage)
 
     with pytest.raises(storage.AlloyStorageConflictError):
-        _upload({"metadata.json": b"{}", "episode.mcap": b"mcap"}, "abc")
+        upload_bundle({"metadata.json": b"{}", "episode.mcap": b"mcap"}, "abc")
 
 
-def test_the_sdks_s3_clients_time_out_in_ten_seconds_and_try_twice(monkeypatch):
+def test_the_sdks_s3_clients_time_out_and_try_twice(monkeypatch):
     monkeypatch.setattr(boto3, "DEFAULT_SESSION", None)
+    _limit_s3.cache_clear()
     _limit_s3()
     client = boto3.client(
         "s3",
@@ -161,9 +171,10 @@ def test_the_sdks_s3_clients_time_out_in_ten_seconds_and_try_twice(monkeypatch):
         config=Config(signature_version="s3v4"),
     )
     config = client.meta.config
-    assert (config.connect_timeout, config.read_timeout) == (10, 10)
+    assert (config.connect_timeout, config.read_timeout) == (TIMEOUT, TIMEOUT)
     assert config.retries["total_max_attempts"] == 2
     monkeypatch.setattr(boto3, "DEFAULT_SESSION", None)
+    _limit_s3.cache_clear()
 
 
 def test_an_unfinished_attempt_is_dropped_when_the_next_one_starts():
@@ -208,11 +219,11 @@ def test_a_failed_later_sink_is_logged_and_never_raised(caplog):
 def test_the_first_sink_failing_is_raised_and_the_rest_are_skipped():
     seen = []
 
-    class Later:
+    class Spy:
         def put(self, key, body, content_type):
             seen.append(key)
 
-    fanout = Fanout((_Boom(), Later()))
+    fanout = Fanout((_Boom(), Spy()))
     with pytest.raises(RuntimeError, match="alloy down"):
         fanout.put(MANIFEST, b"{}", "application/json")
     assert seen == []
@@ -256,25 +267,74 @@ def test_the_fallback_message_names_the_sink_that_failed(tmp_path, remote, name)
     assert name in said[0]
 
 
-def test_the_arm_does_not_wait_for_a_slow_alloy(tmp_path, monkeypatch):
-    got = []
+def test_a_full_queue_drops_the_newest_episode_and_logs_its_id(caplog):
+    gate = threading.Event()
+    done = []
 
-    class Slow:
-        def put(self, key, body, content_type):
-            time.sleep(1)
-            got.append(key)
+    def slow(files, episode_id):
+        gate.wait(5)
+        done.append(episode_id)
+
+    later = Later(slow, size=1)
+    later({}, "e1")
+    time.sleep(0.3)
+    later({}, "e2")
+    later({}, "e3")
+    assert "Dropped episode e3" in caplog.text
+    gate.set()
+    later.close(5)
+    assert done == ["e1", "e2"]
+
+
+@pytest.mark.parametrize("crash", [Exception("down"), SystemExit()])
+def test_close_logs_the_episodes_still_unsent(caplog, crash):
+    gate = threading.Event()
+
+    def stuck(files, episode_id):
+        gate.wait(5)
+        raise crash
+
+    later = Later(stuck, size=4)
+    later({}, "e1")
+    time.sleep(0.3)
+    later({}, "e2")
+    with caplog.at_level(logging.WARNING):
+        later.close(0.2)
+    gate.set()
+    assert "e1, e2" in caplog.text
+
+
+def test_main_drains_alloy_before_it_returns(tmp_path, monkeypatch):
+    sent = []
+    closed = []
+
+    class Body:
+        def close(self):
+            closed.append(list(sent))
+
+    def slow_upload(files, episode_id):
+        time.sleep(0.3)
+        sent.append((episode_id, sorted(files)))
+
+    def attempts(body, policy, targets, n, explore_mm, source, rng, keep, remote, local_sink, batch_id):
+        for episode_id in ("e1", "e2"):
+            publish_or_keep(Telemetry(_episode(episode_id), {"before-cam.jpg": b"jpg"}), remote, local_sink, print)
+        return []
 
     monkeypatch.setenv("ALLOY_API_KEY", "x")
-    monkeypatch.setattr(wiring, "r2", lambda: Folder(tmp_path))
+    monkeypatch.setattr(wiring, "r2", lambda: Folder(tmp_path / "r2"))
     monkeypatch.setattr(wiring, "load_env", lambda: None)
-    monkeypatch.setattr(atexit, "register", lambda *a: None)
-    monkeypatch.setattr("robot_loop.adapters.alloy.Alloy", Slow)
-    remote = wiring.remote(background=True)
+    monkeypatch.setattr(run_robot, "upload_bundle", slow_upload)
+    monkeypatch.setattr(run_robot, "RobotBody", lambda *a: Body())
+    monkeypatch.setattr(run_robot.calibration, "load", lambda p: types.SimpleNamespace(targets=(), stack=None, park=None))
+    monkeypatch.setattr(run_robot.local, "load_policy", lambda p: None)
+    monkeypatch.setattr(run_robot, "run", attempts)
+    monkeypatch.setattr(
+        sys, "argv", ["run_robot", "--policy", "p.json", "--suite", "test", "--out", str(tmp_path / "out")]
+    )
 
-    started = time.monotonic()
-    prefix = publish_or_keep(Telemetry(_episode("e1")), remote, Folder(tmp_path / "x"), lambda s: None)
-    assert time.monotonic() - started < 0.5
-    assert (tmp_path / prefix / "manifest.json").exists()
+    run_robot.main()
 
-    remote.sinks[1].close(timeout=10)
-    assert got
+    both = [("e1", ["episode.mcap", "metadata.json"]), ("e2", ["episode.mcap", "metadata.json"])]
+    assert sent == both
+    assert closed == [both]

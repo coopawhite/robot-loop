@@ -16,7 +16,8 @@ def main():
     root = Path(ap.parse_args().root)
     sent, failed = upload(root, wiring.remote())
     print(f"uploaded {sent} bundles from {root}, {failed} failed")
+    return 1 if failed else 0
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())

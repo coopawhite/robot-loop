@@ -5,6 +5,7 @@ Alloy accepts an MCAP and a JSON sidecar whose name contains "metadata". Picture
 
 import os
 import tempfile
+from functools import cache
 from pathlib import Path
 
 TIMEOUT = 10
@@ -30,7 +31,7 @@ class Alloy:
 
     def __init__(self, upload=None):
         self._files: dict[str, bytes] = {}
-        self._upload = upload or _upload
+        self._upload = upload or upload_bundle
 
     def put(self, key: str, body: bytes, content_type: str) -> None:
         group = "/".join(key.split("/")[:4]) + "/"
@@ -47,7 +48,7 @@ class Alloy:
             self._upload(bundle, key.split("/")[3])
 
 
-def _upload(files: dict[str, bytes], episode_id: str) -> None:
+def upload_bundle(files: dict[str, bytes], episode_id: str) -> None:
     from alloy import storage
 
     _limit_s3()
@@ -99,6 +100,7 @@ def _stored(storage, path: str, base_url: str) -> set[str]:
             return found
 
 
+@cache
 def _limit_s3() -> None:
     """Gives the SDK's S3 clients the same timeout and at most two attempts."""
     import boto3

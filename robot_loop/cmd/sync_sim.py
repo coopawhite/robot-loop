@@ -22,7 +22,8 @@ def main():
     sent, failed = upload(unpacked / "telemetry", wiring.remote())
     kept = keep_rows(unpacked, Path(a.runs))
     print(f"uploaded {sent} bundles from run {a.run_id}, {failed} failed; rows in {', '.join(map(str, kept))}")
+    return 1 if failed else 0
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())
