@@ -97,6 +97,7 @@ class MuJoCoBody:
         self.camera_error = (0.0, 0.0)
         self.land_bias_mm = (0.0, 0.0)
         self.land_sigma_mm = (0.0, 0.0)
+        self.pick_offset: dict[str, tuple[float, float]] = {}
         self.vision = None
         self.light = 1000.0
         self.camera_shift = (0.0, 0.0, 0.0)
@@ -130,12 +131,15 @@ class MuJoCoBody:
         """Every brick the cameras see. With no vision, that is the true pose plus the hidden error."""
         if self.vision is not None:
             frames = self.cell.pictures()
-            return self.vision(
-                [
-                    np.ascontiguousarray(frames[name][..., ::-1])
-                    for name in ("cam_a", "cam_b")
-                ]
-            )
+            return [
+                self._with_pick(b)
+                for b in self.vision(
+                    [
+                        np.ascontiguousarray(frames[name][..., ::-1])
+                        for name in ("cam_a", "cam_b")
+                    ]
+                )
+            ]
         held = self.held.name if self.held else None
         bricks = {n: self.truth_of(n) for n in self.on_table if n != held}
         ex, ey = self.camera_error
@@ -143,8 +147,8 @@ class MuJoCoBody:
         return [
             replace(
                 b,
-                x=round(b.x + ex + self._nudge(sx), 2),
-                y=round(b.y + ey + self._nudge(sy), 2),
+                x=round(b.x + ex + self._nudge(sx) - self._pick(b.kind)[0], 2),
+                y=round(b.y + ey + self._nudge(sy) - self._pick(b.kind)[1], 2),
             )
             for n, b in bricks.items()
             if not any(
@@ -262,6 +266,15 @@ class MuJoCoBody:
         self.camera_shift = tuple(rng.uniform(-10, 10) for _ in range(3))
         self.camera_turn = tuple(rng.uniform(-1, 1) for _ in range(3))
         self._apply_scene()
+
+    def _pick(self, kind: str) -> tuple[float, float]:
+        return self.pick_offset.get(kind, (0.0, 0.0))
+
+    def _with_pick(self, brick: Block) -> Block:
+        ox, oy = self._pick(brick.kind)
+        if ox == 0.0 and oy == 0.0:
+            return brick
+        return replace(brick, x=round(brick.x - ox, 2), y=round(brick.y - oy, 2))
 
     def _sigma(self) -> tuple[float, float]:
         noise = self.noise_mm

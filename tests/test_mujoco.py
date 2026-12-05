@@ -262,3 +262,19 @@ def test_a_dimmer_light_changes_what_the_cameras_see():
     body._apply_scene()
     assert float(body.cell.pictures()["cam_a"].mean()) < bright / 2
     assert body.look() == []
+
+
+def test_the_real_khaki_offset_is_what_a_real_pick_cancels():
+    body = MuJoCoBody(speed=5)
+    body.place("khaki_tall_2x4_1", -80.0, 400.0, SHEET_Z + 1.0, 0.0)
+    body.settle(5)
+    body.camera_error = (0.0, 0.0)
+    body.noise_mm = (0.0, 0.0)
+    body.pick_offset = {"khaki_tall_2x4": (-3.8, -7.9)}
+    seen = body.look()[0]
+    truth = body.truth_of("khaki_tall_2x4_1")
+    assert (seen.x, seen.y) == (round(truth.x + 3.8, 2), round(truth.y + 7.9, 2))
+    assert (round(seen.x - 3.8, 2), round(seen.y - 7.9, 2)) == (
+        round(truth.x, 2),
+        round(truth.y, 2),
+    )

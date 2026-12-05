@@ -13,11 +13,23 @@ The camera column says whether the arm looked at a picture. `numeric` adds the m
 | 06:54 | MuJoCo, same layouts | v16 | same as the v0 row | same | no | same | 1/110 |
 | 07:01 | Antioch [798e2a08](https://console.antioch.com/scenarios/798e2a085586484da78332b1862db995?org_id=org_HnzN6KJUhcYpReO2) | v16 | anywhere on the sheet | numeric, seed 7 (−0.17, 1.05) mm | no | Isaac seat | 28/30 |
 | 07:18 | MuJoCo, one yellow brick | none | on the sheet, arm at the park pose | rendered | yes: light 1100 finds it within 5 mm, light 200 loses it | not a tower | — |
+| — | MuJoCo, 20 seeds × 10 cycles, no pick offset | v0 | free spots | numeric, real camera | no | none | 151/200 |
+| — | same layouts | v16 | free spots | same | no | none | 144/200 |
+| — | same layouts | v12 | free spots | same | no | none | 33/200 |
+| — | same layouts | v15 | free spots | same | no | none | 1/200 |
+| 07:30 | MuJoCo, 5 cycles, khaki offset on | v0 | fixed free spots | numeric, no noise | no | none | 0/5, level 0 missed |
+| 07:30 | same layouts | v12 | fixed free spots | same | no | none | 0/5, levels 5/5, 5/5, 0/5 |
+| 07:30 | same layouts | v15 | fixed free spots | same | no | none | 0/5, level 0 placed, level 1 missed |
+| 07:30 | same layouts | v16 | fixed free spots | same | no | none | 0/5, level 0 missed |
 
-The jittered Antioch batch placed 30/30, 29/30, 29/29, 28/29 and missed twice with `not_seated`. On the local cell both policies place about 63 of 111 level-0 bricks and then rest on the studs. v16's −1.05 mm shift does not beat v0 there, so it stays as it is.
+The jittered Antioch batch placed 30/30, 29/30, 29/29, 28/29 and missed twice with `not_seated`. On the local cell both policies place about 63 of 111 level-0 bricks and then rest on the studs when the 6.5 mm landing spread is on. v16's −1.05 mm shift does not beat v0 there, so it stays as it is.
 
-The anywhere batch placed 30/30, 29/30, 29/29, 28/29 and missed twice with `not_seated`, the same level counts as the jittered batch. Isaac still seats inside the studs, without the local cell's 6.5 mm landing scatter.
+The anywhere batch placed 30/30, 29/30, 29/29, 28/29 and missed twice with `not_seated`, the same level counts as the jittered batch. Isaac still seats inside the studs, without that spread. The stack run no longer adds the spread.
 
-`look` now reads the camera pictures when a stack run calls `see`. The marker sheet is in the frame and the bricks are painted into the vision bands. Those bands hold both colours while the dome is between 900 and 1300, so a cycle draws its light there. A dome at 200 drops the brick out of the picture.
+`look` reads the camera pictures when a stack run calls `see`. The marker sheet is in the frame and the bricks are painted into the vision bands. Those bands hold both colours while the dome is between 900 and 1300.
 
-Next: a short rendered stack on the local cell, bricks in a new place each cycle, then the same load on Antioch once that session is free.
+A 200-cycle sweep with no pick offset ranks the policies the other way from the real arm: v0 76%, v16 72%, v13 19%, v12 16%, v15 0%. v16's interval sits on top of v0's. The real arm's best version is v12. v16 did run on the arm on 5 December and placed 3 of 17 stack steps, 10 of them a controller timeout rather than a miss.
+
+With the khaki offset on, and the landing spread off, v12 places both khaki levels and v0 and v16 place none. v15 places the first khaki and misses the second. Nobody builds a tower. On these five layouts v12's first yellow is `not_seated` every time: within 10 mm of the aim, resting on the studs.
+
+Next: seat that yellow on these same five layouts. A −1.05 mm place on v16 cannot help a run that never picks the first brick.

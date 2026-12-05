@@ -74,13 +74,13 @@ def _sight(body: MuJoCoBody, seed: int):
     """The batch's random stream, with the real arm's camera and its look noise on the body."""
     import random
 
-    from robot_loop.adapters.isaac.body import landing_scatter, real_camera
+    from robot_loop.adapters.isaac.body import pick_offset, real_camera
 
     body.see()
     body.rng = random.Random(seed + 1)
     rng = random.Random(seed)
     body.camera_error, body.noise_mm = real_camera(rng)
-    body.land_bias_mm, body.land_sigma_mm = landing_scatter()
+    body.pick_offset = pick_offset()
     return rng
 
 
