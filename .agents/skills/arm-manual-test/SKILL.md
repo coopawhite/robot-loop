@@ -20,7 +20,7 @@ Every command here is one line, runs from `~/robot-loop` in PowerShell, and work
    - Both webcams are on their poles and see the whole marker sheet. Camera A is device 1 and camera B is device 2.
    - Nothing is on the sheet but the bricks for this run.
 3. Open `calibration/robot.json` and check it has a `stack` spot, four `targets` (the free spots) and a `park` pose. Tell Alastair where each one is in robot WORLD x and y. If any is missing, stop and follow `docs/workstreams/arm.md`.
-4. Use `policies/v0.json`. Run v0 until real attempts train the next version. Never load a policy trained in the sim on the real arm. A version trained only on real attempts replaces it when the learning owner names it on the stack issue.
+4. Use `policies/v0.json`. Run v0 until real attempts train the next version. Alastair, as the operator, chose to run sim-trained policies on the real arm too, so load one when he names it. A version trained only on real attempts replaces it when the learning owner names it on the stack issue.
 5. Check the cameras without touching the arm. Run `uv run python -m robot_loop.cmd.look --cameras 1,2`. It must list each brick on the sheet by kind, `khaki_tall_2x4` or `yellow_2x4`, with a sensible position. If it lists none, or lists other kinds, stop: the perception code on this laptop can't see the stack bricks yet.
 6. Write down the start time in UTC with `uv run python -c "import datetime; print(datetime.datetime.now(datetime.UTC).isoformat(timespec='minutes'))"`. The report after the run needs it.
 

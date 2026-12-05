@@ -2,7 +2,7 @@
 
 Every Antioch run of `rl_train` and `rl_stack_eval`, one row per run. Times are UTC on 5 December 2026. `sim/AGENTS.md` gives the commands.
 
-These policies are sim results and never run on the real arm. With `camera=servo` (the default), the fast episodes and `rl_stack_eval` give the cameras an error of 8 to 12 mm along the starter kit servo's marker-to-cup bias, and the policies learn to cancel it. `camera=look` instead uses about 1.3 mm standard deviation without that marker bias. The real arm runs version 0 and the table policies it learns from its own attempts.
+These policies are sim results, and by Alastair's choice as the operator the real arm runs them too, through `arm_forever`. With `camera=servo` (the default), the fast episodes and `rl_stack_eval` give the cameras an error of 8 to 12 mm along the starter kit servo's marker-to-cup bias, and the policies learn to cancel it. `camera=look` instead uses about 1.3 mm standard deviation without that marker bias. The real arm runs version 0, the table policies it learns from its own attempts, and the newest table and network policies from the sim in turn.
 
 ## Training runs
 

@@ -16,7 +16,7 @@ Every command here is one line, runs from `~/robot-loop` in PowerShell, and work
 1. Run the `arm-update` skill.
 2. Ask Alastair to confirm the same checks as in `arm-manual-test`, and check that `calibration/robot.json` has a `park` pose.
 3. Ask him to stand each of the four bricks upright on its own free spot, with the stack spot empty and the arm clear. Run `uv run python -m robot_loop.cmd.look --cameras 1,2` and check that it sees two `khaki_tall_2x4` and two `yellow_2x4`.
-4. Use `policies/v0.json`. Run v0 until real attempts train the next version. Never load a policy trained in the sim on the real arm. Choose the suite:
+4. Use `policies/v0.json`. Run v0 until real attempts train the next version. Alastair, as the operator, chose to run sim-trained policies on the real arm too, so load one when he names it. Choose the suite:
    - `learn` explores small random corrections, which is what training needs. Stack steps above the bottom level never explore.
    - `test` explores nothing, which measures a version.
 
@@ -45,14 +45,14 @@ Forever mode needs no reset by hand and asks nothing, not even to start. Before 
 Do the "Before the run" steps, except that the bricks may stand anywhere on the sheet. Then give Alastair one of these:
 
 - One batch: `.venv\Scripts\python.exe -m robot_loop.cmd.run_robot --policy policies/v0.json --suite learn --n 5 --task stack --forever --address 192.168.1.10 --calibration calibration/robot.json --cameras 0,1`
-- With restarts and the newest code: `.venv\Scripts\python.exe -m robot_loop.cmd.arm_forever --suite learn --runs 5 --cameras 0,1`. Each restart rebases onto `origin/main` (keeping the current code on a conflict) and runs 5 stack runs, and `runs/robot/forever.log` names the commit and policy of each. Without `--policy` it takes the newest table policy in `policies/`.
+- With restarts and the newest code: `.venv\Scripts\python.exe -m robot_loop.cmd.arm_forever --suite learn --runs 5 --cameras 0,1`. Each restart rebases onto `origin/main` (keeping the current code on a conflict) and runs 5 stack runs, and `runs/robot/forever.log` names the commit, the policy and its kind for each. Without `--policy` it takes the newest table policy and the newest network policy in `policies/` in turn, one per restart. A network policy needs PyTorch in `.venv`; without it the log shows a warning and the restart runs the table policy. `--policy` pins one policy.
 
 The new moves to watch for: the cup picks bricks from the tower (tops up to 230.4 mm, as an unstack run does) and sets them on the plate at random places and angles, never further than Y 540.
 
 ## While it runs
 
 - To stop it at the end of the current cycle, create the stop file with `uv run python -c "open('runs/robot/STOP', 'w').close()"`. You may do this yourself whenever Alastair asks or something looks wrong, because it never moves the arm. The run finishes the stack run and the unstack run it is in, then ends. To stop at once, Alastair presses the e-stop.
-- Every few minutes, run `uv run python -m robot_loop.cmd.report --from local --root runs/robot/telemetry --since START`, with the start time in place of START, and tell him the stack runs so far and the steps placed.
+- Every few minutes, run `.venv\Scripts\python.exe -m robot_loop.cmd.report --from rows --root runs/robot --source robot --since START`, with the start time in place of START, and tell him the stack runs so far, the stack rate and the steps placed per policy version, table or network.
 
 ## After the run
 
@@ -61,7 +61,7 @@ The arm laptop has no R2 keys, so its attempts stay in `runs/robot/telemetry` un
 1. `python -c "import pathlib; pathlib.Path('runs/robot/STOP').unlink(missing_ok=True)"`
 2. `python -m zipfile -c telemetry.zip runs\robot\telemetry`
 3. Send `telemetry.zip` to Paul, on a USB stick or attached to a comment on the stack issue.
-4. Until Paul has uploaded it, `python -m robot_loop.cmd.report --from local --root runs/robot/telemetry --since START` reads the results. Read him the `robot` rows: the stack rate per policy version and the steps placed at each level.
+4. Until Paul has uploaded it, `python -m robot_loop.cmd.report --from rows --root runs/robot --source robot --since START` reads the results. Read him the `robot` rows: the stack rate per policy version and the steps placed at each level.
 5. Comment on the stack issue with these: the policy file, the suite, the cycles, the stack rate, the main failure causes, and that `telemetry.zip` is with Paul.
 
 ## Training the next real version

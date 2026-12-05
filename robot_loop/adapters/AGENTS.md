@@ -11,7 +11,7 @@ One module or folder per outside thing. Each adapter provides a port from `robot
 | `r2.py` | The `robot-loop` bucket in R2 | `TelemetrySink`, and a store for `bundles.py` |
 | `alloy.py` | Alloy Storage, one recording per attempt or session, beside a `metadata.json` of mission filters. Pictures reach Alloy inside the mcap. Calls time out after 10 s with at most 2 attempts, and a half-finished upload gets only its missing `episode.mcap` | `TelemetrySink` |
 | `kit.py` | Alastair's kit folders on disk: run logs, capture sessions with their video, robot read-outs and #37 step folders | none; `import_kit` calls it |
-| `local.py` | A folder laid out like the bucket, JSON-lines rows, policy files and saved bundles | `TelemetrySink`, and a store for `bundles.py` |
+| `local.py` | A folder laid out like the bucket, JSON-lines rows, policy files and saved bundles. `RowReader` reads a run's dated rows files, such as `runs/robot/2026-12-05.jsonl`, with no labels or reviews | `TelemetrySink`, `EpisodeReader`, and a store for `bundles.py` |
 | `bundles.py` | Attempts and labels read back from raw bundles | `EpisodeReader` |
 | `basin.py` | The Iceberg tables through Basin SQL | `EpisodeReader` |
 | `antioch.py` | Running `lrmate_batch` on a session and reading its results, and downloading a batch run's archive and unpacking its bundles and rows | none; `sync_sim` and `triage` call it |
@@ -52,4 +52,4 @@ One module or folder per outside thing. Each adapter provides a port from `robot
 
 ## Network policies
 
-A network policy lives in `policies/` as `v<N>.pt` beside a `v<N>.json` that names it under `network`. `local.load_policy(path)` returns a `NetPolicy` for such a file, which answers `correction(block)` and `place(kind, level)` like `Policy`. `local.latest_policy` gives only table policies, so the table learner never loads a network, and `cmd/train` numbers each new table policy past every version in the folder. To run a network on any body, pass its JSON path to `load_policy`.
+A network policy lives in `policies/` as `v<N>.pt` beside a `v<N>.json` that names it under `network`. `local.load_policy(path)` returns a `NetPolicy` for such a file, which answers `correction(block)` and `place(kind, level)` like `Policy`. `local.latest_policy` gives only table policies, so the table learner never loads a network, and `local.latest_network` gives the newest network policy, and `cmd/train` numbers each new table policy past every version in the folder. To run a network on any body, pass its JSON path to `load_policy`.
