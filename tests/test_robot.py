@@ -1,6 +1,7 @@
 import json
 import math
 import random
+import re
 import socket
 import subprocess
 import sys
@@ -814,3 +815,12 @@ def test_the_robot_body_checks_the_limits_on_the_flange_it_sends(controller, tmp
 def test_the_calibration_gives_the_grip_press_or_the_default(extra, press):
     d = json.loads((ROOT / "calibration/fake.json").read_text())
     assert calibration.from_dict({**d, **extra}).grip_press == press
+
+
+def test_each_look_and_snapshot_prints_its_camera_and_vision_times(controller, scene_png, tmp_path, capsys):
+    body = RobotBody(controller, CAL, [Camera(scene_png), Camera(scene_png)], tmp_path, vision=sees_one_cube)
+    body.look()
+    body.snapshot()
+    lines = capsys.readouterr().err.splitlines()
+    assert any(re.fullmatch(r"look: cam_a \d+\.\d\d s, cam_b \d+\.\d\d s, vision \d+\.\d\d s, total \d+\.\d\d s", ln) for ln in lines)
+    assert any(re.fullmatch(r"snapshot: cam_a \d+\.\d\d s, cam_b \d+\.\d\d s, total \d+\.\d\d s", ln) for ln in lines)

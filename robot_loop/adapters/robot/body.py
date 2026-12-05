@@ -132,6 +132,7 @@ def set_format(cap, source: str) -> float:
         int(cap.get(cv2.CAP_PROP_FRAME_HEIGHT)),
         cap.get(cv2.CAP_PROP_FPS),
     )
+    print(f"camera {source}: {granted[0]} at {granted[1]}x{granted[2]} and {granted[3]:g} fps", file=sys.stderr)
     if granted[:3] != FORMAT[:3] or granted[3] < fps - 0.5:
         print(
             f"Warning: camera {source} runs {granted[0]!r} at {granted[1]}x{granted[2]} and {granted[3]:g} fps,"
@@ -167,6 +168,10 @@ def lock_settings(cap, source: str, name: str | None) -> None:
             f"Warning: camera {source} ignored the {', '.join(refused)} setting.",
             file=sys.stderr,
         )
+
+
+def timings(took: list[float]) -> str:
+    return ", ".join(f"{name} {t:.2f} s" for name, t in zip(CAMERA_NAMES, took))
 
 
 def to_jpeg(frame: np.ndarray, width: int = SNAPSHOT_WIDTH) -> bytes:
@@ -207,13 +212,24 @@ class RobotBody:
         for c in self.cameras:
             c.close()
 
-    def frames(self, after: float | None = None) -> list[np.ndarray | None]:
-        return [c.read(after) for c in self.cameras]
+    def frames(self, after: float | None = None) -> tuple[list[np.ndarray | None], list[float]]:
+        """Each camera's frame, and how long each read took in seconds."""
+        frames, took = [], []
+        for c in self.cameras:
+            started = time.monotonic()
+            frames.append(c.read(after))
+            took.append(time.monotonic() - started)
+        return frames, took
 
     def look(self) -> list[Block]:
-        return self.vision(
-            self.frames(None if self.arrived is None else self.arrived + SETTLE_S)
-        )
+        started = time.monotonic()
+        frames, took = self.frames(None if self.arrived is None else self.arrived + SETTLE_S)
+        fetched = time.monotonic()
+        try:
+            return self.vision(frames)
+        finally:
+            done = time.monotonic()
+            print(f"look: {timings(took)}, vision {done - fetched:.2f} s, total {done - started:.2f} s", file=sys.stderr)
 
     def move(self, x, y, height, cup, angle) -> str:
         """Sends the flange where the cup tip lands on x and y."""
@@ -252,16 +268,19 @@ class RobotBody:
 
     def snapshot(self) -> str:
         """Saves one 640 px JPEG per camera and returns the first one's path."""
+        started = time.monotonic()
         self.picture_dir.mkdir(parents=True, exist_ok=True)
         stamp = datetime.now().strftime("%Y%m%dT%H%M%S%f")
         saved = {}
-        for name, frame in zip(CAMERA_NAMES, self.frames()):
+        frames, took = self.frames()
+        for name, frame in zip(CAMERA_NAMES, frames):
             if frame is None:
                 continue
             path = self.picture_dir / f"{stamp}-{name}.jpg"
             path.write_bytes(to_jpeg(frame))
             saved[name] = path
         self.shots.append(saved)
+        print(f"snapshot: {timings(took)}, total {time.monotonic() - started:.2f} s", file=sys.stderr)
         return str(next(iter(saved.values()), ""))
 
     def camera_setups(self):
