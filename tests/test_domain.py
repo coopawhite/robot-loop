@@ -316,3 +316,11 @@ def test_the_cup_lets_a_brick_go_1_mm_above_the_studs_it_lands_on(surface, let_g
     brick = Block("yellow", "yellow_2x4", 0, 280, 0.0, 38.4)
     moves = plan(brick, Target(-200, 440, surface=surface), 38.4, Correction(), Correction(press=2.0), 50, 240)
     assert next(m[2] for m in moves if m[3] == CUP_LET_GO) == pytest.approx(let_go)
+
+
+@pytest.mark.parametrize(("seen", "target"), [(-38.5, 0.0), (-38.5, 90.0), (89.0, -89.0), (170.0, 10.0), (0.0, 0.0)])
+def test_the_held_brick_turns_from_its_seen_angle_to_the_target_angle(seen, target):
+    brick = Block("yellow", "yellow_2x4", 0, 280, seen, 38.4)
+    moves = plan(brick, Target(-200, 440, target), 38.4, Correction(), Correction(), 50, 240)
+    a, ta = moves[2][4], next(m[4] for m in moves if m[3] == CUP_LET_GO)
+    assert (seen + ta - a - target) % 180.0 == pytest.approx(0.0, abs=1e-9) or (seen + ta - a - target) % 180.0 == pytest.approx(180.0)
