@@ -12,6 +12,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 
 from robot_loop.adapters import antioch, block_file, github, local, openai_llm
+from robot_loop.cmd import suite as suite_cmd
 from robot_loop.cmd import wiring
 from robot_loop.cmd.sync_sim import sync_all
 from robot_loop.domain import judge, moves, stack, suite, triage
@@ -107,6 +108,11 @@ def ab(a, log: dict, top: dict, candidate: Path, version: int) -> None:
     head = f"Proposed by `{log['model']}` through `robot_loop.cmd.triage`, from failures since {log['since']}."
     ab_text = f"A/B on `lrmate_batch`, task stack, seed {a.seed}, {a.attempts} stack runs a side, explore 0:\n\n{table}"
     body = f"{head}\n\n{triage.hypothesis_text(top)}\n\n{ab_text}"
+    verdict = "no gain beyond the noise"
+    if win and a.gate:
+        log["suite"] = win = suite_cmd.gate(Path(log["base_policy"]), candidate, a.antioch_session)
+        body += "\n\nIt " + ("passes" if win else "fails") + " the regression suite gate in `docs/suite.md`."
+        verdict = "it won the A/B but fails the regression suite gate"
     if win:
         final = triage.free_version(version, github.main_versions("policies"))
         text = candidate.read_text()
@@ -123,11 +129,11 @@ def ab(a, log: dict, top: dict, candidate: Path, version: int) -> None:
         )
         print(f"opened {log['pr']}")
     else:
-        log["comment"] = github.comment(104, f"**Triage A/B: no gain beyond the noise.**\n\n{body}")
+        log["comment"] = github.comment(104, f"**Triage A/B: {verdict}.**\n\n{body}")
         print(f"commented on #104: {log['comment']}")
 
 
-def main():
+def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--from", dest="kind", choices=wiring.READERS, default="basin")
     ap.add_argument("--root", default="outputs/telemetry", help="folder for --from local")
@@ -141,7 +147,8 @@ def main():
     ap.add_argument("--antioch-session", help="a warm session to run the A/B on; without it, stop after the proposal")
     ap.add_argument("--seed", type=int, default=7)
     ap.add_argument("--attempts", type=int, default=10, choices=range(1, 11), metavar="1-10")
-    a = ap.parse_args()
+    ap.add_argument("--gate", action="store_true", help="open the pull request only when the winner passes the suite")
+    a = ap.parse_args(argv)
     if a.seed in suite.REGRESSION_SEEDS:
         ap.error(f"seed {a.seed} is in the regression bank, which triage never runs on; pick one of {suite.TRAINING_SEEDS}")
     stamp = datetime.now(UTC).strftime("%Y-%m-%dT%H%M%SZ")

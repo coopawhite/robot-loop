@@ -168,6 +168,12 @@ OPENAI_API_KEY=$(security find-generic-password -s robot-loop-openai -w) uv run 
 uv run python -m robot_loop.cmd.triage --proposal runs/triage/TIME.json --antioch-session SESSION_ID
 ```
 
+`triage_loop` runs that loop after every finished run. Each minute it looks for the team's finished `lrmate_batch` and `rl_stack_eval` runs and the real arm's new bundles, publishes the training-bank runs, and runs one round: the diagnosis, the A/B on a session it starts for itself and releases on exit, the regression suite gate, then a draft pull request or a comment on #104. Runs that triage and the suite launch (`origin` set) and regression-bank seeds start no round, and runs that finish during a round join the next. Start it once, on one machine, and stop it with Ctrl-C:
+
+```bash
+OPENAI_API_KEY=$(security find-generic-password -s robot-loop-openai -w) fnox exec -- uv run python -m robot_loop.cmd.triage_loop
+```
+
 ### Training
 
 Anyone may run it. It reads the attempts' bundles from R2, so the batches must have synced first. `robot.episodes` carries the stack columns only once #17's stream rebuild has run, so stack training reads `--from r2`.
