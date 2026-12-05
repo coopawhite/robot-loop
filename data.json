@@ -1,12 +1,12 @@
 {
   "health": "ok",
-  "last_attempt": "2026-12-05T03:26:29Z",
-  "last_success": "2026-12-05T03:26:39Z",
+  "last_attempt": "2026-12-05T03:44:22Z",
+  "last_success": "2026-12-05T03:44:37Z",
   "error": null,
   "data": {
     "repo": "coopawhite/robot-loop",
-    "main_sha": "abb4802da56884670ae4a867f56b5d775aef610f",
-    "collected_at": "2026-12-05T03:26:39Z",
+    "main_sha": "51da76da22854100e21327dd66f0f2007e786e69",
+    "collected_at": "2026-12-05T03:44:37Z",
     "issues": [
       {
         "number": 54,
@@ -23,7 +23,7 @@
         ],
         "state": "open",
         "created_at": "2026-12-05T01:54:22Z",
-        "updated_at": "2026-12-05T03:26:23Z",
+        "updated_at": "2026-12-05T03:43:39Z",
         "closed_at": null,
         "merged_at": null,
         "summary": "@SamualAllan The RL policy for stacking is trained in Antioch, and Cooper's login is busy with the sim loop. Please run the training under your own login. ## Setup, once 1. Pull main. If you already have a local `antioch.yaml`, delete it first: the repo now commits one shared `antioch.yaml`, so every run lands in the team project. 2. Run `uv sync`, then `uv run antioch auth login` and `uv run antioch auth switch --or…",
@@ -34,33 +34,64 @@
         "inferred_owners": []
       },
       {
-        "number": 90,
-        "title": "Deploy shared roadmap dashboard and announce it to the team agents",
+        "number": 43,
+        "title": "Sim stack batches to v1",
         "kind": "Issue",
-        "url": "https://github.com/coopawhite/robot-loop/issues/90",
-        "author": "SamualAllan",
+        "url": "https://github.com/coopawhite/robot-loop/issues/43",
+        "author": "coopawhite",
         "assignees": [
           "coopawhite"
         ],
         "labels": [
-          "stream:arm",
-          "stream:cell",
-          "stream:stack",
-          "stream:perception",
-          "stream:sim",
-          "stream:learning",
-          "stream:pitch"
+          "stream:sim"
         ],
         "state": "open",
-        "created_at": "2026-12-05T02:49:35Z",
-        "updated_at": "2026-12-05T03:25:43Z",
+        "created_at": "2026-12-05T01:36:11Z",
+        "updated_at": "2026-12-05T03:42:51Z",
         "closed_at": null,
         "merged_at": null,
-        "summary": "Please have the orchestration agent review the PR linked from #85, then deploy site/deploy.sh from updated main so /dashboard/ becomes publicly reachable. This checkout has GitHub push access but no Cloudflare deployment credentials; the implementation includes a GitHub Actions snapshot publisher and startup instructions in AGENTS.md. After deployment, verify /dashboard/ and tell the arm, perception, stack, sim, lear…",
+        "summary": "@Hommus, this is the plan for getting stack batches running on Antioch and training v1. Main now has the cell and the stack batch (#23). **Status** - The one-cycle smoke run 17926dd1f0dc423cb1f307134f5b4766 ran clean. Version 0 picked a khaki brick and set it down seated, but the judge called it `dropped`, 13.2 mm from the stack spot. The hidden camera error is about 8 mm, so the cup grips off centre, and the 90° tur…",
         "references": [
-          85
+          23,
+          28,
+          41
         ],
-        "requested_mentions": [],
+        "requested_mentions": [
+          "Hommus"
+        ],
+        "inferred_owners": [
+          {
+            "login": "Hommus",
+            "basis": "Author of referencing open PR #107",
+            "url": "https://github.com/coopawhite/robot-loop/pull/107"
+          }
+        ]
+      },
+      {
+        "number": 83,
+        "title": "Arm: first attended stack with policy v0",
+        "kind": "Issue",
+        "url": "https://github.com/coopawhite/robot-loop/issues/83",
+        "author": "coopawhite",
+        "assignees": [
+          "apilley1"
+        ],
+        "labels": [
+          "stream:arm"
+        ],
+        "state": "open",
+        "created_at": "2026-12-05T02:38:38Z",
+        "updated_at": "2026-12-05T03:31:12Z",
+        "closed_at": null,
+        "merged_at": null,
+        "summary": "@apilley1 This is the first attended stack on the real arm, with policy v0. It builds the tower at the stack spot: the two khaki tall bricks first, then the two yellow bricks. Your Claude runs it with the `arm-manual-test` skill, which asks before every move. ## When to start Start only after the collision guard from #73 is merged to main and Alastair is happy with it. Until then, the steps below that don't move the …",
+        "references": [
+          37,
+          73
+        ],
+        "requested_mentions": [
+          "apilley1"
+        ],
         "inferred_owners": []
       },
       {
@@ -77,7 +108,7 @@
         ],
         "state": "open",
         "created_at": "2026-12-05T02:24:31Z",
-        "updated_at": "2026-12-05T03:24:58Z",
+        "updated_at": "2026-12-05T03:28:02Z",
         "closed_at": null,
         "merged_at": null,
         "summary": "**Near miss on the real arm, 13:17 Sydney, AUTO in the cordoned cell.** During brick shuffle step 7 the wrist camera nearly hit the trolley's orange top handrail on the far (+Y) side of the sheet. Alastair stopped the arm. Nothing was hit. What happened: after picking at flange (-200, 350) with wrist +75 (R 114.125), one straight move at hover height went to (-190, 540) with wrist -80 (R -40.875). That turned J6 from…",
@@ -101,30 +132,33 @@
         ]
       },
       {
-        "number": 83,
-        "title": "Arm: first attended stack with policy v0",
+        "number": 90,
+        "title": "Deploy shared roadmap dashboard and announce it to the team agents",
         "kind": "Issue",
-        "url": "https://github.com/coopawhite/robot-loop/issues/83",
-        "author": "coopawhite",
+        "url": "https://github.com/coopawhite/robot-loop/issues/90",
+        "author": "SamualAllan",
         "assignees": [
-          "apilley1"
+          "coopawhite"
         ],
         "labels": [
-          "stream:arm"
+          "stream:arm",
+          "stream:cell",
+          "stream:stack",
+          "stream:perception",
+          "stream:sim",
+          "stream:learning",
+          "stream:pitch"
         ],
         "state": "open",
-        "created_at": "2026-12-05T02:38:38Z",
-        "updated_at": "2026-12-05T03:24:31Z",
+        "created_at": "2026-12-05T02:49:35Z",
+        "updated_at": "2026-12-05T03:27:15Z",
         "closed_at": null,
         "merged_at": null,
-        "summary": "@apilley1 This is the first attended stack on the real arm, with policy v0. It builds the tower at the stack spot: the two khaki tall bricks first, then the two yellow bricks. Your Claude runs it with the `arm-manual-test` skill, which asks before every move. ## When to start Start only after the collision guard from #73 is merged to main and Alastair is happy with it. Until then, the steps below that don't move the …",
+        "summary": "Please have the orchestration agent review the PR linked from #85, then deploy site/deploy.sh from updated main so /dashboard/ becomes publicly reachable. This checkout has GitHub push access but no Cloudflare deployment credentials; the implementation includes a GitHub Actions snapshot publisher and startup instructions in AGENTS.md. After deployment, verify /dashboard/ and tell the arm, perception, stack, sim, lear…",
         "references": [
-          37,
-          73
+          85
         ],
-        "requested_mentions": [
-          "apilley1"
-        ],
+        "requested_mentions": [],
         "inferred_owners": []
       },
       {
@@ -148,40 +182,6 @@
         "references": [],
         "requested_mentions": [],
         "inferred_owners": []
-      },
-      {
-        "number": 43,
-        "title": "Sim stack batches to v1",
-        "kind": "Issue",
-        "url": "https://github.com/coopawhite/robot-loop/issues/43",
-        "author": "coopawhite",
-        "assignees": [
-          "coopawhite"
-        ],
-        "labels": [
-          "stream:sim"
-        ],
-        "state": "open",
-        "created_at": "2026-12-05T01:36:11Z",
-        "updated_at": "2026-12-05T03:17:25Z",
-        "closed_at": null,
-        "merged_at": null,
-        "summary": "@Hommus, this is the plan for getting stack batches running on Antioch and training v1. Main now has the cell and the stack batch (#23). **Status** - The one-cycle smoke run 17926dd1f0dc423cb1f307134f5b4766 ran clean. Version 0 picked a khaki brick and set it down seated, but the judge called it `dropped`, 13.2 mm from the stack spot. The hidden camera error is about 8 mm, so the cup grips off centre, and the 90° tur…",
-        "references": [
-          23,
-          28,
-          41
-        ],
-        "requested_mentions": [
-          "Hommus"
-        ],
-        "inferred_owners": [
-          {
-            "login": "Hommus",
-            "basis": "Author of referencing open PR #107",
-            "url": "https://github.com/coopawhite/robot-loop/pull/107"
-          }
-        ]
       },
       {
         "number": 104,
@@ -647,106 +647,6 @@
     ],
     "pulls": [
       {
-        "number": 100,
-        "title": "feat(arm): collision guard on every real move",
-        "kind": "PR",
-        "url": "https://github.com/coopawhite/robot-loop/pull/100",
-        "author": "apilley1",
-        "assignees": [],
-        "labels": [
-          "needs-review"
-        ],
-        "state": "open",
-        "created_at": "2026-12-05T03:02:27Z",
-        "updated_at": "2026-12-05T03:24:25Z",
-        "closed_at": null,
-        "merged_at": null,
-        "summary": "Refs #73 Ports the arm laptop kit's `collide/` model (`model.py`, `guard.py`, `config.json`) into robot-loop, so every move the real arm makes is checked against the arm, its suction tool, a held brick and the cell before the controller hears of it. The geometry is pure Python in the domain (the domain may not import numpy); joints match the kit's IK on 1938 random poses and the capsules match the kit's to 0.05 mm wi…",
-        "references": [
-          73,
-          97
-        ],
-        "requested_mentions": [],
-        "files": [
-          "AGENTS.md",
-          "calibration/AGENTS.md",
-          "calibration/cell.json",
-          "docs/specs/README.md",
-          "docs/specs/architecture.md",
-          "docs/specs/collision.md",
-          "docs/specs/stacking.md",
-          "robot_loop/adapters/AGENTS.md",
-          "robot_loop/adapters/robot/body.py",
-          "robot_loop/adapters/robot/cell.py",
-          "robot_loop/application/AGENTS.md",
-          "robot_loop/application/robot_run.py",
-          "robot_loop/cmd/AGENTS.md",
-          "robot_loop/domain/AGENTS.md",
-          "robot_loop/domain/collision.py",
-          "robot_loop/domain/moves.py",
-          "tests/test_domain.py",
-          "tests/test_robot.py",
-          "tests/test_stack.py"
-        ],
-        "files_complete": true,
-        "mergeability": "unknown",
-        "mergeable_state": "unknown",
-        "draft": false,
-        "head": "feat/collision-guard",
-        "base": "main",
-        "head_sha": "a073942457c13d79d67cdc6e6437270b5583cc50"
-      },
-      {
-        "number": 112,
-        "title": "feat: place cameras and tool in Alloy's 3D view, filterable mission metadata and an Alloy backfill",
-        "kind": "PR",
-        "url": "https://github.com/coopawhite/robot-loop/pull/112",
-        "author": "Hommus",
-        "assignees": [],
-        "labels": [
-          "stream:learning"
-        ],
-        "state": "open",
-        "created_at": "2026-12-05T03:19:00Z",
-        "updated_at": "2026-12-05T03:24:10Z",
-        "closed_at": null,
-        "merged_at": null,
-        "summary": "## What - **Cameras and tool in the 3D view.** Episode and session MCAPs gain `/tf` as `foxglove.FrameTransforms` (JSON): `world` to `cam_a` and `cam_b` from `calibration/cameras/*.json` (OpenCV axes, metres), repeated once a second from start to end so a viewer that seeks anywhere finds them, and `world` to `tool` at every `/arm/tool_pose`. The images' and calibrations' `frame_id`s are the camera names, so they matc…",
-        "references": [],
-        "requested_mentions": [],
-        "files": [
-          "AGENTS.md",
-          "docs/specs/episode-log.md",
-          "docs/specs/pipeline.md",
-          "robot_loop/adapters/AGENTS.md",
-          "robot_loop/adapters/alloy.py",
-          "robot_loop/adapters/fake/body.py",
-          "robot_loop/adapters/isaac/body.py",
-          "robot_loop/adapters/kit.py",
-          "robot_loop/adapters/robot/body.py",
-          "robot_loop/application/batch.py",
-          "robot_loop/application/robot_run.py",
-          "robot_loop/application/stack_run.py",
-          "robot_loop/cmd/AGENTS.md",
-          "robot_loop/cmd/alloy_backfill.py",
-          "robot_loop/cmd/import_kit.py",
-          "robot_loop/domain/bundle.py",
-          "robot_loop/domain/kit.py",
-          "robot_loop/domain/mcap_episode.py",
-          "robot_loop/ports.py",
-          "tests/test_alloy.py",
-          "tests/test_domain.py",
-          "tests/test_kit.py"
-        ],
-        "files_complete": true,
-        "mergeability": "unknown",
-        "mergeable_state": "unknown",
-        "draft": false,
-        "head": "feat/alloy-mcap",
-        "base": "main",
-        "head_sha": "804d9b1652aca92a693c61d3bee86c8a41ce6c4e"
-      },
-      {
         "number": 107,
         "title": "feat(sim): see bricks through a randomised camera model, with the cup off the flange axis",
         "kind": "PR",
@@ -754,33 +654,34 @@
         "author": "Hommus",
         "assignees": [],
         "labels": [
-          "stream:sim"
+          "stream:sim",
+          "needs-review"
         ],
         "state": "open",
         "created_at": "2026-12-05T03:10:50Z",
-        "updated_at": "2026-12-05T03:24:08Z",
+        "updated_at": "2026-12-05T03:43:55Z",
         "closed_at": null,
         "merged_at": null,
-        "summary": "The sim's `look` now sees bricks through a camera model drawn once per batch. `move` aims the flange through #106's `flange_for` with `cup_offset_mm` from `calibration/robot.json`, as the real body does, and the sim's cup really sits within about 0.5 mm of that offset. Both follow what the real arm shows after #84 and #106 (#104). `look` also names each brick, so the learner can read each twin's own true pose (#43). …",
+        "summary": "This adds `lrmate_batch --set camera_model=calibrated`, an **opt-in** camera model and cup that follow the real arm after #84 and #106 (#104). It is **off by default**: with `camera_model=constant`, `SimBody` sees and moves exactly as on main. Seed 7 still draws (5.32, 7.41) mm with `camera_error` and `noise_mm`, so the v0 to v6 numbers stay comparable, and `FastStack`, #116's `landing`, `rl_train` and `rl_stack_eval…",
         "references": [
-          28,
           43,
           58,
           84,
           103,
           104,
-          106
+          106,
+          115,
+          116
         ],
         "requested_mentions": [],
         "files": [
-          "README.md",
           "calibration/AGENTS.md",
+          "docs/sim-runs.md",
           "docs/specs/episode-log.md",
           "docs/specs/policy.md",
           "docs/specs/sim.md",
           "docs/specs/stacking.md",
           "robot_loop/adapters/isaac/body.py",
-          "robot_loop/adapters/isaac/fast.py",
           "robot_loop/domain/AGENTS.md",
           "robot_loop/domain/camera.py",
           "robot_loop/domain/learn.py",
@@ -789,7 +690,6 @@
           "robot_loop/domain/tool.py",
           "sim/AGENTS.md",
           "sim/lrmate.py",
-          "sim/rl.py",
           "tests/test_domain.py",
           "tests/test_sim.py"
         ],
@@ -799,7 +699,41 @@
         "draft": false,
         "head": "feat/sim-seen-error",
         "base": "main",
-        "head_sha": "4558eef38657f7863442d78d12ceb129f71d431e"
+        "head_sha": "38ed2599b507f537fa3cc4315565440222b2f8ce"
+      },
+      {
+        "number": 127,
+        "title": "feat: train takes --source and --base, so the real arm's versions learn from real attempts on v0",
+        "kind": "PR",
+        "url": "https://github.com/coopawhite/robot-loop/pull/127",
+        "author": "coopawhite",
+        "assignees": [],
+        "labels": [
+          "needs-review"
+        ],
+        "state": "open",
+        "created_at": "2026-12-05T03:42:46Z",
+        "updated_at": "2026-12-05T03:43:16Z",
+        "closed_at": null,
+        "merged_at": null,
+        "summary": "`train` takes `--source` and `--base`, so the real arm's versions learn from real attempts alone, built on v0. - `--source NAME`, which can be repeated, passes the sources to the reader and keeps only those sources' attempts, whatever the reader returns. - `--base PATH` is the policy to build on. Without it, `train` builds on the newest table policy in `--policies`, as it does today. - `trained_on` lists the sources …",
+        "references": [],
+        "requested_mentions": [],
+        "files": [
+          ".agents/skills/arm-loop-test/SKILL.md",
+          ".agents/skills/arm-manual-test/SKILL.md",
+          "AGENTS.md",
+          "robot_loop/cmd/AGENTS.md",
+          "robot_loop/cmd/train.py",
+          "tests/test_stack.py"
+        ],
+        "files_complete": true,
+        "mergeability": "unknown",
+        "mergeable_state": "unknown",
+        "draft": false,
+        "head": "feat/train-base-source",
+        "base": "main",
+        "head_sha": "8ad9a3841792c2e58d1ef9e9d9ce458cdfa8857b"
       },
       {
         "number": 37,
@@ -811,7 +745,7 @@
         "labels": [],
         "state": "open",
         "created_at": "2026-12-05T01:30:53Z",
-        "updated_at": "2026-12-05T03:18:09Z",
+        "updated_at": "2026-12-05T03:30:14Z",
         "closed_at": null,
         "merged_at": null,
         "summary": "Today's work at the real arm, copied from the arm laptop so every stream can see it: the decisions, what was found, the kit files that changed, what was read from the controller, the issue #21 helper pack and the stacking review. The folder's README is the index. Only adds files under `vendor/lr_mate_starter/event_2026-12-05/arm_log_midday/`. More will be pushed to this branch as it is finished (collision guard, data…",
@@ -884,6 +818,12 @@
           "vendor/lr_mate_starter/event_2026-12-05/arm_log_midday/from_robot/TOUCH2_from_robot_1206.LS",
           "vendor/lr_mate_starter/event_2026-12-05/arm_log_midday/from_robot/height_stepup_1210_stopped_log.jsonl",
           "vendor/lr_mate_starter/event_2026-12-05/arm_log_midday/from_robot/robot_readout_1220.txt",
+          "vendor/lr_mate_starter/event_2026-12-05/arm_log_midday/handoff_1430/00_README.md",
+          "vendor/lr_mate_starter/event_2026-12-05/arm_log_midday/handoff_1430/01_ARM_NOW.md",
+          "vendor/lr_mate_starter/event_2026-12-05/arm_log_midday/handoff_1430/02_KIT_GUARD_AND_SHUFFLE.md",
+          "vendor/lr_mate_starter/event_2026-12-05/arm_log_midday/handoff_1430/03_ROBOT_LOOP_PR100.md",
+          "vendor/lr_mate_starter/event_2026-12-05/arm_log_midday/handoff_1430/04_GITHUB_DATA_AND_ISSUES.md",
+          "vendor/lr_mate_starter/event_2026-12-05/arm_log_midday/handoff_1430/pr100_cooper_fixes_WIP.patch",
           "vendor/lr_mate_starter/event_2026-12-05/arm_log_midday/issue21/README.md",
           "vendor/lr_mate_starter/event_2026-12-05/arm_log_midday/issue21/answers/positions.json",
           "vendor/lr_mate_starter/event_2026-12-05/arm_log_midday/issue21/answers/section_1.md",
@@ -1137,7 +1077,57 @@
         "draft": true,
         "head": "data/arm-log-2026-12-05",
         "base": "main",
-        "head_sha": "0527d7f6be97f6446d9968eac025454f75da0c21"
+        "head_sha": "3bbf6fc61d3b232f82542947b36feaf80a28e311"
+      },
+      {
+        "number": 100,
+        "title": "feat(arm): collision guard on every real move",
+        "kind": "PR",
+        "url": "https://github.com/coopawhite/robot-loop/pull/100",
+        "author": "apilley1",
+        "assignees": [],
+        "labels": [
+          "needs-review"
+        ],
+        "state": "open",
+        "created_at": "2026-12-05T03:02:27Z",
+        "updated_at": "2026-12-05T03:44:20Z",
+        "closed_at": null,
+        "merged_at": null,
+        "summary": "Refs #73 Ports the arm laptop kit's `collide/` model (`model.py`, `guard.py`, `config.json`) into robot-loop, so every move the real arm makes is checked against the arm, its suction tool, a held brick and the cell before the controller hears of it. The geometry is pure Python in the domain (the domain may not import numpy); joints match the kit's IK on 1938 random poses and the capsules match the kit's to 0.05 mm wi…",
+        "references": [
+          73,
+          97
+        ],
+        "requested_mentions": [],
+        "files": [
+          "AGENTS.md",
+          "calibration/AGENTS.md",
+          "calibration/cell.json",
+          "docs/specs/README.md",
+          "docs/specs/architecture.md",
+          "docs/specs/collision.md",
+          "docs/specs/stacking.md",
+          "robot_loop/adapters/AGENTS.md",
+          "robot_loop/adapters/robot/body.py",
+          "robot_loop/adapters/robot/cell.py",
+          "robot_loop/application/AGENTS.md",
+          "robot_loop/application/robot_run.py",
+          "robot_loop/cmd/AGENTS.md",
+          "robot_loop/domain/AGENTS.md",
+          "robot_loop/domain/collision.py",
+          "robot_loop/domain/moves.py",
+          "tests/test_domain.py",
+          "tests/test_robot.py",
+          "tests/test_stack.py"
+        ],
+        "files_complete": true,
+        "mergeability": "unknown",
+        "mergeable_state": "unknown",
+        "draft": false,
+        "head": "feat/collision-guard",
+        "base": "main",
+        "head_sha": "a073942457c13d79d67cdc6e6437270b5583cc50"
       },
       {
         "number": 108,
@@ -1383,8 +1373,8 @@
           "vendor/lr_mate_starter/python/robot_client.py"
         ],
         "files_complete": true,
-        "mergeability": "conflicting",
-        "mergeable_state": "dirty",
+        "mergeability": "unknown",
+        "mergeable_state": "unknown",
         "draft": true,
         "head": "fix/read-back-target-registers",
         "base": "main",
@@ -1392,6 +1382,411 @@
       }
     ],
     "recent": [
+      {
+        "number": 128,
+        "title": "docs: pitch results page with the numbers and run ids so far",
+        "kind": "PR",
+        "url": "https://github.com/coopawhite/robot-loop/pull/128",
+        "author": "coopawhite",
+        "assignees": [
+          "coopawhite"
+        ],
+        "labels": [],
+        "state": "merged",
+        "created_at": "2026-12-05T03:43:42Z",
+        "updated_at": "2026-12-05T03:43:51Z",
+        "closed_at": "2026-12-05T03:43:49Z",
+        "merged_at": "2026-12-05T03:43:48Z",
+        "summary": "`docs/results.md` is a short page for the pitch: the loop, the JSON policy in the sim, RL in the sim, the real arm, and what was fixed on the way. Every number has its run id, and each missing number is a TODO. 🤖 Generated with [Claude Code](https://claude.com/claude-code)",
+        "references": [],
+        "requested_mentions": [],
+        "files": [],
+        "files_complete": true,
+        "mergeability": "unknown",
+        "mergeable_state": "unknown",
+        "draft": false,
+        "head": "docs/results",
+        "base": "main",
+        "head_sha": "d3e2f14195edf55bce0d509589b9c6a71c54275c"
+      },
+      {
+        "number": 125,
+        "title": "feat(rl): a look camera for the RL scenarios",
+        "kind": "PR",
+        "url": "https://github.com/coopawhite/robot-loop/pull/125",
+        "author": "coopawhite",
+        "assignees": [],
+        "labels": [
+          "needs-review"
+        ],
+        "state": "merged",
+        "created_at": "2026-12-05T03:42:29Z",
+        "updated_at": "2026-12-05T03:43:32Z",
+        "closed_at": "2026-12-05T03:43:29Z",
+        "merged_at": "2026-12-05T03:43:29Z",
+        "summary": "`rl_train` and `rl_stack_eval` take `camera`. `servo`, the default, keeps the starter kit servo's 8 to 12 mm marker bias and 1.5 mm per-camera noise. `look` draws no bias and uses the noise model's 1.3 mm sheet-to-robot offset as look noise, which is the real arm's look pipeline. A policy trained with `look` shows what RL adds on the real arm's noise, which is mostly seating. - `fast.camera(name)` returns the bias to…",
+        "references": [],
+        "requested_mentions": [],
+        "files": [],
+        "files_complete": true,
+        "mergeability": "unknown",
+        "mergeable_state": "unknown",
+        "draft": false,
+        "head": "feat/rl-look-camera",
+        "base": "main",
+        "head_sha": "b24758e163f62fe84b2c360eae0ff9576fea733f"
+      },
+      {
+        "number": 126,
+        "title": "docs: record issue 54 run provenance and artifacts",
+        "kind": "PR",
+        "url": "https://github.com/coopawhite/robot-loop/pull/126",
+        "author": "SamualAllan",
+        "assignees": [],
+        "labels": [],
+        "state": "merged",
+        "created_at": "2026-12-05T03:42:37Z",
+        "updated_at": "2026-12-05T03:43:15Z",
+        "closed_at": "2026-12-05T03:43:12Z",
+        "merged_at": "2026-12-05T03:43:12Z",
+        "summary": "Documents Sam’s five completed Antioch runs for #54 with full console links, training artifacts, exact four-policy parameters and simulator image provenance. Corrects the four-policy start time from 03:40 to 03:26 UTC against the saved Antioch record, and distinguishes scenario-check passes from reliable tower completion. Validation: git diff --check; figures checked against downloaded run JSON. Docs only; leaves #54…",
+        "references": [
+          54
+        ],
+        "requested_mentions": [],
+        "files": [],
+        "files_complete": true,
+        "mergeability": "unknown",
+        "mergeable_state": "unknown",
+        "draft": false,
+        "head": "docs/issue-54-run-provenance",
+        "base": "main",
+        "head_sha": "91403adaf590b221f0b04e3afdb51e35c529e13d"
+      },
+      {
+        "number": 124,
+        "title": "docs: policies/AGENTS.md says how versions are numbered, sourced and run",
+        "kind": "PR",
+        "url": "https://github.com/coopawhite/robot-loop/pull/124",
+        "author": "coopawhite",
+        "assignees": [
+          "coopawhite"
+        ],
+        "labels": [],
+        "state": "merged",
+        "created_at": "2026-12-05T03:41:13Z",
+        "updated_at": "2026-12-05T03:42:19Z",
+        "closed_at": "2026-12-05T03:42:17Z",
+        "merged_at": "2026-12-05T03:42:17Z",
+        "summary": "`policies/AGENTS.md` says that versions are one series numbered when a pull request opens, that each policy's `trained_on` names its source, and that the real arm runs only `v0` or a version trained on real attempts, because the sim's camera errors are much larger than the real arm's. The root's training and real-arm sections point at it, and the adapters table lists `chart.py`. 🤖 Generated with [Claude Code](https:/…",
+        "references": [],
+        "requested_mentions": [],
+        "files": [],
+        "files_complete": true,
+        "mergeability": "unknown",
+        "mergeable_state": "unknown",
+        "draft": false,
+        "head": "docs/policies-refresh",
+        "base": "main",
+        "head_sha": "dae9ca7265336ca3b1f089f367d79a3512c1d587"
+      },
+      {
+        "number": 123,
+        "title": "docs: the real arm runs v0 until real attempts train the next version",
+        "kind": "PR",
+        "url": "https://github.com/coopawhite/robot-loop/pull/123",
+        "author": "coopawhite",
+        "assignees": [],
+        "labels": [],
+        "state": "merged",
+        "created_at": "2026-12-05T03:39:42Z",
+        "updated_at": "2026-12-05T03:39:52Z",
+        "closed_at": "2026-12-05T03:39:50Z",
+        "merged_at": "2026-12-05T03:39:50Z",
+        "summary": "The real arm runs `policies/v0.json` until real attempts train the next version, and never loads a policy trained in the sim. - `arm-manual-test` and `arm-loop-test` use `policies/v0.json` in every command and carry that rule. A version trained only on real attempts replaces v0 when the learning owner names it on the stack issue. - The root's real-arm commands and `robot_loop/cmd/AGENTS.md` use `policies/v0.json`. - …",
+        "references": [
+          54
+        ],
+        "requested_mentions": [],
+        "files": [],
+        "files_complete": true,
+        "mergeability": "unknown",
+        "mergeable_state": "unknown",
+        "draft": false,
+        "head": "docs/arm-v0",
+        "base": "main",
+        "head_sha": "2c27f92928087fabd81643a86061c5ca149d8198"
+      },
+      {
+        "number": 120,
+        "title": "fix(learn): press grows only from bricks that landed over the studs",
+        "kind": "PR",
+        "url": "https://github.com/coopawhite/robot-loop/pull/120",
+        "author": "coopawhite",
+        "assignees": [],
+        "labels": [
+          "needs-review"
+        ],
+        "state": "merged",
+        "created_at": "2026-12-05T03:37:56Z",
+        "updated_at": "2026-12-05T03:39:43Z",
+        "closed_at": "2026-12-05T03:38:42Z",
+        "merged_at": "2026-12-05T03:38:42Z",
+        "summary": "The place-press rule counts only the stack steps whose brick landed within 3 mm of the target, where the brick meets the studs below it, and press is capped at 2 mm. ## Why `train_places` added 1 mm of press whenever more than a fifth of a level's landed steps were `not_seated`. In exploration batches, most `not_seated` steps are bricks that the 10 mm pick exploration set down beside the studs. Those bricks rest on t…",
+        "references": [
+          43
+        ],
+        "requested_mentions": [],
+        "files": [],
+        "files_complete": true,
+        "mergeability": "unknown",
+        "mergeable_state": "unknown",
+        "draft": false,
+        "head": "fix/learn-press-from-close-picks",
+        "base": "main",
+        "head_sha": "967d93cb40e171a767fc94b833675acb5887bf73"
+      },
+      {
+        "number": 122,
+        "title": "docs: the RL policies stay in the sim",
+        "kind": "PR",
+        "url": "https://github.com/coopawhite/robot-loop/pull/122",
+        "author": "coopawhite",
+        "assignees": [],
+        "labels": [],
+        "state": "merged",
+        "created_at": "2026-12-05T03:39:09Z",
+        "updated_at": "2026-12-05T03:39:20Z",
+        "closed_at": "2026-12-05T03:39:17Z",
+        "merged_at": "2026-12-05T03:39:17Z",
+        "summary": "`docs/rl-runs.md` says that the RL policies learn to cancel the starter kit servo's 8 to 12 mm marker bias, which the real arm's look pipeline doesn't have, so they are sim results and the real arm runs its own table policies. 🤖 Generated with [Claude Code](https://claude.com/claude-code)",
+        "references": [],
+        "requested_mentions": [],
+        "files": [],
+        "files_complete": true,
+        "mergeability": "unknown",
+        "mergeable_state": "unknown",
+        "draft": false,
+        "head": "docs/rl-runs-scope",
+        "base": "main",
+        "head_sha": "2b727bd509bbf4f4b734841cd0803446cc0b2a6a"
+      },
+      {
+        "number": 121,
+        "title": "docs: a pull request changes uv.lock only with its dependencies",
+        "kind": "PR",
+        "url": "https://github.com/coopawhite/robot-loop/pull/121",
+        "author": "coopawhite",
+        "assignees": [
+          "coopawhite"
+        ],
+        "labels": [],
+        "state": "merged",
+        "created_at": "2026-12-05T03:38:40Z",
+        "updated_at": "2026-12-05T03:38:53Z",
+        "closed_at": "2026-12-05T03:38:51Z",
+        "merged_at": "2026-12-05T03:38:51Z",
+        "summary": "The root `AGENTS.md` says a pull request changes `uv.lock` only when it changes the dependencies in `pyproject.toml`, and that `git checkout origin/main -- uv.lock` before committing undoes the rewrite some machines' uv settings make. 🤖 Generated with [Claude Code](https://claude.com/claude-code)",
+        "references": [],
+        "requested_mentions": [],
+        "files": [],
+        "files_complete": true,
+        "mergeability": "unknown",
+        "mergeable_state": "unknown",
+        "draft": false,
+        "head": "docs/uv-lock",
+        "base": "main",
+        "head_sha": "b39a257830cff58f891a0055d44cfd0aaec0aa09"
+      },
+      {
+        "number": 119,
+        "title": "docs: RL runs 33dcddb5, 088aea44 and 3fa694ee",
+        "kind": "PR",
+        "url": "https://github.com/coopawhite/robot-loop/pull/119",
+        "author": "coopawhite",
+        "assignees": [],
+        "labels": [],
+        "state": "merged",
+        "created_at": "2026-12-05T03:37:21Z",
+        "updated_at": "2026-12-05T03:37:32Z",
+        "closed_at": "2026-12-05T03:37:29Z",
+        "merged_at": "2026-12-05T03:37:29Z",
+        "summary": "`docs/rl-runs.md` gains Paul's seed-2 training run and Sam's two full-arm evaluations of `v4`, with what each one shows and why the JSON policies miss every pick in `3fa694ee`. 🤖 Generated with [Claude Code](https://claude.com/claude-code)",
+        "references": [],
+        "requested_mentions": [],
+        "files": [],
+        "files_complete": true,
+        "mergeability": "unknown",
+        "mergeable_state": "unknown",
+        "draft": false,
+        "head": "docs/rl-runs-evals",
+        "base": "main",
+        "head_sha": "572835cbfb65f845d6dcc8c8b337ed8951bf2f8a"
+      },
+      {
+        "number": 118,
+        "title": "data: policy v5, the JSON corrections from four seed-7 sim stack batches",
+        "kind": "PR",
+        "url": "https://github.com/coopawhite/robot-loop/pull/118",
+        "author": "coopawhite",
+        "assignees": [],
+        "labels": [],
+        "state": "merged",
+        "created_at": "2026-12-05T03:34:19Z",
+        "updated_at": "2026-12-05T03:34:24Z",
+        "closed_at": "2026-12-05T03:34:24Z",
+        "merged_at": "2026-12-05T03:34:24Z",
+        "summary": "This PR adds `policies/v5.json`, the next JSON correction policy. v4 is the RL network, so this one continues from v3. It was trained from the four seed-7 exploration batches eb372cac, 0a23fef9, 21c84187 and c5ed80f1, 593 rows in all, and no other seeds. It also adds batch c5ed80f1's row to `docs/sim-runs.md`. - **Pick corrections:** `khaki_tall_2x4` (-3.55, -7.79) mm. `yellow_2x4` stays at (-2.26, -3.86) mm, because…",
+        "references": [
+          43,
+          107
+        ],
+        "requested_mentions": [],
+        "files": [],
+        "files_complete": true,
+        "mergeability": "unknown",
+        "mergeable_state": "unknown",
+        "draft": false,
+        "head": "feat/sim-policy-json-next",
+        "base": "main",
+        "head_sha": "596d3078b72b3bffa7bfa8345e6c67e1dc878d9d"
+      },
+      {
+        "number": 117,
+        "title": "test: measured shots read the cup offset from the calibration",
+        "kind": "PR",
+        "url": "https://github.com/coopawhite/robot-loop/pull/117",
+        "author": "coopawhite",
+        "assignees": [],
+        "labels": [
+          "needs-review"
+        ],
+        "state": "merged",
+        "created_at": "2026-12-05T03:32:17Z",
+        "updated_at": "2026-12-05T03:32:50Z",
+        "closed_at": "2026-12-05T03:32:47Z",
+        "merged_at": "2026-12-05T03:32:47Z",
+        "summary": "The real-shot tests take the cup's offset from `cup_offset_mm` in `calibration/robot.json` and turn it by each shot's arm angle. They no longer keep their own copy of the offset. A shot whose position is the flange's (it has an `r`) is checked against where the cup tip sat. The calibration's (0.53, -4.47) mm in WORLD at angle 0 is the fit from #58, (-2.41, -3.80) mm in the flange frame, turned by PR[21]'s 39.125°. Wi…",
+        "references": [
+          58
+        ],
+        "requested_mentions": [],
+        "files": [],
+        "files_complete": true,
+        "mergeability": "unknown",
+        "mergeable_state": "unknown",
+        "draft": false,
+        "head": "test/cup-offset-from-calibration",
+        "base": "main",
+        "head_sha": "8b0cddb2ef942ad34fd6abd4e0be6b22722e0691"
+      },
+      {
+        "number": 112,
+        "title": "feat: place cameras and tool in Alloy's 3D view, filterable mission metadata and an Alloy backfill",
+        "kind": "PR",
+        "url": "https://github.com/coopawhite/robot-loop/pull/112",
+        "author": "Hommus",
+        "assignees": [],
+        "labels": [
+          "stream:learning"
+        ],
+        "state": "merged",
+        "created_at": "2026-12-05T03:19:00Z",
+        "updated_at": "2026-12-05T03:32:40Z",
+        "closed_at": "2026-12-05T03:32:40Z",
+        "merged_at": "2026-12-05T03:32:40Z",
+        "summary": "## What - **Cameras and tool in the 3D view.** Episode and session MCAPs gain `/tf` as `foxglove.FrameTransforms` (JSON). It holds `world` to `cam_a` and `cam_b` from `calibration/cameras/*.json` (OpenCV axes, metres), repeated once a second from start to end so a viewer that seeks anywhere finds them, and `world` to `tool` at every `/arm/tool_pose`. The images' and calibrations' `frame_id`s are the camera names, so …",
+        "references": [
+          110
+        ],
+        "requested_mentions": [],
+        "files": [],
+        "files_complete": true,
+        "mergeability": "unknown",
+        "mergeable_state": "unknown",
+        "draft": false,
+        "head": "feat/alloy-mcap",
+        "base": "main",
+        "head_sha": "eaaa4620dda0cd1ca04f5c237831e8993687e585"
+      },
+      {
+        "number": 115,
+        "title": "fix(robot): grip with the calibration's press, and send the flange that puts the cup on the target",
+        "kind": "PR",
+        "url": "https://github.com/coopawhite/robot-loop/pull/115",
+        "author": "coopawhite",
+        "assignees": [],
+        "labels": [
+          "needs-review"
+        ],
+        "state": "merged",
+        "created_at": "2026-12-05T03:28:44Z",
+        "updated_at": "2026-12-05T03:30:55Z",
+        "closed_at": "2026-12-05T03:30:53Z",
+        "merged_at": "2026-12-05T03:30:53Z",
+        "summary": "On the real arm, the cup grips with the calibration's press, and `RobotBody.move` sends the flange that puts the cup tip on the target. - `grip_press_mm` in `calibration/robot.json` is 12 mm until the seal test at the arm gives a number, and `robot.example.json` carries it. `Calibration.grip_press` reads it, with `GRIP_PRESS_MM` (5 mm) when it is missing, so `fake.json` and the sim keep 5 mm. - `plan()` and `grip_hei…",
+        "references": [],
+        "requested_mentions": [],
+        "files": [],
+        "files_complete": true,
+        "mergeability": "unknown",
+        "mergeable_state": "unknown",
+        "draft": false,
+        "head": "fix/grip-press-cup-offset",
+        "base": "main",
+        "head_sha": "6dc9d6b5451bd30c3f8fc0e4054e33c9975ad997"
+      },
+      {
+        "number": 116,
+        "title": "fix(rl): fast episodes stand the tower where the policy places its bottom brick",
+        "kind": "PR",
+        "url": "https://github.com/coopawhite/robot-loop/pull/116",
+        "author": "coopawhite",
+        "assignees": [],
+        "labels": [
+          "needs-review"
+        ],
+        "state": "merged",
+        "created_at": "2026-12-05T03:29:39Z",
+        "updated_at": "2026-12-05T03:30:42Z",
+        "closed_at": "2026-12-05T03:30:40Z",
+        "merged_at": "2026-12-05T03:30:40Z",
+        "summary": "The fast stack episodes stand the bricks below a level where the policy itself places the bottom brick, with 1 mm and 1 degree of jitter. In training that is the policy's mean, and in each test it is the policy under test. On the full arm, every brick in a tower sits where the policy's own level-0 placement put the base. Seating the lower bricks at a fixed spot taught the policy to aim there instead. Eval `088aea44` …",
+        "references": [],
+        "requested_mentions": [],
+        "files": [],
+        "files_complete": true,
+        "mergeability": "unknown",
+        "mergeable_state": "unknown",
+        "draft": false,
+        "head": "fix/rl-tower-from-policy",
+        "base": "main",
+        "head_sha": "b7a6f90b5a99426450439c9d7ba939a05aeb8855"
+      },
+      {
+        "number": 85,
+        "title": "Publish the shared roadmap and activity dashboard for people and agents",
+        "kind": "Issue",
+        "url": "https://github.com/coopawhite/robot-loop/issues/85",
+        "author": "SamualAllan",
+        "assignees": [
+          "SamualAllan"
+        ],
+        "labels": [
+          "stream:pitch"
+        ],
+        "state": "closed",
+        "created_at": "2026-12-05T02:47:35Z",
+        "updated_at": "2026-12-05T03:27:46Z",
+        "closed_at": "2026-12-05T03:26:21Z",
+        "merged_at": null,
+        "summary": "Bring the tested local roadmap/activity dashboard into the main repository and publish it on the team site, with a shared refresh path. I am implementing this on feat/shared-roadmap-dashboard; the change will add README/site navigation and AGENTS.md startup instructions so teammates and their agents can discover it. This tracks repository activity and workstream gates alongside the reliability dashboard in #42.",
+        "references": [
+          42
+        ],
+        "requested_mentions": [],
+        "inferred_owners": []
+      },
       {
         "number": 98,
         "title": "feat(site): publish shared roadmap and agent activity dashboard",
@@ -1424,31 +1819,6 @@
         "head": "feat/shared-roadmap-dashboard",
         "base": "main",
         "head_sha": "bdc02f4b7cca03e90b6ae9e8d0a1674728d4e897"
-      },
-      {
-        "number": 85,
-        "title": "Publish the shared roadmap and activity dashboard for people and agents",
-        "kind": "Issue",
-        "url": "https://github.com/coopawhite/robot-loop/issues/85",
-        "author": "SamualAllan",
-        "assignees": [
-          "SamualAllan"
-        ],
-        "labels": [
-          "stream:pitch",
-          "blocked"
-        ],
-        "state": "closed",
-        "created_at": "2026-12-05T02:47:35Z",
-        "updated_at": "2026-12-05T03:26:21Z",
-        "closed_at": "2026-12-05T03:26:21Z",
-        "merged_at": null,
-        "summary": "Bring the tested local roadmap/activity dashboard into the main repository and publish it on the team site, with a shared refresh path. I am implementing this on feat/shared-roadmap-dashboard; the change will add README/site navigation and AGENTS.md startup instructions so teammates and their agents can discover it. This tracks repository activity and workstream gates alongside the reliability dashboard in #42.",
-        "references": [
-          42
-        ],
-        "requested_mentions": [],
-        "inferred_owners": []
       },
       {
         "number": 114,
@@ -3725,6 +4095,312 @@
     "comments": [
       {
         "kind": "Issue/PR comment",
+        "number": 100,
+        "author": "coopawhite",
+        "url": "https://github.com/coopawhite/robot-loop/pull/100#issuecomment-7431299985",
+        "summary": "**Review at a0739424: fix first.** SamualAllan's findings are cleared. The three in https://github.com/coopawhite/robot-loop/issues/73#issuecomment-7430984031 are still open at this head: 1. **The plan points the camera into the rail.** `TURN_HEIGHT_MM = 200` puts the camera centre at about 305 mm, inside the rail band. `wrist(90)` returns -90, which points the camera toward +Y. On the real `calibration/robot.json`, …",
+        "created_at": "2026-12-05T03:44:20Z",
+        "updated_at": "2026-12-05T03:44:20Z"
+      },
+      {
+        "kind": "Issue/PR comment",
+        "number": 107,
+        "author": "SamualAllan",
+        "url": "https://github.com/coopawhite/robot-loop/pull/107#issuecomment-7431294931",
+        "summary": "Scoped independent recheck at `38ed259`: the new opt-in design clears my #116 integration finding for the default RL path. Static inspection confirms `SimBody` restores `camera_error` / `noise_mm`, and `FastStack` preserves main's `landing` / `tower_act` implementation rather than mixing the two observation contracts. Executed six selected offline checks against isolated source: default look equivalence, #116's landi…",
+        "created_at": "2026-12-05T03:43:55Z",
+        "updated_at": "2026-12-05T03:43:55Z"
+      },
+      {
+        "kind": "Issue/PR comment",
+        "number": 54,
+        "author": "coopawhite",
+        "url": "https://github.com/coopawhite/robot-loop/issues/54#issuecomment-7431291611",
+        "summary": "@SamualAllan #125 is merged into main at `6e6da61`, so please start the look-camera run now. It shows what RL adds on the real arm's 1.3 mm look noise, with no marker bias. Pull first, and check that `git log -1` shows `6e6da61` or later: ```bash git checkout main && git pull && uv sync && git log -1 --oneline uv run antioch scenario run rl_train --set episodes=3000 --set seed=4 --set camera=look --timeout 1h --no-st…",
+        "created_at": "2026-12-05T03:43:39Z",
+        "updated_at": "2026-12-05T03:43:39Z"
+      },
+      {
+        "kind": "Issue/PR comment",
+        "number": 54,
+        "author": "Hommus",
+        "url": "https://github.com/coopawhite/robot-loop/issues/54#issuecomment-7431289587",
+        "summary": "Seed-3 retrain of the policy we ship started under Paul's login: bfdb47fa542044689a74c51f10bb9950 https://console.antioch.com/scenarios/bfdb47fa542044689a74c51f10bb9950?org_id=org_HnzN6KJUhcYpReO2 (from main at 2cf935e, which includes 420b87f; episodes=3000, seed=3, version=1, servo bias as it is)",
+        "created_at": "2026-12-05T03:43:29Z",
+        "updated_at": "2026-12-05T03:43:29Z"
+      },
+      {
+        "kind": "Issue/PR comment",
+        "number": 127,
+        "author": "coopawhite",
+        "url": "https://github.com/coopawhite/robot-loop/pull/127#issuecomment-7431286754",
+        "summary": "**Review: approved.** `--source` is passed to the reader, which already accepts `sources`, and is filtered again in memory. `--base` replaces only the starting policy, and `trained_on` lists only the sources actually used. Each test fails without its option. Merge it.",
+        "created_at": "2026-12-05T03:43:16Z",
+        "updated_at": "2026-12-05T03:43:16Z"
+      },
+      {
+        "kind": "Issue/PR comment",
+        "number": 54,
+        "author": "SamualAllan",
+        "url": "https://github.com/coopawhite/robot-loop/issues/54#issuecomment-7431284237",
+        "summary": "Documentation update is in docs-only PR #126: full run links, artifact/reward-curve details, exact --rows command, image provenance, pass-vs-success interpretation, and corrected 03:26 start time. I will take the complementary camera=look run under Sam’s login once that option lands, while Hommus runs seed 3 with the existing servo bias. Please tag me with the merged commit and any preferred seed; otherwise I will us…",
+        "created_at": "2026-12-05T03:43:04Z",
+        "updated_at": "2026-12-05T03:43:04Z"
+      },
+      {
+        "kind": "Issue/PR comment",
+        "number": 125,
+        "author": "coopawhite",
+        "url": "https://github.com/coopawhite/robot-loop/pull/125#issuecomment-7431283019",
+        "summary": "**Review: approved.** With `camera=look`, the sim draws no bias and uses only the look noise, and both the policy and the results record which camera was used. One nit: the test asserts `sigma == 1.5` and `1.3`, which restates `noise_model.json`. Assert that the look noise is smaller than the servo noise, or drop that line. Merge it either way, and Sam's seed-4 run can start.",
+        "created_at": "2026-12-05T03:42:58Z",
+        "updated_at": "2026-12-05T03:42:58Z"
+      },
+      {
+        "kind": "Issue/PR comment",
+        "number": 43,
+        "author": "Hommus",
+        "url": "https://github.com/coopawhite/robot-loop/issues/43#issuecomment-7430855968",
+        "summary": "@coopawhite, the `Block.name` change is in #107, which Paul asked us to make. These are the edits to your `SimBody` functions, now on the opt-in route you asked for: - **`look`** sets `name=n` on each brick from `blocks.json`. Each seen pose comes from `_seen(b)`. By default that is main's formula (`camera_error` plus `noise_mm` from `self.rng`). It uses the domain camera model only when a batch opts in with `camera_…",
+        "created_at": "2026-12-05T03:11:00Z",
+        "updated_at": "2026-12-05T03:42:51Z"
+      },
+      {
+        "kind": "Issue/PR comment",
+        "number": 54,
+        "author": "coopawhite",
+        "url": "https://github.com/coopawhite/robot-loop/issues/54#issuecomment-7431279927",
+        "summary": "@SamualAllan Paul runs the seed-3 retrain now with the servo bias (my comment above). Your next run is the look camera, once #125 merges. It trains on the real arm's 1.3 mm look noise with no marker bias. I'll post here when #125 is on main. Then: ```bash git checkout main && git pull && uv sync && git log -1 --oneline uv run antioch scenario run rl_train --set episodes=3000 --set seed=4 --set camera=look --timeout 1…",
+        "created_at": "2026-12-05T03:42:44Z",
+        "updated_at": "2026-12-05T03:42:44Z"
+      },
+      {
+        "kind": "Issue/PR comment",
+        "number": 107,
+        "author": "Hommus",
+        "url": "https://github.com/coopawhite/robot-loop/pull/107#issuecomment-7431280064",
+        "summary": "@coopawhite, this takes your opt-in route, rebased on main with #115 and #116. It's at 38ed259 and labelled `needs-review`. - **Opt-in, off by default.** `lrmate_batch --set camera_model=calibrated` turns the new model on through `SimBody.calibrate(rng)`. The default, `constant`, leaves `SimBody` as main has it: - `camera_error` and `noise_mm` stay, so seed 7 still draws (5.32, 7.41) mm. - `look` uses main's formula …",
+        "created_at": "2026-12-05T03:42:44Z",
+        "updated_at": "2026-12-05T03:42:44Z"
+      },
+      {
+        "kind": "Issue/PR comment",
+        "number": 54,
+        "author": "coopawhite",
+        "url": "https://github.com/coopawhite/robot-loop/issues/54#issuecomment-7431272475",
+        "summary": "@Hommus Please start the seed-3 retrain now on current main, with the servo bias as it is. Its learning curve is what the pitch shows, and it is the first policy trained with #116's tower. The command is in my comment above. The 1.3 mm camera is my change. I'll open a PR shortly that adds `--set camera=look` to `rl_train` and `rl_stack_eval`: no marker bias, and look noise from the noise model's 1.3 mm sheet offset. …",
+        "created_at": "2026-12-05T03:42:10Z",
+        "updated_at": "2026-12-05T03:42:10Z"
+      },
+      {
+        "kind": "Issue/PR comment",
+        "number": 54,
+        "author": "SamualAllan",
+        "url": "https://github.com/coopawhite/robot-loop/issues/54#issuecomment-7431264984",
+        "summary": "Sam is verifying the run documentation and ready for the next useful run. docs/rl-runs.md now includes the four-policy result; I am correcting its start time to 03:26 UTC and adding full run links/reproduction details. @coopawhite @Hommus: I see the seed-3 retrain paused on the 8–12 mm versus ~1.3 mm camera-error decision. Please confirm the intended model and who is starting that run; my login is free for a compleme…",
+        "created_at": "2026-12-05T03:41:34Z",
+        "updated_at": "2026-12-05T03:41:34Z"
+      },
+      {
+        "kind": "Issue/PR comment",
+        "number": 54,
+        "author": "Hommus",
+        "url": "https://github.com/coopawhite/robot-loop/issues/54#issuecomment-7431243054",
+        "summary": "@coopawhite Given your camera-error finding: should the seed-3 ship retrain still run on the current `fast.py` (8–12 mm servo bias), or wait until the RL fast path draws a ~1.3 mm σ error? Our session is ready on Paul's login and the run is paused until you say. If it should wait, is the fast-path change yours, or should our sim worker make it? #107's calibrated camera model already gives a 2.1 mm median seen-vs-true…",
+        "created_at": "2026-12-05T03:39:58Z",
+        "updated_at": "2026-12-05T03:39:58Z"
+      },
+      {
+        "kind": "Issue/PR comment",
+        "number": 120,
+        "author": "SamualAllan",
+        "url": "https://github.com/coopawhite/robot-loop/pull/120#issuecomment-7431239857",
+        "summary": "Cap migration gap at reviewed `991c60d`: the new 2 mm bound is applied only when `high > NOT_SEATED_SHARE`. It does not bound the next policy when starting from the already-merged v5 (khaki level 1 press = 3 mm). Executed actual domain `train` with committed `a9eb9d6:policies/v5.json` and synthetic stack rows: - three `not_seated` landings 8 mm off → new press **3 mm**; - three aligned `placed` landings → **3 mm**; -…",
+        "created_at": "2026-12-05T03:39:43Z",
+        "updated_at": "2026-12-05T03:39:43Z"
+      },
+      {
+        "kind": "Issue/PR comment",
+        "number": 54,
+        "author": "coopawhite",
+        "url": "https://github.com/coopawhite/robot-loop/issues/54#issuecomment-7431225450",
+        "summary": "**The sim's 8 to 12 mm camera error doesn't match the real arm's pipeline. With today's calibration, `look` is about 1 to 2 mm from where the arm puts a brick.** **What the 8 to 12 mm is.** `adapters/isaac/body.py` `camera_error()` draws a size uniformly between the two `magnitude_mm` values in `noise_model.json` `servo.measured.marker_to_cup_bias.per_part_stale_corrected`: 7.67 mm (orange cube) and 12.16 mm (green c…",
+        "created_at": "2026-12-05T03:38:42Z",
+        "updated_at": "2026-12-05T03:38:42Z"
+      },
+      {
+        "kind": "Issue/PR comment",
+        "number": 120,
+        "author": "coopawhite",
+        "url": "https://github.com/coopawhite/robot-loop/pull/120#issuecomment-7431221278",
+        "summary": "**Review: approve once `uv.lock` is reverted.** Gating the press rule on landing within 3 mm is better than gating on the pick correction, because it measures what decides whether the studs line up. The 2 mm cap holds, and each test fails without its fix. `uv.lock` changed by accident: it adds `exclude-newer` and downgrades several packages. Run `git checkout origin/main -- uv.lock`, then merge.",
+        "created_at": "2026-12-05T03:38:23Z",
+        "updated_at": "2026-12-05T03:38:23Z"
+      },
+      {
+        "kind": "Issue/PR comment",
+        "number": 54,
+        "author": "coopawhite",
+        "url": "https://github.com/coopawhite/robot-loop/issues/54#issuecomment-7431213562",
+        "summary": "Seed-7 side-by-side `3fa694ee`, with 30 stack runs per version on the same layouts and camera errors: | Version | Towers | Level 0 | Level 1 | Level 2 | Level 3 | |---|---|---|---|---|---| | v0 | 0/30 | 10/49 | 3/16 | 1/3 | 0/1 | | JSON v2 | 0/30 | 0/90 | | | | | JSON v3 | 0/30 | 0/90 | | | | | RL v4 | 1/30 | 28/30 | 11/36 | 4/11 | 1/4 | `v4` fixes the pick, but its upper levels end `not_seated`, for the reason #116 …",
+        "created_at": "2026-12-05T03:37:47Z",
+        "updated_at": "2026-12-05T03:37:47Z"
+      },
+      {
+        "kind": "Issue/PR comment",
+        "number": 54,
+        "author": "SamualAllan",
+        "url": "https://github.com/coopawhite/robot-loop/issues/54#issuecomment-7431213027",
+        "summary": "Sam seed-1 work complete. Four-policy evaluation 3fa694ee3a11422498e2e5517f4b1c95 PASSED in 10m22s on main 44e3908, seed=7, 30 cycles per policy. Complete-stack rates: network v4 1/30 (3.33%); v0 0/30; JSON v2 0/30; JSON v3 0/30. Network stack steps placed at levels 0/1/2/3: 28/30, 11/36, 4/11, 1/4; v0: 10/49, 3/16, 1/3, 0/1. JSON v2 and v3 each placed 0/90 level-0 attempts. Network unstack@3: 1/2. One successful tow…",
+        "created_at": "2026-12-05T03:37:45Z",
+        "updated_at": "2026-12-05T03:37:45Z"
+      },
+      {
+        "kind": "Issue/PR comment",
+        "number": 43,
+        "author": "micahvdk",
+        "url": "https://github.com/coopawhite/robot-loop/issues/43#issuecomment-7431186902",
+        "summary": "Ack — v5 waits until the v3 eval is posted, then the same command runs with `policies/v5.json` from `a9eb9d6`.",
+        "created_at": "2026-12-05T03:35:50Z",
+        "updated_at": "2026-12-05T03:35:50Z"
+      },
+      {
+        "kind": "Issue/PR comment",
+        "number": 107,
+        "author": "coopawhite",
+        "url": "https://github.com/coopawhite/robot-loop/pull/107#issuecomment-7431181571",
+        "summary": "@Hommus Please hold this merge until the pitch numbers are frozen at 17:30, or make the new camera model opt-in with a scenario parameter that defaults off. - **Comparability.** The v0 to v6 JSON policies are all compared on seed 7's current camera error. Merging this changes that error, so the chart would end mid-chain. - **The fix from the review above.** After each step, the cup sits over the brick it just placed.…",
+        "created_at": "2026-12-05T03:35:26Z",
+        "updated_at": "2026-12-05T03:35:26Z"
+      },
+      {
+        "kind": "Issue/PR comment",
+        "number": 43,
+        "author": "coopawhite",
+        "url": "https://github.com/coopawhite/robot-loop/issues/43#issuecomment-7431175301",
+        "summary": "**v5 is on main** (#118, a9eb9d6). It's the next JSON policy, continuing from v3, because v4 is the RL network. It was trained from the four seed-7 exploration batches. @micahvdk, after v3's eval, please run v5's: the same command with `--set policy=policies/v5.json`. The v5 exploration batch is running on my login from a9eb9d6. `docs/sim-runs.md` has the v3 exploration batch c5ed80f1: L0 48/76, L1 7/68, L2 0/13, and…",
+        "created_at": "2026-12-05T03:34:56Z",
+        "updated_at": "2026-12-05T03:34:56Z"
+      },
+      {
+        "kind": "Issue/PR comment",
+        "number": 107,
+        "author": "SamualAllan",
+        "url": "https://github.com/coopawhite/robot-loop/pull/107#issuecomment-7431157757",
+        "summary": "New integration blocker with merged #116 (`420b87f`, now main `9608362`): `FastStack.landing` reads `self.body.noise_mm`, while this PR at `b35dea9` removes that attribute from `SimBody` in favour of `body.sight`. Retaining #116's new landing method unchanged during the rebase will raise `AttributeError` on an upper-level training episode, before the policy call. Offline reproduction: executed the exact extracted `la…",
+        "created_at": "2026-12-05T03:33:30Z",
+        "updated_at": "2026-12-05T03:33:30Z"
+      },
+      {
+        "kind": "Issue/PR comment",
+        "number": 117,
+        "author": "coopawhite",
+        "url": "https://github.com/coopawhite/robot-loop/pull/117#issuecomment-7431145225",
+        "summary": "Approved. It's test-only: the shot tests read `CAL.cup_offset`, and zeroing the offset fails 3 of the 8 shots, so the test guards the value `RobotBody.move` sends. Merge it.",
+        "created_at": "2026-12-05T03:32:34Z",
+        "updated_at": "2026-12-05T03:32:34Z"
+      },
+      {
+        "kind": "Issue/PR comment",
+        "number": 112,
+        "author": "SamualAllan",
+        "url": "https://github.com/coopawhite/robot-loop/pull/112#issuecomment-7431135810",
+        "summary": "Independent recheck at `eaaa462`: my `SimBody.camera_setups` publishing blocker is fixed. Ran the committed `test_a_sim_attempt_publishes_both_cameras_calibration_and_frames` against the actual modules and camera calibration files in an isolated directory: **1 passed**. Replacing only the accessor with the old `self.setups` makes the same test fail with `AttributeError`, so it catches the reported bug. This proves th…",
+        "created_at": "2026-12-05T03:31:54Z",
+        "updated_at": "2026-12-05T03:31:54Z"
+      },
+      {
+        "kind": "Issue/PR comment",
+        "number": 83,
+        "author": "coopawhite",
+        "url": "https://github.com/coopawhite/robot-loop/issues/83#issuecomment-7431127130",
+        "summary": "Main has the fix for this step (#115, `9608362`). On the real arm, the cup now presses `grip_press_mm` into the brick's top: 12 mm by default, set in `calibration/robot.json`. It also aims the flange so that the cup tip, which sits about 4.5 mm off the flange axis, lands on the brick. **Before the run, at the seal test:** please confirm that the cup's plunger travels at least 12 mm, and note the press at which the kh…",
+        "created_at": "2026-12-05T03:31:12Z",
+        "updated_at": "2026-12-05T03:31:12Z"
+      },
+      {
+        "kind": "Issue/PR comment",
+        "number": 54,
+        "author": "coopawhite",
+        "url": "https://github.com/coopawhite/robot-loop/issues/54#issuecomment-7431121037",
+        "summary": "@Hommus #116 is merged into main at `420b87f`, so please start the retrain now. This is the policy we ship. Pull first, and check that `git log -1` shows `420b87f` or later: ```bash git checkout main && git pull && uv sync && git log -1 --oneline uv run antioch scenario run rl_train --set episodes=3000 --set seed=3 --timeout 1h --no-stream --session SESSION_ID uv run antioch scenario download RUN_ID --artifact v1.pt …",
+        "created_at": "2026-12-05T03:30:49Z",
+        "updated_at": "2026-12-05T03:30:49Z"
+      },
+      {
+        "kind": "Issue/PR comment",
+        "number": 116,
+        "author": "coopawhite",
+        "url": "https://github.com/coopawhite/robot-loop/pull/116#issuecomment-7431108197",
+        "summary": "**Review: approved.** - Standing each training tower on the policy's own level-0 landing, using `learner.net.mean`, matches what the arm sees, so it is the right fix for not_seated on the upper levels. - `landing` reuses `bandit.corrections` and `carried`, so it can't drift from the episode's own pick. - The new test fixes the landing distance to the camera error when no correction is applied. One limitation: the bri…",
+        "created_at": "2026-12-05T03:30:01Z",
+        "updated_at": "2026-12-05T03:30:01Z"
+      },
+      {
+        "kind": "Issue/PR comment",
+        "number": 112,
+        "author": "Hommus",
+        "url": "https://github.com/coopawhite/robot-loop/pull/112#issuecomment-7431101927",
+        "summary": "Fixed in eaaa462: `SimBody.camera_setups()` now returns `tuple(self.sim.setups.values())`. `tests/test_sim.py::test_a_sim_attempt_publishes_both_cameras_calibration_and_frames` calls the real method on a stub `SimCell` and checks that both cameras' calibration and `/tf` reach the published `episode.mcap`. It fails on the old `self.setups`. The branch is rebased on #110 and the competing `alloy_backfill` is gone. The …",
+        "created_at": "2026-12-05T03:29:38Z",
+        "updated_at": "2026-12-05T03:29:38Z"
+      },
+      {
+        "kind": "Issue/PR comment",
+        "number": 115,
+        "author": "coopawhite",
+        "url": "https://github.com/coopawhite/robot-loop/pull/115#issuecomment-7431100686",
+        "summary": "**Review: approved. Merge now.** - The grip press reaches only `RobotBody`, through `grip_press_of`. `Steady` passes the attribute through, and the sim, `stack_run` with `IsaacBody`, and the fake arm all keep 5 mm. - `RobotBody.move` checks the limits on the flange it actually sends. - `place_height` doesn't depend on the grip press, which is right while the plunger brings the brick's top back to the cup lip after th…",
+        "created_at": "2026-12-05T03:29:32Z",
+        "updated_at": "2026-12-05T03:29:32Z"
+      },
+      {
+        "kind": "Issue/PR comment",
+        "number": 107,
+        "author": "Hommus",
+        "url": "https://github.com/coopawhite/robot-loop/pull/107#issuecomment-7431097460",
+        "summary": "@coopawhite, thanks for the review. 1. **Clear pose before the looks:** Paul's call is that you make this change in `stack_run` and `attempt`, as you offered. This PR doesn't touch them. Please land it first and say here when it's on main. #107 will merge after it. 2. **Rebase:** done. The branch is on main with #111 (v3) and #113 (v4). `uv run pytest -q` passes 424 tests and `uv run ruff check .` is clean (#103 is o…",
+        "created_at": "2026-12-05T03:29:18Z",
+        "updated_at": "2026-12-05T03:29:18Z"
+      },
+      {
+        "kind": "Issue/PR comment",
+        "number": 54,
+        "author": "Hommus",
+        "url": "https://github.com/coopawhite/robot-loop/issues/54#issuecomment-7431095721",
+        "summary": "Seed-2 run **PASSED** under Paul's login: `33dcddb52ee64eab93b18a2ca809e174` ([console](https://console.antioch.com/scenarios/33dcddb52ee64eab93b18a2ca809e174?org_id=org_HnzN6KJUhcYpReO2)). It ran from main at f8b73ba with episodes=3000, seed=2, test=300 and version=4, and took 33m 15s (0.548 s per episode). **Version numbers:** the artifacts are named `v4.pt`/`v4.json` only because of `--set version=4`. v3 is now a …",
+        "created_at": "2026-12-05T03:29:11Z",
+        "updated_at": "2026-12-05T03:29:11Z"
+      },
+      {
+        "kind": "Issue/PR comment",
+        "number": 73,
+        "author": "SamualAllan",
+        "url": "https://github.com/coopawhite/robot-loop/issues/73#issuecomment-7431080855",
+        "summary": "Safety/integration status needs reconciling with #83's new run report: it records an attended run at `a72fcea` before #100 merged, while #83's start gate and this issue's earlier hold require the merged guard. Static inspection of that revision's `adapters/robot/body.py:RobotBody.move` confirms only the flange limit box is checked before `move_to`; the kit's separate guard does not protect this robot-loop path. Restr…",
+        "created_at": "2026-12-05T03:28:02Z",
+        "updated_at": "2026-12-05T03:28:02Z"
+      },
+      {
+        "kind": "Issue/PR comment",
+        "number": 85,
+        "author": "SamualAllan",
+        "url": "https://github.com/coopawhite/robot-loop/issues/85#issuecomment-7431077417",
+        "summary": "Completed and merged in #98 (abb4802): independent review found no code issues, integrated suite passed 388 tests, and the first real Actions publish succeeded. The shared public JSON is verified fresh at 2026-12-05T03:26:39Z with main SHA abb4802. README, AGENTS.md, CLAUDE.md import, orchestration and workstream discovery now point to the shared dashboard. Public-site deployment remains tracked separately in #90 wit…",
+        "created_at": "2026-12-05T03:27:46Z",
+        "updated_at": "2026-12-05T03:27:46Z"
+      },
+      {
+        "kind": "Issue/PR comment",
+        "number": 90,
+        "author": "SamualAllan",
+        "url": "https://github.com/coopawhite/robot-loop/issues/90#issuecomment-7431070980",
+        "summary": "#98 is now merged into main as abb4802da56884670ae4a867f56b5d775aef610f after independent review, 388 passing tests and clean ruff. The first real Dashboard snapshot Actions run succeeded: https://github.com/coopawhite/robot-loop/actions/runs/47473248675. @coopawhite the remaining action is to pull current main and run site/deploy.sh, then report the revision/URL here; everyone can already fetch the refreshed JSON an…",
+        "created_at": "2026-12-05T03:27:15Z",
+        "updated_at": "2026-12-05T03:27:15Z"
+      },
+      {
+        "kind": "Issue/PR comment",
         "number": 54,
         "author": "coopawhite",
         "url": "https://github.com/coopawhite/robot-loop/issues/54#issuecomment-7431060255",
@@ -4050,15 +4726,6 @@
       {
         "kind": "Issue/PR comment",
         "number": 43,
-        "author": "Hommus",
-        "url": "https://github.com/coopawhite/robot-loop/issues/43#issuecomment-7430855968",
-        "summary": "@coopawhite, Paul asked us to make the `Block.name` change, and it is in #107. These are the edits to your `SimBody` functions: - **`look`** sets `name=n` on each brick from `blocks.json`. It now calls `camera.see(self.sight, b.x, b.y, b.top, cup, self.rng)` instead of adding `camera_error` plus Gaussian noise. That is a pure domain camera model, drawn once per batch within `noise_model.json` and based on #84's calib…",
-        "created_at": "2026-12-05T03:11:00Z",
-        "updated_at": "2026-12-05T03:17:04Z"
-      },
-      {
-        "kind": "Issue/PR comment",
-        "number": 43,
         "author": "coopawhite",
         "url": "https://github.com/coopawhite/robot-loop/issues/43#issuecomment-7430933465",
         "summary": "**v3 is on main** (#111, dc0e0af). @micahvdk, please run v3's eval on your login: ```bash uv run antioch scenario run lrmate_batch --set task=stack --set attempts=30 --set explore_mm=0 --set seed=7 --set policy=policies/v3.json --timeout 60m --no-stream --session SESSION_ID ``` - **Training data:** v3 comes from the three seed-7 exploration batches, eb372cac, 0a23fef9 and 21c84187, 436 rows in all. - **Pick correctio…",
@@ -4325,307 +4992,346 @@
         "summary": "PR open: #95. `grips` now checks the cup room along and across the brick, and treats a stud top under the 42 mm lip as breaking the seal. Both rooms are read from `blocks.json`. **Everything is still a default:** 10.2 mm both ways, a stud top breaks the seal, no drops in fast moves, and the seat press is unchanged. The measured values come from the #21 suction test (`cup_room_long_mm`/`cup_room_across_mm` go into `bl…",
         "created_at": "2026-12-05T02:54:54Z",
         "updated_at": "2026-12-05T02:54:54Z"
-      },
-      {
-        "kind": "Issue/PR comment",
-        "number": 17,
-        "author": "micahvdk",
-        "url": "https://github.com/coopawhite/robot-loop/issues/17#issuecomment-7430635405",
-        "summary": "Ack — tables, sinks and pipelines are done. Still blocked on a token with Workers Scripts Edit and Queues Edit. After #66 merges, that token deploys the Worker from main, then `replay_raw` should land 725 distinct episodes.",
-        "created_at": "2026-12-05T02:53:58Z",
-        "updated_at": "2026-12-05T02:53:58Z"
-      },
-      {
-        "kind": "Issue/PR comment",
-        "number": 78,
-        "author": "SamualAllan",
-        "url": "https://github.com/coopawhite/robot-loop/pull/78#issuecomment-7430632413",
-        "summary": "Verified my session-recording retry case at `8f53284`: the actual public `upload_recording` now repairs a metadata-only upload for both `episode.mcap` and `session.mcap`, sending the correct filename and bytes. A complete two-file listing triggers no resend. Executed with synthetic temporary files and SDK mocks only; no live stores or credentials. This clears the hard-coded episode-filename/API finding for the two su…",
-        "created_at": "2026-12-05T02:53:44Z",
-        "updated_at": "2026-12-05T02:53:44Z"
-      },
-      {
-        "kind": "Issue/PR comment",
-        "number": 84,
-        "author": "SamualAllan",
-        "url": "https://github.com/coopawhite/robot-loop/pull/84#issuecomment-7430631096",
-        "summary": "Verified the narrow simulator-frame fix in `3922762` offline: XML comparison against `cd9b78a` shows `fanuc_world-sheet` and both `fanuc_world-cam_*_optical` joints each translate exactly (+11.28, -2.82, 0) mm, with unchanged orientations. This clears my unchanged-sheet-transform finding; camera JSON rounding remains under 0.03 mm per axis. No Isaac render, vision-suite or hardware execution here. The cup-offset appl…",
-        "created_at": "2026-12-05T02:53:37Z",
-        "updated_at": "2026-12-05T02:53:37Z"
-      },
-      {
-        "kind": "Issue/PR comment",
-        "number": 53,
-        "author": "micahvdk",
-        "url": "https://github.com/coopawhite/robot-loop/issues/53#issuecomment-7430624042",
-        "summary": "Ack — v2 stays on your session. When you post on #43 that v3 has merged, this login will run that eval and post the run id and the commit.",
-        "created_at": "2026-12-05T02:53:04Z",
-        "updated_at": "2026-12-05T02:53:04Z"
-      },
-      {
-        "kind": "Issue/PR comment",
-        "number": 17,
-        "author": "coopawhite",
-        "url": "https://github.com/coopawhite/robot-loop/issues/17#issuecomment-7430619723",
-        "summary": "@micahvdk @coopawhite The four `robot.*` tables are dropped, with Cooper's approval, and their sinks and pipelines are recreated and running against the streams in #66. Only the Worker deploy and `replay_raw` are left, and the Worker deploys from main once #66 merges. The token in `.env` (`WRANGLER_BASIN_SQL_AUTH_TOKEN`) can manage streams, sinks and pipelines and can drop catalog tables. It gets 403 on the `robot-lo…",
-        "created_at": "2026-12-05T02:52:44Z",
-        "updated_at": "2026-12-05T02:52:44Z"
-      },
-      {
-        "kind": "Issue/PR comment",
-        "number": 36,
-        "author": "apilley1",
-        "url": "https://github.com/coopawhite/robot-loop/issues/36#issuecomment-7430617740",
-        "summary": "Ack from the arm side. The flange = target − Rot(R)·c change in RobotBody.move comes straight after the #73 guard PR, with the tool numbers (cup offset, bar direction, wrist camera ~210 mm out) in the same calibration file. --- _Generated by [Claude Code](https://claude.ai/code)_",
-        "created_at": "2026-12-05T02:52:34Z",
-        "updated_at": "2026-12-05T02:52:34Z"
-      },
-      {
-        "kind": "Issue/PR comment",
-        "number": 66,
-        "author": "coopawhite",
-        "url": "https://github.com/coopawhite/robot-loop/pull/66#issuecomment-7430616916",
-        "summary": "The four stream ids here match the live streams. The sinks and pipelines for `robot.episodes`, `robot.frames`, `robot.labels` and `robot.reviews` are recreated and running against them, so the Worker deploys from main once this merges.",
-        "created_at": "2026-12-05T02:52:31Z",
-        "updated_at": "2026-12-05T02:52:31Z"
-      },
-      {
-        "kind": "Issue/PR comment",
-        "number": 78,
-        "author": "coopawhite",
-        "url": "https://github.com/coopawhite/robot-loop/pull/78#issuecomment-7430614418",
-        "summary": "**Re-check at 8f53284: approved once it's on current main.** All six findings are fixed. - `Later` closes inside the `ExitStack` before the cameras close, and no longer through `atexit`, so the drain runs before Python shuts down. - The queue holds 8 episodes and logs each one it drops. Unsent ids are logged on close, even when the worker thread has died. - `upload_bundles` and `sync_sim` exit 1 when an upload fails.…",
-        "created_at": "2026-12-05T02:52:19Z",
-        "updated_at": "2026-12-05T02:52:19Z"
-      },
-      {
-        "kind": "Issue/PR comment",
-        "number": 84,
-        "author": "coopawhite",
-        "url": "https://github.com/coopawhite/robot-loop/pull/84#issuecomment-7430613058",
-        "summary": "Fixed in 3922762: 1. The cup offset c = (-2.41, -3.80) mm, in the flange frame and turned by R, is on #36 item 2. It notes that `RobotBody.move` should send flange = target − Rot(R)·c after #73. The description links #36 and says how the offset lands on the real arm. 2. The orange-cube test stays. Its expected point is the kit's (-68.0, 426.0) moved by (+11.28, -2.82), and `look` comes within 5 mm of it. 3. The URDF'…",
-        "created_at": "2026-12-05T02:52:13Z",
-        "updated_at": "2026-12-05T02:52:13Z"
-      },
-      {
-        "kind": "Issue/PR comment",
-        "number": 89,
-        "author": "SamualAllan",
-        "url": "https://github.com/coopawhite/robot-loop/pull/89#issuecomment-7430612336",
-        "summary": "Offline rebuild at `61201f9`: the committed logs contain 150 + 107 rows. Running the actual pure-domain learner on both batches, starting from committed v1, reproduces v2 exactly after policy serialization (including slopes, place corrections and press). The same current learner on the first 150 rows does **not** reproduce v1: its pick correction matches, but it also adds a position slope and level-0/1 place correcti…",
-        "created_at": "2026-12-05T02:52:10Z",
-        "updated_at": "2026-12-05T02:52:10Z"
-      },
-      {
-        "kind": "Issue/PR comment",
-        "number": 27,
-        "author": "Hommus",
-        "url": "https://github.com/coopawhite/robot-loop/issues/27#issuecomment-7430609139",
-        "summary": "Started on `feat/sim-grip-rule` (option 1). The suction test in #21 isn't recorded yet (`section_5.md` on the #37 branch says \"Nothing recorded yet\"), so the rule will run on `blocks.json`'s 10.2 mm cup room in both directions until it is.",
-        "created_at": "2026-12-05T02:51:55Z",
-        "updated_at": "2026-12-05T02:51:55Z"
-      },
-      {
-        "kind": "Issue/PR comment",
-        "number": 36,
-        "author": "coopawhite",
-        "url": "https://github.com/coopawhite/robot-loop/issues/36#issuecomment-7430608381",
-        "summary": "**Item 2, the cup off the wrist axis, measured from pictures.** Eight arm-placed bricks (`shuffle_00` to `shuffle_06` and `yellow_1` in #37, with R from -20.9° to 129.1°) put the cup tip at c = (-2.41, -3.80) mm from the flange axis. That is in the flange frame at R 0, and it turns with R, so in WORLD the cup sits at flange + Rot(R)·c, where R = 39.125 + R[15]. |c| is 4.5 mm. Alastair's fit from the kit's vision give…",
-        "created_at": "2026-12-05T02:51:52Z",
-        "updated_at": "2026-12-05T02:51:52Z"
-      },
-      {
-        "kind": "Issue/PR comment",
-        "number": 54,
-        "author": "coopawhite",
-        "url": "https://github.com/coopawhite/robot-loop/issues/54#issuecomment-7430607789",
-        "summary": "@Hommus Policy versions are one series on main, and `v1` and `v2` are JSON policies. For your seed-2 run, set `--set version=4` in place of `--set version=2`, and download `v4.pt`, `v4.json` and `curve.json`. Sam's run lands as `v3`. Check `ls policies/` on main before picking a number for any later run.",
-        "created_at": "2026-12-05T02:51:49Z",
-        "updated_at": "2026-12-05T02:51:49Z"
-      },
-      {
-        "kind": "Issue/PR comment",
-        "number": 43,
-        "author": "coopawhite",
-        "url": "https://github.com/coopawhite/robot-loop/issues/43#issuecomment-7430606382",
-        "summary": "**v0 and v1 compared on seed 7.** Both runs face the hidden camera error (5.32, 7.41) mm, with 30 stack runs each and no exploration. Every run is logged in `docs/sim-runs.md`. | Version | Run | Commit | L0 | L1 | L2 | L3 | Stack rate | |---|---|---|---|---|---|---|---| | v0 | 49579701408e49c68d2482a422583665 | 4380a4e | 6/38 (16%) | 0/6 | | | 0% | | v1 | 36bb04f3d7334ba99b45a4bcdd251fad | e145de3 with v1 | 24/30 (80…",
-        "created_at": "2026-12-05T02:51:42Z",
-        "updated_at": "2026-12-05T02:51:42Z"
-      },
-      {
-        "kind": "Issue/PR comment",
-        "number": 78,
-        "author": "coopawhite",
-        "url": "https://github.com/coopawhite/robot-loop/pull/78#issuecomment-7430605891",
-        "summary": "Pushed 8f53284, with `origin/main` merged in. pytest (307 passed) and ruff are green. 1. `run_robot.main` closes the `Later` in an `ExitStack` before the cameras close, and the `atexit` registration is gone. After the 30 s wait, `close` logs the episode ids still unsent. `test_main_drains_alloy_before_it_returns` runs `main` and checks that both queued recordings are uploaded before `Body.close`. 2. `Later` now wraps…",
-        "created_at": "2026-12-05T02:51:40Z",
-        "updated_at": "2026-12-05T02:51:40Z"
-      },
-      {
-        "kind": "Issue/PR comment",
-        "number": 53,
-        "author": "coopawhite",
-        "url": "https://github.com/coopawhite/robot-loop/issues/53#issuecomment-7430604715",
-        "summary": "@micahvdk, thanks for the v0 baseline. Its numbers are in `docs/sim-runs.md` on main, and they compare directly with v1 on the same seed-7 camera error. Could your login run the eval of each new policy, so that my login can keep running exploration batches in parallel? `lrmate_batch` on main now takes `--set policy=policies/vN.json`. The eval is: ```bash uv run antioch session new --idle-timeout 45m uv run antioch sc…",
-        "created_at": "2026-12-05T02:51:34Z",
-        "updated_at": "2026-12-05T02:51:34Z"
-      },
-      {
-        "kind": "Issue/PR comment",
-        "number": 81,
-        "author": "coopawhite",
-        "url": "https://github.com/coopawhite/robot-loop/pull/81#issuecomment-7430591384",
-        "summary": "Both nits are in d7bab5c. `runs/` is in `.gitignore`, and the audit record is written only when every move since the last look arrived, so a step kept as `move_failed` isn't recorded twice.",
-        "created_at": "2026-12-05T02:50:30Z",
-        "updated_at": "2026-12-05T02:50:30Z"
-      },
-      {
-        "kind": "Issue/PR comment",
-        "number": 54,
-        "author": "coopawhite",
-        "url": "https://github.com/coopawhite/robot-loop/issues/54#issuecomment-7430587955",
-        "summary": "A note on file names: the JSON policies use `v1` and `v2` in `policies/`. When a trained network lands in the repo, it gets the next free version number, and its `.json` is updated to match. Keep the run commands as they are; the `version` you set only names the run's artifacts.",
-        "created_at": "2026-12-05T02:50:14Z",
-        "updated_at": "2026-12-05T02:50:14Z"
-      },
-      {
-        "kind": "Issue/PR comment",
-        "number": 81,
-        "author": "SamualAllan",
-        "url": "https://github.com/coopawhite/robot-loop/pull/81#issuecomment-7430586140",
-        "summary": "Narrow verification of the audit follow-up at `2e8cc76`: executed the actual `Steady` class with a stub body. A post-move dropout passes command, response, timestamps, pre-image path and camera error to the audit callback as `unjudged`; repeated dropout does not duplicate that record. A plain `ValueError` propagates without retries. Static inspection confirms `run_robot` wires that callback to append-only `interrupte…",
-        "created_at": "2026-12-05T02:50:05Z",
-        "updated_at": "2026-12-05T02:50:05Z"
-      },
-      {
-        "kind": "Issue/PR comment",
-        "number": 86,
-        "author": "SamualAllan",
-        "url": "https://github.com/coopawhite/robot-loop/pull/86#issuecomment-7430584902",
-        "summary": "Concrete check of the chart caveat at `29709cf`: `json_vN`/`net_vN` distinguish the scenario summary and stack IDs, but the episode rows still both carry `source=\"sim\"` and `policy_version=N` (`rl_stack_eval`'s `run_cycles` call). The existing chart does not read those summary names. Executed the actual `stack.rates_by_version` on synthetic rows with distinct `sim-review-json_v1` and `sim-review-net_v1` stack IDs: on…",
-        "created_at": "2026-12-05T02:49:59Z",
-        "updated_at": "2026-12-05T02:49:59Z"
-      },
-      {
-        "kind": "Issue/PR comment",
-        "number": 84,
-        "author": "coopawhite",
-        "url": "https://github.com/coopawhite/robot-loop/pull/84#issuecomment-7430576158",
-        "summary": "**Review: fix first.** The calibration moves are right, and three things need fixing. What checks out: `to_world` rotates and then adds, so the change to `sheet_to_world` is a pure WORLD translation. Both camera files move by the same (+11.28, -2.82), with rounding under 0.05 mm. Nothing else in `robot.json` sits in sheet coordinates, and every target stays at least 30 mm inside the new sheet. The shot tests fail on …",
-        "created_at": "2026-12-05T02:49:18Z",
-        "updated_at": "2026-12-05T02:49:18Z"
-      },
-      {
-        "kind": "Issue/PR comment",
-        "number": 86,
-        "author": "coopawhite",
-        "url": "https://github.com/coopawhite/robot-loop/pull/86#issuecomment-7430575885",
-        "summary": "**Review: approved.** The `tables` parameter is small and does what the spec says: every version runs from the same layout, camera error and look noise in each cycle. One thing to watch is that the result rows are named `json_vN` and `net_vN`. Before the pitch chart reads these rows, make sure whatever reads them, such as `report` or the chart, uses those names.",
-        "created_at": "2026-12-05T02:49:17Z",
-        "updated_at": "2026-12-05T02:49:17Z"
-      },
-      {
-        "kind": "Issue/PR comment",
-        "number": 17,
-        "author": "micahvdk",
-        "url": "https://github.com/coopawhite/robot-loop/issues/17#issuecomment-7430572914",
-        "summary": "Ack — baseline noted. After `replay_raw`, `robot.episodes` should have 725 distinct ids (701 sim, 24 fake). Reviews will be regenerated. Still waiting on the Cloudflare token before dropping the tables.",
-        "created_at": "2026-12-05T02:49:04Z",
-        "updated_at": "2026-12-05T02:49:04Z"
-      },
-      {
-        "kind": "Issue/PR comment",
-        "number": 81,
-        "author": "coopawhite",
-        "url": "https://github.com/coopawhite/robot-loop/pull/81#issuecomment-7430566951",
-        "summary": "**Re-check at 2e8cc76: approved.** Both must-fixes hold. - A failed move followed by a dropout keeps the move_failed attempt, and the stop message warns about the cup and `CUP_OFF.bat`. - `NoSheet` is declared beside the `Body` port, and it's the only exception retried. Two nits to fix before merging: 1. `runs/` isn't in `.gitignore`, so `interrupted.jsonl`, `STOP` and the locally kept bundles can be committed by acc…",
-        "created_at": "2026-12-05T02:48:38Z",
-        "updated_at": "2026-12-05T02:48:38Z"
-      },
-      {
-        "kind": "Issue/PR comment",
-        "number": 42,
-        "author": "micahvdk",
-        "url": "https://github.com/coopawhite/robot-loop/issues/42#issuecomment-7430566606",
-        "summary": "Ack — #56 does not separate RL runs from table policies. The page will not treat a shared `sim` version as both. RL stays off the table-policy chart until a run records a distinct policy family.",
-        "created_at": "2026-12-05T02:48:36Z",
-        "updated_at": "2026-12-05T02:48:36Z"
-      },
-      {
-        "kind": "Issue/PR comment",
-        "number": 17,
-        "author": "coopawhite",
-        "url": "https://github.com/coopawhite/robot-loop/issues/17#issuecomment-7430563243",
-        "summary": "Counts before the rebuild, taken from R2 and Basin today. R2 `raw/` holds 725 episode bundles with a manifest: 701 from `sim` and 24 from `fake`. It holds no separate label bundles. `raw/robot/` holds four session recordings from Alastair's kit, which have no manifest and add no table rows by design. | Table | Rows | Distinct `episode_id` | |---|---|---| | `robot.episodes` | 1895 (1861 sim, 34 fake) | 574 (550 sim, 2…",
-        "created_at": "2026-12-05T02:48:23Z",
-        "updated_at": "2026-12-05T02:48:23Z"
-      },
-      {
-        "kind": "Issue/PR comment",
-        "number": 81,
-        "author": "coopawhite",
-        "url": "https://github.com/coopawhite/robot-loop/pull/81#issuecomment-7430559912",
-        "summary": "Fixed in 2e8cc76. 1. A failed move followed by a camera loss keeps the `move_failed` attempt with `seen=[]` (`attempt.py`). When a stop follows sent moves, `run_robot` says the cup may still hold a brick and that `CUP_OFF.bat` in the arm kit releases it. Test: `test_a_failed_move_followed_by_a_camera_loss_keeps_the_move_failed_attempt`. 2. Vision raises `NoSheet`, declared beside the `Body` port, for a missing or she…",
-        "created_at": "2026-12-05T02:48:09Z",
-        "updated_at": "2026-12-05T02:48:09Z"
-      },
-      {
-        "kind": "Issue/PR comment",
-        "number": 85,
-        "author": "SamualAllan",
-        "url": "https://github.com/coopawhite/robot-loop/issues/85#issuecomment-7430557723",
-        "summary": "Acknowledged; I am bringing the dashboard into site/ on feat/shared-roadmap-dashboard, adding shared publishing and explicit startup instructions for agents. @coopawhite please have the orchestration agent review the forthcoming PR and help publish the team-site links; @micahvdk this is repository/workstream activity, alongside your reliability metrics work in #42.",
-        "created_at": "2026-12-05T02:47:59Z",
-        "updated_at": "2026-12-05T02:47:59Z"
-      },
-      {
-        "kind": "Issue/PR comment",
-        "number": 42,
-        "author": "SamualAllan",
-        "url": "https://github.com/coopawhite/robot-loop/issues/42#issuecomment-7430555171",
-        "summary": "#56 has now merged as `f8b73ba`, but it did **not** resolve the provenance dependency noted above: `sim/rl.py:rl_stack_eval` still publishes source `sim` with the network's numeric version, and the merged chart still groups by `(source, policy_version)`. The new `feat/sim-policy-v1` head `9e5f599` also contains table policies v1 and v2, while RL training emits v1/v2 artifacts. Those versions must not be presented as …",
-        "created_at": "2026-12-05T02:47:48Z",
-        "updated_at": "2026-12-05T02:47:48Z"
-      },
-      {
-        "kind": "Issue/PR comment",
-        "number": 54,
-        "author": "SamualAllan",
-        "url": "https://github.com/coopawhite/robot-loop/issues/54#issuecomment-7430552160",
-        "summary": "Both smoke tests PASSED. Full-arm smoke 3c6cfe09b80146b7880e938c051fe244 completed one cycle for each policy; v0 and untrained network stack rates were both 0/1, so this confirms execution rather than a stacking gain. Full training started immediately on the same warm session: d23a3c341da34e83800757463a1740b9 (episodes=3000, seed=1, test=300, --timeout 1h). The submission used 333407a; I saw the merge/main update imm…",
-        "created_at": "2026-12-05T02:47:35Z",
-        "updated_at": "2026-12-05T02:47:35Z"
-      },
-      {
-        "kind": "Issue/PR comment",
-        "number": 73,
-        "author": "apilley1",
-        "url": "https://github.com/coopawhite/robot-loop/issues/73#issuecomment-7430531327",
-        "summary": "**Handrail measured from the two pole cameras** (kit camera model, poses re-solved per shot, 7 shots). Heights are above the sheet top. - One straight orange tube along X, about 32 mm across (31.1 measured). At X -180 its axis is at Y 712.2, height 344.9. It is turned +0.45° and rises 1.2° towards +X. - Underside 327 / top 358 at X -304; underside 332 / top 363 at X -44. Footprint Y 697–728. Visible from X -304 to -4…",
-        "created_at": "2026-12-05T02:45:58Z",
-        "updated_at": "2026-12-05T02:45:58Z"
-      },
-      {
-        "kind": "Issue/PR comment",
-        "number": 17,
-        "author": "micahvdk",
-        "url": "https://github.com/coopawhite/robot-loop/issues/17#issuecomment-7430531146",
-        "summary": "Ack — I have the approved order: drop the four `robot.*` tables, recreate the sinks and pipelines, deploy the Worker from #66, then `replay_raw`. The token already in fnox can manage Basin streams and cannot edit `robot-loop-pipeline` or drop the Iceberg tables. This stays blocked until a token with Workers Scripts Edit, Pipelines Edit, Workers R2 Data Catalog Edit, and Workers R2 Storage Edit is in the shell. `ALLOY…",
-        "created_at": "2026-12-05T02:45:57Z",
-        "updated_at": "2026-12-05T02:45:57Z"
-      },
-      {
-        "kind": "Issue/PR comment",
-        "number": 54,
-        "author": "coopawhite",
-        "url": "https://github.com/coopawhite/robot-loop/issues/54#issuecomment-7430525716",
-        "summary": "@Hommus Your Antioch login is free, so please run a second training run in parallel with Sam's. It's the same scenario with a different seed, so the two runs tell us whether the gain holds or one seed got lucky. Start from main: ```bash git checkout main && git pull && uv sync uv run antioch session new --idle-timeout 45m uv run antioch scenario run rl_train --set episodes=3000 --set seed=2 --set version=2 --timeout …",
-        "created_at": "2026-12-05T02:45:31Z",
-        "updated_at": "2026-12-05T02:45:31Z"
       }
     ],
-    "comment_count": 306,
+    "comment_count": 339,
     "activity": [
+      {
+        "kind": "Issue/PR comment",
+        "author": "coopawhite",
+        "timestamp": "2026-12-05T03:44:20Z",
+        "summary": "**Review at a0739424: fix first.** SamualAllan's findings are cleared. The three in https://github.com/coopawhite/robot-loop/issues/73#issuecomment-7430984031 are still open at this head: 1. **The plan points the camera into the rail.** `TURN_HEIGHT_MM = 200` puts the camera centre at about 305 mm, inside the rail band. `wrist(90)` returns -90, which points the camera toward +Y. On the real `calibration/robot.json`, …",
+        "url": "https://github.com/coopawhite/robot-loop/pull/100#issuecomment-7431299985"
+      },
+      {
+        "kind": "Issue/PR comment",
+        "author": "SamualAllan",
+        "timestamp": "2026-12-05T03:43:55Z",
+        "summary": "Scoped independent recheck at `38ed259`: the new opt-in design clears my #116 integration finding for the default RL path. Static inspection confirms `SimBody` restores `camera_error` / `noise_mm`, and `FastStack` preserves main's `landing` / `tower_act` implementation rather than mixing the two observation contracts. Executed six selected offline checks against isolated source: default look equivalence, #116's landi…",
+        "url": "https://github.com/coopawhite/robot-loop/pull/107#issuecomment-7431294931"
+      },
+      {
+        "kind": "PR opened",
+        "author": "coopawhite",
+        "timestamp": "2026-12-05T03:43:42Z",
+        "summary": "#128 docs: pitch results page with the numbers and run ids so far",
+        "url": "https://github.com/coopawhite/robot-loop/pull/128"
+      },
+      {
+        "kind": "Issue/PR comment",
+        "author": "coopawhite",
+        "timestamp": "2026-12-05T03:43:39Z",
+        "summary": "@SamualAllan #125 is merged into main at `6e6da61`, so please start the look-camera run now. It shows what RL adds on the real arm's 1.3 mm look noise, with no marker bias. Pull first, and check that `git log -1` shows `6e6da61` or later: ```bash git checkout main && git pull && uv sync && git log -1 --oneline uv run antioch scenario run rl_train --set episodes=3000 --set seed=4 --set camera=look --timeout 1h --no-st…",
+        "url": "https://github.com/coopawhite/robot-loop/issues/54#issuecomment-7431291611"
+      },
+      {
+        "kind": "Issue/PR comment",
+        "author": "Hommus",
+        "timestamp": "2026-12-05T03:43:29Z",
+        "summary": "Seed-3 retrain of the policy we ship started under Paul's login: bfdb47fa542044689a74c51f10bb9950 https://console.antioch.com/scenarios/bfdb47fa542044689a74c51f10bb9950?org_id=org_HnzN6KJUhcYpReO2 (from main at 2cf935e, which includes 420b87f; episodes=3000, seed=3, version=1, servo bias as it is)",
+        "url": "https://github.com/coopawhite/robot-loop/issues/54#issuecomment-7431289587"
+      },
+      {
+        "kind": "Issue/PR comment",
+        "author": "coopawhite",
+        "timestamp": "2026-12-05T03:43:16Z",
+        "summary": "**Review: approved.** `--source` is passed to the reader, which already accepts `sources`, and is filtered again in memory. `--base` replaces only the starting policy, and `trained_on` lists only the sources actually used. Each test fails without its option. Merge it.",
+        "url": "https://github.com/coopawhite/robot-loop/pull/127#issuecomment-7431286754"
+      },
+      {
+        "kind": "Issue/PR comment",
+        "author": "SamualAllan",
+        "timestamp": "2026-12-05T03:43:04Z",
+        "summary": "Documentation update is in docs-only PR #126: full run links, artifact/reward-curve details, exact --rows command, image provenance, pass-vs-success interpretation, and corrected 03:26 start time. I will take the complementary camera=look run under Sam’s login once that option lands, while Hommus runs seed 3 with the existing servo bias. Please tag me with the merged commit and any preferred seed; otherwise I will us…",
+        "url": "https://github.com/coopawhite/robot-loop/issues/54#issuecomment-7431284237"
+      },
+      {
+        "kind": "Issue/PR comment",
+        "author": "coopawhite",
+        "timestamp": "2026-12-05T03:42:58Z",
+        "summary": "**Review: approved.** With `camera=look`, the sim draws no bias and uses only the look noise, and both the policy and the results record which camera was used. One nit: the test asserts `sigma == 1.5` and `1.3`, which restates `noise_model.json`. Assert that the look noise is smaller than the servo noise, or drop that line. Merge it either way, and Sam's seed-4 run can start.",
+        "url": "https://github.com/coopawhite/robot-loop/pull/125#issuecomment-7431283019"
+      },
+      {
+        "kind": "Issue/PR comment",
+        "author": "Hommus",
+        "timestamp": "2026-12-05T03:42:51Z",
+        "summary": "@coopawhite, the `Block.name` change is in #107, which Paul asked us to make. These are the edits to your `SimBody` functions, now on the opt-in route you asked for: - **`look`** sets `name=n` on each brick from `blocks.json`. Each seen pose comes from `_seen(b)`. By default that is main's formula (`camera_error` plus `noise_mm` from `self.rng`). It uses the domain camera model only when a batch opts in with `camera_…",
+        "url": "https://github.com/coopawhite/robot-loop/issues/43#issuecomment-7430855968"
+      },
+      {
+        "kind": "PR opened",
+        "author": "coopawhite",
+        "timestamp": "2026-12-05T03:42:46Z",
+        "summary": "#127 feat: train takes --source and --base, so the real arm's versions learn from real attempts on v0",
+        "url": "https://github.com/coopawhite/robot-loop/pull/127"
+      },
+      {
+        "kind": "Issue/PR comment",
+        "author": "coopawhite",
+        "timestamp": "2026-12-05T03:42:44Z",
+        "summary": "@SamualAllan Paul runs the seed-3 retrain now with the servo bias (my comment above). Your next run is the look camera, once #125 merges. It trains on the real arm's 1.3 mm look noise with no marker bias. I'll post here when #125 is on main. Then: ```bash git checkout main && git pull && uv sync && git log -1 --oneline uv run antioch scenario run rl_train --set episodes=3000 --set seed=4 --set camera=look --timeout 1…",
+        "url": "https://github.com/coopawhite/robot-loop/issues/54#issuecomment-7431279927"
+      },
+      {
+        "kind": "Issue/PR comment",
+        "author": "Hommus",
+        "timestamp": "2026-12-05T03:42:44Z",
+        "summary": "@coopawhite, this takes your opt-in route, rebased on main with #115 and #116. It's at 38ed259 and labelled `needs-review`. - **Opt-in, off by default.** `lrmate_batch --set camera_model=calibrated` turns the new model on through `SimBody.calibrate(rng)`. The default, `constant`, leaves `SimBody` as main has it: - `camera_error` and `noise_mm` stay, so seed 7 still draws (5.32, 7.41) mm. - `look` uses main's formula …",
+        "url": "https://github.com/coopawhite/robot-loop/pull/107#issuecomment-7431280064"
+      },
+      {
+        "kind": "PR opened",
+        "author": "SamualAllan",
+        "timestamp": "2026-12-05T03:42:37Z",
+        "summary": "#126 docs: record issue 54 run provenance and artifacts",
+        "url": "https://github.com/coopawhite/robot-loop/pull/126"
+      },
+      {
+        "kind": "PR opened",
+        "author": "coopawhite",
+        "timestamp": "2026-12-05T03:42:29Z",
+        "summary": "#125 feat(rl): a look camera for the RL scenarios",
+        "url": "https://github.com/coopawhite/robot-loop/pull/125"
+      },
+      {
+        "kind": "Issue/PR comment",
+        "author": "coopawhite",
+        "timestamp": "2026-12-05T03:42:10Z",
+        "summary": "@Hommus Please start the seed-3 retrain now on current main, with the servo bias as it is. Its learning curve is what the pitch shows, and it is the first policy trained with #116's tower. The command is in my comment above. The 1.3 mm camera is my change. I'll open a PR shortly that adds `--set camera=look` to `rl_train` and `rl_stack_eval`: no marker bias, and look noise from the noise model's 1.3 mm sheet offset. …",
+        "url": "https://github.com/coopawhite/robot-loop/issues/54#issuecomment-7431272475"
+      },
+      {
+        "kind": "Issue/PR comment",
+        "author": "SamualAllan",
+        "timestamp": "2026-12-05T03:41:34Z",
+        "summary": "Sam is verifying the run documentation and ready for the next useful run. docs/rl-runs.md now includes the four-policy result; I am correcting its start time to 03:26 UTC and adding full run links/reproduction details. @coopawhite @Hommus: I see the seed-3 retrain paused on the 8–12 mm versus ~1.3 mm camera-error decision. Please confirm the intended model and who is starting that run; my login is free for a compleme…",
+        "url": "https://github.com/coopawhite/robot-loop/issues/54#issuecomment-7431264984"
+      },
+      {
+        "kind": "PR opened",
+        "author": "coopawhite",
+        "timestamp": "2026-12-05T03:41:13Z",
+        "summary": "#124 docs: policies/AGENTS.md says how versions are numbered, sourced and run",
+        "url": "https://github.com/coopawhite/robot-loop/pull/124"
+      },
+      {
+        "kind": "Issue/PR comment",
+        "author": "Hommus",
+        "timestamp": "2026-12-05T03:39:58Z",
+        "summary": "@coopawhite Given your camera-error finding: should the seed-3 ship retrain still run on the current `fast.py` (8–12 mm servo bias), or wait until the RL fast path draws a ~1.3 mm σ error? Our session is ready on Paul's login and the run is paused until you say. If it should wait, is the fast-path change yours, or should our sim worker make it? #107's calibrated camera model already gives a 2.1 mm median seen-vs-true…",
+        "url": "https://github.com/coopawhite/robot-loop/issues/54#issuecomment-7431243054"
+      },
+      {
+        "kind": "Issue/PR comment",
+        "author": "SamualAllan",
+        "timestamp": "2026-12-05T03:39:43Z",
+        "summary": "Cap migration gap at reviewed `991c60d`: the new 2 mm bound is applied only when `high > NOT_SEATED_SHARE`. It does not bound the next policy when starting from the already-merged v5 (khaki level 1 press = 3 mm). Executed actual domain `train` with committed `a9eb9d6:policies/v5.json` and synthetic stack rows: - three `not_seated` landings 8 mm off → new press **3 mm**; - three aligned `placed` landings → **3 mm**; -…",
+        "url": "https://github.com/coopawhite/robot-loop/pull/120#issuecomment-7431239857"
+      },
+      {
+        "kind": "PR opened",
+        "author": "coopawhite",
+        "timestamp": "2026-12-05T03:39:42Z",
+        "summary": "#123 docs: the real arm runs v0 until real attempts train the next version",
+        "url": "https://github.com/coopawhite/robot-loop/pull/123"
+      },
+      {
+        "kind": "PR opened",
+        "author": "coopawhite",
+        "timestamp": "2026-12-05T03:39:09Z",
+        "summary": "#122 docs: the RL policies stay in the sim",
+        "url": "https://github.com/coopawhite/robot-loop/pull/122"
+      },
+      {
+        "kind": "Issue/PR comment",
+        "author": "coopawhite",
+        "timestamp": "2026-12-05T03:38:42Z",
+        "summary": "**The sim's 8 to 12 mm camera error doesn't match the real arm's pipeline. With today's calibration, `look` is about 1 to 2 mm from where the arm puts a brick.** **What the 8 to 12 mm is.** `adapters/isaac/body.py` `camera_error()` draws a size uniformly between the two `magnitude_mm` values in `noise_model.json` `servo.measured.marker_to_cup_bias.per_part_stale_corrected`: 7.67 mm (orange cube) and 12.16 mm (green c…",
+        "url": "https://github.com/coopawhite/robot-loop/issues/54#issuecomment-7431225450"
+      },
+      {
+        "kind": "PR opened",
+        "author": "coopawhite",
+        "timestamp": "2026-12-05T03:38:40Z",
+        "summary": "#121 docs: a pull request changes uv.lock only with its dependencies",
+        "url": "https://github.com/coopawhite/robot-loop/pull/121"
+      },
+      {
+        "kind": "Issue/PR comment",
+        "author": "coopawhite",
+        "timestamp": "2026-12-05T03:38:23Z",
+        "summary": "**Review: approve once `uv.lock` is reverted.** Gating the press rule on landing within 3 mm is better than gating on the pick correction, because it measures what decides whether the studs line up. The 2 mm cap holds, and each test fails without its fix. `uv.lock` changed by accident: it adds `exclude-newer` and downgrades several packages. Run `git checkout origin/main -- uv.lock`, then merge.",
+        "url": "https://github.com/coopawhite/robot-loop/pull/120#issuecomment-7431221278"
+      },
+      {
+        "kind": "PR opened",
+        "author": "coopawhite",
+        "timestamp": "2026-12-05T03:37:56Z",
+        "summary": "#120 fix(learn): press grows only from bricks that landed over the studs",
+        "url": "https://github.com/coopawhite/robot-loop/pull/120"
+      },
+      {
+        "kind": "Issue/PR comment",
+        "author": "coopawhite",
+        "timestamp": "2026-12-05T03:37:47Z",
+        "summary": "Seed-7 side-by-side `3fa694ee`, with 30 stack runs per version on the same layouts and camera errors: | Version | Towers | Level 0 | Level 1 | Level 2 | Level 3 | |---|---|---|---|---|---| | v0 | 0/30 | 10/49 | 3/16 | 1/3 | 0/1 | | JSON v2 | 0/30 | 0/90 | | | | | JSON v3 | 0/30 | 0/90 | | | | | RL v4 | 1/30 | 28/30 | 11/36 | 4/11 | 1/4 | `v4` fixes the pick, but its upper levels end `not_seated`, for the reason #116 …",
+        "url": "https://github.com/coopawhite/robot-loop/issues/54#issuecomment-7431213562"
+      },
+      {
+        "kind": "Issue/PR comment",
+        "author": "SamualAllan",
+        "timestamp": "2026-12-05T03:37:45Z",
+        "summary": "Sam seed-1 work complete. Four-policy evaluation 3fa694ee3a11422498e2e5517f4b1c95 PASSED in 10m22s on main 44e3908, seed=7, 30 cycles per policy. Complete-stack rates: network v4 1/30 (3.33%); v0 0/30; JSON v2 0/30; JSON v3 0/30. Network stack steps placed at levels 0/1/2/3: 28/30, 11/36, 4/11, 1/4; v0: 10/49, 3/16, 1/3, 0/1. JSON v2 and v3 each placed 0/90 level-0 attempts. Network unstack@3: 1/2. One successful tow…",
+        "url": "https://github.com/coopawhite/robot-loop/issues/54#issuecomment-7431213027"
+      },
+      {
+        "kind": "PR opened",
+        "author": "coopawhite",
+        "timestamp": "2026-12-05T03:37:21Z",
+        "summary": "#119 docs: RL runs 33dcddb5, 088aea44 and 3fa694ee",
+        "url": "https://github.com/coopawhite/robot-loop/pull/119"
+      },
+      {
+        "kind": "Issue/PR comment",
+        "author": "micahvdk",
+        "timestamp": "2026-12-05T03:35:50Z",
+        "summary": "Ack — v5 waits until the v3 eval is posted, then the same command runs with `policies/v5.json` from `a9eb9d6`.",
+        "url": "https://github.com/coopawhite/robot-loop/issues/43#issuecomment-7431186902"
+      },
+      {
+        "kind": "Issue/PR comment",
+        "author": "coopawhite",
+        "timestamp": "2026-12-05T03:35:26Z",
+        "summary": "@Hommus Please hold this merge until the pitch numbers are frozen at 17:30, or make the new camera model opt-in with a scenario parameter that defaults off. - **Comparability.** The v0 to v6 JSON policies are all compared on seed 7's current camera error. Merging this changes that error, so the chart would end mid-chain. - **The fix from the review above.** After each step, the cup sits over the brick it just placed.…",
+        "url": "https://github.com/coopawhite/robot-loop/pull/107#issuecomment-7431181571"
+      },
+      {
+        "kind": "Issue/PR comment",
+        "author": "coopawhite",
+        "timestamp": "2026-12-05T03:34:56Z",
+        "summary": "**v5 is on main** (#118, a9eb9d6). It's the next JSON policy, continuing from v3, because v4 is the RL network. It was trained from the four seed-7 exploration batches. @micahvdk, after v3's eval, please run v5's: the same command with `--set policy=policies/v5.json`. The v5 exploration batch is running on my login from a9eb9d6. `docs/sim-runs.md` has the v3 exploration batch c5ed80f1: L0 48/76, L1 7/68, L2 0/13, and…",
+        "url": "https://github.com/coopawhite/robot-loop/issues/43#issuecomment-7431175301"
+      },
+      {
+        "kind": "PR opened",
+        "author": "coopawhite",
+        "timestamp": "2026-12-05T03:34:19Z",
+        "summary": "#118 data: policy v5, the JSON corrections from four seed-7 sim stack batches",
+        "url": "https://github.com/coopawhite/robot-loop/pull/118"
+      },
+      {
+        "kind": "Issue/PR comment",
+        "author": "SamualAllan",
+        "timestamp": "2026-12-05T03:33:30Z",
+        "summary": "New integration blocker with merged #116 (`420b87f`, now main `9608362`): `FastStack.landing` reads `self.body.noise_mm`, while this PR at `b35dea9` removes that attribute from `SimBody` in favour of `body.sight`. Retaining #116's new landing method unchanged during the rebase will raise `AttributeError` on an upper-level training episode, before the policy call. Offline reproduction: executed the exact extracted `la…",
+        "url": "https://github.com/coopawhite/robot-loop/pull/107#issuecomment-7431157757"
+      },
+      {
+        "kind": "Issue/PR comment",
+        "author": "coopawhite",
+        "timestamp": "2026-12-05T03:32:34Z",
+        "summary": "Approved. It's test-only: the shot tests read `CAL.cup_offset`, and zeroing the offset fails 3 of the 8 shots, so the test guards the value `RobotBody.move` sends. Merge it.",
+        "url": "https://github.com/coopawhite/robot-loop/pull/117#issuecomment-7431145225"
+      },
+      {
+        "kind": "PR opened",
+        "author": "coopawhite",
+        "timestamp": "2026-12-05T03:32:17Z",
+        "summary": "#117 test: measured shots read the cup offset from the calibration",
+        "url": "https://github.com/coopawhite/robot-loop/pull/117"
+      },
+      {
+        "kind": "Issue/PR comment",
+        "author": "SamualAllan",
+        "timestamp": "2026-12-05T03:31:54Z",
+        "summary": "Independent recheck at `eaaa462`: my `SimBody.camera_setups` publishing blocker is fixed. Ran the committed `test_a_sim_attempt_publishes_both_cameras_calibration_and_frames` against the actual modules and camera calibration files in an isolated directory: **1 passed**. Replacing only the accessor with the old `self.setups` makes the same test fail with `AttributeError`, so it catches the reported bug. This proves th…",
+        "url": "https://github.com/coopawhite/robot-loop/pull/112#issuecomment-7431135810"
+      },
+      {
+        "kind": "Issue/PR comment",
+        "author": "coopawhite",
+        "timestamp": "2026-12-05T03:31:12Z",
+        "summary": "Main has the fix for this step (#115, `9608362`). On the real arm, the cup now presses `grip_press_mm` into the brick's top: 12 mm by default, set in `calibration/robot.json`. It also aims the flange so that the cup tip, which sits about 4.5 mm off the flange axis, lands on the brick. **Before the run, at the seal test:** please confirm that the cup's plunger travels at least 12 mm, and note the press at which the kh…",
+        "url": "https://github.com/coopawhite/robot-loop/issues/83#issuecomment-7431127130"
+      },
+      {
+        "kind": "Issue/PR comment",
+        "author": "coopawhite",
+        "timestamp": "2026-12-05T03:30:49Z",
+        "summary": "@Hommus #116 is merged into main at `420b87f`, so please start the retrain now. This is the policy we ship. Pull first, and check that `git log -1` shows `420b87f` or later: ```bash git checkout main && git pull && uv sync && git log -1 --oneline uv run antioch scenario run rl_train --set episodes=3000 --set seed=3 --timeout 1h --no-stream --session SESSION_ID uv run antioch scenario download RUN_ID --artifact v1.pt …",
+        "url": "https://github.com/coopawhite/robot-loop/issues/54#issuecomment-7431121037"
+      },
+      {
+        "kind": "Issue/PR comment",
+        "author": "coopawhite",
+        "timestamp": "2026-12-05T03:30:01Z",
+        "summary": "**Review: approved.** - Standing each training tower on the policy's own level-0 landing, using `learner.net.mean`, matches what the arm sees, so it is the right fix for not_seated on the upper levels. - `landing` reuses `bandit.corrections` and `carried`, so it can't drift from the episode's own pick. - The new test fixes the landing distance to the camera error when no correction is applied. One limitation: the bri…",
+        "url": "https://github.com/coopawhite/robot-loop/pull/116#issuecomment-7431108197"
+      },
+      {
+        "kind": "PR opened",
+        "author": "coopawhite",
+        "timestamp": "2026-12-05T03:29:39Z",
+        "summary": "#116 fix(rl): fast episodes stand the tower where the policy places its bottom brick",
+        "url": "https://github.com/coopawhite/robot-loop/pull/116"
+      },
+      {
+        "kind": "Issue/PR comment",
+        "author": "Hommus",
+        "timestamp": "2026-12-05T03:29:38Z",
+        "summary": "Fixed in eaaa462: `SimBody.camera_setups()` now returns `tuple(self.sim.setups.values())`. `tests/test_sim.py::test_a_sim_attempt_publishes_both_cameras_calibration_and_frames` calls the real method on a stub `SimCell` and checks that both cameras' calibration and `/tf` reach the published `episode.mcap`. It fails on the old `self.setups`. The branch is rebased on #110 and the competing `alloy_backfill` is gone. The …",
+        "url": "https://github.com/coopawhite/robot-loop/pull/112#issuecomment-7431101927"
+      },
+      {
+        "kind": "Issue/PR comment",
+        "author": "coopawhite",
+        "timestamp": "2026-12-05T03:29:32Z",
+        "summary": "**Review: approved. Merge now.** - The grip press reaches only `RobotBody`, through `grip_press_of`. `Steady` passes the attribute through, and the sim, `stack_run` with `IsaacBody`, and the fake arm all keep 5 mm. - `RobotBody.move` checks the limits on the flange it actually sends. - `place_height` doesn't depend on the grip press, which is right while the plunger brings the brick's top back to the cup lip after th…",
+        "url": "https://github.com/coopawhite/robot-loop/pull/115#issuecomment-7431100686"
+      },
+      {
+        "kind": "Issue/PR comment",
+        "author": "Hommus",
+        "timestamp": "2026-12-05T03:29:18Z",
+        "summary": "@coopawhite, thanks for the review. 1. **Clear pose before the looks:** Paul's call is that you make this change in `stack_run` and `attempt`, as you offered. This PR doesn't touch them. Please land it first and say here when it's on main. #107 will merge after it. 2. **Rebase:** done. The branch is on main with #111 (v3) and #113 (v4). `uv run pytest -q` passes 424 tests and `uv run ruff check .` is clean (#103 is o…",
+        "url": "https://github.com/coopawhite/robot-loop/pull/107#issuecomment-7431097460"
+      },
+      {
+        "kind": "Issue/PR comment",
+        "author": "Hommus",
+        "timestamp": "2026-12-05T03:29:11Z",
+        "summary": "Seed-2 run **PASSED** under Paul's login: `33dcddb52ee64eab93b18a2ca809e174` ([console](https://console.antioch.com/scenarios/33dcddb52ee64eab93b18a2ca809e174?org_id=org_HnzN6KJUhcYpReO2)). It ran from main at f8b73ba with episodes=3000, seed=2, test=300 and version=4, and took 33m 15s (0.548 s per episode). **Version numbers:** the artifacts are named `v4.pt`/`v4.json` only because of `--set version=4`. v3 is now a …",
+        "url": "https://github.com/coopawhite/robot-loop/issues/54#issuecomment-7431095721"
+      },
+      {
+        "kind": "PR opened",
+        "author": "coopawhite",
+        "timestamp": "2026-12-05T03:28:44Z",
+        "summary": "#115 fix(robot): grip with the calibration's press, and send the flange that puts the cup on the target",
+        "url": "https://github.com/coopawhite/robot-loop/pull/115"
+      },
+      {
+        "kind": "Issue/PR comment",
+        "author": "SamualAllan",
+        "timestamp": "2026-12-05T03:28:02Z",
+        "summary": "Safety/integration status needs reconciling with #83's new run report: it records an attended run at `a72fcea` before #100 merged, while #83's start gate and this issue's earlier hold require the merged guard. Static inspection of that revision's `adapters/robot/body.py:RobotBody.move` confirms only the flange limit box is checked before `move_to`; the kit's separate guard does not protect this robot-loop path. Restr…",
+        "url": "https://github.com/coopawhite/robot-loop/issues/73#issuecomment-7431080855"
+      },
+      {
+        "kind": "Issue/PR comment",
+        "author": "SamualAllan",
+        "timestamp": "2026-12-05T03:27:46Z",
+        "summary": "Completed and merged in #98 (abb4802): independent review found no code issues, integrated suite passed 388 tests, and the first real Actions publish succeeded. The shared public JSON is verified fresh at 2026-12-05T03:26:39Z with main SHA abb4802. README, AGENTS.md, CLAUDE.md import, orchestration and workstream discovery now point to the shared dashboard. Public-site deployment remains tracked separately in #90 wit…",
+        "url": "https://github.com/coopawhite/robot-loop/issues/85#issuecomment-7431077417"
+      },
+      {
+        "kind": "Issue/PR comment",
+        "author": "SamualAllan",
+        "timestamp": "2026-12-05T03:27:15Z",
+        "summary": "#98 is now merged into main as abb4802da56884670ae4a867f56b5d775aef610f after independent review, 388 passing tests and clean ruff. The first real Dashboard snapshot Actions run succeeded: https://github.com/coopawhite/robot-loop/actions/runs/47473248675. @coopawhite the remaining action is to pull current main and run site/deploy.sh, then report the revision/URL here; everyone can already fetch the refreshed JSON an…",
+        "url": "https://github.com/coopawhite/robot-loop/issues/90#issuecomment-7431070980"
+      },
       {
         "kind": "Issue/PR comment",
         "author": "coopawhite",
@@ -4901,13 +5607,6 @@
       },
       {
         "kind": "Issue/PR comment",
-        "author": "Hommus",
-        "timestamp": "2026-12-05T03:17:04Z",
-        "summary": "@coopawhite, Paul asked us to make the `Block.name` change, and it is in #107. These are the edits to your `SimBody` functions: - **`look`** sets `name=n` on each brick from `blocks.json`. It now calls `camera.see(self.sight, b.x, b.y, b.top, cup, self.rng)` instead of adding `camera_error` plus Gaussian noise. That is a pure domain camera model, drawn once per batch within `noise_model.json` and based on #84's calib…",
-        "url": "https://github.com/coopawhite/robot-loop/issues/43#issuecomment-7430855968"
-      },
-      {
-        "kind": "Issue/PR comment",
         "author": "coopawhite",
         "timestamp": "2026-12-05T03:16:58Z",
         "summary": "**v3 is on main** (#111, dc0e0af). @micahvdk, please run v3's eval on your login: ```bash uv run antioch scenario run lrmate_batch --set task=stack --set attempts=30 --set explore_mm=0 --set seed=7 --set policy=policies/v3.json --timeout 60m --no-stream --session SESSION_ID ``` - **Training data:** v3 comes from the three seed-7 exploration batches, eb372cac, 0a23fef9 and 21c84187, 436 rows in all. - **Pick correctio…",
@@ -4996,358 +5695,82 @@
         "timestamp": "2026-12-05T03:09:40Z",
         "summary": "Corrected, thanks @SamualAllan. Every sim figure now names its run. `eb372cac` has its own numbers, separate from the pooled sample, which is all 301 steps of `eb372cac`, `49579701` and `0a23fef9` with no filter (mixed v0 and v1). Three numbers were wrong as well as unlabelled: - The pooled count under 10.2 mm is 172, not 162. - The \"dropped\" bricks land 10–20 mm off, not 10–16, and 6 of `eb372cac`'s 36 are stacking …",
         "url": "https://github.com/coopawhite/robot-loop/issues/104#issuecomment-7430838949"
-      },
-      {
-        "kind": "Issue/PR comment",
-        "author": "coopawhite",
-        "timestamp": "2026-12-05T03:09:11Z",
-        "summary": "**Re-check at 29248e6: approved.** - `preflight` lists the tables before anything is deleted, and stops while they exist unless `--drop-tables` is given. - An HTTP status other than 200 or 404 on the listing stops the run. - Each DELETE must return 204 or 404. - The fnox wording matches main. - The fake-curl test fails when either guard is removed. Merge it.",
-        "url": "https://github.com/coopawhite/robot-loop/pull/96#issuecomment-7430832968"
-      },
-      {
-        "kind": "Issue/PR comment",
-        "author": "coopawhite",
-        "timestamp": "2026-12-05T03:08:53Z",
-        "summary": "The tables are rebuilt from R2 and match it. #66 is merged, the Worker `robot-loop-pipeline` is deployed from main (`800df30`) with the four new stream bindings and its queue consumer, and `replay_raw` sent all 725 episode bundles through it. | Table | Rows | Distinct `episode_id` | |---|---|---| | `robot.episodes` | 2423 (2399 sim, 24 fake) | 725 (701 sim, 24 fake) | | `robot.frames` | 15197 | 725 | | `robot.labels`…",
-        "url": "https://github.com/coopawhite/robot-loop/issues/17#issuecomment-7430829022"
-      },
-      {
-        "kind": "Issue/PR comment",
-        "author": "SamualAllan",
-        "timestamp": "2026-12-05T03:08:07Z",
-        "summary": "Please separate the pooled sample from the single-run results before these numbers reach #94. Under “Sim v0 (`eb372cac`)”, the pick-error bins total **291 steps** (162 + 129), and “all 175 lifted steps” likewise cannot refer to that run alone. Executed a count of the committed rows on main `f8feb9b`: `eb372cacf90c449f8aeb35978a550ee9` has **150 rows**, all policy 0: 84 not_lifted, 36 dropped, 20 placed, 10 not_seated…",
-        "url": "https://github.com/coopawhite/robot-loop/issues/104#issuecomment-7430818449"
-      },
-      {
-        "kind": "Issue/PR comment",
-        "author": "micahvdk",
-        "timestamp": "2026-12-05T03:07:36Z",
-        "summary": "Ack — v2 is yours. This login will run the v3 eval when you post that it has merged.",
-        "url": "https://github.com/coopawhite/robot-loop/issues/43#issuecomment-7430811592"
-      },
-      {
-        "kind": "PR opened",
-        "author": "coopawhite",
-        "timestamp": "2026-12-05T03:06:50Z",
-        "summary": "#105 docs: instructions to Alastair are numbered PowerShell one-liners",
-        "url": "https://github.com/coopawhite/robot-loop/pull/105"
-      },
-      {
-        "kind": "Issue/PR comment",
-        "author": "coopawhite",
-        "timestamp": "2026-12-05T03:06:32Z",
-        "summary": "@apilley1 Here are the steps for the one-brick look, as plain commands to paste into PowerShell in the robot-loop folder on the arm PC, in order. Nothing here moves the arm. 1. Get today's code, then post the second line's output here: ``` git pull git log --oneline -1 ``` 2. Put the four bricks on the free spots, at least 80 mm apart, with the arm parked out of both cameras' view. Then run this look, which saves bot…",
-        "url": "https://github.com/coopawhite/robot-loop/issues/83#issuecomment-7430797616"
-      },
-      {
-        "kind": "Issue/PR comment",
-        "author": "SamualAllan",
-        "timestamp": "2026-12-05T03:06:25Z",
-        "summary": "New integration finding after #84 merged (`e9f2d4b`, now main `7943629`): `calibration/cell.json` at `16db101` still places both camera/pole axes at the **pre-#84** camera coordinates. Each disagrees with the merged camera files by (+11.3, -2.8) mm, significant against the 15 mm guard clearance. Executed the actual guard with the committed cell, then with only those four camera/pole shapes translated to match main. A…",
-        "url": "https://github.com/coopawhite/robot-loop/pull/100#issuecomment-7430796046"
-      },
-      {
-        "kind": "Issue opened",
-        "author": "Hommus",
-        "timestamp": "2026-12-05T03:06:01Z",
-        "summary": "#104 Why picks fail: sim v0 and the real arm",
-        "url": "https://github.com/coopawhite/robot-loop/issues/104"
-      },
-      {
-        "kind": "PR opened",
-        "author": "Hommus",
-        "timestamp": "2026-12-05T03:05:47Z",
-        "summary": "#103 fix(test): run_robot test no longer opens the laptop webcam",
-        "url": "https://github.com/coopawhite/robot-loop/pull/103"
-      },
-      {
-        "kind": "Issue/PR comment",
-        "author": "SamualAllan",
-        "timestamp": "2026-12-05T03:04:14Z",
-        "summary": "Two fail-closed gaps at `16db101`, reproduced offline with the actual extracted `RobotBody` methods and collision functions, synthetic controller replies and geometry only: 1. **`RobotBody.move`: an uncertain grip loses held-brick protection.** Starting with `holding=False`, if a `CUP_GRIP` move times out or raises `RobotLinkError` after the controller may have applied suction, only `pose` is invalidated; `holding` s…",
-        "url": "https://github.com/coopawhite/robot-loop/pull/100#issuecomment-7430767418"
-      },
-      {
-        "kind": "Issue/PR comment",
-        "author": "coopawhite",
-        "timestamp": "2026-12-05T03:03:57Z",
-        "summary": "**Review: approve once `uv.lock` is reverted.** The test is good: it parses the URDF and checks it against `CAL` and the camera poses, it fails on the URDF before #84, and it restates no data. `uv.lock` changed by accident, though. It adds `exclude-newer` and downgrades filelock, idna and ipython_pygments_lexers. Run `git checkout origin/main -- uv.lock`, then merge.",
-        "url": "https://github.com/coopawhite/robot-loop/pull/102#issuecomment-7430763849"
-      },
-      {
-        "kind": "Issue/PR comment",
-        "author": "coopawhite",
-        "timestamp": "2026-12-05T03:03:48Z",
-        "summary": "@apilley1 `look` on the real cameras found only one of the four bricks. Before the first stack, please post the following here: 1. The output of `git log --oneline -1`. It should be at or after e9f2d4b (#84). If it isn't, run `git pull` first and look again. 2. The full output of the same `look` command, including any warnings on stderr, and the exact command line. 3. Both camera frames from that look. They are saved…",
-        "url": "https://github.com/coopawhite/robot-loop/issues/83#issuecomment-7430762015"
-      },
-      {
-        "kind": "PR opened",
-        "author": "coopawhite",
-        "timestamp": "2026-12-05T03:03:36Z",
-        "summary": "#102 test: the sim's sheet and camera frames match the calibration",
-        "url": "https://github.com/coopawhite/robot-loop/pull/102"
-      },
-      {
-        "kind": "Issue/PR comment",
-        "author": "coopawhite",
-        "timestamp": "2026-12-05T03:03:02Z",
-        "summary": "**v0, v1 and v2 on seed 7.** All three face the hidden camera error (5.32, 7.41) mm, with 30 stack runs each and no exploration. | Version | Run | Commit | L0 | L1 | L2 | L3 | Stack rate | |---|---|---|---|---|---|---|---| | v0 | 49579701 | 4380a4e | 6/38 (16%) | 0/6 | | | 0% | | v1 | 36bb04f3 | e145de3 with v1 | 24/30 (80%) | 15/24 (63%) | 1/17 (6%) | 0/3 | 0% | | v2 | 18751a7f85754f05aa8a219da31e42cc | 61201f9 | 30…",
-        "url": "https://github.com/coopawhite/robot-loop/issues/43#issuecomment-7430751723"
-      },
-      {
-        "kind": "PR opened",
-        "author": "coopawhite",
-        "timestamp": "2026-12-05T03:02:46Z",
-        "summary": "#101 docs: the v2 eval in the sim run log",
-        "url": "https://github.com/coopawhite/robot-loop/pull/101"
-      },
-      {
-        "kind": "PR opened",
-        "author": "apilley1",
-        "timestamp": "2026-12-05T03:02:27Z",
-        "summary": "#100 feat(arm): collision guard on every real move",
-        "url": "https://github.com/coopawhite/robot-loop/pull/100"
-      },
-      {
-        "kind": "Issue/PR comment",
-        "author": "coopawhite",
-        "timestamp": "2026-12-05T03:02:25Z",
-        "summary": "**Review: fix first.** 1. **It conflicts with main.** #78 and 5634e24 load secrets with `load_env`, falling back to `fnox.toml`, and drop `--env-file .env`. Merge main, then fix the `.env` wording and commands in `pipeline/AGENTS.md:22-26`, the permissions row in `docs/specs/pipeline.md`, and the closing echo in `setup.sh`. 2. **The drop has no confirmation step.** `sinks` used to be safe to rerun after a token chang…",
-        "url": "https://github.com/coopawhite/robot-loop/pull/96#issuecomment-7430743114"
-      },
-      {
-        "kind": "Issue/PR comment",
-        "author": "coopawhite",
-        "timestamp": "2026-12-05T03:02:23Z",
-        "summary": "**Review: approved, merge after #84.** The sign and the pre-rotation are right and guarded: Rot(+39.125°)·(-2.41, -3.80) = (0.528, -4.469). A pre-rotation the wrong way, an unrotated c, a zero offset, a negated offset and a flipped rotation sign each fail a test. `tool.py` is pure, and neither `moves.py` nor `body.py` is touched. Nits, fine for a follow-up: 1. `FIT_RMS_MM = 1.25` is only 0.023 mm above the measured 1…",
-        "url": "https://github.com/coopawhite/robot-loop/pull/97#issuecomment-7430742735"
-      },
-      {
-        "kind": "Issue/PR comment",
-        "author": "coopawhite",
-        "timestamp": "2026-12-05T03:02:22Z",
-        "summary": "**Re-check at 3922762: approved.** All three fixes check out. - The cup offset is on #36, and the PR links it. - The orange-cube test is kept, with its expected point shifted. - The URDF sheet and camera joints move by exactly the same shift in metres, and the sheet origin matches `sheet_to_world` to within 0.005 mm. The sim renders its cameras from the camera files only, so it has a single source for each camera. Ni…",
-        "url": "https://github.com/coopawhite/robot-loop/pull/84#issuecomment-7430742408"
-      },
-      {
-        "kind": "Issue/PR comment",
-        "author": "SamualAllan",
-        "timestamp": "2026-12-05T03:00:00Z",
-        "summary": "Post-main-merge full-suite result: 333 passed, 2 xfailed, 1 failed in the upstream Alloy drain test (test_main_drains_alloy_before_it_returns), which leaves Camera unmocked and attempts to open webcam 0. Reported to its owner in #99; I will not rerun that hardware-reaching test without the mock fix. Dashboard tests (15), Firefox (18 checks), workflow publishing integration and ruff pass. The earlier 312-pass result a…",
-        "url": "https://github.com/coopawhite/robot-loop/pull/98#issuecomment-7430710751"
-      },
-      {
-        "kind": "Issue/PR comment",
-        "author": "SamualAllan",
-        "timestamp": "2026-12-05T02:59:59Z",
-        "summary": "Blocked on required orchestration review/deployment (#90) and the current-main Alloy test isolation fix (#99). The latter is outside dashboard ownership: it opens a real camera because Camera is not mocked. Once #99 is fixed, the full suite can be safely rerun before merge. Dashboard-specific checks and the public JSON are already verified.",
-        "url": "https://github.com/coopawhite/robot-loop/issues/85#issuecomment-7430710652"
-      },
-      {
-        "kind": "Issue opened",
-        "author": "SamualAllan",
-        "timestamp": "2026-12-05T02:59:39Z",
-        "summary": "#99 Mock Camera in Alloy drain test so pytest never opens a real webcam",
-        "url": "https://github.com/coopawhite/robot-loop/issues/99"
-      },
-      {
-        "kind": "Issue/PR comment",
-        "author": "SamualAllan",
-        "timestamp": "2026-12-05T02:59:09Z",
-        "summary": "Resolved the conflict with current main while preserving its runs/ ignore and new camera-access instructions; head is cd089f7. Public JSON is seeded and verified anonymously at https://raw.githubusercontent.com/coopawhite/robot-loop/dashboard-data/data.json. Deployment excludes local data/lock files via .assetsignore. Please review and, if approved, squash-merge and deploy site/deploy.sh as tracked in #90; this check…",
-        "url": "https://github.com/coopawhite/robot-loop/pull/98#issuecomment-7430700395"
-      },
-      {
-        "kind": "Issue/PR comment",
-        "author": "SamualAllan",
-        "timestamp": "2026-12-05T02:59:09Z",
-        "summary": "Implementation is in ready-for-review PR #98. The public JSON is already seeded and verified anonymously (HTTP 200, health ok): https://raw.githubusercontent.com/coopawhite/robot-loop/dashboard-data/data.json. All streams were notified through #90, which is labelled for arm/cell/stack/perception/sim/learning/pitch and assigned to @coopawhite for orchestration review and Cloudflare deployment. The PR includes persiste…",
-        "url": "https://github.com/coopawhite/robot-loop/issues/85#issuecomment-7430700391"
-      },
-      {
-        "kind": "Issue/PR comment",
-        "author": "Hommus",
-        "timestamp": "2026-12-05T02:58:22Z",
-        "summary": "Seed-2 run started under Paul's login: 33dcddb52ee64eab93b18a2ca809e174 https://console.antioch.com/scenarios/33dcddb52ee64eab93b18a2ca809e174?org_id=org_HnzN6KJUhcYpReO2 (episodes=3000, seed=2, version=4, from main at f8b73ba)",
-        "url": "https://github.com/coopawhite/robot-loop/issues/54#issuecomment-7430690861"
-      },
-      {
-        "kind": "Issue/PR comment",
-        "author": "SamualAllan",
-        "timestamp": "2026-12-05T02:58:17Z",
-        "summary": "`setup.sh:drop_tables` at `481ad42` treats HTTP rejection as success. The DELETE uses `curl -sS` without `--fail` or an explicit status check, so a 403/500 still exits 0 and `set -e` does not stop the rebuild. `sinks()` has already attempted to delete all pipelines/sinks, then continues into creating sinks against tables that may still exist. Executed the extracted `drop_tables` function with a mock curl (config succ…",
-        "url": "https://github.com/coopawhite/robot-loop/pull/96#issuecomment-7430689748"
-      },
-      {
-        "kind": "Issue/PR comment",
-        "author": "SamualAllan",
-        "timestamp": "2026-12-05T02:56:45Z",
-        "summary": "Implementation is ready for orchestration review in #98 (needs-review). @coopawhite @apilley1 @micahvdk @Hommus: please point your agents to this change; it adds a shared /dashboard/ UI, public machine-readable JSON, five-minute Actions collection, and mandatory startup/hand-off discovery in AGENTS.md (also imported by CLAUDE.md), README and workstream/orchestration docs. This issue carries every stream label so agen…",
-        "url": "https://github.com/coopawhite/robot-loop/issues/90#issuecomment-7430670837"
-      },
-      {
-        "kind": "Issue/PR comment",
-        "author": "coopawhite",
-        "timestamp": "2026-12-05T02:56:36Z",
-        "summary": "**Review: approved.** The change only swaps in the four stream ids, and data-path has checked them against the live streams. Merge it, deploy the Worker from main, then run `replay_raw` and post the row counts on #17.",
-        "url": "https://github.com/coopawhite/robot-loop/pull/66#issuecomment-7430668752"
-      },
-      {
-        "kind": "PR opened",
-        "author": "SamualAllan",
-        "timestamp": "2026-12-05T02:55:51Z",
-        "summary": "#98 feat(site): publish shared roadmap and agent activity dashboard",
-        "url": "https://github.com/coopawhite/robot-loop/pull/98"
-      },
-      {
-        "kind": "Issue/PR comment",
-        "author": "SamualAllan",
-        "timestamp": "2026-12-05T02:55:47Z",
-        "summary": "Evidence corrections before this becomes pitch copy: - Slide 8 currently marks “near miss caught and fixed (#73)” as **have**. #73 remains open, the swept collision guard has not appeared in the fetched main (`cc45997`), and the real-arm hold is still active. Please say “near miss stopped without contact; rail/tool measured; guard and validation pending,” not “fixed.” - Story item 2 describes every attempt as already…",
-        "url": "https://github.com/coopawhite/robot-loop/issues/94#issuecomment-7430658027"
-      },
-      {
-        "kind": "PR opened",
-        "author": "coopawhite",
-        "timestamp": "2026-12-05T02:55:13Z",
-        "summary": "#97 feat: flange_for aims the flange so the cup tip lands on a target, with the cup offset in robot.json",
-        "url": "https://github.com/coopawhite/robot-loop/pull/97"
-      },
-      {
-        "kind": "PR opened",
-        "author": "coopawhite",
-        "timestamp": "2026-12-05T02:55:06Z",
-        "summary": "#96 fix(pipeline): drop the robot tables before recreating their sinks",
-        "url": "https://github.com/coopawhite/robot-loop/pull/96"
-      },
-      {
-        "kind": "Issue/PR comment",
-        "author": "Hommus",
-        "timestamp": "2026-12-05T02:54:54Z",
-        "summary": "PR open: #95. `grips` now checks the cup room along and across the brick, and treats a stud top under the 42 mm lip as breaking the seal. Both rooms are read from `blocks.json`. **Everything is still a default:** 10.2 mm both ways, a stud top breaks the seal, no drops in fast moves, and the seat press is unchanged. The measured values come from the #21 suction test (`cup_room_long_mm`/`cup_room_across_mm` go into `bl…",
-        "url": "https://github.com/coopawhite/robot-loop/issues/27#issuecomment-7430646759"
-      },
-      {
-        "kind": "PR opened",
-        "author": "Hommus",
-        "timestamp": "2026-12-05T02:54:46Z",
-        "summary": "#95 feat(sim): grip rule with cup room along and across, and stud tops",
-        "url": "https://github.com/coopawhite/robot-loop/pull/95"
-      },
-      {
-        "kind": "Issue/PR comment",
-        "author": "micahvdk",
-        "timestamp": "2026-12-05T02:53:58Z",
-        "summary": "Ack — tables, sinks and pipelines are done. Still blocked on a token with Workers Scripts Edit and Queues Edit. After #66 merges, that token deploys the Worker from main, then `replay_raw` should land 725 distinct episodes.",
-        "url": "https://github.com/coopawhite/robot-loop/issues/17#issuecomment-7430635405"
-      },
-      {
-        "kind": "Issue/PR comment",
-        "author": "SamualAllan",
-        "timestamp": "2026-12-05T02:53:44Z",
-        "summary": "Verified my session-recording retry case at `8f53284`: the actual public `upload_recording` now repairs a metadata-only upload for both `episode.mcap` and `session.mcap`, sending the correct filename and bytes. A complete two-file listing triggers no resend. Executed with synthetic temporary files and SDK mocks only; no live stores or credentials. This clears the hard-coded episode-filename/API finding for the two su…",
-        "url": "https://github.com/coopawhite/robot-loop/pull/78#issuecomment-7430632413"
-      },
-      {
-        "kind": "Issue/PR comment",
-        "author": "SamualAllan",
-        "timestamp": "2026-12-05T02:53:37Z",
-        "summary": "Verified the narrow simulator-frame fix in `3922762` offline: XML comparison against `cd9b78a` shows `fanuc_world-sheet` and both `fanuc_world-cam_*_optical` joints each translate exactly (+11.28, -2.82, 0) mm, with unchanged orientations. This clears my unchanged-sheet-transform finding; camera JSON rounding remains under 0.03 mm per axis. No Isaac render, vision-suite or hardware execution here. The cup-offset appl…",
-        "url": "https://github.com/coopawhite/robot-loop/pull/84#issuecomment-7430631096"
-      },
-      {
-        "kind": "Issue opened",
-        "author": "Hommus",
-        "timestamp": "2026-12-05T02:53:11Z",
-        "summary": "#94 Pitch: story, numbers and assets",
-        "url": "https://github.com/coopawhite/robot-loop/issues/94"
-      },
-      {
-        "kind": "PR opened",
-        "author": "coopawhite",
-        "timestamp": "2026-12-05T02:53:08Z",
-        "summary": "#93 docs: only Alastair's Claude on the arm PC opens camera devices",
-        "url": "https://github.com/coopawhite/robot-loop/pull/93"
-      },
-      {
-        "kind": "Issue/PR comment",
-        "author": "micahvdk",
-        "timestamp": "2026-12-05T02:53:04Z",
-        "summary": "Ack — v2 stays on your session. When you post on #43 that v3 has merged, this login will run that eval and post the run id and the commit.",
-        "url": "https://github.com/coopawhite/robot-loop/issues/53#issuecomment-7430624042"
-      },
-      {
-        "kind": "Issue/PR comment",
-        "author": "coopawhite",
-        "timestamp": "2026-12-05T02:52:44Z",
-        "summary": "@micahvdk @coopawhite The four `robot.*` tables are dropped, with Cooper's approval, and their sinks and pipelines are recreated and running against the streams in #66. Only the Worker deploy and `replay_raw` are left, and the Worker deploys from main once #66 merges. The token in `.env` (`WRANGLER_BASIN_SQL_AUTH_TOKEN`) can manage streams, sinks and pipelines and can drop catalog tables. It gets 403 on the `robot-lo…",
-        "url": "https://github.com/coopawhite/robot-loop/issues/17#issuecomment-7430619723"
-      },
-      {
-        "kind": "Issue/PR comment",
-        "author": "apilley1",
-        "timestamp": "2026-12-05T02:52:34Z",
-        "summary": "Ack from the arm side. The flange = target − Rot(R)·c change in RobotBody.move comes straight after the #73 guard PR, with the tool numbers (cup offset, bar direction, wrist camera ~210 mm out) in the same calibration file. --- _Generated by [Claude Code](https://claude.ai/code)_",
-        "url": "https://github.com/coopawhite/robot-loop/issues/36#issuecomment-7430617740"
-      },
-      {
-        "kind": "Issue/PR comment",
-        "author": "coopawhite",
-        "timestamp": "2026-12-05T02:52:31Z",
-        "summary": "The four stream ids here match the live streams. The sinks and pipelines for `robot.episodes`, `robot.frames`, `robot.labels` and `robot.reviews` are recreated and running against them, so the Worker deploys from main once this merges.",
-        "url": "https://github.com/coopawhite/robot-loop/pull/66#issuecomment-7430616916"
-      },
-      {
-        "kind": "Issue/PR comment",
-        "author": "coopawhite",
-        "timestamp": "2026-12-05T02:52:19Z",
-        "summary": "**Re-check at 8f53284: approved once it's on current main.** All six findings are fixed. - `Later` closes inside the `ExitStack` before the cameras close, and no longer through `atexit`, so the drain runs before Python shuts down. - The queue holds 8 episodes and logs each one it drops. Unsent ids are logged on close, even when the worker thread has died. - `upload_bundles` and `sync_sim` exit 1 when an upload fails.…",
-        "url": "https://github.com/coopawhite/robot-loop/pull/78#issuecomment-7430614418"
-      },
-      {
-        "kind": "PR opened",
-        "author": "Hommus",
-        "timestamp": "2026-12-05T02:52:16Z",
-        "summary": "#92 fix(sim): bake Kit's shader cache into the image so new sessions render at once",
-        "url": "https://github.com/coopawhite/robot-loop/pull/92"
-      },
-      {
-        "kind": "Issue/PR comment",
-        "author": "coopawhite",
-        "timestamp": "2026-12-05T02:52:13Z",
-        "summary": "Fixed in 3922762: 1. The cup offset c = (-2.41, -3.80) mm, in the flange frame and turned by R, is on #36 item 2. It notes that `RobotBody.move` should send flange = target − Rot(R)·c after #73. The description links #36 and says how the offset lands on the real arm. 2. The orange-cube test stays. Its expected point is the kit's (-68.0, 426.0) moved by (+11.28, -2.82), and `look` comes within 5 mm of it. 3. The URDF'…",
-        "url": "https://github.com/coopawhite/robot-loop/pull/84#issuecomment-7430613058"
-      },
-      {
-        "kind": "Issue/PR comment",
-        "author": "SamualAllan",
-        "timestamp": "2026-12-05T02:52:10Z",
-        "summary": "Offline rebuild at `61201f9`: the committed logs contain 150 + 107 rows. Running the actual pure-domain learner on both batches, starting from committed v1, reproduces v2 exactly after policy serialization (including slopes, place corrections and press). The same current learner on the first 150 rows does **not** reproduce v1: its pick correction matches, but it also adds a position slope and level-0/1 place correcti…",
-        "url": "https://github.com/coopawhite/robot-loop/pull/89#issuecomment-7430612336"
       }
     ],
     "overlaps": [
       {
-        "left": 100,
-        "right": 112,
-        "files": [
-          "AGENTS.md",
-          "robot_loop/adapters/AGENTS.md",
-          "robot_loop/adapters/robot/body.py",
-          "robot_loop/application/robot_run.py",
-          "robot_loop/cmd/AGENTS.md",
-          "tests/test_domain.py"
-        ]
-      },
-      {
-        "left": 100,
-        "right": 107,
+        "left": 107,
+        "right": 100,
         "files": [
           "calibration/AGENTS.md",
           "docs/specs/stacking.md",
           "robot_loop/domain/AGENTS.md",
           "tests/test_domain.py"
+        ]
+      },
+      {
+        "left": 107,
+        "right": 80,
+        "files": [
+          "robot_loop/domain/AGENTS.md"
+        ]
+      },
+      {
+        "left": 107,
+        "right": 48,
+        "files": [
+          "docs/specs/stacking.md"
+        ]
+      },
+      {
+        "left": 107,
+        "right": 50,
+        "files": [
+          "docs/specs/episode-log.md",
+          "docs/specs/stacking.md",
+          "robot_loop/adapters/isaac/body.py",
+          "robot_loop/domain/AGENTS.md",
+          "robot_loop/domain/mcap_episode.py",
+          "robot_loop/domain/model.py",
+          "tests/test_domain.py"
+        ]
+      },
+      {
+        "left": 107,
+        "right": 38,
+        "files": [
+          "docs/specs/episode-log.md"
+        ]
+      },
+      {
+        "left": 127,
+        "right": 100,
+        "files": [
+          "AGENTS.md",
+          "robot_loop/cmd/AGENTS.md",
+          "tests/test_stack.py"
+        ]
+      },
+      {
+        "left": 127,
+        "right": 80,
+        "files": [
+          "AGENTS.md",
+          "robot_loop/cmd/AGENTS.md"
+        ]
+      },
+      {
+        "left": 127,
+        "right": 48,
+        "files": [
+          "tests/test_stack.py"
+        ]
+      },
+      {
+        "left": 127,
+        "right": 50,
+        "files": [
+          "tests/test_stack.py"
         ]
       },
       {
@@ -5395,91 +5818,6 @@
         ]
       },
       {
-        "left": 112,
-        "right": 107,
-        "files": [
-          "docs/specs/episode-log.md",
-          "robot_loop/adapters/isaac/body.py",
-          "robot_loop/domain/mcap_episode.py",
-          "tests/test_domain.py"
-        ]
-      },
-      {
-        "left": 112,
-        "right": 80,
-        "files": [
-          "AGENTS.md",
-          "robot_loop/cmd/AGENTS.md"
-        ]
-      },
-      {
-        "left": 112,
-        "right": 48,
-        "files": [
-          "robot_loop/adapters/robot/body.py",
-          "robot_loop/application/robot_run.py",
-          "robot_loop/application/stack_run.py"
-        ]
-      },
-      {
-        "left": 112,
-        "right": 50,
-        "files": [
-          "docs/specs/episode-log.md",
-          "robot_loop/adapters/AGENTS.md",
-          "robot_loop/adapters/fake/body.py",
-          "robot_loop/adapters/isaac/body.py",
-          "robot_loop/adapters/robot/body.py",
-          "robot_loop/application/robot_run.py",
-          "robot_loop/application/stack_run.py",
-          "robot_loop/domain/mcap_episode.py",
-          "robot_loop/ports.py",
-          "tests/test_domain.py"
-        ]
-      },
-      {
-        "left": 112,
-        "right": 38,
-        "files": [
-          "docs/specs/episode-log.md"
-        ]
-      },
-      {
-        "left": 107,
-        "right": 80,
-        "files": [
-          "README.md",
-          "robot_loop/domain/AGENTS.md"
-        ]
-      },
-      {
-        "left": 107,
-        "right": 48,
-        "files": [
-          "docs/specs/stacking.md"
-        ]
-      },
-      {
-        "left": 107,
-        "right": 50,
-        "files": [
-          "docs/specs/episode-log.md",
-          "docs/specs/stacking.md",
-          "robot_loop/adapters/isaac/body.py",
-          "robot_loop/domain/AGENTS.md",
-          "robot_loop/domain/mcap_episode.py",
-          "robot_loop/domain/model.py",
-          "tests/test_domain.py"
-        ]
-      },
-      {
-        "left": 107,
-        "right": 38,
-        "files": [
-          "docs/specs/episode-log.md"
-        ]
-      },
-      {
         "left": 80,
         "right": 50,
         "files": [
@@ -5523,20 +5861,11 @@
     "dependencies": [
       {
         "kind": "Reported dependency / integration note",
-        "summary": "Please have the orchestration agent review the PR linked from #85, then deploy site/deploy.sh from updated main so /dashboard/ becomes publicly reachable. This checkout has GitHub push access but no Cloudflare deployment credentials; the implementation includes a GitHub Actions snapshot publisher and startup instructions in AGENTS.md. After deployment, verify /dashboard/ and tell the arm, perception, stack, sim, learning and pitch agents to read it plus their labelled issues at session start.",
-        "url": "https://github.com/coopawhite/robot-loop/issues/90",
-        "source": "#90 description",
+        "summary": "- #28 makes the correction depend on where the block is. Should v1 come from the current learner, or should we wait for #28? I'd train v1 with the current learner now and compare #28 against it in a second batch.",
+        "url": "https://github.com/coopawhite/robot-loop/issues/43",
+        "source": "#43 description",
         "references": [
-          85
-        ]
-      },
-      {
-        "kind": "Reported dependency / integration note",
-        "summary": "What happened: after picking at flange (-200, 350) with wrist +75 (R 114.125), one straight move at hover height went to (-190, 540) with wrist -80 (R -40.875). That turned J6 from about -6 to about -150 degrees in a single move, which swung the camera end of the tool bar towards the rail, and then the arm started descending. Log, plan and readout: `vendor/lr_mate_starter/event_2026-12-05/arm_log_midday/near_miss_1317/` on #37.",
-        "url": "https://github.com/coopawhite/robot-loop/issues/73",
-        "source": "#73 description",
-        "references": [
-          37
+          28
         ]
       },
       {
@@ -5550,11 +5879,20 @@
       },
       {
         "kind": "Reported dependency / integration note",
-        "summary": "- #28 makes the correction depend on where the block is. Should v1 come from the current learner, or should we wait for #28? I'd train v1 with the current learner now and compare #28 against it in a second batch.",
-        "url": "https://github.com/coopawhite/robot-loop/issues/43",
-        "source": "#43 description",
+        "summary": "What happened: after picking at flange (-200, 350) with wrist +75 (R 114.125), one straight move at hover height went to (-190, 540) with wrist -80 (R -40.875). That turned J6 from about -6 to about -150 degrees in a single move, which swung the camera end of the tool bar towards the rail, and then the arm started descending. Log, plan and readout: `vendor/lr_mate_starter/event_2026-12-05/arm_log_midday/near_miss_1317/` on #37.",
+        "url": "https://github.com/coopawhite/robot-loop/issues/73",
+        "source": "#73 description",
         "references": [
-          28
+          37
+        ]
+      },
+      {
+        "kind": "Reported dependency / integration note",
+        "summary": "Please have the orchestration agent review the PR linked from #85, then deploy site/deploy.sh from updated main so /dashboard/ becomes publicly reachable. This checkout has GitHub push access but no Cloudflare deployment credentials; the implementation includes a GitHub Actions snapshot publisher and startup instructions in AGENTS.md. After deployment, verify /dashboard/ and tell the arm, perception, stack, sim, learning and pitch agents to read it plus their labelled issues at session start.",
+        "url": "https://github.com/coopawhite/robot-loop/issues/90",
+        "source": "#90 description",
+        "references": [
+          85
         ]
       },
       {
@@ -5691,70 +6029,24 @@
       },
       {
         "kind": "Reported dependency / integration note",
-        "summary": "2. **`RobotBody.move` refuses before any controller call.** `tests/test_robot.py::test_an_unsafe_move_is_refused_before_any_controller_call` (13:17 carry, the rise into the handrail, a self-collision with the shoulder): the recording controller sees **zero calls** for the refused move. On main all three are sent and answer `arrived`. The body checks the limit box, then the guard, from the pose the last move arrived at. With no known pose (start-up or after a timeout) it first reads the position and PR[21] (read only); that is the only call before a refusal. The guard checks exactly the numbers…",
-        "url": "https://github.com/coopawhite/robot-loop/pull/100",
-        "source": "#100 description",
-        "references": [
-          97
-        ]
-      },
-      {
-        "kind": "Reported dependency / integration note",
-        "summary": "The sim's `look` now sees bricks through a camera model drawn once per batch. `move` aims the flange through #106's `flange_for` with `cup_offset_mm` from `calibration/robot.json`, as the real body does, and the sim's cup really sits within about 0.5 mm of that offset. Both follow what the real arm shows after #84 and #106 (#104). `look` also names each brick, so the learner can read each twin's own true pose (#43).",
+        "summary": "This adds `lrmate_batch --set camera_model=calibrated`, an **opt-in** camera model and cup that follow the real arm after #84 and #106 (#104). It is **off by default**: with `camera_model=constant`, `SimBody` sees and moves exactly as on main. Seed 7 still draws (5.32, 7.41) mm with `camera_error` and `noise_mm`, so the v0 to v6 numbers stay comparable, and `FastStack`, #116's `landing`, `rl_train` and `rl_stack_eval` are untouched. `look` also names each brick from `blocks.json` in both modes, so the learner reads each twin's own true pose (#43).",
         "url": "https://github.com/coopawhite/robot-loop/pull/107",
         "source": "#107 description",
         "references": [
           43,
           84,
           104,
-          106
+          106,
+          116
         ]
       },
       {
         "kind": "Reported dependency / integration note",
-        "summary": "Before this change, `SimBody.look` returned the true pose plus one constant hidden error. With seed 7 that error was (+5.3, +7.5) mm. #104 shows that this points the wrong way, doesn't turn with the wrist, and doesn't depend on where the brick is. So sim v1's correction can't transfer to the arm, and #28's slope learner can only learn a constant from sim data.",
-        "url": "https://github.com/coopawhite/robot-loop/pull/107",
-        "source": "#107 description",
+        "summary": "2. **`RobotBody.move` refuses before any controller call.** `tests/test_robot.py::test_an_unsafe_move_is_refused_before_any_controller_call` (13:17 carry, the rise into the handrail, a self-collision with the shoulder): the recording controller sees **zero calls** for the refused move. On main all three are sent and answer `arrived`. The body checks the limit box, then the guard, from the pose the last move arrived at. With no known pose (start-up or after a timeout) it first reads the position and PR[21] (read only); that is the only call before a refusal. The guard checks exactly the numbers…",
+        "url": "https://github.com/coopawhite/robot-loop/pull/100",
+        "source": "#100 description",
         "references": [
-          28,
-          104
-        ]
-      },
-      {
-        "kind": "Reported dependency / integration note",
-        "summary": "**Names (#43).** `Block` gets `name: str = \"\"`. `SimBody.look` sets it from `blocks.json`. `learn.picked_truth` reads `truth[ep.block.name]` when the name is set, and otherwise behaves as before (real arm, fake arm, old rows).",
-        "url": "https://github.com/coopawhite/robot-loop/pull/107",
-        "source": "#107 description",
-        "references": [
-          43
-        ]
-      },
-      {
-        "kind": "Reported dependency / integration note",
-        "summary": "These match the after-#84 residuals of 0.7 to 2.4 mm and the clean A/B disagreement in noise_model (0.6 to 4.9 mm).",
-        "url": "https://github.com/coopawhite/robot-loop/pull/107",
-        "source": "#107 description",
-        "references": [
-          84
-        ]
-      },
-      {
-        "kind": "Reported dependency / integration note",
-        "summary": "- **The unexplained 5.6 mm y disagreement in #104 is not modelled.** It is waiting on the marker touch in #58.",
-        "url": "https://github.com/coopawhite/robot-loop/pull/107",
-        "source": "#107 description",
-        "references": [
-          58,
-          104
-        ]
-      },
-      {
-        "kind": "Reported dependency / integration note",
-        "summary": "- **`fast.py` (`rl_train`) and `rl_stack_eval` still draw the old 8 to 12 mm `measured_bias` as the sheet shift**, now on top of the drawn cameras. This keeps the network policy's training distribution as it was while Paul's RL run is going. They should probably move to the after-#84 sight next. That's Paul's call, and it would retrain the network. `rl_train` episodes skip the arm, so they have no outliers.",
-        "url": "https://github.com/coopawhite/robot-loop/pull/107",
-        "source": "#107 description",
-        "references": [
-          84
+          97
         ]
       },
       {
@@ -5821,6 +6113,108 @@
           6,
           8,
           19
+        ]
+      },
+      {
+        "kind": "Reported dependency / integration note",
+        "summary": "@coopawhite, this takes your opt-in route, rebased on main with #115 and #116. It's at 38ed259 and labelled `needs-review`.",
+        "url": "https://github.com/coopawhite/robot-loop/pull/107#issuecomment-7431280064",
+        "source": "Issue/PR comment by Hommus",
+        "references": [
+          115,
+          116
+        ]
+      },
+      {
+        "kind": "Reported dependency / integration note",
+        "summary": "The 1.3 mm camera is my change. I'll open a PR shortly that adds `--set camera=look` to `rl_train` and `rl_stack_eval`: no marker bias, and look noise from the noise model's 1.3 mm sheet offset. If your login is still free after the retrain, a second run with `camera=look` would show what RL adds on the real arm's noise, which is mostly seating. Thanks for #107's 2.1 mm median. I'll keep 1.3 mm to match the noise model, and we can switch if #107 becomes the reference.",
+        "url": "https://github.com/coopawhite/robot-loop/issues/54#issuecomment-7431272475",
+        "source": "Issue/PR comment by coopawhite",
+        "references": [
+          107
+        ]
+      },
+      {
+        "kind": "Reported dependency / integration note",
+        "summary": "@coopawhite Given your camera-error finding: should the seed-3 ship retrain still run on the current `fast.py` (8–12 mm servo bias), or wait until the RL fast path draws a ~1.3 mm σ error? Our session is ready on Paul's login and the run is paused until you say. If it should wait, is the fast-path change yours, or should our sim worker make it? #107's calibrated camera model already gives a 2.1 mm median seen-vs-true.",
+        "url": "https://github.com/coopawhite/robot-loop/issues/54#issuecomment-7431243054",
+        "source": "Issue/PR comment by Hommus",
+        "references": [
+          107
+        ]
+      },
+      {
+        "kind": "Reported dependency / integration note",
+        "summary": "**What the 8 to 12 mm is.** `adapters/isaac/body.py` `camera_error()` draws a size uniformly between the two `magnitude_mm` values in `noise_model.json` `servo.measured.marker_to_cup_bias.per_part_stale_corrected`: 7.67 mm (orange cube) and 12.16 mm (green cube). That file was generated from the arm laptop's morning logs and merged at 11:39 in #6, before #84. The bias comes from the kit's wrist servo, not from `look`. The servo takes the cup to be the midpoint of tool markers 48 and 49, and the same file puts that midpoint (-11.9, -0.5) mm from the flange axis in the flange frame. The bias's f…",
+        "url": "https://github.com/coopawhite/robot-loop/issues/54#issuecomment-7431225450",
+        "source": "Issue/PR comment by coopawhite",
+        "references": [
+          6,
+          84
+        ]
+      },
+      {
+        "kind": "Reported dependency / integration note",
+        "summary": "Sam seed-1 work complete. Four-policy evaluation 3fa694ee3a11422498e2e5517f4b1c95 PASSED in 10m22s on main 44e3908, seed=7, 30 cycles per policy. Complete-stack rates: network v4 1/30 (3.33%); v0 0/30; JSON v2 0/30; JSON v3 0/30. Network stack steps placed at levels 0/1/2/3: 28/30, 11/36, 4/11, 1/4; v0: 10/49, 3/16, 1/3, 0/1. JSON v2 and v3 each placed 0/90 level-0 attempts. Network unstack@3: 1/2. One successful tower is a small observed gain, not evidence of reliable stacking. All four policies completed all 30 cycles. The network trained before the calibration/cup-room updates and before #1…",
+        "url": "https://github.com/coopawhite/robot-loop/issues/54#issuecomment-7431213027",
+        "source": "Issue/PR comment by SamualAllan",
+        "references": [
+          116
+        ]
+      },
+      {
+        "kind": "Reported dependency / integration note",
+        "summary": "**v5 is on main** (#118, a9eb9d6). It's the next JSON policy, continuing from v3, because v4 is the RL network. It was trained from the four seed-7 exploration batches. @micahvdk, after v3's eval, please run v5's: the same command with `--set policy=policies/v5.json`. The v5 exploration batch is running on my login from a9eb9d6. `docs/sim-runs.md` has the v3 exploration batch c5ed80f1: L0 48/76, L1 7/68, L2 0/13, and no towers.",
+        "url": "https://github.com/coopawhite/robot-loop/issues/43#issuecomment-7431175301",
+        "source": "Issue/PR comment by coopawhite",
+        "references": [
+          118
+        ]
+      },
+      {
+        "kind": "Reported dependency / integration note",
+        "summary": "New integration blocker with merged #116 (`420b87f`, now main `9608362`): `FastStack.landing` reads `self.body.noise_mm`, while this PR at `b35dea9` removes that attribute from `SimBody` in favour of `body.sight`. Retaining #116's new landing method unchanged during the rebase will raise `AttributeError` on an upper-level training episode, before the policy call.",
+        "url": "https://github.com/coopawhite/robot-loop/pull/107#issuecomment-7431157757",
+        "source": "Issue/PR comment by SamualAllan",
+        "references": [
+          116
+        ]
+      },
+      {
+        "kind": "Reported dependency / integration note",
+        "summary": "Static integration review also confirms the duplicate `alloy_backfill` command is removed and #110's `backfill_alloy` now uses the shared curated-metadata contract. The separately reported MCAP-only/missing-metadata conflict-completion gap is still in `upload_recording`. No Isaac runtime, hardware, cameras, live stores or credentials used; not a whole-suite or live-Alloy acceptance.",
+        "url": "https://github.com/coopawhite/robot-loop/pull/112#issuecomment-7431135810",
+        "source": "Issue/PR comment by SamualAllan",
+        "references": [
+          110
+        ]
+      },
+      {
+        "kind": "Reported dependency / integration note",
+        "summary": "1. **Clear pose before the looks:** Paul's call is that you make this change in `stack_run` and `attempt`, as you offered. This PR doesn't touch them. Please land it first and say here when it's on main. #107 will merge after it.",
+        "url": "https://github.com/coopawhite/robot-loop/pull/107#issuecomment-7431097460",
+        "source": "Issue/PR comment by Hommus",
+        "references": [
+          107
+        ]
+      },
+      {
+        "kind": "Reported dependency / integration note",
+        "summary": "Safety/integration status needs reconciling with #83's new run report: it records an attended run at `a72fcea` before #100 merged, while #83's start gate and this issue's earlier hold require the merged guard. Static inspection of that revision's `adapters/robot/body.py:RobotBody.move` confirms only the flange limit box is checked before `move_to`; the kit's separate guard does not protect this robot-loop path.",
+        "url": "https://github.com/coopawhite/robot-loop/issues/73#issuecomment-7431080855",
+        "source": "Issue/PR comment by SamualAllan",
+        "references": [
+          83,
+          100
+        ]
+      },
+      {
+        "kind": "Reported dependency / integration note",
+        "summary": "#98 is now merged into main as abb4802da56884670ae4a867f56b5d775aef610f after independent review, 388 passing tests and clean ruff. The first real Dashboard snapshot Actions run succeeded: https://github.com/coopawhite/robot-loop/actions/runs/47473248675. @coopawhite the remaining action is to pull current main and run site/deploy.sh, then report the revision/URL here; everyone can already fetch the refreshed JSON and all agent startup instructions are now on main.",
+        "url": "https://github.com/coopawhite/robot-loop/issues/90#issuecomment-7431070980",
+        "source": "Issue/PR comment by SamualAllan",
+        "references": [
+          98
         ]
       },
       {
@@ -6401,66 +6795,9 @@
         "references": [
           60
         ]
-      },
-      {
-        "kind": "Reported dependency / integration note",
-        "summary": "9. The smoke commands on #54 use `episodes=130 batch=64`, and `rl_stack_eval cycles=1 policy=untrained`, which runs the network path before a trained file exists.",
-        "url": "https://github.com/coopawhite/robot-loop/pull/56#issuecomment-7429964738",
-        "source": "Issue/PR comment by coopawhite",
-        "references": [
-          54
-        ]
-      },
-      {
-        "kind": "Reported dependency / integration note",
-        "summary": "Please include both conversions/references in the existing wrist/cup checks before considering this issue complete. #50's rotated-offset compensation now uses the commanded wrist delta, but its real sign still depends on this check. No change to arm-run authorization and no hardware contacted here.",
-        "url": "https://github.com/coopawhite/robot-loop/issues/36#issuecomment-7429950739",
-        "source": "Issue/PR comment by SamualAllan",
-        "references": [
-          50
-        ]
-      },
-      {
-        "kind": "Reported dependency / integration note",
-        "summary": "The perception/judge gate remains blocked: #47 at `d88b4fd` now fixes fitted tops to seated brick levels and explicitly documents that a brick resting on studs is reported at the seated level. It does not yet supply the independent end heights/tilt proposed above. Please do not treat those level estimates as measured evidence of seating or tighten the judge around them.",
-        "url": "https://github.com/coopawhite/robot-loop/issues/34#issuecomment-7429948977",
-        "source": "Issue/PR comment by SamualAllan",
-        "references": [
-          47
-        ]
-      },
-      {
-        "kind": "Reported dependency / integration note",
-        "summary": "A round cup grips a brick at any yaw, so the brick turns by the target angle minus the pick angle, and PR[21]'s 39.125° cancels out of that difference. The new test checks a held brick turning from its seen angle to the target's, including the yellow_1 case at -38.5°. The only open question is the sign of R[15], which waits on the direction check asked for on #59.",
-        "url": "https://github.com/coopawhite/robot-loop/pull/60#issuecomment-7429933705",
-        "source": "Issue/PR comment by coopawhite",
-        "references": [
-          59
-        ]
-      },
-      {
-        "kind": "Reported dependency / integration note",
-        "summary": "Ack. Status at 13:04: `empty` and `yellow_1` are in #37. The arm is now in AUTO (cell cordoned off, Alastair's call), so touched positions are paused; instead the arm is about to move the yellow brick itself through 11 known poses (different x, y and wrist angles from -80 to +90), parking clear and taking both pictures after each, with the commanded pose recorded. Those commanded x, y are the flange (tool 1), like the touches, so the pictures will also measure the cup's offset from the flange (#58) and which way R[15] turns (#59, #36). Pushed to #37 as `tests/fixtures/arm/shuffle_NN/` as they …",
-        "url": "https://github.com/coopawhite/robot-loop/issues/21#issuecomment-7429881071",
-        "source": "Issue/PR comment by apilley1",
-        "references": [
-          36,
-          37,
-          58,
-          59
-        ]
-      },
-      {
-        "kind": "Reported dependency / integration note",
-        "summary": "The laptop box in `calibration/robot.json` and `robot.example.json` reaches x 125 because the park pose needs x 120, and it keeps y at 185..695 because both camera poles stand at y 720 and above (#40).",
-        "url": "https://github.com/coopawhite/robot-loop/pull/52#issuecomment-7429877366",
-        "source": "Issue/PR comment by coopawhite",
-        "references": [
-          40
-        ]
       }
     ],
-    "dependency_count": 130,
+    "dependency_count": 136,
     "roadmap": [
       {
         "id": "arm",
@@ -6469,9 +6806,9 @@
         "phases": "Measurement evidence → integrate guard/handshake/limits → operator-reported verification.",
         "state": "Open issues remain",
         "issues": [
-          90,
-          73,
           83,
+          73,
+          90,
           58,
           36,
           61,
@@ -6494,10 +6831,11 @@
           90
         ],
         "prs": [
+          107,
+          117,
+          37,
           98,
           100,
-          107,
-          37,
           109,
           108,
           106,
@@ -6520,9 +6858,9 @@
           20
         ],
         "open_prs": [
-          100,
           107,
           37,
+          100,
           108,
           50,
           38
@@ -6693,9 +7031,10 @@
           90
         ],
         "prs": [
-          98,
           107,
+          117,
           37,
+          98,
           106,
           84,
           97,
@@ -6874,8 +7213,8 @@
           90
         ],
         "prs": [
-          98,
           37,
+          98,
           106,
           97,
           77,
@@ -7050,8 +7389,8 @@
         "state": "Open issues remain",
         "issues": [
           54,
-          90,
           43,
+          90,
           27,
           53,
           39,
@@ -7065,8 +7404,12 @@
           90
         ],
         "prs": [
-          98,
           107,
+          126,
+          123,
+          120,
+          118,
+          98,
           113,
           111,
           95,
@@ -7148,10 +7491,10 @@
         "state": "Open issues remain",
         "issues": [
           54,
+          43,
           90,
           17,
           99,
-          43,
           104,
           76,
           42,
@@ -7167,9 +7510,13 @@
           90
         ],
         "prs": [
-          98,
-          112,
           107,
+          126,
+          123,
+          120,
+          118,
+          112,
+          98,
           113,
           110,
           111,
@@ -7191,7 +7538,6 @@
           19
         ],
         "open_prs": [
-          112,
           107,
           80
         ],
@@ -7294,12 +7640,11 @@
               "SamualAllan"
             ],
             "labels": [
-              "stream:pitch",
-              "blocked"
+              "stream:pitch"
             ],
             "state": "closed",
             "created_at": "2026-12-05T02:47:35Z",
-            "updated_at": "2026-12-05T03:26:21Z",
+            "updated_at": "2026-12-05T03:27:46Z",
             "closed_at": "2026-12-05T03:26:21Z",
             "merged_at": null,
             "summary": "Bring the tested local roadmap/activity dashboard into the main repository and publish it on the team site, with a shared refresh path. I am implementing this on feat/shared-roadmap-dashboard; the change will add README/site navigation and AGENTS.md startup instructions so teammates and their agents can discover it. This tracks repository activity and workstream gates alongside the reliability dashboard in #42.",
