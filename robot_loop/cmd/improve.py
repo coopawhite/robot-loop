@@ -1,6 +1,6 @@
 """Runs the closed loop on the pretend arm: each round explores, trains, evaluates both versions and keeps the better one.
 
-uv run python -m robot_loop.cmd.improve --rounds 3 [--planner vla --instruction TEXT] [--camera-error measured] [--publish r2]
+uv run python -m robot_loop.cmd.improve --rounds 3 [--planner claude|grok --instruction TEXT] [--address HOST:PORT] [--camera-error measured]
 """
 
 import argparse
@@ -37,14 +37,15 @@ def main():
     ap.add_argument("--eval", type=int, default=10, help="stack and unstack cycles per version per round")
     ap.add_argument("--explore-mm", type=float, default=10.0)
     ap.add_argument("--seed", type=int, default=1)
-    ap.add_argument("--out", default="outputs/improve")
+    ap.add_argument("--out", help="folder for policies, candidates, rows and bundles; outputs/improve-PLANNER by default")
     ap.add_argument("--publish", choices=["local", "r2"], default="local")
     ap.add_argument("--camera-error", choices=["constant", "measured"], default="constant")
-    ap.add_argument("--planner", choices=["rule", "vla"], default="rule", help="vla needs VLA_MODEL and VLA_API_KEY")
-    ap.add_argument("--instruction", default=INSTRUCTION, help="what the vla planner builds")
+    ap.add_argument("--planner", choices=["rule", *vla.PLANNERS], default="rule", help="claude and grok run your local CLI headless")
+    ap.add_argument("--planner-model", default="", help="the model the CLI uses; its own default when empty")
+    ap.add_argument("--instruction", default=INSTRUCTION, help="what the planner builds")
     a = ap.parse_args()
 
-    out = Path(a.out)
+    out = Path(a.out or f"outputs/improve-{a.planner}")
     policies, candidates, rows = out / "policies", out / "candidates", out / "runs" / "fake.jsonl"
     if not list(policies.glob("v*.json")):
         local.save_policy(policies, Policy(version=0))
@@ -57,12 +58,11 @@ def main():
     tower = stack.Tower(stack.ORDER, cal.stack, cal.targets, block_file.load(), cal.park)
 
     choose = lambda task, seen, placed, step, images: (step, "")
-    if a.planner == "vla":
-        wiring.load_env()
-        model = vla.from_env()
+    if a.planner != "rule":
+        model = vla.CliVision(a.planner, a.planner_model)
         tower = replace(tower, order=vla_order(model, a.instruction, tower.kinds))
-        print(f"vla tower order: {', '.join(tower.order)}")
-        choose = vla_choice(model, a.instruction, tower)
+        print(f"{a.planner} tower order: {', '.join(tower.order)}", flush=True)
+        choose = vla_choice(model, a.instruction, tower, a.planner, say=lambda _: None)
 
     def publish(t):
         publish_telemetry(sink, t)
@@ -79,14 +79,14 @@ def main():
         def learn(explored, old):
             return train(history + explored, old, (str(rows),))
 
-        batch = f"improve-{datetime.now(UTC):%Y%m%d-%H%M%S}-v{policy.version}"
+        batch = f"improve-{a.planner}-{datetime.now(UTC):%Y%m%d-%H%M%S}-v{policy.version}"
         r = improve_round(
             body, policy, tower, learn, prepare, publish, a.seed + n, a.explore, a.eval, a.explore_mm, "fake", batch,
             version, say=lambda _: None, choose=choose,
         )
         history.extend(r.explored + r.current_eval + r.candidate_eval)
         verdict = f"kept v{version}" if r.promoted else f"dropped v{version}, keeping v{policy.version}"
-        print(f"round {n + 1}: v{policy.version} {rate(r.current_eval, levels)} vs v{version} {rate(r.candidate_eval, levels)}: {verdict}")
+        print(f"{a.planner} round {n + 1}: v{policy.version} {rate(r.current_eval, levels)} vs v{version} {rate(r.candidate_eval, levels)}: {verdict}", flush=True)
         return r
 
     def save(candidate, kept):
@@ -96,7 +96,8 @@ def main():
 
     current = local.load_policy(local.latest_policy(policies))
     improve(a.rounds, current, run_round, lambda: local.next_version(policies, candidates), save)
-    print(f"newest kept version: {local.latest_policy(policies)}; every candidate is in {candidates}")
+    print(f"{a.planner} newest kept version: {local.latest_policy(policies)}; every candidate is in {candidates}")
+
 
 if __name__ == "__main__":
     main()

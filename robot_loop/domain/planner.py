@@ -18,7 +18,7 @@ REASON_CHARS = 200
 @dataclass(frozen=True)
 class Choice:
     step: Step | None
-    note: str  # recorded on the attempt, starting "planner vla" or "planner rule"
+    note: str  # recorded on the attempt, starting "planner <model>" or "planner rule"
 
 
 def order_prompt(instruction: str, available: dict[str, int]) -> str:
@@ -64,14 +64,14 @@ def parse_order(answer: str, available: dict[str, int]) -> tuple[str, ...] | Non
     return tuple(order) if all(n <= available.get(kind, 0) for kind, n in wanted.items()) else None
 
 
-def choose(answer: str, rule: Step, seen: list[Block], spot: Target) -> Choice:
-    """The step for the block the answer names when the stack rules would also take it, else the rule's own step."""
+def choose(answer: str, rule: Step, seen: list[Block], spot: Target, name: str) -> Choice:
+    """The step for the block model `name`'s answer names when the stack rules would also take it, else the rule's own step."""
     parsed = answer_json(answer) or {}
     index, reason = parsed.get("block"), str(parsed.get("reason", ""))[:REASON_CHARS]
     if not isinstance(index, int) or isinstance(index, bool) or not 0 <= index < len(seen):
-        return Choice(rule, "planner rule: the vla answer named no brick the cameras see")
+        return Choice(rule, f"planner rule: the {name} answer named no brick the cameras see")
     block = seen[index]
     loose = math.dist((block.x, block.y), (spot.x, spot.y)) > ON_SPOT_MM
     if block.kind != rule.block.kind or not loose:
-        return Choice(rule, f"planner rule: the vla chose brick {index}, a {block.kind} the tower can't take next")
-    return Choice(replace(rule, block=block), f"planner vla: brick {index}: {reason}")
+        return Choice(rule, f"planner rule: the {name} chose brick {index}, a {block.kind} the tower can't take next")
+    return Choice(replace(rule, block=block), f"planner {name}: brick {index}: {reason}")

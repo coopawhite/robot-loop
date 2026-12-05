@@ -1,11 +1,11 @@
 import json
-import threading
-from http.server import BaseHTTPRequestHandler, HTTPServer
+import sys
+from pathlib import Path
 
 import pytest
 
 from robot_loop.adapters import block_file
-from robot_loop.adapters.vla import ChatVision
+from robot_loop.adapters.vla import CliVision
 from robot_loop.application.plan import vla_order
 from robot_loop.domain import planner, stack
 from robot_loop.domain.model import Block, Correction, Episode, Target
@@ -53,7 +53,7 @@ RULE = stack.Step(NEAR, Target(SPOT.x, SPOT.y, 0.0, 153.6), 2)
     ],
 )
 def test_choose_takes_the_named_brick_only_when_the_stack_rules_would(answer, block, note):
-    choice = planner.choose(answer, RULE, SEEN, SPOT)
+    choice = planner.choose(answer, RULE, SEEN, SPOT, "vla")
     assert choice.step == stack.Step(block, RULE.target, RULE.level)
     assert choice.note.startswith(note)
 
@@ -94,42 +94,61 @@ def test_a_candidate_beats_the_current_version_by_stack_rate_then_placed_steps(c
     assert stack.beats(candidate, current, 2) is beats
 
 
-@pytest.fixture
-def chat():
-    seen = {}
-
-    class Handler(BaseHTTPRequestHandler):
-        def do_POST(self):
-            seen["path"], seen["auth"] = self.path, self.headers["Authorization"]
-            seen["body"] = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
-            reply = seen.get("reply", {"choices": [{"message": {"content": '{"block": 1}'}}]})
-            self.send_response(200)
-            self.end_headers()
-            self.wfile.write(json.dumps(reply).encode())
-
-        def log_message(self, *args):
-            pass
-
-    server = HTTPServer(("127.0.0.1", 0), Handler)
-    threading.Thread(target=server.serve_forever, daemon=True).start()
-    yield f"http://127.0.0.1:{server.server_port}/v1", seen
-    server.shutdown()
+# A stand-in CLI: it saves its argv, stdin and working folder, then prints what OUTPUT says.
+FAKE_CLI = """#!{python}
+import json, os, sys
+json.dump({{"argv": sys.argv[1:], "stdin": sys.stdin.read(), "cwd": os.getcwd()}}, open({seen!r}, "w"))
+sys.stdout.write({output!r})
+sys.exit({code})
+"""
+CLAUDE_OUT = json.dumps({"type": "system"}) + "\n" + json.dumps({"type": "result", "is_error": False, "result": '{"block": 1}'}) + "\n"
+GROK_OUT = json.dumps({"type": "result", "subtype": "success", "is_error": False, "result": '{"block": 1}'}, indent=2)
 
 
-def test_chat_vision_sends_the_prompt_and_pictures_and_returns_the_answer(chat):
-    url, seen = chat
-    answer = ChatVision("vision-model", "test-key", url).answer("which brick?", {"after-cam_a.jpg": b"\xff\xd8"})
-    content = seen["body"]["messages"][0]["content"]
+def fake_cli(tmp_path, output, code=0):
+    seen, cli = tmp_path / "seen.json", tmp_path / "cli"
+    cli.write_text(FAKE_CLI.format(python=sys.executable, seen=str(seen), output=output, code=code))
+    cli.chmod(0o755)
+    return str(cli), seen
+
+
+@pytest.mark.parametrize(("planner", "output"), [("claude", CLAUDE_OUT), ("grok", GROK_OUT)])
+def test_a_cli_planner_asks_with_the_pictures_and_no_tools_from_an_empty_folder(tmp_path, planner, output):
+    cli, seen = fake_cli(tmp_path, output)
+    answer = CliVision(planner, "some-model", cli).answer("which brick?", {"after-cam_a.jpg": b"\xff\xd8"})
+    call = json.loads(seen.read_text())
     assert answer == '{"block": 1}'
-    assert (seen["path"], seen["auth"], seen["body"]["model"]) == ("/v1/chat/completions", "Bearer test-key", "vision-model")
-    assert content == [
-        {"type": "text", "text": "which brick?"},
-        {"type": "image_url", "image_url": {"url": "data:image/jpeg;base64,/9g="}},
-    ]
+    assert not Path(call["cwd"]).exists()  # its own empty folder, removed after the call
+    assert call["argv"][call["argv"].index("--model") + 1] == "some-model"
+    if planner == "claude":
+        assert call["argv"][call["argv"].index("--tools") + 1] == ""
+        assert json.loads(call["argv"][call["argv"].index("--settings") + 1]) == {"disableAllHooks": True}
+        content = json.loads(call["stdin"])["message"]["content"]
+        assert content == [
+            {"type": "image", "source": {"type": "base64", "media_type": "image/jpeg", "data": "/9g="}},
+            {"type": "text", "text": "which brick?"},
+        ]
+    else:
+        assert "--no-memory" in call["argv"] and call["argv"][call["argv"].index("--tools") + 1] == ""
+        blocks = json.loads(call["argv"][call["argv"].index("--prompt-json") + 1])
+        assert blocks[0] == {"type": "image", "data": "/9g=", "mimeType": "image/jpeg"}
+        assert blocks[1]["type"] == "text" and blocks[1]["text"].endswith("which brick?")
 
 
-def test_a_chat_reply_without_an_answer_is_a_value_error(chat):
-    url, seen = chat
-    seen["reply"] = {"error": "overloaded"}
-    with pytest.raises(ValueError):
-        ChatVision("vision-model", "test-key", url).answer("which brick?", {})
+@pytest.mark.parametrize(
+    ("output", "code", "error"),
+    [
+        (json.dumps({"type": "result", "is_error": True, "result": "usage limit"}), 0, ValueError),
+        ("not json", 0, ValueError),
+        (CLAUDE_OUT, 1, OSError),
+    ],
+)
+def test_a_cli_that_fails_or_gives_no_answer_raises_what_the_port_names(tmp_path, output, code, error):
+    cli, _ = fake_cli(tmp_path, output, code)
+    with pytest.raises(error):
+        CliVision("claude", "", cli).answer("which brick?", {})
+
+
+def test_a_missing_cli_is_an_os_error(tmp_path):
+    with pytest.raises(OSError):
+        CliVision("grok", "", str(tmp_path / "no-such-cli")).answer("which brick?", {})

@@ -18,8 +18,8 @@ def vla_order(model: VisionModel, instruction: str, kinds: dict[str, BlockKind])
     return order
 
 
-def vla_choice(model: VisionModel, instruction: str, tower: stack.Tower, say=print) -> Callable:
-    """A `choose` for `stack_run` that asks the model for each stack step and falls back to the rule's step."""
+def vla_choice(model: VisionModel, instruction: str, tower: stack.Tower, name: str = "vla", say=print) -> Callable:
+    """A `choose` for `stack_run` that asks the model, recorded as `name`, for each stack step and falls back to the rule's step."""
 
     def choose(task: str, seen: list[Block], placed: tuple[str, ...], step, images: Callable[[], dict[str, bytes]]):
         if task != "stack" or step is None:
@@ -28,9 +28,9 @@ def vla_choice(model: VisionModel, instruction: str, tower: stack.Tower, say=pri
         try:
             answer = model.answer(planner.step_prompt(instruction, seen, placed, tower.order, tower.spot), now)
         except (OSError, ValueError) as e:
-            say(f"  planner: the vla failed ({type(e).__name__}), so the rule picks")
-            return step, f"planner rule: the vla failed with {type(e).__name__}"
-        choice = planner.choose(answer, step, seen, tower.spot)
+            say(f"  planner: the {name} failed ({type(e).__name__}), so the rule picks")
+            return step, f"planner rule: the {name} failed with {type(e).__name__}: {str(e)[:200]}"
+        choice = planner.choose(answer, step, seen, tower.spot, name)
         say(f"  {choice.note}")
         return choice.step, choice.note
 

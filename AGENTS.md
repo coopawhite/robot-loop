@@ -105,14 +105,15 @@ uv run python -m robot_loop.cmd.look_eval --scenes 20 --noise 3
 
 ### The closed loop
 
-Anyone may run it. Each round explores, trains a candidate, evaluates both versions from the same prescribed scenes and keeps the candidate only when it beats the current version (`docs/specs/planner.md`). Every candidate keeps its own version in `outputs/improve/candidates/`, and the kept ones are also in `outputs/improve/policies/`. On the pretend arm, with `fake_robot.py` running:
+Anyone may run it. Each round explores, trains a candidate, evaluates both versions from the same prescribed scenes and keeps the candidate only when it beats the current version (`docs/specs/planner.md`). Every candidate keeps its own version in `outputs/improve-PLANNER/candidates/`, and the kept ones are also in `outputs/improve-PLANNER/policies/`. On the pretend arm, with `fake_robot.py` running:
 
 ```bash
 uv run python -m robot_loop.cmd.improve --rounds 3 --camera-error measured
-uv run python -m robot_loop.cmd.improve --rounds 3 --planner vla --instruction "two tall khaki bricks, then two yellow"
+uv run python -m robot_loop.cmd.improve --rounds 3 --planner claude --instruction "two tall khaki bricks, then two yellow"
+scripts/improve_parallel.sh 3
 ```
 
-`--planner vla` makes a vision model the task layer: it reads the tower order from the instruction and picks each next brick, and the stack rules check each choice. It needs `VLA_MODEL` and `VLA_API_KEY`, and `VLA_BASE_URL` for an endpoint other than OpenAI's. In the sim, `lrmate_improve` runs the same rounds with the rule planner; `sim/AGENTS.md` gives its parameters.
+`--planner claude` or `--planner grok` makes your local CLI, run headless and signed in as you, the task layer: it reads the tower order from the instruction and picks each next brick, and the stack rules check each choice. No API key is needed. `scripts/improve_parallel.sh ROUNDS` runs both planners side by side, each on its own pretend arm on ports 18601 and 18602, with logs in `outputs/improve-claude/` and `outputs/improve-grok/`. In the sim, `lrmate_improve` runs the same rounds with the rule planner; `sim/AGENTS.md` gives its parameters.
 
 ### The sim on Antioch
 

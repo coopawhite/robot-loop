@@ -18,7 +18,7 @@ One module or folder per outside thing. Each adapter provides a port from `robot
 | `openai_llm.py` | OpenAI's Responses API: picks the newest GPT model the key lists and asks it for JSON that follows a schema. Reads `OPENAI_API_KEY` | none; `triage` calls it |
 | `github.py` | git and `gh`: a draft pull request from files on a fresh branch off `origin/main`, made in a throwaway worktree, and issue comments | none; `triage` calls it |
 | `chart.py` | The pitch chart as a PNG: the stack rate per version for each source, and step success per level | none; `report --chart` calls it |
-| `vla.py` | A vision model behind an OpenAI-compatible chat completions endpoint, named by `VLA_MODEL`, `VLA_API_KEY` and `VLA_BASE_URL`. Calls time out after 30 s | `VisionModel` |
+| `vla.py` | Your local `claude` or `grok` CLI in headless mode, one call per question from an empty folder with no tools, hooks or memory. Calls time out after 60 s for claude and 120 s for grok | `VisionModel` |
 | `net_policy.py` | The network policy in PyTorch, its training step, and loading `policies/v<N>.pt` | none; `local.load_policy` and `sim/rl.py` call it |
 
 ## Vision

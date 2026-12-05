@@ -4,15 +4,14 @@ The task layer can be a vision model: it reads an instruction for the tower orde
 
 ## The model
 
-`robot_loop/ports.py` holds `VisionModel.answer(prompt, images) -> str`. `robot_loop/adapters/vla.py` provides it through any OpenAI-compatible `chat/completions` endpoint, sending the prompt and each JPEG as a data URL in one user message.
+`robot_loop/ports.py` holds `VisionModel.answer(prompt, images) -> str`. `robot_loop/adapters/vla.py` provides it through your own `claude` or `grok` CLI in headless mode, signed in as you, so no API key is read. Each call runs once from an empty temporary folder, with a short system prompt and no tools, hooks, memory, web search or saved session, and sends the prompt and each JPEG as image blocks.
 
-| Variable | Meaning |
-|---|---|
-| `VLA_MODEL` | The model name, required |
-| `VLA_API_KEY` | The bearer key, required |
-| `VLA_BASE_URL` | The endpoint, `https://api.openai.com/v1` by default. Workers AI's is `https://api.cloudflare.com/client/v4/accounts/<ACCOUNT_ID>/ai/v1` with a vision model such as `@cf/meta/llama-3.2-11b-vision-instruct` |
+| Planner | Command | Timeout |
+|---|---|---|
+| `claude` | `claude -p --input-format stream-json --output-format stream-json --verbose --tools "" --no-session-persistence --setting-sources ""` with hooks off, the message on stdin | 60 s |
+| `grok` | `grok --prompt-json BLOCKS --output-format json --no-memory --no-subagents --disable-web-search --tools "" --no-plan --max-turns 3`, the system prompt also leading the message, because Cursor-managed grok ignores a replaced one | 120 s |
 
-The commands read them from the environment, an optional `.env`, then fnox. The key never goes to Antioch, whose secrets every team shares, so the sim runs the rule planner.
+`--planner-model` passes `--model` to the CLI; empty keeps the CLI's default. The CLIs run on your machine only, so the sim runs the rule planner.
 
 ## The tower order
 
@@ -23,8 +22,8 @@ At the start of a run the model gets the instruction and the kinds on the table 
 Before each stack step the rules find their own step. When they find none, the run stops as it does without a model. Otherwise the model gets the instruction, the order, what is placed, the stack spot, the numbered bricks the cameras see and the pictures taken after the last move, and answers `{"block": n, "reason": "..."}`.
 
 - The step takes brick `n` when it is of the kind the tower takes next and stands more than 32 mm from the stack spot. The target and level stay the rules'.
-- Any other answer, an unreadable one, or a model that fails or times out (30 s) gives the rules' step.
-- Each stack step records who chose it in the attempt's `note`: `planner vla: brick n: <reason>`, or `planner rule: <why>`. Unstack steps have one legal brick, so the model isn't asked and the note stays empty. The tables already carry `note`, so no schema changes.
+- Any other answer, an unreadable one, or a model that fails or times out gives the rules' step.
+- Each stack step records who chose it in the attempt's `note`: `planner <claude|grok>: brick n: <reason>`, or `planner rule: <why>`. Unstack steps have one legal brick, so the model isn't asked and the note stays empty. The tables already carry `note`, so no schema changes.
 
 ## The closed loop
 
