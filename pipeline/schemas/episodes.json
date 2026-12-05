@@ -91,6 +91,51 @@
       "required": true
     },
     {
+      "name": "task",
+      "type": "string",
+      "required": false
+    },
+    {
+      "name": "level",
+      "type": "int64",
+      "required": false
+    },
+    {
+      "name": "stack_id",
+      "type": "string",
+      "required": false
+    },
+    {
+      "name": "target_surface",
+      "type": "float64",
+      "required": false
+    },
+    {
+      "name": "place_dx",
+      "type": "float64",
+      "required": false
+    },
+    {
+      "name": "place_dy",
+      "type": "float64",
+      "required": false
+    },
+    {
+      "name": "place_angle",
+      "type": "float64",
+      "required": false
+    },
+    {
+      "name": "place_press",
+      "type": "float64",
+      "required": false
+    },
+    {
+      "name": "seen",
+      "type": "json",
+      "required": false
+    },
+    {
       "name": "moves",
       "type": "int64",
       "required": true

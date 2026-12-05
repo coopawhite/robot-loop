@@ -96,7 +96,7 @@ const SECTIONS = [
         ...xyz("pos_", "Position", "The lens centre in robot WORLD. A tape measure or an estimate within 50 mm is enough."), f("photo", "Photo", "Take one photo of the camera on its upright.", P)] } },
   { id: "blocks", title: "Blocks", owner: "Anyone", intro: "Sizes come from the CAD files. Match each physical block to its file, then test the cup on it.",
     rows: { key: "blocks", count: 4, required: 4, label: "Block",
-      fields: [f("name", "Name", "Short and unique, such as white_large.", T), f("colour", "Colour", "", ["off_white", "khaki"]), f("cad_file", "CAD file name", "The file in vendor/lr_mate_starter/cell_model/blocks, such as white_large.step.", T),
+      fields: [f("name", "Name", "Short and unique, such as yellow_2x4.", T), f("colour", "Colour", "", ["yellow", "khaki"]), f("cad_file", "CAD file name", "The file in vendor/lr_mate_starter/cell_model/blocks, such as yellow_2x4.step.", T),
         f("lifts_centre", "Lifts from the centre of the top", "Does the cup lift it?", Y), f("lifts_stud", "Lifts from one stud", "Does the cup lift it?", Y), f("lifts_side", "Lifts from a smooth side", "Does the cup lift it?", Y),
         f("cup_room_mm", "Cup room", "How far the cup can sit off the block's centre and still hold.", N, "mm")] } },
   { id: "rules", title: "Challenge rules", owner: "Cooper", intro: "From the organisers.",

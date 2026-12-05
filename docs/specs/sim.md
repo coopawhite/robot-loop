@@ -35,7 +35,7 @@ Adds the TOUCH contract: a simulated `move(x, y, height, cup, angle)` that solve
 
 Adds the bricks from `blocks.json`, suction as a rule (the cup grips the highest brick whose flat top its lip lands on within that brick's cup room), and both fixed cameras rendering at 1920 x 1080.
 
-- An off-white brick placed under the cup is picked and placed with outcome `placed`.
+- A yellow brick placed under the cup is picked and placed with outcome `placed`.
 - A khaki brick with the cup landing 12 mm off its centre, outside its 10.2 mm cup room, gives `not_lifted`.
 
 ## 4. `lrmate_batch`

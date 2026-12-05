@@ -10,8 +10,10 @@ export interface Move { to: number[]; answer: string; sent_at?: string; done_at?
 export interface Episode {
   id: string; source: string; policy_version: number; time: string; ended_at?: string; batch_id?: string;
   block: { colour: string; kind: string; x: number; y: number; angle: number; top: number };
-  target: { x: number; y: number; angle: number };
+  target: { x: number; y: number; angle: number; surface?: number };
   correction: { dx: number; dy: number; angle: number };
+  place?: { dx: number; dy: number; angle: number; press: number };
+  task?: string; level?: number; stack_id?: string; seen?: Record<string, unknown>[];
   outcome: string; moves: Move[]; cause: string; labelled_by: string; note: string;
   truth: Record<string, unknown> | null;
 }
@@ -35,6 +37,11 @@ export function episodeRow(ep: Episode, m: Manifest) {
     block_angle: ep.block.angle, block_top: ep.block.top,
     target_x: ep.target.x, target_y: ep.target.y, target_angle: ep.target.angle,
     correction_dx: ep.correction.dx, correction_dy: ep.correction.dy, correction_angle: ep.correction.angle,
+    task: ep.task ?? null, level: ep.level ?? null, stack_id: ep.stack_id || null,
+    target_surface: ep.target.surface ?? null,
+    place_dx: ep.place?.dx ?? null, place_dy: ep.place?.dy ?? null,
+    place_angle: ep.place?.angle ?? null, place_press: ep.place?.press ?? null,
+    seen: ep.seen ?? null,
     moves: ep.moves.length, truth: ep.truth, images: m.images ?? [], mcap: m.mcap ?? null,
     raw_prefix: (m.episode ?? "").replace(/episode\.json$/, ""),
   };
