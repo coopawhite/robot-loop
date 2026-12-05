@@ -1,6 +1,6 @@
-"""One attempt as an MCAP recording: its facts, each move, the arm's pose and joints after it, what the cameras saw, its label and pictures.
+"""An attempt, or a whole session on the arm, as an MCAP recording.
 
-Pictures, poses and joints use the open Foxglove and ROS 2 schemas; the attempt's own topics use robot_loop schemas."""
+Pictures, calibration, poses and joints use the open Foxglove and ROS 2 schemas; the rest use robot_loop schemas."""
 
 import base64
 import io
@@ -33,7 +33,7 @@ SCHEMAS = {
         "properties": {
             "index": {"type": "integer"},
             "to": {"type": "array", "items": NUM, "description": "x, y, height, cup, angle"},
-            "answer": STR, "sent_at": STR, "done_at": STR,
+            "answer": STR, "sent_at": STR, "done_at": STR, "label": STR, "err_mm": NUM,
             "state": {"type": "object", "description": "what the arm reported after the move: tool, joints, holding"},
         },
     },
@@ -85,6 +85,44 @@ IMAGE = {
     },
 }
 
+CALIBRATION = {
+    "title": "foxglove.CameraCalibration",
+    "type": "object",
+    "properties": {
+        "timestamp": {"type": "object", "properties": {"sec": {"type": "integer"}, "nsec": {"type": "integer"}}},
+        "frame_id": STR, "width": {"type": "integer"}, "height": {"type": "integer"}, "distortion_model": STR,
+        "D": {"type": "array", "items": NUM}, "K": {"type": "array", "items": NUM},
+        "R": {"type": "array", "items": NUM}, "P": {"type": "array", "items": NUM},
+        "pose": {"type": "object", "description": "the camera's place in WORLD millimetres from its calibration file"},
+    },
+}
+EVENT = {"type": "object", "description": "one line of the kit's log, as written"}
+SESSION_SCHEMAS = {
+    "/moves": SCHEMAS["/moves"],
+    "/label": {
+        "title": "robot_loop.StepLabel",
+        "type": "object",
+        "properties": {"shot": STR, "arm": STR, "bricks": {"type": "array", "description": "the commanded poses"}},
+    },
+    "/arm/registers": {
+        "title": "robot_loop.Registers",
+        "type": "object",
+        "properties": {"kind": {"enum": ["write", "readback", "poll", "readout"]}, "step": {"type": ["integer", "null"]},
+                       "registers": {"type": "object", "description": "R<n> values and PR<n> as X, Y, Z, W, P, R"}},
+    },
+    "/arm/io": {"title": "robot_loop.Io", "type": "object",
+                "properties": {"output": STR, "on": {"type": "boolean"}, "step": {"type": ["integer", "null"]}}},
+    "/servo": {"title": "robot_loop.ServoEvent"} | EVENT,
+    "/kit/log": {"title": "robot_loop.KitEvent"} | EVENT,
+    "/frame_timing": {
+        "title": "robot_loop.FrameTiming",
+        "type": "object",
+        "properties": {"camera": STR, "source": STR} | {k: {"type": "integer"} for k in ("n", "grab_n", "dropped_total", "queue_len")}
+        | {k: NUM for k in ("t_mono", "t_wall")},
+    },
+    "/operator": {"title": "robot_loop.OperatorNote", "type": "object", "properties": {"note": STR}},
+}
+
 
 def ns(iso: str) -> int:
     return int(datetime.fromisoformat(iso).timestamp() * 1e9)
@@ -119,61 +157,111 @@ def tool_pose(tool: dict, t: int) -> dict:
     }
 
 
-def encode(ep: Episode, images: dict[str, bytes]) -> bytes:
+def _recorder(out):
+    """An MCAP writer on `out` and a function that opens each topic's channel once, with its schema."""
     from mcap.writer import Writer
 
-    out = io.BytesIO()
     w = Writer(out)
     w.start(profile="", library="robot-loop")
+    channels: dict[str, int] = {}
 
     def channel(topic: str, schema: dict) -> int:
-        sid = w.register_schema(name=schema["title"], encoding="jsonschema", data=json.dumps(schema).encode())
-        return w.register_channel(topic=topic, message_encoding="json", schema_id=sid)
+        if topic not in channels:
+            if schema["title"] == JOINT_STATE:
+                sid = w.register_schema(name=JOINT_STATE, encoding="ros2msg", data=JOINT_STATE_MSGDEF.encode())
+                channels[topic] = w.register_channel(topic=topic, message_encoding="cdr", schema_id=sid)
+            else:
+                sid = w.register_schema(name=schema["title"], encoding="jsonschema", data=json.dumps(schema).encode())
+                channels[topic] = w.register_channel(topic=topic, message_encoding="json", schema_id=sid)
+        return channels[topic]
 
-    def put(ch: int, t: int, msg: dict, seq: int = 0) -> None:
-        w.add_message(ch, t, json.dumps(msg).encode(), t, seq)
+    return w, channel
 
-    def arm_channels() -> tuple[int, int, object]:
-        from mcap_ros2._dynamic import serialize_dynamic
 
-        sid = w.register_schema(name=JOINT_STATE, encoding="ros2msg", data=JOINT_STATE_MSGDEF.encode())
-        joints = w.register_channel(topic="/arm/joints", message_encoding="cdr", schema_id=sid)
-        return channel("/arm/tool_pose", POSE), joints, serialize_dynamic(JOINT_STATE, JOINT_STATE_MSGDEF)[JOINT_STATE]
+def _joints(t: int, name: list, position: list) -> bytes:
+    from mcap_ros2._dynamic import serialize_dynamic
 
-    ch = {topic: channel(topic, schema) for topic, schema in SCHEMAS.items()}
+    encode_joints = serialize_dynamic(JOINT_STATE, JOINT_STATE_MSGDEF)[JOINT_STATE]
+    return encode_joints({"header": {"stamp": {"sec": t // 10**9, "nanosec": t % 10**9}, "frame_id": "world"},
+                          "name": name, "position": position, "velocity": [], "effort": []})
+
+
+def _image(camera: str, t: int, body: bytes, fmt: str = "jpeg") -> dict:
+    return {"timestamp": stamp(t), "frame_id": camera, "format": fmt, "data": base64.b64encode(body).decode()}
+
+
+def encode(ep: Episode, images: dict[str, bytes]) -> bytes:
+    out = io.BytesIO()
+    w, channel = _recorder(out)
+
+    def put(topic: str, t: int, msg: dict, seq: int = 0) -> None:
+        w.add_message(channel(topic, SCHEMAS[topic]), t, json.dumps(msg).encode(), t, seq)
+
     start, end = ns(ep.time), ns(ep.ended_at or ep.time)
-    put(ch["/episode"], start, {
+    put("/episode", start, {
         "episode_id": ep.id, "batch_id": ep.batch_id, "source": ep.source, "policy_version": ep.policy_version,
         "task": ep.task, "level": ep.level, "stack_id": ep.stack_id,
         "block": vars(ep.block), "target": vars(ep.target), "correction": vars(ep.correction), "place": vars(ep.place),
         "truth": ep.truth,
     })
-    pose_ch = joints_ch = encode_joints = None
     for i, m in enumerate(ep.moves):
         t = ns(m.get("done_at") or ep.time)
-        put(ch["/moves"], t, {"index": i, **m}, i)
+        put("/moves", t, {"index": i, **m}, i)
         state = m.get("state") or {}
-        if ("tool" in state or "joints" in state) and pose_ch is None:
-            pose_ch, joints_ch, encode_joints = arm_channels()
         if "tool" in state:
-            put(pose_ch, t, tool_pose(state["tool"], t), i)
+            msg = tool_pose(state["tool"], t)
+            w.add_message(channel("/arm/tool_pose", POSE), t, json.dumps(msg).encode(), t, i)
         if "joints" in state:
-            msg = {"header": {"stamp": {"sec": t // 10**9, "nanosec": t % 10**9}, "frame_id": "world"},
-                   "name": state["joints"]["name"], "position": state["joints"]["position"],
-                   "velocity": [], "effort": []}
-            w.add_message(joints_ch, t, encode_joints(msg), t, i)
-    put(ch["/seen"], end, {"blocks": ep.seen})
-    put(ch["/label"], end, vars(first_label(ep)))
-    cameras: dict[str, int] = {}
+            body = _joints(t, state["joints"]["name"], state["joints"]["position"])
+            w.add_message(channel("/arm/joints", {"title": JOINT_STATE}), t, body, t, i)
+    put("/seen", end, {"blocks": ep.seen})
+    put("/label", end, vars(first_label(ep)))
     for name, body in sorted(images.items()):
         camera = name.rsplit(".", 1)[0].split("-", 1)[-1]
-        if camera not in cameras:
-            cameras[camera] = channel(f"/camera/{camera}", IMAGE)
         t = start if name.startswith("before") else end
-        put(cameras[camera], t, {"timestamp": stamp(t), "frame_id": camera,
-                                 "format": "jpeg", "data": base64.b64encode(body).decode()})
+        msg = _image(camera, t, body)
+        w.add_message(channel(f"/camera/{camera}", IMAGE), t, json.dumps(msg).encode(), t, 0)
     w.add_metadata(name="robot-loop", data={"episode_id": ep.id, "batch_id": ep.batch_id, "source": ep.source,
                                             "policy_version": str(ep.policy_version), "task": ep.task,
                                             "level": str(ep.level), "stack_id": ep.stack_id})
     w.finish()
     return out.getvalue()
+
+
+def session_schema(topic: str) -> dict:
+    """The schema a session recording uses for a topic."""
+    if topic.startswith("/camera/"):
+        return CALIBRATION if topic.endswith("/calibration") else IMAGE
+    return {"/arm/tool_pose": POSE, "/arm/joints": {"title": JOINT_STATE}}.get(topic) or SESSION_SCHEMAS[topic]
+
+
+def encode_session(out, messages, attachments: dict[str, bytes], metadata: dict[str, str]) -> None:
+    """Writes a session's messages, each (topic, Unix nanoseconds, body), its attachments and metadata to `out`.
+
+    Tool poses come in millimetres and degrees, joints in radians and pictures as JPEG bytes."""
+    w, channel = _recorder(out)
+    seq: dict[str, int] = {}
+    for topic, t, msg in messages:
+        ch = channel(topic, session_schema(topic))
+        n = seq[topic] = seq.get(topic, -1) + 1
+        if topic == "/arm/joints":
+            body = _joints(t, msg["name"], msg["position"])
+        elif topic == "/arm/tool_pose":
+            body = json.dumps(tool_pose(msg, t)).encode()
+        elif topic.startswith("/camera/") and "data" in msg:
+            body = json.dumps(_image(topic.split("/")[2], t, msg["data"], msg["format"])).encode()
+        else:
+            body = json.dumps(msg).encode()
+        w.add_message(ch, t, body, t, n)
+    for name, data in sorted(attachments.items()):
+        w.add_attachment(log_time=0, create_time=0, name=name, media_type="application/octet-stream", data=data)
+    w.add_metadata(name="robot-loop", data=metadata)
+    w.finish()
+
+
+def topics(data: bytes) -> dict[str, int]:
+    """Each topic in a recording and its message count."""
+    from mcap.reader import make_reader
+
+    summary = make_reader(io.BytesIO(data)).get_summary()
+    return {c.topic: summary.statistics.channel_message_counts.get(c.id, 0) for c in summary.channels.values()}

@@ -3,7 +3,7 @@ import types
 
 import pytest
 
-from robot_loop.adapters.alloy import Alloy, _upload, alloy_bundle
+from robot_loop.adapters.alloy import Alloy, alloy_bundle, upload_recording
 from robot_loop.adapters.local import Folder
 from robot_loop.application.publish import Fanout, publish_or_keep
 from robot_loop.domain.bundle import Telemetry
@@ -70,7 +70,7 @@ def test_upload_uses_the_data_host(monkeypatch, configured, host):
     else:
         monkeypatch.setenv("ALLOY_DATA_URL", configured)
 
-    _upload({"metadata.json": b"{}", "episode.mcap": b"mcap"}, "abc")
+    upload_recording({"metadata.json": b"{}", "episode.mcap": b"mcap"}, "abc")
 
     assert seen["base_url"] == host
     assert seen["path"] == "robot-loop/abc"
@@ -115,10 +115,10 @@ def test_a_repeated_upload_stays_only_when_the_recording_is_complete(
     monkeypatch.delenv("ALLOY_DATA_URL", raising=False)
 
     if complete:
-        _upload({"metadata.json": b"{}", "episode.mcap": b"mcap"}, "abc")
+        upload_recording({"metadata.json": b"{}", "episode.mcap": b"mcap"}, "abc")
     else:
         with pytest.raises(storage.AlloyStorageConflictError):
-            _upload({"metadata.json": b"{}", "episode.mcap": b"mcap"}, "abc")
+            upload_recording({"metadata.json": b"{}", "episode.mcap": b"mcap"}, "abc")
     assert listed["path"] == "robot-loop/abc"
     assert listed["base_url"] == "https://data.usealloy.ai"
 
@@ -152,7 +152,7 @@ def test_a_fanout_tries_every_sink_with_the_whole_bundle():
     assert fanout._pending == []
 
 
-def test_a_failed_sink_still_uploads_every_attempt_and_keeps_it_locally(tmp_path):
+def test_a_failed_sink_stillupload_recordings_every_attempt_and_keeps_it_locally(tmp_path):
     uploaded = []
 
     def upload(files, episode_id):

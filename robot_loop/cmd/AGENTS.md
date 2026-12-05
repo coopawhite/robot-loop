@@ -17,6 +17,7 @@ Run one from the repo root with `uv run python -m robot_loop.cmd.NAME`. A comman
 | `relabel` | Publishes a new label for an attempt; the newest label is the true one | `relabel ID CAUSE --by operator\|triage-agent [--outcome OUTCOME] [--note TEXT]` |
 | `sync_sim` | Downloads a batch run's bundles from Antioch, uploads them to R2 and keeps its episode rows in `runs/sim/` | `sync_sim RUN_ID` |
 | `upload_bundles` | Uploads bundles saved in a local folder to R2, each manifest last | `upload_bundles runs/robot/telemetry` |
+| `import_kit` | Turns Alastair's kit folders (run logs, capture sessions, read-outs, #37 step folders) into one session MCAP, prints the #61 topics it lacks, and with `--upload` puts it in R2 and Alloy | `import_kit FOLDER... [--attach FILE] [--upload]` |
 | `replay_raw` | Sends every raw bundle in R2 through the pipeline again | `replay_raw [--source robot] [--since 2026-12-05]` |
 | `measurements` | Prints the newest saved version of each measurements section from R2 as JSON | `measurements` |
 

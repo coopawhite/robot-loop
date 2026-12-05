@@ -1,0 +1,130 @@
+robot read-out 2026-12-05 12:20:29
+=== curpos  (/KCL/show curpos)
+<XMP>
+   1 SHOW CURPOS
+
+  Group: 1   Config: N U T, 0, 0, 0
+  X:  -189.480   Y:   473.562   Z:    31.671
+  W:   179.998   P:      .000   R:    39.124
+=== tool number  (/KCL/show var $MNUTOOLNUM[1])
+<XMP>
+   1 SHOW VAR $MNUTOOLNUM[1]
+
+[*SYSTEM*] $MNUTOOLNUM[1]  Storage: CMOS  Access: RW  : BYTE = 1
+=== user frame number  (/KCL/show var $MNUFRAMENUM[1])
+<XMP>
+   1 SHOW VAR $MNUFRAMENUM[1]
+
+[*SYSTEM*] $MNUFRAMENUM[1]  Storage: CMOS  Access: RW  : BYTE = 0
+=== tool 1  (/KCL/show var $MNUTOOL[1,1])
+<XMP>
+   1 SHOW VAR $MNUTOOL[1,1]
+
+[*SYSTEM*] $MNUTOOL[1,1]  Storage: CMOS  Access: RW  : POSITION = 
+  Group: 1   Config: N D B, 0, 0, 0
+  X:     0.000   Y:     0.000   Z:     0.000
+  W:     0.000   P:     0.000   R:     0.000
+=== tool 2  (/KCL/show var $MNUTOOL[1,2])
+<XMP>
+   1 SHOW VAR $MNUTOOL[1,2]
+
+[*SYSTEM*] $MNUTOOL[1,2]  Storage: CMOS  Access: RW  : POSITION = 
+  Group: 1   Config: N D B, 0, 0, 0
+  X:     0.000   Y:     0.000   Z:     0.000
+  W:     0.000   P:     0.000   R:     0.000
+=== override  (/KCL/show var $MCR.$GENOVERRIDE)
+<XMP>
+   1 SHOW VAR $MCR.$GENOVERRIDE
+
+[*SYSTEM*] $MCR.$GENOVERRIDE  Storage: SHADOW  Access: RW  : INTEGER = 95
+=== step mode  (/KCL/show var $SSR.$SINGLESTEP)
+<XMP>
+   1 SHOW VAR $SSR.$SINGLESTEP
+
+[*SYSTEM*] $SSR.$SINGLESTEP  Storage: CMOS  Access: RW  : BYTE = 0
+=== joints  (/KCL/show var $SCR_GRP[1].$MCH_ANG)
+<XMP>
+   1 SHOW VAR $SCR_GRP[1].$MCH_ANG
+
+[*SYSTEM*] $SCR_GRP[1].$MCH_ANG  Storage: SHADOW  Access: RW  : ARRAY[9] OF REAL = 
+  [1]  1.118072e+02
+  [2]  1.715571e+01
+  [3]  -5.083724e+01
+  [4]  -2.620575e-04
+  [5]  -3.916441e+01
+  [6]  -7.268273e+01
+  [7]  0.000000e+00
+  [8]  0.000000e+00
+  [9]  0.000000e+00
+=== tasks  (/KCL/show tasks)
+<XMP>
+   1 SHOW TASKS
+  1  Task:    ATCELLIO                               Line: 596   Status:ABORTED
+     Routine: ATCELLIO                            
+     Program: ATCELLIO                            
+  2  Task:    PSCOLD                                 Line: 93    Status:ABORTED
+     Routine: PSCOLD                              
+     Program: PSCOLD                              
+  3  Task:    SYRSRUTL                               Line: 63    Status:ABORTED
+     Routine: SYRSRUTL                            
+     Program: SYRSRUTL                            
+  4  Task:    ATSHELL                                Line: 1060  Status:RUNNING
+     Routine: ATSHELL                             
+     Program: ATSHELL                             
+  5  Task:    SWIMSET                                Line: 348   Status:ABORTED
+     Routine: SWIMSET                             
+     Program: SWIMSET                             
+  6  Task:    TOUCH2                                 Line: 3     Status:PAUSED
+     Routine: TOUCH2                              
+     Program: TOUCH2                              
+  7  Task:    COMSET                                 Line: 790   Status:ABORTED
+     Routine: COMSET                              
+     Program: COMSET
+=== NUMREG  (/MD/NUMREG.VA)
+  [10] = 0  '' 
+  [11] = -189.485001  '' 
+  [12] = 473.567993  '' 
+  [13] = 106.400002  '' 
+  [14] = 0  '' 
+  [15] = 0  '' 
+  [16] = 0  '' 
+  [17] = 0  '' 
+  [18] = 0  '' 
+  [19] = 0  '' 
+  [20] = 0  '' 
+=== POSREG  (/MD/POSREG.VA)
+[1,20] =   '' 
+  Group: 1   Config: N U T, 0, 0, 0
+  X:  -189.485   Y:   473.568   Z:    31.683
+  W:  -180.000   P:     0.000   R:    39.125
+    [1,21] =   '' 
+  Group: 1   Config: N U T, 0, 0, 0
+  X:  -189.485   Y:   473.568   Z:   -74.717
+  W:  -180.000   P:     0.000   R:    39.125
+    
+=== active alarms  (/MD/ERRACT.LS)
+<XMP>
+ERRACT.LS      Robot Name ROBOT 05-DEC-26 09:46     
+
+4267" 05-DEC-26 09:37 " SRVO-003 Deadman switch released                  " " SERVO                         00110110"
+=== alarm history  (/MD/ERRALL.LS)
+<XMP>
+ERRALL.LS      Robot Name ROBOT 05-DEC-26 09:46     
+
+4267" 05-DEC-26 09:37 " SRVO-003 Deadman switch released                  " " SERVO                         00110110" act"
+4268" 05-DEC-26 09:37 " PROG-048 Shift released while running (TOUCH2)    " " WARN                          00000100"    "
+4269" 05-DEC-26 09:35 " R E S E T                                         " "                               00000000"    "
+4270" 05-DEC-26 09:34 " SRVO-003 Deadman switch released                  " " SERVO                         00110110"    "
+4271" 05-DEC-26 09:34 " R E S E T                                         " "                               00000000"    "
+4272" 05-DEC-26 09:17 " SRVO-003 Deadman switch released                  " " SERVO                         00110110"    "
+4273" 05-DEC-26 09:17 " MOTN-017 Limit error (G:1, A:10 Hex)              " DATA     0   3   0    0   0        0              "                               00100100"    "
+4274" 05-DEC-26 09:17 " MOTN-017 Limit error (G:1, A:10 Hex)              " DATA     0   3   0    0   0        0              "                               00100100"    "
+4275" 05-DEC-26 09:17 " MOTN-017 Limit error (G:1, A:10 Hex)              " DATA     0   3   0    0   0        0              "                               00100100"    "
+4276" 05-DEC-26 09:17 " MOTN-017 Limit error (G:1, A:10 Hex)              " DATA     0   3   0    0   0        0              "                               00100100"    "
+4277" 05-DEC-26 09:17 " MOTN-017 Limit error (G:1, A:10 Hex)              " DATA     0   3   0    0   0        0              "                               00100100"    "
+4278" 05-DEC-26 09:17 " MOTN-017 Limit error (G:1, A:10 Hex)              " DATA     0   3   0    0   0        0              "                               00100100"    "
+4279" 05-DEC-26 09:17 " MOTN-017 Limit error (G:1, A:10 Hex)              " DATA     0   3   0    0   0        0              "                               00100100"    "
+4280" 05-DEC-26 09:17 " MOTN-017 Limit error (G:1, A:10 Hex)              " DATA     0   3   0    0   0        0              "                               00100100"    "
+4281" 05-DEC-26 09:17 " R E S E T                                         " "                               00000000"    "
+4282" 05-DEC-26 08:20 " SRVO-003 Deadman switch released                  " " SERVO                         00110110"    "
+4283" 05-DEC-26 08:20 " PROG-048 Shift released while running (TOUCH2)  
