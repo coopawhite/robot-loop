@@ -13,6 +13,7 @@ One row per `lrmate_batch` stack run on Antioch, in the order the runs started. 
 | c5ed80f1ba4e4c55bf52555955e15e92 | 2026-12-05 03:16 | dc0e0af | v3 | 7 | on | 32.26, 585.33 | L0 48/76, L1 7/68, L2 0/13 | 0 of 60 |
 | e9e2529d2a0645688554389dc1fdf539 | 2026-12-05 03:29 | a3ed45d | v3 | 7 | off | 32.26, 585.33 | L0 30/30, L1 22/32, L2 9/22, L3 1/9 | 1 of 30 |
 | 4c4422aa0475478e8840ce5cc10baeda | 2026-12-05 03:36 | a9eb9d6 | v5 | 7 | on | 32.26, 585.33 | L0 53/75, L1 10/80, L2 1/20, L3 0/1 | 0 of 60 |
+| 24b20e80459149868faa7b790550c714 | 2026-12-05 03:52 | f1d2d16 | v6 | 7 | on | 32.26, 585.33 | L0 51/78, L1 7/69, L2 0/13 | 0 of 60 |
 
 ## Policies
 
@@ -25,6 +26,8 @@ One row per `lrmate_batch` stack run on Antioch, in the order the runs started. 
 - v5 continues the JSON line from v3, trained from eb372, 0a23fef9, 21c84187 and c5ed80f1. Its pick correction for `khaki_tall_2x4` is (-3.55, -7.79) mm. Its place press is 3 mm at khaki level 1 and 2 mm at yellow level 2.
 
 - v6 builds on v5, trained from the five seed-7 exploration batches with press counted only from bricks that landed within 3 mm and capped at 2 mm (#120). Its pick corrections are (-3.76, -7.99) mm for `khaki_tall_2x4` and (-2.09, -5.39) mm for `yellow_2x4`, and its press is 2 mm at khaki level 1 and yellow level 2.
+
+- v7 builds on v6, trained from the six seed-7 exploration batches. Its pick corrections are (-3.90, -8.14) mm for `khaki_tall_2x4` and (-2.09, -5.39) mm for `yellow_2x4`.
 
 ## Changes on main between runs
 
