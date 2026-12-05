@@ -33,7 +33,7 @@ The domain, the ports and the application import no module that touches the outs
 ```python
 class Body(Protocol):
     def look(self) -> list[Block]: ...                     # blocks seen, in robot WORLD millimetres
-    def move(self, x, y, height, cup, angle) -> str: ...   # "arrived", "timeout", or "rejected" with an optional ":reason"
+    def move(self, x, y, height, cup, angle) -> str: ...   # "arrived" or "arrived:late", "timeout" or "timeout:at target", or "rejected" with an optional ":reason"
     def snapshot(self) -> str: ...                          # path of a saved picture
     def state(self) -> dict: ...                            # tool pose, joints, holding: recorded after every move
     def images(self) -> dict[str, bytes]: ...               # the last two snapshots as before-/after- JPEGs

@@ -13,6 +13,7 @@ CAUSES = (
     "place_offset",
     "move_rejected",
     "out_of_reach",
+    "handshake_lost",
     "operator_stop",
     "unknown",
 )

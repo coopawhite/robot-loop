@@ -16,11 +16,17 @@ GO, ARRIVED, REJECTED = 1, 2, 9
 CUP_OFF, CUP_GRIP, CUP_LET_GO = 0, 1, 2
 READBACK_TOLERANCE = 0.01
 _REG = re.compile(r"\[(\d+)\]\s*=\s*(-?\d+(?:\.\d+)?(?:[eE][-+]?\d+)?)")
-_NUM = r"(-?\d+(?:\.\d+)?)"
+_NUM = r"(-?(?:\d+\.?\d*|\.\d+))"
 
 
 class RobotLinkError(Exception):
     pass
+
+
+def touch_task(tasks):
+    """TOUCH2's (line, status) in a SHOW TASKS listing, or None when it isn't listed."""
+    m = re.search(r"\bTOUCH2?\s+Line:\s*(\d+)\s+Status:\s*(\w+)", tasks, re.IGNORECASE)
+    return (int(m.group(1)), m.group(2).upper()) if m else None
 
 
 class Robot:
@@ -67,7 +73,25 @@ class Robot:
         return out
 
     def touch_running(self):
-        return "RUNNING" in self.get("/KCL/show tasks").upper()
+        return self.touch_line() is not None
+
+    def touch_line(self):
+        """The line TOUCH2 is on, or None when it isn't running."""
+        task = touch_task(self.get("/KCL/show tasks"))
+        return task[0] if task and task[1] == "RUNNING" else None
+
+    def taught_point(self):
+        """PR[21] as the robot holds it: dict with x, y, z (mm) and w, p, r (degrees)."""
+        txt = self.get("/MD/POSREG.VA")
+        at = txt.find("[1,21]")
+        if at < 0:
+            raise RobotLinkError("PR[21] is not in POSREG.VA")
+        out = {}
+        for k in "XYZWPR":
+            m = re.search(k + r"\s*:\s*" + _NUM, txt[at:])
+            if m:
+                out[k.lower()] = float(m.group(1))
+        return out
 
     # ---- the move contract
     def move_to(self, x, y, height, cup=CUP_OFF, angle=0.0):
@@ -75,12 +99,13 @@ class Robot:
         The cup switches after the arm arrives. Returns "arrived", "rejected:R10=9", "rejected:readback R11" or "timeout".
         "timeout" usually means the robot raised an alarm (for example MOTN-018, out of reach) and paused:
         the request is taken back, and the program stays paused until the alarm is reset at the robot.
-        Only values the registers don't already hold are sent, to 4 decimal places. All are read back before R[10]
-        is set; any that differ by more than 0.01 make the move "rejected:readback" with those registers, without the arm moving."""
+        R[10] is cleared to 0 first, so only this request's answer can set it to 2 or 9. Only values the registers
+        don't already hold are sent, to 4 decimal places. All, R[10] included, are read back before R[10] is set to 1;
+        any that differ by more than 0.01 make the move "rejected:readback" with those registers, without the arm moving."""
         held = self.read_regs()
         if int(round(held[R_FLAG])) == GO:
             raise RobotLinkError("a request is already waiting in R[10]; not sending another")
-        sent = {R_X: float(x), R_Y: float(y), R_HEIGHT: float(height), R_CUP: int(cup), R_ANGLE: float(angle)}
+        sent = {R_FLAG: 0, R_X: float(x), R_Y: float(y), R_HEIGHT: float(height), R_CUP: int(cup), R_ANGLE: float(angle)}
         for index, value in sent.items():
             if index not in held or abs(held[index] - round(value, 4)) > 0.00005:
                 self.set_reg(index, value)
