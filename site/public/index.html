@@ -73,6 +73,7 @@ th{font-weight:600}
 <p>New to the code? Start with the <a href="onboarding.html">onboarding guide</a>.</p>
 <p><strong>Before starting or handing off work:</strong> people and agents read the <a href="/dashboard/">shared roadmap and activity dashboard</a>, check its last-success timestamp, then follow their linked GitHub issues. Keep assignees, stream labels, blockers and outcome evidence current there. Agents can read the <a href="https://raw.githubusercontent.com/coopawhite/robot-loop/dashboard-data/data.json">JSON snapshot</a> directly.</p>
 <p>Repository activity requests collection, backed by a five-minute schedule; bursts are coalesced to one full attempt per five minutes. If the snapshot is stale, check the <a href="https://github.com/coopawhite/robot-loop/actions/workflows/dashboard.yml">collection workflow</a> and request a refresh when no run is active.</p>
+<p>Local dashboard without Cloudflare: run <code>git fetch origin +refs/heads/dashboard-data:refs/remotes/origin/dashboard-data</code>, then <code>python3 site/dashboard.py local</code>, and open <code>http://127.0.0.1:8765/</code>. Fetching that branch updates the running page within fifteen seconds; offline viewing retains the last fetched data and its timestamps.</p>
 </div>
 <ul class="times">
 <li><b>10:00</b><span>Kick-off. Claim a workstream.</span></li>

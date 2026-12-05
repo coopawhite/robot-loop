@@ -1,5 +1,6 @@
 import importlib.util
 import json
+import subprocess
 import tempfile
 import threading
 import unittest
@@ -7,7 +8,7 @@ from functools import partial
 from pathlib import Path
 from unittest.mock import patch
 from urllib.error import HTTPError
-from urllib.request import urlopen
+from urllib.request import Request, urlopen
 
 spec = importlib.util.spec_from_file_location(
     "dashboard", Path(__file__).resolve().parents[1] / "site" / "dashboard.py"
@@ -300,6 +301,101 @@ class DashboardTests(unittest.TestCase):
             server.shutdown()
             server.server_close()
             thread.join()
+
+    def test_local_server_follows_fetched_snapshot_without_restart(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            remote, checkout = root / "remote", root / "checkout"
+
+            def git(path, *args):
+                return subprocess.run(
+                    ["git", "-C", str(path), *args],
+                    capture_output=True,
+                    check=True,
+                )
+
+            remote.mkdir()
+            git(remote, "init", "--initial-branch=dashboard-data")
+            git(root, "clone", str(remote), str(checkout))
+            server = dashboard.ThreadingHTTPServer(
+                ("127.0.0.1", 0),
+                partial(
+                    dashboard.Handler,
+                    directory=str(dashboard.PUBLIC),
+                    repository=checkout,
+                    snapshot_ref="refs/remotes/origin/dashboard-data",
+                ),
+            )
+            thread = threading.Thread(target=server.serve_forever)
+            thread.start()
+            try:
+                base = f"http://127.0.0.1:{server.server_port}"
+                with urlopen(base) as response:
+                    self.assertTrue(response.url.endswith("/?source=local"))
+                with self.assertRaises(HTTPError) as error:
+                    urlopen(base + "/data.json")
+                self.assertEqual(error.exception.code, 503)
+                error.exception.close()
+                for health, stamp in [
+                    ("ok", "2026-12-05T02:00:00Z"),
+                    ("error", "2026-12-05T02:05:00Z"),
+                ]:
+                    snapshot = {
+                        "health": health,
+                        "last_attempt": stamp,
+                        "last_success": "2026-12-05T02:00:00Z",
+                        "data": {},
+                        "error": "Collection failed" if health == "error" else None,
+                    }
+                    (remote / "data.json").write_text(json.dumps(snapshot))
+                    git(remote, "add", "data.json")
+                    git(
+                        remote,
+                        "-c",
+                        "user.name=Test",
+                        "-c",
+                        "user.email=test@example.com",
+                        "commit",
+                        "-m",
+                        "snapshot",
+                    )
+                    git(checkout, "fetch", "origin")
+                    with urlopen(base + "/data.json") as response:
+                        self.assertEqual(json.load(response), snapshot)
+                        self.assertEqual(response.headers["Cache-Control"], "no-store")
+                    with urlopen(
+                        Request(base + "/data.json", method="HEAD")
+                    ) as response:
+                        self.assertEqual(response.read(), b"")
+                        self.assertGreater(int(response.headers["Content-Length"]), 0)
+                self.assertFalse((checkout / "data.json").exists())
+                git(remote, "config", "uploadpack.allowFilter", "true")
+                filtered = root / "filtered"
+                git(
+                    root,
+                    "clone",
+                    "--filter=blob:none",
+                    "--no-checkout",
+                    remote.as_uri(),
+                    str(filtered),
+                )
+                server.RequestHandlerClass = partial(
+                    dashboard.Handler,
+                    directory=str(dashboard.PUBLIC),
+                    repository=filtered,
+                    snapshot_ref="refs/remotes/origin/dashboard-data",
+                )
+                with self.assertRaises(HTTPError) as error:
+                    urlopen(base + "/data.json")
+                self.assertEqual(error.exception.code, 503)
+                error.exception.close()
+                git(filtered, "show", "origin/dashboard-data:data.json")
+                with urlopen(base + "/data.json") as response:
+                    self.assertEqual(json.load(response), snapshot)
+            finally:
+                server.shutdown()
+                server.server_close()
+                thread.join()
 
 
 if __name__ == "__main__":

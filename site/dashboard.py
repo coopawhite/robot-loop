@@ -1,7 +1,7 @@
 """Read-only GitHub collector and loopback static server; Python standard library."""
 
 import argparse
-import fcntl
+import io
 import itertools
 import json
 import os
@@ -13,7 +13,7 @@ from datetime import UTC, datetime, timedelta
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from urllib.parse import urlsplit
+from urllib.parse import parse_qs, urlsplit
 
 ROOT = Path(__file__).resolve().parent
 PUBLIC = ROOT / "public" / "dashboard"
@@ -434,6 +434,8 @@ def collection_due(previous, attempted, min_interval):
 
 
 def collect(path=PUBLIC / "data.json", min_interval=0):
+    import fcntl
+
     path.parent.mkdir(parents=True, exist_ok=True)
     with (path.parent / ".collect.lock").open("a") as lock:
         try:
@@ -487,6 +489,50 @@ def collect(path=PUBLIC / "data.json", min_interval=0):
 
 
 class Handler(SimpleHTTPRequestHandler):
+    def __init__(self, *args, snapshot_ref=None, repository=ROOT.parent, **kwargs):
+        self.snapshot_ref = snapshot_ref
+        self.repository = repository
+        super().__init__(*args, **kwargs)
+
+    def send_head(self):
+        url = urlsplit(self.path)
+        if (
+            self.snapshot_ref
+            and url.path in ("/", "/index.html")
+            and parse_qs(url.query).get("source") != ["local"]
+        ):
+            self.send_response(302)
+            self.send_header("Location", "/?source=local")
+            self.end_headers()
+            return None
+        if self.snapshot_ref and url.path == "/data.json":
+            try:
+                result = subprocess.run(
+                    ["git", "show", f"{self.snapshot_ref}:data.json"],
+                    cwd=self.repository,
+                    env={
+                        **os.environ,
+                        "GIT_NO_LAZY_FETCH": "1",
+                        "GIT_ALLOW_PROTOCOL": "",
+                    },
+                    capture_output=True,
+                    check=True,
+                    timeout=10,
+                )
+                json.loads(result.stdout)
+            except (OSError, subprocess.SubprocessError, ValueError):
+                self.send_error(
+                    503,
+                    "Snapshot unavailable. Fetch origin dashboard-data; see site/AGENTS.md.",
+                )
+                return None
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Content-Length", str(len(result.stdout)))
+            self.end_headers()
+            return io.BytesIO(result.stdout)
+        return super().send_head()
+
     def do_GET(self):
         if urlsplit(self.path).path not in [
             "/",
@@ -524,7 +570,7 @@ class Handler(SimpleHTTPRequestHandler):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("command", choices=["collect", "serve"])
+    parser.add_argument("command", choices=["collect", "serve", "local"])
     parser.add_argument("--port", type=int, default=8765)
     parser.add_argument("--min-interval", type=int, default=0)
     args = parser.parse_args()
@@ -537,7 +583,16 @@ def main():
         )
         raise SystemExit(0 if success else 1)
     server = ThreadingHTTPServer(
-        ("127.0.0.1", args.port), partial(Handler, directory=str(PUBLIC))
+        ("127.0.0.1", args.port),
+        partial(
+            Handler,
+            directory=str(PUBLIC),
+            snapshot_ref=(
+                "refs/remotes/origin/dashboard-data"
+                if args.command == "local"
+                else None
+            ),
+        ),
     )
     print(
         f"Dashboard: http://127.0.0.1:{args.port}/?source=local (Ctrl-C to stop)",
