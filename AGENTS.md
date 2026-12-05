@@ -141,11 +141,14 @@ Anyone may run it. It reads the attempts' bundles from R2, so the batches must h
 uv run python -m robot_loop.cmd.train --from r2
 uv run python -m robot_loop.cmd.report --from r2 --source sim
 uv run python -m robot_loop.cmd.report --from basin
+uv run python -m robot_loop.cmd.margins --from r2 --batch eb372cac
 ```
 
 `report --from r2` reads every bundle in R2, one by one, and prints how many it will read first. `--source` limits it to one source's bundles. `report --from basin` reads the tables in seconds.
 
 `train` writes the next `policies/vN.json`, weighting real attempts above simulated ones. `--foundation` shares one camera correction across block kinds, so a kind with too few attempts of its own starts from what the others taught. The real arm's versions come from `train --from r2 --source robot --base policies/v0.json`, and later rounds use the newest real-only version as `--base`. `--base` also keeps a sim version from building on a network policy. `report --from r2 --chart runs/stack-chart.png` also writes the pitch chart, a PNG with the stack rate per policy version for each source and step success per level for the newest two versions of each source. `report` prints success per source and policy version, then a table of the stack rate and placed steps per level for each version. A version is better when its stack rate beats the one before it from the same source. Commit the new policy file in a pull request, following `policies/AGENTS.md`, which says which versions the real arm may run. `sim/AGENTS.md` shows how to train from one sim batch's bundles with `--from local`, and how to evaluate the result.
+
+`margins` reads the sim stack bundles and prints how much room each step had left: the cup room at the pick from the true brick, and the judge's place and seat limits. It counts near misses, steps that passed with under 20% of their room left, and whether they come before failures (#153).
 
 ### The real arm
 
