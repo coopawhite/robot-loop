@@ -15,7 +15,8 @@ from robot_loop.application.attempt import (
 )
 from robot_loop.application.cell_check import cell_ready
 from robot_loop.application.publish import publish_or_keep
-from robot_loop.application.stack_run import run_cycles, stack_run
+from robot_loop.application.stack_run import NotReady, run_cycles, run_forever, stack_run
+from robot_loop.domain import reset
 from robot_loop.domain.bundle import with_images
 from robot_loop.domain.judge import suggest_cause
 from robot_loop.domain.model import CAUSES, OUTCOMES, Block, Correction, Episode, Target
@@ -364,4 +365,31 @@ def run_stack_auto(
         body, policy, tower, cycles, source, publish, rng, reset, explore_mm, batch_id, say,
         check=check, label=lambda ep: replace(ep, cause=cause_for(ep.moves) or ep.cause), stopped=stopped,
         reseats=RESEATS, seen=seen,
+    )
+
+
+def run_stack_forever(
+    body, policy, tower, area, cycles, explore_mm, source, rng, keep, remote, local, say=print, batch_id="",
+    stopped=lambda: False,
+) -> list[Episode]:
+    """Unattended self-resetting stack runs that never ask anything: a reset from whatever the cameras see, then a
+    stack run, `cycles` times or until stopped. A step is refused past the limit box or MOVE_MAX_Y_MM."""
+
+    def publish(t):
+        keep(t.episode)
+        say(f"  published {publish_or_keep(t, remote, local, say)}")
+
+    in_box = outside_box(body.limits, say)
+
+    def check(step, correction, moves) -> str:
+        if problem := body.ready():
+            raise NotReady(problem)
+        if n := reset.too_far(moves):
+            return f"step {n} of the {step.block.kind} goes past Y {reset.MOVE_MAX_Y_MM:.0f}"
+        return in_box(step, correction, moves)
+
+    return run_forever(
+        body, policy, tower, area, source, publish, rng, explore_mm, batch_id, say, check=check,
+        label=lambda ep: replace(ep, cause=cause_for(ep.moves) or ep.cause), stopped=stopped, reseats=RESEATS,
+        cycles=cycles,
     )

@@ -2,7 +2,7 @@
 
 from dataclasses import dataclass, field
 
-TASKS = ("place", "stack", "unstack")
+TASKS = ("place", "stack", "unstack", "reset")
 OUTCOMES = ("placed", "not_lifted", "dropped", "not_seated", "move_failed")
 CAUSES = (
     "",
@@ -82,7 +82,7 @@ class Episode:
     batch_id: str = ""
     ended_at: str = ""
     seen: list = field(default_factory=list)  # blocks the cameras saw after the moves, as dicts
-    task: str = "place"  # place, stack or unstack
+    task: str = "place"  # place, stack, unstack or reset
     level: int = 0  # blocks under the placed block, or under the picked block when unstacking
     stack_id: str = ""
     place: Correction = field(default_factory=Correction)  # the place correction for the block's kind and level

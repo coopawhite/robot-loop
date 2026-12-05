@@ -1,6 +1,6 @@
 """Runs a policy version on the arm and publishes every attempt.
 
-uv run python -m robot_loop.cmd.run_robot --policy policies/v0.json --suite test --cameras 0,1 [--auto]
+uv run python -m robot_loop.cmd.run_robot --policy policies/v0.json --suite test --cameras 0,1 [--auto | --forever]
     [--task place|stack|unstack]
 The default address is the pretend controller; the operator passes the real controller's address.
 """
@@ -25,9 +25,10 @@ from robot_loop.application.robot_run import (
     run_auto,
     run_stack,
     run_stack_auto,
+    run_stack_forever,
 )
 from robot_loop.cmd import wiring
-from robot_loop.domain import stack
+from robot_loop.domain import reset, stack
 
 SUITES = {"test": (10, 0.0), "learn": (20, 10.0)}  # attempts and exploration in mm
 LOOPBACK = ("127.", "localhost")
@@ -60,7 +61,12 @@ def main():
     ap.add_argument("--out", type=Path, default=Path("runs/robot"))
     ap.add_argument("--seed", type=int)
     ap.add_argument("--auto", action="store_true", help="run unattended after one start, resetting itself")
+    ap.add_argument("--forever", action="store_true",
+                    help="with --task stack, reset the cell from whatever is there and run stack runs, asking nothing,"
+                    " for --n stack runs or until the STOP file")
     a = ap.parse_args()
+    if a.forever and a.task != "stack":
+        ap.error("--forever runs only with --task stack")
 
     cal_path = a.calibration or (Path("calibration/fake.json") if a.address.startswith(LOOPBACK) else None)
     if cal_path is None:
@@ -81,7 +87,7 @@ def main():
                 f.write(json.dumps(record) + "\n")
             print(f"  The moves made before the camera was lost are in {interrupted}.")
 
-        body = Steady(body, input, print, a.auto, time.sleep, audit)
+        body = Steady(body, input, print, a.auto or a.forever, time.sleep, audit)
         kept = []
 
         def keep(ep):
@@ -111,7 +117,13 @@ def main():
                     stack.ORDER, cal.stack, cal.targets, block_file.load(), cal.park,
                     tuple(tuple(map(float, c)) for c in vision.sheet_corners(cal)),
                 )
-                if a.auto:
+                if a.forever:
+                    print(f"Create {stop} to stop after the current reset and stack run. Seed {a.seed}.")
+                    lim = cal.limits
+                    area = reset.Area(tower.sheet, lim.x, (lim.y[0], min(lim.y[1], reset.PLACE_MAX_Y_MM)))
+                    run_stack_forever(body, policy, tower, area, a.n, explore_mm, source, rng, keep, *sinks,
+                                      batch_id=batch_id, stopped=stop.exists)
+                elif a.auto:
                     print(f"Create {stop} to stop after the current stack and unstack cycle.")
                     run_stack_auto(body, policy, tower, a.n or 1, explore_mm, source, rng, keep, *sinks,
                                    batch_id=batch_id, stopped=stop.exists)
