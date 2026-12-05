@@ -21,6 +21,7 @@ from robot_loop.adapters.isaac.touch import (
 from robot_loop.adapters.local import upload
 
 ROOT = Path(__file__).resolve().parents[1]
+MEASURED = ROOT / "vendor/lr_mate_starter/event_2026-12-05/cell"
 CELL = ROOT / "vendor/lr_mate_starter/cell_model/urdf/lrmate200ic5l_cell.urdf"
 
 
@@ -45,6 +46,15 @@ def test_forward_kinematics_matches_the_urdf_poses(arm):
 
     for pose in json.loads((ROOT / "sim/expected_poses.json").read_text())["poses"]:
         assert np.linalg.norm(arm.fk(pose["joints"])[:3, 3] - pose["cup_tip"]) < 1e-5
+
+
+def test_forward_kinematics_puts_the_measured_cup_on_pr21():
+    import json
+
+    arm = load_arm(MEASURED / "urdf/lrmate200ic5l_cell.urdf")
+    for s in json.loads((MEASURED / "fk_check.json").read_text())["solutions"]:
+        tip_mm = arm.fk(np.radians(s["q_urdf_deg"]))[:3, 3] * 1000
+        assert np.linalg.norm(tip_mm - s["cup_tip_fk_mm"]) < 0.01
 
 
 def test_ik_points_the_cup_down_at_the_target(arm, home):
