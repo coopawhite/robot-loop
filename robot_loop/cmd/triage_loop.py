@@ -25,9 +25,9 @@ SETTLE_S = 60  # the pipeline Worker turns new bundles into table rows within ab
 
 
 def load(path: Path, since: str) -> dict:
-    if path.exists():
-        return json.loads(path.read_text())
-    return {"since": since, "seen": [], "robot": None, "pending": []}
+    """The checkpoint: runs and bundles seen, and the work still owed: runs to publish, a diagnosis, a proposal's A/B."""
+    state = json.loads(path.read_text()) if path.exists() else {"since": since, "seen": [], "robot": None, "pending": []}
+    return {"unsynced": [], "due": False, "proposal": None, **state}
 
 
 def save(path: Path, state: dict) -> None:
@@ -47,38 +47,48 @@ def look(state: dict) -> tuple[dict[str, str | None], bool, set[str], list[str]]
     return found, robot, pending, keys
 
 
-def acquire(idle_timeout: str) -> tuple[str, bool]:
-    """A session for the A/Bs and whether the loop started it: a new one, or the login's ready one when it is full."""
+def acquire(session: dict, idle_timeout: str) -> None:
+    """Fills session with one for the A/Bs: a new one the loop owns, or the login's ready one when it is full."""
     try:
-        session = antioch.new_session(idle_timeout)
+        session.update(id=antioch.new_session(idle_timeout), owned=True)
+        print(f"started session {session['id']}")
     except subprocess.CalledProcessError:
-        session = triage_loop.ready_session(antioch.sessions())
-        if session is None:
+        ready = triage_loop.ready_session(antioch.sessions())
+        if ready is None:
             raise
-        print(f"no session free to start; queueing on {session}")
-        return session, False
-    print(f"started session {session}")
-    return session, True
+        session.update(id=ready, owned=False)
+        print(f"no session free to start; queueing on {ready}")
 
 
-def round_(a, sims: list[str], session: tuple[str, bool] | None) -> tuple[str, bool] | None:
-    """Publishes the runs, asks for a proposal, and A/B tests its fix on a session; returns it and whether it is ours."""
-    if sims:
-        sync_all(sims)
+def work(a, state: dict, session: dict) -> None:
+    """Does the owed stages in order, saving after each one succeeds, so a failed stage is retried on the next look."""
+    if state["unsynced"]:
+        state["unsynced"] = sync_all(state["unsynced"])
+        save(a.checkpoint, state)
+        if state["unsynced"]:
+            print(f"{len(state['unsynced'])} runs failed to publish; the diagnosis waits for their retry")
+            return
         sleep(SETTLE_S)
-    logs = Path(a.out)
-    before = set(logs.glob("*T*Z.json"))
-    triage_cmd.main(["--from", a.kind, "--out", a.out])
-    new = sorted(set(logs.glob("*T*Z.json")) - before)
-    if not new or "candidate" not in json.loads(new[-1].read_text()):
-        return session
-    if session is None or not antioch.alive(session[0]):
-        session = acquire(a.idle_timeout)
-    triage_cmd.main(["--proposal", str(new[-1]), "--antioch-session", session[0], "--out", a.out, "--gate"])
-    return session
+    if state["due"]:
+        logs = Path(a.out)
+        before = set(logs.glob("*T*Z.json"))
+        triage_cmd.main(["--from", a.kind, "--out", a.out])
+        new = sorted(set(logs.glob("*T*Z.json")) - before)
+        if new and "candidate" in json.loads(new[-1].read_text()):
+            state["proposal"] = str(new[-1])
+        state["due"] = False
+        save(a.checkpoint, state)
+    if state["proposal"]:
+        if not triage_loop.acted(json.loads(Path(state["proposal"]).read_text())):
+            if session["id"] is None or not antioch.alive(session["id"]):
+                acquire(session, a.idle_timeout)
+            triage_cmd.main(["--proposal", state["proposal"], "--antioch-session", session["id"], "--out", a.out,
+                             "--gate"])
+        state["proposal"] = None
+        save(a.checkpoint, state)
 
 
-def step(a, state: dict, session: tuple[str, bool] | None) -> tuple[str, bool] | None:
+def step(a, state: dict, session: dict) -> None:
     found, robot, pending, keys = look(state)
     sims = [run_id for run_id, why in found.items() if why is None]
     old = [run_id for run_id, why in found.items() if why == triage_loop.BEFORE]
@@ -90,20 +100,21 @@ def step(a, state: dict, session: tuple[str, bool] | None) -> tuple[str, bool] |
     print(f"real arm: {len(set(keys) - set(state['robot']))} new bundles, " + ("settled, starts a round" if robot
           else "still arriving" if pending else "none"))
     if a.dry_run:
-        if sims or robot:
-            print(f"would publish {len(sims)} runs and run one triage round with the A/B, gate and PR or comment")
-        return session
+        if sims or robot or state["unsynced"] or state["due"] or state["proposal"]:
+            print(f"would publish {len(sims) + len(state['unsynced'])} runs and run one triage round with the A/B, "
+                  "gate and PR or comment")
+        return
     state["seen"] += list(found)
+    state["unsynced"] += sims
+    state["due"] = state["due"] or bool(sims) or robot
     state["pending"] = sorted(pending)
     if robot:
         state["robot"], state["pending"] = keys, []
     save(a.checkpoint, state)
-    if sims or robot:
-        try:
-            session = round_(a, sims, session)
-        except Exception as e:  # noqa: BLE001 - one bad round must not stop the watcher
-            print(f"round failed: {e!r}")
-    return session
+    try:
+        work(a, state, session)
+    except Exception as e:  # noqa: BLE001 - one bad round must not stop the watcher; its stage is retried
+        print(f"round failed: {e!r}")
 
 
 def main():
@@ -124,17 +135,17 @@ def main():
     if a.since:
         state["since"] = a.since
     signal.signal(signal.SIGTERM, lambda *_: sys.exit(0))
-    session = None
+    session = {"id": None, "owned": False}
     try:
         while True:
-            session = step(a, state, session)
+            step(a, state, session)
             if a.once:
                 return 0
             sleep(a.every)
     finally:
-        if session and session[1]:
-            antioch.release(session[0])
-            print(f"released session {session[0]}")
+        if session["owned"]:
+            antioch.release(session["id"])
+            print(f"released session {session['id']}")
 
 
 if __name__ == "__main__":

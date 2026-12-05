@@ -644,3 +644,31 @@ def test_a_reseat_teaches_no_pick_correction():
     ep = replace(placed_on((-325.0, 333.0, 0.0)), correction=Correction(3.0, 4.0))
     assert label(ep) == (3.0, 4.0)
     assert label(replace(ep, note=f"{stack.RESEAT_NOTE}e0")) is None
+
+
+def test_the_remembered_cell_keeps_a_loose_block_the_looks_miss_and_forgets_the_one_picked():
+    spot = Target(-325, 333)
+    a, b = brick(KHAKI, -100, 400, 76.8), brick(YELLOW, -200, 500, 38.4)
+    cell = stack.remember((), [a, b, brick(KHAKI, -325, 333, 76.8)], spot)
+    assert cell == (a, b)
+    moved = brick(YELLOW, -203, 502, 38.4)
+    assert stack.remember(cell, [moved], spot) == (moved, a)
+    assert stack.forget(cell, brick(KHAKI, -101, 401, 76.8)) == (b,)
+
+
+def test_a_remembered_step_takes_the_nearest_block_of_the_next_kind_onto_the_tower_as_placed():
+    spot = Target(-325, 333)
+    near, far = brick(KHAKI, -250, 400, 76.8), brick(KHAKI, -50, 600, 76.8)
+    step = stack.remembered_step((far, near, brick(YELLOW, -300, 450, 38.4)), (KHAKI,), stack.ORDER, spot, KINDS)
+    assert (step.block, step.target, step.level) == (near, replace(spot, surface=76.8), 1)
+    assert stack.remembered_step((brick(YELLOW, -300, 450, 38.4),), (KHAKI,), stack.ORDER, spot, KINDS) is None
+
+
+@pytest.mark.parametrize(
+    ("placed", "top", "over"),
+    [((), None, ""), ((), 38.4, "yellow_2x4 with its top at 38 mm"), ((KHAKI,), 76.8, ""), ((KHAKI,), 115.2, "yellow_2x4 with its top at 115 mm")],
+)
+def test_the_cameras_see_something_above_the_tower_only_when_a_block_on_the_spot_stands_higher_than_it(placed, top, over):
+    spot = Target(-325, 333)
+    seen = [brick(YELLOW, -325, 333, top)] if top else []
+    assert stack.above_tower(seen, placed, spot, KINDS) == over

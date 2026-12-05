@@ -1412,3 +1412,40 @@ def test_the_body_photographs_the_grip_and_the_held_brick_before_it_is_let_go(pr
 def test_a_full_size_photo_keeps_the_frame_size():
     frame = np.zeros((1080, 1920, 3), np.uint8)
     assert cv2.imdecode(np.frombuffer(to_jpeg(frame, None), np.uint8), cv2.IMREAD_COLOR).shape == frame.shape
+
+
+@pytest.mark.parametrize(
+    ("phantom_top", "why"),
+    [(None, ""), (300.0, "the cameras see yellow_2x4 with its top at 300 mm on the stack spot, above the tower the run built")],
+)
+def test_a_stack_step_the_looks_cannot_plan_comes_from_the_remembered_cell_unless_something_stands_above_the_tower(
+    controller, phantom_top, why
+):
+    from robot_loop.adapters.fake.body import FakeBody
+    from robot_loop.adapters.fake.world import World
+    from robot_loop.application.stack_run import RELOOKS, stack_run
+    from robot_loop.domain import stack
+
+    hidden = range(2, 2 + 1 + RELOOKS)  # every look that plans the second step, the first also judging the first step
+
+    class Blinking(FakeBody):
+        looks = 0
+
+        def look(self):
+            self.looks += 1
+            seen = super().look()
+            if self.looks not in hidden:
+                return seen
+            on_spot = [b for b in seen if math.dist((b.x, b.y), (CAL.stack.x, CAL.stack.y)) <= stack.ON_SPOT_MM]
+            phantom = [Block("yellow", "yellow_2x4", CAL.stack.x, CAL.stack.y, 0.0, phantom_top)] if phantom_top else []
+            return on_spot + phantom  # the loose blocks go unseen, so no look shows the next block
+
+    rng = random.Random(2)
+    body = Blinking(World(blocks=[], rng=rng), controller)
+    tower = stack.Tower(stack.ORDER, CAL.stack, CAL.targets, block_file.load(), CAL.park)
+    body.scatter(tower.free, rng)
+    steps, placed, stopped = stack_run(body, Policy(version=0), tower, "stack", (), "fake", lambda t: None, rng, say=lambda _: None)
+    assert stopped == why
+    if not why:
+        assert placed == stack.ORDER
+        assert [bool(s.note) for s in steps] == [False, True, False, False]

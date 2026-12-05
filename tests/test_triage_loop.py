@@ -158,3 +158,59 @@ def test_with_the_logins_sessions_full_the_ab_queues_on_its_ready_session_and_ne
     ab = [argv for argv in calls["triage"] if "--proposal" in argv]
     assert [argv[argv.index("--antioch-session") + 1] for argv in ab] == ["ses-theirs"]
     assert calls["released"] == []
+
+
+def diagnoses(calls):
+    return [argv for argv in calls["triage"] if "--proposal" not in argv]
+
+
+@pytest.mark.parametrize("failure", ["raises", "returns"])
+def test_a_failed_publish_is_retried_after_a_restart_and_nothing_is_diagnosed_without_its_data(loop, monkeypatch, failure):
+    synced = []
+
+    def sync_all(ids):
+        synced.append(list(ids))
+        if len(synced) == 1:
+            if failure == "raises":
+                raise RuntimeError("R2 down")
+            return list(ids)
+        return []
+
+    monkeypatch.setattr(loop_cmd, "sync_all", sync_all)
+    loop.calls["runs"]["lrmate_batch"].append(rec("a"))
+    calls = loop()
+    assert synced == [["a"]] and diagnoses(calls) == []
+    loop()
+    assert synced == [["a"], ["a"]] and len(diagnoses(calls)) == 1
+
+
+def test_a_session_the_loop_started_is_released_when_its_first_ab_fails(loop, monkeypatch):
+    def triage_main(argv):
+        loop.calls["triage"].append(argv)
+        if "--proposal" in argv:
+            raise RuntimeError("A/B failed")
+        Path("runs/triage").mkdir(parents=True, exist_ok=True)
+        Path("runs/triage/2026-12-05T010000Z.json").write_text(json.dumps({"candidate": "c"}))
+        return 0
+
+    monkeypatch.setattr(loop_cmd.triage_cmd, "main", triage_main)
+    loop.calls["runs"]["lrmate_batch"].append(rec("a"))
+    assert loop()["released"] == ["ses-1"]
+
+
+def test_an_ab_retry_is_skipped_once_its_log_holds_a_pull_request(loop, monkeypatch):
+    def triage_main(argv):
+        loop.calls["triage"].append(argv)
+        log = Path("runs/triage/2026-12-05T010000Z.json")
+        if "--proposal" in argv:
+            log.write_text(json.dumps({"candidate": "c", "pr": "https://pr"}))
+            raise RuntimeError("failed after opening the pull request")
+        log.parent.mkdir(parents=True, exist_ok=True)
+        log.write_text(json.dumps({"candidate": "c"}))
+        return 0
+
+    monkeypatch.setattr(loop_cmd.triage_cmd, "main", triage_main)
+    loop.calls["runs"]["lrmate_batch"].append(rec("a"))
+    calls = loop(between=[lambda: None, lambda: None])
+    assert [len(diagnoses(calls)), len(calls["triage"])] == [1, 2]
+    assert json.loads(Path("runs/loop/checkpoint.json").read_text())["proposal"] is None
