@@ -1,0 +1,433 @@
+diff --git a/robot_loop/adapters/robot/body.py b/robot_loop/adapters/robot/body.py
+index 0411168..b41ff6f 100644
+--- a/robot_loop/adapters/robot/body.py
++++ b/robot_loop/adapters/robot/body.py
+@@ -209,7 +209,7 @@ class RobotBody:
+             ],
+             kinds,
+         )
+-        self.cell = cell or cell_file.load()
++        self.cell = cell or cell_file.load(calibration.plate_z)
+         if self.cell.unmeasured:
+             print(f"Warning: the collision guard uses placeholders for the {', '.join(self.cell.unmeasured)}.", file=sys.stderr)
+         tallest = max(kinds.values(), key=lambda k: k.height)
+diff --git a/robot_loop/adapters/robot/cell.py b/robot_loop/adapters/robot/cell.py
+index 97d1939..2e040cc 100644
+--- a/robot_loop/adapters/robot/cell.py
++++ b/robot_loop/adapters/robot/cell.py
+@@ -14,14 +14,14 @@ def capsule(d: dict) -> Capsule:
+     return Capsule(tuple(d["from"]), tuple(d["to"]), d["r"], d["name"])
+ 
+ 
+-def from_dict(d: dict, camera_folder=CAMERAS) -> Cell:
+-    """A null bar direction checks both ends of the bar; each named camera's file places its pole and its body."""
++def from_dict(d: dict, sheet_z: float, camera_folder=CAMERAS) -> Cell:
++    """A null bar direction checks both ends of the bar; each named camera's file places its pole and its body over the sheet at WORLD sheet_z."""
+     yaw, mounts = d["bar_yaw_deg"], d["camera_poles"]
+     placeholders = [o["name"] for o in d["obstacles"] if not o.get("measured", True)]
+     posts = [
+         part
+         for name in mounts["cameras"]
+-        for part in camera_mount(name, camera_files.load(Path(camera_folder) / f"{name}.json").pose.position, mounts["pole_r"], mounts["camera_r"])
++        for part in camera_mount(name, camera_files.load(Path(camera_folder) / f"{name}.json").pose.position, mounts["pole_r"], mounts["camera_r"], sheet_z)
+     ]
+     return Cell(
+         tool=tuple(map(capsule, d["tool"])),
+@@ -30,10 +30,12 @@ def from_dict(d: dict, camera_folder=CAMERAS) -> Cell:
+         tool_length=d["tool_length_mm"],
+         clearance=d["clearance_mm"],
+         self_clearance=d["self_clearance_mm"],
++        sheet_z=sheet_z,
+         plate_top=d["plate_top_mm"],
+         unmeasured=(*placeholders, *(["tool bar direction"] if yaw is None else [])),
+     )
+ 
+ 
+-def load(path=PATH, camera_folder=CAMERAS) -> Cell:
+-    return from_dict(json.loads(Path(path).read_text()), camera_folder)
++def load(sheet_z: float, path=PATH, camera_folder=CAMERAS) -> Cell:
++    """The cell file over the sheet at WORLD sheet_z, the calibration's sheet_to_world z; a file that would leave the guard blind raises ValueError."""
++    return from_dict(json.loads(Path(path).read_text()), sheet_z, camera_folder)
+diff --git a/robot_loop/application/attempt.py b/robot_loop/application/attempt.py
+index 6b774c2..dfd32d7 100644
+--- a/robot_loop/application/attempt.py
++++ b/robot_loop/application/attempt.py
+@@ -7,7 +7,7 @@ from datetime import UTC, datetime
+ 
+ from robot_loop.domain.judge import judge
+ from robot_loop.domain.model import Block, Correction, Episode, Target
+-from robot_loop.domain.moves import carry_height, explore, parked, plan
++from robot_loop.domain.moves import TURN_LADDER_MM, carry_height, explore, parked, plan
+ from robot_loop.domain.policy import Policy
+ from robot_loop.ports import Body
+ 
+@@ -38,18 +38,15 @@ def moves_for(
+     height: float,
+     others: list[Block],
+     park: tuple[float, float, float] | None = None,
++    safe=lambda moves: True,
+ ) -> list[tuple]:
+-    moves = plan(
+-        block,
+-        target,
+-        height,
+-        pick,
+-        place,
+-        policy.hover_mm,
+-        carry_height(block, others, target.surface, height),
+-        policy.seat_mm,
+-    )
+-    return parked(moves, park)
++    """The step's moves, turning the wrist at the lowest height in TURN_LADDER_MM whose moves `safe` passes, or else the highest."""
++    carry = carry_height(block, others, target.surface, height)
++    for turn in TURN_LADDER_MM:
++        moves = parked(plan(block, target, height, pick, place, policy.hover_mm, carry, policy.seat_mm, turn), park)
++        if safe(moves):
++            break
++    return moves
+ 
+ 
+ def planned(
+@@ -63,13 +60,14 @@ def planned(
+     others: tuple[Block, ...] = (),
+     task: str = "place",
+     park: tuple[float, float, float] | None = None,
++    safe=lambda moves: True,
+ ) -> tuple[Correction, list[tuple]]:
+     """The pick correction and moves `attempt` will use, found by replaying its random draw on a copy of the generator."""
+     probe = random.Random()
+     probe.setstate(rng.getstate())
+     c = explore(policy.correction(block), explore_mm, probe)
+     place = place_for(policy, block.kind, task, level)
+-    return c, moves_for(policy, block, target, c, place, block.top if height is None else height, list(others), park)
++    return c, moves_for(policy, block, target, c, place, block.top if height is None else height, list(others), park, safe)
+ 
+ 
+ def attempt(
+@@ -88,8 +86,9 @@ def attempt(
+     task: str = "place",
+     stack_id: str = "",
+     park: tuple[float, float, float] | None = None,
++    safe=lambda moves: True,
+ ) -> Episode:
+-    """`height` is the block's body height, which is its top when it stands on the plate."""
++    """`height` is the block's body height, which is its top when it stands on the plate; `safe(moves)` picks the turn height."""
+     rng = rng or random.Random()
+     height = block.top if height is None else height
+     started = now()
+@@ -97,7 +96,7 @@ def attempt(
+     place = place_for(policy, block.kind, task, level)
+     before = body.snapshot()
+     moves, outcome = [], None
+-    for step in moves_for(policy, block, target, correction, place, height, list(others), park):
++    for step in moves_for(policy, block, target, correction, place, height, list(others), park, safe):
+         sent_at = now()
+         answer = body.move(*step)
+         moves.append({"to": [round(v, 2) for v in step], "answer": answer, "sent_at": sent_at, "done_at": now(),
+diff --git a/robot_loop/application/robot_run.py b/robot_loop/application/robot_run.py
+index 9b55f61..bab8cb7 100644
+--- a/robot_loop/application/robot_run.py
++++ b/robot_loop/application/robot_run.py
+@@ -183,7 +183,7 @@ def run(
+             break
+         block, others = chosen
+         target = targets[i % len(targets)]
+-        c, moves = planned(policy, block, target, explore_mm, rng, others=others)
++        c, moves = planned(policy, block, target, explore_mm, rng, others=others, safe=passes(body))
+         say(describe_plan(block, target, c, moves))
+         bad = outside_limits(moves, body.limits)
+         if bad:
+@@ -198,7 +198,7 @@ def run(
+         if answer != "yes":
+             continue
+         labelled = operator_label(ask, say)(
+-            attempt(body, policy, block, target, source, explore_mm, rng, batch_id=batch_id, others=others)
++            attempt(body, policy, block, target, source, explore_mm, rng, batch_id=batch_id, others=others, safe=passes(body))
+         )
+         t = with_images(labelled, body.images())
+         keep(t.episode)
+@@ -251,7 +251,7 @@ def run_auto(
+             continue
+         block, others = blocks[0], tuple(blocks[1:])
+         target = next_target(block, targets, rng)
+-        _, moves = planned(policy, block, target, explore_mm, rng, others=others)
++        _, moves = planned(policy, block, target, explore_mm, rng, others=others, safe=passes(body))
+         if outside_limits(moves, body.limits):
+             failures += 1
+             say(f"  Skipped: a move to X {target.x:.0f} Y {target.y:.0f} would leave the limit box.")
+@@ -259,7 +259,7 @@ def run_auto(
+             failures += 1
+             say(f"  Skipped: {why}.")
+         else:
+-            ep = attempt(body, policy, block, target, source, explore_mm, rng, batch_id=batch_id, others=others)
++            ep = attempt(body, policy, block, target, source, explore_mm, rng, batch_id=batch_id, others=others, safe=passes(body))
+             ep = replace(ep, cause=cause_for(ep.moves))
+             t = with_images(ep, body.images())
+             keep(t.episode)
+@@ -273,6 +273,11 @@ def run_auto(
+     return done
+ 
+ 
++def passes(body):
++    """Whether the body's collision guard lets moves run from where the arm is now."""
++    return lambda moves: not body.refusal(moves)
++
++
+ def unsafe(body):
+     """A stack-run check that stops the run before any move leaves the limit box or fails the collision guard."""
+ 
+@@ -324,7 +329,7 @@ def run_stack(
+ 
+     steps, placed, why = stack_run(
+         body, policy, tower, task, placed, source, publish, rng, explore_mm, batch_id, say,
+-        check=check, label=operator_label(ask, say),
++        check=check, label=operator_label(ask, say), safe=passes(body),
+     )
+     say(f"\n{task.capitalize()} run {'finished' if not why else 'stopped: ' + why}, tower {list(placed)}.")
+     return steps
+@@ -354,5 +359,5 @@ def run_stack_auto(
+ 
+     return run_cycles(
+         body, policy, tower, cycles, source, publish, rng, reset, explore_mm, batch_id, say,
+-        check=check, label=lambda ep: replace(ep, cause=cause_for(ep.moves)), stopped=stopped,
++        check=check, label=lambda ep: replace(ep, cause=cause_for(ep.moves)), stopped=stopped, safe=passes(body),
+     )
+diff --git a/robot_loop/application/stack_run.py b/robot_loop/application/stack_run.py
+index adb0950..1ef78cc 100644
+--- a/robot_loop/application/stack_run.py
++++ b/robot_loop/application/stack_run.py
+@@ -29,11 +29,13 @@ def stack_run(
+     label=lambda ep: ep,
+     cancelled=lambda: None,
+     truth=lambda: None,
++    safe=lambda moves: True,
+ ) -> tuple[list[Episode], tuple[str, ...], str]:
+     """Runs one stack or unstack run from `placed`: its steps, the tower's kinds after it, and why it stopped early or ''.
+ 
+     `check(step, correction, moves)` answers why the planned step must not move, or ''; `label(ep)` gives the episode
+-    as published; `cancelled()` raises to end the run before a step; `truth()` gives the true scene recorded with each step."""
++    as published; `cancelled()` raises to end the run before a step; `truth()` gives the true scene recorded with each step;
++    `safe(moves)` picks each step's turn height."""
+     stack_id, steps, failures = uuid.uuid4().hex, [], 0
+     while not stack.done(task, placed, tower.order):
+         cancelled()
+@@ -45,12 +47,12 @@ def stack_run(
+         if step is None:
+             return steps, placed, "the tower or the next block isn't where the step needs it"
+         height, others = stack.body_height(step.block.kind, tower.kinds), tuple(b for b in seen if b != step.block)
+-        stop = check(step, *planned(policy, step.block, step.target, explore_mm, rng, height, step.level, others, task, tower.park))
++        stop = check(step, *planned(policy, step.block, step.target, explore_mm, rng, height, step.level, others, task, tower.park, safe))
+         if stop:
+             return steps, placed, stop
+         ep = label(attempt(
+             body, policy, step.block, step.target, source, explore_mm, rng, truth=truth(), batch_id=batch_id,
+-            height=height, others=others, level=step.level, task=task, stack_id=stack_id, park=tower.park,
++            height=height, others=others, level=step.level, task=task, stack_id=stack_id, park=tower.park, safe=safe,
+         ))
+         publish(with_images(ep, body.images()))
+         steps.append(ep)
+@@ -81,6 +83,7 @@ def run_cycles(
+     stopped=lambda: False,
+     cancelled=lambda: None,
+     truth=lambda: None,
++    safe=lambda moves: True,
+ ) -> list[Episode]:
+     """Builds and takes down the tower `cycles` times from scattered blocks; `reset(reason)` scatters them again, or answers False to stop."""
+     episodes = []
+@@ -91,7 +94,7 @@ def run_cycles(
+         for task in ("stack", "unstack"):
+             steps, placed, why = stack_run(
+                 body, policy, tower, task, placed, source, publish, rng, explore_mm, batch_id, say,
+-                check=check, label=label, cancelled=cancelled, truth=truth,
++                check=check, label=label, cancelled=cancelled, truth=truth, safe=safe,
+             )
+             episodes += steps
+             if why:
+diff --git a/robot_loop/domain/collision.py b/robot_loop/domain/collision.py
+index b6aaa29..44ade67 100644
+--- a/robot_loop/domain/collision.py
++++ b/robot_loop/domain/collision.py
+@@ -7,18 +7,16 @@ from dataclasses import dataclass
+ 
+ from robot_loop.domain.moves import CUP_GRIP, TURN_HEIGHT_MM, TURN_MAX_DEG
+ 
+-A1, A2, A3, D4, D6 = 75.0, 400.0, 75.0, 410.0, 80.0  # LR Mate 200iC/5L links, mm
+-J2_HEIGHT = 325.0  # the J2 axis is WORLD z 0
++A1, A2, A3, D4, D6 = 75.0, 400.0, 75.0, 410.0, 80.0  # LR Mate 200iC/5L links, mm; the J2 axis is WORLD z 0
+ JOINT_LIMITS = ((-170.0, 170.0), (-90.0, 140.0), (-148.0, 230.0), (-120.0, 120.0))  # J1, J2, J2 + J3, J5
+ LIMIT_MARGIN_DEG = 5.0
+ J5_MIN_DEG = 8.0
+ JOINT_STEP_DEG = 25.0
+ STEP_MM = 10.0
+-TURN_REACH_MM = 120.0  # how far the tool bar's ends and a held brick's corners reach from the tool axis
+ BRICK_CELL_MM = 22.0
+ RESTS_ON_PLATE = ("suction cup", "held brick")
+ BAR_YAWS_UNKNOWN = (0.0, 180.0)
+-SHEET_Z = -325.0  # the sheet's WORLD z, where heights start
++NEEDED_TOOL = ("suction cup", "wrist camera")
+ DOWN_TOLERANCE_DEG = 1.0
+ TAUGHT_CONFIG = "NUT"  # FANUC: wrist not flipped, elbow up, arm towards the front, as PR[21] was taught
+ 
+@@ -43,9 +41,22 @@ class Cell:
+     tool_length: float
+     clearance: float
+     self_clearance: float
++    sheet_z: float  # the sheet's WORLD z, from the calibration, where heights start
+     plate_top: float = 0.0
+     unmeasured: tuple[str, ...] = ()  # what the cell file marks as a placeholder
+ 
++    def __post_init__(self):
++        if missing := [n for n in NEEDED_TOOL if not any(c.name == n for c in self.tool)]:
++            raise ValueError(f"the cell's tool has no {' or '.join(missing)}")
++        if not self.obstacles:
++            raise ValueError("the cell has no obstacles")
++        for c in (*self.tool, *self.obstacles):
++            if not (math.isfinite(c.r) and c.r > 0 and all(map(math.isfinite, (*c.a, *c.b)))):
++                raise ValueError(f"the cell's {c.name} needs finite ends and a finite radius above 0")
++        numbers = (*self.bar_yaws, self.tool_length, self.clearance, self.self_clearance, self.sheet_z, self.plate_top)
++        if not self.bar_yaws or not all(map(math.isfinite, numbers)) or min(self.tool_length, self.clearance, self.self_clearance) <= 0:
++            raise ValueError("the cell needs a bar direction and finite sizes, with the tool length and clearances above 0")
++
+ 
+ @dataclass(frozen=True)
+ class Verdict:
+@@ -54,7 +65,7 @@ class Verdict:
+     reasons: tuple[str, ...]
+ 
+ 
+-ARM_BASE = Capsule((0.0, 0.0, 100.0), (0.0, 0.0, 265.0), 105.0, "robot base")
++ARM_BASE = Capsule((0.0, 0.0, -225.0), (0.0, 0.0, -60.0), 105.0, "robot base")  # WORLD z: the column from the mounting face at -330
+ ARM_RADII = {"shoulder": 115.0, "upper arm": 65.0, "elbow": 70.0, "forearm": 55.0, "wrist": 50.0}
+ ARM_PARTS = (ARM_BASE.name, *ARM_RADII)
+ SHOULDER_HALF_WIDTH = 60.0
+@@ -71,18 +82,18 @@ def outside_model(w: float, p: float, config: str) -> str:
+     return ""
+ 
+ 
+-def camera_mount(name: str, centre: tuple[float, float, float], pole_r: float, camera_r: float) -> tuple[Capsule, Capsule]:
++def camera_mount(name: str, centre: tuple[float, float, float], pole_r: float, camera_r: float, sheet_z: float) -> tuple[Capsule, Capsule]:
+     """The pole straight under a camera, from the sheet up to its centre at WORLD `centre`, and the camera and clamp as a ball."""
+     x, y, z = centre
+-    top = (x, y, z - SHEET_Z)
++    top = (x, y, z - sheet_z)
+     return Capsule((x, y, 0.0), top, pole_r, f"pole of {name}"), Capsule(top, top, camera_r, name)
+ 
+ 
+-def joints(x: float, y: float, height: float, tool_length: float) -> tuple[float, float, float, float] | None:
++def joints(x: float, y: float, height: float, cell: Cell) -> tuple[float, float, float, float] | None:
+     """Pendant J1, J2, J3 and J5 with the tool straight down in the taught configuration, or None out of reach.
+ 
+     J4 stays 0 and J6 is the tool's R less J1, so neither comes near its limit."""
+-    rr, z = math.hypot(x, y) - A1, height + tool_length + D6 - J2_HEIGHT
++    rr, z = math.hypot(x, y) - A1, height + cell.tool_length + D6 + cell.sheet_z
+     l3 = math.hypot(D4, A3)
+     c = (rr * rr + z * z - A2 * A2 - l3 * l3) / (2 * A2 * l3)
+     if abs(c) > 1.0:
+@@ -93,15 +104,15 @@ def joints(x: float, y: float, height: float, tool_length: float) -> tuple[float
+     return math.degrees(math.atan2(y, x)), 90.0 - math.degrees(a), j3, -j3 - 90.0
+ 
+ 
+-def arm(j: tuple[float, float, float, float]) -> list[Capsule]:
+-    """The base column, shoulder, upper arm, elbow, forearm and wrist down to the flange."""
++def arm(j: tuple[float, float, float, float], sheet_z: float) -> list[Capsule]:
++    """The base column, shoulder, upper arm, elbow, forearm and wrist down to the flange, in mm above the sheet."""
+     c1, s1 = math.cos(math.radians(j[0])), math.sin(math.radians(j[0]))
+     j2, j3 = math.radians(j[1]), math.radians(j[2])
+ 
+     def at(r: float, z: float) -> tuple[float, float, float]:
+         return (r * c1, r * s1, z)
+ 
+-    shoulder = (A1, J2_HEIGHT)
++    shoulder = (A1, -sheet_z)
+     elbow = (shoulder[0] + A2 * math.sin(j2), shoulder[1] + A2 * math.cos(j2))
+     forearm = (elbow[0] - A3 * math.sin(j3), elbow[1] + A3 * math.cos(j3))
+     centre = (forearm[0] + D4 * math.cos(j3), forearm[1] + D4 * math.sin(j3))
+@@ -114,7 +125,8 @@ def arm(j: tuple[float, float, float, float]) -> list[Capsule]:
+         ("forearm", at(*forearm), at(*centre)),
+         ("wrist", at(*centre), at(centre[0], centre[1] - D6)),
+     ]
+-    return [ARM_BASE, *(Capsule(a, b, ARM_RADII[name], name) for name, a, b in links)]
++    base = Capsule((0.0, 0.0, ARM_BASE.a[2] - sheet_z), (0.0, 0.0, ARM_BASE.b[2] - sheet_z), ARM_BASE.r, ARM_BASE.name)
++    return [base, *(Capsule(a, b, ARM_RADII[name], name) for name, a, b in links)]
+ 
+ 
+ def brick(held: tuple[float, float, float]) -> list[Capsule]:
+@@ -147,13 +159,18 @@ def robot(cell: Cell, pose: tuple, j: tuple, held: tuple[float, float, float] |
+         for yaw in cell.bar_yaws
+         for c in placed(cell.tool, x, y, flange, yaw + angle, f" (camera end at {yaw:.0f} deg)" if several else "")
+     ]
+-    return [*arm(j), *tools, *(placed(brick(held), x, y, height, angle) if held else [])]
++    return [*arm(j, cell.sheet_z), *tools, *(placed(brick(held), x, y, height, angle) if held else [])]
++
++
++def reach(cell: Cell) -> float:
++    """How far the tool's farthest point is from its axis."""
++    return max(math.hypot(*p[:2]) + c.r for c in cell.tool for p in (c.a, c.b))
+ 
+ 
+-def along(start: tuple, end: tuple) -> list[tuple]:
+-    """Poses every STEP_MM along a straight move, counting a wrist turn by how far the tool's ends travel."""
++def along(start: tuple, end: tuple, reach_mm: float) -> list[tuple]:
++    """Poses every STEP_MM along a straight move, counting a wrist turn by how far the tool's farthest point travels."""
+     length = math.dist(start[:3], end[:3])
+-    turn = math.radians(abs(end[3] - start[3])) * TURN_REACH_MM
++    turn = math.radians(abs(end[3] - start[3])) * reach_mm
+     n = max(1, math.ceil(max(length, turn) / STEP_MM))
+     return [tuple(s + (e - s) * i / n for s, e in zip(start, end)) for i in range(n + 1)]
+ 
+@@ -167,8 +184,8 @@ def check_move(cell: Cell, start: tuple, end: tuple, held: tuple[float, float, f
+             f"the wrist would turn {turn:.0f} deg with the cup {low:.0f} mm above the sheet;"
+             f" turns over {TURN_MAX_DEG:.0f} deg happen only at {TURN_HEIGHT_MM:.0f} mm or higher"
+         )
+-    poses = along(start, end)
+-    path = [(p, joints(*p[:3], cell.tool_length)) for p in poses]
++    poses = along(start, end, reach(cell))
++    path = [(p, joints(*p[:3], cell)) for p in poses]
+     for i, (p, j) in enumerate(path):
+         if j is None:
+             reasons.append(f"the arm cannot reach {where(p, i, len(poses))}")
+diff --git a/robot_loop/domain/moves.py b/robot_loop/domain/moves.py
+index f4e3338..bd1321b 100644
+--- a/robot_loop/domain/moves.py
++++ b/robot_loop/domain/moves.py
+@@ -14,6 +14,7 @@ STUD_MM = 6.8  # every challenge brick's studs, from the CAD
+ DROP_CLEAR_MM = 1.0  # how far above the stud tips below it a held brick is let go
+ TURN_HEIGHT_MM = 200.0
+ TURN_MAX_DEG = 30.0
++TURN_LADDER_MM = (200.0, 250.0, 300.0)  # cup heights to try for wrist turns, lowest first; the limit box stops at 300
+ 
+ 
+ def grip_height(block: Block) -> float:
+@@ -36,8 +37,8 @@ def carry_height(block: Block, others: list[Block], surface: float, height: floa
+ 
+ 
+ def wrist(angle: float) -> float:
+-    """The same 2x4 heading within -90 to 90 degrees, turning it by 180 where needed."""
+-    return (angle + 90.0) % 180.0 - 90.0
++    """The same 2x4 heading above -90 and up to 90 degrees, turning it by 180 where needed, so a heading of -90 is taken as 90."""
++    return 90.0 - (90.0 - angle) % 180.0
+ 
+ 
+ def plan(
+@@ -49,17 +50,18 @@ def plan(
+     hover: float,
+     carry: float,
+     seat: float = 0.0,
++    turn: float = TURN_HEIGHT_MM,
+ ) -> list[tuple]:
+-    """Come over the block no lower than TURN_HEIGHT_MM, pick, carry, let go clear of any studs below, and rise to it again.
++    """Come over the block no lower than `turn`, pick, carry, let go clear of any studs below, and rise to `turn` again.
+ 
+-    A carry that turns the wrist more than TURN_MAX_DEG rises to TURN_HEIGHT_MM first, so the wrist only turns that high.
++    A carry that turns the wrist more than TURN_MAX_DEG rises to `turn` first, which is TURN_HEIGHT_MM or higher.
+     The empty cup pushes the block `seat` below its place height, when it was dropped or `seat` is above 0."""
+     x, y, a = block.x + pick.dx, block.y + pick.dy, wrist(block.angle + pick.angle)
+     tx, ty, ta = target.x + place.dx, target.y + place.dy, wrist(target.angle + place.angle)
+     above = grip_height(block) + hover
+     placed_at = place_height(target, height, place.press)
+     drop = drop_height(target)
+-    turn_safe = max(carry, TURN_HEIGHT_MM)
++    turn_safe = max(carry, turn)
+     lift = turn_safe if abs(ta - a) > TURN_MAX_DEG else carry
+     pushed = [(tx, ty, max(0.0, placed_at - seat), CUP_OFF, ta)] if seat > 0 or drop > 0 else []
+     return [
