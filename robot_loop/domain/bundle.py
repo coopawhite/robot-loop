@@ -61,15 +61,9 @@ def label_files(ep: Episode, label: Label) -> list[tuple[str, bytes, str]]:
     ]
 
 
-def recording(files: dict[str, bytes]) -> dict[str, bytes]:
-    """An attempt's Alloy upload from its bundle's files, named below the bundle; the MCAP is made when the bundle has none."""
-    row = files["episode.json"]
-    mcap = files.get("episode.mcap")
-    if mcap is None:
-        images = {
-            name.removeprefix("images/"): body
-            for name, body in files.items()
-            if name.startswith("images/")
-        }
-        mcap = mcap_episode.encode(log.from_line(row.decode()), images)
-    return {"metadata.json": row, "episode.mcap": mcap}
+def episode_mcap(files: dict[str, bytes]) -> bytes:
+    """An attempt's MCAP from its bundle's files, named below the bundle; it is made from the row and pictures when the bundle has none."""
+    if "episode.mcap" in files:
+        return files["episode.mcap"]
+    images = {name.removeprefix("images/"): body for name, body in files.items() if name.startswith("images/")}
+    return mcap_episode.encode(log.from_line(files["episode.json"].decode()), images)

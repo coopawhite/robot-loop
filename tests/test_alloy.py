@@ -28,7 +28,6 @@ from robot_loop.application.publish import (
 from robot_loop.cmd import run_robot, wiring
 from robot_loop.cmd.backfill_alloy import backfill
 from robot_loop.domain.bundle import Telemetry, files
-from robot_loop.domain.mcap_episode import topics
 from robot_loop.domain.model import Block, Correction, Episode, Label, Target
 
 pytestmark = pytest.mark.filterwarnings("ignore::pytest.PytestUnhandledThreadExceptionWarning")
@@ -359,6 +358,7 @@ def test_the_alloy_backfill_sends_each_attempt_and_makes_a_missing_mcap(tmp_path
             files(Telemetry(replace(ep, source="sim"), {"after-cam_a.jpg": b"jpg"})),
         )
     root = tmp_path / "raw/sim/2026-12-05"
+    written = (root / "made/episode.mcap").read_bytes()
     (root / "made/episode.mcap").unlink()
     (root / "broken/episode.json").unlink()
     publish_label(
@@ -374,5 +374,5 @@ def test_the_alloy_backfill_sends_each_attempt_and_makes_a_missing_mcap(tmp_path
     )
     assert sorted(sent) == ["made", "stored"]
     assert sent["stored"]["episode.mcap"] == (root / "stored/episode.mcap").read_bytes()
-    assert "/camera/cam_a" in topics(sent["made"]["episode.mcap"])
+    assert sent["made"]["episode.mcap"] == written
     assert sent["made"]["metadata.json"] == (root / "made/episode.json").read_bytes()

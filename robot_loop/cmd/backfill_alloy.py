@@ -1,14 +1,15 @@
-"""Pushes every attempt's recording in R2 to Alloy, making the MCAP for a bundle that has none.
+"""Pushes the attempts under R2 raw/<source>/ to Alloy, making the MCAP for a bundle that has none.
 
-uv run python -m robot_loop.cmd.backfill_alloy [--source sim] [--since 2026-12-05]
+uv run python -m robot_loop.cmd.backfill_alloy [--source sim] [--since 2026-12-05] [--dry-run]
 """
 
 import argparse
 import json
 import logging
 
+from robot_loop.adapters.alloy import alloy_bundle, upload_recording
 from robot_loop.cmd import wiring
-from robot_loop.domain.bundle import recording
+from robot_loop.domain.bundle import episode_mcap
 
 log = logging.getLogger(__name__)
 
@@ -30,7 +31,11 @@ def backfill(store, upload, source: str, since: str = "") -> tuple[int, int]:
             else:
                 for image in json.loads(store.get(key)).get("images", []):
                     files[image.removeprefix(bundle)] = store.get(image)
-            upload(recording(files), episode_id)
+            named = {
+                bundle + "episode.json": files["episode.json"],
+                bundle + "episode.mcap": episode_mcap(files),
+            }
+            upload(alloy_bundle(named, key), episode_id)
             sent += 1
         except Exception as e:  # noqa: BLE001 - one failed bundle must not stop the rest
             log.warning("%s failed: %r", bundle, e)
@@ -42,12 +47,17 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--source", default="sim")
     ap.add_argument("--since", default="", help="only bundles on or after this date")
+    ap.add_argument(
+        "--dry-run", action="store_true", help="build every recording and upload none"
+    )
     a = ap.parse_args()
     store = wiring.r2()
-    from robot_loop.adapters.alloy import upload_recording
-
-    sent, failed = backfill(store, upload_recording, a.source, a.since)
-    print(f"sent {sent} recordings to Alloy, {failed} failed")
+    if a.dry_run:
+        sent, failed = backfill(store, lambda files, name: None, a.source, a.since)
+        print(f"would send {sent} recordings to Alloy, {failed} failed")
+    else:
+        sent, failed = backfill(store, upload_recording, a.source, a.since)
+        print(f"sent {sent} recordings to Alloy, {failed} failed")
     return 1 if failed else 0
 
 
