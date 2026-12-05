@@ -28,3 +28,35 @@ PYTHONPATH=. UV_FROZEN=1 uv run python docs/research/near-miss-margins/measure.p
 ```
 
 The archived rows support judge-margin replay. They do not capture the actual cup contact position needed to verify cup-room margins. Episode and pipeline instrumentation and the learner were outside this stopped experiment. A hardware decision requires a held-out simulation comparison and Alastair's attended verification of the camera height residual against known seated and unseated bricks and of the suction boundary against actual pickup outcomes.
+
+## Held-out local experiment
+
+The in-memory fake world completed **94 additional two-step stacks per 2,000 trials** at 2 mm camera noise when near-miss placements received double weight. At 0.5 mm camera noise both learned policies completed every trial. The verdict remains **pitch-slide only pending Antioch confirmation**.
+
+Both learners used the same 1,470 exploratory steps from 1,200 v0 training stacks (seeds 0–1199, 2 mm per-axis Gaussian observation noise and uniform pick exploration of ±8 mm per axis). The current learner uses equal weights within this single-source dataset. The candidate doubles the weight of successful placements whose measured remaining tolerance is below 20%. It preserves the learned pick policy, press rule and all other weights. Both policies pass through the production JSON serializer before evaluation. The three arms share held-out layouts and camera draws within each observation phase. The first block starts at y=230 mm and the second at y=400 mm to keep the sources outside the stack. The test ends at the first failed step or after two placed steps. Seeds 10000–11999 use 0.5 mm per-axis noise, and seeds 12000–13999 use 2 mm. Both regimes use the fake world's measured-bias approximation. Pick targets use the fake world's observations, selected using the known source position so block selection is outside the experiment.
+
+| Noise SD | v0 completed | Current learner completed | Margin-weighted completed |
+|---|---:|---:|---:|
+| 0.5 mm | 0/2000, 0.0% [0.0%, 0.2%] | 2000/2000, 100% [99.8%, 100%] | 2000/2000, 100% [99.8%, 100%] |
+| 2 mm | 163/2000, 8.2% [7.0%, 9.4%] | 1524/2000, 76.2% [74.3%, 78.0%] | 1618/2000, 80.9% [79.1%, 82.6%] |
+
+At 2 mm noise, 94/2000 pairs completed only with the candidate (4.7%, Wilson 95% CI 3.9–5.7%) and 0/2000 completed only with the current learner (0–0.2%). The candidate won 94/94 discordant pairs (Wilson 95% CI 96.1–100%). At 0.5 mm there were 0/2000 in either direction (0–0.2% each).
+
+With the current learner at 2 mm, step two failed after 34/510 first-step near misses (6.7%, 95% CI 4.8–9.2%) and 108/1156 other successful first steps (9.3%, 7.8–11.2%). The candidate showed 23/478 (4.8%, 3.2–7.1%) versus 83/1246 (6.7%, 5.4–8.2%). A near miss did not act as a positive warning signal here. These margins use the noisy post-placement observation. Separately, the pick command's distance from simulated truth estimates remaining clearance in the fake world's circular pickup model. It was outside the modeled radius on 1834/1837 v0 failures at 2 mm (99.8%, 99.5–99.9%), 0/476 current learner failures (0–0.8%), and 0/382 candidate failures (0–1.0%). That estimate uses the same radius as the fake-world pickup rule and provides no independent evidence about suction contact.
+
+The fake world uses a broad support radius and has no stud contact dynamics. Only levels 0 and 1 receive local training. The v0 failures reflect this particular bias and layout, and the candidate's gain applies to this fake-world experiment. No episode or pipeline fields changed.
+
+```sh
+PYTHONPATH=. UV_FROZEN=1 uv run python docs/research/near-miss-margins/local_trial.py
+```
+
+### Queued Antioch transfer check
+
+After the coordinator hands #153 a slot, export the exact replayed policy JSONs and run the existing paired scenario on seed 23. Twelve paired cycles exercise full-stack transfer and expose large regressions. They are a smoke check with coarse uncertainty for a local effect of 4.7 percentage points.
+
+```sh
+PYTHONPATH=. UV_FROZEN=1 uv run python docs/research/near-miss-margins/local_trial.py --export policies
+UV_FROZEN=1 uv run antioch scenario run rl_stack_eval --rows '[{"seed":23,"cycles":12,"camera":"servo","policy":"untrained","tables":"policies/153-current.json,policies/153-margin.json"}]' --timeout 75m --no-stream --session SESSION_ID
+```
+
+Compare `json_v1` and `json_v2` within cycle, and report paired completion counts, discordances with Wilson intervals, per-level results and the fraction of failures immediately after a near miss. `version_0` provides a reference and `net_v-1` is incidental to the existing scenario. The scenario's global verdict checks the network against v0, so inspect the two table arms in the resulting artifacts. Verify cycle pairing from the ordered stack groups, including starts with missing steps, before drawing a conclusion. A larger confirmation requires a held-out cycle count chosen from observed discordance, plus a separate simulation-side capture of executed cup contact geometry if cup-room margins are still in scope. No simulator files have been uploaded and no job has been submitted for this check.
