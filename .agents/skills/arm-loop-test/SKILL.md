@@ -30,7 +30,7 @@ Give Alastair this command, with the policy, suite and cycles filled in:
 
 `uv run python -m robot_loop.cmd.run_robot --policy policies/vN.json --suite learn --n 5 --task stack --auto --address 192.168.1.10 --calibration calibration/robot.json --cameras 1,2`
 
-It asks once for Enter to start, then prints one line per step with its level, brick and outcome. Before each step it checks that the controller is ready. It moves the empty cup to the park pose after every step, before the cameras look.
+It asks once for Enter to start. It then looks once and checks the cell: every brick of the tower is seen the right number of times, every brick is on the sheet, no two bricks are closer than 80 mm, and the stack spot is clear for a stack run or holds the full tower for an unstack run. If anything is wrong, it prints one line per problem and stops before moving. Read the lines to Alastair, and start the run again once he has fixed the bricks. Once the check passes, it prints one line per step with its level, brick and outcome. Before each step it checks that the controller is ready. It moves the empty cup to the park pose after every step, before the cameras look.
 
 The cameras report every top at a whole brick's height, so a brick left on its studs is judged `placed` and the next brick goes on top of it. Ask Alastair to watch each brick land. If one isn't sitting flat, create the stop file, and after the run label that step with `uv run python -m robot_loop.cmd.relabel ID place_offset --by operator --outcome not_seated --from r2`, taking the ID from the end of that step's `published raw/robot/DATE/ID/` line.
 
