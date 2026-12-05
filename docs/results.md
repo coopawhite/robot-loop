@@ -50,7 +50,8 @@ Every policy version in `policies/` and every evaluation of it, the headline eva
 | v2 | table JSON | `eb372cac` and `0a23fef9`, seed 7 | `18751a7f` | `lrmate_batch` | 7 | fixed | L0 30/30, L1 24/30, L2 4/29, L3 0/4 | 0 of 30 |
 | v2 | | | `21c84187` | `lrmate_batch` explore | 7 | fixed | L0 50/77, L1 8/73, L2 2/19, L3 1/2 | 1 of 60 |
 | v2 | | | `3fa694ee` | `rl_stack_eval` | 7 | measured bias | L0 0/90 | 0 of 30 |
-| v3 | table JSON | `eb372cac`, `0a23fef9` and `21c84187`, seed 7 | `c5ed80f1` | `lrmate_batch` explore | 7 | fixed | L0 48/76, L1 7/68, L2 0/13 | 0 of 60 |
+| v3 | table JSON | `eb372cac`, `0a23fef9` and `21c84187`, seed 7 | `e9e2529d` | `lrmate_batch` | 7 | fixed | L0 30/30, L1 22/32, L2 9/22, L3 1/9 | 1 of 30 |
+| v3 | | | `c5ed80f1` | `lrmate_batch` explore | 7 | fixed | L0 48/76, L1 7/68, L2 0/13 | 0 of 60 |
 | v3 | | | `3fa694ee` | `rl_stack_eval` | 7 | measured bias | L0 0/90 | 0 of 30 |
 | v4 | RL network | `d23a3c34`, `rl_train` seed 1, 3000 episodes | `3fa694ee` | `rl_stack_eval` | 7 | measured bias | L0 28/30, L1 11/36, L2 4/11, L3 1/4 | 1 of 30 |
 | v4 | | | `088aea44` | `rl_stack_eval` | 1 | measured bias | L0 9/10, L1 5/10, L2 1/5, L3 0/1 | 0 of 10 |

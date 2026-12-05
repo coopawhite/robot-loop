@@ -27,6 +27,9 @@ a{color:inherit;text-decoration-color:var(--y);text-decoration-thickness:3px;tex
 .nums span{font-size:15px}
 .key{display:flex;gap:22px;font-size:15px;margin:0 0 8px}
 .key i{display:inline-block;width:12px;height:12px;margin-right:6px;vertical-align:-1px}
+.panels{display:grid;grid-template-columns:1fr 1fr;gap:48px;margin-top:18px}
+h3{font:700 22px "Barlow Semi Condensed",sans-serif;margin:0 0 4px}
+.panels p{font-size:15px;min-height:3.1em}
 svg{display:block;width:100%;height:auto;font:14px Barlow,sans-serif}
 svg .v{font:700 16px "Barlow Semi Condensed",sans-serif}
 table{border-collapse:collapse;width:100%;font-size:15px}
@@ -60,9 +63,12 @@ footer{font-size:14px;color:var(--soft)}
 <section class="band">
 <div class="wrap">
 <h2>Stack rate and level-0 placed, by version</h2>
-<p class="soft">Each version's headline evaluation, the first row of its table below. Versions 0 to 3 face the fixed seed-7 camera error, version 4 the measured marker-to-cup bias. Version 3 has only an explore run.</p>
+<p class="soft">Two separate experiments, so compare bars only within a panel. Exploration runs and one-step <code>rl_train</code> tests are in the table, not the chart.</p>
 <div class="key"><span><i style="background:var(--ink)"></i>Stack rate: whole towers built</span><span><i style="background:var(--y)"></i>Level 0 placed</span></div>
-<svg id="chart" viewBox="0 0 1240 340" role="img" aria-label="Stack rate and level-0 placed by version"></svg>
+<div class="panels">
+<div><h3>Fixed camera error</h3><p class="soft"><code>lrmate_batch</code>, seed 7, no exploration: one run per version, each facing (5.32, 7.41) mm</p><svg id="fixed" viewBox="0 0 600 320" role="img" aria-label="Stack rate and level-0 placed with the fixed camera error"></svg></div>
+<div><h3>Measured marker-to-cup bias</h3><p class="soft"><code>rl_stack_eval</code> run <code>3fa694ee</code>, seed 7: every version on the same 30 layouts and errors</p><svg id="bias" viewBox="0 0 600 320" role="img" aria-label="Stack rate and level-0 placed with the measured bias"></svg></div>
+</div>
 </div>
 </section>
 
@@ -88,29 +94,34 @@ const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',
 const pct=(a,b)=>b?Math.round(100*a/b):0;
 const frac=x=>x?`${x[0]}/${x[1]}`:'';
 
+function chart(id,versions,pick){
+ const shown=versions.map(v=>({v,e:v.evals.find(pick)})).filter(x=>x.e),W=600,top=24,base=262,slot=(W-40)/shown.length,bw=40;
+ const y=p=>base-(base-top)*p/100;
+ let svg=[0,25,50,75,100].map(p=>`<line x1="0" x2="${W}" y1="${y(p)}" y2="${y(p)}" stroke="#d9d7cf"/><text x="0" y="${y(p)-5}" fill="#5b5b57">${p}%</text>`).join('');
+ shown.forEach(({v,e},i)=>{
+  const cx=40+slot*i+slot/2,l=pct(...e.levels[0]);
+  [[pct(...e.stack),'#141414',`${e.stack[0]} of ${e.stack[1]}`,cx-bw-3],[l,'#ffc600',`${l}%`,cx+3]].forEach(([p,c,label,x])=>{
+   svg+=`<rect x="${x}" y="${y(p)}" width="${bw}" height="${Math.max(base-y(p),1)}" fill="${c}"/><text class="v" x="${x+bw/2}" y="${y(p)-7}" text-anchor="middle">${label}</text>`;
+  });
+  svg+=`<text class="v" x="${cx}" y="${base+24}" text-anchor="middle">${esc(v.name)}</text><text x="${cx}" y="${base+44}" text-anchor="middle" fill="#5b5b57">${esc(e.run)}</text>`;
+ });
+ $(id).innerHTML=svg;
+}
+
 function render({versions}){
  const landed=versions.filter(v=>v.landed),evals=versions.flatMap(v=>v.evals.map(e=>({v,e})));
  $('count').textContent=landed.length;
  $('pending').textContent=versions.length-landed.length;
  const stacks=evals.filter(x=>x.e.stack).sort((a,b)=>b.e.stack[0]/b.e.stack[1]-a.e.stack[0]/a.e.stack[1]);
- const s=stacks[0];
+ const s=stacks[0],rate=x=>x.e.stack[0]/x.e.stack[1],best=stacks.filter(x=>rate(x)===rate(s));
  $('best-stack').textContent=`${s.e.stack[0]} of ${s.e.stack[1]}`;
- $('best-stack-l').textContent=`Best stack rate: ${s.v.name}, run ${s.e.run}`;
- const l0=stacks.filter(x=>x.e.levels[0]).sort((a,b)=>pct(...b.e.levels[0])-pct(...a.e.levels[0]))[0];
- $('best-l0').textContent=`${pct(...l0.e.levels[0])}%`;
- $('best-l0-l').textContent=`Best level-0 placed: ${l0.v.name}, run ${l0.e.run}`;
+ $('best-stack-l').textContent=`Best stack rate: `+best.map(x=>`${x.v.name} in ${x.e.run}`).join(', ');
+ const l0s=stacks.filter(x=>x.e.levels[0]),top0=Math.max(...l0s.map(x=>pct(...x.e.levels[0])));
+ $('best-l0').textContent=`${top0}%`;
+ $('best-l0-l').textContent=`Best level-0 placed: `+l0s.filter(x=>pct(...x.e.levels[0])===top0).map(x=>`${x.v.name} in ${x.e.run}`).join(', ');
 
- const shown=versions.filter(v=>v.evals[0]?.stack),W=1240,H=340,top=24,base=270,slot=W/shown.length,bw=54;
- const y=p=>base-(base-top)*p/100;
- let svg=[0,25,50,75,100].map(p=>`<line x1="0" x2="${W}" y1="${y(p)}" y2="${y(p)}" stroke="#d9d7cf"/><text x="0" y="${y(p)-5}" fill="#5b5b57">${p}%</text>`).join('');
- shown.forEach((v,i)=>{
-  const e=v.evals[0],cx=slot*i+slot/2,sr=pct(...e.stack),l=pct(...e.levels[0]);
-  [[sr,'#141414',`${e.stack[0]} of ${e.stack[1]}`,cx-bw-3],[l,'#ffc600',`${l}%`,cx+3]].forEach(([p,c,label,x])=>{
-   svg+=`<rect x="${x}" y="${y(p)}" width="${bw}" height="${Math.max(base-y(p),1)}" fill="${c}"/><text class="v" x="${x+bw/2}" y="${y(p)-7}" text-anchor="middle">${label}</text>`;
-  });
-  svg+=`<text class="v" x="${cx}" y="${base+24}" text-anchor="middle">${esc(v.name)}</text><text x="${cx}" y="${base+44}" text-anchor="middle" fill="#5b5b57">${esc(e.run)}, ${esc(e.camera)}</text>`;
- });
- $('chart').innerHTML=svg;
+ chart('fixed',versions,e=>e.scenario==='lrmate_batch'&&e.seed===7);
+ chart('bias',versions,e=>e.run==='3fa694ee');
 
  $('rows').outerHTML=versions.map(v=>{
   const evs=v.evals.length?v.evals:[null];

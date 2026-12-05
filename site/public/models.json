@@ -253,6 +253,34 @@
    ],
    "evals": [
     {
+     "run": "e9e2529d",
+     "scenario": "lrmate_batch",
+     "seed": 7,
+     "camera": "fixed",
+     "levels": [
+      [
+       30,
+       30
+      ],
+      [
+       22,
+       32
+      ],
+      [
+       9,
+       22
+      ],
+      [
+       1,
+       9
+      ]
+     ],
+     "stack": [
+      1,
+      30
+     ]
+    },
+    {
      "run": "c5ed80f1",
      "scenario": "lrmate_batch explore",
      "seed": 7,
