@@ -6,14 +6,16 @@ One module or folder per outside thing. Each adapter provides a port from `robot
 |---|---|---|
 | `robot/` | The real arm through `robot_client.py` (`body.py`), the webcams and camera files (`cameras.py`), the calibration file (`calibration.py`) and block vision (`vision.py`) | `Body` |
 | `block_file.py` | `blocks.json`, the block facts beside the CAD models, in `vendor/lr_mate_starter/cell_model/blocks/` | none; bodies and vision call it |
-| `isaac/` | The simulated arm in Isaac Sim on Antioch: `body.py` is the `Body`, `cell.py` builds the stage, `kinematics.py` solves the arm and `touch.py` holds the TOUCH program's limits and cup rule | `Scene` |
+| `isaac/` | The simulated arm in Isaac Sim on Antioch: `body.py` is the `Body`, `cell.py` builds the stage, `kinematics.py` solves the arm, `fast.py` runs one-step stack episodes for `rl_train` and `touch.py` holds the TOUCH program's limits and cup rule | `Scene` |
 | `fake/` | Alastair's pretend controller for moves (`body.py`) plus a pretend table of blocks and suction (`world.py`), for laptop runs and tests | `Scene` |
 | `r2.py` | The `robot-loop` bucket in R2 | `TelemetrySink`, and a store for `bundles.py` |
-| `alloy.py` | Alloy Storage, one recording per attempt. Pictures reach Alloy inside the mcap. Calls time out after 10 s with at most 2 attempts, and a half-finished upload gets only its missing `episode.mcap` | `TelemetrySink` |
+| `alloy.py` | Alloy Storage, one recording per attempt or session. Pictures reach Alloy inside the mcap. Calls time out after 10 s with at most 2 attempts, and a half-finished upload gets only its missing `episode.mcap` | `TelemetrySink` |
+| `kit.py` | Alastair's kit folders on disk: run logs, capture sessions with their video, robot read-outs and #37 step folders | none; `import_kit` calls it |
 | `local.py` | A folder laid out like the bucket, JSON-lines rows, policy files and saved bundles | `TelemetrySink`, and a store for `bundles.py` |
 | `bundles.py` | Attempts and labels read back from raw bundles | `EpisodeReader` |
 | `basin.py` | The Iceberg tables through Basin SQL | `EpisodeReader` |
 | `antioch.py` | Downloading a batch run's archive and unpacking its bundles and rows | none; `sync_sim` calls it |
+| `net_policy.py` | The network policy in PyTorch, its training step, and loading `policies/v<N>.pt` | none; `local.load_policy` and `sim/rl.py` call it |
 
 ## Vision
 
@@ -23,8 +25,8 @@ One module or folder per outside thing. Each adapter provides a port from `robot
 - The top is a level, not a free measurement. It is the kind's height above a surface that whole bricks make, such as 38.4, 76.8, 153.6, 192.0 or 230.4. A brick resting on its studs comes back at the seated level.
 - Two bricks of one colour side by side make a 128 mm square that can be split either way. When the colour doesn't show which way, `look` leaves both out and prints a warning, so the loop pauses for a reset.
 - It needs a frame from both cameras, and each must show the sheet. Otherwise `look` raises `ValueError` naming the camera.
-- It finds bricks by colour. `BANDS` in `vision.py` holds the khaki and yellow bands, measured on the real bricks. A kind whose colour has no band makes `make_vision` raise.
-- `robot/body.py` locks every webcam at focus 0, white balance 4100 K, exposure -6 and gain 0, with DirectShow on Windows. The bands hold only at these settings, so pictures for tests are taken with them too.
+- It finds bricks by colour. `BANDS` in `vision.py` holds the khaki and yellow bands, measured on the real bricks. A kind whose colour has no band, or two kinds of one colour, make `make_vision` raise.
+- `robot/body.py` locks every webcam at focus 0, and each named camera at its own white balance and exposure from `COLOUR_LOCK` with gain 0, with DirectShow on Windows. The bands hold only at these settings, so pictures for tests are taken with them too.
 - `Camera` reads each webcam on its own thread and returns only a frame taken after the time asked for. `RobotBody.look` asks for frames from 0.25 s after the last move.
 - `tests/test_vision.py` tests it on synthetic pictures from `tests/scene.py` and on the real shots in `tests/fixtures/arm/`. Run them with `uv run pytest -q tests/test_vision.py`.
 
@@ -36,3 +38,7 @@ One module or folder per outside thing. Each adapter provides a port from `robot
 - A sink that is not R2 is best-effort: `Fanout` logs its failure and never raises it, and `run_robot` hands Alloy's uploads to `Later`, which runs them off the attempt loop and which `run_robot` closes before the cameras.
 - A new adapter or port adds its row here and, if it has a command, to the root's "Running the loops".
 - Test adapters against their stand-ins: `fake_robot.py` on a free port, recorded images, or a temporary folder. Tests never reach R2, Basin or Antioch.
+
+## Network policies
+
+A network policy lives in `policies/` as `v<N>.pt` beside a `v<N>.json` that names it under `network`. `local.load_policy(path)` returns a `NetPolicy` for such a file, which answers `correction(block)` and `place(kind, level)` like `Policy`. `local.latest_policy` gives only table policies, so the table learner never loads a network, and `cmd/train` numbers each new table policy past every version in the folder. To run a network on any body, pass its JSON path to `load_policy`.

@@ -523,8 +523,17 @@ def make_vision(
     missing = sorted({k.colour for k in kinds.values()} - set(BANDS))
     if missing:
         raise ValueError(f"no colour band for {', '.join(missing)}")
-    grid = plate_grid(cal)
     by_colour = {k.colour: k for k in kinds.values()}
+    shared = sorted(
+        c
+        for c in by_colour
+        if len({kind_of(k.name) for k in kinds.values() if k.colour == c}) > 1
+    )
+    if shared:
+        raise ValueError(
+            f"more than one kind is {', '.join(shared)}, and colour is all that tells kinds apart"
+        )
+    grid = plate_grid(cal)
     bands = {c: BANDS[c] for c in by_colour}
 
     def look(frames: list[np.ndarray | None]) -> list[Block]:

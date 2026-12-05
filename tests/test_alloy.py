@@ -14,7 +14,7 @@ from robot_loop.adapters.alloy import (
     Alloy,
     _limit_s3,
     alloy_bundle,
-    upload_bundle,
+    upload_recording,
 )
 from robot_loop.adapters.local import Folder, upload
 from robot_loop.application.publish import Fanout, Later, publish_or_keep
@@ -85,7 +85,7 @@ def test_upload_uses_the_data_host(monkeypatch, configured, host):
     else:
         monkeypatch.setenv("ALLOY_DATA_URL", configured)
 
-    upload_bundle({"metadata.json": b"{}", "episode.mcap": b"mcap"}, "abc")
+    upload_recording({"metadata.json": b"{}", "episode.mcap": b"mcap"}, "abc")
 
     assert seen["base_url"] == host
     assert seen["path"] == "robot-loop/abc"
@@ -131,7 +131,7 @@ def test_a_repeated_upload_sends_only_what_is_missing(monkeypatch, names, resent
     monkeypatch.setitem(sys.modules, "alloy.storage", storage)
     monkeypatch.delenv("ALLOY_DATA_URL", raising=False)
 
-    upload_bundle({"metadata.json": b"{}", "episode.mcap": b"mcap"}, "abc")
+    upload_recording({"metadata.json": b"{}", "episode.mcap": b"mcap"}, "abc")
 
     assert [(name, body) for name, body, _ in sent] == [(n, b"mcap") for n in resent]
     for *_, kwargs in sent:
@@ -156,7 +156,7 @@ def test_a_conflict_with_nothing_stored_is_raised(monkeypatch):
     monkeypatch.setitem(sys.modules, "alloy.storage", storage)
 
     with pytest.raises(storage.AlloyStorageConflictError):
-        upload_bundle({"metadata.json": b"{}", "episode.mcap": b"mcap"}, "abc")
+        upload_recording({"metadata.json": b"{}", "episode.mcap": b"mcap"}, "abc")
 
 
 def test_the_sdks_s3_clients_time_out_and_try_twice(monkeypatch):
@@ -324,7 +324,7 @@ def test_main_drains_alloy_before_it_returns(tmp_path, monkeypatch):
     monkeypatch.setenv("ALLOY_API_KEY", "x")
     monkeypatch.setattr(wiring, "r2", lambda: Folder(tmp_path / "r2"))
     monkeypatch.setattr(wiring, "load_env", lambda: None)
-    monkeypatch.setattr(run_robot, "upload_bundle", slow_upload)
+    monkeypatch.setattr(run_robot, "upload_recording", slow_upload)
     monkeypatch.setattr(run_robot, "RobotBody", lambda *a: Body())
     monkeypatch.setattr(run_robot.calibration, "load", lambda p: types.SimpleNamespace(targets=(), stack=None, park=None))
     monkeypatch.setattr(run_robot.local, "load_policy", lambda p: None)

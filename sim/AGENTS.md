@@ -1,6 +1,6 @@
 # sim/
 
-Antioch scenarios for the LR Mate cell, in `lrmate.py`. Antioch calls them, so they are entry points like `robot_loop/cmd/`: each one builds the simulated arm from `robot_loop/adapters/isaac/`, drives it through `robot_loop/application/`, and records checks with `run.check`.
+Antioch scenarios for the LR Mate cell, in `lrmate.py` and, for reinforcement learning, `rl.py`. Antioch calls them, so they are entry points like `robot_loop/cmd/`: each one builds the simulated arm from `robot_loop/adapters/isaac/`, drives it through `robot_loop/application/`, and records checks with `run.check`.
 
 Run one from the repo root with `uv run antioch scenario run NAME --no-stream`, in your own session. `docs/specs/sim.md` lists each scenario's checks.
 
@@ -11,6 +11,8 @@ Run one from the repo root with `uv run antioch scenario run NAME --no-stream`, 
 | `lrmate_touch_moves` | Checks straight-line moves, the limit box and out-of-reach moves |
 | `lrmate_pick_place` | Checks that suction picks a brick and places it, and that a cup landing outside the cup room does not lift |
 | `lrmate_batch` | Runs a batch of attempts: `--set task=place` for single bricks, `--set task=stack` for stack runs each followed by an unstack run; other options are `attempts`, `seed`, `explore_mm` and `speed` |
+| `rl_train` | Trains the network policy on fast one-step stack episodes and tests it against version 0; see below |
+| `rl_stack_eval` | Runs the full arm through stack cycles with version 0 and with a network policy, each cycle from the same layout and camera error; see below |
 
 `expected_poses.json` holds the joint poses and where the URDF puts the flange and cup. `scripts/make_expected_poses.py` writes it.
 
@@ -66,3 +68,39 @@ The sim stream runs these from the repo root, signed in to Antioch with your own
    ```
 
 6. Open a pull request with `policies/vN.json` and `runs/sim/RUN_ID.jsonl`. Put the run ids, and the stack rate and steps placed at each level for both versions, in its description.
+
+## Training and evaluating the network policy
+
+Whoever holds a free Antioch login runs these from the repo root, on one warm session for the whole sitting.
+
+0. Start the session. It prints its id, and the first run on it waits about five minutes for its first camera frame.
+
+   ```bash
+   uv run antioch session new --idle-timeout 45m
+   ```
+
+1. Train. `rl_train` takes `episodes` (default 3000), `batch` (episodes per update, default 64), `seed` (default 1), `version` (the version it saves, default 1) and `test` (test episodes for each policy, default 300). A full run takes about 30 to 45 minutes. A smoke run with `--set episodes=130 --set test=20` takes a few minutes.
+
+   ```bash
+   uv run antioch scenario run rl_train --set episodes=3000 --set seed=1 --timeout 1h --no-stream --session SESSION_ID
+   ```
+
+2. Fetch the policy and the training curve, and copy `v1.pt` and `v1.json` into `policies/`.
+
+   ```bash
+   uv run antioch scenario download RUN_ID --artifact v1.pt --artifact v1.json --artifact curve.json -o outputs/rl
+   ```
+
+3. Evaluate on the full arm. `rl_stack_eval` takes `cycles` (default 10), `seed` (default 1), `policy` (a policy file such as `policies/v1.json`, or `untrained` for a smoke run) and `speed` (default 5). Each cycle takes about a minute per version. The policy file must be in your local `policies/` folder, which every run syncs.
+
+   ```bash
+   uv run antioch scenario run rl_stack_eval --set cycles=10 --set policy=policies/v1.json --timeout 45m --no-stream --session SESSION_ID
+   ```
+
+4. Release the session once its last run ends.
+
+   ```bash
+   uv run antioch session release SESSION_ID
+   ```
+
+5. Open a pull request with `policies/v1.pt` and `policies/v1.json`. Put the run ids, the training curve and both versions' stack rates in its description.

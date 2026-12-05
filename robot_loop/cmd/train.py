@@ -5,6 +5,7 @@ uv run python -m robot_loop.cmd.train [--from basin|r2|local] [--since TIME] [--
 
 import argparse
 from collections import Counter
+from dataclasses import replace
 
 from robot_loop.adapters import local
 from robot_loop.cmd import wiring
@@ -23,7 +24,8 @@ def main():
     eps = wiring.open_reader(a.kind, a.root).episodes(a.since)
     used = tuple(f"{a.kind}:{s}={n}" for s, n in sorted(Counter(ep.source for ep in eps).items()))
     old = local.load_policy(local.latest_policy(a.policies))
-    out = local.save_policy(a.policies, train(eps, old, used, weights))
+    new = replace(train(eps, old, used, weights), version=local.next_version(a.policies))
+    out = local.save_policy(a.policies, new)
     print(f"wrote {out} from {len(eps)} attempts ({', '.join(used) or 'none'})")
 
 

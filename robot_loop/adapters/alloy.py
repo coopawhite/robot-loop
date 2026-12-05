@@ -9,7 +9,7 @@ from functools import cache
 from pathlib import Path
 
 TIMEOUT = 10
-METADATA, MCAP = "metadata.json", "episode.mcap"
+METADATA = "metadata.json"
 
 
 def alloy_bundle(files: dict[str, bytes], manifest_key: str) -> dict[str, bytes] | None:
@@ -31,7 +31,7 @@ class Alloy:
 
     def __init__(self, upload=None):
         self._files: dict[str, bytes] = {}
-        self._upload = upload or upload_bundle
+        self._upload = upload or upload_recording
 
     def put(self, key: str, body: bytes, content_type: str) -> None:
         group = "/".join(key.split("/")[:4]) + "/"
@@ -48,16 +48,17 @@ class Alloy:
             self._upload(bundle, key.split("/")[3])
 
 
-def upload_bundle(files: dict[str, bytes], episode_id: str) -> None:
+def upload_recording(files: dict[str, bytes], name: str) -> None:
+    """Uploads an MCAP and its metadata.json to robot-loop/<name>; a complete earlier upload counts as done."""
     from alloy import storage
 
     _limit_s3()
     with tempfile.TemporaryDirectory() as folder:
         root = Path(folder)
-        for name, body in files.items():
-            (root / name).write_bytes(body)
+        for file, body in files.items():
+            (root / file).write_bytes(body)
         # alloy-sdk 0.1.5 has no default data host, and it cannot overwrite.
-        path = f"robot-loop/{episode_id}"
+        path = f"robot-loop/{name}"
         base_url = os.environ.get("ALLOY_DATA_URL") or "https://data.usealloy.ai"
         try:
             storage.upload_folder(
@@ -69,13 +70,14 @@ def upload_bundle(files: dict[str, bytes], episode_id: str) -> None:
             )
         except storage.AlloyStorageConflictError:
             stored = _stored(storage, path, base_url)
-            if MCAP in stored:
+            recording = next(f for f in files if f != METADATA)
+            if recording in stored:
                 return
             if METADATA not in stored:
                 raise
             # alloy-sdk uploads metadata.json first, so a failed upload leaves it without the recording.
             storage.upload_file(
-                str(root / MCAP),
+                str(root / recording),
                 path=path,
                 base_url=base_url,
                 overwrite=False,
