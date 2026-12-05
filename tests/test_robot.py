@@ -5,6 +5,7 @@ import re
 import socket
 import subprocess
 import sys
+import threading
 import time
 import urllib.request
 from dataclasses import replace
@@ -365,6 +366,34 @@ def test_a_failed_upload_falls_back_to_the_local_sink(tmp_path):
     local = Folder(tmp_path)
     prefix = publish_or_keep(Telemetry(ep), FailingSink(), local, lambda s: None)
     assert (tmp_path / prefix / "manifest.json").exists()
+
+
+class HeldSink(Folder):
+    """A folder whose writes wait until it is let go."""
+
+    def __init__(self, root):
+        super().__init__(root)
+        self.go = threading.Event()
+
+    def put(self, key, body, content_type):
+        self.go.wait(5)
+        super().put(key, body, content_type)
+
+
+@pytest.mark.parametrize("fails", [False, True])
+def test_a_bundle_is_published_behind_the_run_and_kept_locally_when_the_upload_fails(tmp_path, fails):
+    from robot_loop.application.publish import Behind
+
+    ep = Episode("e1", "robot", 0, "2026-12-05T01:00:00+00:00", Block("red", "cube", 0, 0, 0, 60), Target(1, 1),
+                 Correction(), "placed")
+    remote, kept = HeldSink(tmp_path / "remote"), Folder(tmp_path / "kept")
+    behind = Behind(FailingSink() if fails else remote, kept, say=lambda s: None)
+    prefix = publish_or_keep(Telemetry(ep), behind, kept, lambda s: None)
+    queued = not (tmp_path / "remote" / prefix / "manifest.json").exists()
+    remote.go.set()
+    behind.close()
+    landed = tmp_path / ("kept" if fails else "remote") / prefix / "manifest.json"
+    assert queued and landed.exists()
 
 
 def test_the_operator_can_relabel_or_accept():

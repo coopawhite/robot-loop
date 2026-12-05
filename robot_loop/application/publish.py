@@ -89,6 +89,40 @@ class Later:
             self._current = None
 
 
+class Behind:
+    """A sink that publishes each whole bundle on a background thread, in order, to `remote`, or to `fallback` when
+    that fails, so an attempt never waits on an upload; close() waits for every queued bundle."""
+
+    def __init__(self, remote: TelemetrySink, fallback: TelemetrySink, say=print):
+        self.remote, self.fallback, self.say = remote, fallback, say
+        self._pending = []
+        self._queue = queue.Queue()
+        self._thread = threading.Thread(target=self._work, daemon=True)
+        self._thread.start()
+
+    def put(self, key, body, content_type):
+        self._pending.append((key, body, content_type))
+        if key.endswith("/manifest.json"):
+            self._queue.put(self._pending)
+            self._pending = []
+
+    def close(self) -> None:
+        self._queue.put(None)
+        self._thread.join()
+
+    def _work(self):
+        while (bundle := self._queue.get()) is not None:
+            try:
+                publish(self.remote, bundle)
+            except Exception as e:  # noqa: BLE001 - any upload failure falls back to the local sink
+                name = type(getattr(self.remote, "primary", self.remote)).__name__
+                self.say(f"  {name} upload failed ({type(e).__name__}); saved locally instead")
+                try:
+                    publish(self.fallback, bundle)
+                except Exception as e:  # noqa: BLE001 - a failed save must not stop the next bundle
+                    log.warning("Could not save %s: %r", bundle[-1][0], e)
+
+
 def publish_or_keep(
     t: Telemetry, remote: TelemetrySink | None, local: TelemetrySink, say
 ) -> str:

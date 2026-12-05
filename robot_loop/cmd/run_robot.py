@@ -18,7 +18,7 @@ from robot_loop.adapters.alloy import upload_recording
 from robot_loop.adapters.robot import calibration, vision
 from robot_loop.adapters.robot.body import CAMERA_NAMES, Camera, RobotBody
 from robot_loop.application.attempt import CameraLost
-from robot_loop.application.publish import Later
+from robot_loop.application.publish import Behind, Later
 from robot_loop.application.robot_run import (
     Steady,
     run,
@@ -88,7 +88,11 @@ def main():
             kept.append(ep)
             local.append_rows(a.out / f"{datetime.now(UTC):%Y-%m-%d}.jsonl", [ep])
 
-        sinks = (remote_sink(later), local.Folder(a.out / "telemetry"))
+        remote, folder = remote_sink(later), local.Folder(a.out / "telemetry")
+        if remote is not None:
+            remote = Behind(remote, folder)
+            exits.callback(remote.close)
+        sinks = (remote, folder)
         batch_id = f"robot-{datetime.now(UTC):%Y%m%d-%H%M%S}"
         stop = a.out / "STOP"
 
