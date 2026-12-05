@@ -73,6 +73,15 @@ Each loop below is a list of commands to run in order from the repo root after `
 
 ### The shared roadmap
 
+For a Cloudflare-independent local dashboard (Python 3.12 and Git), run:
+
+```bash
+git fetch origin +refs/heads/dashboard-data:refs/remotes/origin/dashboard-data
+python3 site/dashboard.py local
+```
+
+Open `http://127.0.0.1:8765/`. The running page reads `origin/dashboard-data` every fifteen seconds, so `git fetch origin` updates its data in normal clones. In single-branch clones, repeat the explicit fetch command. The server can remain offline between fetches; timestamps still show snapshot age. Fetch does not update UI code or collect new GitHub evidence; pull `main` for UI changes.
+
 Anyone can view https://robot-loop-plan.cooperjwhite0.workers.dev/dashboard/ and its linked JSON without credentials. `.github/workflows/dashboard.yml` refreshes the `dashboard-data` branch on main pushes, issue/conversation-comment updates, PR changes, a five-minute schedule and manual dispatch. GitHub schedules can be delayed; use the snapshot's timestamps. If data is stale and no collection is running, use `gh workflow run dashboard.yml` and verify `last_success` advances. To collect and preview locally on Linux with an authenticated `gh`:
 
 ```bash

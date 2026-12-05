@@ -40,6 +40,23 @@ The UI is deployed with `site/deploy.sh` from reviewed `main`. It fetches the sh
 
 ## Checks and local use
 
+### Repository-fetched dashboard
+
+With Python 3.12 and Git, run from the repository root:
+
+```bash
+git fetch origin +refs/heads/dashboard-data:refs/remotes/origin/dashboard-data
+python3 site/dashboard.py local
+```
+
+Open `http://127.0.0.1:8765/` (or set `--port`). The local server reads `refs/remotes/origin/dashboard-data:data.json` on each request; the browser rereads it every fifteen seconds. It preserves the exact published health and timestamps, and serves only dashboard assets on loopback with no caching. A missing/unreadable snapshot returns a sanitized 503 with fetch guidance; a displayed snapshot is retained by the browser on request failure.
+
+Normal clones fetch that branch with `git fetch origin`. Single-branch clones or restricted fetch refspecs must repeat the explicit command above. No hooks, worktree writes, collector, Cloudflare account, `gh` login or Python packages are required. The server makes no network calls; offline viewing works from the last fetched snapshot, with its original age/stale indication. Fetch imports the latest published evidence, not changes that the GitHub collector has not yet published. Pull `main` to update UI code; restart the server after Python code changes.
+
+Partial clones must also download the snapshot blob while online: run `git show origin/dashboard-data:data.json` once after fetching. The server disables lazy fetching and Git transport access; missing blobs return 503 rather than contacting a promisor remote.
+
+### Collector preview and checks
+
 Run `uv run pytest -q` and `uv run ruff check .`. Collector-only tests need no dependencies: `python3 -m unittest discover -s tests -p test_dashboard.py -v`.
 
 On Linux with authenticated `gh`, run `python3 site/dashboard.py collect`, then `python3 site/dashboard.py serve --port 8765`. Open `http://127.0.0.1:8765/?source=local` to use the local snapshot. The server is loopback-only and serves only dashboard assets. Generated snapshots, locks and screenshots are ignored by git.

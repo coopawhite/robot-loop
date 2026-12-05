@@ -10,6 +10,8 @@ Main pushes, issue/conversation-comment updates and PR changes trigger collectio
 
 Requests within five minutes of the last attempt reuse the same snapshot. A successful skipped workflow does not clear an earlier collection error or advance its timestamps.
 
+The dashboard also runs locally without Cloudflare: fetch with `git fetch origin +refs/heads/dashboard-data:refs/remotes/origin/dashboard-data`, run `python3 site/dashboard.py local`, and open `http://127.0.0.1:8765/`. Each subsequent fetch of that ref updates the running page within fifteen seconds. Normal clones include it in `git fetch origin`; single-branch clones need the explicit command. Offline data retains its published timestamps.
+
 | Stream | Owner | Brief | Waits on |
 |---|---|---|---|
 | Arm | Alastair | `arm.md` | Nothing |
