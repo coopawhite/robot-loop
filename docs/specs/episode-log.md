@@ -14,7 +14,7 @@ One attempt is one episode, and one episode is one JSON line in `runs/robot/<dat
 | `moves` | list | Each move sent, its answer, its `sent_at` and `done_at` times, and the `state` the arm reported after it. A move the camera correction loop sent also has `servo`: `pick` or `place` |
 | `outcome` | string | `placed`, `not_lifted`, `dropped`, `not_seated` or `move_failed` |
 | `before_image`, `after_image` | string | Paths of the pictures |
-| `truth` | object | Simulation only: the block's true pose, for measuring camera error |
+| `truth` | object | Simulation only: the true pose of every brick on the table before the step, keyed by its name in `blocks.json`, for measuring camera error |
 | `cause` | string | Why it failed, from the cause list below. Empty for `placed` |
 | `labelled_by` | string | `judge`, `operator` or `triage-agent`: who set the first label |
 | `batch_id` | string | The batch the attempt belongs to: `robot-<time>`, `sim-<antioch run id>` or `fake-<time>-v<n>-<eval or learn>` |

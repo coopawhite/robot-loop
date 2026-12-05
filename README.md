@@ -12,9 +12,9 @@ You need [uv](https://docs.astral.sh/uv/getting-started/installation/) and an ac
 git clone git@github.com:coopawhite/robot-loop.git
 cd robot-loop
 uv sync
-uv run python scripts/setup_project.py       # writes your own antioch.yaml; never commit it
 uv run antioch auth login
 uv run antioch auth switch --org org_HnzN6KJUhcYpReO2
+uv run antioch session new                    # your own session in the team's project, from antioch.yaml
 uv run pytest -q
 ```
 

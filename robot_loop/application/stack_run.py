@@ -28,13 +28,17 @@ def stack_run(
     max_failures: int = 3,
     check=lambda step, correction, moves: "",
     label=lambda ep: ep,
+    cancelled=lambda: None,
+    truth=lambda: None,
     servo: Settings | None = None,
 ) -> tuple[list[Episode], tuple[str, ...], str]:
     """Runs one stack or unstack run from `placed`: its steps, the tower's kinds after it, and why it stopped early or ''.
 
-    `check(step, correction, moves)` answers why the planned step must not move, or ''; `label(ep)` gives the episode as published."""
+    `check(step, correction, moves)` answers why the planned step must not move, or ''; `label(ep)` gives the episode
+    as published; `cancelled()` raises to end the run before a step; `truth()` gives the true scene recorded with each step."""
     stack_id, steps, failures = uuid.uuid4().hex, [], 0
     while not stack.done(task, placed, tower.order):
+        cancelled()
         seen = body.look()
         if task == "stack":
             step = stack.next_step(seen, placed, tower.order, tower.spot, tower.kinds)
@@ -47,7 +51,7 @@ def stack_run(
         if stop:
             return steps, placed, stop
         ep = label(attempt(
-            body, policy, step.block, step.target, source, explore_mm, rng, batch_id=batch_id,
+            body, policy, step.block, step.target, source, explore_mm, rng, truth=truth(), batch_id=batch_id,
             height=height, others=others, level=step.level, task=task, stack_id=stack_id, servo=servo, under=step.under,
         ))
         publish(with_images(ep, body.images()))
@@ -77,6 +81,8 @@ def run_cycles(
     check=lambda step, correction, moves: "",
     label=lambda ep: ep,
     stopped=lambda: False,
+    cancelled=lambda: None,
+    truth=lambda: None,
     servo: Settings | None = None,
 ) -> list[Episode]:
     """Builds and takes down the tower `cycles` times from scattered blocks; `reset(reason)` scatters them again, or answers False to stop."""
@@ -87,8 +93,8 @@ def run_cycles(
         placed = ()
         for task in ("stack", "unstack"):
             steps, placed, why = stack_run(
-                body, policy, tower, task, placed, source, publish, rng, explore_mm, batch_id, say, check=check, label=label,
-                servo=servo,
+                body, policy, tower, task, placed, source, publish, rng, explore_mm, batch_id, say,
+                check=check, label=label, cancelled=cancelled, truth=truth, servo=servo,
             )
             episodes += steps
             if why:
