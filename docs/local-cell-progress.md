@@ -21,6 +21,8 @@ The camera column says whether the arm looked at a picture. `numeric` adds the m
 | 07:30 | same layouts | v12 | fixed free spots | same | no | none | 0/5, levels 5/5, 5/5, 0/5 |
 | 07:30 | same layouts | v15 | fixed free spots | same | no | none | 0/5, level 0 placed, level 1 missed |
 | 07:30 | same layouts | v16 | fixed free spots | same | no | none | 0/5, level 0 missed |
+| 07:42 | same layouts, yellow aimed on the brick | v0 | fixed free spots | same | no | none | 0/5, level 0 missed |
+| 07:42 | same layouts, yellow aimed on the brick | v12 | fixed free spots | same | no | none | 5/5 |
 
 The jittered Antioch batch placed 30/30, 29/30, 29/29, 28/29 and missed twice with `not_seated`. On the local cell both policies place about 63 of 111 level-0 bricks and then rest on the studs when the 6.5 mm landing spread is on. v16's −1.05 mm shift does not beat v0 there, so it stays as it is.
 
@@ -36,4 +38,6 @@ On the first layout the yellow is aimed at (−322.7, 340.8) and the khaki under
 
 Alloy's report on the 22 real v16 episodes ([rpt_Y6dGK8uJAfLY](https://aus.usealloy.ai/reports/rpt_Y6dGK8uJAfLY)) says the recorded score is not the policy. Of the 18 episodes that are not placed, 14 are plain 30.4–30.5 s timeouts labelled `out_of_reach` with no arm state recorded: 9 show no arm motion and 5 show the arm moving. Three level-1 "drops" had every move arrive and the final pictures show the khaki tower standing; vision missed both khaki bricks. One level-0 drop was a vision miss too. On the steps the controller finished, the policy had built the level-1 tower.
 
-Next: a move handshake that records accepted, ran, completed or faulted, and a second look before a khaki tower is called dropped. In the sim, a place aim that seats v12's yellow on these five layouts while v0's first brick stays unplaced. A −1.05 mm place on v16 cannot help a run that never picks the first brick.
+Aiming every brick back on the shifted khaki made the second khaki land 6.3 mm off, so the yellow was never reached. Aiming only a brick that has no pick offset of its own, on these same five layouts: v0's first brick stays dropped, 5 of 5, and v12 places every level, 5 towers of 5.
+
+Next: a move handshake that records accepted, ran, completed or faulted, and a second look before a khaki tower is called dropped. A −1.05 mm place on v16 cannot help a run that never picks the first brick.

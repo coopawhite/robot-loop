@@ -3,6 +3,7 @@
 import random
 import uuid
 from collections.abc import Callable
+from dataclasses import replace
 
 from robot_loop.application.attempt import attempt, grip_press_of, planned
 from robot_loop.domain import stack
@@ -44,6 +45,7 @@ def stack_run(
             step = stack.next_unstack(seen, placed, tower.spot, tower.free)
         if step is None:
             return steps, placed, "the tower or the next block isn't where the step needs it"
+        step = _on_the_brick(body, step, placed)
         height, others = stack.body_height(step.block.kind, tower.kinds), tuple(b for b in seen if b != step.block)
         stop = check(step, *planned(policy, step.block, step.target, explore_mm, rng, height, step.level, others, task, tower.park, grip_press_of(body)))
         if stop:
@@ -62,6 +64,22 @@ def stack_run(
             if failures >= max_failures:
                 return steps, placed, f"{failures} steps in a row failed"
     return steps, placed, ""
+
+
+def _on_the_brick(body, step, placed):
+    """A brick with no pick offset, set down on one that has one, is aimed where that brick stands."""
+    offset = getattr(body, "pick_offset", {})
+    if not placed or not offset or step.block.kind in offset:
+        return step
+    ox, oy = offset.get(placed[-1], (0.0, 0.0))
+    if ox == 0.0 and oy == 0.0:
+        return step
+    return replace(
+        step,
+        target=replace(
+            step.target, x=round(step.target.x + ox, 2), y=round(step.target.y + oy, 2)
+        ),
+    )
 
 
 def run_cycles(

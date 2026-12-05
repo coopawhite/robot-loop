@@ -7,6 +7,7 @@ import pytest
 
 from robot_loop.adapters import block_file
 from robot_loop.application.attempt import attempt, planned
+from robot_loop.application.stack_run import _on_the_brick
 from robot_loop.domain import cell, log, stack
 from robot_loop.domain.judge import judge, suggest_cause
 from robot_loop.domain.learn import MAX_PRESS_MM, label, train
@@ -499,3 +500,13 @@ def test_trained_on_names_the_sims_camera_model(source, batch_id, named):
 
     ep = Episode("i", source, 0, "t", brick(YELLOW, 0, 280, 38.4), SPOT, Correction(), "placed", batch_id=batch_id)
     assert origin(ep) == named
+
+
+def test_a_place_on_a_shifted_brick_aims_where_that_brick_stands():
+    step = stack.Step(brick(YELLOW, 0, 280, 38.4), Target(-322.7, 340.8), 2)
+    khaki = stack.Step(brick(KHAKI, -400, 280, 76.8), Target(-322.7, 340.8), 1)
+    body = type("Body", (), {"pick_offset": {KHAKI: (-3.8, -7.9)}})()
+    aimed = _on_the_brick(body, step, (KHAKI, KHAKI))
+    assert (aimed.target.x, aimed.target.y) == (-326.5, 332.9)
+    assert _on_the_brick(body, khaki, (KHAKI,)) is khaki
+    assert _on_the_brick(body, step, ()) is step
