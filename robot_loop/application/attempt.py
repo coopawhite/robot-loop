@@ -8,7 +8,8 @@ from datetime import UTC, datetime
 from robot_loop.domain.judge import judge
 from robot_loop.domain.model import Block, Correction, Episode, Target
 from robot_loop.domain.moves import (
-    GRIP_PRESS_MM,
+    DEFAULT_CUP,
+    Cup,
     carry_height,
     explore,
     parked,
@@ -28,9 +29,9 @@ class CameraLost(Exception):
         self.moved = moved
 
 
-def grip_press_of(body) -> float:
-    """How far the body's cup presses into a block's top to grip it: its own `grip_press_mm`, or the default."""
-    return getattr(body, "grip_press_mm", GRIP_PRESS_MM)
+def cup_of(body) -> Cup:
+    """The body's own cup, with its grip press, hold and push, or the default one."""
+    return getattr(body, "cup", DEFAULT_CUP)
 
 
 def now() -> str:
@@ -51,7 +52,8 @@ def moves_for(
     height: float,
     others: list[Block],
     park: tuple[float, float, float] | None = None,
-    grip_press: float = GRIP_PRESS_MM,
+    cup: Cup = DEFAULT_CUP,
+    clear: float = 0.0,
 ) -> list[tuple]:
     moves = plan(
         block,
@@ -60,9 +62,9 @@ def moves_for(
         pick,
         place,
         policy.hover_mm,
-        carry_height(block, others, target.surface, height),
+        carry_height(block, others, target.surface, height, clear),
         policy.seat_mm,
-        grip_press,
+        cup,
     )
     return parked(moves, park)
 
@@ -78,14 +80,15 @@ def planned(
     others: tuple[Block, ...] = (),
     task: str = "place",
     park: tuple[float, float, float] | None = None,
-    grip_press: float = GRIP_PRESS_MM,
+    cup: Cup = DEFAULT_CUP,
+    clear: float = 0.0,
 ) -> tuple[Correction, list[tuple]]:
     """The pick correction and moves `attempt` will use, found by replaying its random draw on a copy of the generator."""
     probe = random.Random()
     probe.setstate(rng.getstate())
     c = explore(policy.correction(block), explore_mm, probe)
     place = place_for(policy, block.kind, task, level)
-    return c, moves_for(policy, block, target, c, place, block.top if height is None else height, list(others), park, grip_press)
+    return c, moves_for(policy, block, target, c, place, block.top if height is None else height, list(others), park, cup, clear)
 
 
 def run_moves(body: Body, steps: list[tuple]) -> tuple[list[dict], str | None, list[Block]]:
@@ -124,8 +127,10 @@ def attempt(
     task: str = "place",
     stack_id: str = "",
     park: tuple[float, float, float] | None = None,
+    clear: float = 0.0,
 ) -> Episode:
-    """`height` is the block's body height, which is its top when it stands on the plate."""
+    """`height` is the block's body height, which is its top when it stands on the plate, and `clear` the highest top
+    the bricks it doesn't pick could make."""
     rng = rng or random.Random()
     height = block.top if height is None else height
     started = now()
@@ -133,7 +138,7 @@ def attempt(
     place = place_for(policy, block.kind, task, level)
     before = body.snapshot()
     moves, outcome, seen = run_moves(
-        body, moves_for(policy, block, target, correction, place, height, list(others), park, grip_press_of(body))
+        body, moves_for(policy, block, target, correction, place, height, list(others), park, cup_of(body), clear)
     )
     if outcome is None:
         outcome = judge(block, target, seen, height)
@@ -158,6 +163,7 @@ def attempt(
         task=task,
         level=level,
         stack_id=stack_id,
+        cup=asdict(cup_of(body)),
     )
 
 
@@ -169,10 +175,11 @@ def reseat_moves(
     height: float,
     others: list[Block],
     park: tuple[float, float, float] | None = None,
-    grip_press: float = GRIP_PRESS_MM,
+    cup: Cup = DEFAULT_CUP,
+    clear: float = 0.0,
 ) -> list[tuple]:
-    carry = carry_height(block, others, target.surface, height)
-    return parked(reseat(block, target, height, place, policy.hover_mm, carry, policy.seat_mm, grip_press), park)
+    carry = carry_height(block, others, target.surface, height, clear)
+    return parked(reseat(block, target, height, place, policy.hover_mm, carry, policy.seat_mm, cup), park)
 
 
 def reseated(

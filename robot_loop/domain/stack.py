@@ -50,6 +50,11 @@ def surface(placed: tuple[str, ...], kinds: dict[str, BlockKind]) -> float:
     return sum(body_height(kind, kinds) for kind in placed)
 
 
+def clear_of(order: tuple[str, ...], kinds: dict[str, BlockKind], held: str) -> float:
+    """The highest top the tower's bricks other than the held one could make, all stacked, from their CAD heights."""
+    return max(0.0, surface(order, kinds) - body_height(held, kinds))
+
+
 def next_step(
     seen: list[Block],
     placed: tuple[str, ...],

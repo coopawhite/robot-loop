@@ -16,6 +16,7 @@ from robot_loop.domain.moves import (
     CUP_LET_GO,
     CUP_OFF,
     RESEAT_LIFT_MM,
+    Cup,
     carry_height,
     grip_height,
     parked,
@@ -116,6 +117,17 @@ def test_the_carried_block_clears_where_it_rests_and_where_it_goes(task, level):
     assert carry >= grip_height(block)
     moves = plan(block, target, height, Correction(), Correction(), 50, carry)
     assert [m[2] for m in moves][3:5] == [carry, carry]
+
+
+@pytest.mark.parametrize("seen", [LOOSE, [b for b in LOOSE if b.kind != KHAKI], []])
+@pytest.mark.parametrize("kind", [KHAKI, YELLOW])
+def test_the_carry_clears_the_whole_tower_less_the_held_brick_whatever_the_cameras_miss(kind, seen):
+    height = stack.body_height(kind, KINDS)
+    block = brick(kind, 0, 280, height)
+    clear = stack.clear_of(stack.ORDER, KINDS, kind)
+    carry = carry_height(block, seen, 0.0, height, clear)
+    assert clear == pytest.approx(230.4 - height)
+    assert carry == pytest.approx(230.4 + 25.0) and carry - height >= clear + 25.0
 
 
 def test_the_place_correction_is_recorded_on_the_episode():
@@ -244,18 +256,19 @@ def test_plan_turns_the_wrist_by_half_a_turn_to_stay_within_90_degrees(seen, cor
 
 
 @pytest.mark.parametrize(
-    ("surface", "press", "seat", "pushes"),
+    ("surface", "press", "seat", "push", "pushes"),
     [
-        (0.0, 0.0, 0.0, []),
-        (0.0, 0.0, 2.0, [36.4]),
-        (153.6, 0.0, 0.0, [192.0]),
-        (153.6, 0.0, 2.0, [190.0]),
-        (153.6, 4.0, 2.0, [186.0]),
+        (0.0, 0.0, 0.0, 3.0, []),
+        (0.0, 0.0, 2.0, 0.0, [36.4]),
+        (153.6, 0.0, 0.0, 0.0, [192.0]),
+        (153.6, 0.0, 0.0, 3.0, [189.0]),
+        (153.6, 0.0, 2.0, 0.0, [190.0]),
+        (153.6, 4.0, 2.0, 3.0, [183.0]),
     ],
 )
-def test_plan_pushes_the_placed_brick_seat_below_its_place_height_when_dropped_or_seated(surface, press, seat, pushes):
+def test_plan_pushes_the_placed_brick_below_its_seated_top_when_on_a_brick_or_seated(surface, press, seat, push, pushes):
     target, place = Target(-200, 440, surface=surface), Correction(press=press)
-    moves = plan(brick(YELLOW, 0, 280, 38.4), target, 38.4, Correction(), place, 50, 230, seat)
+    moves = plan(brick(YELLOW, 0, 280, 38.4), target, 38.4, Correction(), place, 50, 230, seat, Cup(push=push))
     let_go = [m[3] for m in moves].index(CUP_LET_GO)
     after = moves[let_go + 1:-1]
     assert [pytest.approx(m[2]) for m in after] == pushes and all(m[3] == CUP_OFF for m in after)
@@ -279,7 +292,7 @@ def test_an_unstack_step_places_with_the_level_0_correction_and_keeps_its_level(
     top, free = brick(YELLOW, -200, 440, 230.4), Target(0.0, 280.0)
     _, moves = planned(policy, top, free, 0.0, random.Random(1), 38.4, 3, (), "unstack")
     let_go = next(m for m in moves if m[3] == CUP_LET_GO)
-    assert let_go[:3] == (pytest.approx(0.0), pytest.approx(280.0), pytest.approx(38.4))
+    assert let_go[:3] == (pytest.approx(0.0), pytest.approx(280.0), pytest.approx(38.4 + 1.0))
     ep = attempt(Still(), policy, top, free, "fake", height=38.4, level=3, task="unstack")
     assert (ep.place, ep.level) == (Correction(), 3)
 
@@ -376,7 +389,7 @@ def test_an_attempt_grips_as_deep_as_the_body_presses(body_press, grip):
 
     body = Still()
     if body_press is not None:
-        body.grip_press_mm = body_press
+        body.cup = Cup(grip_press=body_press)
     ep = attempt(body, Policy(0), brick(YELLOW, 0, 280, 38.4), SPOT, "fake")
     assert next(m["to"][2] for m in ep.moves if m["to"][3] == 1) == pytest.approx(grip)
 
@@ -518,17 +531,17 @@ def test_a_reseat_grips_where_the_cup_let_go_and_aims_at_the_brick_under_it(let_
 @pytest.mark.parametrize(("grip_press", "lifted"), [(5.0, 242.2), (12.0, 238.2)])
 def test_a_reseat_lifts_the_brick_clear_of_the_studs_before_it_moves(grip_press, lifted):
     block, target = brick(YELLOW, -325, 333, 237.2), Target(-325, 333, surface=192.0)
-    moves = reseat(block, target, 38.4, Correction(-4.8, -5.9, 1.1), 50, 262.2, 0.0, grip_press)
+    moves = reseat(block, target, 38.4, Correction(-4.8, -5.9, 1.1), 50, 262.2, 0.0, Cup(grip_press=grip_press))
     grip = 237.2 - grip_press
     assert [(m[0], m[1]) for m in moves[:4]] == [(-325, 333)] * 4
     assert [m[2:4] for m in moves] == [
         pytest.approx(v) for v in [
             (max(262.2, grip + 50), CUP_OFF), (grip + 50, CUP_OFF), (grip, CUP_GRIP), (lifted, CUP_GRIP),
-            (lifted, CUP_GRIP), (238.2, CUP_LET_GO), (230.4, CUP_OFF), (262.2, CUP_OFF),
+            (lifted, CUP_GRIP), (238.2, CUP_GRIP), (238.2, CUP_LET_GO), (230.4, CUP_OFF), (262.2, CUP_OFF),
         ]
     ]
     assert lifted >= grip + RESEAT_LIFT_MM
-    assert [(m[0], m[1], m[4]) for m in moves[4:]] == [pytest.approx((-329.8, 327.1, 1.1))] * 4
+    assert [(m[0], m[1], m[4]) for m in moves[4:]] == [pytest.approx((-329.8, 327.1, 1.1))] * 5
 
 
 def test_a_reseat_teaches_no_pick_correction():
