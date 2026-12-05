@@ -2,6 +2,9 @@ import io
 import json
 import math
 import random
+from dataclasses import replace
+from pathlib import Path
+from statistics import fmean
 
 import pytest
 
@@ -9,7 +12,8 @@ from robot_loop.domain import camera, log
 from robot_loop.domain.judge import judge
 from robot_loop.domain.learn import train
 from robot_loop.domain.model import Block, Correction, Episode, Target
-from robot_loop.domain.policy import Policy, from_json, to_json
+from robot_loop.domain.moves import CUP_LET_GO, plan
+from robot_loop.domain.policy import Policy, Slope, from_json, to_json
 
 CUBE = Block("red", "cube", -200.0, 300.0, 0.0, 60.0)
 TARGET = Target(-200.0, 600.0)
@@ -27,7 +31,11 @@ def test_v0_policy_applies_no_correction():
 
 
 def test_policy_file_round_trips():
-    p = Policy(version=3, corrections={"cube": Correction(1.5, -2.0, 0.0)})
+    p = Policy(
+        version=3,
+        corrections={"cube": Correction(1.5, -2.0, 0.0)},
+        slopes={"cube": Slope((-200.0, 300.0), (0.02, -0.01), (0.0, 0.03))},
+    )
     assert from_json(to_json(p)) == p
 
 
@@ -66,6 +74,113 @@ def test_learner_moves_towards_the_corrections_that_worked():
     learned = train(eps, Policy(version=0)).correction(CUBE)
     assert learned.dx == pytest.approx(-6, abs=1.5)
     assert learned.dy == pytest.approx(3, abs=1.5)
+
+
+def seen_at(x, y, error, source="fake", outcome="not_lifted", correction=ZERO, truth=True):
+    """An attempt on a cube seen at (x, y) whose camera was off by error(x, y)."""
+    ex, ey = error(x, y)
+    true = {"x": x - ex, "y": y - ey} if truth else None
+    return Episode("id", source, 0, "2026-12-05T00:00:00+00:00", replace(CUBE, x=x, y=y), TARGET, correction,
+                   outcome, truth=true)
+
+
+GRID = [(x, y) for x in (-320.0, -250.0, -180.0, -100.0) for y in (230.0, 310.0, 390.0)]
+
+
+@pytest.mark.parametrize(
+    "error",
+    [
+        lambda x, y: (6.0, -3.0),
+        lambda x, y: (-8.0 + 0.02 * (x + 205) + 0.02 * (y - 310), -6.0 - 0.015 * (x + 205) + 0.025 * (y - 310)),
+        lambda x, y: (0.05 * x, -0.03 * y),
+    ],
+)
+def test_learner_fits_the_camera_error_from_true_poses_where_the_block_is(error):
+    policy = train([seen_at(x, y, error) for x, y in GRID], Policy(version=0))
+    for x, y in [(-300.0, 250.0), (-205.0, 310.0), (-90.0, 400.0)]:
+        c = policy.correction(replace(CUBE, x=x, y=y))
+        assert (c.dx, c.dy) == pytest.approx((-error(x, y)[0], -error(x, y)[1]), abs=1e-6)
+
+
+OLD = Policy(version=1, corrections={"cube": Correction(1.0, 2.0, 3.0)})
+SLOPED = lambda x, y: (0.05 * x, -0.03 * y)
+
+
+@pytest.mark.parametrize(
+    ("episodes", "slope", "dx"),
+    [
+        ([seen_at(x, y, SLOPED) for x, y in GRID[:9]], False, fmean(-0.05 * x for x, _ in GRID[:9])),
+        ([seen_at(-200.0 + i, 300.0 + 2 * i, SLOPED) for i in range(20)], False, fmean(-0.05 * (-200 + i) for i in range(20))),
+        ([seen_at(x, y, SLOPED) for x, y in GRID[:2]], False, 1.0),
+        ([seen_at(x, y, SLOPED) for x, y in GRID], True, None),
+    ],
+    ids=["too few to fit a slope", "all on one line", "too few for a mean", "enough"],
+)
+def test_learner_falls_back_to_the_mean_then_the_old_correction(episodes, slope, dx):
+    policy = train(episodes, OLD)
+    assert ("cube" in policy.slopes) == slope
+    if dx is not None:
+        assert policy.correction(CUBE).dx == pytest.approx(dx)
+
+
+@pytest.mark.parametrize(("real", "sim"), [(12, 120), (12, 12), (24, 60)])
+def test_real_attempts_outweigh_simulated_ones(real, sim):
+    """Real wins carry no true pose and teach the correction they used; simulated ones teach true minus seen."""
+    spots = lambda n: [GRID[i % len(GRID)] for i in range(n)]
+    eps = [seen_at(x, y, lambda *_: (0.0, 0.0), "robot", "placed", Correction(10.0), truth=False) for x, y in spots(real)]
+    eps += [seen_at(x, y, lambda *_: (0.0, 0.0), "sim") for x, y in spots(sim)]
+    assert train(eps, Policy(version=0)).correction(CUBE).dx == pytest.approx(10 * real / (real + 0.2 * sim))
+
+
+def sim_step(kind, x, y, outcome="not_lifted", correction=ZERO):
+    """A sim step on a kind seen 6, -3 mm off, with the scene as SimBody.truth records it: two khaki twins and a yellow brick."""
+    scene = {
+        "khaki_tall_2x4_1": (x, y) if kind == "khaki_tall_2x4" else (-150.0, 560.0),
+        "khaki_tall_2x4_2": (-280.0, 600.0),
+        "yellow_2x4_1": (x, y) if kind == "yellow_2x4" else (-120.0, 620.0),
+    }
+    truth = {
+        name: {"colour": "", "kind": name.rsplit("_", 1)[0], "x": bx, "y": by, "angle": 0.0, "top": 38.4}
+        for name, (bx, by) in scene.items()
+    }
+    return Episode("id", "sim", 0, "2026-12-05T00:00:00+00:00", Block("", kind, x + 6.0, y - 3.0, 0.0, 38.4), TARGET,
+                   correction, outcome, truth=truth)
+
+
+@pytest.mark.parametrize(
+    ("kind", "outcome", "correction", "want"),
+    [
+        ("yellow_2x4", "not_lifted", ZERO, (-6.0, 3.0)),
+        ("khaki_tall_2x4", "not_lifted", ZERO, None),
+        ("khaki_tall_2x4", "placed", Correction(4.0, 1.0), (4.0, 1.0)),
+    ],
+    ids=["the only one of its kind", "a twin teaches nothing when it fails", "a twin teaches its correction when placed"],
+)
+def test_learner_reads_the_picked_blocks_pose_from_a_sim_scene(kind, outcome, correction, want):
+    policy = train([sim_step(kind, x, y, outcome, correction) for x, y in GRID], Policy(version=0))
+    c = policy.correction(Block("", kind, -200.0, 300.0, 0.0, 38.4))
+    assert (kind in policy.corrections) == (want is not None)
+    if want is not None:
+        assert (c.dx, c.dy) == pytest.approx(want, abs=1e-6)
+
+
+OLD_FILE = {
+    "version": 4,
+    "trained_on": [],
+    "hover_mm": 50.0,
+    "default": {"dx": 0.5, "dy": 0.0, "angle": 0.0},
+    "corrections": {"cube": {"dx": 1.5, "dy": -2.0, "angle": 3.0}, "cube@2": {"dx": 1.0, "press": 2.0}},
+}
+
+
+@pytest.mark.parametrize("text", [(Path(__file__).parents[1] / "policies/v0.json").read_text(), json.dumps(OLD_FILE)])
+def test_policy_files_without_slopes_load_and_correct_the_same_everywhere(text):
+    d = json.loads(text)
+    policy = from_json(text)
+    want = Correction(**d["corrections"].get("cube", d["default"]))
+    for x, y in GRID:
+        assert policy.correction(replace(CUBE, x=x, y=y)) == want
+    assert policy.place("cube", 2) == Correction(**d["corrections"].get("cube@2", d["default"]))
 
 
 def test_labels_are_appended_and_the_newest_wins():
@@ -194,3 +309,10 @@ def test_lift_puts_a_point_seen_on_the_plate_back_at_its_height(height):
     s = (eye[2] - plate_z) / (eye[2] - plate_z - height)
     seen = (eye[0] + (top[0] - eye[0]) * s, eye[1] + (top[1] - eye[1]) * s)
     assert math.dist(camera.lift(seen, eye, plate_z, height), top) < 1e-9
+
+
+@pytest.mark.parametrize(("surface", "let_go"), [(0.0, 36.4), (153.6, 190.0 + 6.8 + 1.0)])
+def test_the_cup_lets_a_brick_go_1_mm_above_the_studs_it_lands_on(surface, let_go):
+    brick = Block("yellow", "yellow_2x4", 0, 280, 0.0, 38.4)
+    moves = plan(brick, Target(-200, 440, surface=surface), 38.4, Correction(), Correction(press=2.0), 50, 240)
+    assert next(m[2] for m in moves if m[3] == CUP_LET_GO) == pytest.approx(let_go)

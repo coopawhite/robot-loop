@@ -102,9 +102,10 @@ To make one move:
 
 1. Check R[10] is not already 1.
 2. Write R[11], R[12], R[13], R[14], R[15].
-3. Write R[10] = 1 last.
-4. Poll R[10] about ten times a second until it reads 2 or 9.
-5. If nothing comes back within the timeout, write R[10] = 0 so the request cannot fire later, and report a timeout.
+3. Read R[11] to R[15] back. The controller can ignore a write without an error, so if any value differs from what was sent by more than 0.01, report the move as refused and don't write R[10].
+4. Write R[10] = 1 last.
+5. Poll R[10] about ten times a second until it reads 2 or 9.
+6. If nothing comes back within the timeout, write R[10] = 0 so the request cannot fire later, and report a timeout.
 
 Rules that matter:
 
