@@ -91,7 +91,24 @@ def _lay(body: MuJoCoBody, tower, rng, anywhere: bool) -> None:
     body.vary(rng)
 
 
-def _stacks(body: MuJoCoBody, seed: int, attempts: int, anywhere: bool) -> int:
+def _policy(path: str):
+    from robot_loop.adapters import local
+    from robot_loop.domain.policy import Policy
+
+    if not path:
+        return Policy(version=0)
+    return local.load_policy(path)
+
+
+def _stacks(
+    body: MuJoCoBody,
+    seed: int,
+    attempts: int,
+    anywhere: bool,
+    policy=None,
+    explore_mm: float = 0.0,
+    episodes: list | None = None,
+) -> int:
     """Stack runs through the same loop as the arm. Returns 0 when every tower is built."""
     from robot_loop.adapters import block_file
     from robot_loop.adapters.mujoco.body import ViewerClosed
@@ -100,25 +117,32 @@ def _stacks(body: MuJoCoBody, seed: int, attempts: int, anywhere: bool) -> int:
     from robot_loop.domain import stack
     from robot_loop.domain.policy import Policy
 
+    policy = policy or Policy(version=0)
+    kept = episodes if episodes is not None else []
+
+    def publish(t):
+        kept.append(t.episode)
+
     cal = calibration.load("calibration/robot.json")
     tower = stack.Tower(
         stack.ORDER, cal.stack, cal.targets, block_file.load(), cal.park
     )
     rng = _sight(body, seed)
     ex, ey = body.camera_error
-    print(f"camera error  {ex:.2f} {ey:.2f} mm  seed {seed}")
+    print(f"camera error  {ex:.2f} {ey:.2f} mm  seed {seed}  policy v{policy.version}")
     try:
         _lay(body, tower, rng, anywhere)
         if attempts == 1:
             _steps, placed, why = stack_run(
                 body,
-                Policy(version=0),
+                policy,
                 tower,
                 "stack",
                 (),
                 "mujoco",
-                lambda t: None,
+                publish,
                 rng,
+                explore_mm,
                 truth=body.truth,
             )
             print("tower built" if placed == stack.ORDER else f"stopped: {why}")
@@ -129,20 +153,21 @@ def _stacks(body: MuJoCoBody, seed: int, attempts: int, anywhere: bool) -> int:
             _lay(body, tower, rng, anywhere)
             return True
 
-        episodes = run_cycles(
+        ran = run_cycles(
             body,
-            Policy(version=0),
+            policy,
             tower,
             attempts,
             "mujoco",
-            lambda t: None,
+            publish,
             rng,
             reset,
+            explore_mm,
             truth=body.truth,
         )
         by_level = {level: [0, 0] for level in range(len(stack.ORDER))}
         towers = {}
-        for ep in episodes:
+        for ep in ran:
             if ep.task != "stack":
                 continue
             by_level[ep.level][1] += 1
@@ -151,7 +176,7 @@ def _stacks(body: MuJoCoBody, seed: int, attempts: int, anywhere: bool) -> int:
                 towers.setdefault(ep.stack_id, set()).add(ep.level)
         built = sum(len(levels) == len(stack.ORDER) for levels in towers.values())
         print(" ".join(f"L{level} {ok}/{n}" for level, (ok, n) in by_level.items()))
-        print(f"{built} of {attempts} towers, {len(episodes)} steps")
+        print(f"{built} of {attempts} towers, {len(ran)} steps")
     except ViewerClosed:
         print("stopped: window closed")
         return 1
@@ -197,17 +222,20 @@ def stack_attempt(
     seed: int = 7,
     attempts: int = 1,
     anywhere: bool = False,
+    policy: str = "",
+    explore_mm: float = 0.0,
 ) -> int:
     """Stack runs. With a view, the window plays them and stays open until closed."""
     body = MuJoCoBody(speed=speed)
+    chosen = _policy(policy)
     if not view:
-        return _stacks(body, seed, attempts, anywhere)
+        return _stacks(body, seed, attempts, anywhere, chosen, explore_mm)
     import mujoco.viewer
 
     with mujoco.viewer.launch_passive(body.cell.model, body.cell.data) as viewer:
         _aim(viewer, body)
         body.watch(viewer)
-        code = _stacks(body, seed, attempts, anywhere)
+        code = _stacks(body, seed, attempts, anywhere, chosen, explore_mm)
         while viewer.is_running():
             viewer.sync()
             time.sleep(1 / 30)
@@ -229,6 +257,8 @@ def main():
     )
     ap.add_argument("--seed", type=int, default=7)
     ap.add_argument("--attempts", type=int, default=1)
+    ap.add_argument("--policy", default="", help="a policy file; omit it for version 0")
+    ap.add_argument("--explore", type=float, default=0.0, help="random pick poke in mm")
     ap.add_argument(
         "--anywhere",
         action="store_true",
@@ -238,7 +268,11 @@ def main():
     if a.stack:
         if a.view:
             _playable()
-        raise SystemExit(stack_attempt(a.speed, a.view, a.seed, a.attempts, a.anywhere))
+        raise SystemExit(
+            stack_attempt(
+                a.speed, a.view, a.seed, a.attempts, a.anywhere, a.policy, a.explore
+            )
+        )
 
     cell = Cell()
     failed = False

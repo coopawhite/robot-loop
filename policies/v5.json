@@ -1,0 +1,44 @@
+{
+  "version": 5,
+  "trained_on": [
+    "mujoco:seed7"
+  ],
+  "hover_mm": 50.0,
+  "seat_mm": 0.0,
+  "default": {
+    "dx": 0.0,
+    "dy": 0.0,
+    "angle": 0.0,
+    "press": 0.0
+  },
+  "corrections": {
+    "khaki_tall_2x4": {
+      "dx": -5.05,
+      "dy": -7.48,
+      "angle": 0.0,
+      "press": 0.0
+    },
+    "khaki_tall_2x4@0": {
+      "dx": -3.1,
+      "dy": -0.64,
+      "angle": 0.0,
+      "press": 0.0
+    }
+  },
+  "slopes": {
+    "khaki_tall_2x4": {
+      "at": [
+        -190.1,
+        489.4
+      ],
+      "dx": [
+        0.0021,
+        0.0012
+      ],
+      "dy": [
+        -0.0019,
+        0.0031
+      ]
+    }
+  }
+}

@@ -27,12 +27,23 @@ def weighted_mean(pairs: list[tuple[float, float]]) -> float:
 
 
 def picked_truth(ep: Episode) -> dict | None:
-    """The picked block's true pose: a flat pose, or the only block of its kind in a scene keyed by name; else None."""
+    """The picked block's true pose: a flat pose, or the nearest brick of its kind; else None."""
     truth = ep.truth or {}
     if "x" in truth:
         return truth
-    same = [b for b in truth.values() if isinstance(b, dict) and b.get("kind") == ep.block.kind]
-    return same[0] if len(same) == 1 else None
+    same = [
+        b
+        for b in truth.values()
+        if isinstance(b, dict) and b.get("kind") == ep.block.kind
+    ]
+    if len(same) == 1:
+        return same[0]
+    if not same:
+        return None
+    # Two bricks share a kind. The one beside the seen pose is the one the cup went for.
+    return min(
+        same, key=lambda b: math.dist((b["x"], b["y"]), (ep.block.x, ep.block.y))
+    )
 
 
 def label(ep: Episode) -> tuple[float, float] | None:
@@ -45,7 +56,9 @@ def label(ep: Episode) -> tuple[float, float] | None:
     return None
 
 
-def fit(samples: list[tuple[float, float, float, float, float]]) -> tuple[float, float, Slope | None]:
+def fit(
+    samples: list[tuple[float, float, float, float, float]],
+) -> tuple[float, float, Slope | None]:
     """Fits dx and dy to (x, y, dx, dy, weight) samples: their means, and a slope about the mean place when there are enough samples spread in x and y."""
     total = sum(s[4] for s in samples)
     mx, my, mdx, mdy = (sum(s[i] * s[4] for s in samples) / total for i in range(4))
@@ -66,7 +79,9 @@ def fit(samples: list[tuple[float, float, float, float, float]]) -> tuple[float,
     return mdx, mdy, Slope((mx, my), solve(2, mdx), solve(3, mdy))
 
 
-def train_picks(episodes, old: Policy, weight) -> tuple[dict[str, Correction], dict[str, Slope | None]]:
+def train_picks(
+    episodes, old: Policy, weight
+) -> tuple[dict[str, Correction], dict[str, Slope | None]]:
     """Per kind with enough labels, the fitted pick correction and its slope, None when there are too few to fit one."""
     samples, angles = defaultdict(list), defaultdict(list)
     for ep in episodes:
@@ -81,7 +96,11 @@ def train_picks(episodes, old: Policy, weight) -> tuple[dict[str, Correction], d
             continue
         dx, dy, slopes[kind] = fit(s)
         a = angles[kind]
-        angle = weighted_mean(a) if len(a) >= MIN_SUCCESSES else old.corrections.get(kind, old.default).angle
+        angle = (
+            weighted_mean(a)
+            if len(a) >= MIN_SUCCESSES
+            else old.corrections.get(kind, old.default).angle
+        )
         corrections[kind] = Correction(dx, dy, angle)
     return corrections, slopes
 
@@ -93,7 +112,9 @@ def landing_error(ep: Episode) -> tuple[float, float] | None:
     if ep.task != "stack" or not ep.stack_id or ep.outcome not in LANDED_OUTCOMES:
         return None
     t = ep.target
-    seated = t.surface + ep.block.top  # a stack step picks a brick standing on the plate
+    seated = (
+        t.surface + ep.block.top
+    )  # a stack step picks a brick standing on the plate
     near = [
         (b["x"] - t.x, b["y"] - t.y)
         for b in ep.seen
@@ -121,7 +142,9 @@ def train_places(episodes, old: Policy, weight) -> dict[str, Correction]:
             weighted_mean([(ep.place.dx - e[0], w) for ep, e, w in steps]),
             weighted_mean([(ep.place.dy - e[1], w) for ep, e, w in steps]),
             weighted_mean([(ep.place.angle, w) for ep, _, w in steps]),
-            min(MAX_PRESS_MM, press + PRESS_STEP_MM) if high > NOT_SEATED_SHARE else press,
+            min(MAX_PRESS_MM, press + PRESS_STEP_MM)
+            if high > NOT_SEATED_SHARE
+            else press,
         )
     return out
 

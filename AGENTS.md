@@ -99,7 +99,7 @@ Anyone may run it. MuJoCo loads the measured cell on this machine. It needs no A
 uv run python -m robot_loop.cmd.run_mujoco
 ```
 
-It prints the cup tip against the URDF at each pose in `sim/expected_poses.json`, the plate height, the drift of a 100 mm square, and how far a tower of a D7 on a D7 with a D2 on top settles from seated. `--stack` scatters the four bricks and builds towers with policy v0, through the same stack run as the arm. The hidden camera error is the measured marker-to-cup bias for `--seed` (seed 7 is 5.32, 7.41 mm) plus 1.5 mm of look noise. `--anywhere` stands the bricks at random spots on the sheet. `--view` opens the MuJoCo window on the finished pose. `--stack --view` plays the attempt in the window, and the dome light and both measured cameras take the same nudge as an Isaac batch. `robot_loop/cmd/AGENTS.md` lists the options.
+It prints the cup tip against the URDF at each pose in `sim/expected_poses.json`, the plate height, the drift of a 100 mm square, and how far a tower of a D7 on a D7 with a D2 on top settles from seated. `--stack` scatters the four bricks and builds towers with policy v0, through the same stack run as the arm. The hidden camera error is the measured marker-to-cup bias for `--seed` (seed 7 is 5.32, 7.41 mm) plus 1.5 mm of look noise. `--policy` selects a policy file and `--explore` adds a random poke to each pick. `--anywhere` stands the bricks at random spots on the sheet. `--view` opens the MuJoCo window on the finished pose. `--stack --view` plays the attempt in the window, and the dome light and both measured cameras take the same nudge as an Isaac batch. `robot_loop/cmd/AGENTS.md` lists the options.
 
 ### The sim on Antioch
 
