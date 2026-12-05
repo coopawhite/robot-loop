@@ -1,12 +1,12 @@
 {
   "health": "ok",
-  "last_attempt": "2026-12-05T03:58:10Z",
-  "last_success": "2026-12-05T03:58:21Z",
+  "last_attempt": "2026-12-05T03:58:58Z",
+  "last_success": "2026-12-05T03:59:12Z",
   "error": null,
   "data": {
     "repo": "coopawhite/robot-loop",
     "main_sha": "f3c7ce5d56f33006e416dc333887479fe54b325b",
-    "collected_at": "2026-12-05T03:58:21Z",
+    "collected_at": "2026-12-05T03:59:12Z",
     "issues": [
       {
         "number": 43,
@@ -105,7 +105,7 @@
         ],
         "state": "open",
         "created_at": "2026-12-05T02:38:38Z",
-        "updated_at": "2026-12-05T03:31:12Z",
+        "updated_at": "2026-12-05T03:58:53Z",
         "closed_at": null,
         "merged_at": null,
         "summary": "@apilley1 This is the first attended stack on the real arm, with policy v0. It builds the tower at the stack spot: the two khaki tall bricks first, then the two yellow bricks. Your Claude runs it with the `arm-manual-test` skill, which asks before every move. ## When to start Start only after the collision guard from #73 is merged to main and Alastair is happy with it. Until then, the steps below that don't move the …",
@@ -116,7 +116,13 @@
         "requested_mentions": [
           "apilley1"
         ],
-        "inferred_owners": []
+        "inferred_owners": [
+          {
+            "login": "Hommus",
+            "basis": "Author of referencing open PR #140",
+            "url": "https://github.com/coopawhite/robot-loop/pull/140"
+          }
+        ]
       },
       {
         "number": 73,
@@ -205,7 +211,13 @@
         "summary": "The stack stream adds `task`, `level` and `stack_id` to each episode's bundle. `robot.episodes` needs them through `scripts/cloudflare/setup.sh streams`. `train` needs place corrections keyed by `kind@level` with a `press` value, and `report` needs the stack rate per policy version. See `docs/workstreams/learning.md`.",
         "references": [],
         "requested_mentions": [],
-        "inferred_owners": []
+        "inferred_owners": [
+          {
+            "login": "Hommus",
+            "basis": "Author of referencing open PR #140",
+            "url": "https://github.com/coopawhite/robot-loop/pull/140"
+          }
+        ]
       },
       {
         "number": 104,
@@ -646,6 +658,41 @@
       }
     ],
     "pulls": [
+      {
+        "number": 140,
+        "title": "feat: publish the arm laptop's saved attempts and train a real version from them",
+        "kind": "PR",
+        "url": "https://github.com/coopawhite/robot-loop/pull/140",
+        "author": "Hommus",
+        "assignees": [],
+        "labels": [
+          "stream:learning"
+        ],
+        "state": "open",
+        "created_at": "2026-12-05T03:58:42Z",
+        "updated_at": "2026-12-05T03:58:56Z",
+        "closed_at": null,
+        "merged_at": null,
+        "summary": "Gets real attempts from the arm laptop, which has no keys, into R2, the tables, Alloy and `train --source robot` (#83, #17). ## Gaps found - **Re-uploading the arm's folder duplicated everything.** `upload_bundles` re-sent every bundle each time, so copying the growing `runs/robot/telemetry` over again re-wrote R2 objects and added duplicate Worker rows. It now lists R2's manifests first and skips a bundle R2 already…",
+        "references": [
+          17,
+          83
+        ],
+        "requested_mentions": [],
+        "files": [
+          "docs/specs/pipeline.md",
+          "robot_loop/adapters/local.py",
+          "robot_loop/cmd/upload_bundles.py",
+          "tests/test_domain.py"
+        ],
+        "files_complete": true,
+        "mergeability": "mergeable",
+        "mergeable_state": "unstable",
+        "draft": false,
+        "head": "feat/real-attempts-in",
+        "base": "main",
+        "head_sha": "6e3c2a5ae0779194af4c2c390de3a08774c96545"
+      },
       {
         "number": 139,
         "title": "fix(stack): aim each level above 0 at the brick below as seen",
@@ -4401,6 +4448,15 @@
     "comments": [
       {
         "kind": "Issue/PR comment",
+        "number": 83,
+        "author": "Hommus",
+        "url": "https://github.com/coopawhite/robot-loop/issues/83#issuecomment-7431485759",
+        "summary": "@apilley1 The arm laptop has no R2 keys, so its attempts, including the first one (`raw/robot/2026-12-05/9ebe5e9c65b14d57bd196ec9e13fe2fb/`), stay in `runs\\robot\\telemetry` until Paul's laptop publishes them. #140 makes that safe to repeat: the upload skips bundles R2 already holds, so you can hand over the whole folder every time. The full steps are in `docs/specs/pipeline.md`, under \"Real attempts from the arm lapt…",
+        "created_at": "2026-12-05T03:58:53Z",
+        "updated_at": "2026-12-05T03:58:53Z"
+      },
+      {
+        "kind": "Issue/PR comment",
         "number": 139,
         "author": "SamualAllan",
         "url": "https://github.com/coopawhite/robot-loop/pull/139#issuecomment-7431472422",
@@ -4599,19 +4655,19 @@
       },
       {
         "kind": "Issue/PR comment",
-        "number": 107,
-        "author": "Hommus",
-        "url": "https://github.com/coopawhite/robot-loop/pull/107#issuecomment-7431280064",
-        "summary": "@coopawhite, this takes your opt-in route, rebased on main with #115 and #116. It's at 38ed259 and labelled `needs-review`. - **Opt-in, off by default.** `lrmate_batch --set camera_model=calibrated` turns the new model on through `SimBody.calibrate(rng)`. The default, `constant`, leaves `SimBody` as main has it: - `camera_error` and `noise_mm` stay, so seed 7 still draws (5.32, 7.41) mm. - `look` uses main's formula …",
+        "number": 54,
+        "author": "coopawhite",
+        "url": "https://github.com/coopawhite/robot-loop/issues/54#issuecomment-7431279927",
+        "summary": "@SamualAllan Paul runs the seed-3 retrain now with the servo bias (my comment above). Your next run is the look camera, once #125 merges. It trains on the real arm's 1.3 mm look noise with no marker bias. I'll post here when #125 is on main. Then: ```bash git checkout main && git pull && uv sync && git log -1 --oneline uv run antioch scenario run rl_train --set episodes=3000 --set seed=4 --set camera=look --timeout 1…",
         "created_at": "2026-12-05T03:42:44Z",
         "updated_at": "2026-12-05T03:42:44Z"
       },
       {
         "kind": "Issue/PR comment",
-        "number": 54,
-        "author": "coopawhite",
-        "url": "https://github.com/coopawhite/robot-loop/issues/54#issuecomment-7431279927",
-        "summary": "@SamualAllan Paul runs the seed-3 retrain now with the servo bias (my comment above). Your next run is the look camera, once #125 merges. It trains on the real arm's 1.3 mm look noise with no marker bias. I'll post here when #125 is on main. Then: ```bash git checkout main && git pull && uv sync && git log -1 --oneline uv run antioch scenario run rl_train --set episodes=3000 --set seed=4 --set camera=look --timeout 1…",
+        "number": 107,
+        "author": "Hommus",
+        "url": "https://github.com/coopawhite/robot-loop/pull/107#issuecomment-7431280064",
+        "summary": "@coopawhite, this takes your opt-in route, rebased on main with #115 and #116. It's at 38ed259 and labelled `needs-review`. - **Opt-in, off by default.** `lrmate_batch --set camera_model=calibrated` turns the new model on through `SimBody.calibrate(rng)`. The default, `constant`, leaves `SimBody` as main has it: - `camera_error` and `noise_mm` stay, so seed 7 still draws (5.32, 7.41) mm. - `look` uses main's formula …",
         "created_at": "2026-12-05T03:42:44Z",
         "updated_at": "2026-12-05T03:42:44Z"
       },
@@ -5289,19 +5345,24 @@
         "summary": "**Review: approve once `uv.lock` is reverted.** The test is good: it parses the URDF and checks it against `CAL` and the camera poses, it fails on the URDF before #84, and it restates no data. `uv.lock` changed by accident, though. It adds `exclude-newer` and downgrades filelock, idna and ipython_pygments_lexers. Run `git checkout origin/main -- uv.lock`, then merge.",
         "created_at": "2026-12-05T03:03:57Z",
         "updated_at": "2026-12-05T03:03:57Z"
-      },
-      {
-        "kind": "Issue/PR comment",
-        "number": 83,
-        "author": "coopawhite",
-        "url": "https://github.com/coopawhite/robot-loop/issues/83#issuecomment-7430762015",
-        "summary": "@apilley1 `look` on the real cameras found only one of the four bricks. Before the first stack, please post the following here: 1. The output of `git log --oneline -1`. It should be at or after e9f2d4b (#84). If it isn't, run `git pull` first and look again. 2. The full output of the same `look` command, including any warnings on stderr, and the exact command line. 3. Both camera frames from that look. They are saved…",
-        "created_at": "2026-12-05T03:03:48Z",
-        "updated_at": "2026-12-05T03:03:48Z"
       }
     ],
-    "comment_count": 353,
+    "comment_count": 354,
     "activity": [
+      {
+        "kind": "Issue/PR comment",
+        "author": "Hommus",
+        "timestamp": "2026-12-05T03:58:53Z",
+        "summary": "@apilley1 The arm laptop has no R2 keys, so its attempts, including the first one (`raw/robot/2026-12-05/9ebe5e9c65b14d57bd196ec9e13fe2fb/`), stay in `runs\\robot\\telemetry` until Paul's laptop publishes them. #140 makes that safe to repeat: the upload skips bundles R2 already holds, so you can hand over the whole folder every time. The full steps are in `docs/specs/pipeline.md`, under \"Real attempts from the arm lapt…",
+        "url": "https://github.com/coopawhite/robot-loop/issues/83#issuecomment-7431485759"
+      },
+      {
+        "kind": "PR opened",
+        "author": "Hommus",
+        "timestamp": "2026-12-05T03:58:42Z",
+        "summary": "#140 feat: publish the arm laptop's saved attempts and train a real version from them",
+        "url": "https://github.com/coopawhite/robot-loop/pull/140"
+      },
       {
         "kind": "Issue/PR comment",
         "author": "SamualAllan",
@@ -5549,17 +5610,17 @@
       },
       {
         "kind": "Issue/PR comment",
-        "author": "Hommus",
-        "timestamp": "2026-12-05T03:42:44Z",
-        "summary": "@coopawhite, this takes your opt-in route, rebased on main with #115 and #116. It's at 38ed259 and labelled `needs-review`. - **Opt-in, off by default.** `lrmate_batch --set camera_model=calibrated` turns the new model on through `SimBody.calibrate(rng)`. The default, `constant`, leaves `SimBody` as main has it: - `camera_error` and `noise_mm` stay, so seed 7 still draws (5.32, 7.41) mm. - `look` uses main's formula …",
-        "url": "https://github.com/coopawhite/robot-loop/pull/107#issuecomment-7431280064"
-      },
-      {
-        "kind": "Issue/PR comment",
         "author": "coopawhite",
         "timestamp": "2026-12-05T03:42:44Z",
         "summary": "@SamualAllan Paul runs the seed-3 retrain now with the servo bias (my comment above). Your next run is the look camera, once #125 merges. It trains on the real arm's 1.3 mm look noise with no marker bias. I'll post here when #125 is on main. Then: ```bash git checkout main && git pull && uv sync && git log -1 --oneline uv run antioch scenario run rl_train --set episodes=3000 --set seed=4 --set camera=look --timeout 1…",
         "url": "https://github.com/coopawhite/robot-loop/issues/54#issuecomment-7431279927"
+      },
+      {
+        "kind": "Issue/PR comment",
+        "author": "Hommus",
+        "timestamp": "2026-12-05T03:42:44Z",
+        "summary": "@coopawhite, this takes your opt-in route, rebased on main with #115 and #116. It's at 38ed259 and labelled `needs-review`. - **Opt-in, off by default.** `lrmate_batch --set camera_model=calibrated` turns the new model on through `SimBody.calibrate(rng)`. The default, `constant`, leaves `SimBody` as main has it: - `camera_error` and `noise_mm` stay, so seed 7 still draws (5.32, 7.41) mm. - `look` uses main's formula …",
+        "url": "https://github.com/coopawhite/robot-loop/pull/107#issuecomment-7431280064"
       },
       {
         "kind": "PR opened",
@@ -5987,23 +6048,30 @@
         "timestamp": "2026-12-05T03:22:51Z",
         "summary": "Fixed at 272a5c0. `--dry-run` builds every recording with a no-op upload and prints \"would send N recordings\", and it is the first step in `pipeline/AGENTS.md`. The docstring and the `cmd/AGENTS.md` row say the command covers `raw/<source>/` with `sim` as the default. The test keeps the written MCAP and asserts the rebuilt one equals it. `episode_mcap` returns only the MCAP, and `alloy_bundle` names the files. Listin…",
         "url": "https://github.com/coopawhite/robot-loop/pull/110#issuecomment-7431013948"
-      },
-      {
-        "kind": "Issue/PR comment",
-        "author": "coopawhite",
-        "timestamp": "2026-12-05T03:22:45Z",
-        "summary": "@SamualAllan Great run. The trained network is committed as `policies/v4.pt` and `v4.json` on branch `feat/rl-policy-v3`, because main's `v3` is the newest JSON policy. Please run the full-arm evaluation from that branch. It compares version 0, JSON policies `v2` and `v3`, and network `v4` on the same layouts and camera errors, with the seed and run count of the JSON policy evals. It takes about 35 minutes: ```bash g…",
-        "url": "https://github.com/coopawhite/robot-loop/issues/54#issuecomment-7431012618"
-      },
-      {
-        "kind": "Issue/PR comment",
-        "author": "SamualAllan",
-        "timestamp": "2026-12-05T03:22:43Z",
-        "summary": "Continuing to completion at the user’s request: an independent agent is reviewing #98 and another is repairing the offline-test blocker #99 on a separate branch. @coopawhite can your deployment agent take the Cloudflare publish once those are reviewed/merged? Please acknowledge here and report the deployed revision/URL; I will independently verify /dashboard/, the shared JSON and Actions refresh. The public JSON seed…",
-        "url": "https://github.com/coopawhite/robot-loop/issues/90#issuecomment-7431012100"
       }
     ],
     "overlaps": [
+      {
+        "left": 140,
+        "right": 100,
+        "files": [
+          "tests/test_domain.py"
+        ]
+      },
+      {
+        "left": 140,
+        "right": 107,
+        "files": [
+          "tests/test_domain.py"
+        ]
+      },
+      {
+        "left": 140,
+        "right": 50,
+        "files": [
+          "tests/test_domain.py"
+        ]
+      },
       {
         "left": 139,
         "right": 100,
@@ -7158,6 +7226,7 @@
           90
         ],
         "prs": [
+          140,
           100,
           107,
           117,
@@ -7185,6 +7254,7 @@
           20
         ],
         "open_prs": [
+          140,
           100,
           107,
           37,
@@ -7841,6 +7911,7 @@
           90
         ],
         "prs": [
+          140,
           133,
           107,
           126,
@@ -7870,6 +7941,7 @@
           19
         ],
         "open_prs": [
+          140,
           107,
           80
         ],
@@ -8085,7 +8157,13 @@
         "summary": "The stack stream adds `task`, `level` and `stack_id` to each episode's bundle. `robot.episodes` needs them through `scripts/cloudflare/setup.sh streams`. `train` needs place corrections keyed by `kind@level` with a `press` value, and `report` needs the stack rate per policy version. See `docs/workstreams/learning.md`.",
         "references": [],
         "requested_mentions": [],
-        "inferred_owners": []
+        "inferred_owners": [
+          {
+            "login": "Hommus",
+            "basis": "Author of referencing open PR #140",
+            "url": "https://github.com/coopawhite/robot-loop/pull/140"
+          }
+        ]
       },
       {
         "number": 36,
