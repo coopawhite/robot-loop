@@ -1239,7 +1239,7 @@ class OrbitControls extends EventDispatcher {
 			if ( event.key === "Control" ) {
 
 				controlActive = true;
-				
+
 				document.addEventListener('keyup', interceptControlUp, { passive: true, capture: true });
 
 			}
@@ -1251,7 +1251,7 @@ class OrbitControls extends EventDispatcher {
 			if ( event.key === "Control" ) {
 
 				controlActive = false;
-				
+
 				document.removeEventListener('keyup', interceptControlUp, { passive: true, capture: true });
 
 			}

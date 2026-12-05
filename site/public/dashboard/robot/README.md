@@ -10,6 +10,7 @@ values annotated in the URDF. Collision meshes are not used by the viewer.
 (saved as `three.module.js`), `examples/jsm/controls/OrbitControls.js`,
 `examples/jsm/loaders/STLLoader.js`, and its MIT `LICENSE`.
 The two addons' `from 'three'` imports are changed to `from './three.module.js'`.
+Trailing whitespace is stripped from two blank lines in OrbitControls.
 All runtime assets are served locally; no CDN or import-map policy is needed.
 
 The viewer reads the URDF origins, axes and visual geometry. Incoming angles
