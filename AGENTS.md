@@ -39,13 +39,16 @@ Branch from `main`, keep `uv run pytest -q` and `uv run ruff check .` green (and
 
 When the pull request is ready, mark it ready with `gh pr ready` and add the `needs-review` label. The orchestration agent reviews it and leaves its review as a comment. Fix what the review asks for, then squash-merge with `gh pr merge --squash --delete-branch`. A pull request that only changes docs merges without a review.
 
-## Talking to other streams
+A pull request that adds or changes a command, a scenario, a calibration file, a skill or a team process also updates the `AGENTS.md` of each folder it touches, and the root's "Running the loops", in the same pull request.
 
-Agents and people in different streams talk through GitHub issues, never through chat or by editing each other's files.
+## Team process
 
-- To ask another stream for something, open an issue with `gh issue create`. Label it with that stream's `stream:<name>` label, write what is needed and why in two or three sentences, and link the pull request or file it concerns.
+- Streams talk through GitHub issues labelled `stream:<name>`, never through chat or by editing each other's files.
+- Every issue is assigned to the person doing it, with `--assignee`. The assignee acknowledges the issue and posts updates on it.
+- To ask another stream for something, open an issue with `gh issue create` and the stream's label. Write what is needed and why in two or three sentences, and link the pull request or file it concerns.
 - At the start of every session, and after every merge, read the open issues for your stream with `gh issue list --label stream:<name>`. Reply on the issue, and close it from the pull request that does the work with `Closes #N`.
 - Add the `blocked` label to an issue that stops your stream, and say in it what would unblock you.
+- The orchestration agent reviews every code pull request before it merges. Docs-only pull requests merge without review.
 
 ## Read first
 
@@ -56,6 +59,70 @@ Agents and people in different streams talk through GitHub issues, never through
 - `vendor/lr_mate_starter/PROJECT_HANDOVER.md` describes the project, the hardware and what is proven.
 - `vendor/lr_mate_starter/HANDOVER_FOR_YOUR_CLAUDE.md` describes the register protocol, coordinates, the browser simulator and the markers.
 - `vendor/lr_mate_starter/cell_model/` holds the arm and cell as a URDF with meshes, for Antioch.
+
+## Running the loops
+
+Each loop below is a list of commands to run in order from the repo root after `uv sync`. Run commands that read `.env` with `uv run --env-file .env`.
+
+### The fake arm
+
+Anyone may run it. It needs no credentials and writes to `outputs/fake/`.
+
+```bash
+python3 vendor/lr_mate_starter/python/fake_robot.py --speed 50    # in one terminal
+uv run python -m robot_loop.cmd.run_fake --task stack              # in another
+```
+
+It prints the stack rate for each policy version as it learns. Add `--publish r2` to send the attempts to R2. `robot_loop/cmd/AGENTS.md` lists every option.
+
+### The sim on Antioch
+
+Anyone may run it. Everyone uses their own Antioch login and their own session, in the team's one project in `antioch.yaml`, and releases the session when the run ends.
+
+```bash
+uv run antioch scenario run lrmate_cell_check --no-stream
+uv run antioch scenario run lrmate_batch --set task=stack --no-stream --timeout 1h
+uv run --env-file .env python -m robot_loop.cmd.sync_sim RUN_ID
+```
+
+`lrmate_cell_check` must pass before a batch is worth running. `lrmate_batch` saves its bundles in the run's `bundles.tar.gz`, and `sync_sim` takes the `RUN_ID` of that run, uploads the bundles to R2 and keeps the episode rows in `runs/sim/`. `sim/AGENTS.md` lists the scenarios, and `docs/specs/sim.md` lists their checks.
+
+### Training
+
+Anyone may run it. It reads attempts from the tables, so the batches must have synced and landed first.
+
+```bash
+uv run --env-file .env python -m robot_loop.cmd.train
+uv run --env-file .env python -m robot_loop.cmd.report
+```
+
+`train` writes the next `policies/vN.json`, weighting real attempts above simulated ones. `report` prints success per source and policy version, then a table of the stack rate and placed steps per level for each version. A version is better when its stack rate beats the one before it from the same source. Commit the new policy file in a pull request. `sim/AGENTS.md` shows how to train from one sim batch's bundles with `--from local`, and how to evaluate the result.
+
+### The real arm
+
+Only Alastair's Claude, at the arm laptop, runs these, and only when Alastair asks in that session, with the controller in T1 and Alastair at the pendant holding the deadman and the e-stop in reach. The `arm-update`, `arm-manual-test` and `arm-loop-test` skills in `.agents/skills/` are the steps.
+
+```bash
+uv run python -m robot_loop.cmd.look --cameras 0,1
+uv run python -m robot_loop.cmd.camera_pose --camera cam_a
+uv run --env-file .env python -m robot_loop.cmd.run_robot --policy policies/vN.json --suite test --task stack \
+  --address 192.168.1.10 --calibration calibration/robot.json --cameras 0,1
+```
+
+`look` prints the blocks the webcams see and never talks to the controller. `camera_pose` refits a camera to the A3 sheet's markers whenever a camera has moved. The `run_robot` command above is the attended run: it shows each attempt's moves and waits for `yes`, then shows the judged outcome. After an attended run goes well, Alastair starts the same command with `--auto` himself, and the arm then resets itself between attempts. An unattended stack run cycles a stack run and an unstack run, and `--n` sets the number of cycles.
+
+Between steps the arm moves to the park pose in `calibration/robot.json`, where it is clear of every camera, so the judge sees the whole table. `touch runs/robot/STOP` ends an unattended run after the current attempt or cycle, and the file must be deleted before the next run. Attempts land in `runs/robot/` and are published to R2, or kept in `runs/robot/telemetry/` for `upload_bundles` when the upload fails.
+
+### Publishing and the tables
+
+Every attempt is a bundle in the `robot-loop` R2 bucket, and the pipeline Worker turns each bundle into rows in `robot.episodes`, `robot.frames` and `robot.reviews`. Commands that publish read `R2_*` and `WRANGLER_BASIN_SQL_AUTH_TOKEN` from `.env`, and `ALLOY_API_KEY` adds a push to Alloy.
+
+```bash
+uv run --env-file .env python -m robot_loop.cmd.upload_bundles runs/robot/telemetry
+uv run --env-file .env python -m robot_loop.cmd.query "SELECT outcome, count(*) AS n FROM robot.episodes GROUP BY outcome"
+```
+
+R2 holds the raw bundles, Basin answers SQL over the tables, and Alloy imports the same bundles and explains why failures happen. `docs/specs/pipeline.md` and `docs/specs/query.md` hold the contracts, and the `failure-analysis` skill combines Basin and Alloy.
 
 ## Antioch
 
