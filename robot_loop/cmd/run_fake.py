@@ -1,7 +1,7 @@
 """Runs rounds of evaluate, learn and retrain against the pretend arm, and prints success per version.
 
 python vendor/lr_mate_starter/python/fake_robot.py --speed 50     (in another window)
-uv run python -m robot_loop.cmd.run_fake --rounds 4 [--task stack]
+uv run python -m robot_loop.cmd.run_fake --rounds 4 [--task stack] [--servo]
 """
 
 import argparse
@@ -21,6 +21,7 @@ from robot_loop.cmd import wiring
 from robot_loop.domain import stack
 from robot_loop.domain.learn import success_rate, train
 from robot_loop.domain.policy import Policy
+from robot_loop.domain.servo import Settings
 
 CALIBRATION = Path("calibration/fake.json")
 
@@ -45,6 +46,7 @@ def main():
     ap.add_argument("--out", default="outputs/fake")
     ap.add_argument("--seed", type=int, default=1)
     ap.add_argument("--publish", choices=["local", "r2"], default="local")
+    ap.add_argument("--servo", action="store_true", help="correct the cup with the pretend cameras at each stack hover")
     a = ap.parse_args()
 
     out = Path(a.out)
@@ -74,7 +76,8 @@ def main():
                     local.append_rows(rows, [t.episode])
 
                 body.scatter(tower.free, rng)
-                done = run_cycles(body, policy, tower, n, "fake", publish, rng, scatter, explore_mm, f"{batch}-{suite}")
+                done = run_cycles(body, policy, tower, n, "fake", publish, rng, scatter, explore_mm, f"{batch}-{suite}",
+                                  servo=Settings() if a.servo else None)
             else:
                 done = run_batch(body, policy, n, rng, explore_mm, sink, "fake",
                                  keep=lambda ep, rows=rows: local.append_rows(rows, [ep]), batch_id=f"{batch}-{suite}")

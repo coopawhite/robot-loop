@@ -3,16 +3,22 @@
 Alastair passes the controller's address; nothing here holds one.
 """
 
+import math
 import sys
+import threading
+import time
 from datetime import datetime
 from pathlib import Path
 
 import cv2
 import numpy as np
 
+from robot_loop.adapters.robot import tool
 from robot_loop.adapters.robot.calibration import Calibration
 from robot_loop.adapters.robot.vision import Vision, make_vision
+from robot_loop.domain.camera import CameraSetup
 from robot_loop.domain.model import Block
+from robot_loop.domain.servo import Sighting
 
 sys.path.insert(
     0, str(Path(__file__).resolve().parents[3] / "vendor/lr_mate_starter/python")
@@ -21,11 +27,58 @@ from robot_client import Robot, RobotLinkError
 
 CAMERA_NAMES = ("cam_a", "cam_b", "cam_c")
 SNAPSHOT_WIDTH = 640
-FOCUS = 20  # C920 focus runs from 0 (far) to 255 (near) in steps of 5
+FOCUS = 0  # C920 focus runs from 0 (far) to 255 (near) in steps of 5
+SETTLE_S = 0.25  # pictures for the cup are taken at least this long after the arm arrives
+READ_TIMEOUT_S = 1.5
+
+
+class FrameReader:
+    """Grabs from a webcam on its own thread without pause, so the driver queues no old pictures, and decodes the
+    first grab that starts at or after the moment a caller asks for."""
+
+    def __init__(self, cap):
+        self.cap = cap
+        self.cond = threading.Condition()
+        self.frame, self.taken, self.want = None, -math.inf, None
+        self.running = True
+        self.thread = threading.Thread(target=self.run, daemon=True)
+        self.thread.start()
+
+    def run(self) -> None:
+        while self.running:
+            started = time.monotonic()
+            if not self.cap.grab():
+                time.sleep(0.02)
+                continue
+            with self.cond:
+                want = self.want
+            if want is None or started < want:
+                continue
+            ok, frame = self.cap.retrieve()
+            if ok:
+                with self.cond:
+                    self.frame, self.taken, self.want = frame, started, None
+                    self.cond.notify_all()
+
+    def after(self, moment: float, timeout: float) -> np.ndarray | None:
+        """A frame whose grab started at or after `moment` (time.monotonic), or None when none comes within timeout."""
+        deadline = time.monotonic() + timeout
+        with self.cond:
+            while self.taken < moment:
+                self.want = moment if self.want is None else min(self.want, moment)
+                left = deadline - time.monotonic()
+                if left <= 0:
+                    return None
+                self.cond.wait(left)
+            return self.frame
+
+    def stop(self) -> None:
+        self.running = False
+        self.thread.join(2.0)
 
 
 class Camera:
-    """A webcam by index, or a still image by path."""
+    """A webcam by index, read on its own thread, or a still image by path."""
 
     def __init__(self, source: str):
         self.source = source
@@ -39,13 +92,18 @@ class Camera:
             if not self.cap.isOpened():
                 raise RuntimeError(f"cannot open camera {source}")
             lock_focus(self.cap, source)
+        self.reader = FrameReader(self.cap) if self.cap is not None else None
 
-    def read(self) -> np.ndarray | None:
-        if self.cap is None:
+    def read(self, after: float | None = None) -> np.ndarray | None:
+        """A picture taken after `after` (time.monotonic, default now), or None when the webcam gives none in time."""
+        if self.reader is None:
             return self.still
-        for _ in range(3):  # the driver queues old frames
-            ok, frame = self.cap.read()
-        return frame if ok else None
+        return self.reader.after(time.monotonic() if after is None else after, READ_TIMEOUT_S)
+
+    def close(self) -> None:
+        if self.reader is not None:
+            self.reader.stop()
+            self.cap.release()
 
 
 def lock_focus(cap, source: str) -> None:
@@ -79,8 +137,13 @@ class RobotBody:
         picture_dir,
         vision: Vision | None = None,
         timeout_s: float = 30.0,
+        setups: list[CameraSetup] | None = None,
     ):
+        """`setups` are the camera files of `cameras` in the same order; without them the body cannot see the cup."""
         self.bot = Robot(address, timeout_s=timeout_s)
+        self.calibration = calibration
+        self.setups = list(setups or [])
+        self.arrived_at, self.height = time.monotonic(), 0.0
         self.limits = calibration.limits
         self.cameras = list(cameras)
         self.vision = vision or make_vision(calibration)
@@ -97,7 +160,10 @@ class RobotBody:
         if not self.limits.allows(x, y, height, angle):
             return "rejected"
         try:
-            return self.bot.move_to(x, y, height, cup=cup, angle=angle)
+            answer = self.bot.move_to(x, y, height, cup=cup, angle=angle)
+            if answer == "arrived":
+                self.arrived_at, self.height = time.monotonic(), height
+            return answer
         except RobotLinkError:
             try:
                 self.bot.set_reg(
@@ -106,6 +172,12 @@ class RobotBody:
             except RobotLinkError:
                 pass
             return "timeout"
+
+    def cup_seen(self) -> Sighting | None:
+        if self.calibration.tool is None or len(self.setups) != len(self.cameras):
+            return None
+        frames = [c.read(self.arrived_at + SETTLE_S) for c in self.cameras]
+        return tool.cup_sighting(frames, self.setups, self.calibration, self.calibration.plate_z + self.height)
 
     def state(self) -> dict:
         try:

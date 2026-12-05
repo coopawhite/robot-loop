@@ -48,7 +48,7 @@ def decide(
 ) -> Decision:
     """The next nudge at one hover, given the nudges made there so far and the error each earlier look measured."""
     if cup is None:
-        return Decision(BLIND, reason="the cameras do not see the tool markers")
+        return Decision(BLIND, reason="the cameras give no cup position")
     ex, ey = aim[0] - cup.x, aim[1] - cup.y
     error = math.hypot(ex, ey)
     if error <= s.tolerance_mm:

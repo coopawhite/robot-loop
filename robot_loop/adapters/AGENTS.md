@@ -4,7 +4,7 @@ One module or folder per outside thing. Each adapter provides a port from `robot
 
 | Adapter | Connects | Port |
 |---|---|---|
-| `robot/` | The real arm through `robot_client.py`, the webcams, block vision, calibration and the camera files | `Body` |
+| `robot/` | The real arm through `robot_client.py`, the webcams read on their own threads, block vision, the cup from the tool markers (`tool.py`), calibration and the camera files | `Body` |
 | `block_file.py` | `blocks.json`, the block facts beside the CAD models | none; bodies and vision call it |
 | `isaac/` | The simulated arm in Isaac Sim on Antioch | `Scene` |
 | `fake/` | The pretend controller plus a pretend table, for laptop tests | `Scene` |

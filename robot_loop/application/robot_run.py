@@ -246,7 +246,8 @@ def operator_label(ask, say):
 
 
 def run_stack(
-    body, policy, tower, task, placed, explore_mm, source, rng, keep, remote, local, ask=input, say=print, batch_id=""
+    body, policy, tower, task, placed, explore_mm, source, rng, keep, remote, local, ask=input, say=print, batch_id="",
+    servo=None,
 ) -> list[Episode]:
     """One attended stack or unstack run: the operator approves each step's moves and confirms each outcome."""
     in_box = outside_box(body.limits, say)
@@ -254,6 +255,8 @@ def run_stack(
     def check(step, correction, moves) -> str:
         say(f"\n{task.capitalize()} level {step.level}")
         say(describe_plan(step.block, step.target, correction, moves))
+        if servo:
+            say(f"  Camera correction on: the cup may move up to {servo.max_total_mm:.0f} mm sideways at each hover.")
         if not wait_until_ready(body, ask):
             return "stopped by the operator"
         if why := in_box(step, correction, moves):
@@ -266,7 +269,7 @@ def run_stack(
 
     steps, placed, why = stack_run(
         body, policy, tower, task, placed, source, publish, rng, explore_mm, batch_id, say,
-        check=check, label=operator_label(ask, say),
+        check=check, label=operator_label(ask, say), servo=servo,
     )
     say(f"\n{task.capitalize()} run {'finished' if not why else 'stopped: ' + why}, tower {list(placed)}.")
     return steps
@@ -274,7 +277,7 @@ def run_stack(
 
 def run_stack_auto(
     body, policy, tower, cycles, explore_mm, source, rng, keep, remote, local, ask=input, say=print, batch_id="",
-    stopped=lambda: False,
+    stopped=lambda: False, servo=None,
 ) -> list[Episode]:
     """Unattended cycles of a stack run and an unstack run, pausing for the operator to scatter the blocks when a run stops."""
     if ask("Stand the blocks on the free spots with the arm clear, then press Enter to start, or q: ").strip().lower() == "q":
@@ -295,4 +298,5 @@ def run_stack_auto(
     return run_cycles(
         body, policy, tower, cycles, source, publish, rng, reset, explore_mm, batch_id, say,
         check=check, label=lambda ep: replace(ep, cause=cause_for(ep.moves)), stopped=stopped,
+        servo=servo,
     )

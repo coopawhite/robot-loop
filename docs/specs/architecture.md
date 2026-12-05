@@ -37,9 +37,10 @@ class Body(Protocol):
     def snapshot(self) -> str: ...                          # path of a saved picture
     def state(self) -> dict: ...                            # tool pose, joints, holding: recorded after every move
     def images(self) -> dict[str, bytes]: ...               # the last two snapshots as before-/after- JPEGs
+    def cup_seen(self) -> Sighting | None: ...              # the cup's axis and the tool's yaw, after the last move
 ```
 
-`move` takes the same five numbers as the TOUCH program's registers R[11] to R[15]: X and Y in WORLD millimetres, height in millimetres above the taught point PR[21] (the cup tip touching the sheet), cup (0 off, 1 grip, 2 let go) and tool angle in degrees. The cup switches after the arm arrives. A `Scene` is a body whose table the code can set, which the pretend and simulated arms are.
+`move` takes the same five numbers as the TOUCH program's registers R[11] to R[15]: X and Y in WORLD millimetres, height in millimetres above the taught point PR[21] (the cup tip touching the sheet), cup (0 off, 1 grip, 2 let go) and tool angle in degrees. The cup switches after the arm arrives. `cup_seen` answers from pictures taken after the last move arrived, or None when the body can't see the cup; the simulated arm always answers None. A `Scene` is a body whose table the code can set, which the pretend and simulated arms are.
 
 ## Checks
 

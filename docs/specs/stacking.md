@@ -41,6 +41,7 @@ class Step:
     block: Block   # the block to pick, as the cameras see it
     target: Target
     level: int
+    under: Block | None = None   # the tower's top block as the cameras see it, which the block goes onto
 
 @dataclass(frozen=True)
 class Tower:
@@ -81,6 +82,19 @@ def stack_rate(episodes: list[Episode], levels: int) -> float:
 - A block's x and y are corrected for its height with `robot_loop.domain.camera.lift`. Its `top` is measured, not assumed from its name, so that the judge can tell a seated block from one resting on its studs. The top must be within 5 mm when two cameras see the block.
 - Yellow blocks are found on the white sheet by colour, with the yellow hue band kept clear of the khaki bricks at H 17 to 18.
 
+## Camera correction
+
+The arm's pick error before correction was 8 to 12 mm on the real arm, and the tapered studs catch a brick released within about 4.75 mm of the brick under it. The camera correction loop closes that gap at two hovers of each step: the hover over the block before the grip, and the carry move over the target before the let-go.
+
+- `Body.cup_seen()` answers where the cameras see the cup's axis, in WORLD x and y, and the tool's yaw, from pictures taken at least 0.25 s after the last move arrived; or None. The cup and its aim are measured by the same cameras with the same calibration, so most calibration error cancels in their difference.
+- The aim is the block as the step's look saw it at the pick, and at the place `Step.under` when the block goes onto the tower, else the target, plus the place correction's `dx` and `dy`. At the place, the aim also takes off the block's offset in the cup that the last pick look measured.
+- `robot_loop.domain.servo.decide` turns one look into a nudge or a stop. A nudge moves the cup by the error, at most 15 mm per nudge and 20 mm in all, through the body's normal limit box. The loop stops when the error is within 1.5 mm (`done`), when the cup isn't seen (`blind`), and gives up (`give_up`) on a first error over 20 mm, an error that did not shrink, a third nudge already made, or nudges that would add up to over 20 mm. A nudge is x and y only; the tool's yaw is recorded, not corrected.
+- After the loop stops, the rest of that stage's moves move by the total nudge: at the pick, the grip and the rise to the carry height; at the place, the let-go, the push and the rise. A blind or given-up loop keeps the nudges made so far and carries on open-loop.
+- `attempt(..., servo=Settings())` turns the loop on; `servo=None` runs open-loop. `run_robot --servo auto` (the default) turns it on when the calibration names the tool markers with a measured cup offset and every webcam has a camera file.
+- Every look is recorded in the episode's `servo` list, and every nudge is a move in `moves` marked with its stage (`docs/specs/episode-log.md`).
+- The tool markers are ArUco DICT_4X4_50 ids 48 and 49, 22.5 mm, face up on the bar about 40 mm either side of the cup. The calibration file's `tool_markers` holds their size, the midpoint between them in each marker's own frame (`middle_mm`, for when only one is seen), the cup's offset from that midpoint in the bar's frame (`cup_from_middle_mm`) and the markers' height above the cup tip (`above_cup_tip_mm`). A marker's frame has x from its top-left corner toward its top-right corner; the bar's frame has x from 48 toward 49; in both, y is x turned 90 degrees clockwise seen from above. `cup_from_middle_mm` and `above_cup_tip_mm` are null until measured, and without `cup_from_middle_mm` the body never reports the cup.
+- A marker seen by two cameras is triangulated. A marker seen by one camera sits on the plane `above_cup_tip_mm` over the cup tip, or, while that is unmeasured, where its own square's pose puts it, which is several millimetres worse.
+
 ## Policy
 
 - Pick corrections are keyed by block kind. Place corrections are keyed by `kind@level`, such as `yellow_2x4@3`. A missing key falls back to `default`.
@@ -98,6 +112,8 @@ def stack_rate(episodes: list[Episode], levels: int) -> float:
 1. `next_step`, `next_unstack`, the place height and the judge have unit tests, including a block resting on its studs.
 2. The fake arm builds and unstacks a tower with version 0, and the judge calls every step `placed`.
 3. `look` reports each block at a measured spot to within 5 mm, with its top to within 5 mm, on the real cameras.
+4. On the fake arm with a camera 6 mm off, a brick put onto a brick standing on the spot rests on its studs open-loop and seats within 1.5 mm with the camera correction.
+5. The cup is found within 0.5 mm from tool markers drawn through a camera model, by two cameras, by one camera at a known height, and by one marker and its offset.
 4. A sim batch of stack runs publishes its steps and reports the stack rate and the step success at each level.
 5. The real arm builds one tower in an attended run, with the same command and policy file as the sim.
 6. The stack rate per policy version on the real arm comes out of the tables with one query.
