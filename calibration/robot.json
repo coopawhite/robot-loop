@@ -34,7 +34,7 @@
     "height": 300.0
   },
   "grip_press_mm": 12.0,
-  "cup_hold_mm": 5.0,
+  "cup_hold_mm": 0.0,
   "push_mm": 3.0,
   "cup_offset_mm": {"x": 0.53, "y": -4.47},
   "targets": [
