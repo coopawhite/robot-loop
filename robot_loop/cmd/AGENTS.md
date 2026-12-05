@@ -20,6 +20,7 @@ Run one from the repo root with `uv run python -m robot_loop.cmd.NAME`. A comman
 | `import_kit` | Turns Alastair's kit folders (run logs, capture sessions, read-outs, #37 step folders) into one session MCAP, prints the #61 topics it lacks, and with `--upload` puts it in R2 and Alloy | `import_kit FOLDER... [--attach FILE] [--upload]` |
 | `backfill_alloy` | Pushes the attempts under R2 `raw/<source>/` to Alloy, `sim` by default, making the MCAP for a bundle that has none. `--dry-run` builds every recording and uploads none. Needs `ALLOY_API_KEY` | `backfill_alloy [--source sim] [--since 2026-12-05] [--dry-run]` |
 | `replay_raw` | Sends every raw bundle in R2 through the pipeline again | `replay_raw [--source robot] [--since 2026-12-05]` |
+| `replay` | Turns a session in R2 and robot attempts into sim setups, replays them on the laptop's fake world with the sim's calibrated cameras and cup, and reports the sim-to-real gap of these or of an `lrmate_replay` run's `results.json`, with the cup offset fitted from the real shots | `replay setups 2026-12-05-session-124350 --episode ID --out sim/replays/NAME.json`, `replay dry sim/replays/NAME.json --out outputs/replay/dry.json`, `replay report sim/replays/NAME.json RESULTS.json` |
 | `measurements` | Prints the newest saved version of each measurements section from R2 as JSON | `measurements` |
 
 `wiring.py` is not a command. It loads secrets from the environment, an optional `.env`, then fnox, and builds the reader and sinks the commands share.

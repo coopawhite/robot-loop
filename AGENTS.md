@@ -114,6 +114,13 @@ uv run antioch scenario run rl_train --set episodes=3000 --set seed=1 --timeout 
 uv run antioch scenario run rl_stack_eval --set seed=7 --set cycles=30 --set policy=policies/v4.json --timeout 75m --no-stream --session SESSION_ID
 ```
 
+The replay measures the sim-to-real gap: `lrmate_replay` drives the sim through a real session's steps, and `replay report` compares it with what really happened. `replay dry` gives the same report on the laptop, from the fake world's suction rule and the sim's camera model.
+
+```bash
+uv run antioch scenario run lrmate_replay --set draws=5 --timeout 40m --no-stream --session SESSION_ID
+uv run python -m robot_loop.cmd.replay report sim/replays/2026-12-05-session-124350.json outputs/replay/RUN_ID/results.json
+```
+
 ### Training
 
 Anyone may run it. It reads the attempts' bundles from R2, so the batches must have synced first. `robot.episodes` carries the stack columns only once #17's stream rebuild has run, so stack training reads `--from r2`.

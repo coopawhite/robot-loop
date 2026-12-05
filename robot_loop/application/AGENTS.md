@@ -8,6 +8,7 @@ The use cases: the loops that drive a body and publish what happened. They reach
 - `stack_run.py` runs stack and unstack runs, one attempt per block, attended (`run_stack`) or unattended in cycles (`run_stack_auto`, `run_cycles`).
 - `cell_check.py` looks at the cell before a stack or unstack run's first move, printing each problem until the cell is set up or the operator stops.
 - `train_bandit.py` trains a policy on one-step episodes, one batch at a time.
+- `replay.py` replays one real step on a scene: its bricks, its moves, and what the scene shows afterwards.
 - `publish.py` sends a bundle or a label to a sink, with its manifest last.
 
 ## Rules

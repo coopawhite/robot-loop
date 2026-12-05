@@ -78,3 +78,11 @@ Runs the full arm through one stack run and one unstack run per cycle, with vers
 - Every version runs every cycle.
 - It reports each version's stack rate and the steps placed at each level.
 - The network policy stacks at least as often as version 0.
+
+## 7. `lrmate_replay`
+
+Replays real-arm steps from a setups file, `sim/replays/SESSION.json` by default, which `robot_loop.cmd.replay setups` writes from a session in R2 and robot attempts. Each step stands the bricks where the real ones were, by `set_scene`: where the cameras saw them before the step, or for a session's first step, where its label's flange and the measured cup put it. It then sends the moves that put the sim's flange where the real flange went, with the suction on and off where the real one was. Each of `draws` draws opts in to `camera_model=calibrated` with its own seed.
+
+- Every step replays in every draw.
+- Every shuffle step lifts in the sim, as it did on the arm.
+- It reports each gap's mean, sd and max: the cup at the grip against the real flange plus the measured cup offset, the sim's seen brick against the real one, the sim's brick against the real seen brick, the sim's camera error against the real one, and whether lift and move answers agree. The steps and gaps are the `results.json` artifact.
