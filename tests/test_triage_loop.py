@@ -266,3 +266,32 @@ def test_a_proposal_whose_ab_fails_three_times_is_abandoned_once_and_the_loop_mo
     assert tested == [first] * 3 + ["2026-12-05T020000Z.json"]
     assert comments == [(104, f"A/B for `runs/triage/{first}` failed 3 times: RuntimeError('session gone'); moving on")]
     assert json.loads(Path(f"runs/triage/{first}").read_text())["abandoned"] == "RuntimeError('session gone')"
+
+
+def test_a_failed_abandonment_notice_is_retried_alone_after_a_restart(loop, monkeypatch):
+    tested, comments = [], []
+
+    def triage_main(argv):
+        loop.calls["triage"].append(argv)
+        if "--proposal" in argv:
+            tested.append(argv)
+            raise RuntimeError("session gone")
+        Path("runs/triage").mkdir(parents=True, exist_ok=True)
+        Path("runs/triage/2026-12-05T010000Z.json").write_text(json.dumps({"candidate": "c"}))
+        return 0
+
+    def comment(issue, body):
+        comments.append(body)
+        if len(comments) == 1:
+            raise RuntimeError("GitHub down")
+        return "https://comment"
+
+    monkeypatch.setattr(loop_cmd.triage_cmd, "main", triage_main)
+    monkeypatch.setattr(loop_cmd.github, "comment", comment)
+    loop.calls["runs"]["lrmate_batch"].append(rec("a"))
+    loop(between=[lambda: None, lambda: None])
+    loop()
+    log = json.loads(Path("runs/triage/2026-12-05T010000Z.json").read_text())
+    assert (len(tested), len(comments)) == (3, 2)
+    assert log["abandoned"] == "RuntimeError('session gone')" and log["abandon_notice"] == "https://comment"
+    assert json.loads(Path("runs/loop/checkpoint.json").read_text())["proposal"] is None
