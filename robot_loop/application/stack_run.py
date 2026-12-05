@@ -55,8 +55,6 @@ def stack_run(
     as published; `cancelled()` raises to end the run before a step; `truth()` gives the true scene recorded with each step.
     With `reseats` above 0, a step onto a brick that the cup let go off its studs is not_seated, and a not_seated step
     is picked up and set down on the brick under it, where its step let it go, up to `reseats` more times.
-    With `unjudged`, a step whose after-look loses the cameras isn't published, and the next look counts it as placed
-    when the tower shows it.
     `seen` is what the cameras saw since the arm last moved; a step that moved looks again, and the next step plans from it.
     With `trust`, a stack step whose moves all arrived is placed for the run's tower whatever the judge says, the
     cameras only find the next loose brick, and the run ends on the first step with a move that didn't arrive."""

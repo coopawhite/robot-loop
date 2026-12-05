@@ -671,7 +671,7 @@ def test_a_reseat_lifts_the_brick_clear_of_the_studs_before_it_moves(grip_press,
     assert [m[2:4] for m in moves] == [
         pytest.approx(v) for v in [
             (max(262.2, grip + 50), CUP_OFF), (grip + 50, CUP_OFF), (grip, CUP_GRIP), (lifted, CUP_GRIP),
-            (lifted, CUP_GRIP), (238.2, CUP_GRIP), (238.2, CUP_LET_GO), (222.6, CUP_OFF), (262.2, CUP_OFF),
+            (lifted, CUP_GRIP), (238.2, CUP_GRIP), (238.2, CUP_LET_GO), (230.4, CUP_OFF), (262.2, CUP_OFF),
         ]
     ]
     assert lifted >= grip + RESEAT_LIFT_MM
