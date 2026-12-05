@@ -447,3 +447,32 @@ def test_the_drawn_sheet_puts_every_marker_where_the_layout_says():
     for i, corners in found.items():
         mm = cv2.perspectiveTransform(corners[None].astype(np.float64), to_sheet)[0]
         assert np.abs(mm - vision.marker_corners(i)).max() < 1 / PX_PER_MM
+
+
+@pytest.mark.parametrize("camera", [0, 1])
+@pytest.mark.parametrize("colour", ["khaki", "yellow"])
+def test_a_brick_one_camera_misses_is_found_by_the_other_at_its_level(camera, colour):
+    frames = shot("scatter")
+    both = LOOK(frames)
+    lo, hi = vision.BANDS[colour]
+    painted = frames[camera].copy()
+    painted[cv2.inRange(cv2.cvtColor(painted, cv2.COLOR_BGR2HSV), np.array(lo), np.array(hi)) > 0] = (128, 128, 128)
+    seen = LOOK([painted if i == camera else f for i, f in enumerate(frames)])
+    assert len(seen) == len(both) == 4
+    for b in both:
+        nearest = min((s for s in seen if s.kind == b.kind), key=lambda s: math.dist((s.x, s.y), (b.x, b.y)))
+        assert math.dist((nearest.x, nearest.y), (b.x, b.y)) < 6.0 and nearest.top == b.top
+
+
+@pytest.mark.parametrize("camera", [0, 1])
+@pytest.mark.parametrize(
+    "tower", [[khaki(*STACK)], [khaki(*STACK), khaki(*STACK, bottom=KHAKI)]], ids=["level_0", "tower_2"]
+)
+def test_a_tower_top_one_camera_misses_is_found_on_the_stack_spot_at_its_level(camera, tower):
+    lo, hi = vision.BANDS["khaki"]
+    frames = [render(tower, c, CAL) for c in CAMS]
+    hsv = cv2.cvtColor(frames[camera], cv2.COLOR_BGR2HSV)
+    frames[camera][cv2.inRange(hsv, np.array(lo), np.array(hi)) > 0] = (128, 128, 128)
+    [top] = LOOK(frames)
+    assert top.kind == "khaki_tall_2x4" and top.top == len(tower) * KHAKI
+    assert math.dist((top.x, top.y), STACK) < 6.0
