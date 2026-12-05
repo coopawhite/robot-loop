@@ -327,7 +327,7 @@ def encode(ep: Episode, images: dict[str, bytes], cameras: tuple[CameraSetup, ..
         t = ns(m.get("done_at") or ep.time)
         put("/moves", t, {"index": i, **m}, i)
         state = m.get("state") or {}
-        if "tool" in state:
+        if all(k in state.get("tool", {}) for k in "xyz"):
             put("/arm/tool_pose", t, tool_pose(state["tool"], t), i, POSE)
             put("/tf", t, {"transforms": [tool_frame(state["tool"], t)]}, i, TRANSFORMS)
         if "joints" in state:

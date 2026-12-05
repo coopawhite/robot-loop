@@ -293,9 +293,10 @@ class RobotBody:
 
     def state(self) -> dict:
         try:
-            return {"tool": self.bot.position()}
+            tool = self.bot.position()
         except RobotLinkError:
             return {}
+        return {"tool": tool} if all(k in tool for k in "xyzwpr") else {}
 
     def ready(self) -> str:
         """Empty when the controller can take a move, else what the operator has to fix."""

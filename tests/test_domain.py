@@ -380,6 +380,18 @@ def test_metadata_records_hold_flat_strings(meta, record):
     assert flat(meta) == record
 
 
+@pytest.mark.parametrize("tool", [{}, {"w": 180.0}, {"x": 500.0, "y": -150.0, "w": 180.0, "p": 0.0, "r": 0.0}])
+def test_mcap_skips_a_tool_pose_without_x_y_and_z(tool):
+    from mcap.reader import make_reader
+
+    from robot_loop.domain.mcap_episode import encode
+
+    moves = [{"to": [1, 2, 3, 0, 0], "answer": "arrived", "done_at": "2026-12-05T00:00:02+00:00", "state": {"tool": tool}}]
+    ep = Episode(**{**episode("placed").__dict__, "moves": moves, "ended_at": "2026-12-05T00:00:03+00:00"})
+    topics = {ch.topic for _, ch, _ in make_reader(io.BytesIO(encode(ep, {}, ()))).iter_messages()}
+    assert "/moves" in topics and "/arm/tool_pose" not in topics
+
+
 def test_mcap_holds_every_move_its_state_what_was_seen_the_label_and_pictures():
     from mcap.reader import make_reader
     from mcap_ros2.decoder import DecoderFactory
