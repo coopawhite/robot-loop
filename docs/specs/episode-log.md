@@ -11,7 +11,7 @@ One attempt is one episode, and one episode is one JSON line in `runs/robot/<dat
 | `block` | object | `colour`, `kind`, `x`, `y`, `angle`, `top` as the cameras reported them |
 | `target` | object | `x`, `y`, `angle` where the block should end up |
 | `correction` | object | `dx`, `dy`, `angle` the policy applied |
-| `moves` | list | Each move sent, its answer, its `sent_at` and `done_at` times, and the `state` the arm reported after it |
+| `moves` | list | Each move sent, its answer, its `sent_at` and `done_at` times, and the `state` the arm reported after it. The real arm reports its pose only after the grip, the let-go and any move that didn't arrive, and its other moves have an empty `state` |
 | `outcome` | string | `placed`, `not_lifted`, `dropped`, `not_seated` or `move_failed` |
 | `before_image`, `after_image` | string | Paths of the pictures |
 | `truth` | object | Simulation only: the true pose of every brick on the table before the step, keyed by its name in `blocks.json`, for measuring camera error |
