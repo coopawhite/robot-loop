@@ -2,13 +2,16 @@ import io
 import json
 import math
 import tarfile
+from dataclasses import replace
 from itertools import pairwise
 from pathlib import Path
 
 import numpy as np
 import pytest
 
+from robot_loop.adapters import block_file
 from robot_loop.adapters.antioch import extract, keep_rows
+from robot_loop.adapters.isaac import touch
 from robot_loop.adapters.isaac.kinematics import ik, load_arm, tool_down
 from robot_loop.adapters.isaac.touch import (
     LIMITS,
@@ -91,12 +94,60 @@ def test_limit_box_matches_the_pretend_controller():
     assert inside_limits(-189, 473, 100, 0) and not inside_limits(200, 473, 100, 0)
 
 
-def test_suction_needs_the_lip_within_the_cup_room_on_a_flat_top():
-    top = 60.0
-    assert grips((-200, 300, top - 5), (-200, 306, 30), top, 7.0, 0.0)
-    assert not grips((-200, 300, top - 5), (-200, 308, 30), top, 7.0, 0.0)
-    assert not grips((-200, 300, top - 5), (-200, 300, 30), top, 7.0, 20.0)
-    assert not grips((-200, 300, top + 10), (-200, 300, 30), top, 7.0, 0.0)
+KINDS = block_file.load()
+YELLOW = KINDS["yellow_2x4_1"]
+LONG_ROOM = replace(YELLOW, cup_room_along=20.0, cup_room_across=10.2)
+TOP = 60.0
+
+
+@pytest.mark.parametrize(
+    ("offset", "yaw", "lifts"),
+    [
+        ((15, 0), 0, True),
+        ((0, 15), 0, False),
+        ((0, 15), 90, True),
+        ((15, 0), 90, False),
+        ((0, 10), 0, True),
+        ((21, 0), 0, False),
+        ((15, 8), 0, False),
+    ],
+    ids=["along", "across_too_far", "along_turned", "across_turned", "across", "along_too_far", "diagonal"],
+)
+def test_suction_needs_the_lip_within_the_cup_room_along_and_across_the_brick(offset, yaw, lifts):
+    assert grips((-200 + offset[0], 300 + offset[1], TOP - 5), (-200, 300, 30), yaw, TOP, LONG_ROOM, 0.0) is lifts
+
+
+@pytest.mark.parametrize(("seals", "lifts"), [(False, False), (True, True)])
+def test_a_stud_top_under_the_lip_breaks_the_seal_unless_it_seals(monkeypatch, seals, lifts):
+    monkeypatch.setattr(touch, "STUD_TOP_SEALS", seals)
+    wide = replace(YELLOW, cup_room_along=40.0)
+    assert grips((-200, 300, TOP - 5), (-200, 300, 30), 0, TOP, wide, 0.0)
+    assert grips((-170, 300, TOP - 5), (-200, 300, 30), 0, TOP, wide, 0.0) is lifts
+
+
+@pytest.mark.parametrize("name", sorted(KINDS))
+@pytest.mark.parametrize("yaw", [0, 90])
+def test_each_brick_in_blocks_json_lifts_within_its_own_cup_room(name, yaw):
+    k = KINDS[name]
+    across = math.radians(yaw + 90)
+    for room, lifts in [(k.cup_room_across - 0.1, True), (k.cup_room_across + 0.1, False)]:
+        lip = (-200 + room * math.cos(across), 300 + room * math.sin(across), TOP - 5)
+        assert grips(lip, (-200, 300, 30), yaw, TOP, k, 0.0) is lifts
+
+
+@pytest.mark.parametrize(("lip_z", "tilt"), [(TOP - 5, 20.0), (TOP + 10, 0.0), (TOP - 40, 0.0)])
+def test_suction_needs_a_flat_top_inside_the_plungers_travel(lip_z, tilt):
+    assert grips((-200, 300, TOP - 5), (-200, 300, 30), 0, TOP, YELLOW, 0.0)
+    assert not grips((-200, 300, lip_z), (-200, 300, 30), 0, TOP, YELLOW, tilt)
+
+
+@pytest.mark.parametrize(
+    ("extra", "room"), [({}, (10.2, 10.2)), ({"cup_room_along_mm": 20.0, "cup_room_across_mm": 9.0}, (20.0, 9.0))]
+)
+def test_the_cup_room_along_and_across_comes_from_blocks_json(extra, room):
+    d = json.loads(block_file.PATH.read_text())["blocks"][0] | extra
+    k = block_file.from_dict(d)
+    assert (k.cup_room_along, k.cup_room_across) == room
 
 
 class Sink:

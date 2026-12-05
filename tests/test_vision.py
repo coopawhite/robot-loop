@@ -176,7 +176,7 @@ def test_kinds_the_colours_cant_tell_apart_are_refused(extra):
 
 def test_the_cube_in_the_real_pictures_is_where_the_kit_found_it():
     cube = BlockKind(
-        "cube", "orange", (56.0, 56.0), 60.0, 0, 0, 0, 0, "", ""
+        "cube", "orange", (56.0, 56.0), 60.0, 0, 0, 0, 0, 0, 0, "", ""
     )  # the flat top inside rounded edges
     grid = vision.plate_grid(CAL)
     bands = {"orange": ((12, 100, 120), (21, 255, 255))}

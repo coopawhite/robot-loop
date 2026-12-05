@@ -451,7 +451,7 @@ class SimBody:
             yaw, tilt = quat_yaw_tilt(orientations.numpy()[0])
             k = self.sim.kinds[name]
             top = centre[2] + k.height
-            if grips(lip, centre, top, k.cup_room, tilt):
+            if grips(lip, centre, yaw, top, k, tilt):
                 found.append((top, name, centre, yaw))
         if not found:
             return

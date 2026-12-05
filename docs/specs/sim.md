@@ -33,7 +33,11 @@ Adds the TOUCH contract: a simulated `move(x, y, height, cup, angle)` that solve
 
 ## 3. `lrmate_pick_place`
 
-Adds the bricks from `blocks.json`, suction as a rule (the cup grips the highest brick whose flat top its lip lands on within that brick's cup room), and both fixed cameras rendering at 1920 x 1080.
+Adds the bricks from `blocks.json`, suction as a rule, and both fixed cameras rendering at 1920 x 1080.
+
+The suction rule, `grips` in `robot_loop/adapters/isaac/touch.py`, grips the highest brick whose flat top the 42 mm lip lands on, tilted no more than 5 degrees, within the plunger's 35 mm travel, and within that brick's cup room. The cup room is an ellipse in the brick's own frame: `cup_room_along_mm` along its long side and `cup_room_across_mm` across it, each read from `blocks.json` and falling back to its `cup_room_mm`. Unless `STUD_TOP_SEALS` is set, the lip also fails to grip when it lands on one of the brick's end studs. `rl_train`'s one-step episodes use the same cup room.
+
+Until the suction test in #21 is recorded, these are defaults, not measurements: 10.2 mm of cup room both ways (the CAD's room across the brick, from `cad/parts.json`), a stud top under the lip breaks the seal, a gripped brick never drops in a fast move, and the studs seat at `SimBody`'s release height. The test's cup room along and across goes into `blocks.json`, its stud-top answer into `STUD_TOP_SEALS`, and its seating press into the policy's `press`.
 
 - A yellow brick placed under the cup is picked and placed with outcome `placed`.
 - A khaki brick with the cup landing 12 mm off its centre, outside its 10.2 mm cup room, gives `not_lifted`.
