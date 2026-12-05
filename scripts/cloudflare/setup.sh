@@ -5,7 +5,30 @@
 #   scripts/cloudflare/setup.sh sinks     recreates the sinks and pipelines, for example after the catalog token changes
 set -euo pipefail
 cd "$(dirname "$0")/../.."
-set -a; . ./.env; set +a
+
+load_env() {
+  if [ -f .env ]; then
+    while IFS= read -r line || [ -n "$line" ]; do
+      case "$line" in
+        ''|\#*) continue ;;
+      esac
+      key=${line%%=*}
+      val=${line#*=}
+      val=${val%\"}; val=${val#\"}; val=${val%\'}; val=${val#\'}
+      if [ -n "$key" ] && [ -n "$val" ] && [ -z "${!key:-}" ]; then
+        export "$key=$val"
+      fi
+    done < .env
+  fi
+  if [ -n "${R2_ACCOUNT_ID:-}" ] && [ -n "${R2_ACCESS_KEY_ID:-}" ] && [ -n "${R2_SECRET_ACCESS_KEY:-}" ] && [ -n "${R2_BUCKET:-}" ] && [ -n "${WRANGLER_BASIN_SQL_AUTH_TOKEN:-}" ]; then
+    return
+  fi
+  if [ -z "${ROBOT_LOOP_FNOX:-}" ] && command -v fnox >/dev/null 2>&1; then
+    export ROBOT_LOOP_FNOX=1
+    exec fnox exec -- "$0" "$@"
+  fi
+}
+load_env "$@"
 W=pipeline/node_modules/.bin/wrangler
 TABLES=(episodes frames labels reviews)
 

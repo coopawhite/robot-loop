@@ -1,6 +1,6 @@
 """Turns Alastair's kit folders (run logs, capture sessions, read-outs, #37 step folders) into one session MCAP.
 
-uv run --env-file .env python -m robot_loop.cmd.import_kit FOLDER... [--attach FILE] [--upload]
+uv run python -m robot_loop.cmd.import_kit FOLDER... [--attach FILE] [--upload]
 """
 
 import argparse
@@ -32,6 +32,7 @@ def main():
         messages, frames, attachments = messages + m, frames + f, attachments | files
     if not messages:
         raise SystemExit("nothing the kit recorded was found in " + ", ".join(map(str, a.folders)))
+    messages = kit.one_label_per_shot(messages)
     start, end = min(t for _, t, _ in messages), max(t for _, t, _ in messages)
     messages += [kit.calibration(c, start) for c in kit_files.cameras(a.cameras)]
     commit = subprocess.run(["git", "rev-parse", "HEAD"], check=True, capture_output=True, text=True).stdout.strip()

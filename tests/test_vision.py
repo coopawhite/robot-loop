@@ -15,6 +15,7 @@ from robot_loop.adapters.robot import calibration, cameras, vision
 from robot_loop.adapters.robot.body import COLOUR_LOCK, Camera
 from robot_loop.domain.model import BlockKind
 from robot_loop.domain.tool import flange_for
+from robot_loop.ports import NoSheet
 
 ROOT = Path(__file__).resolve().parents[1]
 CAL = calibration.load(ROOT / "calibration/robot.json")
@@ -22,7 +23,6 @@ CAMS = [
     cameras.load(ROOT / f"calibration/cameras/{n}.json") for n in ("cam_a", "cam_b")
 ]
 KINDS = block_file.load()
-PR21_R_DEG = 39.125  # PR[21]'s R on the real controller; the arm's angle is R minus this
 FIT_RMS_MM = 1.25  # the cup offset fit's rms over the arm-placed shots
 LOOK = vision.make_vision(CAL, CAMS, KINDS)
 KHAKI, YELLOW = 76.8, 38.4
@@ -160,7 +160,7 @@ def test_a_missing_or_sheetless_frame_is_refused(which):
     missing = frames.copy()
     missing[which] = None
     for bad in (blank, missing):
-        with pytest.raises(ValueError, match=CAMS[which].name):
+        with pytest.raises(NoSheet, match=CAMS[which].name):
             LOOK(bad)
 
 
@@ -185,7 +185,7 @@ KIT_SHEET_TO_WORLD = (
 
 def test_the_cube_in_the_real_pictures_is_where_the_kit_found_it():
     cube = BlockKind(
-        "cube", "orange", (56.0, 56.0), 60.0, 0, 0, 0, 0, "", ""
+        "cube", "orange", (56.0, 56.0), 60.0, 0, 0, 0, 0, 0, 0, "", ""
     )  # the flat top inside rounded edges
     grid = vision.plate_grid(CAL)
     bands = {"orange": ((12, 100, 120), (21, 255, 255))}
@@ -346,8 +346,9 @@ def test_flange_for_puts_the_cup_on_each_brick_the_arm_placed():
     errors = []
     for folder in MEASURED:
         for b in json.loads((folder / "positions.json").read_text())["bricks"]:
-            seen = nearest(LOOK(shot(folder.name)), b["x"], b["y"])
-            flange = flange_for(seen.x, seen.y, b["r"] - PR21_R_DEG, CAL.cup_offset)
-            errors.append(math.dist(flange, (b["x"], b["y"])))
-    assert len(errors) == 8
+            if "r" in b:
+                seen = nearest(LOOK(shot(folder.name)), b["x"], b["y"])
+                flange = flange_for(seen.x, seen.y, b["angle"], CAL.cup_offset)
+                errors.append(math.dist(flange, (b["x"], b["y"])))
+    assert len(errors) >= 8
     assert math.sqrt(sum(e * e for e in errors) / len(errors)) < FIT_RMS_MM

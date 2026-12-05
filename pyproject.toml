@@ -14,7 +14,13 @@ dependencies = [
 ]
 
 [dependency-groups]
-dev = ["pytest>=8,<10", "ruff>=0.12,<1", "yourdfpy>=0.0.56", "numpy"]
+dev = [
+    "pytest>=8,<10",
+    "ruff>=0.12,<1",
+    "yourdfpy>=0.0.56",
+    "numpy",
+    "torch>=2.15.0",
+]
 
 [tool.pytest.ini_options]
 pythonpath = ["."]
