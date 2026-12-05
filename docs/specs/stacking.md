@@ -78,10 +78,10 @@ def stack_rate(episodes: list[Episode], levels: int) -> float:
 
 ## Perception
 
-- `Body.look()` returns every block it can see, named from `blocks.json` by its colour and footprint.
-- The cameras are Logitech C920s at 1920 x 1080. Their focus is fixed. Each camera has a file `calibration/cameras/<name>.json` holding its lens settings and its pose in robot WORLD. The pose is solved from the ArUco sheet by the `camera_pose` command, and `robot_loop.adapters.robot.cameras.load` reads the file.
-- A block's x and y are corrected for its height with `robot_loop.domain.camera.lift`. Its `top` is measured, not assumed from its name, so that the judge can tell a seated block from one resting on its studs. The top must be within 5 mm when two cameras see the block.
-- Yellow blocks are found on the white sheet by colour, with the yellow hue band kept clear of the khaki bricks at H 17 to 18.
+- `Body.look()` returns every block it can see, named from `blocks.json` by its colour. A tower comes back as one block, the top one. `look` refuses, with an error, when a camera gives no picture or its picture doesn't show the sheet.
+- The cameras are Logitech C920s at 1920 x 1080. Their focus, white balance and exposure are fixed. Each camera has a file `calibration/cameras/<name>.json` holding its lens settings and its pose in robot WORLD. The pose is solved from the ArUco sheet by the `camera_pose` command, and `robot_loop.adapters.robot.cameras.load` reads the file.
+- A block's x and y are corrected for its height with `robot_loop.domain.camera.lift`, and both cameras must see it. Its `top` is the level whose outline matches both cameras best: its own height above a surface that whole bricks make. `look` reports a brick resting on its studs at the seated level, so it can't show the judge a `not_seated` brick.
+- Yellow and khaki share a hue (H 15 to 20 under the locked white balance) and differ in saturation: yellow tops read S 135 to 165 and khaki tops S 40 to 80. The khaki sides read grey, so only a khaki brick's top shows its colour.
 
 ## Policy
 

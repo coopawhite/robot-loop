@@ -1,44 +1,86 @@
-"""Finds coloured blocks in webcam frames and reports them in robot WORLD millimetres.
+"""Finds the challenge bricks in webcam frames and reports each one's place, angle and measured top in robot WORLD millimetres.
 
-`make_vision(calibration)` returns the one function the body calls; any function with the same signature can replace it.
+`make_vision(cal, cameras, kinds)` returns the function the body calls; frame i comes from the camera file cameras[i].
 """
 
 import math
+import sys
 from collections.abc import Callable
+from dataclasses import dataclass, replace
 
 import cv2
 import numpy as np
 
 from robot_loop.adapters.robot.calibration import Calibration
-from robot_loop.domain.model import Block
+from robot_loop.domain.camera import CameraSetup, Vec, lift
+from robot_loop.domain.model import Block, BlockKind
+from robot_loop.domain.stack import kind_of
 
-Vision = Callable[[list[np.ndarray]], list[Block]]
+Vision = Callable[[list[np.ndarray | None]], list[Block]]
 
 SHEET_W_MM, SHEET_H_MM = 420.0, 297.0
 MARKER_MM, PITCH_MM = 25.0, 65.0
 FIRST_CENTRE_MM = (47.5, 51.0)  # from the left and top edges
 MIN_MARKERS = 2
 
-HUES = {  # OpenCV hue, 0 to 179
-    "red": ((0, 6), (170, 179)),
-    "orange": ((7, 24),),
-    "green": ((38, 85),),
-    "blue": ((95, 128),),
-    "purple": ((129, 165),),
+BANDS = {  # colour: OpenCV HSV low and high, hue 0 to 179, from the real bricks under the locked white balance
+    "khaki": ((12, 32, 80), (24, 100, 175)),
+    "yellow": ((12, 105, 140), (21, 255, 255)),
 }
-MIN_SATURATION, MIN_VALUE = 100, 60
-MIN_BLOB_PX = 150
+PLATE_MARGIN_MM = 200.0  # a tall tower's top lands this far past the sheet on the plate
+MIN_BLOB_MM2 = 1500.0
+MIN_IOU = 0.6
+ERASE_PX = 4  # an erased outline also takes this many grid pixels around it
+UNDER_MM = 50.0  # a brick this close below a higher one is inside its tower
+SPLIT_MARGIN = (
+    0.02  # two cuts of one square that score closer than this can't be told apart
+)
+TALLEST_MM = 240.0
+SURFACES = (0.0, 38.4, 76.8, 115.2, 153.6, 192.0)
 
-KINDS = {  # kind: (footprint long side, short side, height above the plate), in mm
-    "cube": (60.0, 60.0, 60.0),
-    "cap_2x2": (64.0, 64.0, 38.4),
-    "brick_2x3": (96.0, 64.0, 38.4),
-    "brick_2x4": (128.0, 64.0, 38.4),
-    "tower_block": (84.0, 84.0, 30.0),
-}
-LOOKALIKES = ("cube", "cap_2x2")  # the camera cannot tell these apart from above
-MAX_FOOTPRINT_ERROR_MM = 20.0
-SAME_BLOCK_MM = 25.0
+
+@dataclass(frozen=True)
+class Grid:
+    """A top-down picture of the plate: pixel (u, v) is WORLD (x0 + u / res, y1 - v / res)."""
+
+    x0: float
+    y1: float
+    width: int
+    height: int
+    res: float = 1.0
+
+    def to_px(self, xy: np.ndarray) -> np.ndarray:
+        xy = np.asarray(xy, float)
+        return np.column_stack(
+            [(xy[:, 0] - self.x0) * self.res, (self.y1 - xy[:, 1]) * self.res]
+        )
+
+    def to_world(self, uv: np.ndarray) -> np.ndarray:
+        uv = np.asarray(uv, float)
+        return np.column_stack(
+            [self.x0 + uv[:, 0] / self.res, self.y1 - uv[:, 1] / self.res]
+        )
+
+
+@dataclass(frozen=True)
+class View:
+    """What one camera saw, as soft colour masks on the plate grid, and where its lens is."""
+
+    masks: dict[str, np.ndarray]
+    eye: Vec
+    unknown: np.ndarray | None = (
+        None  # grid pixels a brick already found covers, which count for nothing
+    )
+
+
+@dataclass(frozen=True)
+class Fit:
+    x: float
+    y: float
+    angle: float
+    bottom: float
+    top: float
+    iou: float
 
 
 def marker_corners(marker_id: int) -> np.ndarray:
@@ -63,11 +105,6 @@ def pixels_to_sheet(detected: dict[int, np.ndarray]) -> np.ndarray | None:
     return h
 
 
-def apply(h: np.ndarray, points: np.ndarray) -> np.ndarray:
-    pts = np.asarray(points, dtype=np.float64).reshape(-1, 1, 2)
-    return cv2.perspectiveTransform(pts, h).reshape(-1, 2)
-
-
 def detect_markers(frame: np.ndarray) -> dict[int, np.ndarray]:
     gray = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY) if frame.ndim == 3 else frame
     dictionary = cv2.aruco.getPredefinedDictionary(cv2.aruco.DICT_4X4_50)
@@ -77,40 +114,159 @@ def detect_markers(frame: np.ndarray) -> dict[int, np.ndarray]:
     return {int(i): c.reshape(4, 2) for i, c in zip(ids.flatten(), corners)}
 
 
-def colour_blobs(frame: np.ndarray) -> list[tuple[str, np.ndarray]]:
-    """Every coloured region of the frame as (colour, outline in pixels)."""
+def sheet_corners(cal: Calibration) -> np.ndarray:
+    return np.array(
+        [
+            cal.to_world(x, y)
+            for x, y in (
+                (0, 0),
+                (SHEET_W_MM, 0),
+                (SHEET_W_MM, SHEET_H_MM),
+                (0, SHEET_H_MM),
+            )
+        ]
+    )
+
+
+def plate_grid(cal: Calibration) -> Grid:
+    """The plate around the sheet, wide enough to hold where a tower's top lands."""
+    corners = sheet_corners(cal)
+    lo, hi = (
+        corners.min(axis=0) - PLATE_MARGIN_MM,
+        corners.max(axis=0) + PLATE_MARGIN_MM,
+    )
+    return Grid(float(lo[0]), float(hi[1]), round(hi[0] - lo[0]), round(hi[1] - lo[1]))
+
+
+def on_sheet(cal: Calibration, x: float, y: float) -> bool:
+    return (
+        cv2.pointPolygonTest(sheet_corners(cal).astype(np.float32), (x, y), False) >= 0
+    )
+
+
+def colour_mask(frame: np.ndarray, band: tuple[tuple, tuple]) -> np.ndarray:
     hsv = cv2.cvtColor(frame, cv2.COLOR_BGR2HSV)
     kernel = np.ones((5, 5), np.uint8)
-    out = []
-    for colour, bands in HUES.items():
-        mask = np.zeros(hsv.shape[:2], np.uint8)
-        for lo, hi in bands:
-            mask |= cv2.inRange(hsv, (lo, MIN_SATURATION, MIN_VALUE), (hi, 255, 255))
-        mask = cv2.morphologyEx(
-            cv2.morphologyEx(mask, cv2.MORPH_OPEN, kernel), cv2.MORPH_CLOSE, kernel
-        )
-        contours, _ = cv2.findContours(mask, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
-        out += [
-            (colour, c.reshape(-1, 2))
-            for c in contours
-            if cv2.contourArea(c) >= MIN_BLOB_PX
-        ]
-    return out
-
-
-def footprint(points_mm: np.ndarray) -> tuple[float, float, float, float, float]:
-    """The centre, long side, short side and long-side angle (degrees) of the smallest rectangle around the points."""
-    rect = cv2.minAreaRect(points_mm.astype(np.float32))
-    box = cv2.boxPoints(rect)
-    edges = [box[(i + 1) % 4] - box[i] for i in range(2)]
-    long_edge = max(edges, key=lambda e: float(np.hypot(*e)))
-    sides = sorted(float(np.hypot(*e)) for e in edges)
-    return (
-        *rect[0],
-        sides[1],
-        sides[0],
-        math.degrees(math.atan2(long_edge[1], long_edge[0])),
+    mask = cv2.inRange(hsv, *band)
+    return cv2.morphologyEx(
+        cv2.morphologyEx(mask, cv2.MORPH_OPEN, kernel), cv2.MORPH_CLOSE, kernel
     )
+
+
+def image_to_grid(h_sheet: np.ndarray, cal: Calibration, grid: Grid) -> np.ndarray:
+    """The homography from image pixels to plate grid pixels."""
+    c, s = (
+        math.cos(math.radians(cal.rotation_deg)),
+        math.sin(math.radians(cal.rotation_deg)),
+    )
+    sheet_to_world = np.array(
+        [[c, -s, cal.offset[0]], [s, c, cal.offset[1]], [0, 0, 1]]
+    )
+    world_to_grid = np.array(
+        [
+            [grid.res, 0, -grid.x0 * grid.res],
+            [0, -grid.res, grid.y1 * grid.res],
+            [0, 0, 1],
+        ]
+    )
+    return world_to_grid @ sheet_to_world @ h_sheet
+
+
+def view(
+    frame: np.ndarray, camera: CameraSetup, cal: Calibration, grid: Grid, bands: dict
+) -> View | None:
+    """The frame's colour masks laid on the plate, or None when the sheet is not in view."""
+    h = pixels_to_sheet(detect_markers(frame))
+    if h is None:
+        return None
+    m = image_to_grid(h, cal, grid)
+    masks = {
+        c: cv2.warpPerspective(
+            colour_mask(frame, band),
+            m,
+            (grid.width, grid.height),
+            flags=cv2.INTER_LINEAR,
+        )
+        for c, band in bands.items()
+    }
+    return View(masks, camera.pose.position)
+
+
+def drop(points: np.ndarray, eye: Vec, plate_z: float) -> np.ndarray:
+    """Where the camera at eye sees each (x, y, height above the plate) point on the plate."""
+    f = (eye[2] - plate_z) / (eye[2] - plate_z - points[:, 2])
+    return np.column_stack(
+        [eye[0] + (points[:, 0] - eye[0]) * f, eye[1] + (points[:, 1] - eye[1]) * f]
+    )
+
+
+def box_corners(fit: Fit, footprint: tuple[float, float]) -> np.ndarray:
+    a = math.radians(fit.angle)
+    c, s = math.cos(a), math.sin(a)
+    half = [
+        (u * footprint[0] / 2, v * footprint[1] / 2)
+        for u, v in ((-1, -1), (1, -1), (1, 1), (-1, 1))
+    ]
+    xy = [(fit.x + du * c - dv * s, fit.y + du * s + dv * c) for du, dv in half]
+    return np.array([(x, y, z) for z in (fit.bottom, fit.top) for x, y in xy])
+
+
+def silhouette(fit: Fit, footprint, eye: Vec, plate_z: float, grid: Grid) -> np.ndarray:
+    """The box's outline on the plate as the camera at eye sees it, in grid pixels."""
+    px = grid.to_px(drop(box_corners(fit, footprint), eye, plate_z))
+    return cv2.convexHull(px.astype(np.float32)).reshape(-1, 2)
+
+
+SHIFT = 3  # sub-pixel bits for cv2 polygon drawing
+NEAR_PX = (
+    15  # the overlap counts mask pixels within this many grid pixels of the outline
+)
+
+
+def iou(
+    outline: np.ndarray, mask: np.ndarray, keep: np.ndarray, origin: tuple[int, int]
+) -> float:
+    """The soft overlap of a filled outline with the part of a mask window near it; origin is the window's top-left grid pixel."""
+    pts = np.round((outline - origin) * (1 << SHIFT)).astype(np.int32)
+    drawn, near = np.zeros_like(mask), np.zeros_like(mask)
+    cv2.fillConvexPoly(drawn, pts, 255, cv2.LINE_AA, SHIFT)
+    drawn = np.minimum(drawn, keep)
+    cv2.fillConvexPoly(near, pts, 255, cv2.LINE_8, SHIFT)
+    cv2.polylines(near, [pts], True, 255, 2 * NEAR_PX, cv2.LINE_8, SHIFT)
+    seen = np.minimum(mask, near)
+    union = np.maximum(drawn, seen).sum(dtype=np.int64)
+    return float(np.minimum(drawn, seen).sum(dtype=np.int64) / union) if union else 0.0
+
+
+def window(
+    outlines: list[np.ndarray], grid: Grid, margin: float = 60.0
+) -> tuple[int, int, int, int]:
+    pts = np.concatenate(outlines)
+    m = margin * grid.res
+    u0, v0 = np.maximum(np.floor(pts.min(axis=0) - m), 0).astype(int)
+    u1 = int(min(math.ceil(pts[:, 0].max() + m), grid.width))
+    v1 = int(min(math.ceil(pts[:, 1].max() + m), grid.height))
+    return u0, v0, u1, v1
+
+
+def descend(
+    cost, start: np.ndarray, steps: np.ndarray, min_step: float
+) -> tuple[np.ndarray, float]:
+    """A pattern search: tries each step up and down, keeps any that lowers the cost, and halves the steps when none does."""
+    p, c, s = start.astype(float), cost(start), steps.astype(float)
+    while s.max() >= min_step:
+        better = False
+        for i in np.flatnonzero(s):
+            for d in (s[i], -s[i]):
+                q = p.copy()
+                q[i] += d
+                cq = cost(q)
+                if cq < c:
+                    p, c, better = q, cq, True
+                    break
+        if not better:
+            s = s / 2
+    return p, c
 
 
 def fold_angle(angle: float, period: float) -> float:
@@ -119,72 +275,275 @@ def fold_angle(angle: float, period: float) -> float:
     return a - period if a > period / 2 else a
 
 
-def classify(long: float, short: float, square_kind: str) -> tuple[str, float] | None:
-    """The block kind and height that best match a footprint, or None when nothing is close."""
-    kind, (kl, ks, _) = min(
-        KINDS.items(), key=lambda kv: abs(kv[1][0] - long) + abs(kv[1][1] - short)
+def tops(kind: BlockKind) -> list[float]:
+    """The heights a brick's top can stand at: its own height above a surface that bricks make."""
+    return [s + kind.height for s in SURFACES]
+
+
+def start_points(
+    seed: np.ndarray, kind: BlockKind, grid: Grid
+) -> list[tuple[tuple[float, float], float]]:
+    """Plate points and angles to start a fit from: the blob's centre, and its ends when it is bigger than one brick."""
+    (cu, cv), (w, h), _ = rect = cv2.minAreaRect(seed.astype(np.float32))
+    box = cv2.boxPoints(rect)
+    edges = sorted(
+        [box[1] - box[0], box[2] - box[1]], key=lambda e: -float(np.hypot(*e))
     )
-    if abs(kl - long) + abs(ks - short) > MAX_FOOTPRINT_ERROR_MM:
-        return None
-    if kind in LOOKALIKES:
-        kind = square_kind if square_kind in LOOKALIKES else "cube"
-    return kind, KINDS[kind][2]
-
-
-def blocks_in_frame(frame: np.ndarray, cal: Calibration) -> list[Block]:
-    h = pixels_to_sheet(detect_markers(frame))
-    if h is None:
-        return []
-    found = []
-    for colour, outline in colour_blobs(frame):
-        cx, cy, long, short, angle = footprint(apply(h, outline))
-        kind = classify(long, short, cal.square_kind)
-        if kind is None:
-            continue
-        period = 90.0 if abs(long - short) < 0.15 * long else 180.0
-        x, y = cal.to_world(cx, cy)
-        world_angle = fold_angle(angle + cal.rotation_deg, period)
-        found.append(
-            Block(
-                colour,
-                kind[0],
-                round(x, 2),
-                round(y, 2),
-                round(world_angle, 2),
-                kind[1],
-            )
-        )
-    return found
-
-
-def merge(per_camera: list[list[Block]]) -> list[Block]:
-    """One block per colour and kind and place, averaging what several cameras saw."""
-    groups: list[list[Block]] = []
-    for blocks in per_camera:
-        for b in blocks:
-            for g in groups:
-                if (g[0].colour, g[0].kind) == (b.colour, b.kind) and math.dist(
-                    (g[0].x, g[0].y), (b.x, b.y)
-                ) <= SAME_BLOCK_MM:
-                    g.append(b)
-                    break
-            else:
-                groups.append([b])
+    angle = math.degrees(math.atan2(-edges[0][1], edges[0][0]))
+    long_px, short_px = max(w, h), min(w, h)
+    if long_px * short_px <= 1.5 * kind.footprint[0] * kind.footprint[1] * grid.res**2:
+        return [(tuple(grid.to_world(np.array([[cu, cv]]))[0]), angle)]
+    along, across = (e / np.hypot(*e) for e in edges)
+    reach_long = max(0.0, long_px - kind.footprint[1] * grid.res) / 2
+    reach_short = max(0.0, short_px - kind.footprint[1] * grid.res) / 2
+    centres = [
+        np.array([cu, cv]) + i * reach_long * along + j * reach_short * across
+        for i in (-1, 0, 1)
+        for j in (-1, 0, 1)
+    ]
     return [
-        Block(
-            g[0].colour,
-            g[0].kind,
-            round(sum(b.x for b in g) / len(g), 2),
-            round(sum(b.y for b in g) / len(g), 2),
-            g[0].angle,
-            g[0].top,
-        )
-        for g in groups
+        (tuple(grid.to_world(c[None])[0]), angle + turn)
+        for c in centres
+        for turn in (0.0, 90.0)
     ]
 
 
-def make_vision(cal: Calibration) -> Vision:
-    def look(frames: list[np.ndarray]) -> list[Block]:
-        return merge([blocks_in_frame(f, cal) for f in frames])
+def fit_brick(
+    seed: np.ndarray,
+    seed_eye: Vec,
+    views: list[View],
+    colour: str,
+    kind: BlockKind,
+    plate_z: float,
+    grid: Grid,
+) -> Fit | None:
+    """The brick whose outline best matches the colour in every view, starting from one blob, or None when a view lacks it.
+
+    Its top stands at one of tops(kind); below the top, as much of the box shows as the colour covers.
+    """
+    starts = [
+        Fit(
+            *lift(centre, seed_eye, plate_z, top - depth / 2),
+            angle,
+            top - depth,
+            top,
+            0.0,
+        )
+        for centre, angle in start_points(seed, kind, grid)
+        for top in tops(kind)
+        for depth in (0.0, kind.height, 2 * kind.height)
+    ]
+
+    windows = []
+    for v in views:
+        u0, v0, u1, v1 = window(
+            [silhouette(f, kind.footprint, v.eye, plate_z, grid) for f in starts], grid
+        )
+        mask = v.masks[colour][v0:v1, u0:u1]
+        if (
+            mask.sum(dtype=np.int64) / 255
+            < 0.2 * kind.footprint[0] * kind.footprint[1] * grid.res**2
+        ):
+            return None
+        unknown = np.zeros_like(mask) if v.unknown is None else v.unknown[v0:v1, u0:u1]
+        windows.append(((u0, v0), mask, 255 - unknown))
+
+    def cost(p: np.ndarray) -> float:
+        x, y, angle, top, depth = p
+        if not 0 <= depth <= top:
+            return 2.0
+        f = Fit(x, y, angle, top - depth, top, 0.0)
+        return 1 - sum(
+            iou(silhouette(f, kind.footprint, v.eye, plate_z, grid), mask, keep, origin)
+            for v, (origin, mask, keep) in zip(views, windows)
+        ) / len(views)
+
+    ranked = [
+        descend(
+            cost,
+            np.array([f.x, f.y, f.angle, f.top, f.top - f.bottom]),
+            np.array([8.0, 8.0, 0, 0, 0]),
+            2.0,
+        )
+        for f in starts
+    ]
+    p, _ = min(ranked, key=lambda r: r[1])
+    p, c = descend(cost, p, np.array([4.0, 4.0, 3.0, 0, 6.0]), 0.1)
+    x, y, angle, top, depth = (float(v) for v in p)
+    return Fit(x, y, fold_angle(angle, 180.0), top - depth, top, 1 - c)
+
+
+def blobs(mask: np.ndarray, grid: Grid) -> list[np.ndarray]:
+    contours, _ = cv2.findContours(
+        (mask > 127).astype(np.uint8), cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE
+    )
+    return [
+        c.reshape(-1, 2)
+        for c in contours
+        if cv2.contourArea(c) >= MIN_BLOB_MM2 * grid.res**2
+    ]
+
+
+def erase(image: np.ndarray, outline: np.ndarray, value: int) -> None:
+    pts = np.round(outline).astype(np.int32)
+    cv2.fillPoly(image, [pts], value)
+    cv2.polylines(image, [pts], True, value, 2 * ERASE_PX)
+
+
+def find_kind(
+    views: list[View], kind: BlockKind, cal: Calibration, grid: Grid
+) -> list[Fit]:
+    """Every brick of one kind: fits the largest blob left, then erases what it explains from every view."""
+    left = [
+        View(
+            {kind.colour: v.masks[kind.colour].copy()},
+            v.eye,
+            np.zeros_like(v.masks[kind.colour]),
+        )
+        for v in views
+    ]
+    fits = []
+    while seeds := [
+        (cv2.contourArea(b), i, b)
+        for i, v in enumerate(left)
+        for b in blobs(v.masks[kind.colour], grid)
+    ]:
+        _, i, blob = max(seeds, key=lambda s: s[0])
+        if not reaches_sheet(blob, left[i].eye, cal, grid):
+            erase(left[i].masks[kind.colour], blob, 0)
+            continue
+        f = fit_brick(blob, left[i].eye, left, kind.colour, kind, cal.plate_z, grid)
+        if f is None or f.iou < MIN_IOU or not on_sheet(cal, f.x, f.y):
+            erase(left[i].masks[kind.colour], blob, 0)
+            continue
+        fits.append(f)
+        for v in left:
+            outline = silhouette(f, kind.footprint, v.eye, cal.plate_z, grid)
+            erase(v.masks[kind.colour], outline, 0)
+            erase(v.unknown, outline, 255)
+    return split_squares(fits, views, kind, cal.plate_z, grid)
+
+
+def reaches_sheet(blob: np.ndarray, eye: Vec, cal: Calibration, grid: Grid) -> bool:
+    """Whether the brick a blob shows could stand on the sheet, at any height up to the tallest tower."""
+    (cu, cv), _, _ = cv2.minAreaRect(blob.astype(np.float32))
+    centre = tuple(grid.to_world(np.array([[cu, cv]]))[0])
+    return any(
+        on_sheet(cal, *lift(centre, eye, cal.plate_z, h))
+        for h in np.linspace(0.0, TALLEST_MM, 9)
+    )
+
+
+def cover(
+    fits: list[Fit], views: list[View], kind: BlockKind, plate_z: float, grid: Grid
+) -> float:
+    """How well the bricks' outlines together match the kind's colour, averaged over the views."""
+    scores = []
+    for v in views:
+        outlines = [silhouette(f, kind.footprint, v.eye, plate_z, grid) for f in fits]
+        u0, v0, u1, v1 = window(outlines, grid, 30.0)
+        mask = v.masks[kind.colour][v0:v1, u0:u1]
+        drawn = np.zeros_like(mask)
+        for o in outlines:
+            pts = np.round((o - (u0, v0)) * (1 << SHIFT)).astype(np.int32)
+            cv2.fillConvexPoly(drawn, pts, 255, cv2.LINE_AA, SHIFT)
+        scores.append(
+            np.minimum(drawn, mask).sum(dtype=np.int64)
+            / max(1, np.maximum(drawn, mask).sum(dtype=np.int64))
+        )
+    return float(np.mean(scores))
+
+
+def other_split(f: Fit, g: Fit, kind: BlockKind) -> tuple[Fit, Fit] | None:
+    """The other way to cut the square that two bricks side by side make, or None when they don't make one."""
+    if abs(fold_angle(f.angle - g.angle, 180.0)) > 10.0 or abs(f.top - g.top) > 1.0:
+        return None
+    a = math.radians(f.angle)
+    along = (math.cos(a), math.sin(a))
+    dx, dy = g.x - f.x, g.y - f.y
+    if (
+        abs(dx * along[0] + dy * along[1]) > 15.0
+        or abs(math.hypot(dx, dy) - kind.footprint[1]) > 12.0
+    ):
+        return None
+    mx, my, half = (f.x + g.x) / 2, (f.y + g.y) / 2, kind.footprint[1] / 2
+    turned = fold_angle(f.angle + 90.0, 180.0)
+    return tuple(
+        replace(f, x=mx + s * half * along[0], y=my + s * half * along[1], angle=turned)
+        for s in (-1, 1)
+    )
+
+
+def split_squares(
+    fits: list[Fit], views: list[View], kind: BlockKind, plate_z: float, grid: Grid
+) -> list[Fit]:
+    """Fits with each square of two bricks cut the way the colour shows best, or left out, with a warning, when both cuts fit as well."""
+    out = list(fits)
+    for i, f in enumerate(fits):
+        for g in fits[i + 1 :]:
+            alt = other_split(f, g, kind)
+            if alt is None or f not in out or g not in out:
+                continue
+            now, then = (
+                cover([f, g], views, kind, plate_z, grid),
+                cover(list(alt), views, kind, plate_z, grid),
+            )
+            out.remove(f)
+            out.remove(g)
+            if abs(now - then) < SPLIT_MARGIN:
+                print(
+                    f"look: two {kind.colour} bricks side by side near ({(f.x + g.x) / 2:.0f}, {(f.y + g.y) / 2:.0f})"
+                    " can be split either way, so neither is reported.",
+                    file=sys.stderr,
+                )
+            else:
+                out += [f, g] if now > then else list(alt)
+    return out
+
+
+def find_bricks(
+    views: list[View], kinds: list[BlockKind], cal: Calibration, grid: Grid
+) -> list[tuple[BlockKind, Fit]]:
+    """Every brick in the views, with the lower bricks of a tower left out."""
+    found = [(k, f) for k in kinds for f in find_kind(views, k, cal, grid)]
+    return [
+        (k, f)
+        for k, f in found
+        if not any(
+            g.top > f.top + 1.0 and math.dist((g.x, g.y), (f.x, f.y)) < UNDER_MM
+            for _, g in found
+        )
+    ]
+
+
+def make_vision(
+    cal: Calibration, cameras: list[CameraSetup], kinds: dict[str, BlockKind]
+) -> Vision:
+    """The look function; it raises ValueError for a frame that is missing or doesn't show the sheet."""
+    missing = sorted({k.colour for k in kinds.values()} - set(BANDS))
+    if missing:
+        raise ValueError(f"no colour band for {', '.join(missing)}")
+    grid = plate_grid(cal)
+    by_colour = {k.colour: k for k in kinds.values()}
+    bands = {c: BANDS[c] for c in by_colour}
+
+    def look(frames: list[np.ndarray | None]) -> list[Block]:
+        views = []
+        for f, c in zip(frames, cameras, strict=True):
+            v = None if f is None else view(f, c, cal, grid, bands)
+            if v is None:
+                raise ValueError(f"{c.name} gave no picture of the sheet")
+            views.append(v)
+        return [
+            Block(
+                k.colour,
+                kind_of(k.name),
+                round(f.x, 2),
+                round(f.y, 2),
+                round(f.angle, 2),
+                round(f.top, 2),
+            )
+            for k, f in find_bricks(views, list(by_colour.values()), cal, grid)
+        ]
 
     return look

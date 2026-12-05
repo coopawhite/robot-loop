@@ -1,43 +1,67 @@
 ---
 name: arm-manual-test
-description: Use when Alastair wants to run attended or manual tests on the real FANUC arm, a baseline, air picks, or to try a new policy version one attempt at a time.
+description: Use when Alastair wants to run attended or manual tests on the real FANUC arm, a stack or unstack run, a baseline, air picks, or to try a new policy version one step at a time.
 ---
 
 # Run an attended test on the real arm
 
-In an attended run, the arm waits for Alastair's `yes` before every attempt, and he confirms or corrects the judged outcome after it. Use this to check a new policy, new code or a new calibration before any unattended run.
+In an attended run, the arm waits for Alastair's `yes` before every step, and he confirms or corrects the judged outcome after it. Use this to check a new policy, new code or a new calibration before any unattended run.
 
-**You start the arm only when Alastair asks you to in this session**, with the controller in T1 and Alastair at the pendant holding the deadman and the e-stop in reach; then you may run the command below and read the controller yourself. Otherwise prepare everything and give him the exact command to paste into his own terminal.
+**You start the arm only when Alastair asks you to in this session**, with the controller in T1 and Alastair at the pendant holding the deadman and the e-stop in reach. Then you may run the commands below and read the controller yourself. Otherwise, prepare everything and give him the exact command to paste into his own terminal.
+
+Every command here is one line, runs from `~/robot-loop` in PowerShell, and works the same in a Unix shell.
 
 ## Before the run
 
 1. Run the `arm-update` skill, so the code is current and its tests pass.
 2. Ask Alastair to confirm each of these, and wait for a yes to all:
    - The e-stop is in reach and released.
-   - TOUCH is running on the controller, and the laptop's cable is in the controller (laptop 192.168.1.20, controller 192.168.1.10).
-   - Both webcams are on their poles and see the whole marker sheet.
-   - The table is clear apart from the block or blocks to pick.
-3. Check `calibration/robot.json` exists. If not, stop and do calibration first (steps 1 to 4 of `docs/workstreams/arm.md`).
-4. Pick the policy file. Use the file the learning owner named in the team chat. For a baseline, use `policies/v0.json`. Say which one you chose and why.
-5. Check the cameras without touching the arm: run `uv run python -m robot_loop.cmd.look --cameras 0,1`. It must list each block on the table with a sensible position. If it sees none, check the cameras and the calibration before going on.
+   - TOUCH2 is running on the controller, and the laptop's cable is in the controller (laptop 192.168.1.20, controller 192.168.1.10).
+   - Both webcams are on their poles and see the whole marker sheet. Camera A is device 1 and camera B is device 2.
+   - Nothing is on the sheet but the bricks for this run.
+3. Open `calibration/robot.json` and check it has a `stack` spot, four `targets` (the free spots) and a `park` pose. Tell Alastair where each one is in robot WORLD x and y. If any is missing, stop and follow `docs/workstreams/arm.md`.
+4. Pick the policy file. Use the file the learning owner named on the stack issue. For a baseline, use `policies/v0.json`. Say which one you chose and why.
+5. Check the cameras without touching the arm. Run `uv run python -m robot_loop.cmd.look --cameras 1,2`. It must list each brick on the sheet by kind, `khaki_tall_2x4` or `yellow_2x4`, with a sensible position. If it lists none, or lists other kinds, stop: the perception code on this laptop can't see the stack bricks yet.
+6. Write down the start time in UTC with `uv run python -c "import datetime; print(datetime.datetime.now(datetime.UTC).isoformat(timespec='minutes'))"`. The report after the run needs it.
 
-## The run
+## A stack run
 
-Give Alastair this command, with the policy file filled in:
+A stack run builds the tower at the stack spot from bricks standing on the free spots: the two khaki tall bricks first, then the two yellow bricks.
 
-```bash
-cd ~/robot-loop
-uv run --env-file .env python -m robot_loop.cmd.run_robot --policy policies/vN.json --suite test \
-  --address 192.168.1.10 --calibration calibration/robot.json --cameras 0,1
-```
+1. Ask Alastair to stand each of the four bricks upright on its own free spot, with the stack spot empty. Run `look` again and check that it sees all four.
+2. Give him this command, with the policy file filled in:
 
-Tell him what he will see. For each attempt, it prints the block it found, the correction and the seven moves. He types `yes` to move, `s` to skip, or `q` to stop. After the moves it prints the judged outcome. He presses Enter to accept it, or types the true outcome, then optionally a cause and a note, such as `dropped drop_in_carry fell off near the target`. The outcomes are `placed`, `not_lifted`, `dropped`, `not_seated` and `move_failed`. The causes are listed in `docs/specs/episode-log.md`.
+   `uv run --env-file .env python -m robot_loop.cmd.run_robot --policy policies/vN.json --suite test --task stack --address 192.168.1.10 --calibration calibration/robot.json --cameras 1,2`
 
-The `test` suite is 10 attempts with no exploration. For air picks, add `--n 1` and ask him to watch that the cup stops over the block's centre.
+3. Tell him what he will see. For each step it prints the brick it found, where it goes, the correction and the moves:
+   - It rises to carry height and drops to hover.
+   - It grips, rises, carries, and lets go.
+   - On a brick, it lets go 7.8 mm above the studs and then pushes the brick home.
+   - It rises, then moves the empty cup to the park pose clear of both cameras before they look.
+
+   He types `yes` to move, or anything else to stop. After the moves it prints the judged outcome. He presses Enter to accept it, or types the true outcome, then optionally a cause and a note, such as `not_seated place_offset one end on the studs`. The outcomes are `placed`, `not_lifted`, `dropped`, `not_seated` and `move_failed`. The causes are listed in `docs/specs/episode-log.md`.
+4. The run ends when the tower stands, prints `Stack run finished`, and says how many steps were placed.
+5. The run stops early with `Stack run stopped:` and a reason when the tower or the next brick isn't where the step needs it, when three steps in a row fail, or when he answers anything but `yes`. Then ask him to take any part tower down by hand and stand the bricks on the free spots again. Start the run again from step 1.
+
+## An unstack run
+
+An unstack run takes a full tower down, one brick at a time, onto the free spots. Run one after a stack run that finished, with the tower still standing and the free spots clear:
+
+`uv run --env-file .env python -m robot_loop.cmd.run_robot --policy policies/vN.json --suite test --task unstack --address 192.168.1.10 --calibration calibration/robot.json --cameras 1,2`
+
+It asks and judges the same way as a stack run.
+
+## A single-brick place run
+
+For a baseline or an air pick, leave out `--task`. Each attempt then moves one brick to a free spot:
+
+`uv run --env-file .env python -m robot_loop.cmd.run_robot --policy policies/vN.json --suite test --address 192.168.1.10 --calibration calibration/robot.json --cameras 1,2`
+
+The `test` suite is 10 attempts with no exploration. For an air pick, add `--n 1` and ask him to watch that the cup stops over the brick's centre.
 
 ## After the run
 
-1. Ask him to paste the last lines it printed, including how many attempts were placed.
-2. If it printed "upload failed", the laptop had no internet. Once the phone tether is back, run `uv run --env-file .env python -m robot_loop.cmd.upload_bundles runs/robot/telemetry`.
-3. About two minutes later, run `uv run --env-file .env python -m robot_loop.cmd.report --since HH:MM-start-time-in-ISO` and read him the robot rows.
-4. Write a short message for the team chat: the policy file, attempts, how many were placed, and anything the arm did that the code didn't expect.
+1. Ask him to paste the last lines it printed.
+2. If it printed `upload failed`, the laptop had no internet. Once the phone tether is back, run `uv run --env-file .env python -m robot_loop.cmd.upload_bundles runs/robot/telemetry`.
+3. Run `uv run --env-file .env python -m robot_loop.cmd.report --from r2 --since START`, with the start time in place of START, and read him the `robot` rows. The second table gives the stack runs, the stack rate and the steps placed at each level.
+4. Comment on the stack issue: the policy file, the steps, how many were placed, the stack rate, and anything the arm did that the code didn't expect.

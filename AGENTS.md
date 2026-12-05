@@ -77,11 +77,13 @@ It prints the stack rate for each policy version as it learns. Add `--publish r2
 
 ### The sim on Antioch
 
-Anyone may run it. Everyone uses their own Antioch login and their own session, in the team's one project in `antioch.yaml`, and releases the session when the run ends.
+Anyone may run it. Everyone uses their own Antioch login and one session of their own for the sitting, in the team's one project in `antioch.yaml`, and releases it when their runs end. A new session's first run spends about five minutes compiling shaders, and later runs on it skip that.
 
 ```bash
-uv run antioch scenario run lrmate_cell_check --no-stream
-uv run antioch scenario run lrmate_batch --set task=stack --no-stream --timeout 1h
+uv run antioch session new --idle-timeout 45m
+uv run antioch scenario run lrmate_cell_check --no-stream --session SESSION_ID
+uv run antioch scenario run lrmate_batch --set task=stack --no-stream --timeout 1h --session SESSION_ID
+uv run antioch session release SESSION_ID
 uv run --env-file .env python -m robot_loop.cmd.sync_sim RUN_ID
 ```
 
@@ -90,17 +92,17 @@ uv run --env-file .env python -m robot_loop.cmd.sync_sim RUN_ID
 The network policy trains and is evaluated in the sim too. `rl_train` saves `v1.pt` and `v1.json` as the run's artifacts, and `rl_stack_eval` compares version 0 with that policy on the full arm. `sim/AGENTS.md` gives their parameters and how to fetch the files.
 
 ```bash
-uv run antioch scenario run rl_train --set episodes=3000 --set seed=1 --no-stream
-uv run antioch scenario run rl_stack_eval --set cycles=10 --set policy=policies/v1.json --no-stream
+uv run antioch scenario run rl_train --set episodes=3000 --set seed=1 --no-stream --session SESSION_ID
+uv run antioch scenario run rl_stack_eval --set cycles=10 --set policy=policies/v1.json --no-stream --session SESSION_ID
 ```
 
 ### Training
 
-Anyone may run it. It reads attempts from the tables, so the batches must have synced and landed first.
+Anyone may run it. It reads the attempts' bundles from R2, so the batches must have synced first. `robot.episodes` carries the stack columns only once #17's stream rebuild has run, so stack training reads `--from r2`.
 
 ```bash
-uv run --env-file .env python -m robot_loop.cmd.train
-uv run --env-file .env python -m robot_loop.cmd.report
+uv run --env-file .env python -m robot_loop.cmd.train --from r2
+uv run --env-file .env python -m robot_loop.cmd.report --from r2
 ```
 
 `train` writes the next `policies/vN.json`, weighting real attempts above simulated ones. `report` prints success per source and policy version, then a table of the stack rate and placed steps per level for each version. A version is better when its stack rate beats the one before it from the same source. Commit the new policy file in a pull request. `sim/AGENTS.md` shows how to train from one sim batch's bundles with `--from local`, and how to evaluate the result.
@@ -110,15 +112,14 @@ uv run --env-file .env python -m robot_loop.cmd.report
 Only Alastair's Claude, at the arm laptop, runs these, and only when Alastair asks in that session, with the controller in T1 and Alastair at the pendant holding the deadman and the e-stop in reach. The `arm-update`, `arm-manual-test` and `arm-loop-test` skills in `.agents/skills/` are the steps.
 
 ```bash
-uv run python -m robot_loop.cmd.look --cameras 0,1
+uv run python -m robot_loop.cmd.look --cameras 1,2
 uv run python -m robot_loop.cmd.camera_pose --camera cam_a
-uv run --env-file .env python -m robot_loop.cmd.run_robot --policy policies/vN.json --suite test --task stack \
-  --address 192.168.1.10 --calibration calibration/robot.json --cameras 0,1
+uv run --env-file .env python -m robot_loop.cmd.run_robot --policy policies/vN.json --suite test --task stack --address 192.168.1.10 --calibration calibration/robot.json --cameras 1,2
 ```
 
 `look` prints the blocks the webcams see and never talks to the controller. `camera_pose` refits a camera to the A3 sheet's markers whenever a camera has moved. The `run_robot` command above is the attended run: it shows each attempt's moves and waits for `yes`, then shows the judged outcome. After an attended run goes well, Alastair starts the same command with `--auto` himself, and the arm then resets itself between attempts. An unattended stack run cycles a stack run and an unstack run, and `--n` sets the number of cycles.
 
-Between steps the arm moves to the park pose in `calibration/robot.json`, where it is clear of every camera, so the judge sees the whole table. `touch runs/robot/STOP` ends an unattended run after the current attempt or cycle, and the file must be deleted before the next run. Attempts land in `runs/robot/` and are published to R2, or kept in `runs/robot/telemetry/` for `upload_bundles` when the upload fails.
+Between steps the arm moves to the park pose in `calibration/robot.json`, where it is clear of every camera, so the judge sees the whole table. `uv run python -c "open('runs/robot/STOP', 'w').close()"` ends an unattended run after the current attempt or cycle, and the file must be deleted before the next run. Every command here is one line, so it runs in PowerShell on the arm laptop. Attempts land in `runs/robot/` and are published to R2, or kept in `runs/robot/telemetry/` for `upload_bundles` when the upload fails.
 
 ### Publishing and the tables
 
