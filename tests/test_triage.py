@@ -1,12 +1,15 @@
 import json
+import subprocess
+from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
 
-from robot_loop.adapters import openai_llm
+from robot_loop.adapters import antioch, github, openai_llm
+from robot_loop.cmd import triage as triage_cmd
 from robot_loop.domain import triage
 from robot_loop.domain.model import Block, Correction, Episode, Target
-from robot_loop.domain.policy import Policy
+from robot_loop.domain.policy import Policy, from_json, to_json
 
 KINDS = ("khaki_tall_2x4", "yellow_2x4")
 HEIGHTS = {"khaki_tall_2x4": 76.8, "yellow_2x4": 38.4}
@@ -38,10 +41,17 @@ def test_clusters_count_each_attempt_once_and_group_failures_by_outcome():
 
 
 @pytest.mark.parametrize(
-    ("k", "n", "lo", "hi"), [(0, 10, 0.0, 0.2775), (5, 10, 0.2366, 0.7634), (10, 10, 0.7225, 1.0), (0, 0, 0.0, 1.0)]
+    ("k", "n", "lo", "hi", "text"),
+    [
+        (0, 10, 0.0, 0.2775, "0/10 (0%–28%)"),
+        (5, 10, 0.2366, 0.7634, "5/10 (24%–76%)"),
+        (10, 10, 0.7225, 1.0, "10/10 (72%–100%)"),
+        (0, 0, 0.0, 1.0, "0/0 (0%–100%)"),
+    ],
 )
-def test_wilson_interval(k, n, lo, hi):
+def test_wilson_interval(k, n, lo, hi, text):
     assert triage.wilson(k, n) == pytest.approx((lo, hi), abs=1e-4)
+    assert triage.rate(k, n) == text
 
 
 def test_newcombe_interval_excludes_zero_only_for_a_clear_gain():
@@ -122,3 +132,91 @@ def test_ask_sends_strict_json_schema_and_returns_the_text():
     llm = SimpleNamespace(responses=SimpleNamespace(create=lambda **kw: calls.append(kw) or SimpleNamespace(output_text="{}")))
     assert openai_llm.ask(llm, "gpt-6.2-sol", "inst", "data", triage.SCHEMA) == "{}"
     assert calls[0]["text"]["format"]["strict"] is True
+
+
+@pytest.mark.parametrize(("pinned", "taken", "free"), [(10, {8, 9}, 10), (10, {9, 10}, 11), (10, {9, 10, 11}, 12), (0, set(), 0)])
+def test_free_version_keeps_the_pinned_number_until_main_takes_it(pinned, taken, free):
+    assert triage.free_version(pinned, taken) == free
+
+
+@pytest.fixture
+def triage_run(tmp_path, monkeypatch):
+    """Runs triage on a logged proposal with Antioch and GitHub mocked; returns what they were sent."""
+    monkeypatch.chdir(tmp_path)
+    Path("policies").mkdir()
+    Path("policies/v9.json").write_text(to_json(Policy(version=9)))
+    sent = {"commands": [], "prs": [], "synced": []}
+    main_has = {9}
+    results = {
+        "base": {"stack_runs": 10, "stack_rate": 0.1, "placed_by_level": {"stack@0": "10/10", "stack@1": "3/10"}},
+        "change": {"stack_runs": 10, "stack_rate": 0.3,
+                   "placed_by_level": {"stack@0": "10/10", "stack@1": "10/10", "stack@2": "9/10"}},
+    }
+    monkeypatch.setattr(antioch, "run", lambda c: sent["commands"].append(c) or ("base", "change")[len(sent["commands"]) % 2 - 1])
+    monkeypatch.setattr(antioch, "results", results.get)
+    monkeypatch.setattr(github, "main_versions", lambda folder: set(main_has))
+    monkeypatch.setattr(github, "draft_pr", lambda *args: sent["prs"].append(args) or "https://pr")
+    monkeypatch.setattr(triage_cmd, "sync_all", lambda ids: sent["synced"].extend(ids) or [])
+    log = {"model": "gpt", "since": "2026-12-05", "base_policy": "policies/v9.json",
+           "proposal": triage.validate(proposal(fix(corrections=[CORRECTION])), KINDS)}
+    Path("runs/triage").mkdir(parents=True)
+    Path("runs/triage/T.json").write_text(json.dumps(log))
+
+    def run(*args):
+        monkeypatch.setattr("sys.argv", ["triage", "--proposal", "runs/triage/T.json", *args])
+        assert triage_cmd.main() == 0
+        return sent
+
+    run.main_has = main_has
+    return run
+
+
+@pytest.mark.parametrize(("seed", "synced"), [("7", ["base", "change"]), ("12", [])])
+def test_triage_publishes_both_arms_unless_they_ran_on_a_regression_seed(triage_run, seed, synced):
+    assert triage_run("--antioch-session", "ses", "--seed", seed)["synced"] == synced
+
+
+def test_triage_sends_the_candidate_itself_not_its_unsynced_path(triage_run):
+    sent = triage_run("--antioch-session", "ses")
+    rows = [json.loads(c[c.index("--rows") + 1]) for c in sent["commands"]]
+    assert all("--set" not in c for c in sent["commands"])
+    assert rows[0] == {"task": "stack", "attempts": 10, "seed": 7, "explore_mm": 0, "policy": "policies/v9.json"}
+    candidate = from_json(rows[1]["policy"])
+    assert candidate.version == 10 and candidate.place("yellow_2x4", 1) == Correction(-2.0, -3.0, 0.0, 2.0)
+
+
+def test_triage_pins_the_version_at_the_proposal_and_takes_the_next_free_one_at_the_pr(triage_run):
+    triage_run()
+    assert json.loads(Path("runs/triage/T.json").read_text())["version"] == 10
+    Path("policies/v10.json").write_text(to_json(Policy(version=10)))
+    triage_run.main_has.update({10, 11})
+    _branch, files, _message, title, body, _label = triage_run("--antioch-session", "ses")["prs"][0]
+    assert from_json(files["policies/v12.json"]).version == 12
+    assert title == "feat(learn): policy v12 from triage"
+    assert "pinned v10, which main has taken since" in body
+    assert json.loads(Path("runs/triage/T.json").read_text())["version"] == 10
+
+
+def test_triage_publishes_the_pinned_version_while_main_leaves_it_free(triage_run):
+    triage_run()
+    Path("policies/v10.json").write_text(to_json(Policy(version=10)))
+    _branch, files, _message, _title, body, _label = triage_run("--antioch-session", "ses")["prs"][0]
+    assert from_json(files["policies/v10.json"]).version == 10
+    assert "pinned" not in body
+
+
+def test_draft_pr_refuses_to_replace_a_policy_on_main(tmp_path, monkeypatch):
+    def git(*args, cwd=tmp_path / "work"):
+        subprocess.run(["git", *args], cwd=cwd, check=True, capture_output=True)
+
+    git("init", "-q", "--bare", "-b", "main", str(tmp_path / "origin.git"), cwd=tmp_path)
+    git("clone", "-q", str(tmp_path / "origin.git"), "work", cwd=tmp_path)
+    (tmp_path / "work/policies").mkdir()
+    (tmp_path / "work/policies/v10.json").write_text("{}")
+    git("add", ".")
+    git("-c", "user.name=t", "-c", "user.email=t@t", "commit", "-q", "-m", "v10")
+    git("push", "-q", "origin", "HEAD:main")
+    monkeypatch.chdir(tmp_path / "work")
+    assert github.main_versions("policies") == {10}
+    with pytest.raises(FileExistsError, match="policies/v10.json"):
+        github.draft_pr("triage/x", {"policies/v10.json": "{}"}, "m", "t", "b", "l")

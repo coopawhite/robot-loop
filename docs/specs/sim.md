@@ -23,6 +23,16 @@ Builds the measured cell from `vendor/lr_mate_starter/event_2026-12-05/`: the UR
 - Both of the tower's joints seat on the studs: each brick's bottom ends within 1 mm of the top of the one below.
 - Both cameras' pictures are saved, to compare by eye with `cell/validation/overlay_A.jpg` and `overlay_B.jpg`.
 
+## 1c. `lrmate_look_check`
+
+Draws the A3 marker sheet on the stage at `calibration/robot.json`'s sheet, from the markers' layout in `vision.py`, and gives the bricks colours that render as the real bricks read on camera. With `see()`, `SimBody.look` runs the real `make_vision` on both cameras' rendered frames, read through the camera files, and `vary` moves the cameras but keeps the light, as the real cameras' colour lock does.
+
+- With the arm at the park pose, it lays random tables and towers on the free spots and the stack spot, moves both cameras up to 10 mm and 1 degree off their files, and looks.
+- Both cameras see the sheet in every scene.
+- Vision finds every visible brick and reports nothing else.
+- Every brick is seen within 5 mm of its true x and y.
+- It saves the first scene's pictures and `vision_noise.json`, each kind's measured bias, scatter and miss rate, which `run_fake --vision-noise` reads.
+
 ## 2. `lrmate_touch_moves`
 
 Adds the TOUCH contract: a simulated `move(x, y, height, cup, angle)` that solves inverse kinematics with the tool pointing straight down and moves in a straight line.
@@ -44,13 +54,18 @@ Until the suction test in #21 is recorded, these are defaults, not measurements:
 
 ## 4. `lrmate_batch`
 
-Runs a batch through the simulated body and uploads every step's bundle and the episode rows as the run's artifact. The body hides a camera error from the cameras: a random direction, with a size between the smallest and largest marker-to-cup bias in `cell/noise_model.json` (7.7 to 12.2 mm), plus that file's per-camera noise on each look. With `camera=real` it hides the real arm's camera error instead: drawn once per batch from `real_arm.camera_bias_mm` and `camera_bias_sigma_mm` in the same file, with `look_noise_sigma_mm` on each look in x and y. Such a batch's id starts `sim-real-`, and its results name the camera.
+Runs a batch through the simulated body and uploads every step's bundle and the episode rows as the run's artifact. The body hides a camera error from the cameras: a random direction, with a size between the smallest and largest marker-to-cup bias in `cell/noise_model.json` (7.7 to 12.2 mm), plus that file's per-camera noise on each look. With `camera=real` it hides the real arm's camera error instead: drawn once per batch from `real_arm.camera_bias_mm` and `camera_bias_sigma_mm` in the same file, with `look_noise_sigma_mm` on each look in x and y. Such a batch's id starts `sim-real-`, and its results name the camera. A batch on a regression-bank seed (`REGRESSION_SEEDS` in `robot_loop/domain/suite.py`) has `regression-` before that id, which keeps its attempts out of training and triage.
 
 - With `task=place`, it runs N single-brick attempts, each with a random brick, pose, lighting and camera offset, all kept on the sheet.
-- With `task=stack`, it runs N cycles of a stack run followed by an unstack run through `run_cycles`, from the bricks standing on the free spots in `calibration/robot.json`, around its stack spot. It scatters the bricks and varies the lighting and camera offset at the start and whenever a run stops early. It reports the stack rate and the steps placed at each level.
+- With `task=stack`, it runs N cycles of a stack run followed by an unstack run through `run_cycles`, from the bricks standing on the free spots in `calibration/robot.json`, around its stack spot. It lays the bricks out and varies the lighting and camera offset at the start and whenever a run stops early. It reports the stack rate and the steps placed at each level.
+- `layout` sets where a stack run's bricks start, drawn from the seed so a seed always gives the same layouts. `jittered`, the default, moves each up to 20 mm and 30 degrees from its free spot. `fixed` stands them on the free spots, as every run before layouts did, and `anywhere` puts them anywhere on the sheet. With `jittered` or `anywhere`, every corner of each brick's footprint (128 by 64 mm for a 2x4, turned to its angle) lies inside both the sheet and the limit box, no footprint comes within 10 mm of another or of a tower on the stack spot, every centre is at least 80 mm from the others, and every cycle starts from a new layout.
 - `look` reports every brick on the table that no other brick hides. Each step records the true pose of every brick.
+- With `see=true`, `look` is the real vision on the rendered frames, as in `lrmate_look_check`, and every step ends at the park pose so the arm hides no brick.
 - The cup drives a gripped brick as a kinematic body. The held brick never goes below the stud tops of a brick under it. On release, a brick whose centre is within 4.75 mm of the brick below, the CAD stud capture, is seated and centred on that brick. One further across that brick is released 0.5 mm above the studs, so it stays `not_seated`.
 - Every step is published as a row, and every row passes the episode-log checks.
+- It runs physics with Fabric on and PhysX on 0 CPU threads, which ran 0.95 s/step against 1.54 s/step with identical outcomes and poses on PR #131's A/B. `fabric=false` and `threads=-1` keep Isaac's own, and `device` picks cpu or cuda. It reports the physics device, whether Fabric is on and the thread count.
+- It keeps each step's pictures in memory as 640 px thumbnails and writes no 1080p files.
+- `policy` is a policy file's path, or a table policy's JSON itself, which `--rows` passes whole, so a candidate that isn't synced still runs.
 
 ## 4a. `lrmate_improve`
 

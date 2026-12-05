@@ -6,7 +6,8 @@ One module or folder per outside thing. Each adapter provides a port from `robot
 |---|---|---|
 | `robot/` | The real arm through `robot_client.py` (`body.py`), the webcams and camera files (`cameras.py`), the calibration file (`calibration.py`) and block vision (`vision.py`) | `Body` |
 | `block_file.py` | `blocks.json`, the block facts beside the CAD models, in `vendor/lr_mate_starter/cell_model/blocks/` | none; bodies and vision call it |
-| `isaac/` | The simulated arm in Isaac Sim on Antioch: `body.py` is the `Body`, `cell.py` builds the stage, `kinematics.py` solves the arm, `fast.py` runs one-step stack episodes for `rl_train` and `touch.py` holds the TOUCH program's limits and cup rule | `Scene` |
+| `isaac/` | The simulated arm in Isaac Sim on Antioch: `body.py` is the `Body`, and with `see()` its `look` runs the real vision on the rendered frames, `cell.py` builds the stage and draws the marker sheet, `kinematics.py` solves the arm, `fast.py` runs one-step stack episodes for `rl_train` and `touch.py` holds the TOUCH program's limits and cup rule | `Scene` |
+| `mujoco/` | The same measured cell in MuJoCo on a laptop: `cell.py` loads the URDF, the four CAD bricks and the two measured cameras, `body.py` is the `Body` for TOUCH moves, the cup rule and `look` with the real arm's camera. A brick within the stud capture seats on the brick below. It uses `isaac/kinematics.py` and `isaac/touch.py` for the arm and the cup rule | `Body` |
 | `fake/` | Alastair's pretend controller for moves (`body.py`), a pretend table of blocks and suction (`world.py`), which can carry a held brick turning with the wrist and a cup off the body's calibrated offset, and pretend webcams (`camera.py`) that draw the marker sheet and bricks from the camera files, for laptop runs and tests | `Scene` |
 | `r2.py` | The `robot-loop` bucket in R2 | `TelemetrySink`, and a store for `bundles.py` |
 | `alloy.py` | Alloy Storage, one indexed recording per run or kit session with a `metadata.json` of mission filters. Calls time out after 10 s with at most two attempts and repair interrupted uploads | none |
@@ -41,6 +42,12 @@ One module or folder per outside thing. Each adapter provides a port from `robot
 
 - Positions come back within about 1 mm with the cameras where their files say, and still within a few millimetres with them moved 15 mm, because the sheet markers place the plate in every picture. Only the height correction uses a camera's pose.
 - Khaki is the weak colour. With sensor noise of 6 grey levels, vision misses every khaki brick in the drawn pictures, while yellow holds; 5% less light with noise of 3 still finds them all.
+
+## Seeing in the sim
+
+`SimCell` draws the marker sheet from `vision.sheet_picture`, at `calibration/robot.json`'s sheet, so the files `antioch.yaml` syncs are enough. Its brick colours in `COLOURS` are linear and set so the render reads like the real bricks on camera, inside `vision.BANDS`. After `SimBody.see()`, `look` renders both cameras and runs `make_vision` through the camera files, and `vary` keeps the light fixed. `lrmate_look_check` measured 1.4 mm rms for yellow and 2.0 mm for khaki, with every brick found, against 0.3 mm in `fake/camera.py`'s drawn pictures.
+
+A `World` with `vision_noise`, read from `calibration/vision_noise.json`, strays each block by its kind's measured bias and scatter and misses it at its rate, in place of `noise_mm`.
 
 ## Rules
 

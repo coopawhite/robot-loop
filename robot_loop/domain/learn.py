@@ -9,17 +9,18 @@ from statistics import fmean
 
 from robot_loop.domain.judge import SEATED_MM
 from robot_loop.domain.model import Correction, Episode
+from robot_loop.domain.moves import SEAT_THROUGH_MM
 from robot_loop.domain.policy import PLACE, SHARED, Policy, Slope
 
 MIN_SUCCESSES = 3
 MIN_FIT = 10
 DEFAULT_WEIGHTS = {"robot": 1.0, "sim": 0.2, "fake": 0.2}
 UNKNOWN_SOURCE_WEIGHT = 0.2
-LANDED_MM = 15.0
-LANDED_OUTCOMES = ("placed", "not_seated")
+LANDED_MM = 25.0
+LANDED_OUTCOMES = ("placed", "not_seated", "dropped")
 NOT_SEATED_SHARE = 0.2
 PRESS_STEP_MM = 1.0
-MAX_PRESS_MM = 2.0
+MAX_PRESS_MM = SEAT_THROUGH_MM  # one stud plus 1 mm; a 2 mm cap left every stud-high landing unseated
 ALIGNED_MM = 3.0  # a brick this close to its target meets the studs below it
 
 
@@ -28,25 +29,72 @@ def weighted_mean(pairs: list[tuple[float, float]]) -> float:
 
 
 def picked_truth(ep: Episode) -> dict | None:
-    """The picked block's true pose: a flat pose, or the only block of its kind in a scene keyed by name; else None."""
+    """The picked block's true pose: a flat pose, or the nearest brick of its kind; else None."""
     truth = ep.truth or {}
     if "x" in truth:
         return truth
-    same = [b for b in truth.values() if isinstance(b, dict) and b.get("kind") == ep.block.kind]
-    return same[0] if len(same) == 1 else None
+    same = [
+        b
+        for b in truth.values()
+        if isinstance(b, dict) and b.get("kind") == ep.block.kind
+    ]
+    if len(same) == 1:
+        return same[0]
+    if not same:
+        return None
+    # Two bricks share a kind. The one beside the seen pose is the one the cup went for.
+    return min(
+        same, key=lambda b: math.dist((b["x"], b["y"]), (ep.block.x, ep.block.y))
+    )
+
+
+def _seen_here(ep: Episode, brick: dict) -> bool:
+    """True when `brick` is this attempt's block within 25 mm of the target, and it is the one that moved.
+
+    A place or stack step picks a brick off the plate, so ``block.top`` is its body height and a brick more
+    than 5 mm below seated is the one underneath. An unstack step's ``block.top`` is the tower, and the brick
+    is set down on the plate, so it has to be lower than the tower it left."""
+    t = ep.target
+    if brick["kind"] != ep.block.kind or math.dist((brick["x"], brick["y"]), (t.x, t.y)) > LANDED_MM:
+        return False
+    if ep.task == "unstack":
+        return brick["top"] <= ep.block.top - SEATED_MM
+    return brick["top"] >= t.surface + ep.block.top - SEATED_MM
+
+
+def landing_offset(ep: Episode) -> tuple[float, float] | None:
+    """Where the cameras saw this brick relative to its target, when it is the one that moved. None otherwise."""
+    t = ep.target
+    near = [(b["x"] - t.x, b["y"] - t.y) for b in ep.seen if _seen_here(ep, b)]
+    return min(near, key=lambda e: math.hypot(*e)) if near else None
+
+
+def saw_landing(ep: Episode) -> bool:
+    """True when the attempt has no after-view, or the cameras saw this brick on its target."""
+    return not ep.seen or landing_offset(ep) is not None
+
+
+def angle_counts(ep: Episode) -> bool:
+    """A placed attempt's wrist angle counts when a true pose, or the cameras, back the mark."""
+    return bool(ep.reward) and (picked_truth(ep) is not None or saw_landing(ep))
 
 
 def label(ep: Episode) -> tuple[float, float] | None:
-    """The pick correction this attempt shows was right: true minus seen, else the correction of a placed attempt, else None."""
+    """The pick correction this attempt shows was right: true minus seen, else the correction of a placed attempt, else None.
+
+    A placed attempt with no true pose teaches nothing when the cameras saw the table and the brick is not on the target.
+    """
     truth = picked_truth(ep)
     if truth is not None:
         return truth["x"] - ep.block.x, truth["y"] - ep.block.y
-    if ep.reward:
+    if ep.reward and saw_landing(ep):
         return ep.correction.dx, ep.correction.dy
     return None
 
 
-def fit(samples: list[tuple[float, float, float, float, float]]) -> tuple[float, float, Slope | None]:
+def fit(
+    samples: list[tuple[float, float, float, float, float]],
+) -> tuple[float, float, Slope | None]:
     """Fits dx and dy to (x, y, dx, dy, weight) samples: their means, and a slope about the mean place when there are enough samples spread in x and y."""
     total = sum(s[4] for s in samples)
     mx, my, mdx, mdy = (sum(s[i] * s[4] for s in samples) / total for i in range(4))
@@ -67,14 +115,16 @@ def fit(samples: list[tuple[float, float, float, float, float]]) -> tuple[float,
     return mdx, mdy, Slope((mx, my), solve(2, mdx), solve(3, mdy))
 
 
-def train_picks(episodes, old: Policy, weight) -> tuple[dict[str, Correction], dict[str, Slope | None]]:
+def train_picks(
+    episodes, old: Policy, weight
+) -> tuple[dict[str, Correction], dict[str, Slope | None]]:
     """Per kind with enough labels, the fitted pick correction and its slope, None when there are too few to fit one."""
     samples, angles = defaultdict(list), defaultdict(list)
     for ep in episodes:
         d = label(ep)
         if d is not None:
             samples[ep.block.kind].append((ep.block.x, ep.block.y, *d, weight(ep)))
-        if ep.reward:
+        if angle_counts(ep):
             angles[ep.block.kind].append((ep.correction.angle, weight(ep)))
     corrections, slopes = {}, {}
     for kind, s in samples.items():
@@ -82,27 +132,24 @@ def train_picks(episodes, old: Policy, weight) -> tuple[dict[str, Correction], d
             continue
         dx, dy, slopes[kind] = fit(s)
         a = angles[kind]
-        angle = weighted_mean(a) if len(a) >= MIN_SUCCESSES else old.corrections.get(kind, old.default).angle
+        angle = (
+            weighted_mean(a)
+            if len(a) >= MIN_SUCCESSES
+            else old.corrections.get(kind, old.default).angle
+        )
         corrections[kind] = Correction(dx, dy, angle)
     return corrections, slopes
 
 
 def landing_error(ep: Episode) -> tuple[float, float] | None:
-    """How far from its target the cameras saw the brick a stack step placed, or None when the step didn't place it.
+    """How far from its target the cameras saw the brick a stack step landed, or None when it did not.
 
-    A seen brick counts only when its top is no more than 5 mm below seated, so the brick underneath never does."""
+    `dropped` counts with `placed` and `not_seated`: a brick at the right height within 25 mm is a landing the
+    judge called a drop because it missed the 10 mm placed test. A brick more than 5 mm below seated is the one
+    underneath, so it never counts."""
     if ep.task != "stack" or not ep.stack_id or ep.outcome not in LANDED_OUTCOMES:
         return None
-    t = ep.target
-    seated = t.surface + ep.block.top  # a stack step picks a brick standing on the plate
-    near = [
-        (b["x"] - t.x, b["y"] - t.y)
-        for b in ep.seen
-        if b["kind"] == ep.block.kind
-        and math.dist((b["x"], b["y"]), (t.x, t.y)) <= LANDED_MM
-        and b["top"] >= seated - SEATED_MM
-    ]
-    return min(near, key=lambda e: math.hypot(*e)) if near else None
+    return landing_offset(ep)
 
 
 def train_places(episodes, old: Policy, weight) -> dict[str, Correction]:
@@ -125,7 +172,9 @@ def train_places(episodes, old: Policy, weight) -> dict[str, Correction]:
             weighted_mean([(ep.place.dx - e[0], w) for ep, e, w in steps]),
             weighted_mean([(ep.place.dy - e[1], w) for ep, e, w in steps]),
             weighted_mean([(ep.place.angle, w) for ep, _, w in steps]),
-            min(MAX_PRESS_MM, press + PRESS_STEP_MM) if high > NOT_SEATED_SHARE else press,
+            min(MAX_PRESS_MM, press + PRESS_STEP_MM)
+            if high > NOT_SEATED_SHARE
+            else press,
         )
     return out
 

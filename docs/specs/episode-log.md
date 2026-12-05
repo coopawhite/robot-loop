@@ -11,13 +11,13 @@ One attempt is one episode, and one episode is one JSON line in `runs/robot/<dat
 | `block` | object | `colour`, `kind`, `x`, `y`, `angle`, `top` as the cameras reported them |
 | `target` | object | `x`, `y`, `angle` where the block should end up |
 | `correction` | object | `dx`, `dy`, `angle` the policy applied |
-| `moves` | list | Each move sent, its answer, its `sent_at` and `done_at` times, and the `state` the arm reported after it |
+| `moves` | list | Each move sent, its answer, its `sent_at` and `done_at` times, and the `state` the arm reported after it. The real arm reports its pose only after the grip, the let-go and any move that didn't arrive, and its other moves have an empty `state` |
 | `outcome` | string | `placed`, `not_lifted`, `dropped`, `not_seated` or `move_failed` |
 | `before_image`, `after_image` | string | Paths of the pictures |
 | `truth` | object | Simulation only: the true pose of every brick on the table before the step, keyed by its name in `blocks.json`, for measuring camera error |
 | `cause` | string | Why it failed, from the cause list below. Empty for `placed` |
 | `labelled_by` | string | `judge`, `operator` or `triage-agent`: who set the first label |
-| `batch_id` | string | The batch the attempt belongs to: `robot-<time>`, `sim-<antioch run id>` or `fake-<time>-v<n>-<eval or learn>` |
+| `batch_id` | string | The batch the attempt belongs to: `robot-<time>`, `sim-<antioch run id>` (`sim-real-` for `camera=real`, and `regression-` before either on a regression-bank seed) or `fake-<time>-v<n>-<eval or learn>` |
 | `ended_at` | ISO 8601 | When the attempt finished |
 | `note` | string | Free text from the operator |
 | `seen` | list | The blocks the cameras saw after the moves, which the judge used |
@@ -75,6 +75,7 @@ Attachments are the inputs' JSON, JSONL, Markdown, text, CSV and `.LS` files und
 | `place_offset` | `not_seated` | The block landed off its target or tilted |
 | `move_rejected` | `move_failed` | A move's answer starts with `rejected`: `rejected:limits` when the laptop's limit box refused it, `rejected:R10=9` when the controller refused it, and `rejected:readback R11` when the controller ignored the write to the registers it names |
 | `out_of_reach` | `move_failed` | The robot raised MOTN-018 |
+| `handshake_lost` | `move_failed` | The arm stood at the move's pose when R[10] timed out, but nothing shows the move ran: TOUCH2 wasn't waiting at its WAIT line, or the arm was already at that pose before the move |
 | `operator_stop` | `move_failed` | Alastair stopped the attempt |
 | `unknown` | any | Nobody can tell yet |
 
@@ -85,3 +86,7 @@ The judge sets `outcome` from the cameras, and the operator can correct it befor
 - Every row written by any body parses with `robot_loop.domain.log.read` and round-trips unchanged.
 - A row with an unknown `outcome` is rejected.
 - Every published bundle has an `episode.mcap` with the topics above, and `/arm/joints` decodes with the standard ROS 2 decoder.
+
+### Local colour sorting
+
+A sorting move records `task=sort` with the ordinary single-attempt outcomes. The research runner groups four episodes by batch and records a separate cycle verdict from a fresh observation and the released fake-world state. It requests two yellow and two khaki CAD bricks. Each entire rotated footprint must lie within its designated rectangle and its top must be within 5 mm of the CAD height above the plate. A missing or unexpected brick, wrong colour zone, overhang, elevated brick or retained grip fails the cycle. The two 196 × 242 mm zones are centred at WORLD (−325, 535) and (−65, 535) mm for yellow and khaki respectively.

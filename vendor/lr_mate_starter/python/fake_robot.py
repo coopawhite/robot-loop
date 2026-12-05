@@ -124,7 +124,8 @@ class Handler(BaseHTTPRequestHandler):
         if path == "/kcl/show curpos":
             return self._send(c.curpos())
         if path == "/kcl/show tasks":
-            return self._send("TOUCH Line: 3 Status:%s" % ("PAUSED" if c.alarm else "RUNNING"))
+            return self._send("  4  Task:    ATSHELL      Line: 1060  Status:RUNNING\n"
+                              "  6  Task:    TOUCH2       Line: 3     Status:%s" % ("PAUSED" if c.alarm else "RUNNING"))
         if path == "/kcldo/reset":
             with c.lock:
                 c.alarm = ""

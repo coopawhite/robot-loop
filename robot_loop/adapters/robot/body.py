@@ -3,6 +3,7 @@
 Alastair passes the controller's address; nothing here holds one.
 """
 
+import math
 import sys
 import threading
 import time
@@ -18,6 +19,7 @@ from robot_loop.adapters.robot import cameras as camera_files
 from robot_loop.adapters.robot.calibration import Calibration
 from robot_loop.adapters.robot.vision import Vision, make_vision
 from robot_loop.domain.model import Block
+from robot_loop.domain.moves import CUP_OFF
 from robot_loop.domain.tool import flange_for
 
 sys.path.insert(
@@ -32,6 +34,8 @@ COLOUR_LOCK = {  # white balance in K and DirectShow exposure (log2 seconds), at
     "cam_a": (4218, -6),
     "cam_b": (3992, -6),
 }
+TOUCH_WAIT_LINE = 3  # TOUCH2's WAIT R[10]=1 line, where it waits for the next request
+REACHED_MM, REACHED_DEG = 1.0, 0.5
 SETTLE_S = 0.25  # the arm still shakes, and the Windows driver still serves older frames, this long after arrival
 FRESH_TIMEOUT_S = 1.5
 LATENCY_S = (
@@ -205,6 +209,8 @@ class RobotBody:
         )
         self.vision = vision or make_vision(calibration, list(self.setups), block_file.load())
         self.arrived: float | None = None
+        self.cup, self.pose_due = CUP_OFF, True
+        self.reached: tuple[float, float, float, float] | None = None  # the flange pose of the last move that arrived
         self.looked: tuple[list[np.ndarray | None] | None, float] = (None, 0.0)  # the last look's frames and when they came
         self.picture_dir = Path(picture_dir)
         self.shots: list[dict[str, Path]] = []
@@ -244,12 +250,18 @@ class RobotBody:
 
     def move(self, x, y, height, cup, angle) -> str:
         """Sends the flange where the cup tip lands on x and y."""
+        self.pose_due, self.cup = cup not in (self.cup, CUP_OFF), cup
         x, y = flange_for(x, y, angle, self.cup_offset)
         if not self.limits.allows(x, y, height, angle):
             return "rejected:limits"
         try:
             answer = self.bot.move_to(x, y, height, cup=cup, angle=angle)
+            if answer == "timeout" and self.at(x, y, height, angle):
+                answer = "arrived:late" if self.moved_to(x, y, height, angle) and self.waiting() else "timeout:at target"
+            if answer.startswith("arrived"):
+                self.reached = (x, y, height, angle)
             self.arrived = time.monotonic()
+            self.pose_due = self.pose_due or answer != "arrived"
             return answer
         except RobotLinkError:
             try:
@@ -258,21 +270,50 @@ class RobotBody:
                 )  # take the request back if the link still allows it
             except RobotLinkError:
                 pass
+            self.pose_due = True
             return "timeout"
 
     def state(self) -> dict:
+        """The arm's pose after a move that gripped, let go or didn't arrive, and nothing after any other move."""
+        if not self.pose_due:
+            return {}
         try:
             return {"tool": self.bot.position()}
         except RobotLinkError:
             return {}
+
+    def at(self, x: float, y: float, height: float, angle: float) -> bool:
+        """Whether the flange stands within 1 mm and 0.5 degrees of the pose a move sent."""
+        try:
+            pr, pose = self.bot.taught_point(), self.bot.position()
+        except RobotLinkError:
+            return False
+        if not {"x", "y", "z", "r"} <= pose.keys() or not {"z", "r"} <= pr.keys():
+            return False
+        turn = (pose["r"] - pr["r"] - angle + 180.0) % 360.0 - 180.0
+        return math.dist((pose["x"], pose["y"], pose["z"]), (x, y, pr["z"] + height)) <= REACHED_MM and abs(turn) <= REACHED_DEG
+
+    def moved_to(self, x: float, y: float, height: float, angle: float) -> bool:
+        """Whether reaching this pose took a move: the last move that arrived ended more than 1 mm or 0.5 degrees away."""
+        if self.reached is None:
+            return False
+        rx, ry, rh, ra = self.reached
+        return math.dist((rx, ry, rh), (x, y, height)) > REACHED_MM or abs(ra - angle) > REACHED_DEG
+
+    def waiting(self) -> bool:
+        """Whether TOUCH2 is running and waiting at its WAIT R[10]=1 line for the next request."""
+        try:
+            return self.bot.touch_line() == TOUCH_WAIT_LINE and round(self.bot.get_reg(10)) != 1
+        except RobotLinkError:
+            return False
 
     def ready(self) -> str:
         """Empty when the controller can take a move, else what the operator has to fix."""
         try:
             if round(self.bot.get_reg(10)) == 1:
                 return "R[10] is 1: a request is still waiting"
-            if not self.bot.touch_running():
-                return "TOUCH is not running on the controller"
+            if self.bot.touch_line() != TOUCH_WAIT_LINE:
+                return "TOUCH2 is not running and waiting at its WAIT R[10]=1 line"
         except RobotLinkError as e:
             return str(e)
         return ""

@@ -2,6 +2,49 @@
 
 Every number here comes from `docs/sim-runs.md`, `docs/rl-runs.md` or issues #43, #54 and #83, with its run id. A line starting with TODO is a number that has not landed yet.
 
+## The pitch page's counts
+
+`site/public/pitch.html` shows these counts, each taken on 5 December 2026 by the query or source beside it.
+
+| Count | Value | Source |
+|---|---|---|
+| Simulator runs | 33 | The 20 rows of `docs/sim-runs.md` and the 13 rows of `docs/rl-runs.md` |
+| Simulated attempts | 2,399 | `SELECT count(DISTINCT episode_id) FROM robot.episodes WHERE source='sim'` |
+| Real-arm attempts | 76 | `SELECT count(DISTINCT episode_id) FROM robot.episodes WHERE source='robot' AND task <> 'reset'`, all started on 5 December |
+| Real towers | 4 | `report --from r2 --source robot`: v7 built 1 of 2 and v12 built 3 of 8 |
+| RL training episodes | 12,130 | The 5 `rl_train` runs in `docs/rl-runs.md`: 130 and four of 3000 |
+| Policies | 16 | `policies/v0.json` to `policies/v15.json` |
+| Pull requests merged | 153 | `gh pr list --state merged --limit 300`, merged on 5 December in Sydney time |
+
+The real-arm table on the page is `report --from r2 --source robot`, which read 78 stack and unstack bundles:
+
+| Policy | Towers | Steps placed |
+|---|---|---|
+| v0 | 0/5 | 2/7 |
+| v7 | 1/2 | 4/5 |
+| v8 | 0/2 | 1/4 |
+| v9 | 0/3 | 2/9 |
+| v10 | 0/5 | 9/20 |
+| v12 | 3/8 | 17/25 |
+| v13 | 0/3 | 1/5 |
+| v15 | 0/2 | 2/3 |
+
+## Headline results with 95% intervals
+
+Each cell is successes out of tries with its Wilson 95% interval: towers built out of stack runs, and level-0 bricks placed out of level-0 steps tried, so a version that retries a missed pick tries more than once per run. Policies in one run share its seed and schedule. `report` prints every rate this way.
+
+| Evaluation | Run | Policy | Towers | Level 0 placed |
+|---|---|---|---|---|
+| Full arm, seed 7 | `7ff44c27` | v0 | 0/30 (0%–11%) | 9/49 (10%–31%) |
+|  |  | network `v4` | 3/30 (3%–26%) | 27/30 (74%–97%) |
+|  |  | network `v8` | 0/30 (0%–11%) | 28/30 (79%–98%) |
+| Held-out seed 11 | `30ce6114` | v0 | 0/20 (0%–16%) | 3/38 (3%–21%) |
+|  |  | network `v4` | 1/20 (1%–24%) | 19/20 (76%–99%) |
+|  |  | network `v8` | 0/20 (0%–16%) | 20/20 (84%–100%) |
+| Real arm's look noise, seed 7 | `16f0c1db` | v0 | 22/30 (56%–86%) | 30/30 (89%–100%) |
+|  |  | look-trained network | 2/30 (2%–21%) | 30/30 (89%–100%) |
+| Calibrated camera (#107), seed 7 | `02dec105` | v0 | 3/10 (11%–60%) | 10/10 (72%–100%) |
+
 ## The loop
 
 We measure the cell and put its facts into a calibration file, then run the arm in the sim on Antioch, where a batch of stack runs costs minutes. Each attempt is published as a bundle, and a policy is trained from the attempts and run again to see whether the stack rate rises. The real arm runs the same loop on the same code, so what it learns from its own attempts goes back into the next version.

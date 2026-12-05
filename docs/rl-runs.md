@@ -15,6 +15,9 @@ These policies are sim results and never run on the real arm. With `camera=servo
 | `33dcddb5` | 02:55 | `f8b73ba`, before #84 and #95 | Paul | 3000 (test 300) | 2 | 0.20 | 18/67, 16/81, 15/71, 11/81 | 0.68 | 66/67, 55/81, 39/71, 44/81 |
 | `bfdb47fa` | 03:43 | `2cf935e`, with #84, #95 and #116 | Paul | 3000 (test 300) | 3 | 0.11 | 18/71, 5/82, 5/70, 6/77 | 0.48 | 70/71, 37/82, 20/70, 18/77 |
 | `a02f5989` | 04:00 | `8a6ced3`, look camera | Sam | 3000 (test 300) | 4 | 0.90 | 80/80, 61/71, 66/76, 64/73 | 0.60 | 79/80, 37/71, 30/76, 33/73 |
+| `0a4058f9` | 05:52 | `9027d99`, look, place penalty 1 | Sam | 640 (test 100) | 4 | 0.94 | 32/32, 19/23, 22/22, 21/23 | 0.71 | 32/32, 17/23, 12/22, 10/23 |
+| `137799fe` | 06:00 | `9027d99`, look, place penalty 0.25 | Sam | 640 (test 100) | 4 | 0.94 | 32/32, 19/23, 22/22, 21/23 | 0.73 | 31/32, 19/23, 10/22, 13/23 |
+| `7b48e761` | 06:11 | `9027d99`, look, place penalty 0 | Sam | 640 (test 100) | 4 | 0.96 | 32/32, 20/23, 22/22, 22/23 | 0.75 | 32/32, 15/23, 12/22, 16/23 |
 
 ## Full-arm evaluations
 
@@ -30,6 +33,9 @@ These policies are sim results and never run on the real arm. With `camera=servo
 | `16f0c1db` | 04:37 | `e097a4e`, look camera | Sam | 30 | 7 | `a02f5989`'s network, not committed | 30/30, 26/30, 24/26, 22/24 | 22/30 | none | 30/30, 16/30, 3/16, 2/3 | 2/30 |
 | `165205f4` | 05:13 | `0040200`, look A/B control | Sam | 30 | 7 | `a02f5989`'s network | 30/30, 26/30, 24/26, 22/24 | 22/30 | none | 30/30, 16/30, 3/16, 2/3 | 2/30 |
 | `596625b6` | 05:26 | `8ba2945`, look A/B candidate (#139) | Sam | 30 | 7 | `a02f5989`'s network | 30/30, 29/30, 22/31, 20/22 | 20/30 | none | 30/30, 10/30, 3/10, 0/3 | 0/30 |
+| `e3dc8db8` | 06:18 | `9027d99`, look | Sam | 10 | 7 | `0a4058f9`, penalty 1 | 10/10, 8/10, 7/8, 7/7 | 7/10 | none | 10/10, 5/12, 2/5, 2/2 | 2/10 |
+| `effcd34c` | 06:22 | `9027d99`, look | Sam | 10 | 7 | `137799fe`, penalty 0.25 | 10/10, 9/10, 7/9, 7/7 | 7/10 | none | 10/10, 6/10, 4/6, 2/4 | 2/10 |
+| `734c62dd` | 06:25 | `9027d99`, look | Sam | 10 | 7 | `7b48e761`, penalty 0 | 10/10, 9/10, 9/9, 9/9 | 9/10 | none | 10/10, 1/10, 0/3, not reached | 0/10 |
 
 ## What differs between runs
 
@@ -101,3 +107,43 @@ Observed-brick targeting improves v0's level-1 placements from 26/30 to 29/30 bu
 Verdict: no observed benefit; retain fixed-spot targeting and do not merge #139 on this evidence. The marginal tower-rate intervals overlap; these intervals describe each rate, not a paired treatment-effect test, and do not establish a statistically clear regression.
 
 Evidence is downloaded under `outputs/rl-look-target-ab/{control,candidate}/`. Both archive and log checksums match Antioch. The control archive contains 285 MCAPs and 1,140 images (SHA256 `9d77e583d555c734771629dab8f724f2f498024375cf132f413e9aba8ed9872c`); the candidate contains 266 MCAPs and 1,064 images (SHA256 `370130994f76b379054b427b91565e68c54e7c0c8ef16cfba2b1d98ebbb44f6b`). Publishing handoff is on #145. The session is released.
+
+### Short placement-penalty screen (#227)
+
+Three fresh networks trained at `9027d99` on 640 episodes each, seed 4, batch 64, `camera=look`, with 100 test episodes per policy. The training-only coefficient penalizes squared bounded place XY displacement in units of 10 mm; pick and angle corrections are not penalized. This source also seeds PyTorch before constructing the network. All three coefficients share that initialization fix; older training runs are not matched controls.
+
+| Penalty | Training record | Full-stack record |
+|---|---|---|
+| 0 | [7b48e761e8904f0ba9ec898bb72e54e4](https://console.antioch.com/scenarios/7b48e761e8904f0ba9ec898bb72e54e4?org_id=org_HnzN6KJUhcYpReO2) | [734c62ddf6df4eb4b6088540eb9a5b7d](https://console.antioch.com/scenarios/734c62ddf6df4eb4b6088540eb9a5b7d?org_id=org_HnzN6KJUhcYpReO2) |
+| 0.25 | [137799fe158b42ffab5a6c264c98dd38](https://console.antioch.com/scenarios/137799fe158b42ffab5a6c264c98dd38?org_id=org_HnzN6KJUhcYpReO2) | [effcd34c449f4a50a63f38261d3efb12](https://console.antioch.com/scenarios/effcd34c449f4a50a63f38261d3efb12?org_id=org_HnzN6KJUhcYpReO2) |
+| 1 | [0a4058f9e2324445800390524b3e29b1](https://console.antioch.com/scenarios/0a4058f9e2324445800390524b3e29b1?org_id=org_HnzN6KJUhcYpReO2) | [e3dc8db8fcd14918940c48c71f5923fc](https://console.antioch.com/scenarios/e3dc8db8fcd14918940c48c71f5923fc?org_id=org_HnzN6KJUhcYpReO2) |
+
+All six runs completed their episodes or cycles and failed their network-versus-v0 improvement checks. All networks passed the artifact-size check (42,845 bytes). Full-stack screens used seed 7, ten cycles per policy and speed 5, without additional table policies. All attempted unstack steps succeeded. Step denominators include retries: the penalty-1 network's 5/12 at level 1 is not a count of twelve towers.
+
+| Penalty | Network towers, 95% Wilson | v0 towers, 95% Wilson |
+|---|---|---|
+| 0 | 0/10, 0.0–27.8% | 9/10, 59.6–98.2% |
+| 0.25 | 2/10, 5.7–51.0% | 7/10, 39.7–89.2% |
+| 1 | 2/10, 5.7–51.0% | 7/10, 39.7–89.2% |
+
+The initial training batch has identical task reward (0.3874), placed rate (0.1875) and sampled place cost (0.8325) for all coefficients. Test v0 nevertheless varies from 94/100 to 96/100, and full-stack v0 from 7/10 to 9/10. Matching seeds do not guarantee identical realized outcomes. Fast training tests reset the environment RNG but not the body's camera-noise RNG; physical state also persists. Full-stack evaluation resets both RNGs per cycle but still shows variation. These marginal intervals are not a paired treatment-effect test.
+
+On the same 640 saved control-training observations, deterministic place-XY RMS by level is 2.80/3.38/3.09/3.09 mm for penalty 0, 2.40/2.78/2.30/2.44 mm for 0.25, and 0.70/0.78/1.15/1.31 mm for 1. This is a common-input diagnostic, not held-out performance. Penalty 1 shrinks the intended correction, but retains pick-XY RMS of 2.67–3.07 mm and place-angle RMS of 1.48–1.76 degrees. Its tower failures include pickup and seating failures. Penalty 0.25's eight failed stack attempts are all `not_seated`; its place-angle RMS is 3.43–4.23 degrees.
+
+Decision: the two penalties meet the prewritten exploratory advancement threshold of two additional towers out of ten over the zero-penalty learner. Neither approaches v0, and the gain is not statistically established. Advance only coefficient 1, which ties 0.25 in tower count and reduces place translation most, to a fresh 3000-episode run. Follow with 30-cycle evaluations on seed 7 and held-out seed 11 before judging whether longer training helps. No policy is promoted. Follow-up [38ae261751984572825f382c44a79d1d](https://console.antioch.com/scenarios/38ae261751984572825f382c44a79d1d?org_id=org_HnzN6KJUhcYpReO2) was submitted at the same source, seed 4, batch 64, test 300 and penalty 1; results are pending.
+
+Reproduce the short training screen from `9027d99`:
+
+```bash
+UV_FROZEN=1 uv run antioch scenario run rl_train --set episodes=640 --set batch=64 --set test=100 --set seed=4 --set camera=look --set place_penalty=0,0.25,1 --timeout 20m --no-stream --session SESSION_ID
+```
+
+Download each run's `v1.pt` and `v1.json` into its own policy folder, then run `rl_stack_eval --set camera=look --set seed=7 --set cycles=10 --set speed=5 --set policy=POLICY_FOLDER/v1.json --timeout 30m --no-stream --session SESSION_ID` through the same CLI. Artifact version 1 does not designate a committed repository policy.
+
+The runs share Sam's UK session `ses-5HVM25X3A6Y0B5JM8KSEA9X5TB` and image digest `sha256:1004859df8e5e46b6ef060b32a0fe30a991a1b7e861ac3519eee8d41250dba08`. The session continues into the longer trial. Training weights, metadata, episode JSONL, curves and logs are downloaded under `outputs/rl-place-penalty/{p0,p025,p1}/`; full-stack results, logs and archives are in each folder's `eval/`. All downloaded artifacts match Antioch SHA256 values.
+
+| Penalty | Eval MCAPs | Images | Archive SHA256 |
+|---|---|---|---|
+| 0 | 97 | 388 | `1b7b7e48e5200c28ccdd4cd3dd120e37dbefbe9d3ab13e3abd6d3040ba08da2c` |
+| 0.25 | 102 | 408 | `19916c02c10e0184a4838d31da1275450a1c5c4edec69de0ef2623bd15a6b406` |
+| 1 | 100 | 400 | `66e1397bd24bb4c8555b4d938c05c756c1b6221b4e7a72772c2d8c458061bb65` |

@@ -95,7 +95,7 @@ python3 vendor/lr_mate_starter/python/fake_robot.py --speed 50    # in one termi
 uv run python -m robot_loop.cmd.run_fake --task stack              # in another
 ```
 
-It prints the stack rate for each policy version as it learns. Add `--foundation` to share one camera correction across block kinds, and `--camera-error measured` for the arm's tool offset. Add `--publish r2` to send the attempts to R2. Add `--see` to find the blocks with the real vision in drawn pictures of both cameras, instead of reading their true places. `robot_loop/cmd/AGENTS.md` lists every option.
+It prints the stack rate for each policy version as it learns. Add `--foundation` to share one camera correction across block kinds, and `--camera-error measured` for the arm's tool offset. Add `--publish r2` to send the attempts to R2. Add `--see` to find the blocks with the real vision in drawn pictures of both cameras, instead of reading their true places, or `--vision-noise calibration/vision_noise.json` for the noise that vision measured in the sim, at full speed. `robot_loop/cmd/AGENTS.md` lists every option.
 
 `look_eval` scores that vision on drawn pictures of random tables, and needs no fake arm:
 
@@ -115,6 +115,16 @@ scripts/improve_parallel.sh 3
 
 `--planner claude` or `--planner grok` makes your local CLI, run headless and signed in as you, the task layer: it reads the tower order from the instruction and picks each next brick, and the stack rules check each choice. No API key is needed. `--camera-error real` gives the pretend arm the real arm's camera error, cup offset, grip press and wrist turn (`robot_loop/cmd/AGENTS.md`). `scripts/improve_parallel.sh ROUNDS` runs both planners side by side, `GROK_OPTS` and `CLAUDE_OPTS` adding options for one, each on its own pretend arm on ports 18601 and 18602, with logs in `outputs/improve-claude/` and `outputs/improve-grok/`. In the sim, `lrmate_improve` runs the same rounds with the rule planner; `sim/AGENTS.md` gives its parameters.
 
+### The local cell
+
+Anyone may run it. MuJoCo loads the measured cell on this machine. It needs no Antioch session and no credentials.
+
+```bash
+uv run python -m robot_loop.cmd.run_mujoco
+```
+
+It prints the cup tip against the URDF at each pose in `sim/expected_poses.json`, the plate height, the drift of a 100 mm square, and how far a tower of a D7 on a D7 with a D2 on top settles from seated. `--stack` scatters the four bricks and builds towers through the same stack run as the arm, with policy v0 unless `--policy` names one. `policies/v16.json` is the local seed-7 place, a −1.05 mm shift in Y on levels 1 to 3. The hidden camera is the real arm's, drawn once per batch around its measured bias, with that arm's look noise. A brick landing within 4.75 mm of the brick below seats on it. `--policy` selects a policy file and `--explore` adds a random poke to each pick. `--anywhere` stands the bricks at random spots on the sheet. `--view` opens the MuJoCo window on the finished pose. `--stack --view` plays the attempt in the window, and the dome light and both measured cameras take the same nudge as an Isaac batch. `robot_loop/cmd/AGENTS.md` lists the options.
+
 ### The sim on Antioch
 
 Anyone may run it. Everyone uses their own Antioch login and one session of their own for the sitting, in the team's one project in `antioch.yaml`, and releases it when their runs end. A new session's first run spends about five minutes compiling shaders, and later runs on it skip that.
@@ -127,13 +137,29 @@ uv run antioch session release SESSION_ID
 uv run python -m robot_loop.cmd.sync_sim RUN_ID
 ```
 
-`lrmate_cell_check` must pass before a batch is worth running. `lrmate_batch` saves its bundles in the run's `bundles.tar.gz`, and `sync_sim` takes the `RUN_ID` of that run, uploads the bundles to R2 and each completed batch to Alloy when `ALLOY_API_KEY` is set, and keeps the episode rows in `runs/sim/`. `--set camera=real` hides the real arm's measured camera error from `cell/noise_model.json` in place of the seeded one. `sim/AGENTS.md` lists the scenarios, and `docs/specs/sim.md` lists their checks.
+`lrmate_look_check` scores the real vision on the sim's rendered frames, and `--set see=true` makes a batch pick from what that vision sees:
+
+```bash
+uv run antioch scenario run lrmate_look_check --set scenes=10 --no-stream --session SESSION_ID
+uv run antioch scenario run lrmate_batch --set task=stack --set see=true --no-stream --timeout 1h --session SESSION_ID
+```
+
+`lrmate_cell_check` must pass before a batch is worth running. `lrmate_batch` saves its bundles in the run's `bundles.tar.gz`, and `sync_sim` takes the `RUN_ID` of that run, uploads the bundles to R2 and each completed batch to Alloy when `ALLOY_API_KEY` is set, and keeps the episode rows in `runs/sim/`. `--set camera=real` hides the real arm's measured camera error from `cell/noise_model.json` in place of the seeded one. Each stack cycle starts from a new layout drawn from the seed, with every brick up to 20 mm and 30 degrees off its free spot; `--set layout=anywhere` places them anywhere clear on the sheet, and `--set layout=fixed` stands them on the free spots to reproduce runs from before layouts. `sim/AGENTS.md` lists the scenarios, and `docs/specs/sim.md` lists their checks.
 
 The network policy trains and is evaluated in the sim too. `rl_train` saves `v1.pt` and `v1.json` as the run's artifacts, and `rl_stack_eval` compares version 0 with that policy on the full arm. `sim/AGENTS.md` gives their parameters and how to fetch the files.
 
 ```bash
 uv run antioch scenario run rl_train --set episodes=3000 --set seed=1 --timeout 1h --no-stream --session SESSION_ID
 uv run antioch scenario run rl_stack_eval --set seed=7 --set cycles=30 --set policy=policies/v4.json --timeout 75m --no-stream --session SESSION_ID
+```
+
+### The regression suite
+
+`docs/suite.md` holds every suite run, one row per version, cell and run. A cell is a seed, a camera (`look`, the real arm's camera error, or `servo`, the 8 to 12 mm marker bias), a layout and a physics setting; `robot_loop/domain/suite.py` freezes them, and its default cells use the `jittered` layout. Seeds 1 to 11 are the training bank and 12 to 21 the regression bank: `lrmate_batch` prefixes a regression-bank batch's id with `regression-`, and `train` leaves those attempts out. `suite` runs a policy through every cell on one session, one `--rows` row per cell, appends the results and prints the gate against the incumbent: promote only when, in every cell the incumbent ran, the candidate's Wilson lower bounds on towers and on level 0 placed are at least the incumbent's. It publishes each training-bank run as `sync_sim` does, and triage publishes both A/B arms, so every training-bank attempt run on Antioch reaches R2, the tables and Alloy; a failed upload prints its `sync_sim RUN_ID` to retry. Regression-bank runs keep their bundles on Antioch only. A regression seed whose attempts someone has looked into moves to the training bank, and a fresh seed takes its place.
+
+```bash
+uv run python -m robot_loop.cmd.suite policies/vN.json --antioch-session SESSION_ID [--seeds 7,12,13] [--n 10]
+uv run python -m robot_loop.cmd.suite policies/vN.json --incumbent M    # the gate from the table alone
 ```
 
 ### Triage with an OpenAI model
@@ -153,11 +179,14 @@ Anyone may run it. It reads the attempts' bundles from R2, so the batches must h
 uv run python -m robot_loop.cmd.train --from r2
 uv run python -m robot_loop.cmd.report --from r2 --source sim
 uv run python -m robot_loop.cmd.report --from basin
+uv run python -m robot_loop.cmd.margins --from r2 --batch eb372cac
 ```
 
 `report --from r2` reads every bundle in R2, one by one, and prints how many it will read first. `--source` limits it to one source's bundles. `report --from basin` reads the tables in seconds.
 
 `train` writes the next `policies/vN.json`, weighting real attempts above simulated ones. `--foundation` shares one camera correction across block kinds, so a kind with too few attempts of its own starts from what the others taught. The real arm's versions come from `train --from r2 --source robot --base policies/v0.json`, and later rounds use the newest real-only version as `--base`. `--base` also keeps a sim version from building on a network policy. `report --from r2 --chart runs/stack-chart.png` also writes the pitch chart, a PNG with the stack rate per policy version for each source and step success per level for the newest two versions of each source. `report` prints success per source and policy version, then a table of the stack rate and placed steps per level for each version. A version is better when its stack rate beats the one before it from the same source. Commit the new policy file in a pull request, following `policies/AGENTS.md`, which says which versions the real arm may run. `sim/AGENTS.md` shows how to train from one sim batch's bundles with `--from local`, and how to evaluate the result.
+
+`margins` reads the sim stack bundles and prints how much room each step had left: the cup room at the pick from the true brick, and the judge's place and seat limits. It counts near misses, steps that passed with under 20% of their room left, and whether they come before failures (#153).
 
 ### The real arm
 
@@ -198,3 +227,11 @@ Run `uv sync`, then `uv run antioch auth login` and `uv run antioch auth switch 
 ## Data and Alloy
 
 Every attempt is published to the `robot-loop` R2 bucket and lands in the `robot.episodes`, `robot.frames` and `robot.reviews` tables (`docs/specs/pipeline.md`). Query them with `uv run python -m robot_loop.cmd.query "<SQL>"`. Secrets come from `fnox.toml`. Alloy records complete runs with their attempt IDs and helps explain why failures happen; its MCP server, `alloy` in `.mcp.json` and `.codex/config.toml`, needs one sign-in per person (`/mcp` in Claude Code, `codex mcp login alloy` in Codex). The `failure-analysis` skill combines the two.
+
+### Local colour sorting study
+
+Run `PYTHONPATH=. UV_FROZEN=1 uv run python docs/research/colour-sort/study.py runs/colour-sort` from the repo root to regenerate the four-brick fake-world comparison. The fixed protocol, policy and evidence are in `docs/research/colour-sort/`.
+
+### Two-task teaching experiment
+
+Run `PYTHONPATH=. UV_FROZEN=1 uv run python docs/research/task-teaching/study.py runs/task-teaching` to train fresh sorting and reach-and-hold value tables and measure them on paired nominal and shifted trials. See `docs/research/task-teaching/protocol.md` for the task contracts and held-out metric.

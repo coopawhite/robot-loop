@@ -1,4 +1,5 @@
-"""Reads attempts from the tables and writes the next policy file, weighting real attempts above simulated ones.
+"""Reads attempts from the tables, leaving out the regression bank's, and writes the next policy file, weighting real
+attempts above simulated ones.
 
 uv run python -m robot_loop.cmd.train [--from basin|r2|local] [--source robot] [--base policies/v0.json] [--since TIME] [--foundation]
 """
@@ -10,6 +11,7 @@ from pathlib import Path
 
 from robot_loop.adapters import local
 from robot_loop.cmd import wiring
+from robot_loop.domain import suite
 from robot_loop.domain.foundation import train_foundation
 from robot_loop.domain.learn import train
 from robot_loop.domain.model import Episode
@@ -33,7 +35,10 @@ def main():
     a = ap.parse_args()
     weights = {k: float(v) for k, v in (w.split("=") for w in a.weight)}
     sources = tuple(a.source)
-    eps = [ep for ep in wiring.open_reader(a.kind, a.root).episodes(a.since, sources) if not sources or ep.source in sources]
+    eps = [
+        ep for ep in wiring.open_reader(a.kind, a.root).episodes(a.since, sources)
+        if (not sources or ep.source in sources) and not suite.held_out(ep)
+    ]
     used = tuple(f"{a.kind}:{s}={n}" for s, n in sorted(Counter(map(origin, eps)).items()))
     old = local.load_policy(a.base or local.latest_policy(a.policies))
     fit = train_foundation if a.foundation else train
