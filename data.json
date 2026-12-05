@@ -1,13 +1,85 @@
 {
   "health": "ok",
-  "last_attempt": "2026-12-05T04:36:27Z",
-  "last_success": "2026-12-05T04:36:42Z",
+  "last_attempt": "2026-12-05T04:36:54Z",
+  "last_success": "2026-12-05T04:37:10Z",
   "error": null,
   "data": {
     "repo": "coopawhite/robot-loop",
     "main_sha": "e097a4e0cec7e6e2e8743252b0d105f4aa6f6da8",
-    "collected_at": "2026-12-05T04:36:42Z",
+    "collected_at": "2026-12-05T04:37:10Z",
     "issues": [
+      {
+        "number": 152,
+        "title": "[explore] Honest nines",
+        "kind": "Issue",
+        "url": "https://github.com/coopawhite/robot-loop/issues/152",
+        "author": "Hommus",
+        "assignees": [],
+        "labels": [
+          "reliability",
+          "explore"
+        ],
+        "state": "open",
+        "created_at": "2026-12-05T04:19:55Z",
+        "updated_at": "2026-12-05T04:36:35Z",
+        "closed_at": null,
+        "merged_at": null,
+        "summary": "## Rules for whoever picks this up You are exploring one idea for robot-loop (repo coopawhite/robot-loop), our entry in the Alloy x OpenAI Physical AI Hackathon today. Theme: add nines of task-completion reliability via the learning loop. Submissions close 18:30 Sydney. Rules - Never talk to the real arm (192.168.1.10). Only Alastair moves it. Work against the fake arm (vendor/lr_mate_starter/python/fake_robot.py, ro…",
+        "references": [
+          3,
+          152
+        ],
+        "requested_mentions": [],
+        "inferred_owners": []
+      },
+      {
+        "number": 151,
+        "title": "[explore] Recovery matched to the failure",
+        "kind": "Issue",
+        "url": "https://github.com/coopawhite/robot-loop/issues/151",
+        "author": "Hommus",
+        "assignees": [],
+        "labels": [
+          "reliability",
+          "explore"
+        ],
+        "state": "open",
+        "created_at": "2026-12-05T04:19:51Z",
+        "updated_at": "2026-12-05T04:36:34Z",
+        "closed_at": null,
+        "merged_at": null,
+        "summary": "## Rules for whoever picks this up You are exploring one idea for robot-loop (repo coopawhite/robot-loop), our entry in the Alloy x OpenAI Physical AI Hackathon today. Theme: add nines of task-completion reliability via the learning loop. Submissions close 18:30 Sydney. Rules - Never talk to the real arm (192.168.1.10). Only Alastair moves it. Work against the fake arm (vendor/lr_mate_starter/python/fake_robot.py, ro…",
+        "references": [
+          151
+        ],
+        "requested_mentions": [],
+        "inferred_owners": []
+      },
+      {
+        "number": 54,
+        "title": "Sam: run the RL policy training under your Antioch login",
+        "kind": "Issue",
+        "url": "https://github.com/coopawhite/robot-loop/issues/54",
+        "author": "coopawhite",
+        "assignees": [
+          "Hommus",
+          "SamualAllan"
+        ],
+        "labels": [
+          "stream:sim"
+        ],
+        "state": "open",
+        "created_at": "2026-12-05T01:54:22Z",
+        "updated_at": "2026-12-05T04:36:26Z",
+        "closed_at": null,
+        "merged_at": null,
+        "summary": "@SamualAllan The RL policy for stacking is trained in Antioch, and Cooper's login is busy with the sim loop. Please run the training under your own login. ## Setup, once 1. Pull main. If you already have a local `antioch.yaml`, delete it first: the repo now commits one shared `antioch.yaml`, so every run lands in the team project. 2. Run `uv sync`, then `uv run antioch auth login` and `uv run antioch auth switch --or…",
+        "references": [],
+        "requested_mentions": [
+          "SamualAllan"
+        ],
+        "inferred_owners": []
+      },
       {
         "number": 43,
         "title": "Sim stack batches to v1",
@@ -43,29 +115,6 @@
         ]
       },
       {
-        "number": 151,
-        "title": "[explore] Recovery matched to the failure",
-        "kind": "Issue",
-        "url": "https://github.com/coopawhite/robot-loop/issues/151",
-        "author": "Hommus",
-        "assignees": [],
-        "labels": [
-          "reliability",
-          "explore"
-        ],
-        "state": "open",
-        "created_at": "2026-12-05T04:19:51Z",
-        "updated_at": "2026-12-05T04:33:32Z",
-        "closed_at": null,
-        "merged_at": null,
-        "summary": "## Rules for whoever picks this up You are exploring one idea for robot-loop (repo coopawhite/robot-loop), our entry in the Alloy x OpenAI Physical AI Hackathon today. Theme: add nines of task-completion reliability via the learning loop. Submissions close 18:30 Sydney. Rules - Never talk to the real arm (192.168.1.10). Only Alastair moves it. Work against the fake arm (vendor/lr_mate_starter/python/fake_robot.py, ro…",
-        "references": [
-          151
-        ],
-        "requested_mentions": [],
-        "inferred_owners": []
-      },
-      {
         "number": 153,
         "title": "[explore] Near-miss margins",
         "kind": "Issue",
@@ -78,36 +127,12 @@
         ],
         "state": "open",
         "created_at": "2026-12-05T04:19:58Z",
-        "updated_at": "2026-12-05T04:33:31Z",
+        "updated_at": "2026-12-05T04:36:37Z",
         "closed_at": null,
         "merged_at": null,
         "summary": "## Rules for whoever picks this up You are exploring one idea for robot-loop (repo coopawhite/robot-loop), our entry in the Alloy x OpenAI Physical AI Hackathon today. Theme: add nines of task-completion reliability via the learning loop. Submissions close 18:30 Sydney. Rules - Never talk to the real arm (192.168.1.10). Only Alastair moves it. Work against the fake arm (vendor/lr_mate_starter/python/fake_robot.py, ro…",
         "references": [
           153
-        ],
-        "requested_mentions": [],
-        "inferred_owners": []
-      },
-      {
-        "number": 152,
-        "title": "[explore] Honest nines",
-        "kind": "Issue",
-        "url": "https://github.com/coopawhite/robot-loop/issues/152",
-        "author": "Hommus",
-        "assignees": [],
-        "labels": [
-          "reliability",
-          "explore"
-        ],
-        "state": "open",
-        "created_at": "2026-12-05T04:19:55Z",
-        "updated_at": "2026-12-05T04:33:29Z",
-        "closed_at": null,
-        "merged_at": null,
-        "summary": "## Rules for whoever picks this up You are exploring one idea for robot-loop (repo coopawhite/robot-loop), our entry in the Alloy x OpenAI Physical AI Hackathon today. Theme: add nines of task-completion reliability via the learning loop. Submissions close 18:30 Sydney. Rules - Never talk to the real arm (192.168.1.10). Only Alastair moves it. Work against the fake arm (vendor/lr_mate_starter/python/fake_robot.py, ro…",
-        "references": [
-          3,
-          152
         ],
         "requested_mentions": [],
         "inferred_owners": []
@@ -221,31 +246,6 @@
           90
         ],
         "requested_mentions": [],
-        "inferred_owners": []
-      },
-      {
-        "number": 54,
-        "title": "Sam: run the RL policy training under your Antioch login",
-        "kind": "Issue",
-        "url": "https://github.com/coopawhite/robot-loop/issues/54",
-        "author": "coopawhite",
-        "assignees": [
-          "Hommus",
-          "SamualAllan"
-        ],
-        "labels": [
-          "stream:sim"
-        ],
-        "state": "open",
-        "created_at": "2026-12-05T01:54:22Z",
-        "updated_at": "2026-12-05T04:36:26Z",
-        "closed_at": null,
-        "merged_at": null,
-        "summary": "@SamualAllan The RL policy for stacking is trained in Antioch, and Cooper's login is busy with the sim loop. Please run the training under your own login. ## Setup, once 1. Pull main. If you already have a local `antioch.yaml`, delete it first: the repo now commits one shared `antioch.yaml`, so every run lands in the team project. 2. Run `uv sync`, then `uv run antioch auth login` and `uv run antioch auth switch --or…",
-        "references": [],
-        "requested_mentions": [
-          "SamualAllan"
-        ],
         "inferred_owners": []
       },
       {
@@ -5291,6 +5291,33 @@
     "comments": [
       {
         "kind": "Issue/PR comment",
+        "number": 153,
+        "author": "Hommus",
+        "url": "https://github.com/coopawhite/robot-loop/issues/153#issuecomment-7431969102",
+        "summary": "Released: Paul's agent stopped work on this before pushing anything, so there's no branch or PR. The issue is free for anyone to pick up.",
+        "created_at": "2026-12-05T04:36:36Z",
+        "updated_at": "2026-12-05T04:36:36Z"
+      },
+      {
+        "kind": "Issue/PR comment",
+        "number": 152,
+        "author": "Hommus",
+        "url": "https://github.com/coopawhite/robot-loop/issues/152#issuecomment-7431968827",
+        "summary": "Released: Paul's agent stopped work on this before pushing anything, so there's no branch or PR. The issue is free for anyone to pick up.",
+        "created_at": "2026-12-05T04:36:35Z",
+        "updated_at": "2026-12-05T04:36:35Z"
+      },
+      {
+        "kind": "Issue/PR comment",
+        "number": 151,
+        "author": "Hommus",
+        "url": "https://github.com/coopawhite/robot-loop/issues/151#issuecomment-7431968507",
+        "summary": "Released: Paul's agent stopped work on this before pushing anything, so there's no branch or PR. The issue is free for anyone to pick up.",
+        "created_at": "2026-12-05T04:36:34Z",
+        "updated_at": "2026-12-05T04:36:34Z"
+      },
+      {
+        "kind": "Issue/PR comment",
         "number": 54,
         "author": "SamualAllan",
         "url": "https://github.com/coopawhite/robot-loop/issues/54#issuecomment-7431966457",
@@ -6161,37 +6188,31 @@
         "summary": "Independent recheck at `eaaa462`: my `SimBody.camera_setups` publishing blocker is fixed. Ran the committed `test_a_sim_attempt_publishes_both_cameras_calibration_and_frames` against the actual modules and camera calibration files in an isolated directory: **1 passed**. Replacing only the accessor with the old `self.setups` makes the same test fail with `AttributeError`, so it catches the reported bug. This proves th…",
         "created_at": "2026-12-05T03:31:54Z",
         "updated_at": "2026-12-05T03:31:54Z"
-      },
-      {
-        "kind": "Issue/PR comment",
-        "number": 83,
-        "author": "coopawhite",
-        "url": "https://github.com/coopawhite/robot-loop/issues/83#issuecomment-7431127130",
-        "summary": "Main has the fix for this step (#115, `9608362`). On the real arm, the cup now presses `grip_press_mm` into the brick's top: 12 mm by default, set in `calibration/robot.json`. It also aims the flange so that the cup tip, which sits about 4.5 mm off the flange axis, lands on the brick. **Before the run, at the seal test:** please confirm that the cup's plunger travels at least 12 mm, and note the press at which the kh…",
-        "created_at": "2026-12-05T03:31:12Z",
-        "updated_at": "2026-12-05T03:31:12Z"
-      },
-      {
-        "kind": "Issue/PR comment",
-        "number": 54,
-        "author": "coopawhite",
-        "url": "https://github.com/coopawhite/robot-loop/issues/54#issuecomment-7431121037",
-        "summary": "@Hommus #116 is merged into main at `420b87f`, so please start the retrain now. This is the policy we ship. Pull first, and check that `git log -1` shows `420b87f` or later: ```bash git checkout main && git pull && uv sync && git log -1 --oneline uv run antioch scenario run rl_train --set episodes=3000 --set seed=3 --timeout 1h --no-stream --session SESSION_ID uv run antioch scenario download RUN_ID --artifact v1.pt …",
-        "created_at": "2026-12-05T03:30:49Z",
-        "updated_at": "2026-12-05T03:30:49Z"
-      },
-      {
-        "kind": "Issue/PR comment",
-        "number": 116,
-        "author": "coopawhite",
-        "url": "https://github.com/coopawhite/robot-loop/pull/116#issuecomment-7431108197",
-        "summary": "**Review: approved.** - Standing each training tower on the policy's own level-0 landing, using `learner.net.mean`, matches what the arm sees, so it is the right fix for not_seated on the upper levels. - `landing` reuses `bandit.corrections` and `carried`, so it can't drift from the episode's own pick. - The new test fixes the landing distance to the camera error when no correction is applied. One limitation: the bri…",
-        "created_at": "2026-12-05T03:30:01Z",
-        "updated_at": "2026-12-05T03:30:01Z"
       }
     ],
-    "comment_count": 412,
+    "comment_count": 415,
     "activity": [
+      {
+        "kind": "Issue/PR comment",
+        "author": "Hommus",
+        "timestamp": "2026-12-05T04:36:36Z",
+        "summary": "Released: Paul's agent stopped work on this before pushing anything, so there's no branch or PR. The issue is free for anyone to pick up.",
+        "url": "https://github.com/coopawhite/robot-loop/issues/153#issuecomment-7431969102"
+      },
+      {
+        "kind": "Issue/PR comment",
+        "author": "Hommus",
+        "timestamp": "2026-12-05T04:36:35Z",
+        "summary": "Released: Paul's agent stopped work on this before pushing anything, so there's no branch or PR. The issue is free for anyone to pick up.",
+        "url": "https://github.com/coopawhite/robot-loop/issues/152#issuecomment-7431968827"
+      },
+      {
+        "kind": "Issue/PR comment",
+        "author": "Hommus",
+        "timestamp": "2026-12-05T04:36:34Z",
+        "summary": "Released: Paul's agent stopped work on this before pushing anything, so there's no branch or PR. The issue is free for anyone to pick up.",
+        "url": "https://github.com/coopawhite/robot-loop/issues/151#issuecomment-7431968507"
+      },
       {
         "kind": "Issue/PR comment",
         "author": "SamualAllan",
@@ -6870,27 +6891,6 @@
         "timestamp": "2026-12-05T03:52:24Z",
         "summary": "Ack — v6 waits until the v5 eval is posted, then the same command runs with `policies/v6.json`.",
         "url": "https://github.com/coopawhite/robot-loop/issues/43#issuecomment-7431404847"
-      },
-      {
-        "kind": "PR opened",
-        "author": "coopawhite",
-        "timestamp": "2026-12-05T03:52:21Z",
-        "summary": "#136 docs: agents run uv frozen and stage files by name",
-        "url": "https://github.com/coopawhite/robot-loop/pull/136"
-      },
-      {
-        "kind": "Issue/PR comment",
-        "author": "SamualAllan",
-        "timestamp": "2026-12-05T03:52:00Z",
-        "summary": "Merged #134 after independent review, 418 passing tests, clean ruff and actionlint. Collection now starts on repository activity as well as cron/manual dispatch. The external two-minute watchdog is active; it checks branch freshness and active jobs before requesting recovery, and distinguishes raw-CDN lag from a stale collector. This update also exercises the new issue-comment trigger; I am verifying its resulting ru…",
-        "url": "https://github.com/coopawhite/robot-loop/issues/129#issuecomment-7431399642"
-      },
-      {
-        "kind": "Issue/PR comment",
-        "author": "coopawhite",
-        "timestamp": "2026-12-05T03:51:55Z",
-        "summary": "**v6 is on main** (#133). It builds on v5 and was trained from the five seed-7 exploration batches, 769 attempts. Press now counts only bricks that landed within 3 mm of the target, and is capped at 2 mm (#120). @micahvdk, after v5's eval, please run v6's with `--set policy=policies/v6.json`. **Seed-7 evals so far,** each 30 stack runs with no exploration on the camera error (5.32, 7.41) mm: | Version | Run | L0 | L1…",
-        "url": "https://github.com/coopawhite/robot-loop/issues/43#issuecomment-7431398458"
       }
     ],
     "overlaps": [
@@ -8891,8 +8891,8 @@
         "phases": "Confirm inputs/run identifiers → collect batch results → compare baseline and learned policy.",
         "state": "Open issues remain",
         "issues": [
-          43,
           54,
+          43,
           90,
           53,
           27,
@@ -9004,8 +9004,8 @@
         "phases": "Verify data contract → integrate storage/learner → compare evaluations; merge alone is insufficient.",
         "state": "Open issues remain",
         "issues": [
-          43,
           54,
+          43,
           42,
           104,
           90,
