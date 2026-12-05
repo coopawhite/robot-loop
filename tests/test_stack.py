@@ -370,6 +370,38 @@ def test_the_cell_check_says_in_plain_words_what_stops_a_run_starting(task, seen
     assert cell.problems(seen, tower, task) == problems
 
 
+LAYOUT_SPOTS = (Target(-54.0, 333.0, 0), Target(-357.0, 514.0, 90), Target(-189.5, 514.0, 90), Target(-22.0, 514.0, 90))
+LAYOUT_SHEET = ((32.3, 585.3), (-387.7, 585.3), (-387.7, 288.3), (32.3, 288.3))
+LAYOUT_BOX = ((-505, 185), (125, 185), (125, 695), (-505, 695))
+
+
+@pytest.mark.parametrize("mode", cell.LAYOUTS)
+@pytest.mark.parametrize("seed", range(20))
+def test_a_start_layout_keeps_its_seed_and_every_brick_clear_on_the_sheet(mode, seed):
+    names = ["a", "b", "c", "d"]
+    draw = lambda: cell.layout(mode, names, LAYOUT_SPOTS, (-325.0, 333.0), (LAYOUT_SHEET, LAYOUT_BOX), random.Random(seed))
+    bricks = draw()
+    assert bricks == draw() and [b[0] for b in bricks] == names
+    points = [(-325.0, 333.0), *((x, y) for _, x, y, _ in bricks)]
+    assert all(math.dist(p, q) >= stack.CLEAR_MM for p, q in itertools.combinations(points, 2))
+    assert all(-90 <= a <= 90 for *_, a in bricks)
+    nearest = [min(LAYOUT_SPOTS, key=lambda s: math.dist((s.x, s.y), (x, y))) for _, x, y, _ in bricks]
+    off = max(max(abs(s.x - x), abs(s.y - y)) for s, (_, x, y, _) in zip(nearest, bricks))
+    if mode == "fixed":
+        assert off == 0
+    elif mode == "jittered":
+        assert 0 < off <= cell.JITTER_MM
+    else:
+        assert all(cell.inside(x, y, area) for _, x, y, _ in bricks for area in (LAYOUT_SHEET, LAYOUT_BOX))
+        assert off > cell.JITTER_MM
+
+
+def test_a_layout_with_no_room_says_so():
+    with pytest.raises(ValueError, match="no room"):
+        cell.layout("anywhere", ["a", "b"], LAYOUT_SPOTS, (0.0, 0.0), (((0, 0), (90, 0), (90, 90), (0, 90)),),
+                    random.Random(0), tries=50)
+
+
 @pytest.mark.parametrize(("body_press", "grip"), [(None, 33.4), (12.0, 26.4)])
 def test_an_attempt_grips_as_deep_as_the_body_presses(body_press, grip):
     class Still:
