@@ -2,8 +2,7 @@
 
 from pathlib import Path
 
-URDF = "cell/urdf/lrmate200ic5l_cell.urdf"
-PARTS = "parts"
+URDF = "vendor/lr_mate_starter/event_2026-12-05/cell/urdf/lrmate200ic5l_cell.urdf"
 CELL = "/World/cell"
 SURFACES = ("plate", "sheet")  # the only cell links blocks collide with
 CONTACT_OFFSET_M = 0.0002  # the parts' stud fit has 0.3 mm of clearance
@@ -28,13 +27,13 @@ def import_cell(stage, prim_path=CELL):
         robot_type="Manipulator",
     )
     usd = URDFImporter(config).import_urdf()
-    root_at_base(str(usd))
+    root_at_fixed_joint(str(usd))
     add_reference_to_stage(usd_path=str(usd), prim_path=prim_path)
     return stage.GetPrimAtPath(prim_path)
 
 
-def root_at_base(usd_path):
-    """Puts the articulation root on base_link, wherever the importer put it, in the asset's own layers."""
+def root_at_fixed_joint(usd_path):
+    """Puts the articulation root on the importer's root_joint, which fixes base_link to the world, in the asset's own layers."""
     from pxr import Usd, UsdPhysics
 
     asset = Usd.Stage.Open(usd_path)
@@ -52,8 +51,9 @@ def root_at_base(usd_path):
                     )
                     spec.SetInfo("apiSchemas", schemas)
                     spec.layer.Save()
-    base = next(p for p in asset.Traverse() if p.GetName() == "base_link")
-    UsdPhysics.ArticulationRootAPI.Apply(base)
+    # PhysX makes the base fixed only when the root is on the fixed joint; on base_link the base floats.
+    joint = next(p for p in asset.Traverse() if p.GetName() == "root_joint")
+    UsdPhysics.ArticulationRootAPI.Apply(joint)
     asset.Save()
 
 
@@ -90,12 +90,12 @@ def disable_collisions(stage, under=CELL):
             UsdPhysics.CollisionAPI(prim).CreateCollisionEnabledAttr(False)
 
 
-def add_block(stage, path, part, at):
-    """A CAD part from parts/<part>/<part>.usda, its bottom face centred at stage position at, with tight contact offsets."""
+def add_block(stage, path, mesh, at):
+    """A CAD part's .usda, its bottom face centred at stage position at, with tight contact offsets."""
     from pxr import Gf, PhysxSchema, Usd, UsdGeom, UsdPhysics
 
     prim = stage.DefinePrim(path)
-    prim.GetReferences().AddReference(str(Path(PARTS, part, f"{part}.usda").resolve()))
+    prim.GetReferences().AddReference(str(Path(mesh).resolve()))
     xf = UsdGeom.Xformable(prim)
     xf.AddTranslateOp().Set(Gf.Vec3d(*at))
     xf.AddOrientOp().Set(Gf.Quatf(1, 0, 0, 0))

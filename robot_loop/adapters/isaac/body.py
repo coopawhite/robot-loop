@@ -61,6 +61,17 @@ def quat_yaw_tilt(q):
     return yaw, math.degrees(math.acos(max(-1.0, min(1.0, up_z))))
 
 
+def usd_orientation(pose: camera.Pose) -> list[float]:
+    """The wxyz quaternion that turns a USD camera, which looks along its -Z with +Y up, to the pose."""
+    from scipy.spatial.transform import Rotation
+
+    right, down, forward = camera.axes(pose)
+    x, y, z, w = Rotation.from_matrix(
+        np.column_stack([right, np.negative(down), np.negative(forward)])
+    ).as_quat()
+    return [float(w), float(x), float(y), float(z)]
+
+
 def parking(i):
     """A spot on the floor, out of the cameras' view, where brick i waits while it is off the table."""
     return [3.0, 0.5 * i, 0.001]
@@ -101,7 +112,7 @@ class SimCell:
         self.light.CreateIntensityAttr(1000)
         self.kinds = block_file.load()
         self.block_prims = {
-            name: cell.add_block(self.stage, f"/World/blocks/{name}", Path(k.mesh).stem, parking(i))
+            name: cell.add_block(self.stage, f"/World/blocks/{name}", k.mesh, parking(i))
             for i, (name, k) in enumerate(sorted(self.kinds.items()))
         }
         for name, prim in self.block_prims.items():
@@ -117,22 +128,17 @@ class SimCell:
             c: camera.from_dict(json.loads((CAMERA_FILES / f"{c}.json").read_text()))
             for c in CAMERAS
         }
-        self.camera_poses = {c: self._measured_pose(c) for c in CAMERAS}
+        self.camera_poses = {
+            c: (self.stage_point(s.pose.position), np.array(usd_orientation(s.pose)))
+            for c, s in self.setups.items()
+        }
         self.cameras = {c: self._camera(c) for c in CAMERAS}
         self.world.reset()
         self.robot = Articulation(
-            str(cell.find_prim(self.stage, "base_link").GetPath())
+            str(cell.find_prim(self.stage, "root_joint").GetPath())
         )
         self.blocks = {name: RigidPrim(f"/World/blocks/{name}") for name in self.block_prims}
         self.arm = load_arm(urdf)
-
-    def _measured_pose(self, name):
-        """Stage position and wxyz orientation of the URDF's measured USD camera frame, which looks along its -Z."""
-        m = cell.world_matrix(cell.find_prim(self.stage, f"{name}_usd"))
-        q = m.ExtractRotationQuat()
-        return np.array(m.ExtractTranslation()), np.array(
-            [q.GetReal(), *q.GetImaginary()]
-        )
 
     def _camera(self, name):
         from isaacsim.sensors.experimental.rtx import CameraSensor, RtxCamera
@@ -330,7 +336,7 @@ class SimBody:
         self.sim.light.GetIntensityAttr().Set(float(intensity))
 
     def set_camera_offset(self, shift_mm, turn_deg):
-        """Moves both cameras from their URDF poses by shift_mm (x, y, z) and turns them by turn_deg about each axis."""
+        """Moves both cameras from their measured poses by shift_mm (x, y, z) and turns them by turn_deg about each axis."""
         from scipy.spatial.transform import Rotation
 
         for name, (cam, _) in self.sim.cameras.items():

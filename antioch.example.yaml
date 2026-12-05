@@ -17,10 +17,6 @@ services:
         target: /workspace/project/robot_loop
       - source: policies
         target: /workspace/project/policies
-      - source: vendor/lr_mate_starter/event_2026-12-05/cell
-        target: /workspace/project/cell
-      - source: vendor/lr_mate_starter/event_2026-12-05/cad/parts
-        target: /workspace/project/parts
       - source: calibration/cameras
         target: /workspace/project/calibration/cameras
       - source: calibration/robot.json

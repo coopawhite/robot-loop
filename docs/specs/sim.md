@@ -16,12 +16,12 @@ Imports `vendor/lr_mate_starter/event_2026-12-05/cell/urdf/lrmate200ic5l_cell.ur
 
 ## 1b. `lrmate_cell_check`
 
-Builds the measured cell from `vendor/lr_mate_starter/event_2026-12-05/`: the URDF in `cell/urdf/` with its 250.283 mm cup, cameras A and B at the URDF's measured frames, and the four bricks in `vendor/lr_mate_starter/cell_model/blocks/blocks.json`, loaded from their CAD parts. Only the plate and the sheet collide with bricks.
+Builds the measured cell from `vendor/lr_mate_starter/event_2026-12-05/`: the URDF in `cell/urdf/` with its 250.283 mm cup and a fixed base, cameras A and B at their poses in `calibration/cameras/`, and the four bricks in `blocks.json` from `cad/parts/`. Only the plate and the sheet collide with bricks.
 
 - At the PR[21] joints from `cell/fk_check.json`, the cup tip lands on PR[21] within 1 mm.
-- `khaki_tall_2x4_1` set on the sheet with `off_white_2x4_1` over it, and the other two bricks set on the sheet, settle upright within 1 mm of where they were set.
-- The off-white brick seats on the khaki brick's studs: its bottom ends within 1 mm of the khaki brick's top, 76.8 mm above the sheet.
-- Both cameras' pictures are saved, to compare by eye with `cell/validation/overlay_A.png` and `overlay_B.png`.
+- A tower of a D7 on a D7 with a D2 on top, and a D2 beside it, settle upright within 1 mm of where they were set.
+- Both of the tower's joints seat on the studs: each brick's bottom ends within 1 mm of the top of the one below.
+- Both cameras' pictures are saved, to compare by eye with `cell/validation/overlay_A.jpg` and `overlay_B.jpg`.
 
 ## 2. `lrmate_touch_moves`
 

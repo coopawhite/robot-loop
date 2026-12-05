@@ -117,7 +117,9 @@ def lrmate_cell_check(run: antioch.ScenarioRun) -> None:
     body = build("outputs/cell-check")
     sim = body.sim
 
-    fk = json.loads(Path("cell/fk_check.json").read_text())
+    fk = json.loads(
+        Path("vendor/lr_mate_starter/event_2026-12-05/cell/fk_check.json").read_text()
+    )
     q = np.radians(fk["solutions"][0]["q_urdf_deg"])
     sim.robot.set_dof_positions([q])
     sim.robot.set_dof_position_targets([q])
@@ -132,11 +134,11 @@ def lrmate_cell_check(run: antioch.ScenarioRun) -> None:
     )
 
     tall = body.sim.kinds["khaki_tall_2x4_1"].height
-    laid = {  # bottom face centre, WORLD mm
-        "khaki_tall_2x4_1": (-200.0, 440.0, SHEET_Z),
-        "off_white_2x4_1": (-200.0, 440.0, SHEET_Z + tall),
-        "khaki_tall_2x4_2": (-320.0, 350.0, SHEET_Z),
-        "off_white_2x4_2": (-80.0, 350.0, SHEET_Z),
+    laid = {  # the tower's two joints: a D7 on a D7, and a D2 on top
+        "khaki_tall_2x4_1": (-250.0, 420.0, SHEET_Z),
+        "khaki_tall_2x4_2": (-250.0, 420.0, SHEET_Z + tall),
+        "off_white_2x4_1": (-250.0, 420.0, SHEET_Z + 2 * tall),
+        "off_white_2x4_2": (-100.0, 520.0, SHEET_Z),
     }
     body.on_table = tuple(sorted(laid))
     for name, (x, y, z) in laid.items():
@@ -160,18 +162,22 @@ def lrmate_cell_check(run: antioch.ScenarioRun) -> None:
             for r in report.values()
         ),
     )
-    run.check(
-        "the off-white brick seats on the khaki brick's studs instead of resting on them",
-        abs(report["off_white_2x4_1"]["height_error_mm"]) < 1,
-        detail=f"{report['off_white_2x4_1']['height_error_mm']} mm above seated",
-    )
+    for name, joint in (
+        ("khaki_tall_2x4_2", "a D7 on a D7"),
+        ("off_white_2x4_1", "a D2 on a D7"),
+    ):
+        run.check(
+            f"{joint} seats on the studs instead of resting on them",
+            abs(report[name]["height_error_mm"]) < 1,
+            detail=f"{report[name]['height_error_mm']} mm above seated",
+        )
 
     body.snapshot()
     for name, path in body.shots[-1].items():
         run.add_artifact(
             path,
             name=f"cell-{name}.jpg",
-            description=f"The four bricks from {name}; compare with cell/validation/overlay_{name[-1].upper()}.png",
+            description=f"The four bricks from {name}; compare with cell/validation/overlay_{name[-1].upper()}.jpg",
         )
 
 
