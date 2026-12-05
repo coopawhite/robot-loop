@@ -142,6 +142,11 @@ def attempt(
     )
     if outcome is None:
         outcome = judge(block, target, seen, height)
+        if outcome == "dropped" and task == "stack" and source == "robot":
+            again = body.look()
+            again_outcome = judge(block, target, again, height)
+            if again_outcome == "placed":
+                seen, outcome = again, again_outcome
     after = body.snapshot()
     return Episode(
         id=uuid.uuid4().hex,
