@@ -11,7 +11,7 @@ One attempt is one episode, and one episode is one JSON line in `runs/robot/<dat
 | `block` | object | `colour`, `kind`, `x`, `y`, `angle`, `top` as the cameras reported them |
 | `target` | object | `x`, `y`, `angle` where the block should end up |
 | `correction` | object | `dx`, `dy`, `angle` the policy applied |
-| `moves` | list | Each move sent, its answer, its `sent_at` and `done_at` times, and the `state` the arm reported after it. The real arm reports its pose only after the grip, the let-go and any move that didn't arrive, and its other moves have an empty `state` |
+| `moves` | list | Each move sent, its answer, its `sent_at` and `done_at` times, and the `state` the arm reported after it. The real arm reports its pose only after the grip, the let-go and any move that didn't arrive, and its other moves have an empty `state`. A move from the robot client also has `phase`: `not accepted`, `running`, `completed` or `faulted`, read from R[10], the TOUCH task row and the active-alarm page |
 | `outcome` | string | `placed`, `not_lifted`, `dropped`, `not_seated` or `move_failed` |
 | `before_image`, `after_image` | string | Paths of the pictures |
 | `truth` | object | Simulation only: the true pose of every brick on the table before the step, keyed by its name in `blocks.json`, for measuring camera error |
@@ -77,6 +77,7 @@ Attachments are the inputs' JSON, JSONL, Markdown, text, CSV and `.LS` files und
 | `move_rejected` | `move_failed` | A move's answer starts with `rejected`: `rejected:limits` when the laptop's limit box refused it, `rejected:R10=9` when the controller refused it, and `rejected:readback R11` when the controller ignored the write to the registers it names |
 | `out_of_reach` | `move_failed` | The robot raised MOTN-018 |
 | `handshake_lost` | `move_failed` | The arm stood at the move's pose when R[10] timed out, but nothing shows the move ran: TOUCH2 wasn't waiting at its WAIT line, or the arm was already at that pose before the move |
+| `timeout` | `move_failed` | The move's answer is `timeout`: R[10] was not 2 or 9 when the poll ended. The move's `phase` is `not accepted`, `running` or `faulted`. A timeout is not by itself MOTN-018 |
 | `operator_stop` | `move_failed` | Alastair stopped the attempt |
 | `unknown` | any | Nobody can tell yet |
 

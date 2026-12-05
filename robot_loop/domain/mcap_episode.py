@@ -36,6 +36,7 @@ SCHEMAS = {
             "index": {"type": "integer"},
             "to": {"type": "array", "items": NUM, "description": "x, y, height, cup, angle"},
             "answer": STR, "sent_at": STR, "done_at": STR, "label": STR, "err_mm": NUM,
+            "phase": {**STR, "description": "not accepted, running, completed or faulted"},
             "state": {"type": "object", "description": "what the arm reported after the move: tool, joints, holding"},
         },
     },
