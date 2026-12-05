@@ -37,6 +37,13 @@ def test_poses_and_the_plate_match_the_urdf(cell):
     assert abs(float(cell.frame_m("plate")[2]) * 1000 + 330) < 1
 
 
+def test_a_settled_move_puts_the_cup_within_a_tenth_of_a_millimetre():
+    body = MuJoCoBody(speed=5)
+    x, y, height = -240.0, 420.0, 40.0
+    assert body.move(x, y, height, 0, 0) == "arrived"
+    assert np.linalg.norm(body.cup_tip_mm() - lip_world(x, y, height)) < 0.1
+
+
 def test_a_square_returns_and_bad_targets_are_refused(body):
     start = SQUARE[0]
     answers = [body.move(*start, 100.0, 0, 0)]

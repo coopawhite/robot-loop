@@ -24,8 +24,8 @@ from robot_loop.domain.moves import CUP_GRIP
 from robot_loop.domain.stack import ON_SPOT_MM, kind_of
 
 MOVE_MM_S = 100.0
-SETTLE_STEPS = 240
-SETTLE_RAD = 1e-3
+SETTLE_STEPS = 800
+SETTLE_RAD = 1e-4
 RELEASE_ABOVE_MM = 0.5
 APART_MM = (
     140.0  # longer than a brick's 128 mm side, so scattered bricks do not overlap

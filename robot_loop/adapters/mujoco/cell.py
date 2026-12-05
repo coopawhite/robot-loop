@@ -15,8 +15,8 @@ URDF = (
 )
 PARTS = ROOT / "vendor/lr_mate_starter/event_2026-12-05/cad/parts.json"
 DT = 1 / 120
-KP = 40000.0
-KV = 400.0
+KP = 400_000.0  # the cup then settles within about 0.05 mm
+KV = 2000.0
 SURFACES = ("plate", "sheet")  # the only cell links blocks collide with
 CAMERA_FOVY = 42.185
 # Measured poses in the MuJoCo world, USD camera convention, from the cell notes.
