@@ -27,7 +27,8 @@ The team site, a Cloudflare Worker at https://robot-loop-plan.cooperjwhite0.work
 
 People use https://robot-loop-plan.cooperjwhite0.workers.dev/dashboard/. Agents can read https://raw.githubusercontent.com/coopawhite/robot-loop/dashboard-data/data.json and check `health`, `last_success`, `data.roadmap`, `data.issues` and `data.pulls`. The contract is `docs/specs/dashboard.md`.
 
-- `.github/workflows/dashboard.yml` collects every five minutes, on dashboard changes merged to `main`, or with `gh workflow run dashboard.yml`. It publishes only `data.json` to the `dashboard-data` branch using the repository's Actions token. No Cloudflare secret is needed for snapshot updates.
+- `.github/workflows/dashboard.yml` collects on main pushes, issue/conversation-comment updates, PR state/head/label/assignee changes, a five-minute schedule and `gh workflow run dashboard.yml`. It always executes trusted `main`, including PR-triggered runs, and publishes only `data.json` to the `dashboard-data` branch using the repository's Actions token. No Cloudflare secret is needed for snapshot updates.
+- If `last_success` is stale, check the workflow runs; dispatch a refresh only when none is already queued/running, then verify the public timestamp advances. The workflow remains serialized when activity produces several triggers.
 - Deploy UI changes from reviewed `main` with `site/deploy.sh`. Verify `/dashboard/`, its assets, and the linked JSON after deployment. The site link and the snapshot have independent deployment/collection timestamps.
 - Keep generated `public/dashboard/data.json`, `.collect.lock` and `dashboard-preview.png` out of `main`. `public/.assetsignore` also excludes local snapshots and locks from deployment. Never put credentials in the browser or the published snapshot.
 - Local Linux preview: `python3 site/dashboard.py collect`, then `python3 site/dashboard.py serve --port 8765`; open `http://127.0.0.1:8765/?source=local`.

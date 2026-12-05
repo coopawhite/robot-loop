@@ -73,7 +73,7 @@ Each loop below is a list of commands to run in order from the repo root after `
 
 ### The shared roadmap
 
-Anyone can view https://robot-loop-plan.cooperjwhite0.workers.dev/dashboard/ and its linked JSON without credentials. `.github/workflows/dashboard.yml` refreshes the `dashboard-data` branch on a five-minute schedule, on dashboard changes to `main`, and on manual dispatch. GitHub schedules can be delayed; use the snapshot's timestamps. To collect and preview locally on Linux with an authenticated `gh`:
+Anyone can view https://robot-loop-plan.cooperjwhite0.workers.dev/dashboard/ and its linked JSON without credentials. `.github/workflows/dashboard.yml` refreshes the `dashboard-data` branch on main pushes, issue/conversation-comment updates, PR changes, a five-minute schedule and manual dispatch. GitHub schedules can be delayed; use the snapshot's timestamps. If data is stale and no collection is running, use `gh workflow run dashboard.yml` and verify `last_success` advances. To collect and preview locally on Linux with an authenticated `gh`:
 
 ```bash
 python3 site/dashboard.py collect

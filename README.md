@@ -8,7 +8,7 @@ A FANUC LR Mate 200iC/5L picks and places coloured blocks with a suction cup, an
 
 Open the [team dashboard](https://robot-loop-plan.cooperjwhite0.workers.dev/dashboard/) for workstream gates, explicit assignees, open PRs, blockers and recent activity. Everyone's agents should read it at session start alongside their labelled GitHub issues; [AGENTS.md](AGENTS.md) contains that startup instruction.
 
-The [machine-readable snapshot](https://raw.githubusercontent.com/coopawhite/robot-loop/dashboard-data/data.json) is refreshed by the [Dashboard snapshot workflow](https://github.com/coopawhite/robot-loop/actions/workflows/dashboard.yml), scheduled every five minutes. Check its last-success timestamp; GitHub schedules can run late. Source, local preview and publishing instructions are in [site/AGENTS.md](site/AGENTS.md), with the contract in [docs/specs/dashboard.md](docs/specs/dashboard.md).
+The [machine-readable snapshot](https://raw.githubusercontent.com/coopawhite/robot-loop/dashboard-data/data.json) is refreshed by the [Dashboard snapshot workflow](https://github.com/coopawhite/robot-loop/actions/workflows/dashboard.yml) on main pushes, issue/comment and PR changes, plus a five-minute schedule. Check its last-success timestamp; GitHub schedules can run late. Source, local preview and publishing instructions are in [site/AGENTS.md](site/AGENTS.md), with the contract in [docs/specs/dashboard.md](docs/specs/dashboard.md).
 
 ## Set up
 
