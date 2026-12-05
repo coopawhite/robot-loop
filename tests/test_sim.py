@@ -212,6 +212,27 @@ def test_a_sim_attempt_publishes_both_cameras_calibration_and_frames():
     assert {"/camera/cam_a/calibration", "/camera/cam_b/calibration", "/tf"} <= set(topics(mcap))
 
 
+@pytest.mark.parametrize("full_size", [True, False])
+def test_sim_thumbnails_come_from_the_last_two_renders_and_1080p_files_only_when_asked(tmp_path, full_size):
+    from types import SimpleNamespace
+
+    from PIL import Image
+
+    from robot_loop.adapters.isaac.body import SimBody
+
+    renders = iter([{c: np.full((1080, 1920, 3), v, np.uint8) for c in ("cam_a", "cam_b")} for v in (10, 120, 240)])
+    body = SimBody.__new__(SimBody)
+    body.sim = SimpleNamespace(render=lambda: next(renders))
+    body.out, body.full_size, body.shots, body.frames = tmp_path, full_size, [], []
+    for _ in range(3):
+        body.snapshot()
+    images = body.images()
+    assert sorted(images) == ["after-cam_a.jpg", "after-cam_b.jpg", "before-cam_a.jpg", "before-cam_b.jpg"]
+    before, after = (Image.open(io.BytesIO(images[f"{w}-cam_a.jpg"])) for w in ("before", "after"))
+    assert before.size == (640, 360) and abs(before.getpixel((0, 0))[0] - 120) < 3 and after.getpixel((0, 0))[0] > 235
+    assert len(list(tmp_path.glob("*.jpg"))) == (6 if full_size else 0)
+
+
 def test_sim_camera_error_is_as_large_as_the_measured_marker_to_cup_bias():
     import random
 
@@ -219,3 +240,18 @@ def test_sim_camera_error_is_as_large_as_the_measured_marker_to_cup_bias():
 
     sizes = [math.hypot(*camera_error(random.Random(seed))) for seed in range(200)]
     assert 7.6 <= min(sizes) and max(sizes) <= 12.2 and max(sizes) - min(sizes) > 3
+
+
+def test_the_real_camera_draws_around_the_real_arms_measured_bias_with_its_look_noise():
+    import random
+    import statistics
+
+    from robot_loop.adapters.isaac.body import NOISE_MODEL, real_camera
+
+    real = json.loads(NOISE_MODEL.read_text())["real_arm"]
+    draws = [real_camera(random.Random(seed)) for seed in range(400)]
+    for i, axis in enumerate(("x", "y")):
+        errors = [error[i] for error, _ in draws]
+        assert abs(statistics.fmean(errors) - real["camera_bias_mm"][axis]) < 0.3
+        assert abs(statistics.stdev(errors) - real["camera_bias_sigma_mm"][axis]) < 0.25
+    assert {noise for _, noise in draws} == {(real["look_noise_sigma_mm"]["x"], real["look_noise_sigma_mm"]["y"])}

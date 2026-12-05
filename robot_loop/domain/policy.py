@@ -1,6 +1,6 @@
 """The policy file: a pick correction per block kind, which may change with where the block is seen, and a place correction per kind and level.
 
-A slope keyed `*` is the camera correction shared across kinds. It applies to kinds listed in `shared`, and to a kind with no correction of its own, which then uses the correction keyed `*`.
+A slope keyed `*` is the camera correction shared across kinds, for kinds in `shared` and for a kind with none of its own. A place correction keyed `@` is the landing every level shares when that level has none of its own.
 """
 
 import json
@@ -9,6 +9,7 @@ from dataclasses import dataclass, field, replace
 from robot_loop.domain.model import Block, Correction
 
 SHARED = "*"  # the camera correction every block kind shares
+PLACE = "@"  # the place correction every level shares
 
 
 @dataclass(frozen=True)
@@ -43,7 +44,7 @@ class Policy:
         return replace(c, dx=c.dx + s.dx[0] * x + s.dx[1] * y, dy=c.dy + s.dy[0] * x + s.dy[1] * y)
 
     def place(self, kind: str, level: int) -> Correction:
-        return self.corrections.get(f"{kind}@{level}", self.default)
+        return self.corrections.get(f"{kind}@{level}", self.corrections.get(PLACE, self.default))
 
 
 def to_json(policy: Policy) -> str:

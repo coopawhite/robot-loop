@@ -8,7 +8,7 @@ import pytest
 from robot_loop.adapters import block_file
 from robot_loop.application.attempt import attempt, planned
 from robot_loop.domain import cell, log, stack
-from robot_loop.domain.judge import judge
+from robot_loop.domain.judge import judge, suggest_cause
 from robot_loop.domain.learn import train
 from robot_loop.domain.model import Block, Correction, Episode, Target
 from robot_loop.domain.moves import (
@@ -19,6 +19,7 @@ from robot_loop.domain.moves import (
     parked,
     place_height,
     plan,
+    seats,
 )
 from robot_loop.domain.policy import Policy, from_json, to_json
 
@@ -135,7 +136,7 @@ def test_stack_rate_counts_runs_whose_top_level_was_placed():
         return Episode("i", "fake", 0, "t", b, SPOT, Correction(), outcome, task="stack", level=level, stack_id=stack_id)
 
     eps = [ep("a", 2, "placed"), ep("a", 3, "placed"), ep("b", 0, "placed"), ep("b", 1, "dropped"), ep("", 0, "dropped")]
-    assert stack.stack_rate(eps, 4) == 0.5
+    assert stack.towers(eps, 4) == (1, 2) and stack.stack_rate(eps, 4) == 0.5
 
 
 def stacked(outcome, landed, stack_id="s1"):
@@ -216,6 +217,18 @@ def test_plan_turns_the_wrist_by_half_a_turn_to_stay_within_90_degrees(seen, cor
     assert [m[4] for m in moves] == pytest.approx([angle] * len(moves))
 
 
+@pytest.mark.parametrize(("offset", "home"), [(0.0, True), (4.75, True), (4.76, False), (6.8, False)])
+def test_a_pushed_brick_seats_inside_the_stud_capture(offset, home):
+    assert seats(offset) is home
+
+
+def test_the_stud_capture_seats_at_least_four_times_what_a_one_millimetre_window_does():
+    """Across the 10 mm the judge still calls on-target, the capture seats the landings a 1 mm window leaves on the studs."""
+    offsets = [i * 0.25 for i in range(41)]
+    window = sum(offset <= 1.0 for offset in offsets)
+    assert sum(seats(offset) for offset in offsets) >= 4 * window
+
+
 @pytest.mark.parametrize(
     ("surface", "press", "seat", "pushes"),
     [
@@ -271,13 +284,13 @@ def run_step(source, version, stack_id, level, outcome, task="stack"):
                    task=task, level=level, stack_id=stack_id)
 
 
-def test_rates_by_version_gives_each_source_its_stack_rate_per_version_oldest_first():
+def test_rates_by_version_gives_each_source_its_towers_and_runs_per_version_oldest_first():
     eps = [
         run_step("sim", 1, "a", 3, "placed"), run_step("sim", 1, "b", 0, "dropped"),
         run_step("sim", 0, "c", 3, "placed"), run_step("robot", 0, "d", 1, "not_seated"),
         run_step("robot", 0, "", 3, "placed"), run_step("robot", 0, "e", 0, "placed", task="unstack"),
     ]
-    assert stack.rates_by_version(eps, 4) == {"robot": [(0, 0.0)], "sim": [(0, 1.0), (1, 0.5)]}
+    assert stack.rates_by_version(eps, 4) == {"robot": [(0, 0, 1)], "sim": [(0, 1, 1), (1, 1, 2)]}
 
 
 def test_level_success_counts_placed_and_tried_steps_per_level():
@@ -370,3 +383,20 @@ def test_train_on_the_robot_source_and_the_v0_base_learns_only_from_real_attempt
 def test_train_without_a_base_builds_on_the_newest_policy(tmp_path, monkeypatch):
     new, _ = train_with(tmp_path, monkeypatch, "--source", "robot")
     assert new.correction(brick(KHAKI, 0, 0, 76.8)).dx == 9.0
+
+
+@pytest.mark.parametrize(
+    ("outcome", "move_cause", "cause"),
+    [("placed", "", ""), ("not_lifted", "", "seal_fail"), ("dropped", "", "drop_in_carry"), ("not_seated", "", "place_offset"),
+     ("move_failed", "move_rejected", "move_rejected"), ("move_failed", "", "unknown")],
+)
+def test_the_judge_suggests_a_cause_for_every_failed_step(outcome, move_cause, cause):
+    assert suggest_cause(outcome, move_cause) == cause
+
+
+@pytest.mark.parametrize(("source", "batch_id", "named"), [("sim", "sim-real-r1", "sim/real"), ("sim", "sim-r1", "sim"), ("robot", "robot-1", "robot")])
+def test_trained_on_names_the_sims_camera_model(source, batch_id, named):
+    from robot_loop.cmd.train import origin
+
+    ep = Episode("i", source, 0, "t", brick(YELLOW, 0, 280, 38.4), SPOT, Correction(), "placed", batch_id=batch_id)
+    assert origin(ep) == named
