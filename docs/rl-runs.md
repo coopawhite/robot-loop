@@ -2,6 +2,8 @@
 
 Every Antioch run of `rl_train` and `rl_stack_eval`, one row per run. Times are UTC on 5 December 2026. `sim/AGENTS.md` gives the commands.
 
+These policies are sim results and never run on the real arm. The fast episodes and `rl_stack_eval` give the cameras an error of 8 to 12 mm along the starter kit servo's marker-to-cup bias, and the policies learn to cancel it. The real arm's look pipeline has no such bias, and its error is about 1.3 mm standard deviation, so the real arm runs version 0 and the table policies it learns from its own attempts.
+
 ## Training runs
 
 `rl_train` tests the trained policy's mean against version 0 on the same test episodes. Placed is the share of one-step test episodes judged `placed`, and the counts per level are placed out of tried, for levels 0 to 3.
