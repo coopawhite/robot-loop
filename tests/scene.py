@@ -15,7 +15,10 @@ SHEET_PNG = (
     Path(__file__).resolve().parents[1]
     / "vendor/lr_mate_starter/markers/target_sheet_A3_420x297mm.png"
 )
-COLOURS_HSV = {"khaki": (17, 146, 150), "yellow": (27, 200, 225)}
+COLOURS_HSV = {  # top and side, as the real bricks read on camera A
+    "khaki": ((17, 60, 130), (30, 6, 100)),
+    "yellow": ((18, 155, 196), (16, 124, 215)),
+}
 PLATE_BGR = (150, 150, 150)
 
 
@@ -34,8 +37,8 @@ class Brick:
         return self.bottom + self.height
 
 
-def bgr(colour: str, shade: float) -> tuple[int, int, int]:
-    h, s, v = COLOURS_HSV[colour]
+def bgr(colour: str, side: bool, shade: float) -> tuple[int, int, int]:
+    h, s, v = COLOURS_HSV[colour][side]
     px = cv2.cvtColor(np.uint8([[[h, s, round(v * shade)]]]), cv2.COLOR_HSV2BGR)[0, 0]
     return tuple(int(c) for c in px)
 
@@ -88,28 +91,17 @@ def render(bricks: list[Brick], cam: CameraSetup, cal: Calibration) -> np.ndarra
     faces = []
     for b in bricks:
         lo, hi = corners(b, cal.plate_z + b.bottom), corners(b, cal.plate_z + b.top)
-        faces.append((hi, b.colour, 1.0))
+        faces.append((hi, bgr(b.colour, False, 1.0)))
         for i in range(4):
-            faces.append(
-                (
-                    np.array([lo[i], lo[(i + 1) % 4], hi[(i + 1) % 4], hi[i]]),
-                    b.colour,
-                    0.7 + 0.08 * i,
-                )
-            )
+            side = np.array([lo[i], lo[(i + 1) % 4], hi[(i + 1) % 4], hi[i]])
+            faces.append((side, bgr(b.colour, True, 0.9 + 0.04 * i)))
     visible = []
-    for quad, colour, shade in faces:
+    for quad, colour in faces:
         mid = quad.mean(axis=0)
         normal = np.cross(quad[1] - quad[0], quad[2] - quad[0])
-        if np.dot(normal, eye - mid) <= 0:
-            continue
-        visible.append((np.linalg.norm(eye - mid), quad, colour, shade))
-    for _, quad, colour, shade in sorted(visible, key=lambda f: -f[0]):
-        cv2.fillConvexPoly(
-            img,
-            np.round(project(quad, cam) * 8).astype(np.int32),
-            bgr(colour, shade),
-            cv2.LINE_AA,
-            3,
-        )
+        if np.dot(normal, eye - mid) > 0:
+            visible.append((np.linalg.norm(eye - mid), quad, colour))
+    for _, quad, colour in sorted(visible, key=lambda f: -f[0]):
+        pts = np.round(project(quad, cam) * 8).astype(np.int32)
+        cv2.fillConvexPoly(img, pts, colour, cv2.LINE_AA, 3)
     return img

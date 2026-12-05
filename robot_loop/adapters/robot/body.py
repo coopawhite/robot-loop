@@ -26,8 +26,16 @@ from robot_client import Robot, RobotLinkError
 CAMERA_NAMES = ("cam_a", "cam_b", "cam_c")
 SNAPSHOT_WIDTH = 640
 FOCUS = 0  # C920 focus runs from 0 (far) to 255 (near) in steps of 5
+WHITE_BALANCE_K = (
+    4100  # the colour bands in vision.py hold at this white balance and exposure
+)
+EXPOSURE = -6  # DirectShow exposure, log2 of seconds
 SETTLE_S = 0.25  # the arm still shakes, and the Windows driver still serves older frames, this long after arrival
 FRESH_TIMEOUT_S = 1.5
+LATENCY_S = (
+    0.15  # a webcam frame reaches the program up to this long after it was taken
+)
+WAITED_S = 0.01  # a grab that returns sooner took a frame the driver already held
 
 
 class Camera:
@@ -43,7 +51,7 @@ class Camera:
                 raise FileNotFoundError(f"cannot read image {source}")
             return
         self.cap = capture or open_webcam(int(source))
-        lock_focus(self.cap, source)
+        lock_settings(self.cap, source)
         self.ready = threading.Condition()
         self.wanted: float | None = None
         self.frame: np.ndarray | None = None
@@ -52,39 +60,47 @@ class Camera:
         self.thread.start()
 
     def keep_grabbing(self) -> None:
+        """Grabs until closed, then releases the capture, so nothing releases it during a grab."""
         while self.running:
             started = time.monotonic()
             if not self.cap.grab():
                 time.sleep(0.01)
                 continue
+            waited = time.monotonic() - started >= WAITED_S
             with self.ready:
-                if self.wanted is not None and started >= self.wanted:
+                if (
+                    self.wanted is not None
+                    and waited
+                    and started >= self.wanted + LATENCY_S
+                ):
                     ok, frame = self.cap.retrieve()
                     self.frame, self.wanted = (frame if ok else None), None
                     self.ready.notify_all()
+        self.cap.release()
 
     def read(self, after: float | None = None) -> np.ndarray | None:
-        """A frame whose grab started at or after `after` in time.monotonic() seconds, by default now, or None if none comes in time."""
+        """A frame taken after `after` in time.monotonic() seconds, by default now, or None if none comes in time.
+
+        It comes from a grab that waited for a new frame and started LATENCY_S after `after`.
+        """
         if self.cap is None:
             return self.still
         with self.ready:
-            self.frame, self.wanted = None, time.monotonic() if after is None else after
-            if not self.ready.wait_for(
-                lambda: self.wanted is None,
-                FRESH_TIMEOUT_S + max(0.0, self.wanted - time.monotonic()),
-            ):
+            self.frame = None
+            self.wanted = time.monotonic() if after is None else after
+            wait = FRESH_TIMEOUT_S + max(0.0, self.wanted - time.monotonic())
+            if not self.ready.wait_for(lambda: self.wanted is None, wait):
                 self.wanted = None
             return self.frame
 
     def close(self) -> None:
         if self.cap is not None:
             self.running = False
-            self.thread.join(timeout=1.0)
-            self.cap.release()
+            self.thread.join(timeout=2.0)
 
 
 def open_webcam(index: int):
-    """A C920 at full HD with a one-frame queue; Windows needs DirectShow for the focus settings to take."""
+    """A C920 at full HD with a one-frame queue; Windows needs DirectShow for the focus and colour settings to take."""
     cap = cv2.VideoCapture(
         index, cv2.CAP_DSHOW if sys.platform == "win32" else cv2.CAP_ANY
     )
@@ -96,13 +112,23 @@ def open_webcam(index: int):
     return cap
 
 
-def lock_focus(cap, source: str) -> None:
-    """Turns autofocus off and sets every webcam to the same fixed focus, or warns when the driver refuses."""
-    off = cap.set(cv2.CAP_PROP_AUTOFOCUS, 0)
-    fixed = cap.set(cv2.CAP_PROP_FOCUS, FOCUS)
-    if not (off and fixed):
+def lock_settings(cap, source: str) -> None:
+    """Fixes focus, white balance and exposure on a webcam, or warns when the driver refuses one."""
+    settings = {
+        "autofocus": (cv2.CAP_PROP_AUTOFOCUS, 0),
+        "focus": (cv2.CAP_PROP_FOCUS, FOCUS),
+        "auto white balance": (cv2.CAP_PROP_AUTO_WB, 0),
+        "white balance": (cv2.CAP_PROP_WB_TEMPERATURE, WHITE_BALANCE_K),
+        "auto exposure": (cv2.CAP_PROP_AUTO_EXPOSURE, 0.25),  # 0.25 is manual
+        "exposure": (cv2.CAP_PROP_EXPOSURE, EXPOSURE),
+        "gain": (cv2.CAP_PROP_GAIN, 0),
+    }
+    refused = [
+        name for name, (prop, value) in settings.items() if not cap.set(prop, value)
+    ]
+    if refused:
         print(
-            f"Warning: camera {source} focus is unlocked; the driver ignored the autofocus and focus settings.",
+            f"Warning: camera {source} ignored the {', '.join(refused)} setting.",
             file=sys.stderr,
         )
 
@@ -142,6 +168,10 @@ class RobotBody:
         self.arrived: float | None = None
         self.picture_dir = Path(picture_dir)
         self.shots: list[dict[str, Path]] = []
+
+    def close(self) -> None:
+        for c in self.cameras:
+            c.close()
 
     def frames(self, after: float | None = None) -> list[np.ndarray | None]:
         return [c.read(after) for c in self.cameras]

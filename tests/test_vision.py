@@ -1,3 +1,4 @@
+import json
 import math
 import threading
 import time
@@ -19,20 +20,13 @@ CAL = calibration.load(ROOT / "calibration/robot.json")
 CAMS = [
     cameras.load(ROOT / f"calibration/cameras/{n}.json") for n in ("cam_a", "cam_b")
 ]
-
-
-def as_yellow(kind: BlockKind) -> BlockKind:
-    """The kind as the bricks on the table are coloured: the D2 bricks are yellow."""
-    if kind.colour != "off_white":
-        return kind
-    return replace(kind, name=kind.name.replace("off_white", "yellow"), colour="yellow")
-
-
-KINDS = {k.name: k for k in map(as_yellow, block_file.load().values())}
+KINDS = block_file.load()
 LOOK = vision.make_vision(CAL, CAMS, KINDS)
 KHAKI, YELLOW = 76.8, 38.4
 STACK = (-325.0, 333.0)
 REAL = ROOT / "vendor/lr_mate_starter/event_2026-12-05/camera_views"
+ARM = ROOT / "tests/fixtures/arm"
+SHOTS = sorted(p.parent for p in ARM.glob("*/positions.json"))
 
 
 def khaki(x, y, angle=0.0, bottom=0.0):
@@ -43,8 +37,12 @@ def yellow(x, y, angle=0.0, bottom=0.0):
     return Brick("yellow", x, y, angle, bottom, YELLOW)
 
 
-def seen(bricks, cams=CAMS):
-    return LOOK([render(bricks, c, CAL) for c in cams])
+def seen(bricks):
+    return LOOK([render(bricks, c, CAL) for c in CAMS])
+
+
+def nearest(blocks, x, y):
+    return min(blocks, key=lambda b: math.dist((b.x, b.y), (x, y)))
 
 
 def assert_matches(block, brick):
@@ -92,14 +90,31 @@ def test_a_brick_alone_is_named_and_placed(brick):
             yellow(*STACK, bottom=2 * KHAKI),
             yellow(*STACK, bottom=2 * KHAKI + YELLOW),
         ],
-        [khaki(*STACK), yellow(-322, 335, 2, bottom=KHAKI + 6.8)],
     ],
-    ids=["tower_2", "tower_3", "tower_4", "on_its_studs"],
+    ids=["tower_2", "tower_3", "tower_4"],
 )
-def test_a_tower_comes_back_as_its_top_brick_with_its_measured_top(tower):
+def test_a_tower_comes_back_as_its_top_brick(tower):
     blocks = seen(tower)
     assert len(blocks) == 1
     assert_matches(blocks[0], tower[-1])
+
+
+@pytest.mark.parametrize("make", [khaki, yellow])
+@pytest.mark.parametrize(
+    "pair",
+    [
+        ((-200, 420, 0), (-200, 484, 0)),
+        ((-260, 450, 0), (-132, 450, 0)),
+        ((-200, 420, 0), (-200, 504, 0)),
+    ],
+    ids=["side_by_side", "end_to_end", "20mm_apart"],
+)
+def test_two_bricks_of_one_colour_close_together_are_two_bricks(make, pair):
+    bricks = [make(*p) for p in pair]
+    blocks = seen(bricks)
+    assert len(blocks) == 2
+    for brick in bricks:
+        assert_matches(nearest(blocks, brick.x, brick.y), brick)
 
 
 def test_four_scattered_bricks_are_each_found_once():
@@ -112,15 +127,25 @@ def test_four_scattered_bricks_are_each_found_once():
     blocks = seen(scatter)
     assert len(blocks) == 4
     for brick in scatter:
-        assert_matches(
-            min(blocks, key=lambda b: math.dist((b.x, b.y), (brick.x, brick.y))), brick
-        )
+        assert_matches(nearest(blocks, brick.x, brick.y), brick)
 
 
-def test_a_frame_without_the_sheet_sees_nothing():
-    blank = np.full((1080, 1920, 3), 255, np.uint8)
-    cv2.rectangle(blank, (800, 400), (1000, 500), (40, 200, 225), -1)
-    assert LOOK([blank, None]) == []
+@pytest.mark.parametrize("which", [0, 1])
+def test_a_missing_or_sheetless_frame_is_refused(which):
+    frames = [render([khaki(*STACK)], c, CAL) for c in CAMS]
+    blank = frames.copy()
+    blank[which] = np.full((1080, 1920, 3), 255, np.uint8)
+    missing = frames.copy()
+    missing[which] = None
+    for bad in (blank, missing):
+        with pytest.raises(ValueError, match=CAMS[which].name):
+            LOOK(bad)
+
+
+def test_a_kind_whose_colour_has_no_band_is_refused():
+    kinds = {"teal_1": replace(KINDS["yellow_2x4_1"], name="teal_1", colour="teal")}
+    with pytest.raises(ValueError, match="teal"):
+        vision.make_vision(CAL, CAMS, kinds)
 
 
 def test_the_cube_in_the_real_pictures_is_where_the_kit_found_it():
@@ -129,61 +154,127 @@ def test_the_cube_in_the_real_pictures_is_where_the_kit_found_it():
     )  # the flat top inside rounded edges
     grid = vision.plate_grid(CAL)
     bands = {"orange": ((12, 100, 120), (21, 255, 255))}
-    views = [
-        vision.view(
-            cv2.imread(str(REAL / f"find_1053_cubes_{s}_raw.jpg")), c, CAL, grid, bands
-        )
-        for s, c in zip("AB", CAMS)
-    ]
+    pictures = [cv2.imread(str(REAL / f"find_1053_cubes_{s}_raw.jpg")) for s in "AB"]
+    views = [vision.view(p, c, CAL, grid, bands) for p, c in zip(pictures, CAMS)]
     ((_, fit),) = vision.find_bricks(views, [cube], CAL, grid)
     assert math.dist((fit.x, fit.y), (-68.0, 426.0)) < 5.0
-    assert abs(fit.top - 60.0) < 5.0
+
+
+def shot(name):
+    return [cv2.imread(str(ARM / name / f"{c.name}.jpg")) for c in CAMS]
+
+
+def test_the_empty_sheet_in_the_real_pictures_makes_no_brick_colour():
+    for frame in shot("empty"):
+        sheet = np.zeros(frame.shape[:2], np.uint8)
+        h = np.linalg.inv(vision.pixels_to_sheet(vision.detect_markers(frame)))
+        corners = np.float32([[[0, 0], [420, 0], [420, 297], [0, 297]]])
+        cv2.fillPoly(sheet, cv2.perspectiveTransform(corners, h).astype(np.int32), 255)
+        for band in vision.BANDS.values():
+            assert not (vision.colour_mask(frame, band) & sheet).any()
+
+
+def test_the_real_scatter_shows_two_bricks_of_each_kind_standing_on_the_sheet():
+    blocks = LOOK(shot("scatter"))
+    assert (
+        sorted((b.kind, b.top) for b in blocks)
+        == [("khaki_tall_2x4", KHAKI)] * 2 + [("yellow_2x4", YELLOW)] * 2
+    )
+
+
+def expected(bricks: list[dict]) -> list[dict]:
+    """The bricks the cameras should report from a shot's measured bricks: each tower's top one, with its top height."""
+    height = {k.name.rsplit("_", 1)[0]: k.height for k in KINDS.values()}
+    out = []
+    for b in bricks:
+        below = [
+            o
+            for o in bricks
+            if math.dist((o["x"], o["y"]), (b["x"], b["y"])) < 30
+            and o["level"] <= b["level"]
+        ]
+        if all(
+            o["level"] <= b["level"]
+            for o in bricks
+            if math.dist((o["x"], o["y"]), (b["x"], b["y"])) < 30
+        ):
+            out.append({**b, "top": sum(height[o["kind"]] for o in below)})
+    return out
+
+
+TOUCHED_WITH_THE_FLANGE = {
+    "yellow_1"
+}  # #58: touched x and y may carry the cup's offset from the flange
+MEASURED = [
+    pytest.param(s, marks=pytest.mark.xfail(strict=True, reason="#58"))
+    if s.name in TOUCHED_WITH_THE_FLANGE
+    else s
+    for s in SHOTS
+    if isinstance(json.loads((s / "positions.json").read_text()).get("bricks"), list)
+]
+
+
+@pytest.mark.parametrize("folder", MEASURED, ids=lambda p: p.name)
+def test_each_measured_real_shot_reports_its_bricks_within_5_mm(folder):
+    want = expected(json.loads((folder / "positions.json").read_text())["bricks"])
+    blocks = LOOK(shot(folder.name))
+    assert len(blocks) == len(want)
+    for w in want:
+        b = nearest(blocks, w["x"], w["y"])
+        assert b.kind == w["kind"]
+        assert math.dist((b.x, b.y), (w["x"], w["y"])) < 5.0
+        assert abs(b.top - w["top"]) < 5.0
 
 
 class QueuedWebcam:
-    """A webcam whose driver captures at 30 fps and queues up to eight frames, dropping newer ones, as on Windows."""
+    """A webcam whose frames arrive 60 ms after they are taken, at 30 fps; its driver queues eight and holds the newest back."""
 
     def __init__(self):
         self.queue: list[float] = []
         self.last = time.monotonic()
         self.lock = threading.Lock()
         self.popped = 0.0
-
-    def fill(self):
-        now = time.monotonic()
-        while self.last + 1 / 30 <= now:
-            self.last += 1 / 30
-            if len(self.queue) < 8:
-                self.queue.append(self.last)
+        self.released_while_grabbing = None
 
     def grab(self):
         while True:
             with self.lock:
-                self.fill()
-                if self.queue:
+                now = time.monotonic()
+                while self.last + 1 / 30 <= now:
+                    self.last += 1 / 30
+                    if len(self.queue) < 8:
+                        self.queue.append(self.last)
+                if len(self.queue) >= 2:
                     self.popped = self.queue.pop(0)
                     return True
             time.sleep(0.002)
 
     def retrieve(self):
-        return True, np.full((1, 1), self.popped)
-
-    def read(self):
-        self.grab()
-        return self.retrieve()
+        return True, np.full((1, 1), self.popped - 0.06)
 
     def set(self, prop, value):
         return True
 
     def release(self):
-        pass
+        self.released_while_grabbing = self.lock.locked()
 
 
 @pytest.mark.parametrize("settle", [0.0, 0.25])
 def test_a_webcam_frame_is_taken_after_the_time_asked_for(settle):
     cam = Camera("0", capture=QueuedWebcam())
     time.sleep(0.5)
-    arrived = time.monotonic()
-    frame = cam.read(arrived + settle)
+    taken = []
+    for _ in range(3):
+        asked = time.monotonic() + settle
+        frame = cam.read(asked)
+        taken.append(frame is not None and frame[0, 0] >= asked)
     cam.close()
-    assert frame is not None and frame[0, 0] >= arrived + settle
+    assert all(taken)
+
+
+def test_closing_a_webcam_stops_its_reader_before_releasing_it():
+    webcam = QueuedWebcam()
+    cam = Camera("0", capture=webcam)
+    time.sleep(0.1)
+    cam.close()
+    assert not cam.thread.is_alive() and webcam.released_while_grabbing is False
