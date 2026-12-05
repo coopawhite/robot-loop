@@ -116,6 +116,15 @@ uv run antioch scenario run rl_train --set episodes=3000 --set seed=1 --timeout 
 uv run antioch scenario run rl_stack_eval --set seed=7 --set cycles=30 --set policy=policies/v4.json --timeout 75m --no-stream --session SESSION_ID
 ```
 
+### Triage with an OpenAI model
+
+The fast failure loop; Alloy's daily digest on #104 is the backstop. `triage` clusters the failed attempts since its checkpoint in `runs/triage/`, sends them with the known causes and the rules to the newest GPT model the key can use, and writes the validated proposal to `runs/triage/TIME.json`. With `--antioch-session` it A/B tests the top policy fix on `lrmate_batch` against the base policy, then opens a draft pull request when the change wins beyond the noise, or comments the result on #104.
+
+```bash
+OPENAI_API_KEY=$(security find-generic-password -s robot-loop-openai -w) uv run python -m robot_loop.cmd.triage
+uv run python -m robot_loop.cmd.triage --proposal runs/triage/TIME.json --antioch-session SESSION_ID
+```
+
 ### Training
 
 Anyone may run it. It reads the attempts' bundles from R2, so the batches must have synced first. `robot.episodes` carries the stack columns only once #17's stream rebuild has run, so stack training reads `--from r2`.

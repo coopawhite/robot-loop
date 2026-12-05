@@ -24,6 +24,8 @@ attempt ─┬─▶ R2 raw/ ─▶ Worker and Workers AI ─▶ robot.episodes,
 
 The `failure-analysis` skill in `.agents/skills/` is the recipe. Count the failure modes in the tables, take the episode ids of the biggest one, ask Alloy for the root cause with those ids, and propose one change. After the change ships, the same query shows whether the count fell, and Alloy's comparison confirms it.
 
+`robot_loop/cmd/triage.py` runs the same recipe with an OpenAI model in place of a person: it clusters the failures from the tables, asks the model for root causes and a testable fix, A/B tests a policy fix in the sim, and opens a draft pull request or comments on #104.
+
 ## Checks
 
 - `robot_loop/cmd/query.py` returns rows for `SELECT count(*) FROM robot.episodes`.
