@@ -10,6 +10,7 @@ One row per `lrmate_batch` stack run on Antioch, in the order the runs started. 
 | 49579701408e49c68d2482a422583665 | 2026-12-05 02:33 | 4380a4e | v0 | 7 | off | 20.98, 588.15 | L0 6/38, L1 0/6 | 0 of 30 |
 | 18751a7f85754f05aa8a219da31e42cc | 2026-12-05 02:53 | 61201f9 | v2 | 7 | off | 20.98, 588.15 | L0 30/30, L1 24/30, L2 4/29, L3 0/4 | 0 of 30 |
 | 21c84187d57d48e1b4b930f435ff621c | 2026-12-05 03:02 | cc45997 | v2 | 7 | on | 20.98, 588.15 | L0 50/77, L1 8/73, L2 2/19, L3 1/2 | 1 of 60 |
+| c5ed80f1ba4e4c55bf52555955e15e92 | 2026-12-05 03:16 | dc0e0af | v3 | 7 | on | 32.26, 585.33 | L0 48/76, L1 7/68, L2 0/13 | 0 of 60 |
 
 ## Policies
 
@@ -17,6 +18,9 @@ One row per `lrmate_batch` stack run on Antioch, in the order the runs started. 
 - v2 comes from eb372 and 0a23fef9. Its pick correction for `khaki_tall_2x4` is (-2.78, -7.03) mm. Its place corrections are (-3.26, -3.68) mm at level 0, and (-4.46, -3.61) mm with 1 mm of press at level 1.
 
 - v3 comes from eb372, 0a23fef9 and 21c84187. Its pick corrections are (-3.41, -7.64) mm for `khaki_tall_2x4` and (-2.26, -3.86) mm for `yellow_2x4`. Its place corrections are at khaki levels 0 and 1, the latter with 2 mm of press, and at yellow level 2 with 1 mm of press.
+
+- v4 is the RL network policy (#113).
+- v5 continues the JSON line from v3, trained from eb372, 0a23fef9, 21c84187 and c5ed80f1. Its pick correction for `khaki_tall_2x4` is (-3.55, -7.79) mm. Its place press is 3 mm at khaki level 1 and 2 mm at yellow level 2.
 
 ## Changes on main between runs
 
