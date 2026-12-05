@@ -26,7 +26,11 @@ The `Dashboard snapshot` GitHub Actions workflow:
 3. Runs the collector and atomically writes a new snapshot. A collection failure keeps last-good data and timestamps and publishes an error envelope; a first-run failure publishes an empty/error envelope.
 4. Commits only `data.json` on `dashboard-data`, using a job-scoped repository token. Collection failure is also reported as a failed workflow run.
 
-Triggers are a five-minute cron, dashboard changes pushed to `main`, and `gh workflow run dashboard.yml`. Runs are serialized; schedules can be delayed or disabled by GitHub. The browser refreshes every fifteen seconds and marks snapshots stale after fifteen minutes. It retains displayed data on fetch failure.
+Triggers are every push to `main`, issue changes, issue/PR conversation-comment changes, PR state/head/label/assignee changes, a five-minute cron, and `gh workflow run dashboard.yml`. PR events use `pull_request_target`; every event checks out and executes only trusted `main`, never a PR head or event-provided shell text. Snapshot-branch pushes do not trigger collection.
+
+Runs are serialized; schedules can be delayed or disabled by GitHub. Review submissions and inline review comments are collected by the next triggered or scheduled run. The browser refreshes every fifteen seconds and marks snapshots stale after fifteen minutes. It retains displayed data on fetch failure.
+
+For stale/error data, check the workflow runs before dispatching a refresh so an active collection is not duplicated. Verify a successful run actually advances `last_success` with `health: ok`. Raw GitHub's CDN can briefly lag a new branch commit; confirm the branch snapshot through GitHub's contents API before dispatching another collection for an apparently stale raw response. An external freshness watchdog may use this same procedure when the GitHub cron is delayed; it supplements the repository's event and scheduled triggers.
 
 The UI is deployed with `site/deploy.sh` from reviewed `main`. It fetches the shared raw-GitHub snapshot; data refreshes do not redeploy the Cloudflare Worker. The dashboard path's headers permit that read while restricting scripts/styles to same-origin assets.
 
