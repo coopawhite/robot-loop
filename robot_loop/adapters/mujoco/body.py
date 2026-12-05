@@ -18,7 +18,7 @@ from robot_loop.adapters.isaac.touch import (
     lip_world,
     straight_line,
 )
-from robot_loop.adapters.mujoco.cell import DT, URDF, Cell
+from robot_loop.adapters.mujoco.cell import DT, LIGHT, URDF, Cell
 from robot_loop.domain.model import Block
 from robot_loop.domain.moves import CUP_GRIP, seats
 from robot_loop.domain.stack import ON_SPOT_MM, kind_of
@@ -95,6 +95,10 @@ class MuJoCoBody:
         self.rng = random.Random(0)
         self.noise_mm = (0.0, 0.0)
         self.camera_error = (0.0, 0.0)
+        self.land_bias_mm = (0.0, 0.0)
+        self.land_sigma_mm = (0.0, 0.0)
+        self.pick_offset: dict[str, tuple[float, float]] = {}
+        self.vision = None
         self.light = 1000.0
         self.camera_shift = (0.0, 0.0, 0.0)
         self.camera_turn = (0.0, 0.0, 0.0)
@@ -107,8 +111,35 @@ class MuJoCoBody:
         )
         self.cell.set_pose(self.q)
 
+    def see(
+        self,
+        calibration_path="calibration/robot.json",
+        camera_dir="calibration/cameras",
+    ):
+        """Reads the measured cameras with the arm's vision, instead of the true pose."""
+        from robot_loop.adapters.robot import calibration, cameras
+        from robot_loop.adapters.robot.vision import make_vision
+
+        setups = [
+            cameras.load(f"{camera_dir}/{name}.json") for name in ("cam_a", "cam_b")
+        ]
+        self.vision = make_vision(
+            calibration.load(calibration_path), setups, self.cell.kinds
+        )
+
     def look(self) -> list[Block]:
-        """Every brick on the table that no other brick hides, with the hidden camera error and noise."""
+        """Every brick the cameras see. With no vision, that is the true pose plus the hidden error."""
+        if self.vision is not None:
+            frames = self.cell.pictures()
+            return [
+                self._with_pick(b)
+                for b in self.vision(
+                    [
+                        np.ascontiguousarray(frames[name][..., ::-1])
+                        for name in ("cam_a", "cam_b")
+                    ]
+                )
+            ]
         held = self.held.name if self.held else None
         bricks = {n: self.truth_of(n) for n in self.on_table if n != held}
         ex, ey = self.camera_error
@@ -116,8 +147,8 @@ class MuJoCoBody:
         return [
             replace(
                 b,
-                x=round(b.x + ex + self._nudge(sx), 2),
-                y=round(b.y + ey + self._nudge(sy), 2),
+                x=round(b.x + ex + self._nudge(sx) - self._pick(b.kind)[0], 2),
+                y=round(b.y + ey + self._nudge(sy) - self._pick(b.kind)[1], 2),
             )
             for n, b in bricks.items()
             if not any(
@@ -183,6 +214,17 @@ class MuJoCoBody:
         self._viewer = viewer
         self._shown = time.perf_counter()
 
+    def set_scene(self, bricks) -> None:
+        """Puts each named brick on the sheet at WORLD x, y (mm), turned by angle."""
+        if self.held is not None:
+            self._collide(self.held.name, True)
+            self.held = None
+        self.on_table = ()
+        for name, x, y, angle in bricks:
+            self._collide(name, True)
+            self.place(name, x, y, SHEET_Z + 1.0, angle)
+        self.settle(60)
+
     def scatter(self, spots: tuple, rng: random.Random) -> None:
         """Stands every brick on its own free spot, in a random order."""
         if self.held is not None:
@@ -220,10 +262,19 @@ class MuJoCoBody:
 
     def vary(self, rng: random.Random) -> None:
         """Draws the light and the camera nudge the Isaac batch draws, and applies them."""
-        self.light = rng.uniform(400, 2000)
+        self.light = rng.uniform(*LIGHT)
         self.camera_shift = tuple(rng.uniform(-10, 10) for _ in range(3))
         self.camera_turn = tuple(rng.uniform(-1, 1) for _ in range(3))
         self._apply_scene()
+
+    def _pick(self, kind: str) -> tuple[float, float]:
+        return self.pick_offset.get(kind, (0.0, 0.0))
+
+    def _with_pick(self, brick: Block) -> Block:
+        ox, oy = self._pick(brick.kind)
+        if ox == 0.0 and oy == 0.0:
+            return brick
+        return replace(brick, x=round(brick.x - ox, 2), y=round(brick.y - oy, 2))
 
     def _sigma(self) -> tuple[float, float]:
         noise = self.noise_mm
@@ -370,15 +421,17 @@ class MuJoCoBody:
         """Lets the brick go. Within the stud capture it seats, centred, on the brick below; further across that brick it rests on the studs."""
         name, self.held = self.held.name, None
         centre, yaw, _ = self.pose(name)
-        support = self._support(name, centre[0], centre[1])
+        x = centre[0] + self.land_bias_mm[0] + self._nudge(self.land_sigma_mm[0])
+        y = centre[1] + self.land_bias_mm[1] + self._nudge(self.land_sigma_mm[1])
+        support = self._support(name, x, y)
         if support is not None and seats(support[0]):
             _, sx, sy, top = support
             bottom = (sx, sy, SHEET_Z + top)
         else:
             bottom = (
-                centre[0],
-                centre[1],
-                max(centre[2], self._floor(name, centre[0], centre[1]) + RELEASE_ABOVE_MM),
+                x,
+                y,
+                max(centre[2], self._floor(name, x, y) + RELEASE_ABOVE_MM),
             )
         self._collide(name, True)
         self.cell.set_brick(

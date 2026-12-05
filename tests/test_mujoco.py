@@ -10,7 +10,7 @@ from robot_loop.adapters import block_file
 from robot_loop.adapters.isaac.body import camera_error, look_noise_mm
 from robot_loop.adapters.isaac.touch import SHEET_Z, lip_world
 from robot_loop.adapters.mujoco.body import MuJoCoBody, ViewerClosed
-from robot_loop.adapters.mujoco.cell import Cell
+from robot_loop.adapters.mujoco.cell import LIGHT, Cell
 from robot_loop.adapters.robot import calibration
 from robot_loop.application.stack_run import stack_run
 from robot_loop.cmd.run_mujoco import SQUARE, pose_report, tower_errors
@@ -57,13 +57,63 @@ def test_a_square_returns_and_bad_targets_are_refused(body):
     assert body.move(-505.0, 695.0, 300.0, 0, 0) == "timeout"
 
 
+def test_a_seed_repeats_its_layouts_and_each_cycle_moves_the_bricks():
+    from robot_loop.adapters.isaac.body import real_camera
+    from robot_loop.cmd.run_mujoco import _scene
+    from robot_loop.domain import stack
+
+    body = MuJoCoBody(speed=5)
+    cal = calibration.load("calibration/robot.json")
+    tower = stack.Tower(
+        stack.ORDER, cal.stack, cal.targets, block_file.load(), cal.park
+    )
+    sheet = tuple(
+        cal.to_world(x, y) for x, y in ((0, 0), (420, 0), (420, 297), (0, 297))
+    )
+    (x0, x1), (y0, y1) = cal.limits.x, cal.limits.y
+    areas = (sheet, ((x0, y0), (x1, y0), (x1, y1), (x0, y1)))
+
+    def draw():
+        rng = random.Random(4)
+        real_camera(rng)
+        return [_scene(body, tower, rng, "anywhere", areas) for _ in range(3)]
+
+    first = draw()
+    assert first == draw()
+    places = [
+        frozenset((name, round(x, 1), round(y, 1)) for name, x, y, _ in scene[0])
+        for scene in first
+    ]
+    assert len(places) == len(set(places))
+
+
+def test_a_landing_past_the_stud_capture_rests_on_the_studs():
+    body = MuJoCoBody(speed=5)
+    body.land_bias_mm = (8.0, 0.0)
+    body.place("khaki_tall_2x4_1", -240.0, 420.0, SHEET_Z + 1.0, 0.0)
+    body.place("yellow_2x4_1", -80.0, 420.0, SHEET_Z + 1.0, 0.0)
+    body.settle(30)
+    yellow = body.truth_of("yellow_2x4_1")
+    assert (
+        body.move(yellow.x, yellow.y, grip_height(yellow), CUP_GRIP, 0.0) == "arrived"
+    )
+    under = body.truth_of("khaki_tall_2x4_1")
+    lip = under.top + yellow.top
+    assert body.move(under.x, under.y, lip, CUP_OFF, 0.0) == "arrived"
+    landed = body.truth_of("yellow_2x4_1")
+    assert math.dist((landed.x, landed.y), (under.x, under.y)) > 4
+    assert landed.top > under.top + yellow.top + 4
+
+
 def test_a_brick_within_the_stud_capture_seats_on_the_brick_below():
     body = MuJoCoBody(speed=5)
     body.place("khaki_tall_2x4_1", -240.0, 420.0, SHEET_Z + 1.0, 0.0)
     body.place("yellow_2x4_1", -80.0, 420.0, SHEET_Z + 1.0, 0.0)
     body.settle(30)
     yellow = body.truth_of("yellow_2x4_1")
-    assert body.move(yellow.x, yellow.y, grip_height(yellow), CUP_GRIP, 0.0) == "arrived"
+    assert (
+        body.move(yellow.x, yellow.y, grip_height(yellow), CUP_GRIP, 0.0) == "arrived"
+    )
     under = body.truth_of("khaki_tall_2x4_1")
     lip = under.top + yellow.top
     assert body.move(under.x + 3.0, under.y, lip, CUP_OFF, 0.0) == "arrived"
@@ -183,7 +233,7 @@ def test_bricks_stand_apart_and_the_cameras_take_the_batch_nudge():
         for b, _, _ in bricks[i + 1 :]:
             assert math.dist(a[:2], b[:2]) >= 140
     body.vary(random.Random(2))
-    assert 400 <= body.light <= 2000
+    assert LIGHT[0] <= body.light <= LIGHT[1]
     cid, base, _ = body.cell.cameras["cam_a"]
     assert np.allclose(base, [0.0447, 0.7264, 0.788], atol=1e-4)
     assert np.allclose(
@@ -191,4 +241,40 @@ def test_bricks_stand_apart_and_the_cameras_take_the_batch_nudge():
     )
     assert np.allclose(
         body.cell.model.light_diffuse[body.cell.light], body.light / 1000.0
+    )
+
+
+def test_a_dimmer_light_changes_what_the_cameras_see():
+    body = MuJoCoBody(speed=30)
+    assert body.move(120, 440, 300, CUP_OFF, 0) == "arrived"
+    body.place("yellow_2x4_1", -40.0, 480.0, SHEET_Z + 1.0, 0.0)
+    body.on_table = ("yellow_2x4_1",)
+    body.settle(5)
+    body.see()
+    body.light = 1100
+    body._apply_scene()
+    seen = body.look()
+    assert len(seen) == 1
+    assert seen[0].colour == "yellow"
+    assert math.dist((seen[0].x, seen[0].y), (-40.0, 480.0)) < 5
+    bright = float(body.cell.pictures()["cam_a"].mean())
+    body.light = 200
+    body._apply_scene()
+    assert float(body.cell.pictures()["cam_a"].mean()) < bright / 2
+    assert body.look() == []
+
+
+def test_the_real_khaki_offset_is_what_a_real_pick_cancels():
+    body = MuJoCoBody(speed=5)
+    body.place("khaki_tall_2x4_1", -80.0, 400.0, SHEET_Z + 1.0, 0.0)
+    body.settle(5)
+    body.camera_error = (0.0, 0.0)
+    body.noise_mm = (0.0, 0.0)
+    body.pick_offset = {"khaki_tall_2x4": (-3.8, -7.9)}
+    seen = body.look()[0]
+    truth = body.truth_of("khaki_tall_2x4_1")
+    assert (seen.x, seen.y) == (round(truth.x + 3.8, 2), round(truth.y + 7.9, 2))
+    assert (round(seen.x - 3.8, 2), round(seen.y - 7.9, 2)) == (
+        round(truth.x, 2),
+        round(truth.y, 2),
     )

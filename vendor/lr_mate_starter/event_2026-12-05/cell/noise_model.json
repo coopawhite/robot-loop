@@ -949,6 +949,9 @@
   "calibration_commit": "9608362",
   "how": "look on tests/fixtures/arm/<shot>/ against the commanded flange plus calibration/robot.json cup_offset_mm turned by R[15], in robot WORLD mm, with sheet_to_world and the camera files from e9f2d4b and the cup offset from 9608362",
   "note": "camera_bias_mm is in-sample: the sheet shift and the cup offset were fitted on the same 8 shots, so it is near 0 by construction. camera_bias_sigma_mm is the uncertainty of that bias: x from the standard error of the mean, y from the 1.9 mm by which two independent fits of the shift disagree (look and the kit's realcam). look_noise_sigma_mm is the per-shot spread of look against the cup, which also holds the brick's slip on the cup, so it is an upper bound on per-look noise; two looks at an unmoved brick agreed to 0.7 mm.",
+  "pick_offset_mm": {
+   "khaki_tall_2x4": [-3.8, -7.9]
+  },
   "placed_steps": {
    "what": "where the cameras saw each placed brick after its step, minus target plus place correction, for real stack and unstack steps whose brick was seen at its level within 40 mm of its aim, in robot WORLD mm",
    "all": {
