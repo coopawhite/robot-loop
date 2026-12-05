@@ -1,0 +1,103 @@
+{
+ "shot": "shuffle_04",
+ "taken": "2026-12-05 13:14:51 (Sydney)",
+ "cameras": {
+  "cam_a": 1,
+  "cam_b": 2
+ },
+ "settings": {
+  "size": [
+   1920,
+   1080
+  ],
+  "focus": 0,
+  "auto_white_balance": "off",
+  "auto_exposure": "off",
+  "white_balance_k": {
+   "cam_a": 4218.0,
+   "cam_b": 3992.0
+  },
+  "exposure": {
+   "cam_a": -6.0,
+   "cam_b": -6.0
+  },
+  "gain": {
+   "cam_a": 0.0,
+   "cam_b": 0.0
+  }
+ },
+ "arm": "parked at flange (120, 440), cup 300 mm above the sheet, wrist angle 0",
+ "bricks": [
+  {
+   "kind": "yellow_2x4",
+   "level": 0,
+   "x": -330,
+   "y": 470,
+   "angle": 30.0,
+   "r": 69.125,
+   "top_mm": 37.34,
+   "frame": "x, y are the FLANGE (tool 1) at the place; brick centre = flange + Rot(r) * cup offset (#58)",
+   "how": "commanded place pose R[11], R[12], R[15]. x, y are the FLANGE (tool 1 is the flange); the brick centre is the cup, which sits a few mm off the flange axis (issue #58), so centre = (x, y) + Rot(R) * cup offset. The brick was picked with the same flange pose and wrist angle it was put down with, so the offset is the same at pick and place. angle = R[15]; R = 39.125 + angle.",
+   "picked_from": {
+    "x": -120,
+    "y": 360,
+    "angle": -60.0
+   }
+  }
+ ],
+ "robot_run": "step_04.json",
+ "camera_log": [
+  {
+   "t": "2026-12-05 13:14:57",
+   "shot": "shuffle_04",
+   "label": "cam_a",
+   "device": 1,
+   "backend": "DSHOW",
+   "size": [
+    1920,
+    1080
+   ],
+   "focus_asked": 0.0,
+   "autofocus_off": true,
+   "focus_set": true,
+   "focus_read": 0.0,
+   "sharpness": 84.8,
+   "file": "cam_a.jpg",
+   "gain_asked": 0.0,
+   "gain_read": 0.0,
+   "wb_k_asked": 4218.0,
+   "exposure_asked": -6.0,
+   "auto_wb_read": 0.0,
+   "wb_k_read": 4218.0,
+   "auto_exposure_read": -1.0,
+   "exposure_read": -6.0,
+   "colour_settings_took": true
+  },
+  {
+   "t": "2026-12-05 13:15:03",
+   "shot": "shuffle_04",
+   "label": "cam_b",
+   "device": 2,
+   "backend": "DSHOW",
+   "size": [
+    1920,
+    1080
+   ],
+   "focus_asked": 0.0,
+   "autofocus_off": true,
+   "focus_set": true,
+   "focus_read": 0.0,
+   "sharpness": 41.5,
+   "file": "cam_b.jpg",
+   "gain_asked": 0.0,
+   "gain_read": 0.0,
+   "wb_k_asked": 3992.0,
+   "exposure_asked": -6.0,
+   "auto_wb_read": 0.0,
+   "wb_k_read": 3992.0,
+   "auto_exposure_read": -1.0,
+   "exposure_read": -6.0,
+   "colour_settings_took": true
+  }
+ ]
+}
