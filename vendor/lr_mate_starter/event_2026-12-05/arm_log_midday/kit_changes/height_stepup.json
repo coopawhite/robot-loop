@@ -1,0 +1,85 @@
+{
+ "name": "height step-up 5 Dec (R[13] to 500)",
+ "source": "claude",
+ "made_by": "Claude, 5 Dec 12:10: straight up and down over PR[21] XY, nothing held, vacuum off",
+ "frame": "LR Mate world frame, mm, cup tip",
+ "steps": [
+  {
+   "op": "move",
+   "xyz_mm": [
+    -189.485,
+    473.568,
+    -225.0
+   ],
+   "yaw_deg": 0.0,
+   "speed_pct": 20.0,
+   "note": "cup tip 100 mm above the sheet centre (R[13] = 100)"
+  },
+  {
+   "op": "move",
+   "xyz_mm": [
+    -189.485,
+    473.568,
+    -125.0
+   ],
+   "yaw_deg": 0.0,
+   "speed_pct": 20.0,
+   "note": "cup tip 200 mm above the sheet centre (R[13] = 200)"
+  },
+  {
+   "op": "move",
+   "xyz_mm": [
+    -189.485,
+    473.568,
+    -25.0
+   ],
+   "yaw_deg": 0.0,
+   "speed_pct": 20.0,
+   "note": "cup tip 300 mm above the sheet centre (R[13] = 300)"
+  },
+  {
+   "op": "move",
+   "xyz_mm": [
+    -189.485,
+    473.568,
+    75.0
+   ],
+   "yaw_deg": 0.0,
+   "speed_pct": 20.0,
+   "note": "cup tip 400 mm above the sheet centre (R[13] = 400)"
+  },
+  {
+   "op": "move",
+   "xyz_mm": [
+    -189.485,
+    473.568,
+    175.0
+   ],
+   "yaw_deg": 0.0,
+   "speed_pct": 20.0,
+   "note": "cup tip 500 mm above the sheet centre (R[13] = 500)"
+  },
+  {
+   "op": "move",
+   "xyz_mm": [
+    -189.485,
+    473.568,
+    -25.0
+   ],
+   "yaw_deg": 0.0,
+   "speed_pct": 20.0,
+   "note": "cup tip 300 mm above the sheet centre (R[13] = 300)"
+  },
+  {
+   "op": "move",
+   "xyz_mm": [
+    -189.485,
+    473.568,
+    -225.0
+   ],
+   "yaw_deg": 0.0,
+   "speed_pct": 20.0,
+   "note": "cup tip 100 mm above the sheet centre (R[13] = 100)"
+  }
+ ]
+}
