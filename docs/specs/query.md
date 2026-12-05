@@ -24,7 +24,23 @@ attempt ─┬─▶ R2 raw/ ─▶ Worker and Workers AI ─▶ robot.episodes,
 
 The `failure-analysis` skill in `.agents/skills/` is the recipe. Count the failure modes in the tables, take the episode ids of the biggest one, ask Alloy for the root cause with those ids, and propose one change. After the change ships, the same query shows whether the count fell, and Alloy's comparison confirms it.
 
+## The reliability page
+
+`robot_loop/cmd/report.py --json` writes `site/public/reliability.json` from the same reader as the printed summary. `site/public/reliability.html` reads that file. The page does not query the tables, and it has no keys. Run the command again after a batch, then deploy the site with `site/deploy.sh`.
+
+The stack rate per policy version and the step success per level are `site/public/stack-chart.png`. `report --from r2 --chart site/public/stack-chart.png` writes that file, and `--since TIME` limits it to recent attempts. The page embeds the file.
+
+The snapshot is the newest row per attempt:
+
+- Stack rate is the share of stack runs whose top level was placed, per source and policy version. A run is the steps that share a `stack_id`. The page shows this on the chart, not as a second drawing.
+- Step success per level is on the same chart. The snapshot's kind totals count every attempt of that brick kind, including ones that are not stack steps.
+- Pick and place success is per source and version, with the attempt count. A pick is an attempt whose outcome is `placed`, `dropped` or `not_seated`. A place is an attempt whose outcome is `placed`.
+- Failure outcomes and labelled causes are counted per source and version. Workers AI suggestions come from `robot.reviews`, joined on `episode_id`.
+- The trend is the placed share of each batch, in time order. Attempts with an empty `batch_id` stay in the totals and off the trend.
+- Pick error is the mean distance in millimetres from the pose the cameras reported to the true pose, where `truth` records one. Two bricks of one kind use the nearer true pose.
+
 ## Checks
 
 - `robot_loop/cmd/query.py` returns rows for `SELECT count(*) FROM robot.episodes`.
+- `report --json` writes `site/public/reliability.json`, and the reliability page reads that file.
 - An episode id taken from `robot.episodes` can be found in Alloy.

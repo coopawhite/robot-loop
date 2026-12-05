@@ -98,7 +98,7 @@ uv run --env-file .env python -m robot_loop.cmd.train --from r2
 uv run --env-file .env python -m robot_loop.cmd.report --from r2
 ```
 
-`train` writes the next `policies/vN.json`, weighting real attempts above simulated ones. `report --from r2 --chart runs/stack-chart.png` also writes the pitch chart, a PNG with the stack rate per policy version for each source and step success per level for the newest two versions of each source. `report` prints success per source and policy version, then a table of the stack rate and placed steps per level for each version. A version is better when its stack rate beats the one before it from the same source. Commit the new policy file in a pull request. `sim/AGENTS.md` shows how to train from one sim batch's bundles with `--from local`, and how to evaluate the result.
+`train` writes the next `policies/vN.json`, weighting real attempts above simulated ones. `report --from r2 --chart site/public/stack-chart.png` writes the pitch chart, a PNG with the stack rate per policy version for each source and step success per level for the newest two versions of each source. `report --json` writes `site/public/reliability.json` from the tables. The reliability page embeds the chart and reads the snapshot. `report` prints success per source and policy version, then a table of the stack rate and placed steps per level for each version. A version is better when its stack rate beats the one before it from the same source. Commit the new policy file in a pull request. `sim/AGENTS.md` shows how to train from one sim batch's bundles with `--from local`, and how to evaluate the result.
 
 ### The real arm
 

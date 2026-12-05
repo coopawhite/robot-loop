@@ -53,6 +53,6 @@ The lead runs in Rex and spawns each worker with the `general-tools:spawn-sessio
 | Streams | `robot_episodes_stream`, `robot_frames_stream`, `robot_labels_stream`, `robot_reviews_stream`, with ids in `pipeline/wrangler.jsonc` |
 | Queue | `robot-loop-episodes`, with dead letters in `robot-loop-episodes-dlq`; fed by an R2 notification on `raw/**/manifest.json` |
 | Worker | `robot-loop-pipeline`; watch it with `pnpm --dir pipeline exec wrangler tail robot-loop-pipeline` |
-| Team site | https://robot-loop-plan.cooperjwhite0.workers.dev: the process, onboarding and the plan, from `site/`; deploy with `site/deploy.sh` |
+| Team site | https://robot-loop-plan.cooperjwhite0.workers.dev: the process, the reliability page, onboarding and the plan, from `site/`; deploy with `site/deploy.sh` |
 | Antioch | Organisation `org_HnzN6KJUhcYpReO2`; the team's project is in the committed `antioch.yaml` |
 | Robot link | Controller 192.168.1.10, laptop 192.168.1.20, direct Ethernet; internet by phone tether |
