@@ -1,12 +1,12 @@
 {
   "health": "ok",
-  "last_attempt": "2026-12-05T03:54:42Z",
-  "last_success": "2026-12-05T03:54:54Z",
+  "last_attempt": "2026-12-05T03:57:24Z",
+  "last_success": "2026-12-05T03:57:35Z",
   "error": null,
   "data": {
     "repo": "coopawhite/robot-loop",
     "main_sha": "77a198e9555a07da4280b4f8064ae2e5a70de99d",
-    "collected_at": "2026-12-05T03:54:54Z",
+    "collected_at": "2026-12-05T03:57:35Z",
     "issues": [
       {
         "number": 129,
@@ -22,13 +22,19 @@
         ],
         "state": "open",
         "created_at": "2026-12-05T03:46:08Z",
-        "updated_at": "2026-12-05T03:54:11Z",
+        "updated_at": "2026-12-05T03:56:03Z",
         "closed_at": null,
         "merged_at": null,
         "summary": "The first dashboard workflow succeeded, but GitHub cron has not fired again after 17 minutes, leaving the public snapshot stale. I am adding activity-driven refreshes (main pushes, issue/comment and PR changes) while retaining the five-minute schedule, plus an external freshness watchdog that requests a refresh only when data is stale and no collection is running. Manual recovery has already been dispatched; I will v…",
         "references": [],
         "requested_mentions": [],
-        "inferred_owners": []
+        "inferred_owners": [
+          {
+            "login": "SamualAllan",
+            "basis": "Author of referencing open PR #138",
+            "url": "https://github.com/coopawhite/robot-loop/pull/138"
+          }
+        ]
       },
       {
         "number": 43,
@@ -668,6 +674,69 @@
       }
     ],
     "pulls": [
+      {
+        "number": 138,
+        "title": "fix(dashboard): relay PR activity through a read-only workflow",
+        "kind": "PR",
+        "url": "https://github.com/coopawhite/robot-loop/pull/138",
+        "author": "SamualAllan",
+        "assignees": [],
+        "labels": [],
+        "state": "open",
+        "created_at": "2026-12-05T03:56:01Z",
+        "updated_at": "2026-12-05T03:57:14Z",
+        "closed_at": null,
+        "merged_at": null,
+        "summary": "## Summary GitHub rejects pull_request_target by default on this public repository (https://github.com/coopawhite/robot-loop/actions/runs/47475540289). Main-push and issue-comment refreshes already work. - Replace that event with a no-permission Dashboard PR activity notifier for PR changes, reviews and inline review comments. - Its completion triggers the trusted-main publisher via workflow_run. No PR-head code, not…",
+        "references": [
+          129
+        ],
+        "requested_mentions": [],
+        "files": [
+          ".github/AGENTS.md",
+          ".github/workflows/dashboard-pr-event.yml",
+          ".github/workflows/dashboard.yml",
+          "AGENTS.md",
+          "docs/specs/dashboard.md",
+          "site/AGENTS.md"
+        ],
+        "files_complete": true,
+        "mergeability": "mergeable",
+        "mergeable_state": "clean",
+        "draft": true,
+        "head": "fix/dashboard-pr-event-relay",
+        "base": "main",
+        "head_sha": "a729b3e49855f205254c74906cfd8436080c657e"
+      },
+      {
+        "number": 139,
+        "title": "fix(stack): aim each level above 0 at the brick below as seen",
+        "kind": "PR",
+        "url": "https://github.com/coopawhite/robot-loop/pull/139",
+        "author": "micahvdk",
+        "assignees": [],
+        "labels": [],
+        "state": "open",
+        "created_at": "2026-12-05T03:56:15Z",
+        "updated_at": "2026-12-05T03:56:15Z",
+        "closed_at": null,
+        "merged_at": null,
+        "summary": "## Why Level 1 fails in about 9 of 10 sim stack steps, and half of those failures are `not_seated` (v2 32/73, v3 34/68). Level 0 lands up to 10 mm off the stack spot and still counts as placed. Level 1 then aims at the spot, not at the brick, so the two errors add up and the studs miss. Alloy measured 12.35 mm between a failed level-1 brick and the brick under it, against 4.22 mm for a placed one. Press can't recover…",
+        "references": [],
+        "requested_mentions": [],
+        "files": [
+          "docs/specs/stacking.md",
+          "robot_loop/domain/stack.py",
+          "tests/test_stack.py"
+        ],
+        "files_complete": true,
+        "mergeability": "mergeable",
+        "mergeable_state": "clean",
+        "draft": true,
+        "head": "fix/aim-at-brick-below",
+        "base": "main",
+        "head_sha": "e93edc48912af057cbbc475570e12dddb8a3b0d4"
+      },
       {
         "number": 131,
         "title": "perf(sim): in-memory thumbnails, no default viewport, physics flags for lrmate_batch",
@@ -4342,6 +4411,15 @@
     "comments": [
       {
         "kind": "Issue/PR comment",
+        "number": 138,
+        "author": "SamualAllan",
+        "url": "https://github.com/coopawhite/robot-loop/pull/138#issuecomment-7431465143",
+        "summary": "Orchestration review with independent reviewer: approved, no actionable findings. The notifier has no repository permissions, no checkout/artifacts and only literal true. The privileged workflow_run publisher checks out explicit main and consumes no notifier code, artifacts or event text. Workflow names match, there is no publishing recursion, and existing concurrency serializes writes. Both files pass actionlint and…",
+        "created_at": "2026-12-05T03:57:14Z",
+        "updated_at": "2026-12-05T03:57:14Z"
+      },
+      {
+        "kind": "Issue/PR comment",
         "number": 129,
         "author": "SamualAllan",
         "url": "https://github.com/coopawhite/robot-loop/issues/129#issuecomment-7431426189",
@@ -5230,19 +5308,31 @@
         "summary": "**Review: fix first.** 1. **It conflicts with main.** #78 and 5634e24 load secrets with `load_env`, falling back to `fnox.toml`, and drop `--env-file .env`. Merge main, then fix the `.env` wording and commands in `pipeline/AGENTS.md:22-26`, the permissions row in `docs/specs/pipeline.md`, and the closing echo in `setup.sh`. 2. **The drop has no confirmation step.** `sinks` used to be safe to rerun after a token chang…",
         "created_at": "2026-12-05T03:02:25Z",
         "updated_at": "2026-12-05T03:02:25Z"
-      },
-      {
-        "kind": "Issue/PR comment",
-        "number": 97,
-        "author": "coopawhite",
-        "url": "https://github.com/coopawhite/robot-loop/pull/97#issuecomment-7430742735",
-        "summary": "**Review: approved, merge after #84.** The sign and the pre-rotation are right and guarded: Rot(+39.125°)·(-2.41, -3.80) = (0.528, -4.469). A pre-rotation the wrong way, an unrotated c, a zero offset, a negated offset and a flipped rotation sign each fail a test. `tool.py` is pure, and neither `moves.py` nor `body.py` is touched. Nits, fine for a follow-up: 1. `FIT_RMS_MM = 1.25` is only 0.023 mm above the measured 1…",
-        "created_at": "2026-12-05T03:02:23Z",
-        "updated_at": "2026-12-05T03:02:23Z"
       }
     ],
-    "comment_count": 350,
+    "comment_count": 351,
     "activity": [
+      {
+        "kind": "Issue/PR comment",
+        "author": "SamualAllan",
+        "timestamp": "2026-12-05T03:57:14Z",
+        "summary": "Orchestration review with independent reviewer: approved, no actionable findings. The notifier has no repository permissions, no checkout/artifacts and only literal true. The privileged workflow_run publisher checks out explicit main and consumes no notifier code, artifacts or event text. Workflow names match, there is no publishing recursion, and existing concurrency serializes writes. Both files pass actionlint and…",
+        "url": "https://github.com/coopawhite/robot-loop/pull/138#issuecomment-7431465143"
+      },
+      {
+        "kind": "PR opened",
+        "author": "micahvdk",
+        "timestamp": "2026-12-05T03:56:15Z",
+        "summary": "#139 fix(stack): aim each level above 0 at the brick below as seen",
+        "url": "https://github.com/coopawhite/robot-loop/pull/139"
+      },
+      {
+        "kind": "PR opened",
+        "author": "SamualAllan",
+        "timestamp": "2026-12-05T03:56:01Z",
+        "summary": "#138 fix(dashboard): relay PR activity through a read-only workflow",
+        "url": "https://github.com/coopawhite/robot-loop/pull/138"
+      },
       {
         "kind": "Issue/PR comment",
         "author": "SamualAllan",
@@ -5921,30 +6011,57 @@
         "timestamp": "2026-12-05T03:21:45Z",
         "summary": "Full seed-1 training PASSED in 33m33s: d23a3c341da34e83800757463a1740b9. test_version_0.placed=0.1566666667 (47/300); test_version_1.placed=0.69 (207/300), a +53.3 percentage-point step-placement gain. By level 0/1/2/3: v0=27/92, 8/67, 7/66, 5/75; RL=81/92, 41/67, 41/66, 44/75. Reward curve rises from 0.0755 at episode 64 to 0.8626 at episode 3000; all 47 batches are in curve.json. v1.pt (42,845 bytes), v1.json and c…",
         "url": "https://github.com/coopawhite/robot-loop/issues/54#issuecomment-7430999541"
-      },
-      {
-        "kind": "Issue/PR comment",
-        "author": "SamualAllan",
-        "timestamp": "2026-12-05T03:21:45Z",
-        "summary": "The user has asked me to finish the remaining blockers. I am taking the isolated offline-test repair in a separate branch/PR, limited to mocking Camera in this test (no production arm changes). Please flag if another agent is already fixing it; I will link the tested patch here for review.",
-        "url": "https://github.com/coopawhite/robot-loop/issues/99#issuecomment-7430999525"
-      },
-      {
-        "kind": "Issue/PR comment",
-        "author": "coopawhite",
-        "timestamp": "2026-12-05T03:20:35Z",
-        "summary": "@apilley1 I reviewed `feat/collision-guard` at 16db101 early, before the `needs-review` label, so the first stack isn't kept waiting. **Verdict: fix first.** The guard itself is sound, but three things block it. **What holds:** - `RobotBody.move` is the only path to the controller. It checks the limit box, then the guard, then sends the move, and park goes through it too. #81's `Steady` delegates to the guarded body.…",
-        "url": "https://github.com/coopawhite/robot-loop/issues/73#issuecomment-7430984031"
-      },
-      {
-        "kind": "Issue/PR comment",
-        "author": "coopawhite",
-        "timestamp": "2026-12-05T03:20:18Z",
-        "summary": "**Review: fix first, one small item.** - Idempotence, failure counting, memory use and docs all hold. - The MCAP made for an old bundle is byte-identical to the one `files()` writes. **Must-fix** 1. Add `--dry-run` (`backfill_alloy.py:41-51`). `upload_recording` uses `overwrite=False`, so a bad upload can't be replaced. The key holder needs a built-in check first. Pass a no-op upload, have the summary say \"would send…",
-        "url": "https://github.com/coopawhite/robot-loop/pull/110#issuecomment-7430979668"
       }
     ],
     "overlaps": [
+      {
+        "left": 138,
+        "right": 100,
+        "files": [
+          "AGENTS.md"
+        ]
+      },
+      {
+        "left": 138,
+        "right": 80,
+        "files": [
+          "AGENTS.md",
+          "site/AGENTS.md"
+        ]
+      },
+      {
+        "left": 139,
+        "right": 100,
+        "files": [
+          "docs/specs/stacking.md",
+          "tests/test_stack.py"
+        ]
+      },
+      {
+        "left": 139,
+        "right": 107,
+        "files": [
+          "docs/specs/stacking.md"
+        ]
+      },
+      {
+        "left": 139,
+        "right": 48,
+        "files": [
+          "docs/specs/stacking.md",
+          "robot_loop/domain/stack.py",
+          "tests/test_stack.py"
+        ]
+      },
+      {
+        "left": 139,
+        "right": 50,
+        "files": [
+          "docs/specs/stacking.md",
+          "robot_loop/domain/stack.py",
+          "tests/test_stack.py"
+        ]
+      },
       {
         "left": 131,
         "right": 107,
@@ -7863,6 +7980,7 @@
           129
         ],
         "prs": [
+          138,
           130,
           134,
           98,
@@ -7871,6 +7989,7 @@
           57
         ],
         "open_prs": [
+          138,
           80
         ],
         "closed_issues": [
