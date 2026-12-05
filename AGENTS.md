@@ -82,6 +82,8 @@ python3 site/dashboard.py serve --port 8765
 
 Open `http://127.0.0.1:8765/?source=local`. Publish UI changes with `site/deploy.sh`; snapshot-only refreshes need no Cloudflare deployment. `site/AGENTS.md` lists the checks and publishing procedure.
 
+The shared workflow uses `collect --min-interval 300` to coalesce requests within five minutes of the last attempt. A skipped request preserves the snapshot's health and timestamps. Local `collect` without that option always attempts collection.
+
 PR activity passes through `.github/workflows/dashboard-pr-event.yml`, a no-permission notifier; its completion requests a fresh collection from trusted `main`. `gh workflow run dashboard-pr-event.yml` checks that notification path.
 
 ### The fake arm
@@ -93,7 +95,13 @@ python3 vendor/lr_mate_starter/python/fake_robot.py --speed 50    # in one termi
 uv run python -m robot_loop.cmd.run_fake --task stack              # in another
 ```
 
-It prints the stack rate for each policy version as it learns. Add `--publish r2` to send the attempts to R2. `robot_loop/cmd/AGENTS.md` lists every option.
+It prints the stack rate for each policy version as it learns. Add `--foundation` to share one camera correction across block kinds, and `--camera-error measured` for the arm's tool offset. Add `--publish r2` to send the attempts to R2. Add `--see` to find the blocks with the real vision in drawn pictures of both cameras, instead of reading their true places. `robot_loop/cmd/AGENTS.md` lists every option.
+
+`look_eval` scores that vision on drawn pictures of random tables, and needs no fake arm:
+
+```bash
+uv run python -m robot_loop.cmd.look_eval --scenes 20 --noise 3
+```
 
 ### The closed loop
 
@@ -127,16 +135,28 @@ uv run antioch scenario run rl_train --set episodes=3000 --set seed=1 --timeout 
 uv run antioch scenario run rl_stack_eval --set seed=7 --set cycles=30 --set policy=policies/v4.json --timeout 75m --no-stream --session SESSION_ID
 ```
 
+### Triage with an OpenAI model
+
+The fast failure loop; Alloy's daily digest on #104 is the backstop. `triage` clusters the failed attempts since its checkpoint in `runs/triage/`, sends them with the known causes and the rules to the newest GPT model the key can use, and writes the validated proposal to `runs/triage/TIME.json`. With `--antioch-session` it A/B tests the top policy fix on `lrmate_batch` against the base policy, then opens a draft pull request when the change wins beyond the noise, or comments the result on #104.
+
+```bash
+OPENAI_API_KEY=$(security find-generic-password -s robot-loop-openai -w) uv run python -m robot_loop.cmd.triage
+uv run python -m robot_loop.cmd.triage --proposal runs/triage/TIME.json --antioch-session SESSION_ID
+```
+
 ### Training
 
 Anyone may run it. It reads the attempts' bundles from R2, so the batches must have synced first. `robot.episodes` carries the stack columns only once #17's stream rebuild has run, so stack training reads `--from r2`.
 
 ```bash
 uv run python -m robot_loop.cmd.train --from r2
-uv run python -m robot_loop.cmd.report --from r2
+uv run python -m robot_loop.cmd.report --from r2 --source sim
+uv run python -m robot_loop.cmd.report --from basin
 ```
 
-`train` writes the next `policies/vN.json`, weighting real attempts above simulated ones. The real arm's versions come from `train --from r2 --source robot --base policies/v0.json`, and later rounds use the newest real-only version as `--base`. `--base` also keeps a sim version from building on a network policy. `report --from r2 --chart runs/stack-chart.png` also writes the pitch chart, a PNG with the stack rate per policy version for each source and step success per level for the newest two versions of each source. `report` prints success per source and policy version, then a table of the stack rate and placed steps per level for each version. A version is better when its stack rate beats the one before it from the same source. Commit the new policy file in a pull request, following `policies/AGENTS.md`, which says which versions the real arm may run. `sim/AGENTS.md` shows how to train from one sim batch's bundles with `--from local`, and how to evaluate the result.
+`report --from r2` reads every bundle in R2, one by one, and prints how many it will read first. `--source` limits it to one source's bundles. `report --from basin` reads the tables in seconds.
+
+`train` writes the next `policies/vN.json`, weighting real attempts above simulated ones. `--foundation` shares one camera correction across block kinds, so a kind with too few attempts of its own starts from what the others taught. The real arm's versions come from `train --from r2 --source robot --base policies/v0.json`, and later rounds use the newest real-only version as `--base`. `--base` also keeps a sim version from building on a network policy. `report --from r2 --chart runs/stack-chart.png` also writes the pitch chart, a PNG with the stack rate per policy version for each source and step success per level for the newest two versions of each source. `report` prints success per source and policy version, then a table of the stack rate and placed steps per level for each version. A version is better when its stack rate beats the one before it from the same source. Commit the new policy file in a pull request, following `policies/AGENTS.md`, which says which versions the real arm may run. `sim/AGENTS.md` shows how to train from one sim batch's bundles with `--from local`, and how to evaluate the result.
 
 ### The real arm
 

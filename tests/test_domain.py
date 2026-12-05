@@ -8,7 +8,8 @@ from statistics import fmean
 
 import pytest
 
-from robot_loop.domain import camera, kit, log
+from robot_loop.domain import camera, kit, log, perception
+from robot_loop.domain.foundation import train_foundation
 from robot_loop.domain.judge import judge
 from robot_loop.domain.learn import train
 from robot_loop.domain.model import Block, Correction, Episode, Target
@@ -34,8 +35,12 @@ def test_v0_policy_applies_no_correction():
 def test_policy_file_round_trips():
     p = Policy(
         version=3,
-        corrections={"cube": Correction(1.5, -2.0, 0.0)},
-        slopes={"cube": Slope((-200.0, 300.0), (0.02, -0.01), (0.0, 0.03))},
+        corrections={"cube": Correction(1.5, -2.0, 0.0), "*": Correction(-4.0, 3.0)},
+        slopes={
+            "cube": Slope((-200.0, 300.0), (0.02, -0.01), (0.0, 0.03)),
+            "*": Slope((-205.0, 310.0), (0.02, 0.0), (0.0, 0.025)),
+        },
+        shared=("red",),
     )
     assert from_json(to_json(p)) == p
 
@@ -146,6 +151,71 @@ def sim_step(kind, x, y, outcome="not_lifted", correction=ZERO):
     }
     return Episode("id", "sim", 0, "2026-12-05T00:00:00+00:00", Block("", kind, x + 6.0, y - 3.0, 0.0, 38.4), TARGET,
                    correction, outcome, truth=truth)
+
+
+def labelled(kind, x, y, error):
+    """An attempt on `kind` seen at (x, y) whose camera was off by error(x, y)."""
+    ex, ey = error(x, y)
+    return Episode(
+        "id", "sim", 0, "2026-12-05T00:00:00+00:00", Block(kind, kind, x, y, 0.0, 60.0), TARGET, ZERO,
+        "not_lifted", truth={"x": x - ex, "y": y - ey},
+    )
+
+
+def test_an_unseen_kind_takes_the_camera_correction_shared_by_the_others():
+    yellow = [labelled("yellow", x, y, lambda *_: (6.0, -3.0)) for x, y in GRID]
+    red = [labelled("red", x, y, lambda *_: (2.0, -3.0)) for x, y in GRID]
+    policy = train_foundation(yellow + red, Policy(version=0))
+    blue = Block("blue", "blue", -200.0, 300.0, 0.0, 60.0)
+    assert (policy.correction(blue).dx, policy.correction(blue).dy) == pytest.approx((-4.0, 3.0))
+    assert policy.place("blue", 0) == Correction()
+    assert policy.correction(Block("yellow", "yellow", -200.0, 300.0, 0.0, 60.0)).dx == pytest.approx(-6.0)
+    assert policy.correction(Block("red", "red", -200.0, 300.0, 0.0, 60.0)).dx == pytest.approx(-2.0)
+
+
+def test_a_kind_with_too_few_points_follows_the_slope_the_others_taught():
+    error = lambda x, y: (0.05 * x, -0.03 * y)
+    yellow = [labelled("yellow", x, y, error) for x, y in GRID]
+    red = [labelled("red", x, y, error) for x, y in GRID[:4]]
+    policy = train_foundation(yellow + red, Policy(version=0))
+    want = (-error(-90.0, 400.0)[0], -error(-90.0, 400.0)[1])
+    for kind in ("red", "blue"):
+        got = policy.correction(Block(kind, kind, -90.0, 400.0, 0.0, 60.0))
+        assert (got.dx, got.dy) == pytest.approx(want)
+
+
+def camera_line(x, y):
+    return (-(5.0 + 0.1 * x + 0.02 * y), 0.0)
+
+
+@pytest.mark.parametrize("kept", [0, 1, 2])
+def test_a_second_foundation_fit_keeps_a_residual_kind_across_a_shifted_centre(kept):
+    near = [(x, y) for x in (0.0, 40.0, 80.0, 120.0) for y in (0.0, 50.0, 100.0)]
+    far = [(x, y) for x in (200.0, 240.0, 280.0, 320.0) for y in (200.0, 250.0, 300.0)]
+    khaki = [(10.0, 10.0), (20.0, 30.0), (30.0, 20.0)]
+    first = [labelled("yellow", x, y, camera_line) for x, y in near]
+    first += [labelled("khaki", x, y, camera_line) for x, y in khaki]
+    shared = train_foundation(first, Policy(version=0))
+    spot = Block("khaki", "khaki", 100.0, 100.0, 0.0, 60.0)
+    assert shared.correction(spot).dx == pytest.approx(17.0)
+    second = [labelled("yellow", x, y, camera_line) for x, y in far]
+    second += [labelled("khaki", x, y, camera_line) for x, y in khaki[:kept]]
+    again = train_foundation(second, shared)
+    assert again.correction(spot).dx == pytest.approx(17.0)
+    assert again.correction(spot).dy == pytest.approx(0.0)
+
+
+def test_a_later_fit_keeps_the_shared_slope_on_a_kind_it_does_not_see():
+    error = lambda x, y: (0.05 * x, -0.03 * y)
+    yellow = [labelled("yellow", x, y, error) for x, y in GRID]
+    red = [labelled("red", x, y, error) for x, y in GRID[:4]]
+    shared = train_foundation(yellow + red, Policy(version=0))
+    later = train(yellow, shared)
+    want = (-error(-90.0, 400.0)[0], -error(-90.0, 400.0)[1])
+    got = later.correction(Block("red", "red", -90.0, 400.0, 0.0, 60.0))
+    assert (got.dx, got.dy) == pytest.approx(want)
+    assert "*" not in later.corrections
+    assert later.correction(Block("blue", "blue", -90.0, 400.0, 0.0, 60.0)) == Correction()
 
 
 @pytest.mark.parametrize(
@@ -287,6 +357,14 @@ def test_calibration_scales_the_lens_to_the_pictures_width(width, expected):
     lens = calibration(CAM_A, 0, width)
     assert (lens["width"], lens["height"], lens["K"][0]) == pytest.approx(expected)
     assert lens["K"][2] == pytest.approx(960 * lens["width"] / 1920)
+
+
+@pytest.mark.parametrize(("fps", "expected"), [(None, {}), (30.0, {"fps": 30.0})])
+def test_calibration_carries_the_fps_a_webcam_granted(fps, expected):
+    from robot_loop.domain.mcap_episode import calibration
+
+    lens = calibration(replace(CAM_A, fps=fps), 0)
+    assert {k: v for k, v in lens.items() if k == "fps"} == expected
 
 
 @pytest.mark.parametrize(
@@ -534,3 +612,49 @@ def test_a_session_sits_under_its_local_date_and_start_time():
 @pytest.mark.parametrize(("angle", "flange"), [(0.0, (99.0, 200.0)), (90.0, (100.0, 199.0)), (-90.0, (100.0, 201.0))])
 def test_flange_for_moves_the_flange_back_by_the_cup_offset_turned_counter_clockwise_with_the_angle(angle, flange):
     assert flange_for(100.0, 200.0, angle, (1.0, 0.0)) == pytest.approx(flange)
+
+
+YELLOW_TRUE = Block("yellow", "yellow_2x4", -100.0, 300.0, 10.0, 38.4)
+KHAKI_TRUE = Block("khaki", "khaki_tall_2x4", -250.0, 400.0, 90.0, 76.8)
+
+
+@pytest.mark.parametrize(
+    "seen, found, missed, extra",
+    [
+        ([replace(YELLOW_TRUE, x=-97.0, y=304.0, angle=-168.0)], 1, 0, 0),
+        ([replace(YELLOW_TRUE, x=-50.0)], 0, 1, 1),
+        ([replace(YELLOW_TRUE, kind="khaki_tall_2x4", colour="khaki")], 0, 1, 1),
+        ([], 0, 1, 0),
+    ],
+    ids=["near", "too_far", "wrong_kind", "unseen"],
+)
+def test_match_pairs_a_true_block_with_a_near_report_of_its_kind(
+    seen, found, missed, extra
+):
+    sightings, extras = perception.match([YELLOW_TRUE], seen, 40.0)
+    yellow = next(
+        e for e in perception.summarise(sightings, extras) if e.kind == "yellow_2x4"
+    )
+    assert (yellow.found, yellow.missed, len(extras)) == (found, missed, extra)
+
+
+def test_summarise_reports_the_bias_and_the_folded_angle_error():
+    seen = replace(
+        YELLOW_TRUE,
+        x=YELLOW_TRUE.x + 3.0,
+        y=YELLOW_TRUE.y + 4.0,
+        angle=YELLOW_TRUE.angle - 178.0,
+        top=76.8,
+    )
+    (errors,) = perception.summarise(*perception.match([YELLOW_TRUE], [seen], 40.0))
+    assert errors.bias == (3.0, 4.0)
+    assert errors.xy_max == 5.0
+    assert errors.top_max == pytest.approx(seen.top - YELLOW_TRUE.top)
+    assert errors.angle_max == pytest.approx(2.0)
+
+
+def test_match_gives_each_report_to_the_closest_true_block():
+    near = replace(YELLOW_TRUE, x=YELLOW_TRUE.x + 30.0)
+    seen = replace(YELLOW_TRUE, x=YELLOW_TRUE.x + 25.0)
+    sightings, extras = perception.match([YELLOW_TRUE, near], [seen], 40.0)
+    assert [s.seen for s in sightings] == [None, seen] and extras == []

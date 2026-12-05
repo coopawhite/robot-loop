@@ -6,6 +6,7 @@ Alastair passes the controller's address; nothing here holds one.
 import sys
 import threading
 import time
+from dataclasses import replace
 from datetime import datetime
 from pathlib import Path
 
@@ -37,6 +38,7 @@ LATENCY_S = (
     0.15  # a webcam frame reaches the program up to this long after it was taken
 )
 WAITED_S = 0.01  # a grab that returns sooner took a frame the driver already held
+FORMAT = ("MJPG", 1920, 1080, 30)  # a C920 at 1080p gives about 5 fps in DirectShow's default YUY2, and 30 in MJPG
 
 
 class Camera:
@@ -49,12 +51,14 @@ class Camera:
         self.source = source
         self.still = None
         self.cap = None
+        self.fps: float | None = None
         if capture is None and not source.isdigit():
             self.still = cv2.imread(source)
             if self.still is None:
                 raise FileNotFoundError(f"cannot read image {source}")
             return
         self.cap = capture or open_webcam(int(source))
+        self.fps = set_format(self.cap, source)
         lock_settings(self.cap, source, name)
         self.ready = threading.Condition()
         self.wanted: float | None = None
@@ -104,16 +108,37 @@ class Camera:
 
 
 def open_webcam(index: int):
-    """A C920 at full HD with a one-frame queue; Windows needs DirectShow for the focus and colour settings to take."""
+    """A webcam with a one-frame queue; Windows needs DirectShow for the focus and colour settings to take."""
     cap = cv2.VideoCapture(
         index, cv2.CAP_DSHOW if sys.platform == "win32" else cv2.CAP_ANY
     )
     if not cap.isOpened():
         raise RuntimeError(f"cannot open camera {index}")
     cap.set(cv2.CAP_PROP_BUFFERSIZE, 1)
-    cap.set(cv2.CAP_PROP_FRAME_WIDTH, 1920)
-    cap.set(cv2.CAP_PROP_FRAME_HEIGHT, 1080)
     return cap
+
+
+def set_format(cap, source: str) -> float:
+    """Asks for FORMAT, the pixel format before the size as DirectShow needs, warns when the driver grants less, and returns the fps granted."""
+    fourcc, width, height, fps = FORMAT
+    cap.set(cv2.CAP_PROP_FOURCC, cv2.VideoWriter_fourcc(*fourcc))
+    cap.set(cv2.CAP_PROP_FRAME_WIDTH, width)
+    cap.set(cv2.CAP_PROP_FRAME_HEIGHT, height)
+    cap.set(cv2.CAP_PROP_FPS, fps)
+    code = int(cap.get(cv2.CAP_PROP_FOURCC))
+    granted = (
+        "".join(chr((code >> 8 * i) & 0xFF) for i in range(4)),
+        int(cap.get(cv2.CAP_PROP_FRAME_WIDTH)),
+        int(cap.get(cv2.CAP_PROP_FRAME_HEIGHT)),
+        cap.get(cv2.CAP_PROP_FPS),
+    )
+    if granted[:3] != FORMAT[:3] or granted[3] < fps - 0.5:
+        print(
+            f"Warning: camera {source} runs {granted[0]!r} at {granted[1]}x{granted[2]} and {granted[3]:g} fps,"
+            f" not {fourcc} at {width}x{height} and {fps} fps.",
+            file=sys.stderr,
+        )
+    return granted[3]
 
 
 def lock_settings(cap, source: str, name: str | None) -> None:
@@ -240,7 +265,7 @@ class RobotBody:
         return str(next(iter(saved.values()), ""))
 
     def camera_setups(self):
-        return self.setups
+        return tuple(replace(s, fps=c.fps) for s, c in zip(self.setups, self.cameras))
 
     def images(self) -> dict[str, bytes]:
         return {

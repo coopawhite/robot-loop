@@ -2,6 +2,7 @@
 
 import math
 import random
+from collections.abc import Callable
 from dataclasses import dataclass, field, replace
 
 from robot_loop.adapters import block_file
@@ -32,6 +33,7 @@ class World:
     held: int | None = None
     grab: tuple[float, float] = (0.0, 0.0)
     rng: random.Random = field(default_factory=lambda: random.Random(0))
+    eyes: Callable[[list[Block]], list[Block]] | None = None  # renders the table and runs vision on it
 
     def covered(self, i: int) -> bool:
         b = self.blocks[i]
@@ -49,6 +51,8 @@ class World:
         return self.bias[0] + xx * x + xy * y, self.bias[1] + yx * x + yy * y
 
     def seen(self) -> list[Block]:
+        if self.eyes is not None:
+            return self.eyes([b for i, b in enumerate(self.blocks) if i != self.held])
         return [
             replace(
                 b,

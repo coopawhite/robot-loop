@@ -457,6 +457,42 @@
      "stack": null
     }
    ]
+  },
+  {
+   "name": "v8",
+   "landed": true,
+   "type": "RL network",
+   "trained_from": "bfdb47fa, rl_train seed 3, 3000 episodes, on main after #116",
+   "trained_on": [
+    "antioch:bfdb47fa542044689a74c51f10bb9950"
+   ],
+   "evals": [
+    {
+     "run": "bfdb47fa",
+     "scenario": "rl_train test",
+     "seed": 3,
+     "camera": "measured bias",
+     "levels": [
+      [
+       70,
+       71
+      ],
+      [
+       37,
+       82
+      ],
+      [
+       20,
+       70
+      ],
+      [
+       18,
+       77
+      ]
+     ],
+     "stack": null
+    }
+   ]
   }
  ]
 }

@@ -2,7 +2,7 @@
 
 Every Antioch run of `rl_train` and `rl_stack_eval`, one row per run. Times are UTC on 5 December 2026. `sim/AGENTS.md` gives the commands.
 
-These policies are sim results and never run on the real arm. The fast episodes and `rl_stack_eval` give the cameras an error of 8 to 12 mm along the starter kit servo's marker-to-cup bias, and the policies learn to cancel it. The real arm's look pipeline has no such bias, and its error is about 1.3 mm standard deviation, so the real arm runs version 0 and the table policies it learns from its own attempts.
+These policies are sim results and never run on the real arm. With `camera=servo` (the default), the fast episodes and `rl_stack_eval` give the cameras an error of 8 to 12 mm along the starter kit servo's marker-to-cup bias, and the policies learn to cancel it. `camera=look` instead uses about 1.3 mm standard deviation without that marker bias. The real arm runs version 0 and the table policies it learns from its own attempts.
 
 ## Training runs
 
@@ -13,6 +13,8 @@ These policies are sim results and never run on the real arm. The fast episodes 
 | `39f2f6aa` | 02:39 | `333407a` | Sam | 130 (test 20) | 1 | 0.10 | 2/7, 0/3, 0/6, 0/4 | 0.30 | 3/7, 0/3, 1/6, 2/4 |
 | `d23a3c34` | 02:47 | `333407a`, before #84 and #95 | Sam | 3000 (test 300) | 1 | 0.16 | 27/92, 8/67, 7/66, 5/75 | 0.69 | 81/92, 41/67, 41/66, 44/75 |
 | `33dcddb5` | 02:55 | `f8b73ba`, before #84 and #95 | Paul | 3000 (test 300) | 2 | 0.20 | 18/67, 16/81, 15/71, 11/81 | 0.68 | 66/67, 55/81, 39/71, 44/81 |
+| `bfdb47fa` | 03:43 | `2cf935e`, with #84, #95 and #116 | Paul | 3000 (test 300) | 3 | 0.11 | 18/71, 5/82, 5/70, 6/77 | 0.48 | 70/71, 37/82, 20/70, 18/77 |
+| `a02f5989` | 04:00 | `8a6ced3`, look camera | Sam | 3000 (test 300) | 4 | 0.90 | 80/80, 61/71, 66/76, 64/73 | 0.60 | 79/80, 37/71, 30/76, 33/73 |
 
 ## Full-arm evaluations
 
@@ -23,6 +25,9 @@ These policies are sim results and never run on the real arm. The fast episodes 
 | `3c6cfe09` | 02:42 | `333407a` | Sam | 1 | 1 | untrained | 0/3 at level 0 | 0.00 | none | 0/3 at level 0 | 0.00 |
 | `088aea44` | 03:23 | `1e39eaa` | Sam | 10 | 1 | `v4` | 2/16, 0/2 | 0/10 | none | 9/10, 5/10, 1/5, 0/1 | 0/10 |
 | `3fa694ee` | 03:26 | `44e3908` | Sam | 30 | 7 | `v4` | 10/49, 3/16, 1/3, 0/1 | 0/30 | `v2` and `v3`: 0/90 at level 0 each, 0/30 | 28/30, 11/36, 4/11, 1/4 | 1/30 |
+| `7ff44c27` | 04:33 | `47b118c` | Paul | 30 | 7 | `v8`, with `v4` in `tables` | 9/49, 2/14, 1/2, 0/1 | 0/30 | `v4` (network): 27/30, 12/34, 5/13, 3/5, 3/30 | 28/30, 5/28, 1/5, 0/1 | 0/30 |
+| `30ce6114` | 04:35 | `a79cb7f` | Paul | 20 | 11 | `v8`, with `v4` and `v9` in `tables` | 3/38, 0/8 | 0/20 | `v4` (network): 19/20, 5/27, 2/5, 1/2, 1/20; `v9`: 0/60 at level 0, 0/20 | 20/20, 6/20, 1/6, 0/1 | 0/20 |
+| `16f0c1db` | 04:37 | `e097a4e`, look camera | Sam | 30 | 7 | `a02f5989`'s network, not committed | 30/30, 26/30, 24/26, 22/24 | 22/30 | none | 30/30, 16/30, 3/16, 2/3 | 2/30 |
 
 ## What differs between runs
 
@@ -33,9 +38,18 @@ These policies are sim results and never run on the real arm. The fast episodes 
 - `088aea44` and `3fa694ee` evaluate `v4` on the full arm. It places level 0 far more often than version 0, but most of its upper steps end `not_seated`, because training seated the lower bricks at a fixed spot while on the arm they sit where the policy placed the base. #116 trains on the policy's own base.
 - In `3fa694ee` the JSON policies `v2` and `v3` miss every pick. They were fitted to `lrmate_batch`'s seed-7 camera error, which points in a random direction, while `rl_stack_eval` draws the camera error along the measured marker-to-cup bias, so their corrections move the cup away from the brick. That run does not measure the JSON policies fairly.
 
+- `bfdb47fa` trains on the policy's own base (#116), with the measured cell (#84) and the cup room along and across (#95). Its policy is `policies/v8.pt`. It lifts every brick but 4 of 300, and most of its misses are upper bricks resting on the studs of its own base. Mean reward per batch rises from 0.07 at 64 episodes to 0.67 at 3000.
+
+- `7ff44c27` compares version 0 with networks `v4` and `v8` on the full arm. `v4` builds 3 of 30 towers and version 0 none. Both networks place level 0 in 27 or more of 30 tries, against 9 of 49 for version 0. `v8` ends 18 of its 28 level-1 steps `not_seated` on its own base, so training on the policy's own base has not yet improved seating on the full arm.
+
+- `a02f5989` trains with `camera=look`: no marker bias and the real arm's 1.3 mm look noise. Version 0 places 90% of test steps and the policy 60%. The policy learns place corrections of 1 to 6 mm that change with the brick's kind, angle and level. Those cost nothing on the plate, where the judge allows 10 mm, but they put each upper brick a few millimetres off its own base, and 102 of its 300 test steps end `not_seated` against 20 for version 0. The policy cannot see where the base stands, so without a bias to cancel it has nothing to gain and drifts. Its policy is not committed.
+
+- `30ce6114` evaluates on seed 11, which no policy trained on. Both networks place level 0 in 19 or 20 of 20 tries, against 3 of 38 for version 0, so the level-0 gain holds beyond seed 7. Table policy `v9` misses every pick for the same reason as `v2` and `v3` in `3fa694ee`.
+- `16f0c1db` runs the full arm with `camera=look`. Version 0 builds 22 of 30 towers and the look-trained network 2 of 30, which confirms on full towers the drift that `a02f5989` shows in its test.
+
 ## Sam's run records and artifacts
 
-All five runs passed their scenario checks. The full-stack check accepts a network stack rate equal to version 0; a passing check alone does not establish an improvement.
+The first five runs passed their scenario checks. Both look-camera runs failed their improvement checks after completing every episode or cycle. The full-stack check accepts a network stack rate equal to version 0; a passing check alone does not establish an improvement.
 
 | Run | Antioch record |
 |---|---|
@@ -44,6 +58,8 @@ All five runs passed their scenario checks. The full-stack check accepts a netwo
 | Full training | [d23a3c341da34e83800757463a1740b9](https://console.antioch.com/scenarios/d23a3c341da34e83800757463a1740b9?org_id=org_HnzN6KJUhcYpReO2) |
 | Ten-cycle evaluation | [088aea44aec2469eadcf5585aff966b5](https://console.antioch.com/scenarios/088aea44aec2469eadcf5585aff966b5?org_id=org_HnzN6KJUhcYpReO2) |
 | Four-policy evaluation | [3fa694ee3a11422498e2e5517f4b1c95](https://console.antioch.com/scenarios/3fa694ee3a11422498e2e5517f4b1c95?org_id=org_HnzN6KJUhcYpReO2) |
+| Look-camera training | [a02f5989bc2e46d1af6309cc81c380e6](https://console.antioch.com/scenarios/a02f5989bc2e46d1af6309cc81c380e6?org_id=org_HnzN6KJUhcYpReO2) |
+| Look-camera stack evaluation | [16f0c1db996544c1a58170e4c1297bf0](https://console.antioch.com/scenarios/16f0c1db996544c1a58170e4c1297bf0?org_id=org_HnzN6KJUhcYpReO2) |
 
 The full training record holds `v1.pt`, `v1.json`, `curve.json` and `episodes.jsonl`; its network landed as `policies/v4.pt` and `policies/v4.json` in #113. The test placed 207/300 steps against version 0's 47/300. The 47-batch reward curve starts at 0.0755 after 64 episodes and ends at 0.8626 after 3000. The weights occupy 42,845 bytes.
 
@@ -55,4 +71,14 @@ uv run antioch scenario run rl_stack_eval --rows '[{"seed":7,"cycles":30,"policy
 
 `--set tables=policies/v2.json,policies/v3.json` expands into two runs in SDK 0.5.748; `--rows` preserves the two paths as one string. The source was `44e3908`, and the warm session used simulator image digest `sha256:b5cbde97c4007cef10bc2a932c5582af0fd1813cc1c91f84863e64c7bb387ccf`.
 
-One complete tower in 30 cycles is an observed result, not evidence of reliable stacking. Network v4 also placed 1/2 attempted `unstack@3` steps. All runs used Sam's session `ses-71T875YVB7P42NX6DT7D5E81Y4`, released after the final evaluation. Follow-up training and the camera-error model decision are coordinated in #54.
+One complete tower in 30 cycles is an observed result, not evidence of reliable stacking. Network v4 also placed 1/2 attempted `unstack@3` steps. The first five runs used Sam's session `ses-71T875YVB7P42NX6DT7D5E81Y4`, released after the four-policy evaluation. Follow-up work is coordinated in #54.
+
+### Look-camera result
+
+`a02f5989` completed 3000 training episodes with seed 4, batch 64 and 300 test steps per policy in 35m11s. Version 0 placed 271/300 steps (90.33%); the network placed 179/300 (59.67%). The network had 102 `not_seated` outcomes and 19 drops, against version 0's 20 and 9. Neither had lift failures. Its 47-batch reward curve rose from 0.4333 at episode 64 to 0.7241 at episode 3000, but this did not translate into an improvement over version 0.
+
+`16f0c1db` evaluated that unchanged network with `camera=look`, seed 7, 30 cycles, speed 5 and no additional table policies. It completed in 12m43s. Version 0 built 22/30 towers (73.33%); the network built 2/30 (6.67%), failing the stack-rate check. Both placed level 0 in 30/30 attempts; the regression is at upper levels. All attempted unstack steps succeeded: 22/22 per level for version 0 and 2/2 per level for the network. This policy does not improve stacking under the look-camera model.
+
+The training artifacts remain named `v1.pt` and `v1.json` within the run; they have no assigned repository policy version. Evaluation synced an unchanged copy at `policies/rl-look-seed4/v1.json`. Local evidence is in `outputs/rl-look/` and `outputs/rl-look-eval/`. The evaluation's `bundles.tar.gz` contains 285 episode MCAPs and 1,140 images. Its SHA256 was verified as `2efd012f96e762f4f8bf917e1052e92047a598ed21ede02039d45f8eeebbd965`. Publishing this policy-nested archive is tracked in #145 and #148.
+
+Both look runs used session `ses-2A2F4V09X86VT8MBREC3GZQSFH` and simulator image digest `sha256:1004859df8e5e46b6ef060b32a0fe30a991a1b7e861ac3519eee8d41250dba08`. The session was released after the evaluation.

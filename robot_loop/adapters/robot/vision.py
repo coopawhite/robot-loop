@@ -24,8 +24,8 @@ MARKER_MM, PITCH_MM = 25.0, 65.0
 FIRST_CENTRE_MM = (47.5, 51.0)  # from the left and top edges
 MIN_MARKERS = 2
 
-BANDS = {  # colour: OpenCV HSV low and high, hue 0 to 179, from the real bricks under the locked white balance
-    "khaki": ((12, 32, 80), (24, 100, 175)),
+BANDS = {  # colour: OpenCV HSV low and high, hue 0 to 179; a tie between bands goes to the first
+    "khaki": ((10, 32, 80), (24, 120, 175)),
     "yellow": ((12, 105, 140), (21, 255, 255)),
 }
 PLATE_MARGIN_MM = 200.0  # a tall tower's top lands this far past the sheet on the plate
@@ -37,6 +37,12 @@ SPLIT_MARGIN = (
     0.02  # two cuts of one square that score closer than this can't be told apart
 )
 TALLEST_MM = 240.0
+NEIGHBOURHOOD_PX = (
+    31  # a pixel in two bands goes to the colour more common in this square around it
+)
+BEST_STARTS = (
+    3  # the fit refines only this many of its scored starting guesses at each top
+)
 SURFACES = (0.0, 38.4, 76.8, 115.2, 153.6, 192.0)
 
 
@@ -146,12 +152,38 @@ def on_sheet(cal: Calibration, x: float, y: float) -> bool:
 
 
 def colour_mask(frame: np.ndarray, band: tuple[tuple, tuple]) -> np.ndarray:
+    return colour_masks(frame, {"band": band})["band"]
+
+
+def colour_masks(frame: np.ndarray, bands: dict) -> dict[str, np.ndarray]:
+    """One mask per colour, with each pixel in at most one: a pixel in two bands goes to the colour more common around it."""
     hsv = cv2.cvtColor(frame, cv2.COLOR_BGR2HSV)
-    kernel = np.ones((5, 5), np.uint8)
-    mask = cv2.inRange(hsv, *band)
-    return cv2.morphologyEx(
-        cv2.morphologyEx(mask, cv2.MORPH_OPEN, kernel), cv2.MORPH_CLOSE, kernel
+    order = sorted(
+        bands, key=lambda c: list(BANDS).index(c) if c in BANDS else len(BANDS)
     )
+    raw = {c: cv2.inRange(hsv, *bands[c]) for c in order}
+    pure = {}
+    for c in order:
+        other = np.zeros_like(raw[c])
+        for o in order:
+            if o != c:
+                other = cv2.bitwise_or(other, raw[o])
+        pure[c] = cv2.bitwise_and(raw[c], cv2.bitwise_not(other))
+    around = {c: cv2.blur(pure[c], (NEIGHBOURHOOD_PX, NEIGHBOURHOOD_PX)) for c in order}
+    kernel = np.ones((5, 5), np.uint8)
+    masks, claimed = {}, np.zeros(hsv.shape[:2], np.uint8)
+    for c in order:
+        rivals = [around[o] for o in order if o != c]
+        wins = np.full(hsv.shape[:2], 255, np.uint8)
+        for r in rivals:
+            wins = cv2.bitwise_and(wins, cv2.compare(around[c], r, cv2.CMP_GE))
+        mask = cv2.bitwise_and(raw[c], cv2.bitwise_or(pure[c], wins))
+        mask = cv2.bitwise_and(mask, cv2.bitwise_not(claimed))
+        claimed = cv2.bitwise_or(claimed, mask)
+        masks[c] = cv2.morphologyEx(
+            cv2.morphologyEx(mask, cv2.MORPH_OPEN, kernel), cv2.MORPH_CLOSE, kernel
+        )
+    return masks
 
 
 def image_to_grid(h_sheet: np.ndarray, cal: Calibration, grid: Grid) -> np.ndarray:
@@ -181,16 +213,30 @@ def view(
     if h is None:
         return None
     m = image_to_grid(h, cal, grid)
+    reach = reachable(cal, camera.pose.position, grid)
     masks = {
-        c: cv2.warpPerspective(
-            colour_mask(frame, band),
-            m,
-            (grid.width, grid.height),
-            flags=cv2.INTER_LINEAR,
+        c: cv2.min(
+            cv2.warpPerspective(
+                mask, m, (grid.width, grid.height), flags=cv2.INTER_LINEAR
+            ),
+            reach,
         )
-        for c, band in bands.items()
+        for c, mask in colour_masks(frame, bands).items()
     }
     return View(masks, camera.pose.position)
+
+
+def reachable(cal: Calibration, eye: Vec, grid: Grid) -> np.ndarray:
+    """The grid pixels where the camera at eye can see part of a brick standing on the sheet, up to the tallest tower."""
+    points = np.array(
+        [(x, y, h) for h in (0.0, TALLEST_MM) for x, y in sheet_corners(cal)]
+    )
+    hull = cv2.convexHull(
+        grid.to_px(drop(points, eye, cal.plate_z)).astype(np.float32)
+    ).reshape(-1, 2)
+    mask = np.zeros((grid.height, grid.width), np.uint8)
+    cv2.fillConvexPoly(mask, np.round(hull).astype(np.int32), 255)
+    return mask
 
 
 def drop(points: np.ndarray, eye: Vec, plate_z: float) -> np.ndarray:
@@ -231,12 +277,12 @@ def iou(
     pts = np.round((outline - origin) * (1 << SHIFT)).astype(np.int32)
     drawn, near = np.zeros_like(mask), np.zeros_like(mask)
     cv2.fillConvexPoly(drawn, pts, 255, cv2.LINE_AA, SHIFT)
-    drawn = np.minimum(drawn, keep)
+    drawn = cv2.min(drawn, keep)
     cv2.fillConvexPoly(near, pts, 255, cv2.LINE_8, SHIFT)
     cv2.polylines(near, [pts], True, 255, 2 * NEAR_PX, cv2.LINE_8, SHIFT)
-    seen = np.minimum(mask, near)
-    union = np.maximum(drawn, seen).sum(dtype=np.int64)
-    return float(np.minimum(drawn, seen).sum(dtype=np.int64) / union) if union else 0.0
+    seen = cv2.min(mask, near)
+    union = cv2.sumElems(cv2.max(drawn, seen))[0]
+    return cv2.sumElems(cv2.min(drawn, seen))[0] / union if union else 0.0
 
 
 def window(
@@ -335,19 +381,25 @@ def fit_brick(
         for depth in (0.0, kind.height, 2 * kind.height)
     ]
 
-    windows = []
     for v in views:
         u0, v0, u1, v1 = window(
             [silhouette(f, kind.footprint, v.eye, plate_z, grid) for f in starts], grid
         )
-        mask = v.masks[colour][v0:v1, u0:u1]
         if (
-            mask.sum(dtype=np.int64) / 255
+            v.masks[colour][v0:v1, u0:u1].sum(dtype=np.int64) / 255
             < 0.2 * kind.footprint[0] * kind.footprint[1] * grid.res**2
         ):
             return None
-        unknown = np.zeros_like(mask) if v.unknown is None else v.unknown[v0:v1, u0:u1]
-        windows.append(((u0, v0), mask, 255 - unknown))
+
+    def score(outline: np.ndarray, v: View) -> float:
+        u0, v0, u1, v1 = window([outline], grid, (NEAR_PX + 2) / grid.res)
+        mask = v.masks[colour][v0:v1, u0:u1]
+        keep = (
+            np.full_like(mask, 255)
+            if v.unknown is None
+            else 255 - v.unknown[v0:v1, u0:u1]
+        )
+        return iou(outline, mask, keep, (u0, v0))
 
     def cost(p: np.ndarray) -> float:
         x, y, angle, top, depth = p
@@ -355,19 +407,19 @@ def fit_brick(
             return 2.0
         f = Fit(x, y, angle, top - depth, top, 0.0)
         return 1 - sum(
-            iou(silhouette(f, kind.footprint, v.eye, plate_z, grid), mask, keep, origin)
-            for v, (origin, mask, keep) in zip(views, windows)
+            score(silhouette(f, kind.footprint, v.eye, plate_z, grid), v) for v in views
         ) / len(views)
 
-    ranked = [
-        descend(
-            cost,
-            np.array([f.x, f.y, f.angle, f.top, f.top - f.bottom]),
-            np.array([8.0, 8.0, 0, 0, 0]),
-            2.0,
-        )
-        for f in starts
+    points = [np.array([f.x, f.y, f.angle, f.top, f.top - f.bottom]) for f in starts]
+    walked = [descend(cost, p, np.array([8.0, 8.0, 0, 0, 0]), 8.0) for p in points]
+    best = [
+        p
+        for top in tops(kind)
+        for p, _ in sorted((w for w in walked if w[0][3] == top), key=lambda w: w[1])[
+            :BEST_STARTS
+        ]
     ]
+    ranked = [descend(cost, p, np.array([4.0, 4.0, 0, 0, 0]), 2.0) for p in best]
     p, _ = min(ranked, key=lambda r: r[1])
     p, c = descend(cost, p, np.array([4.0, 4.0, 3.0, 0, 6.0]), 0.1)
     x, y, angle, top, depth = (float(v) for v in p)
@@ -505,15 +557,21 @@ def split_squares(
 def find_bricks(
     views: list[View], kinds: list[BlockKind], cal: Calibration, grid: Grid
 ) -> list[tuple[BlockKind, Fit]]:
-    """Every brick in the views, with the lower bricks of a tower left out."""
+    """Every brick in the views, with the lower bricks of a tower left out, and one kind at each place."""
     found = [(k, f) for k in kinds for f in find_kind(views, k, cal, grid)]
-    return [
+
+    def near(f: Fit, g: Fit) -> bool:
+        return math.dist((g.x, g.y), (f.x, f.y)) < UNDER_MM
+
+    on_top = [
         (k, f)
         for k, f in found
-        if not any(
-            g.top > f.top + 1.0 and math.dist((g.x, g.y), (f.x, f.y)) < UNDER_MM
-            for _, g in found
-        )
+        if not any(g.top > f.top + 1.0 and near(f, g) for _, g in found)
+    ]
+    return [
+        (k, f)
+        for k, f in on_top
+        if not any(j is not k and near(f, g) and g.iou > f.iou for j, g in on_top)
     ]
 
 

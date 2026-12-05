@@ -16,24 +16,34 @@ Each version is evaluated on 30 stack runs with seed 7 and no exploration. Seed 
 | v1 | `36bb04f3d7334ba99b45a4bcdd251fad` | 24/30 | 15/24 | 1/17 | 0/3 | 0 of 30 |
 | v2 | `18751a7f85754f05aa8a219da31e42cc` | 30/30 | 24/30 | 4/29 | 0/4 | 0 of 30 |
 | v3 | `e9e2529d2a0645688554389dc1fdf539` | 30/30 | 22/32 | 9/22 | 1/9 | 1 of 30 |
+| v5 | `713061f376a148f1a316a7f16af15304` | 30/30 | 23/30 | 5/23 | 1/5 | 1 of 30 |
+| v9 | `72c34ba8166547b7bc3f649f46418709` | 60/60 | 36/64 | 23/36 | 15/23 | 15 of 60 (25%) |
+| v9, repeat | `32c30036dc294d87a33c6e955b9d9691` | 30/30 | 15/32 | 10/15 | 7/10 | 7 of 30 (23.3%) |
+
+The v9 row is 60 stack runs, and its repeat is 30 stack runs on the same seed-7 schedule, so the two are one measurement taken twice and are not 90 independent trials.
 
 The first full tower came in exploration, where each pick gets a random 10 mm added: v2 built one in 1 of 60 stack runs, in run `21c84187d57d48e1b4b930f435ff621c`, with 50 of 77 placed at level 0, 8 of 73 at level 1, 2 of 19 at level 2 and 1 of 2 at level 3.
 
 ## RL in the sim
 
-A small network policy is trained on fast one-step stack episodes and tested against version 0 on the same test episodes. Two training runs of 3000 episodes, with seeds 1 and 2, show the same curve.
+A small network policy is trained on fast one-step stack episodes and tested against version 0 on the same test episodes. Two training runs of 3000 episodes, with seeds 1 and 2, show the same curve. The retrain on main, with seed 3, trains on a harder sim on which version 0 also places fewer steps.
 
 | Run | Seed | v0 placed | RL placed | What the curve did |
 |---|---|---|---|---|
 | `d23a3c34` | 1 | 0.16 | 0.69 | Mean reward per batch rose from 0.08 at 64 episodes to 0.80 at 2880, and the spread of the pick corrections fell from 6 mm to 2 mm. |
 | `33dcddb5` | 2 | 0.20 | 0.68 | Lift failures fell from 145 to 1, and 76 steps ended `not_seated`. |
+| `bfdb47fa` | 3 | 0.11 | 0.48 | The retrain on main. Lift failures fell from 129 to 4, and 143 steps ended `not_seated`. Mean reward per batch rose from 0.07 at 64 episodes to 0.67 at 3000. |
 
 On the full arm, run `3fa694ee` evaluated the network policy `v4` and version 0 side by side on 30 stack cycles with seed 7. At level 0 the network placed 28 of 30 bricks, which is 93%, and version 0 placed 10 of 49, which is 20%. At the upper levels the network placed 11 of 36, 4 of 11 and 1 of 4, and it built 1 full tower in 30 cycles against none for version 0.
+
+On seed 11, which no policy trained on, run `30ce6114284f4e2bbb3a583843e41fd0` (20 cycles) put both networks at level 0 at 19/20 for `v4` and 20/20 for `v8`, against 3/38 for version 0. Only `v4` built a tower, 1 of 20, and the stack-rate intervals overlap completely.
+
+A network trained on the real arm's 1.3 mm look noise did not beat version 0. Run `a02f5989bc2e46d1af6309cc81c380e6` placed 179 of 300 test episodes against 271 of 300 for version 0, and failed its improvement check.
 
 Two caveats apply.
 
 - The JSON policies `v2` and `v3` were fitted to the seed-7 camera error, which points in a random direction. The same run drew its error along the servo's marker-to-cup bias instead, so they missed every pick, and that run does not measure them fairly.
-- The retrain is pending. `v4` trained before the sim's cell moved to the arm's WORLD (#84), and its upper steps end `not_seated` because training seated the lower bricks at a fixed spot. #116 trains on the policy's own base. TODO: the retrained network's run id and its stack rate.
+- `v4` trained before the sim's cell moved to the arm's WORLD (#84), and its upper steps end `not_seated` because training seated the lower bricks at a fixed spot. #116 trains on the policy's own base, and the retrain on it is `bfdb47fa`, which landed as `v8`. On the full arm, run `7ff44c2762fd43699e4ea0757347b612` (seed 7, 30 cycles) gave `v8` a stack rate of 0 of 30, with level 0 at 28/30, level 1 at 5/28, level 2 at 1/5 and level 3 at 0/1. It places level 0 as well as `v4`, which placed 27/30 and built 3 of 30 towers in the same run, but does worse higher up. Version 0 placed 9/49 at level 0 and built none.
 
 ## Versions
 
@@ -58,6 +68,7 @@ Every policy version in `policies/` and every evaluation of it, the headline eva
 | v4 | | | `d23a3c34` | `rl_train` test | 1 | measured bias | L0 81/92, L1 41/67, L2 41/66, L3 44/75 | |
 | v5 | table JSON | `eb372cac`, `0a23fef9`, `21c84187` and `c5ed80f1`, seed 7 | not yet | | | | | |
 | `33dcddb5`, no number yet | RL network | `33dcddb5`, `rl_train` seed 2, 3000 episodes | `33dcddb5` | `rl_train` test | 2 | measured bias | L0 66/67, L1 55/81, L2 39/71, L3 44/81 | |
+| v8 | RL network | `bfdb47fa`, `rl_train` seed 3, 3000 episodes, on main after #116 | `bfdb47fa` | `rl_train` test | 3 | measured bias | L0 70/71, L1 37/82, L2 20/70, L3 18/77 | |
 
 ## Real arm
 
@@ -66,7 +77,8 @@ The first attended stack on the real arm is #83, with policy `v0`. Calibration m
 The real arm runs `v0`, or a version trained only on real attempts, because the sim's camera errors of 5 to 12 mm are much larger than the real arm's 1 to 2 mm, so a sim-trained correction would push the cup away from the brick (#54).
 
 - TODO: steps placed and stack rate of the first attended stack after the grip fix.
-- TODO: the stack rate of `v0` over a full attended run, as the real-arm baseline.
+- Real `v0` so far, from #83 (03:20 to 03:57 UTC): 7 steps in 5 stack runs, 0 towers, with placed per level L0 1/5, L1 1/1 and L2 0/1.
+- TODO: the policy file behind the 04:13 UTC run, which built a tower in 1 stack run with 4 of 4 steps placed. #83 asks Alastair to confirm it, because main's `policies/v7.json` was trained on sim attempts only.
 - TODO: the first version trained on real attempts, and its stack rate against `v0`.
 
 ## What we fixed along the way

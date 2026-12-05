@@ -109,3 +109,32 @@ def test_a_stack_step_row_keeps_its_level_surface_place_correction_and_what_was_
 def test_basin_sql_quotes_values():
     sql = episodes_sql("2026-12-05T00:00:00+00:00", ("sim",), "x'y")
     assert "source IN ('sim')" in sql and "episode_id = 'x''y'" in sql and "2026-12-05 00:00:00" in sql
+
+
+def test_bundle_reader_says_how_much_it_will_read_before_reading(tmp_path):
+    first = episode("a", outcome="not_lifted")
+    publish(tmp_path, first, episode("b", "sim"), episode("c", "sim"))
+    publish_label(Folder(tmp_path), first, Label("a", "not_lifted", "seal_fail", "operator", "2026-12-05T01:00:00+00:00"))
+    said = []
+    BundleReader(Folder(tmp_path), say=said.append).episodes(sources=("robot",))
+    BundleReader(Folder(tmp_path), say=said.append).episodes()
+    assert said == ["reading 1 attempts and 1 labels from robot", "reading 3 attempts and 1 labels from robot, sim, fake"]
+
+
+def test_report_reads_only_the_named_sources(monkeypatch, capsys):
+    from robot_loop.cmd import report
+
+    asked = []
+
+    class Reader:
+        def episodes(self, since=None, sources=()):
+            asked.append(sources)
+            return []
+
+        def reviews(self, since=None):
+            return []
+
+    monkeypatch.setattr(report.wiring, "open_reader", lambda kind, root: Reader())
+    monkeypatch.setattr("sys.argv", ["report", "--from", "r2", "--source", "robot"])
+    report.main()
+    assert asked == [("robot",)]
