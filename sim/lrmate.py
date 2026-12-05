@@ -327,6 +327,7 @@ def lrmate_batch(
         tower = stack.Tower(stack.ORDER, cal.stack, cal.targets, block_file.load())
 
         def publish(t):
+            run.raise_if_cancelled()
             publish_telemetry(sink, t)
             local.append_rows(rows, [t.episode])
 
@@ -336,8 +337,7 @@ def lrmate_batch(
 
         body.scatter(tower.free, rng)
         episodes = run_cycles(
-            body, policy, tower, attempts, "sim", publish, rng, reset, explore_mm, batch_id,
-            say=print, stopped=lambda: run.raise_if_cancelled() or False,
+            body, policy, tower, attempts, "sim", publish, rng, reset, explore_mm, batch_id, say=print
         )
     else:
         episodes = run_batch(
