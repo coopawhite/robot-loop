@@ -45,7 +45,7 @@ def stack_run(
         if step is None:
             return steps, placed, "the tower or the next block isn't where the step needs it"
         height, others = stack.body_height(step.block.kind, tower.kinds), tuple(b for b in seen if b != step.block)
-        stop = check(step, *planned(policy, step.block, step.target, explore_mm, rng, height, step.level, others))
+        stop = check(step, *planned(policy, step.block, step.target, explore_mm, rng, height, step.level, others, task))
         if stop:
             return steps, placed, stop
         ep = label(attempt(

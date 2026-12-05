@@ -12,7 +12,7 @@ class Policy:
     corrections: dict[str, Correction] = field(default_factory=dict)
     default: Correction = field(default_factory=Correction)
     hover_mm: float = 50.0
-    seat_mm: float = 0.0  # how far below seated the empty cup pushes a placed block; 0 sends no push
+    seat_mm: float = 0.0  # how far below the let-go height the empty cup pushes a placed block; 0 sends no push
     trained_on: tuple[str, ...] = ()
 
     def correction(self, block: Block) -> Correction:

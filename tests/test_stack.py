@@ -1,11 +1,12 @@
 import itertools
 import math
+import random
 from dataclasses import replace
 
 import pytest
 
 from robot_loop.adapters import block_file
-from robot_loop.application.attempt import attempt
+from robot_loop.application.attempt import attempt, planned
 from robot_loop.domain import log, stack
 from robot_loop.domain.judge import judge
 from robot_loop.domain.learn import train
@@ -104,7 +105,7 @@ def test_the_place_correction_is_recorded_on_the_episode():
             return {}
 
     place = Correction(dx=1.0, press=2.0)
-    ep = attempt(Still(), Policy(1, {f"{YELLOW}@3": place}), brick(YELLOW, 0, 280, 38.4), SPOT, "fake", level=3)
+    ep = attempt(Still(), Policy(1, {f"{YELLOW}@3": place}), brick(YELLOW, 0, 280, 38.4), SPOT, "fake", level=3, task="stack")
     assert ep.place == place
     assert log.from_line(log.to_line(ep)).place == place
 
@@ -136,12 +137,12 @@ def test_stack_rate_counts_runs_whose_top_level_was_placed():
     assert stack.stack_rate(eps, 4) == 0.5
 
 
-def stacked(outcome, landed):
+def stacked(outcome, landed, stack_id="s1"):
     target = Target(-200, 440, surface=153.6)
     seen = [{"colour": "yellow", "kind": YELLOW, "x": target.x + landed[0], "y": target.y + landed[1],
              "angle": 0.0, "top": 192.0}]
     return Episode("i", "robot", 0, "t", brick(YELLOW, 0, 280, 38.4), target, Correction(), outcome,
-                   task="stack", level=2, seen=seen)
+                   task="stack", level=2, stack_id=stack_id, seen=seen)
 
 
 def test_place_training_cancels_where_blocks_landed_per_kind_and_level():
@@ -149,6 +150,11 @@ def test_place_training_cancels_where_blocks_landed_per_kind_and_level():
     learned = train(eps, Policy(0)).place(YELLOW, 2)
     assert (learned.dx, learned.dy) == (pytest.approx(-3.0), pytest.approx(2.0))
     assert train(eps, Policy(0)).place(YELLOW, 3) == Correction()
+
+
+def test_place_training_skips_stack_steps_without_a_stack_id():
+    eps = [stacked("placed", (3.0 + i, -2.0), stack_id="") for i in (-1, 0, 1)]
+    assert train(eps, Policy(0)).place(YELLOW, 2) == Correction()
 
 
 @pytest.mark.parametrize(("outcomes", "press"), [(["placed"] * 4, 0.0), (["not_seated", "placed", "placed"], 1.0)])
@@ -198,9 +204,33 @@ def test_plan_turns_the_wrist_by_half_a_turn_to_stay_within_90_degrees(seen, cor
     assert [m[4] for m in moves] == pytest.approx([angle] * len(moves))
 
 
-@pytest.mark.parametrize(("seat", "pushes"), [(0.0, []), (2.0, [190.0])])
-def test_plan_pushes_the_placed_brick_home_only_when_the_policy_seats(seat, pushes):
-    moves = plan(brick(YELLOW, 0, 280, 38.4), Target(-200, 440, surface=153.6), 38.4, Correction(), Correction(), 50, 230, seat)
+@pytest.mark.parametrize(("press", "seat", "pushes"), [(0.0, 0.0, []), (0.0, 2.0, [190.0]), (4.0, 2.0, [186.0])])
+def test_plan_pushes_the_placed_brick_below_where_it_let_go_only_when_the_policy_seats(press, seat, pushes):
+    target, place = Target(-200, 440, surface=153.6), Correction(press=press)
+    moves = plan(brick(YELLOW, 0, 280, 38.4), target, 38.4, Correction(), place, 50, 230, seat)
     let_go = [m[3] for m in moves].index(CUP_LET_GO)
     after = moves[let_go + 1:-1]
     assert [pytest.approx(m[2]) for m in after] == pushes and all(m[3] == CUP_OFF for m in after)
+
+
+def test_an_unstack_step_places_with_the_level_0_correction_and_keeps_its_level():
+    class Still:
+        def look(self):
+            return []
+
+        def move(self, *_):
+            return "arrived"
+
+        def snapshot(self):
+            return ""
+
+        def state(self):
+            return {}
+
+    policy = Policy(1, {f"{YELLOW}@3": Correction(dx=4.0, dy=-3.0, press=6.0)})
+    top, free = brick(YELLOW, -200, 440, 230.4), Target(0.0, 280.0)
+    _, moves = planned(policy, top, free, 0.0, random.Random(1), 38.4, 3, (), "unstack")
+    let_go = next(m for m in moves if m[3] == CUP_LET_GO)
+    assert let_go[:3] == (pytest.approx(0.0), pytest.approx(280.0), pytest.approx(38.4))
+    ep = attempt(Still(), policy, top, free, "fake", height=38.4, level=3, task="unstack")
+    assert (ep.place, ep.level) == (Correction(), 3)

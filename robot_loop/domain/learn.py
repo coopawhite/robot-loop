@@ -29,7 +29,7 @@ def landing_error(ep: Episode) -> tuple[float, float] | None:
     """How far from its target the cameras saw the brick a stack step placed, or None when the step didn't place it.
 
     A seen brick counts only when its top is no more than 5 mm below seated, so the brick underneath never does."""
-    if ep.task != "stack" or ep.outcome not in LANDED_OUTCOMES:
+    if ep.task != "stack" or not ep.stack_id or ep.outcome not in LANDED_OUTCOMES:
         return None
     t = ep.target
     seated = t.surface + ep.block.top  # a stack step picks a brick standing on the plate

@@ -41,18 +41,19 @@ def plan(
     carry: float,
     seat: float = 0.0,
 ) -> list[tuple]:
-    """Rise to carry height, pick, carry, let go, and, when `seat` is above 0, push the block that far below seated."""
+    """Rise to carry height, pick, carry, let go, and, when `seat` is above 0, push the block `seat` below the let-go height."""
     x, y, a = block.x + pick.dx, block.y + pick.dy, wrist(block.angle + pick.angle)
     tx, ty, ta = target.x + place.dx, target.y + place.dy, wrist(target.angle + place.angle)
     above = grip_height(block) + hover
-    pushed = [(tx, ty, place_height(target, height, seat), CUP_OFF, ta)] if seat > 0 else []
+    let_go = place_height(target, height, place.press)
+    pushed = [(tx, ty, max(0.0, let_go - seat), CUP_OFF, ta)] if seat > 0 else []
     return [
         (x, y, max(carry, above), CUP_OFF, a),
         (x, y, above, CUP_OFF, a),
         (x, y, grip_height(block), CUP_GRIP, a),
         (x, y, carry, CUP_GRIP, a),
         (tx, ty, carry, CUP_GRIP, ta),
-        (tx, ty, place_height(target, height, place.press), CUP_LET_GO, ta),
+        (tx, ty, let_go, CUP_LET_GO, ta),
         *pushed,
         (tx, ty, carry, CUP_OFF, ta),
     ]
