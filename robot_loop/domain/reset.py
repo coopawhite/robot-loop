@@ -8,11 +8,12 @@ from dataclasses import dataclass, replace
 from robot_loop.domain.cell import inside
 from robot_loop.domain.judge import SEATED_MM
 from robot_loop.domain.model import Block, BlockKind, Correction, Episode, Target
-from robot_loop.domain.moves import STUD_MM, wrist
+from robot_loop.domain.moves import wrist
 from robot_loop.domain.stack import (
     CLEAR_MM,
     Step,
     Tower,
+    arrived,
     body_height,
     kind_of,
     left,
@@ -23,6 +24,8 @@ PLACE_MAX_Y_MM = 540.0  # the arm reliably picks and places bricks out to Y 540
 GAP_MM = 20.0  # the least room between the footprints of two bricks on the plate
 EDGE_MM = 32.0  # a place's centre stays this far inside the sheet
 TRIES = 400
+GRID_MM = 5  # the step of the places tried when no random draw is clear
+TIGHT_GAP_MM = 10.0  # the least room between footprints when the cell is too full for GAP_MM
 
 
 @dataclass(frozen=True)
@@ -75,8 +78,11 @@ def out_of_place(seen: list[Block], tower: Tower) -> list[Block]:
     return sorted(out, key=lambda b: -b.top)
 
 
-def clear(x: float, y: float, angle: float, kind: str, others: list[Block], tower: Tower, area: Area) -> bool:
-    """Whether a brick of `kind` at x, y and angle stands inside the area and clear of every other brick and the stack spot."""
+def clear(
+    x: float, y: float, angle: float, kind: str, others: list[Block], tower: Tower, area: Area, gap: float = GAP_MM
+) -> bool:
+    """Whether a brick of `kind` at x, y and angle stands inside the area and clear of every other brick and the stack
+    spot, its footprint `gap` from theirs."""
     if not (area.x[0] <= x <= area.x[1] and area.y[0] <= y <= area.y[1]):
         return False
     corners = (
@@ -88,19 +94,32 @@ def clear(x: float, y: float, angle: float, kind: str, others: list[Block], towe
     spot = tower.spot
     rest = [(b.x, b.y, b.angle, b.kind) for b in others] + [(spot.x, spot.y, spot.angle, tower.order[0])]
     return all(
-        math.dist((x, y), (ox, oy)) >= CLEAR_MM and apart(me, (ox, oy, oa, *footprint(tower.kinds, k)), GAP_MM)
+        math.dist((x, y), (ox, oy)) >= CLEAR_MM and apart(me, (ox, oy, oa, *footprint(tower.kinds, k)), gap)
         for ox, oy, oa, k in rest
     )
 
 
 def place(block: Block, others: list[Block], tower: Tower, area: Area, rng: random.Random) -> Target | None:
-    """A random clear place on the plate for `block`, square or across to the robot give or take 15 degrees, or None."""
+    """A random clear place on the plate for `block`, square or across to the robot give or take 15 degrees; when no
+    draw is clear, a random one of the clear places on a GRID_MM grid with footprints TIGHT_GAP_MM apart; or None."""
     for _ in range(TRIES):
         x, y = rng.uniform(*area.x), rng.uniform(*area.y)
         angle = wrist(rng.choice((0.0, 90.0)) + rng.uniform(-15.0, 15.0))
         if clear(x, y, angle, block.kind, others, tower, area):
             return Target(round(x, 1), round(y, 1), round(angle, 1))
-    return None
+    xs = [c[0] for c in area.sheet] or list(area.x)
+    ys = [c[1] for c in area.sheet] or list(area.y)
+    x0, x1 = max(area.x[0], min(xs)), min(area.x[1], max(xs))
+    y0, y1 = max(area.y[0], min(ys)), min(area.y[1], max(ys))
+    grid = [
+        Target(float(x), float(y), wrist(a + d))
+        for x in range(math.ceil(x0), math.floor(x1) + 1, GRID_MM)
+        for y in range(math.ceil(y0), math.floor(y1) + 1, GRID_MM)
+        for a in (0.0, 90.0)
+        for d in range(-15, 16, 5)
+    ]
+    fits = [t for t in grid if clear(t.x, t.y, t.angle, block.kind, others, tower, area, TIGHT_GAP_MM)]
+    return rng.choice(fits) if fits else None
 
 
 def level_of(block: Block, tower: Tower) -> int:
@@ -122,24 +141,17 @@ def next_move(seen: list[Block], tower: Tower, area: Area, rng: random.Random, s
 
 
 def stacked(steps: list[Episode], kinds: dict[str, BlockKind]) -> list[Step]:
-    """The bricks a stack run's own record left on the stack spot, bottom up: per level, the last step that placed a brick
-    or left it on its studs, where the cup let it go, with its top seated or on the studs."""
+    """The bricks a stack run's own record left on the stack spot, bottom up: per level, the last stack step whose moves
+    all arrived, whatever the judge said, where the cup let it go, with its top seated or on the studs."""
     by_level = {}
     for ep in steps:
-        if ep.task == "stack" and ep.outcome in ("placed", "not_seated"):
+        if ep.task == "stack" and arrived(ep):
             by_level[ep.level] = Step(left(ep, body_height(ep.block.kind, kinds)), ep.target, ep.level)
     return [by_level[n] for n in sorted(by_level)]
 
 
-def unseen(record: list[Step], seen: list[Block], spot: Target) -> list[Step]:
-    """The recorded tower bricks the cameras miss, top first: each one above the highest brick seen near the stack spot,
-    which the cameras report seated even when it rests on its studs."""
-    top = max((b.top for b in seen if math.dist((b.x, b.y), (spot.x, spot.y)) < CLEAR_MM), default=0.0)
-    return [s for s in reversed(record) if s.block.top > top + STUD_MM + SEATED_MM]
-
-
 def blind(step: Step, seen: list[Block], tower: Tower, area: Area, rng: random.Random) -> Step | None:
-    """A move that takes an unseen tower brick from where its step let it go to a random clear place, or None."""
+    """A move that takes a recorded tower brick from where its step let it go to a random clear place, or None."""
     target = place(step.block, seen, tower, area, rng)
     return Step(step.block, target, step.level) if target else None
 

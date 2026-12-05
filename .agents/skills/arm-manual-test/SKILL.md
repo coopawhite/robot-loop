@@ -38,7 +38,7 @@ A stack run builds the tower at the stack spot from bricks standing on the free 
 3. Tell him what he will see. For each step it prints the brick it found, where it goes, the correction and the moves:
    - It rises to carry height and drops to hover.
    - It grips, rises, carries, and lets go.
-   - On a brick, it lets go 7.8 mm above the studs and then pushes the brick home.
+   - On a brick, it lets go 7.8 mm above the studs and then pushes the brick home, 3 mm below its seated top.
    - It rises, then moves the empty cup to the park pose clear of both cameras before they look.
 
    He types `yes` to move, or anything else to stop. After the moves it prints the judged outcome. He presses Enter to accept it, or types the true outcome, then optionally a cause and a note, such as `not_seated place_offset one end on the studs`.

@@ -1360,6 +1360,34 @@ def test_forever_mode_waits_for_the_controller_and_stops_on_the_stop_file_while_
     assert slept == [robot_run.READY_POLL_S] * (stop_after or 3)
 
 
+def test_forever_mode_moves_a_seen_khaki_off_the_spot_of_a_crowded_cell_with_no_record_then_stacks(controller, tmp_path):
+    arm = FakeArm(controller)
+    arm.world.blocks = [  # the cell the cameras saw at the 07:23 restart, where no place kept GAP_MM
+        Block("yellow", "yellow_2x4", -102.0, 371.7, -16.8, 38.4),
+        Block("yellow", "yellow_2x4", -257.0, 480.4, -16.4, 38.4),
+        Block("khaki", "khaki_tall_2x4", -74.1, 480.5, 13.4, 76.8),
+        Block("khaki", "khaki_tall_2x4", -324.0, 335.6, -1.6, 76.8),
+    ]
+    from robot_loop.domain import reset
+
+    real = calibration.load(ROOT / "calibration/robot.json")
+    sheet = tuple(tuple(map(float, c)) for c in vision.sheet_corners(real))
+    cell = stack.Tower(stack.ORDER, real.stack, real.targets, block_file.load(), real.park, sheet)
+    area = reset.Area(sheet, real.limits.x, (real.limits.y[0], reset.PLACE_MAX_Y_MM))
+    step = reset.next_move(arm.world.blocks, cell, area, random.Random(1))
+    assert (step.block, step.level) == (arm.world.blocks[3], 0)
+    done, why = robot_run.run_stack_forever(
+        arm, Policy(version=0), *forever_cell(), 1, 0.0, "fake", random.Random(4), lambda ep: None, None,
+        Folder(tmp_path), say=lambda _: None,
+    )
+    off_spot = [
+        ep for ep in done
+        if ep.task == "reset" and math.dist((ep.block.x, ep.block.y), (CAL.stack.x, CAL.stack.y)) < stack.ON_SPOT_MM
+    ]
+    assert why == "" and [(ep.block.kind, ep.outcome) for ep in off_spot] == [("khaki_tall_2x4", "placed")]
+    assert [ep.task for ep in done if ep.task == "stack"] == ["stack"] * 4
+
+
 class BlindToTheSpot(FakeArm):
     """Cameras that miss every brick within 80 mm of the stack spot."""
 
@@ -1382,14 +1410,14 @@ def test_a_reset_takes_an_unseen_tower_down_blind_from_the_stack_runs_record(con
     record = [
         stack.Step(Block("khaki", "khaki_tall_2x4", -325.0, 333.0, 0.0, 76.8 * (n + 1)), CAL.stack, n) for n in (0, 1)
     ]
-    steps, seen = reset_run(
+    steps, seen, left = reset_run(
         arm, Policy(version=0), cell, area, "fake", lambda t: None, random.Random(5), "reset seed 5",
         say=lambda _: None, record=record,
     )
     assert [(ep.level, ep.outcome, ep.note) for ep in steps] == [
         (1, "placed", "reset seed 5 blind"), (0, "placed", "reset seed 5 blind"),
     ]
-    assert cells.problems(seen, cell, "stack") == []
+    assert cells.problems(seen, cell, "stack") == [] and left == []
 
 
 @pytest.mark.parametrize(
@@ -1505,3 +1533,23 @@ def test_an_unattended_run_stops_before_moving_only_for_an_unsafe_cell_and_logs_
         assert len(logged) == 1 and logged[0].startswith("starting isn't safe: Something is on the stack spot: yellow_2x4")
     else:
         assert not any(reason.startswith("starting isn't safe") for reason in logged)
+
+
+def test_forever_mode_blind_to_the_stack_spot_builds_from_its_record_and_takes_it_down_top_first(controller, tmp_path):
+    arm = BlindToTheSpot(controller)
+    arm.world.blocks = [
+        Block("khaki", "khaki_tall_2x4", -100.0, 250.0, 90.0, 76.8),
+        Block("khaki", "khaki_tall_2x4", -60.0, 400.0, 0.0, 76.8),
+        Block("yellow", "yellow_2x4", -200.0, 250.0, 90.0, 38.4),
+        Block("yellow", "yellow_2x4", -250.0, 420.0, 0.0, 38.4),
+    ]
+    done, why = robot_run.run_stack_forever(
+        arm, Policy(version=0), *forever_cell(), 3, 0.0, "fake", random.Random(4), lambda ep: None, None,
+        Folder(tmp_path), say=lambda _: None,
+    )
+    assert why == ""
+    runs = [[ep.level for ep in done if ep.stack_id == sid] for sid in dict.fromkeys(ep.stack_id for ep in done if ep.stack_id)]
+    assert runs == [[0, 1, 2, 3]] * 3
+    resets = [i for i, ep in enumerate(done) if ep.task == "reset" and ep.note.endswith("blind")]
+    assert [done[i].level for i in resets] == [3, 2, 1, 0] * 2
+    assert all(done[i].outcome == "placed" for i in resets)

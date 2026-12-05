@@ -70,6 +70,30 @@ def test_next_step_is_none_when_a_block_is_missing_or_the_tower_is_not_as_placed
     assert stack.next_step(seen, placed, stack.ORDER, SPOT, KINDS) is None
 
 
+@pytest.mark.parametrize(
+    ("seen", "placed", "level"),
+    [
+        (LOOSE, (KHAKI, KHAKI), 2),  # the cameras miss the tower
+        (LOOSE + [brick(KHAKI, -200, 440, 76.8)], (KHAKI, KHAKI), 2),  # they see it one brick short
+        ([brick(KHAKI, -200, 440, 76.8)], (KHAKI,), None),  # the only khaki left is on the spot, not loose
+    ],
+)
+def test_a_trusting_next_step_builds_on_the_record_and_picks_only_loose_bricks(seen, placed, level):
+    step = stack.next_step(seen, placed, stack.ORDER, SPOT, KINDS, trust=True)
+    assert (step and step.level) == level
+
+
+@pytest.mark.parametrize(
+    ("answers", "arrived"), [(["arrived", "arrived"], True), (["arrived", "timeout"], False), ([], False)]
+)
+def test_arrived_needs_moves_that_all_arrived(answers, arrived):
+    ep = Episode(
+        id="e", source="robot", policy_version=0, time="", block=brick(KHAKI, 0, 0, 76.8), target=SPOT,
+        correction=Correction(), outcome="not_lifted", moves=[{"to": [], "answer": a} for a in answers],
+    )
+    assert stack.arrived(ep) is arrived
+
+
 def test_next_unstack_takes_the_top_block_on_the_spot_to_a_clear_free_spot():
     seen = [brick(KHAKI, -400, 280, 76.8), brick(KHAKI, -200, 440, 76.8)]
     step = stack.next_unstack(seen, (KHAKI,), SPOT, FREE)
@@ -293,10 +317,10 @@ def test_the_stud_capture_seats_at_least_four_times_what_a_one_millimetre_window
     [
         (0.0, 0.0, 0.0, 3.0, []),
         (0.0, 0.0, 2.0, 0.0, [36.4]),
-        (153.6, 0.0, 0.0, 0.0, [184.2]),
-        (153.6, 0.0, 0.0, 3.0, [181.2]),
-        (153.6, 0.0, 2.0, 0.0, [182.2]),
-        (153.6, 4.0, 2.0, 3.0, [175.2]),
+        (153.6, 0.0, 0.0, 0.0, [192.0]),
+        (153.6, 0.0, 0.0, 3.0, [189.0]),
+        (153.6, 0.0, 2.0, 0.0, [190.0]),
+        (153.6, 4.0, 2.0, 3.0, [183.0]),
     ],
 )
 def test_plan_pushes_the_placed_brick_below_its_seated_top_when_on_a_brick_or_seated(surface, press, seat, push, pushes):
@@ -647,7 +671,7 @@ def test_a_reseat_lifts_the_brick_clear_of_the_studs_before_it_moves(grip_press,
     assert [m[2:4] for m in moves] == [
         pytest.approx(v) for v in [
             (max(262.2, grip + 50), CUP_OFF), (grip + 50, CUP_OFF), (grip, CUP_GRIP), (lifted, CUP_GRIP),
-            (lifted, CUP_GRIP), (238.2, CUP_GRIP), (238.2, CUP_LET_GO), (222.6, CUP_OFF), (262.2, CUP_OFF),
+            (lifted, CUP_GRIP), (238.2, CUP_GRIP), (238.2, CUP_LET_GO), (230.4, CUP_OFF), (262.2, CUP_OFF),
         ]
     ]
     assert lifted >= grip + RESEAT_LIFT_MM

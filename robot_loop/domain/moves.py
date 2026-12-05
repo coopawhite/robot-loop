@@ -14,7 +14,6 @@ CARRY_CLEAR_MM = 25.0
 STUD_MM = 6.8  # every challenge brick's studs, from the CAD
 STUD_CAPTURE_MM = 4.75  # the chamfer pulls a brick onto the studs from this far, CAD stacking.self_align_capture_mm
 DROP_CLEAR_MM = 1.0  # how far above what it lands on a held brick's bottom is let go
-SEAT_THROUGH_MM = STUD_MM + DROP_CLEAR_MM  # how far below the place height the empty cup drives a brick off the studs
 RESEAT_LIFT_MM = 10.0  # how far a brick gripped on its studs rises before it moves over the brick below
 
 
@@ -57,10 +56,8 @@ def let_go_height(target: Target, height: float, press: float, cup: Cup) -> floa
 
 
 def push_height(target: Target, height: float, press: float, seat: float, cup: Cup) -> float:
-    """Where the empty cup pushes the let-go brick down to: its seated top less the policy's seat and the cup's push,
-    and, on a brick, another stud plus 1 mm so a brick left on the studs is driven down over them."""
-    through = SEAT_THROUGH_MM if target.surface > 0 else 0.0
-    return max(0.0, place_height(target, height, press) - seat - cup.push - through)
+    """Where the empty cup pushes the let-go brick down to: its seated top less the policy's seat and the cup's push."""
+    return max(0.0, place_height(target, height, press) - seat - cup.push)
 
 
 def carry_height(block: Block, others: list[Block], surface: float, height: float, clear: float = 0.0) -> float:

@@ -9,7 +9,7 @@ from statistics import fmean
 
 from robot_loop.domain.judge import SEATED_MM
 from robot_loop.domain.model import Correction, Episode
-from robot_loop.domain.moves import SEAT_THROUGH_MM
+from robot_loop.domain.moves import DROP_CLEAR_MM, STUD_MM
 from robot_loop.domain.policy import PLACE, SHARED, Policy, Slope
 from robot_loop.domain.stack import is_reseat
 
@@ -21,7 +21,7 @@ LANDED_MM = 25.0
 LANDED_OUTCOMES = ("placed", "not_seated", "dropped")
 NOT_SEATED_SHARE = 0.2
 PRESS_STEP_MM = 1.0
-MAX_PRESS_MM = SEAT_THROUGH_MM  # one stud plus 1 mm; a 2 mm cap left every stud-high landing unseated
+MAX_PRESS_MM = STUD_MM + DROP_CLEAR_MM  # one stud plus 1 mm; a 2 mm cap left every stud-high landing unseated
 ALIGNED_MM = 3.0  # a brick this close to its target meets the studs below it
 
 
