@@ -379,7 +379,7 @@ def lrmate_batch(
     threads: int = antioch.param(0, ge=-1, description="PhysX CPU threads; -1 keeps Isaac's choice"),
     see: bool = antioch.param(False, description="Find the bricks with the real vision in the rendered frames"),
     layout: str = antioch.param(
-        "fixed", description="Stack runs start on the free spots (fixed), near them (jittered) or anywhere on the sheet"
+        "jittered", description="Stack runs start near the free spots (jittered), on them (fixed) or anywhere on the sheet"
     ),
 ) -> None:
     """A batch of single-brick attempts (task place), or of stack runs each followed by an unstack run (task stack).

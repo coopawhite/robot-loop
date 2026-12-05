@@ -63,6 +63,8 @@ def test_a_cell_round_trips_through_its_lrmate_batch_row():
         assert suite.cell_from_params(suite.row(cell, "{}", 5)) == cell
         assert suite.cell_of(cell.name) == cell
     assert {c.regression for c in suite.cells()} == {False, True}
+    assert {c.layout for c in suite.cells()} == {"jittered"}
+    assert suite.cell_from_params({"seed": 7, "camera": "real"}).layout == "fixed"
 
 
 def episode(id, batch_id="", dx=0.0):
