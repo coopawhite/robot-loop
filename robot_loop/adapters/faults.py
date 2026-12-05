@@ -10,11 +10,15 @@ class Fault:
     rate: float
     rng: Random
     fired: bool = False
+    effective_probability: float | None = None
+    draw: float | None = None
 
     def inject(self, event: str, severity: float = 1.0) -> bool:
         if self.fired or event != self.kind:
             return False
-        self.fired = self.rng.random() < self.rate * severity
+        self.effective_probability = self.rate * severity
+        self.draw = self.rng.random()
+        self.fired = self.draw < self.effective_probability
         return self.fired
 
 

@@ -415,7 +415,7 @@ def lrmate_fault_study(
 
     from robot_loop.adapters.local import load_policy
     from robot_loop.domain.model import Target
-    from sim.fault_study import FAULTS, scores, trial
+    from sim.fault_study import FAULTS, effect_observed, scores, trial
 
     if fault not in FAULTS:
         raise ValueError(f"fault must be one of {FAULTS}")
@@ -447,6 +447,22 @@ def lrmate_fault_study(
         faulted = trial(body, policy, case_seed, fault, rate, bias_mm, reset, lambda: body.truth_of(name))
         pairs.append((baseline, faulted))
     report = out / "fault-study.json"
-    report.write_text(json.dumps({"scores": scores(pairs), "pairs": pairs}, indent=2))
-    run.add_results(scores(pairs))
+    summary = scores(pairs)
+    report.write_text(json.dumps({"scores": summary, "pairs": pairs}, indent=2))
+    run.add_results(summary)
+    matched = sum(
+        base["initial_block"] == treated["initial_block"] and base["target"] == treated["target"]
+        for base, treated in pairs
+    )
+    run.check("matched starting poses and targets", matched == len(pairs), detail=f"{matched}/{len(pairs)}")
+    controls_injected = sum(base["injected_fault"] is not None for base, _ in pairs)
+    run.check("no injection in v0 controls", controls_injected == 0, detail=f"{controls_injected}/{len(pairs)}")
+    injected = summary["injected"]["count"]
+    verified = sum(effect_observed(base, treated, bias_mm) for base, treated in pairs)
+    run.check("observable effects match injected faults", verified == injected, detail=f"{verified}/{injected}")
+    if rate > 0:
+        run.check("observed fault injection", injected > 0, detail=f"{injected}/{len(pairs)}")
+    if rate == 1 and fault in ("camera_dropout", "camera_bias", "move_timeout"):
+        run.check("injection on every eligible trial", injected == len(pairs), detail=f"{injected}/{len(pairs)}")
+
     run.add_artifact(report, description="Paired episode records and Wilson intervals")

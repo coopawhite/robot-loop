@@ -3,10 +3,12 @@
 import math
 import random
 from dataclasses import asdict
+from itertools import pairwise
 
 from robot_loop.adapters.faults import Fault, FaultyObservation
 from robot_loop.application.attempt import CameraLost, attempt
 from robot_loop.domain.judge import judge
+from robot_loop.domain.moves import CUP_GRIP
 from robot_loop.ports import NoSheet
 
 FAULTS = ("seal_leak", "carry_drop", "camera_dropout", "move_timeout", "camera_bias")
@@ -24,15 +26,49 @@ def trial(body, policy, seed, kind, rate, bias_mm, reset, truth, source="sim"):
         reported = episode.outcome
     except (NoSheet, CameraLost):
         reported = "no_sheet"
-    oracle = judge(original, target, [truth()], original.top)
+    final = truth()
+    oracle = judge(original, target, [final], original.top)
     return {
         "seed": seed,
         "requested_fault": kind,
         "injected_fault": kind if fault.fired else None,
+        "draw": fault.draw,
+        "effective_probability": fault.effective_probability,
+        "initial_block": asdict(original),
+        "target": asdict(target),
+        "final_block": asdict(final),
         "reported": reported,
         "oracle": oracle,
         "episode": asdict(episode) if episode else None,
     }
+
+
+def effect_observed(control, treated, bias_mm):
+    """Verify the injected event changed the relevant observation or actuator state."""
+    kind = treated["injected_fault"]
+    episode = treated["episode"]
+    if kind == "camera_dropout":
+        return treated["reported"] == "no_sheet"
+    if episode is None:
+        return False
+    moves = episode["moves"]
+    if kind == "move_timeout":
+        return len(moves) == 1 and moves[0]["answer"] == "timeout"
+    if kind == "camera_bias":
+        baseline = control["episode"]
+        return baseline is not None and math.isclose(
+            episode["block"]["x"] - baseline["block"]["x"], bias_mm, abs_tol=0.03
+        )
+    if kind == "seal_leak":
+        return len(moves) >= 3 and not moves[2]["state"]["holding"]
+    if kind == "carry_drop":
+        return any(
+            before["state"]["holding"]
+            and not after["state"]["holding"]
+            and after["to"][3] == CUP_GRIP
+            for before, after in pairwise(moves)
+        )
+    return False
 
 
 def wilson(count, total):
