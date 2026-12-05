@@ -1,0 +1,44 @@
+{
+ "_comment": "Measured 4-5 Dec 2026 on the real cell (7 robot touches, 1.28 mm rms; cameras re-checked 5 Dec 10:48). Sheet frame as robot_loop expects: origin bottom-left, x right, y up (marker 0 top-left). Limits = TOUCH2 box on the controller; height is mm above PR[21] (cup tip on the sheet). Targets are suggested free drop spots on the sheet - edit to suit the task.",
+ "sheet_to_world": {
+  "x": 20.98,
+  "y": 588.15,
+  "rotation_deg": 179.938
+ },
+ "limits": {
+  "x": [
+   -505,
+   105
+  ],
+  "y": [
+   185,
+   695
+  ],
+  "height": [
+   0,
+   150
+  ],
+  "angle": [
+   -90,
+   90
+  ]
+ },
+ "targets": [
+  {
+   "x": -100,
+   "y": 440,
+   "angle": 0
+  },
+  {
+   "x": -250,
+   "y": 440,
+   "angle": 0
+  },
+  {
+   "x": -300,
+   "y": 360,
+   "angle": 0
+  }
+ ],
+ "square_kind": "cube"
+}
