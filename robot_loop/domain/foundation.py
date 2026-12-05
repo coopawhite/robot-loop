@@ -15,6 +15,7 @@ from robot_loop.domain.learn import (
     NOT_SEATED_SHARE,
     PRESS_STEP_MM,
     UNKNOWN_SOURCE_WEIGHT,
+    angle_counts,
     fit,
     label,
     landing_error,
@@ -93,7 +94,7 @@ def train_foundation(
         seen = label(ep)
         if seen is not None:
             samples[ep.block.kind].append((ep.block.x, ep.block.y, *seen, weight(ep)))
-        if ep.reward:
+        if angle_counts(ep):
             angles[ep.block.kind].append((ep.correction.angle, weight(ep)))
     pooled = [row for rows in samples.values() for row in rows]
     if len(pooled) < MIN_SUCCESSES:

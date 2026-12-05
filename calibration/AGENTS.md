@@ -7,6 +7,7 @@ Measured facts about the cell, as JSON files that the arm, the pretend arm and t
 | `robot.json` | The real arm's calibration: where the A3 sheet sits in robot WORLD, the limit box the laptop enforces, the stack spot, the free spots, the park pose, the cup's offset from the flange and the square block kind | The arm stream, which is Alastair, from measurements at the arm |
 | `robot.example.json` | The shape of `robot.json` with sample values, with no park pose | The stream that changes the shape of `robot.json`, in the same pull request |
 | `fake.json` | The same shape for the pretend arm, with a park pose, used by `run_fake` and the tests | The stream that changes the shape of `robot.json` |
+| `vision_noise.json` | Each brick kind's bias, scatter and miss rate as the real vision reports bricks in the sim's rendered frames, which `run_fake --vision-noise` reads | Whoever reruns `lrmate_look_check`, from its `vision_noise.json` artifact |
 | `cameras/<name>.json` | One webcam: its device number, image size, lens and pose; the sim's cameras read the same files | The cell stream; `camera_pose` and `camera_lens` write them, and they run again whenever a camera moves |
 
 ## Rules

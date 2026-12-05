@@ -183,6 +183,78 @@ def lrmate_cell_check(run: antioch.ScenarioRun) -> None:
         )
 
 
+@antioch.scenario(tags=["lrmate", "validation", "vision"], capture=False, config=CONFIG, kit_cache=KIT_CACHE)
+def lrmate_look_check(
+    run: antioch.ScenarioRun,
+    scenes: int = antioch.param(10, ge=1, le=200, description="Random tables and towers to look at"),
+    seed: int = 1,
+) -> None:
+    """Renders random tables and towers under random light and camera poses, finds the bricks with the real vision, and scores it against the true poses."""
+    import json
+    import random
+    from dataclasses import asdict
+    from pathlib import Path
+
+    import cv2
+
+    from robot_loop.adapters.isaac.touch import SHEET_Z
+    from robot_loop.adapters.robot import calibration
+    from robot_loop.adapters.robot.vision import detect_markers
+    from robot_loop.domain import perception, stack
+    from robot_loop.domain.moves import CUP_OFF
+    from robot_loop.ports import NoSheet
+
+    out = Path("outputs/look-check")
+    body = build(out / "shots", seed=seed)
+    body.see()
+    cal = calibration.load("calibration/robot.json")
+    rng = random.Random(seed)
+    run.check("the arm parks clear of the cameras", body.move(*cal.park, CUP_OFF, 0.0) == "arrived")
+
+    sightings, extras, blind = [], [], 0
+    for i in range(scenes):
+        run.raise_if_cancelled()
+        body.scatter(cal.targets, rng)
+        bottom = SHEET_Z + 1.0
+        for name in sorted(body.sim.blocks)[: rng.randint(0, len(stack.ORDER))]:
+            body.place(name, cal.stack.x, cal.stack.y, bottom, cal.stack.angle)
+            bottom += body.sim.kinds[name].height
+        body.settle(240)
+        body.vary(rng)
+        truth = body.visible()
+        if i == 0:
+            body.snapshot()
+            markers = {}
+            for name, path in body.shots[-1].items():
+                markers[name] = sorted(detect_markers(cv2.imread(str(path))))
+                run.add_artifact(path, name=f"look-{name}.jpg", description=f"The first scene from {name}")
+            run.add_results({"markers_in_first_scene": markers})
+            print(f"markers in the first scene: {markers}", flush=True)
+        try:
+            seen = body.look()
+        except NoSheet as e:
+            print(f"scene {i}: {e}", flush=True)
+            blind += 1
+            continue
+        s, e = perception.match(truth, seen, 40.0)
+        sightings += s
+        extras += e
+        print(f"scene {i}: {sum(x.seen is not None for x in s)}/{len(truth)} found, {len(e)} extra", flush=True)
+
+    errors = perception.summarise(sightings, extras)
+    run.add_results({"scenes": scenes, "blind_looks": blind, "errors": [asdict(e) for e in errors]})
+    noise = out / "vision_noise.json"
+    noise.write_text(json.dumps(perception.to_dict({e.kind: perception.noise_of(e) for e in errors}), indent=2) + "\n")
+    run.add_artifact(noise, name="vision_noise.json", description="Each kind's measured noise, for run_fake --vision-noise")
+    run.check("both cameras see the sheet in every scene", blind == 0, detail=f"{blind} of {scenes} blind")
+    run.check("vision finds every visible brick", bool(errors) and all(e.missed == 0 and e.extra == 0 for e in errors))
+    run.check(
+        "every brick is seen within 5 mm of where it is",
+        bool(errors) and all(e.found and e.xy_max < 5.0 for e in errors),
+        detail=", ".join(f"{e.kind} {e.xy_max:.1f} mm" for e in errors),
+    )
+
+
 @antioch.scenario(tags=["lrmate", "touch"], capture=False, config=CONFIG, kit_cache=KIT_CACHE)
 def lrmate_touch_moves(run: antioch.ScenarioRun) -> None:
     import numpy as np
@@ -305,6 +377,7 @@ def lrmate_batch(
     # A/B on PR #131 (16 v0 stack steps each): Fabric with 0 threads ran 0.95 s/step against 1.54 off, with identical outcomes
     fabric: bool = antioch.param(True, description="Physics writes poses to Fabric instead of USD"),
     threads: int = antioch.param(0, ge=-1, description="PhysX CPU threads; -1 keeps Isaac's choice"),
+    see: bool = antioch.param(False, description="Find the bricks with the real vision in the rendered frames"),
 ) -> None:
     """A batch of single-brick attempts (task place), or of stack runs each followed by an unstack run (task stack).
 
@@ -322,8 +395,8 @@ def lrmate_batch(
     from robot_loop.application.batch import run_batch
     from robot_loop.application.publish import publish_telemetry
     from robot_loop.application.stack_run import run_cycles
-    from robot_loop.domain import log, stack
-    from robot_loop.domain.policy import Policy
+    from robot_loop.domain import log, stack, suite
+    from robot_loop.domain.policy import Policy, from_json
 
     if task not in ("place", "stack"):
         raise ValueError(f"task must be place or stack, not {task!r}")
@@ -334,7 +407,9 @@ def lrmate_batch(
     print(f"physics: {physics}", flush=True)
     body = build(out / "shots", speed=speed, seed=seed + 1, full_size=False)
     rng = random.Random(seed)
-    if policy:
+    if policy.startswith("{"):
+        policy = from_json(policy)
+    elif policy:
         policy = local.load_policy(policy)
     else:
         try:
@@ -345,14 +420,16 @@ def lrmate_batch(
         body.camera_error, body.noise_mm = real_camera(rng)
     else:
         body.camera_error = camera_error(rng)
+    if see:
+        body.see()
     rows = out / "runs" / "sim" / f"{run.scenario_run_id}.jsonl"
     sink = local.Folder(out / "telemetry")
-    batch_id = f"sim-real-{run.scenario_run_id}" if camera == "real" else f"sim-{run.scenario_run_id}"
+    batch_id = suite.batch_id(seed, run.scenario_run_id, camera)
 
     started = time.time()
     if task == "stack":
         cal = calibration.load("calibration/robot.json")
-        tower = stack.Tower(stack.ORDER, cal.stack, cal.targets, block_file.load())
+        tower = stack.Tower(stack.ORDER, cal.stack, cal.targets, block_file.load(), cal.park if see else None)
 
         def publish(t):
             publish_telemetry(sink, t)
@@ -386,6 +463,7 @@ def lrmate_batch(
         "policy_version": policy.version,
         "camera": camera,
         "camera_error_mm": list(body.camera_error),
+        "see": see,
         "outcomes": dict(outcomes),
         "success_rate": outcomes["placed"] / max(1, len(episodes)),
         "seconds_per_step": wall / max(1, len(episodes)),

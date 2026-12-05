@@ -8,6 +8,7 @@ The team site, a Cloudflare Worker at https://robot-loop-plan.cooperjwhite0.work
 | `wrangler.jsonc` | The Worker's name, assets folder and R2 binding | Rarely |
 | `deploy.sh` | Deploys the Worker with the wrangler in `pipeline/node_modules`; run `pnpm install` in `pipeline/` first | Rarely |
 | `public/index.html` | The team's process for the day: who owns each step and the two hand-off messages | The orchestration agent |
+| `public/pitch.html` | The pitch: the day in numbers, with every number inlined so it opens from disk; `docs/results.md` holds each number's source | The pitch stream |
 | `public/plan.html` | The plan for the day | The orchestration agent |
 | `public/onboarding.html` | How a new teammate sets up | The orchestration agent |
 | `public/measure.html` | The form that collects the controller, sheet, stack spot, camera, block and rules measurements | The stream that needs a new measurement |
@@ -15,6 +16,7 @@ The team site, a Cloudflare Worker at https://robot-loop-plan.cooperjwhite0.work
 | `public/progress.json` | The stages, each stream's owner and its next step, which the progress page shows | The orchestration agent, when a stream's next step changes |
 | `public/dashboard/` | The shared roadmap and activity UI at `/dashboard/` | The dashboard/pitch stream |
 | `public/models.html` | Every policy version and its evaluations, from `public/models.json`, which `scripts/make_models_json.py` writes from the Versions table in `docs/results.md` and `policies/` | The pitch stream; rerun the script after a new version or evaluation |
+| `public/timeline.html` | Every evaluation run across the day, the merges that moved it and the effort per hour, from `public/timeline.json`, which `scripts/make_timeline_json.py` writes from `docs/sim-runs.md`, `docs/rl-runs.md`, `gh` and Antioch | The pitch stream; rerun `uv run python -m scripts.make_timeline_json` after a new run |
 | `public/_headers` | Response headers for the dashboard assets | The dashboard/pitch stream |
 | `dashboard.py` | Read-only GitHub collector and local dashboard preview server | The dashboard/pitch stream |
 | `dashboard_browser_check.py` | Optional real-Firefox desktop/mobile checks | The dashboard/pitch stream |

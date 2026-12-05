@@ -9,6 +9,7 @@ import time
 import urllib.request
 from dataclasses import replace
 from pathlib import Path
+from statistics import fmean
 
 import cv2
 import numpy as np
@@ -26,6 +27,7 @@ from robot_loop.cmd.run_robot import source_for
 from robot_loop.domain import camera, stack
 from robot_loop.domain.bundle import Telemetry
 from robot_loop.domain.model import Block, Correction, Episode, Target
+from robot_loop.domain.perception import Noise
 from robot_loop.domain.policy import Policy
 from robot_loop.ports import NoSheet
 
@@ -192,7 +194,7 @@ def test_an_unreachable_target_times_out_and_the_body_reports_what_to_fix(
     )
     body = RobotBody(controller, wide, [], tmp_path, timeout_s=1.0)
     assert body.move(-505, 695, 300, 0, 0) == "timeout"
-    assert "TOUCH is not running" in body.ready()
+    assert "TOUCH2 is not running" in body.ready()
 
 
 def scripted(answers):
@@ -701,11 +703,18 @@ def test_a_stack_run_parks_the_empty_cup_before_every_look(controller):
     assert all(calls[i - 1][1][:2] == CAL.park[:2] for i in after_moves)
 
 
-def test_the_pitch_chart_is_a_png(tmp_path):
+@pytest.mark.parametrize(
+    ("rates", "levels"),
+    [
+        ({"sim": [(0, 1, 10), (1, 4, 10)], "robot": [(1, 1, 4)]},
+         {("robot", 1): {0: (2, 4)}, ("sim", 0): {0: (5, 10), 1: (1, 4)}, ("sim", 1): {0: (8, 10), 1: (3, 5), 2: (1, 2)}}),
+        ({"sim": [(0, 6, 6), (1, 0, 11)]}, {("sim", 0): {0: (6, 6)}, ("sim", 1): {0: (0, 11)}}),
+    ],
+)
+def test_the_pitch_chart_is_a_png(tmp_path, rates, levels):
     from robot_loop.adapters import chart
 
-    chart.write(tmp_path / "chart.png", {"sim": [(0, 1, 10), (1, 4, 10)], "robot": [(1, 1, 4)]},
-                {("robot", 1): {0: (2, 4)}, ("sim", 0): {0: (5, 10), 1: (1, 4)}, ("sim", 1): {0: (8, 10), 1: (3, 5), 2: (1, 2)}})
+    chart.write(tmp_path / "chart.png", rates, levels)
     assert (tmp_path / "chart.png").read_bytes()[:8] == b"\x89PNG\r\n\x1a\n"
 
 
@@ -946,3 +955,146 @@ def test_the_robot_body_reads_the_pose_only_after_a_grip_a_let_go_or_a_move_that
     body.bot.move_to = lambda *a, **k: "timeout"
     body.move(-200.0, 400.0, 100.0, 0, 0.0)
     assert body.state()["tool"]
+
+
+def in_process_fake(do_get):
+    """A fake_robot served in this process whose Handler answers GETs through `do_get(handler, super_get)` first."""
+    import importlib.util
+
+    spec = importlib.util.spec_from_file_location("fake_robot", FAKE)
+    fake = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(fake)
+
+    class Scripted(fake.Handler):
+        def do_GET(self):
+            return do_get(self, super().do_GET)
+
+    fake.Handler = Scripted
+    return fake
+
+
+@pytest.mark.parametrize(
+    ("line", "speed", "answer"),
+    [(3, 200, "arrived:late"), (15, 200, "timeout:at target"), (3, 0.01, "timeout")],
+)
+def test_a_move_whose_arrival_never_reads_back_is_late_only_at_its_pose_with_touch_waiting(tmp_path, line, speed, answer):
+    withhold, armed = [False], [False]
+
+    def do_get(handler, super_get):
+        path = urllib.parse.unquote(handler.path).lower()
+        if withhold[0] and "comset" in path and "sindx=10&" in path and "svalue=1&" in path:
+            armed[0] = True
+        if armed[0] and "show tasks" in path:
+            return handler._send(f"  4  Task:    ATSHELL   Line: 1060  Status:RUNNING\n  6  Task:    TOUCH2   Line: {line}  Status:RUNNING")
+        if armed[0] and "numreg" in path:
+            return handler._send(handler.ctl.numreg().replace("[10] = 2 ", "[10] = 1 "))
+        return super_get()
+
+    fake = in_process_fake(do_get)
+    port = free_port()
+    srv = fake.serve(port, speed=200)
+    try:
+        body = RobotBody(f"127.0.0.1:{port}", CAL, [], tmp_path, timeout_s=1.0)
+        assert body.move(-200.0, 400.0, 150.0, 0, 0.0) == "arrived"
+        withhold[0] = True
+        fake.Handler.ctl.speed = speed
+        assert body.move(-200.0, 400.0, 100.0, 0, 0.0) == answer
+    finally:
+        srv.shutdown()
+
+
+@pytest.mark.parametrize("cup", [1, 2])
+def test_a_move_whose_go_is_ignored_at_the_pose_it_already_holds_is_never_late(tmp_path, cup):
+    ignore = [False]
+
+    def do_get(handler, super_get):
+        if ignore[0] and "comset" in handler.path.lower() and "sValue=1&sIndx=10&" in handler.path:
+            return handler._send("ComSet done")
+        return super_get()
+
+    fake = in_process_fake(do_get)
+    port = free_port()
+    srv = fake.serve(port, speed=200)
+    try:
+        body = RobotBody(f"127.0.0.1:{port}", CAL, [], tmp_path, timeout_s=0.5)
+        assert body.move(-200.0, 400.0, 100.0, 0, 0.0) == "arrived"
+        ignore[0] = True
+        assert body.move(-200.0, 400.0, 100.0, cup, 0.0) == "timeout:at target"
+    finally:
+        srv.shutdown()
+
+
+@pytest.mark.parametrize(
+    ("tasks", "ready"),
+    [
+        ("  4  Task:    ATSHELL   Line: 1060  Status:RUNNING\n  6  Task:    TOUCH2   Line: 3  Status:PAUSED", False),
+        ("  4  Task:    ATSHELL   Line: 1060  Status:RUNNING\n  6  Task:    TOUCH2   Line: 15  Status:RUNNING", False),
+        ("  4  Task:    ATSHELL   Line: 1060  Status:RUNNING\n  6  Task:    TOUCH2   Line: 3  Status:RUNNING", True),
+    ],
+)
+def test_the_controller_is_ready_only_with_touch2_running_at_its_wait_line(tmp_path, tasks, ready):
+    def do_get(handler, super_get):
+        if "show tasks" in urllib.parse.unquote(handler.path).lower():
+            return handler._send(tasks)
+        return super_get()
+
+    fake = in_process_fake(do_get)
+    port = free_port()
+    srv = fake.serve(port, speed=200)
+    try:
+        assert (RobotBody(f"127.0.0.1:{port}", CAL, [], tmp_path).ready() == "") == ready
+    finally:
+        srv.shutdown()
+
+
+def test_touch2s_row_is_read_from_the_real_controllers_task_listing():
+    from robot_client import touch_task
+
+    readout = (ROOT / "tests/fixtures/kit/from_robot/robot_readout_1220.txt").read_text()
+    assert touch_task(readout) == (3, "PAUSED")
+    assert touch_task("  4  Task:    ATSHELL   Line: 1060  Status:RUNNING") is None
+
+
+def test_the_pose_reads_numbers_written_without_a_leading_digit(tmp_path):
+    body = RobotBody("127.0.0.1:9", CAL, [], tmp_path)
+    body.bot.get = lambda path, params=None: "X:  -.125   Y:  400.000   Z:  .000\nW:  180.000   P:  .000   R:  39.125"
+    assert body.bot.position() == {"x": -0.125, "y": 400.0, "z": 0.0, "w": 180.0, "p": 0.0, "r": 39.125}
+    body.bot.taught_point = lambda: {"z": 0.0, "r": 39.125}
+    body.bot.position = lambda: {"x": -0.125, "y": 400.0, "z": 0.0}
+    assert not body.at(-0.125, 400.0, 0.0, 0.0)
+
+
+@pytest.mark.parametrize(
+    ("answers", "cause"),
+    [(["arrived:late", "arrived"], ""), (["arrived", "timeout:at target"], "handshake_lost"), (["timeout"], "out_of_reach")],
+)
+def test_a_lost_handshake_is_its_own_cause(answers, cause):
+    assert robot_run.cause_for([{"answer": a} for a in answers]) == cause
+
+
+def test_a_move_writes_only_the_registers_that_change_and_reads_them_all_back(controller):
+    from robot_client import Robot
+
+    bot = Robot(controller, poll_s=0.01)
+    writes = []
+    get = bot.get
+    bot.get = lambda path, params=None: (writes.append(params["sIndx"]) if "ComSet" in path else None) or get(path, params)
+    assert bot.move_to(-175.0, 400.0, 120.0, cup=0, angle=30.0) == "arrived"
+    writes.clear()
+    assert bot.move_to(-175.0, 400.0, 60.0, cup=1, angle=30.0) == "arrived"
+    assert writes == [10, 13, 14, 10]
+    assert [bot.get_reg(i) for i in (11, 12, 13, 14, 15)] == [-175.0, 400.0, 60.0, 1, 30.0]
+
+
+@pytest.mark.parametrize("miss, seen", [(0.0, 400), (1.0, 0)], ids=["always_seen", "never_seen"])
+def test_a_world_with_measured_vision_noise_strays_by_its_bias_and_misses_at_its_rate(miss, seen):
+    from robot_loop.adapters.fake.world import World
+
+    truth = Block("yellow", "yellow_2x4", -200.0, 300.0, 0.0, 38.4)
+    noise = Noise((2.0, -1.0), 0.5, miss)
+    world = World(blocks=[truth], bias=(0.0, 0.0), rng=random.Random(3), vision_noise={truth.kind: noise})
+    looks = [b for _ in range(400) for b in world.seen()]
+    assert len(looks) == seen
+    if looks:
+        assert fmean(b.x - truth.x for b in looks) == pytest.approx(noise.bias[0], abs=0.1)
+        assert fmean(b.y - truth.y for b in looks) == pytest.approx(noise.bias[1], abs=0.1)

@@ -2,7 +2,7 @@
 
 export const CAUSES = [
   "vision_miss", "cup_offset", "seal_fail", "drop_in_carry", "place_offset",
-  "move_rejected", "out_of_reach", "operator_stop", "unknown",
+  "move_rejected", "out_of_reach", "handshake_lost", "operator_stop", "unknown",
 ] as const;
 export type Cause = (typeof CAUSES)[number];
 

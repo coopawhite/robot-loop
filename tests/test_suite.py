@@ -1,0 +1,114 @@
+import json
+from dataclasses import replace
+
+import pytest
+
+from robot_loop.adapters import antioch, local
+from robot_loop.adapters.bundles import BundleReader
+from robot_loop.adapters.local import Folder
+from robot_loop.application.publish import publish_telemetry
+from robot_loop.cmd import suite as suite_cmd
+from robot_loop.cmd import train as train_cmd
+from robot_loop.domain import suite
+from robot_loop.domain.bundle import Telemetry
+from robot_loop.domain.model import Block, Correction, Episode, Target
+from robot_loop.domain.policy import Policy, to_json
+
+CUBE = Block("red", "cube", -200.0, 300.0, 0.0, 60.0)
+
+
+@pytest.mark.parametrize(
+    ("candidate", "incumbent", "verdict"),
+    [
+        (((3, 10), (10, 10)), ((3, 10), (10, 10)), "pass"),
+        (((6, 10), (10, 10)), ((3, 10), (9, 10)), "pass"),
+        (((1, 10), (10, 10)), ((3, 10), (10, 10)), "towers 1/10 (2%–40%) below 3/10 (11%–60%)"),
+        (((3, 10), (9, 10)), ((3, 10), (10, 10)), "level 0 9/10 (60%–98%) below 10/10 (72%–100%)"),
+        (None, ((3, 10), (10, 10)), "not run"),
+    ],
+)
+def test_a_cell_passes_when_neither_lower_bound_falls_below_the_incumbents(candidate, incumbent, verdict):
+    verdicts = suite.gate({"7/look/fixed/nominal": candidate} if candidate else {}, {"7/look/fixed/nominal": incumbent})
+    assert verdicts == {"7/look/fixed/nominal": verdict}
+    assert suite.promote(verdicts) == (verdict == "pass")
+
+
+def test_no_incumbent_results_promote_nothing():
+    assert not suite.promote(suite.gate({"7/look/fixed/nominal": ((1, 1), (1, 1))}, {}))
+
+
+def test_the_table_reads_back_and_pools_each_run_once_per_cell():
+    rows = [
+        suite.Result(14, "7/look/fixed/nominal", "a" * 32, (2, 5), (5, 5)),
+        suite.Result(14, "7/look/fixed/nominal", "b" * 32, (1, 5), (4, 6)),
+        suite.Result(15, "7/look/fixed/nominal", "c" * 32, (5, 5), (5, 5)),
+    ]
+    text = suite.HEADER + "\n" + "\n".join(suite.table_row(r) for r in [*rows, rows[0]])
+    assert suite.parse(text) == [*rows, rows[0]]
+    assert suite.pooled(suite.parse(text), 14) == {"7/look/fixed/nominal": ((3, 10), (9, 11))}
+
+
+@pytest.mark.parametrize(
+    ("seed", "camera", "batch", "held"),
+    [(7, "seeded", "sim-r", False), (7, "real", "sim-real-r", False), (12, "seeded", "regression-sim-r", True),
+     (21, "real", "regression-sim-real-r", True), (11, "seeded", "sim-r", False)],
+)
+def test_only_regression_bank_batches_are_held_out(seed, camera, batch, held):
+    assert suite.batch_id(seed, "r", camera) == batch
+    assert suite.held_out(replace(episode("e"), batch_id=batch)) is held
+
+
+def test_a_cell_round_trips_through_its_lrmate_batch_row():
+    for cell in suite.cells():
+        assert suite.cell_from_params(suite.row(cell, "{}", 5)) == cell
+        assert suite.cell_of(cell.name) == cell
+    assert {c.regression for c in suite.cells()} == {False, True}
+
+
+def episode(id, batch_id="", dx=0.0):
+    return Episode(id, "sim", 0, "2026-12-05T00:00:00+00:00", CUBE, Target(-200.0, 600.0), Correction(dx, 0.0), "placed",
+                   batch_id=batch_id)
+
+
+def test_regression_bank_attempts_stay_queryable_but_never_train(tmp_path, monkeypatch):
+    root = tmp_path / "telemetry"
+    held = [episode(f"h{i}", suite.batch_id(13, "r1", "seeded"), dx=9.0) for i in range(3)]
+    trained = [episode(f"t{i}", suite.batch_id(7, "r2", "seeded"), dx=1.0) for i in range(3)]
+    for ep in [*held, *trained]:
+        publish_telemetry(Folder(root), Telemetry(ep))
+    assert {ep.id for ep in BundleReader(Folder(root)).episodes()} == {"h0", "h1", "h2", "t0", "t1", "t2"}
+    policies = tmp_path / "policies"
+    local.save_policy(policies, Policy(0))
+    monkeypatch.setattr("sys.argv", ["train", "--from", "local", "--root", str(root), "--policies", str(policies)])
+    train_cmd.main()
+    new = local.load_policy(policies / "v1.json")
+    assert new.trained_on == ("local:sim=3",)
+    assert new.correction(CUBE).dx == pytest.approx(1.0)
+
+
+def test_suite_runs_one_row_per_cell_appends_the_table_and_gates(tmp_path, monkeypatch, capsys):
+    monkeypatch.chdir(tmp_path)
+    (tmp_path / "policies").mkdir()
+    (tmp_path / "policies/v14.json").write_text(to_json(Policy(14)))
+    (tmp_path / "v15.json").write_text(to_json(Policy(15)))
+    table = tmp_path / "suite.md"
+    sent = []
+    cells = suite.cells((7, 12))
+    ids = [f"{i:032x}" for i in range(len(cells))]
+    results = {"stack_runs": 5, "stack_rate": 0.4, "placed_by_level": {"stack@0": "5/5"}}
+    monkeypatch.setattr(antioch, "run_all", lambda c: sent.append(c) or ids)
+    synced = []
+    monkeypatch.setattr(suite_cmd, "sync_all", lambda run_ids: synced.extend(run_ids) or [])
+    monkeypatch.setattr(antioch, "record", lambda run_id: {
+        "params": suite.row(cells[ids.index(run_id)], "{}", 5), "results": results, "outcome": "succeeded"})
+    for policy in ("policies/v14.json", "v15.json"):
+        monkeypatch.setattr("sys.argv", ["suite", policy, "--antioch-session", "ses", "--seeds", "7,12", "--n", "5",
+                                         "--table", str(table)])
+        assert suite_cmd.main() == 0
+    rows = json.loads(sent[1][sent[1].index("--rows") + 1])
+    assert [suite.cell_from_params(r) for r in rows] == cells
+    assert all(r["policy"] == to_json(Policy(15)) and r["attempts"] == 5 for r in rows)
+    assert [r.version for r in suite.parse(table.read_text())] == [14] * 4 + [15] * 4
+    out = capsys.readouterr().out
+    assert "v15 against v14: promote" in out
+    assert synced == [ids[0], ids[1]] * 2
