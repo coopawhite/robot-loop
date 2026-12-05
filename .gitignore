@@ -6,3 +6,4 @@ site/public/dashboard/data.json
 site/public/dashboard/.collect.lock
 site/dashboard-preview.png
 runs/
+kit-cache/*.tar

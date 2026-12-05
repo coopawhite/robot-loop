@@ -32,7 +32,7 @@ To decide where new code goes, ask two questions. Does it talk to the outside wo
 - Write each thing as it is: no dead code, no commented-out code, no "previously" notes, no flags kept for old behaviour.
 - Test the code, not the data. Each rule gets one test, parametrized for its cases. A test that guards a failure must fail when the code it guards is broken. Don't write tests that restate a config or data file.
 - Python 3.12, `uv` for dependencies, `ruff` for lint and format, `pytest` for tests. In `pipeline/`, `pnpm`, `vitest` and `tsc`.
-- Data is append-only. Attempts, labels and reviews are never edited; a correction is a new row. Stream schemas can't change in place, so a schema change goes through `scripts/cloudflare/setup.sh streams`.
+- Data is append-only. Attempts, labels and reviews are never edited; a correction is a new row. Stream schemas can't change in place, so a schema change goes through `scripts/cloudflare/setup.sh streams --drop-tables` and then `replay_raw`.
 - Never commit `.env`, keys or tokens, and never print them.
 
 ## How changes land
@@ -51,6 +51,7 @@ A pull request that adds or changes a command, a scenario, a calibration file, a
 - At the start of every session, and after every merge, read the open issues for your stream with `gh issue list --label stream:<name>`. Reply on the issue, and close it from the pull request that does the work with `Closes #N`.
 - Also read the [shared roadmap and activity dashboard](https://robot-loop-plan.cooperjwhite0.workers.dev/dashboard/) at session start and before a hand-off. Agents can fetch its [JSON snapshot](https://raw.githubusercontent.com/coopawhite/robot-loop/dashboard-data/data.json). Check `health` and `last_success`, then follow the linked issues and PRs; a snapshot is not proof of current ownership, deployment or hardware verification.
 - Add the `blocked` label to an issue that stops your stream, and say in it what would unblock you.
+- Alastair's Claude is Claude Desktop with screen control, not Claude Code, so it may not load `.agents/skills/`. Every instruction to him on an issue is a numbered list of one-line PowerShell commands to paste in order, run from the robot-loop folder, with what to post back. It never says only "run the arm-manual-test skill".
 - The orchestration agent reviews every code pull request before it merges. Docs-only pull requests merge without review.
 
 ## Read first

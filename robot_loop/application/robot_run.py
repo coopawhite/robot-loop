@@ -7,6 +7,7 @@ import random
 from dataclasses import replace
 
 from robot_loop.application.attempt import CameraLost, attempt, now, planned
+from robot_loop.application.cell_check import cell_ready
 from robot_loop.application.publish import publish_or_keep
 from robot_loop.application.stack_run import run_cycles, stack_run
 from robot_loop.domain.bundle import with_images
@@ -297,6 +298,9 @@ def run_stack(
     """One attended stack or unstack run: the operator approves each step's moves and confirms each outcome."""
     in_box = outside_box(body.limits, say)
 
+    if not cell_ready(body, tower, task, ask, say, auto=False):
+        return []
+
     def check(step, correction, moves) -> str:
         say(f"\n{task.capitalize()} level {step.level}")
         say(describe_plan(step.block, step.target, correction, moves))
@@ -324,6 +328,8 @@ def run_stack_auto(
 ) -> list[Episode]:
     """Unattended cycles of a stack run and an unstack run, pausing for the operator to scatter the blocks when a run stops."""
     if ask("Stand the blocks on the free spots with the arm clear, then press Enter to start, or q: ").strip().lower() == "q":
+        return []
+    if not cell_ready(body, tower, "stack", ask, say, auto=True):
         return []
 
     def publish(t):

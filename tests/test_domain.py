@@ -14,6 +14,7 @@ from robot_loop.domain.learn import train
 from robot_loop.domain.model import Block, Correction, Episode, Target
 from robot_loop.domain.moves import CUP_LET_GO, plan
 from robot_loop.domain.policy import Policy, Slope, from_json, to_json
+from robot_loop.domain.tool import flange_for
 
 CUBE = Block("red", "cube", -200.0, 300.0, 0.0, 60.0)
 TARGET = Target(-200.0, 600.0)
@@ -418,3 +419,8 @@ def test_a_shuffle_record_replaces_the_step_folder_label_for_its_shot():
 
 def test_a_session_sits_under_its_local_date_and_start_time():
     assert kit.session_key(kit.local_ns("2026-12-05 09:05:07")) == "raw/robot/2026-12-05/session-090507/session.mcap"
+
+
+@pytest.mark.parametrize(("angle", "flange"), [(0.0, (99.0, 200.0)), (90.0, (100.0, 199.0)), (-90.0, (100.0, 201.0))])
+def test_flange_for_moves_the_flange_back_by_the_cup_offset_turned_counter_clockwise_with_the_angle(angle, flange):
+    assert flange_for(100.0, 200.0, angle, (1.0, 0.0)) == pytest.approx(flange)

@@ -326,6 +326,7 @@ def test_main_drains_alloy_before_it_returns(tmp_path, monkeypatch):
     monkeypatch.setattr(wiring, "load_env", lambda: None)
     monkeypatch.setattr(run_robot, "upload_recording", slow_upload)
     monkeypatch.setattr(run_robot, "RobotBody", lambda *a: Body())
+    monkeypatch.setattr(run_robot, "Camera", lambda *a: None)  # never open the laptop's webcam
     monkeypatch.setattr(run_robot.calibration, "load", lambda p: types.SimpleNamespace(targets=(), stack=None, park=None))
     monkeypatch.setattr(run_robot.local, "load_policy", lambda p: None)
     monkeypatch.setattr(run_robot, "run", attempts)

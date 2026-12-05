@@ -5,10 +5,10 @@
   "r2_buckets": [{ "binding": "BUCKET", "bucket_name": "robot-loop" }],
   "ai": { "binding": "AI" },
   "pipelines": [
-    { "binding": "EPISODES", "stream": "c1e01d236a484de39bb3009d5b919cc6" },
-    { "binding": "FRAMES", "stream": "9f3f9c70b2ee4530a104f9899b2762c4" },
-    { "binding": "REVIEWS", "stream": "b565f90b77c54749ad09c08ccb3f8b38" },
-    { "binding": "LABELS", "stream": "7dc9383e4024469d84722b03dc2787a9" }
+    { "binding": "EPISODES", "stream": "0961ebbc249d4d258bb5468af83864c4" },
+    { "binding": "FRAMES", "stream": "cf8182de586248ddaeacf4396e9f6dd1" },
+    { "binding": "REVIEWS", "stream": "248de9eaedcd4915bf89bbbda4be743d" },
+    { "binding": "LABELS", "stream": "b546d1fac21a4c3fb83a9ec84560c9fa" }
   ],
   "queues": {
     "consumers": [

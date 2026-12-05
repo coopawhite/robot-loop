@@ -8,15 +8,20 @@ One row per `lrmate_batch` stack run on Antioch, in the order the runs started. 
 | 36bb04f3d7334ba99b45a4bcdd251fad | 2026-12-05 02:19 | e145de3 with v1 | v1 | 7 | off | 20.98, 588.15 | L0 24/30, L1 15/24, L2 1/17, L3 0/3 | 0 of 30 |
 | 0a23fef92e234e74b406afbf8914357c | 2026-12-05 02:27 | 1c3af6f with v1 | v1 | 7 | on | 20.98, 588.15 | L0 17/82, L1 0/25 | 0 of 60 |
 | 49579701408e49c68d2482a422583665 | 2026-12-05 02:33 | 4380a4e | v0 | 7 | off | 20.98, 588.15 | L0 6/38, L1 0/6 | 0 of 30 |
+| 18751a7f85754f05aa8a219da31e42cc | 2026-12-05 02:53 | 61201f9 | v2 | 7 | off | 20.98, 588.15 | L0 30/30, L1 24/30, L2 4/29, L3 0/4 | 0 of 30 |
+| 21c84187d57d48e1b4b930f435ff621c | 2026-12-05 03:02 | cc45997 | v2 | 7 | on | 20.98, 588.15 | L0 50/77, L1 8/73, L2 2/19, L3 1/2 | 1 of 60 |
 
 ## Policies
 
 - v1 comes from eb372. Its pick correction for `khaki_tall_2x4` is (-3.07, -5.25) mm.
 - v2 comes from eb372 and 0a23fef9. Its pick correction for `khaki_tall_2x4` is (-2.78, -7.03) mm. Its place corrections are (-3.26, -3.68) mm at level 0, and (-4.46, -3.61) mm with 1 mm of press at level 1.
 
+- v3 comes from eb372, 0a23fef9 and 21c84187. Its pick corrections are (-3.41, -7.64) mm for `khaki_tall_2x4` and (-2.26, -3.86) mm for `yellow_2x4`. Its place corrections are at khaki levels 0 and 1, the latter with 2 mm of press, and at yellow level 2 with 1 mm of press.
+
 ## Changes on main between runs
 
 - #24 (01:44) trains place corrections per `kind@level` with `press`. v1 predates it, and v2 uses it.
 - #62 (02:12) makes the cameras wait up to 600 s for a new session's first frame.
 - #72 (02:24) runs a sitting's sim runs on one warm session.
-- #84 (in review) moves the sheet and the cameras by (+11.28, -2.82) mm.
+- #22 renames the 2x4 brick `yellow_2x4`. eb372's rows name it `off_white_2x4`.
+- #84 (e9f2d4b, 03:02) moves the sheet, the cameras and the URDF's sheet and camera joints by (+11.28, -2.82) mm, so `sheet_to_world` is x 32.26, y 585.33. The stack spot and the free spots don't move, and the sim's camera error comes from the seed, so runs before and after it compare directly.

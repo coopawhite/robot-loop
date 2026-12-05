@@ -18,6 +18,8 @@ def from_dict(d: dict) -> BlockKind:
         stud_diameter=d["stud_diameter_mm"],
         mass=d["mass_g"],
         cup_room=d["cup_room_mm"],
+        cup_room_along=d.get("cup_room_along_mm", d["cup_room_mm"]),
+        cup_room_across=d.get("cup_room_across_mm", d["cup_room_mm"]),
         model=d["model"],
         mesh=d["mesh"],
     )
