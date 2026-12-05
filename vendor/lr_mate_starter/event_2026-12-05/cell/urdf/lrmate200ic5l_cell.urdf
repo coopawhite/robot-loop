@@ -85,17 +85,17 @@
     <visual><origin xyz="0.210 0.1485 0.0025"/><geometry><box size="0.420 0.297 0.005"/></geometry><material name="white"/></visual>
     <collision><origin xyz="0.210 0.1485 0.0025"/><geometry><box size="0.420 0.297 0.005"/></geometry></collision>
   </link>
-  <joint name="fanuc_world-sheet" type="fixed"><parent link="fanuc_world"/><child link="sheet"/><origin xyz="0.020663 0.291153 -0.325000" rpy="3.141593 -0.000000 3.140511"/></joint>
+  <joint name="fanuc_world-sheet" type="fixed"><parent link="fanuc_world"/><child link="sheet"/><origin xyz="0.031943 0.288333 -0.325000" rpy="3.141593 -0.000000 3.140511"/></joint>
   <link name="pr21_cup_tip"/>
   <joint name="fanuc_world-pr21_cup_tip" type="fixed"><parent link="fanuc_world"/><child link="pr21_cup_tip"/><origin xyz="-0.189485 0.473568 -0.325000" rpy="3.141593 0 0.682860"/></joint>
   <!-- pole camera A: OpenCV optical frame (+Z forward, +Y down), MEASURED 20261205_104804 -->
   <link name="cam_a_optical"/>
-  <joint name="fanuc_world-cam_a_optical" type="fixed"><parent link="fanuc_world"/><child link="cam_a_optical"/><origin xyz="0.044705 0.726379 0.457999" rpy="-2.633760 0.023572 2.839207"/></joint>
+  <joint name="fanuc_world-cam_a_optical" type="fixed"><parent link="fanuc_world"/><child link="cam_a_optical"/><origin xyz="0.055985 0.723559 0.457999" rpy="-2.633760 0.023572 2.839207"/></joint>
   <link name="cam_a_usd"/>
   <joint name="cam_a_optical-cam_a_usd" type="fixed"><parent link="cam_a_optical"/><child link="cam_a_usd"/><origin xyz="0 0 0" rpy="3.141593 0 0"/></joint>
   <!-- pole camera B: OpenCV optical frame (+Z forward, +Y down), MEASURED 20261205_104804 -->
   <link name="cam_b_optical"/>
-  <joint name="fanuc_world-cam_b_optical" type="fixed"><parent link="fanuc_world"/><child link="cam_b_optical"/><origin xyz="-0.421024 0.720148 0.472595" rpy="-2.635699 -0.001229 -2.647645"/></joint>
+  <joint name="fanuc_world-cam_b_optical" type="fixed"><parent link="fanuc_world"/><child link="cam_b_optical"/><origin xyz="-0.409744 0.717328 0.472595" rpy="-2.635699 -0.001229 -2.647645"/></joint>
   <link name="cam_b_usd"/>
   <joint name="cam_b_optical-cam_b_usd" type="fixed"><parent link="cam_b_optical"/><child link="cam_b_usd"/><origin xyz="0 0 0" rpy="3.141593 0 0"/></joint>
 </robot>

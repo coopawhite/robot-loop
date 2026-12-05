@@ -13,6 +13,7 @@ from scene import Brick, render
 from robot_loop.adapters import block_file
 from robot_loop.adapters.robot import calibration, cameras, vision
 from robot_loop.adapters.robot.body import COLOUR_LOCK, Camera
+from robot_loop.domain.model import BlockKind
 
 ROOT = Path(__file__).resolve().parents[1]
 CAL = calibration.load(ROOT / "calibration/robot.json")
@@ -23,6 +24,7 @@ KINDS = block_file.load()
 LOOK = vision.make_vision(CAL, CAMS, KINDS)
 KHAKI, YELLOW = 76.8, 38.4
 STACK = (-325.0, 333.0)
+REAL = ROOT / "vendor/lr_mate_starter/event_2026-12-05/camera_views"
 ARM = ROOT / "tests/fixtures/arm"
 SHOTS = sorted(p.parent for p in ARM.glob("*/positions.json"))
 
@@ -170,6 +172,25 @@ def test_a_missing_or_sheetless_frame_is_refused(which):
 def test_kinds_the_colours_cant_tell_apart_are_refused(extra):
     with pytest.raises(ValueError, match=extra.colour):
         vision.make_vision(CAL, CAMS, KINDS | {extra.name: extra})
+
+
+KIT_SHEET_TO_WORLD = (
+    11.28,
+    -2.82,
+)  # the kit's sheet frame sits this far from the arm's WORLD
+
+
+def test_the_cube_in_the_real_pictures_is_where_the_kit_found_it():
+    cube = BlockKind(
+        "cube", "orange", (56.0, 56.0), 60.0, 0, 0, 0, 0, "", ""
+    )  # the flat top inside rounded edges
+    grid = vision.plate_grid(CAL)
+    bands = {"orange": ((12, 100, 120), (21, 255, 255))}
+    pictures = [cv2.imread(str(REAL / f"find_1053_cubes_{s}_raw.jpg")) for s in "AB"]
+    views = [vision.view(p, c, CAL, grid, bands) for p, c in zip(pictures, CAMS)]
+    ((_, fit),) = vision.find_bricks(views, [cube], CAL, grid)
+    kit = (-68.0 + KIT_SHEET_TO_WORLD[0], 426.0 + KIT_SHEET_TO_WORLD[1])
+    assert math.dist((fit.x, fit.y), kit) < 5.0
 
 
 def shot(name):
