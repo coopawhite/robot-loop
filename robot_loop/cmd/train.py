@@ -18,8 +18,11 @@ from robot_loop.domain.model import Episode
 
 
 def origin(ep: Episode) -> str:
-    """The attempt's source, as `sim/real` for a sim batch on the real arm's camera model."""
-    return f"{ep.source}/real" if ep.batch_id.startswith("sim-real-") else ep.source
+    """The attempt's source, as `sim/real` for a sim batch on the real arm's camera model and `sim/photoreal` for one relabelled from photoreal frames."""
+    for prefix in ("real", "photoreal"):
+        if ep.batch_id.startswith(f"sim-{prefix}-"):
+            return f"{ep.source}/{prefix}"
+    return ep.source
 
 
 def main():
@@ -32,6 +35,7 @@ def main():
     ap.add_argument("--source", action="append", default=[], help="train only on this source's attempts; repeatable")
     ap.add_argument("--base", type=Path, help="the policy to build on; by default the newest table policy in --policies")
     ap.add_argument("--foundation", action="store_true", help="share one camera correction across block kinds")
+    ap.add_argument("--picks-only", action="store_true", help="keep the base policy's place corrections")
     a = ap.parse_args()
     weights = {k: float(v) for k, v in (w.split("=") for w in a.weight)}
     sources = tuple(a.source)
@@ -43,6 +47,9 @@ def main():
     old = local.load_policy(a.base or local.latest_policy(a.policies))
     fit = train_foundation if a.foundation else train
     new = replace(fit(eps, old, used, weights), version=local.next_version(a.policies))
+    if a.picks_only:
+        picks = {k: c for k, c in new.corrections.items() if "@" not in k}
+        new = replace(new, corrections={**picks, **{k: c for k, c in old.corrections.items() if "@" in k}})
     out = local.save_policy(a.policies, new)
     print(f"wrote {out} on {a.base or 'the newest policy'} from {len(eps)} attempts ({', '.join(used) or 'none'})")
 
