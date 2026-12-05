@@ -30,6 +30,8 @@ The anywhere batch placed 30/30, 29/30, 29/29, 28/29 and missed twice with `not_
 
 A 200-cycle sweep with no pick offset ranks the policies the other way from the real arm: v0 76%, v16 72%, v13 19%, v12 16%, v15 0%. v16's interval sits on top of v0's. The real arm's best version is v12. v16 did run on the arm on 5 December and placed 3 of 17 stack steps, 10 of them a controller timeout rather than a miss.
 
-With the khaki offset on, and the landing spread off, v12 places both khaki levels and v0 and v16 place none. v15 places the first khaki and misses the second. Nobody builds a tower. On these five layouts v12's first yellow is `not_seated` every time: within 10 mm of the aim, resting on the studs.
+With the khaki offset on, and the landing spread off, v12 places both khaki levels and v0 and v16 place none. v15 places the first khaki and misses the second. Nobody builds a tower. On these five layouts v12's first yellow is `not_seated` every time.
 
-Next: seat that yellow on these same five layouts. A −1.05 mm place on v16 cannot help a run that never picks the first brick.
+On the first layout the yellow is aimed at (−322.7, 340.8) and the khaki under it stands at (−326.5, 332.9), 8.8 mm away. The yellow lands at (−322.9, 340.7), 6.8 mm above a seated top, which is one stud. The aim is that khaki's look, and the look carries the pick offset. Leaving the offset off a brick that already stands on the stack spot makes v0 place its first brick, 5 of 5, so the stack run still shifts every khaki.
+
+Next: a place aim that seats v12's yellow on these five layouts while v0's first brick stays unplaced. A −1.05 mm place on v16 cannot help a run that never picks the first brick.
