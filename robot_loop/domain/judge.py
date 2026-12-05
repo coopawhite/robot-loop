@@ -4,7 +4,7 @@ import math
 
 from robot_loop.domain.model import Block, Target
 
-PLACED_MM = 10.0
+PLACED_MM = 20.0
 MOVED_MM = 15.0
 SEATED_MM = 5.0
 
