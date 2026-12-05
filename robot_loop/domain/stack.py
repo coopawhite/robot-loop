@@ -16,6 +16,7 @@ class Step:
     block: Block  # the block to pick, as the cameras see it
     target: Target
     level: int
+    under: Block | None = None  # the tower's top block as the cameras see it, which the block goes onto
 
 
 def kind_of(name: str) -> str:
@@ -59,7 +60,8 @@ def next_step(
     if not loose:
         return None
     block = min(loose, key=lambda b: math.dist((b.x, b.y), (spot.x, spot.y)))
-    return Step(block, replace(spot, surface=surface(placed, kinds)), len(placed))
+    under = on_spot(seen, spot)[0] if placed else None
+    return Step(block, replace(spot, surface=surface(placed, kinds)), len(placed), under)
 
 
 def next_unstack(seen: list[Block], placed: tuple[str, ...], spot: Target, free: tuple[Target, ...]) -> Step | None:

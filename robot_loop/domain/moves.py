@@ -10,6 +10,7 @@ from robot_loop.domain.model import Block, Correction, Target
 CUP_OFF, CUP_GRIP, CUP_LET_GO = 0, 1, 2
 GRIP_PRESS_MM = 5.0
 CARRY_CLEAR_MM = 25.0
+PICK_HOVER, PLACE_HOVER = 1, 4  # the moves of plan() that stop above the block and above the target
 
 
 def grip_height(block: Block) -> float:

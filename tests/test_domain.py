@@ -116,13 +116,16 @@ def test_mcap_holds_every_move_its_state_what_was_seen_the_label_and_pictures():
               "state": {"holding": True, "tool": {"x": 500.0, "y": -150.0, "z": 40.0, "w": 180.0, "p": 0.0, "r": 0.0},
                         "joints": {"name": ["joint_1", "joint_2"], "position": [0.1, -0.2]}}}]
     seen = [{"colour": "red", "kind": "cube", "x": 1.0, "y": 2.0, "angle": 0.0, "top": 30.0}]
-    ep = Episode(**{**episode("placed").__dict__, "moves": moves, "seen": seen, "ended_at": "2026-12-05T00:00:03+00:00"})
+    look = {"stage": "pick", "look": 0, "at": "2026-12-05T00:00:01.5+00:00", "aim": [1.0, 2.0], "cup": [4.0, 2.0],
+            "yaw": 3.0, "how": "fake", "error": 3.0, "verdict": "nudge", "nudge": [-3.0, 0.0], "reason": ""}
+    ep = Episode(**{**episode("placed").__dict__, "moves": moves, "seen": seen, "servo": [look],
+                    "ended_at": "2026-12-05T00:00:03+00:00"})
     data = encode(ep, {"before-cam_a.jpg": b"j", "after-cam_a.jpg": b"k"})
     messages = {}
     for schema, ch, msg in make_reader(io.BytesIO(data)).iter_messages():
         if ch.message_encoding == "json":
             messages.setdefault(ch.topic, []).append((schema.name, json.loads(msg.data)))
-    assert sorted(messages) == ["/arm/tool_pose", "/camera/cam_a", "/episode", "/label", "/moves", "/seen"]
+    assert sorted(messages) == ["/arm/tool_pose", "/camera/cam_a", "/episode", "/label", "/moves", "/seen", "/servo"]
     name, pose = messages["/arm/tool_pose"][0]
     assert name == "foxglove.PoseInFrame" and pose["pose"]["position"] == {"x": 0.5, "y": -0.15, "z": 0.04}
     [(_, _, _, joints)] = make_reader(io.BytesIO(data), decoder_factories=[DecoderFactory()]).iter_decoded_messages(
@@ -132,6 +135,7 @@ def test_mcap_holds_every_move_its_state_what_was_seen_the_label_and_pictures():
     assert len(messages["/camera/cam_a"]) == 2
     assert messages["/moves"][0] == ("robot_loop.Move", {"index": 0, **moves[0]})
     assert messages["/seen"][0][1] == {"blocks": seen}
+    assert messages["/servo"] == [("robot_loop.ServoLook", look)]
 
 
 def test_upload_sends_each_manifest_last(tmp_path):

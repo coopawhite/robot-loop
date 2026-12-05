@@ -24,7 +24,7 @@ class FakeBody:
     def move(self, x, y, height, cup, angle):
         answer = self.bot.move_to(x, y, height, cup=cup, angle=angle)
         if answer == "arrived":
-            self.world.arrived(x, y, height, cup)
+            self.world.arrived(x, y, height, cup, angle)
         elif answer == "timeout":
             self.bot.get("/KCLDO/reset")
         return answer
@@ -37,6 +37,9 @@ class FakeBody:
 
     def images(self):
         return {}
+
+    def cup_seen(self):
+        return self.world.cup_seen()
 
     def randomise(self, rng):
         """Puts one random block on the table and returns a random target and the block's true pose."""

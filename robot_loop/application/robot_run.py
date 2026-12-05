@@ -121,6 +121,7 @@ def run(
     ask=input,
     say=print,
     batch_id="",
+    servo=None,
 ) -> list[Episode]:
     done = []
     for i in range(n):
@@ -134,6 +135,8 @@ def run(
         target = targets[i % len(targets)]
         c, moves = planned(policy, block, target, explore_mm, rng, others=others)
         say(describe_plan(block, target, c, moves))
+        if servo:
+            say(f"  Camera correction on: the cup may move up to {servo.max_total_mm:.0f} mm sideways at each hover.")
         bad = outside_limits(moves, body.limits)
         if bad:
             say(f"  Skipped: step {bad[0]} is outside the limit box.")
@@ -144,7 +147,7 @@ def run(
         if answer != "yes":
             continue
         labelled = operator_label(ask, say)(
-            attempt(body, policy, block, target, source, explore_mm, rng, batch_id=batch_id, others=others)
+            attempt(body, policy, block, target, source, explore_mm, rng, batch_id=batch_id, others=others, servo=servo)
         )
         t = with_images(labelled, body.images())
         keep(t.episode)
@@ -180,6 +183,7 @@ def run_auto(
     batch_id="",
     max_failures=3,
     stopped=lambda: False,
+    servo=None,
 ) -> list[Episode]:
     if ask("Reset the table with one block in view and the arm clear, then press Enter to start, or q: ").strip().lower() == "q":
         return []
@@ -202,7 +206,7 @@ def run_auto(
             failures += 1
             say(f"  Skipped: a move to X {target.x:.0f} Y {target.y:.0f} would leave the limit box.")
         else:
-            ep = attempt(body, policy, block, target, source, explore_mm, rng, batch_id=batch_id, others=others)
+            ep = attempt(body, policy, block, target, source, explore_mm, rng, batch_id=batch_id, others=others, servo=servo)
             ep = replace(ep, cause=cause_for(ep.moves))
             t = with_images(ep, body.images())
             keep(t.episode)

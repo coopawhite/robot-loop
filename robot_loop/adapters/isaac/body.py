@@ -264,6 +264,9 @@ class SimBody:
             for cam, path in shot.items()
         }
 
+    def cup_seen(self) -> None:
+        """The simulated tool carries no tool markers, so the cameras never see the cup."""
+
     # Scene control for scenarios.
 
     def randomise(self, rng: random.Random) -> tuple[Target, dict]:

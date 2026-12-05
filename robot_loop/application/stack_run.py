@@ -9,6 +9,7 @@ from robot_loop.domain import stack
 from robot_loop.domain.bundle import Telemetry, with_images
 from robot_loop.domain.model import Episode
 from robot_loop.domain.policy import Policy
+from robot_loop.domain.servo import Settings
 from robot_loop.ports import Body
 
 
@@ -27,6 +28,7 @@ def stack_run(
     max_failures: int = 3,
     check=lambda step, correction, moves: "",
     label=lambda ep: ep,
+    servo: Settings | None = None,
 ) -> tuple[list[Episode], tuple[str, ...], str]:
     """Runs one stack or unstack run from `placed`: its steps, the tower's kinds after it, and why it stopped early or ''.
 
@@ -46,7 +48,7 @@ def stack_run(
             return steps, placed, stop
         ep = label(attempt(
             body, policy, step.block, step.target, source, explore_mm, rng, batch_id=batch_id,
-            height=height, others=others, level=step.level, task=task, stack_id=stack_id,
+            height=height, others=others, level=step.level, task=task, stack_id=stack_id, servo=servo, under=step.under,
         ))
         publish(with_images(ep, body.images()))
         steps.append(ep)
@@ -75,6 +77,7 @@ def run_cycles(
     check=lambda step, correction, moves: "",
     label=lambda ep: ep,
     stopped=lambda: False,
+    servo: Settings | None = None,
 ) -> list[Episode]:
     """Builds and takes down the tower `cycles` times from scattered blocks; `reset(reason)` scatters them again, or answers False to stop."""
     episodes = []
@@ -84,7 +87,8 @@ def run_cycles(
         placed = ()
         for task in ("stack", "unstack"):
             steps, placed, why = stack_run(
-                body, policy, tower, task, placed, source, publish, rng, explore_mm, batch_id, say, check=check, label=label
+                body, policy, tower, task, placed, source, publish, rng, explore_mm, batch_id, say, check=check, label=label,
+                servo=servo,
             )
             episodes += steps
             if why:

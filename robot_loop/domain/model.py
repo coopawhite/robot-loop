@@ -84,6 +84,7 @@ class Episode:
     level: int = 0  # blocks under the placed block, or under the picked block when unstacking
     stack_id: str = ""
     place: Correction = field(default_factory=Correction)  # the place correction for the block's kind and level
+    servo: list = field(default_factory=list)  # every camera look at the pick and place hovers, as dicts
 
     def __post_init__(self):
         if self.outcome not in OUTCOMES:
