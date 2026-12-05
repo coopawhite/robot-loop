@@ -1,0 +1,243 @@
+{
+ "images": "/home/claude/handover/dell_snapshot_20261205/runs/realcam/locate_20261205_104804",
+ "cameras": {
+  "A": {
+   "n_sheet_markers_detected": 24,
+   "n_corners": 96,
+   "reproj_rms_px": 1.123,
+   "reproj_max_px": 2.246,
+   "reproj_median_px": 0.998,
+   "poses_json_rms_px": 1.122,
+   "per_marker_rms_px": {
+    "0": 1.138,
+    "1": 0.958,
+    "2": 1.22,
+    "3": 1.358,
+    "4": 1.237,
+    "5": 1.096,
+    "6": 1.044,
+    "7": 0.999,
+    "8": 1.232,
+    "9": 1.215,
+    "10": 0.89,
+    "11": 1.273,
+    "12": 1.12,
+    "13": 0.976,
+    "14": 1.148,
+    "15": 0.967,
+    "16": 0.72,
+    "17": 1.054,
+    "18": 1.155,
+    "19": 0.821,
+    "20": 0.797,
+    "21": 0.825,
+    "22": 1.181,
+    "23": 1.919
+   },
+   "robot_touch_check": {
+    "points": [
+     {
+      "id": 0,
+      "px": 1.92,
+      "mm_at_sheet": 1.2
+     },
+     {
+      "id": 4,
+      "px": 0.89,
+      "mm_at_sheet": 0.6
+     },
+     {
+      "id": 22,
+      "px": 5.05,
+      "mm_at_sheet": 3.14
+     },
+     {
+      "id": 17,
+      "px": 1.18,
+      "mm_at_sheet": 0.77
+     },
+     {
+      "id": 0,
+      "px": 2.08,
+      "mm_at_sheet": 1.3
+     },
+     {
+      "id": 5,
+      "px": 2.0,
+      "mm_at_sheet": 1.37
+     },
+     {
+      "id": 23,
+      "px": 2.22,
+      "mm_at_sheet": 1.42
+     }
+    ],
+    "rms_px": 2.52
+   },
+   "robot_base_origin_px": [
+    750.4,
+    225.7
+   ],
+   "world_origin_px": [
+    655.0,
+    -196.0
+   ],
+   "cup_tip_at_locate_px": [
+    1310.2,
+    145.6
+   ],
+   "overlay_png": "validation/overlay_A.jpg"
+  },
+  "B": {
+   "n_sheet_markers_detected": 24,
+   "n_corners": 96,
+   "reproj_rms_px": 1.026,
+   "reproj_max_px": 2.337,
+   "reproj_median_px": 0.892,
+   "poses_json_rms_px": 1.032,
+   "per_marker_rms_px": {
+    "0": 1.055,
+    "1": 1.162,
+    "2": 1.054,
+    "3": 1.109,
+    "4": 0.938,
+    "5": 1.019,
+    "6": 0.939,
+    "7": 0.891,
+    "8": 1.036,
+    "9": 0.977,
+    "10": 0.976,
+    "11": 0.892,
+    "12": 1.368,
+    "13": 0.831,
+    "14": 1.03,
+    "15": 0.987,
+    "16": 1.005,
+    "17": 1.01,
+    "18": 1.694,
+    "19": 0.796,
+    "20": 0.83,
+    "21": 0.715,
+    "22": 0.93,
+    "23": 0.954
+   },
+   "robot_touch_check": {
+    "points": [
+     {
+      "id": 0,
+      "px": 2.8,
+      "mm_at_sheet": 1.93
+     },
+     {
+      "id": 4,
+      "px": 0.28,
+      "mm_at_sheet": 0.18
+     },
+     {
+      "id": 22,
+      "px": 4.05,
+      "mm_at_sheet": 2.4
+     },
+     {
+      "id": 17,
+      "px": 0.87,
+      "mm_at_sheet": 0.52
+     },
+     {
+      "id": 0,
+      "px": 1.44,
+      "mm_at_sheet": 1.0
+     },
+     {
+      "id": 5,
+      "px": 1.9,
+      "mm_at_sheet": 1.2
+     },
+     {
+      "id": 23,
+      "px": 1.09,
+      "mm_at_sheet": 0.64
+     }
+    ],
+    "rms_px": 2.14
+   },
+   "robot_base_origin_px": [
+    921.7,
+    109.2
+   ],
+   "world_origin_px": [
+    908.9,
+    -316.9
+   ],
+   "cup_tip_at_locate_px": [
+    703.5,
+    107.6
+   ],
+   "overlay_png": "validation/overlay_B.jpg"
+  }
+ },
+ "tool_markers_static_find_105346": {
+  "49": {
+   "camera": "A",
+   "centre_world_mm_pnp": [
+    -191.05,
+    401.5,
+    -37.33
+   ],
+   "position_flange_mm_pnp": [
+    21.79,
+    20.67,
+    58.02
+   ],
+   "range_mm": 637.6,
+   "position_flange_mm_if_57mm_below_flange": [
+    22.67,
+    20.4,
+    57.0
+   ]
+  },
+  "48": {
+   "camera": "B",
+   "centre_world_mm_pnp": [
+    -270.0,
+    391.85,
+    -33.58
+   ],
+   "position_flange_mm_pnp": [
+    -45.54,
+    -21.67,
+    54.27
+   ],
+   "range_mm": 621.9,
+   "position_flange_mm_if_57mm_below_flange": [
+    -46.01,
+    -19.88,
+    57.0
+   ]
+  },
+  "midpoint_flange_xy_mm_pnp": [
+   -11.88,
+   -0.5
+  ],
+  "midpoint_flange_xy_mm_plane": [
+   -11.67,
+   0.26
+  ],
+  "separation_mm_pnp": 79.62,
+  "note": "if the cup is on the flange axis, the servo's 'cup = midpoint of 48/49' is off by the midpoint xy (fresh frames, arm still). Single-marker PnP depth is uncertain by several mm; the '57 mm below flange' variant intersects the pixel ray with an assumed marker plane instead."
+ },
+ "usd_camera_check": {
+  "A": {
+   "max_px_diff_usd_vs_opencv": 0.0017,
+   "focalLength": 15.27970027923584,
+   "horizontalAperture": 20.954999923706055,
+   "verticalAperture": 11.787199974060059
+  },
+  "B": {
+   "max_px_diff_usd_vs_opencv": 0.0014,
+   "focalLength": 15.27970027923584,
+   "horizontalAperture": 20.954999923706055,
+   "verticalAperture": 11.787199974060059
+  }
+ }
+}

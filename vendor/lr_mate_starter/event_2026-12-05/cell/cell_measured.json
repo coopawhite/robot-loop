@@ -1,0 +1,2052 @@
+{
+ "_meta": {
+  "title": "LR Mate 200iC/5L cell, measured description (single source of truth)",
+  "generated": "2026-12-05 11:11",
+  "generator": "build_cell.py",
+  "units": "mm and degrees unless a key says _m or _rad; quaternions are w, x, y, z",
+  "world": "FANUC WORLD frame (robot user frame 0), Z up. URDF/USD use metres.",
+  "tags": {
+   "MEASURED": "read off the real cell / controller / real images on 4-5 Dec",
+   "INFERRED": "computed from measured values plus a stated assumption",
+   "ESTIMATE": "a datasheet-style default that has not been measured",
+   "GUESS": "placeholder, replace when measured"
+  },
+  "snapshot": "/home/claude/handover/dell_snapshot_20261205",
+  "camera_pose_time": "20261205_104804"
+ },
+ "frames": {
+  "world": "FANUC WORLD: origin on J1 axis at J2 height; plate top at Z -330; sheet surface at Z -325",
+  "base_link": "URDF root, robot mounting face, = world translated (0, 0, -330)",
+  "flange": "tool0 (ROS-Industrial): Z out of the flange face. FANUC tool 1 on this controller = flange",
+  "cup_tip": "flange + (0, 0, 250.283) in flange axes; with W -180 P 0 the cup points to world -Z",
+  "sheet": "x along ids 0->5, y down the sheet, z into the board; world = M @ sheet + t (M proper rotation)",
+  "cam_*_optical": "OpenCV: +Z forward, +X right, +Y down (image rows)",
+  "cam_*_usd": "USD/Isaac: -Z forward, +X right, +Y up"
+ },
+ "robot": {
+  "model": "FANUC LR Mate 200iC/5L, R-30iA controller",
+  "world_frame": "FANUC WORLD (user frame 0): origin on the J1 axis at J2 height, X forward, Z up, mm",
+  "base_mount_face_in_world_mm": {
+   "value": [
+    0.0,
+    0.0,
+    -330.0
+   ],
+   "tag": "INFERRED",
+   "source": "lab/kinematics.py BASE_TO_J2_HEIGHT 330 (ROS-Industrial / FANUC B-82584EN); the URDF base_link origin is the mounting face"
+  },
+  "base_link_pose_in_world": {
+   "xyz_mm": [
+    0.0,
+    0.0,
+    -330.0
+   ],
+   "rpy_deg": [
+    0,
+    0,
+    0
+   ],
+   "tag": "INFERRED",
+   "source": "as above; robot yaw on the plate is irrelevant because WORLD is the robot's own frame"
+  },
+  "dh_mm": {
+   "base_to_J2": 330.0,
+   "a1": 75.0,
+   "a2": 400.0,
+   "a3": 75.0,
+   "d4": 410.0,
+   "d6": 80.0,
+   "tag": "INFERRED",
+   "source": "lab/kinematics.py (ROS-Industrial lrmate200ic5l macro), reach test 1 Dec"
+  },
+  "joint_convention": "pendant J3 is the forearm angle from horizontal: urdf_j3 = pendant_J3 + pendant_J2",
+  "joint_limits_urdf_deg": [
+   [
+    -170,
+    170
+   ],
+   [
+    -90,
+    140
+   ],
+   [
+    -148,
+    230
+   ],
+   [
+    -190,
+    190
+   ],
+   [
+    -120,
+    120
+   ],
+   [
+    -360,
+    360
+   ]
+  ],
+  "max_joint_speed_deg_s": [
+   270,
+   270,
+   270,
+   450,
+   450,
+   720
+  ],
+  "repeatability_mm": {
+   "value": 0.02,
+   "tag": "GUESS",
+   "source": "FANUC datasheet figure for the LR Mate 200iC family (+-0.02 mm)"
+  },
+  "readback_error_mm": {
+   "value": {
+    "max": 0.001,
+    "typical": 0.0
+   },
+   "tag": "MEASURED",
+   "source": "realarm logs 5 Dec: commanded vs /KCL curpos after FINE moves"
+  },
+  "urdf": "urdf/lrmate200ic5l_cell.urdf",
+  "fk_check": {
+   "method": "IK of PR[21] (flange) with robot_lab lab/kinematics.py, then FK through urdf/lrmate200ic5l_cell.urdf parsed independently; also FK of the 'expected_joints' logged by realarm on 5 Dec",
+   "pr21_joint_solutions": 12,
+   "pr21_chosen_q_pendant_deg": [
+    111.807,
+    29.599,
+    -65.629,
+    0.0,
+    -24.371,
+    -72.682
+   ],
+   "pr21_flange_fk_err_mm": 0.0,
+   "pr21_cup_tip_fk_mm": [
+    -189.485,
+    473.568,
+    -325.0
+   ],
+   "logged_moves_checked": 29,
+   "logged_moves_note": "sends whose R[11] differs from the target (servo-shifted, joints are for the planned point) are skipped",
+   "logged_flange_minus_cup_z_mm": [
+    244.75,
+    245.25
+   ],
+   "logged_flange_minus_cup_xy_mm_max": 0.57,
+   "note": "the logged expected_joints are the kit's IK with ITS cup length (245 mm in hackathon_cell.json tool), so flange - cup Z there shows the kit's tool length, not the real 250.283; real joint angles were not read",
+   "real_joint_readback": "NOT AVAILABLE (no joint angles were read off the robot); PR[21] config N U T, 0, 0, 0"
+  }
+ },
+ "plate": {
+  "top_z_mm": {
+   "value": -330.0,
+   "tag": "INFERRED",
+   "source": "robot mounted on the plate: mounting face = WORLD Z -330 (lab/kinematics.py)"
+  },
+  "extent_xy_mm": {
+   "value": {
+    "x": [
+     -450.0,
+     100.0
+    ],
+    "y": [
+     -120.0,
+     690.0
+    ]
+   },
+   "tag": "INFERRED",
+   "source": "config/cell.json plate (from one photo)"
+  },
+  "thickness_mm": {
+   "value": 10.0,
+   "tag": "GUESS",
+   "source": "config/cell.json"
+  },
+  "material": {
+   "value": "aluminium plate on an orange-tube cart",
+   "tag": "MEASURED",
+   "source": "owner"
+  },
+  "work_board_extension_x_min_mm": {
+   "value": -510.0,
+   "tag": "GUESS",
+   "source": "config/hackathon_cell.json plate_extension"
+  }
+ },
+ "sheet": {
+  "size_mm": {
+   "value": [
+    420.0,
+    297.0,
+    5.0
+   ],
+   "tag": "MEASURED",
+   "source": "A3 print (realcam/sheet.py); 5 mm board stated by the owner"
+  },
+  "aruco": {
+   "dict": "DICT_4X4_50",
+   "ids": "0..23",
+   "marker_mm": 25.0,
+   "pitch_mm": 65.0,
+   "first_marker_tl_mm": [
+    35.0,
+    38.5
+   ],
+   "tag": "MEASURED",
+   "source": "realcam/sheet.py, realcam_ref/SHEET.md"
+  },
+  "frame_convention": "sheet frame: origin top-left corner (arrow edge, ids 0..5), +x along ids 0->5, +y DOWN the sheet towards ids 18..23, +z INTO the board (a point h mm above the sheet has z = -h)",
+  "surface_z_world_mm": {
+   "value": -325.0,
+   "tag": "INFERRED",
+   "source": "PR[21] cup tip on the sheet; = plate top -330 + 5 mm board by the kit's definition"
+  },
+  "sheet2robot": {
+   "value": {
+    "phi_deg": 179.938,
+    "t_mm": [
+     20.663,
+     291.153
+    ],
+    "formula": "robot_xy = Rot(phi) @ [sx, -sy] + t"
+   },
+   "tag": "MEASURED",
+   "source": "realcam/sheet2robot.json: 7 touches, rms 1.283 mm, max 2.208 mm, scale robot/sheet 0.99593, tilt 0.276 mm/100 mm, Z spread 1.34 mm"
+  },
+  "T_world_from_sheet_mm": [
+   [
+    -0.999999,
+    0.001082,
+    0.0,
+    20.663
+   ],
+   [
+    0.001082,
+    0.999999,
+    0.0,
+    291.153
+   ],
+   [
+    0.0,
+    0.0,
+    -1.0,
+    -325.0
+   ],
+   [
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ]
+  ],
+  "quat_wxyz_world_from_sheet": [
+   0.0,
+   0.000541,
+   1.0,
+   0.0
+  ],
+  "outline_world_mm_TL_TR_BR_BL": [
+   [
+    20.663,
+    291.153,
+    -325.0
+   ],
+   [
+    -399.337,
+    291.607,
+    -325.0
+   ],
+   [
+    -399.015,
+    588.607,
+    -325.0
+   ],
+   [
+    20.984,
+    588.153,
+    -325.0
+   ]
+  ],
+  "centre_world_mm": [
+   -189.176,
+   439.88,
+   -325.0
+  ],
+  "markers": [
+   {
+    "id": 0,
+    "centre_sheet_mm": [
+     47.5,
+     51.0
+    ],
+    "centre_world_mm": [
+     -26.782,
+     342.204,
+     -325.0
+    ],
+    "corners_world_mm_TL_TR_BR_BL": [
+     [
+      -14.295,
+      329.691,
+      -325.0
+     ],
+     [
+      -39.295,
+      329.718,
+      -325.0
+     ],
+     [
+      -39.268,
+      354.718,
+      -325.0
+     ],
+     [
+      -14.268,
+      354.691,
+      -325.0
+     ]
+    ]
+   },
+   {
+    "id": 1,
+    "centre_sheet_mm": [
+     112.5,
+     51.0
+    ],
+    "centre_world_mm": [
+     -91.782,
+     342.275,
+     -325.0
+    ],
+    "corners_world_mm_TL_TR_BR_BL": [
+     [
+      -79.295,
+      329.761,
+      -325.0
+     ],
+     [
+      -104.295,
+      329.788,
+      -325.0
+     ],
+     [
+      -104.268,
+      354.788,
+      -325.0
+     ],
+     [
+      -79.268,
+      354.761,
+      -325.0
+     ]
+    ]
+   },
+   {
+    "id": 2,
+    "centre_sheet_mm": [
+     177.5,
+     51.0
+    ],
+    "centre_world_mm": [
+     -156.782,
+     342.345,
+     -325.0
+    ],
+    "corners_world_mm_TL_TR_BR_BL": [
+     [
+      -144.295,
+      329.832,
+      -325.0
+     ],
+     [
+      -169.295,
+      329.859,
+      -325.0
+     ],
+     [
+      -169.268,
+      354.859,
+      -325.0
+     ],
+     [
+      -144.268,
+      354.832,
+      -325.0
+     ]
+    ]
+   },
+   {
+    "id": 3,
+    "centre_sheet_mm": [
+     242.5,
+     51.0
+    ],
+    "centre_world_mm": [
+     -221.782,
+     342.415,
+     -325.0
+    ],
+    "corners_world_mm_TL_TR_BR_BL": [
+     [
+      -209.295,
+      329.902,
+      -325.0
+     ],
+     [
+      -234.295,
+      329.929,
+      -325.0
+     ],
+     [
+      -234.268,
+      354.929,
+      -325.0
+     ],
+     [
+      -209.268,
+      354.902,
+      -325.0
+     ]
+    ]
+   },
+   {
+    "id": 4,
+    "centre_sheet_mm": [
+     307.5,
+     51.0
+    ],
+    "centre_world_mm": [
+     -286.782,
+     342.486,
+     -325.0
+    ],
+    "corners_world_mm_TL_TR_BR_BL": [
+     [
+      -274.295,
+      329.972,
+      -325.0
+     ],
+     [
+      -299.295,
+      329.999,
+      -325.0
+     ],
+     [
+      -299.268,
+      354.999,
+      -325.0
+     ],
+     [
+      -274.268,
+      354.972,
+      -325.0
+     ]
+    ]
+   },
+   {
+    "id": 5,
+    "centre_sheet_mm": [
+     372.5,
+     51.0
+    ],
+    "centre_world_mm": [
+     -351.782,
+     342.556,
+     -325.0
+    ],
+    "corners_world_mm_TL_TR_BR_BL": [
+     [
+      -339.295,
+      330.043,
+      -325.0
+     ],
+     [
+      -364.295,
+      330.07,
+      -325.0
+     ],
+     [
+      -364.268,
+      355.07,
+      -325.0
+     ],
+     [
+      -339.268,
+      355.043,
+      -325.0
+     ]
+    ]
+   },
+   {
+    "id": 6,
+    "centre_sheet_mm": [
+     47.5,
+     116.0
+    ],
+    "centre_world_mm": [
+     -26.711,
+     407.204,
+     -325.0
+    ],
+    "corners_world_mm_TL_TR_BR_BL": [
+     [
+      -14.225,
+      394.691,
+      -325.0
+     ],
+     [
+      -39.225,
+      394.718,
+      -325.0
+     ],
+     [
+      -39.198,
+      419.718,
+      -325.0
+     ],
+     [
+      -14.198,
+      419.691,
+      -325.0
+     ]
+    ]
+   },
+   {
+    "id": 7,
+    "centre_sheet_mm": [
+     112.5,
+     116.0
+    ],
+    "centre_world_mm": [
+     -91.711,
+     407.275,
+     -325.0
+    ],
+    "corners_world_mm_TL_TR_BR_BL": [
+     [
+      -79.225,
+      394.761,
+      -325.0
+     ],
+     [
+      -104.225,
+      394.788,
+      -325.0
+     ],
+     [
+      -104.198,
+      419.788,
+      -325.0
+     ],
+     [
+      -79.198,
+      419.761,
+      -325.0
+     ]
+    ]
+   },
+   {
+    "id": 8,
+    "centre_sheet_mm": [
+     177.5,
+     116.0
+    ],
+    "centre_world_mm": [
+     -156.711,
+     407.345,
+     -325.0
+    ],
+    "corners_world_mm_TL_TR_BR_BL": [
+     [
+      -144.225,
+      394.831,
+      -325.0
+     ],
+     [
+      -169.225,
+      394.859,
+      -325.0
+     ],
+     [
+      -169.198,
+      419.859,
+      -325.0
+     ],
+     [
+      -144.198,
+      419.831,
+      -325.0
+     ]
+    ]
+   },
+   {
+    "id": 9,
+    "centre_sheet_mm": [
+     242.5,
+     116.0
+    ],
+    "centre_world_mm": [
+     -221.711,
+     407.415,
+     -325.0
+    ],
+    "corners_world_mm_TL_TR_BR_BL": [
+     [
+      -209.225,
+      394.902,
+      -325.0
+     ],
+     [
+      -234.225,
+      394.929,
+      -325.0
+     ],
+     [
+      -234.198,
+      419.929,
+      -325.0
+     ],
+     [
+      -209.198,
+      419.902,
+      -325.0
+     ]
+    ]
+   },
+   {
+    "id": 10,
+    "centre_sheet_mm": [
+     307.5,
+     116.0
+    ],
+    "centre_world_mm": [
+     -286.711,
+     407.486,
+     -325.0
+    ],
+    "corners_world_mm_TL_TR_BR_BL": [
+     [
+      -274.225,
+      394.972,
+      -325.0
+     ],
+     [
+      -299.225,
+      394.999,
+      -325.0
+     ],
+     [
+      -299.198,
+      419.999,
+      -325.0
+     ],
+     [
+      -274.198,
+      419.972,
+      -325.0
+     ]
+    ]
+   },
+   {
+    "id": 11,
+    "centre_sheet_mm": [
+     372.5,
+     116.0
+    ],
+    "centre_world_mm": [
+     -351.711,
+     407.556,
+     -325.0
+    ],
+    "corners_world_mm_TL_TR_BR_BL": [
+     [
+      -339.225,
+      395.042,
+      -325.0
+     ],
+     [
+      -364.225,
+      395.07,
+      -325.0
+     ],
+     [
+      -364.198,
+      420.07,
+      -325.0
+     ],
+     [
+      -339.198,
+      420.042,
+      -325.0
+     ]
+    ]
+   },
+   {
+    "id": 12,
+    "centre_sheet_mm": [
+     47.5,
+     181.0
+    ],
+    "centre_world_mm": [
+     -26.641,
+     472.204,
+     -325.0
+    ],
+    "corners_world_mm_TL_TR_BR_BL": [
+     [
+      -14.155,
+      459.691,
+      -325.0
+     ],
+     [
+      -39.155,
+      459.718,
+      -325.0
+     ],
+     [
+      -39.128,
+      484.718,
+      -325.0
+     ],
+     [
+      -14.128,
+      484.691,
+      -325.0
+     ]
+    ]
+   },
+   {
+    "id": 13,
+    "centre_sheet_mm": [
+     112.5,
+     181.0
+    ],
+    "centre_world_mm": [
+     -91.641,
+     472.275,
+     -325.0
+    ],
+    "corners_world_mm_TL_TR_BR_BL": [
+     [
+      -79.155,
+      459.761,
+      -325.0
+     ],
+     [
+      -104.155,
+      459.788,
+      -325.0
+     ],
+     [
+      -104.128,
+      484.788,
+      -325.0
+     ],
+     [
+      -79.128,
+      484.761,
+      -325.0
+     ]
+    ]
+   },
+   {
+    "id": 14,
+    "centre_sheet_mm": [
+     177.5,
+     181.0
+    ],
+    "centre_world_mm": [
+     -156.641,
+     472.345,
+     -325.0
+    ],
+    "corners_world_mm_TL_TR_BR_BL": [
+     [
+      -144.155,
+      459.831,
+      -325.0
+     ],
+     [
+      -169.155,
+      459.859,
+      -325.0
+     ],
+     [
+      -169.128,
+      484.858,
+      -325.0
+     ],
+     [
+      -144.128,
+      484.831,
+      -325.0
+     ]
+    ]
+   },
+   {
+    "id": 15,
+    "centre_sheet_mm": [
+     242.5,
+     181.0
+    ],
+    "centre_world_mm": [
+     -221.641,
+     472.415,
+     -325.0
+    ],
+    "corners_world_mm_TL_TR_BR_BL": [
+     [
+      -209.155,
+      459.902,
+      -325.0
+     ],
+     [
+      -234.155,
+      459.929,
+      -325.0
+     ],
+     [
+      -234.127,
+      484.929,
+      -325.0
+     ],
+     [
+      -209.127,
+      484.902,
+      -325.0
+     ]
+    ]
+   },
+   {
+    "id": 16,
+    "centre_sheet_mm": [
+     307.5,
+     181.0
+    ],
+    "centre_world_mm": [
+     -286.641,
+     472.486,
+     -325.0
+    ],
+    "corners_world_mm_TL_TR_BR_BL": [
+     [
+      -274.154,
+      459.972,
+      -325.0
+     ],
+     [
+      -299.154,
+      459.999,
+      -325.0
+     ],
+     [
+      -299.127,
+      484.999,
+      -325.0
+     ],
+     [
+      -274.127,
+      484.972,
+      -325.0
+     ]
+    ]
+   },
+   {
+    "id": 17,
+    "centre_sheet_mm": [
+     372.5,
+     181.0
+    ],
+    "centre_world_mm": [
+     -351.641,
+     472.556,
+     -325.0
+    ],
+    "corners_world_mm_TL_TR_BR_BL": [
+     [
+      -339.154,
+      460.042,
+      -325.0
+     ],
+     [
+      -364.154,
+      460.07,
+      -325.0
+     ],
+     [
+      -364.127,
+      485.069,
+      -325.0
+     ],
+     [
+      -339.127,
+      485.042,
+      -325.0
+     ]
+    ]
+   },
+   {
+    "id": 18,
+    "centre_sheet_mm": [
+     47.5,
+     246.0
+    ],
+    "centre_world_mm": [
+     -26.571,
+     537.204,
+     -325.0
+    ],
+    "corners_world_mm_TL_TR_BR_BL": [
+     [
+      -14.084,
+      524.691,
+      -325.0
+     ],
+     [
+      -39.084,
+      524.718,
+      -325.0
+     ],
+     [
+      -39.057,
+      549.718,
+      -325.0
+     ],
+     [
+      -14.057,
+      549.691,
+      -325.0
+     ]
+    ]
+   },
+   {
+    "id": 19,
+    "centre_sheet_mm": [
+     112.5,
+     246.0
+    ],
+    "centre_world_mm": [
+     -91.571,
+     537.275,
+     -325.0
+    ],
+    "corners_world_mm_TL_TR_BR_BL": [
+     [
+      -79.084,
+      524.761,
+      -325.0
+     ],
+     [
+      -104.084,
+      524.788,
+      -325.0
+     ],
+     [
+      -104.057,
+      549.788,
+      -325.0
+     ],
+     [
+      -79.057,
+      549.761,
+      -325.0
+     ]
+    ]
+   },
+   {
+    "id": 20,
+    "centre_sheet_mm": [
+     177.5,
+     246.0
+    ],
+    "centre_world_mm": [
+     -156.571,
+     537.345,
+     -325.0
+    ],
+    "corners_world_mm_TL_TR_BR_BL": [
+     [
+      -144.084,
+      524.831,
+      -325.0
+     ],
+     [
+      -169.084,
+      524.858,
+      -325.0
+     ],
+     [
+      -169.057,
+      549.858,
+      -325.0
+     ],
+     [
+      -144.057,
+      549.831,
+      -325.0
+     ]
+    ]
+   },
+   {
+    "id": 21,
+    "centre_sheet_mm": [
+     242.5,
+     246.0
+    ],
+    "centre_world_mm": [
+     -221.571,
+     537.415,
+     -325.0
+    ],
+    "corners_world_mm_TL_TR_BR_BL": [
+     [
+      -209.084,
+      524.902,
+      -325.0
+     ],
+     [
+      -234.084,
+      524.929,
+      -325.0
+     ],
+     [
+      -234.057,
+      549.929,
+      -325.0
+     ],
+     [
+      -209.057,
+      549.902,
+      -325.0
+     ]
+    ]
+   },
+   {
+    "id": 22,
+    "centre_sheet_mm": [
+     307.5,
+     246.0
+    ],
+    "centre_world_mm": [
+     -286.571,
+     537.486,
+     -325.0
+    ],
+    "corners_world_mm_TL_TR_BR_BL": [
+     [
+      -274.084,
+      524.972,
+      -325.0
+     ],
+     [
+      -299.084,
+      524.999,
+      -325.0
+     ],
+     [
+      -299.057,
+      549.999,
+      -325.0
+     ],
+     [
+      -274.057,
+      549.972,
+      -325.0
+     ]
+    ]
+   },
+   {
+    "id": 23,
+    "centre_sheet_mm": [
+     372.5,
+     246.0
+    ],
+    "centre_world_mm": [
+     -351.571,
+     537.556,
+     -325.0
+    ],
+    "corners_world_mm_TL_TR_BR_BL": [
+     [
+      -339.084,
+      525.042,
+      -325.0
+     ],
+     [
+      -364.084,
+      525.069,
+      -325.0
+     ],
+     [
+      -364.057,
+      550.069,
+      -325.0
+     ],
+     [
+      -339.057,
+      550.042,
+      -325.0
+     ]
+    ]
+   }
+  ],
+  "touched_points": {
+   "tag": "MEASURED",
+   "source": "realcam/sheet2robot.json touched (flange Z converted to cup tip)",
+   "ids": [
+    0,
+    4,
+    22,
+    17,
+    0,
+    5,
+    23
+   ],
+   "cup_tip_world_mm": [
+    [
+     -27.36,
+     343.76,
+     -325.313
+    ],
+    [
+     -286.66,
+     342.61,
+     -324.743
+    ],
+    [
+     -286.66,
+     535.28,
+     -324.833
+    ],
+    [
+     -351.85,
+     472.59,
+     -323.973
+    ],
+    [
+     -27.253,
+     341.236,
+     -324.886
+    ],
+    [
+     -351.061,
+     343.924,
+     -324.214
+    ],
+    [
+     -351.061,
+     537.652,
+     -324.214
+    ]
+   ],
+   "residuals_mm": [
+    1.659,
+    0.173,
+    2.208,
+    0.212,
+    1.078,
+    1.545,
+    0.518
+   ]
+  }
+ },
+ "pr21": {
+  "xyzwpr_flange": {
+   "value": [
+    -189.485,
+    473.568,
+    -74.717,
+    -180.0,
+    0.0,
+    39.125
+   ],
+   "tag": "MEASURED",
+   "source": "runs/POSREG.VA (read off the controller 5 Dec), tool 1 = flange, frame 0, config N U T, 0, 0, 0"
+  },
+  "cup_tip_world_mm": {
+   "value": [
+    -189.485,
+    473.568,
+    -325.0
+   ],
+   "tag": "INFERRED",
+   "source": "flange Z - 250.283"
+  },
+  "position_on_sheet_mm": {
+   "value": [
+    210.35,
+    182.19
+   ],
+   "tag": "INFERRED",
+   "source": "inverse sheet2robot. NOTE: the A3 centre is (210, 148.5); PR[21] is 33.7 mm further down the sheet, on the row-2 marker line between ids 14 and 15"
+  },
+  "orientation_note": "W -180, P 0, R 39.125: cup straight down, flange yawed 39.125 deg; TOUCH2 keeps this orientation and adds R[15] to R",
+  "pr20_last": {
+   "value": [
+    694.608,
+    203.607,
+    434.206,
+    -179.588,
+    5.667,
+    4.329
+   ],
+   "tag": "MEASURED",
+   "source": "POSREG.VA PR[20] = last TOUCH target at file time (not a cell constant)"
+  }
+ },
+ "tool": {
+  "tool1_is_flange": {
+   "value": true,
+   "tag": "MEASURED",
+   "source": "PR[21] and curpos read Z -74.717 with the cup tip on the sheet; config/hackathon_cell.json real_z_offset_status (5 Dec 01:55)"
+  },
+  "flange_to_cup_tip_mm": {
+   "value": [
+    0.0,
+    0.0,
+    250.283
+   ],
+   "tag": "INFERRED",
+   "source": "PR[21].Z (-74.717, MEASURED) minus the sheet surface Z (-325, INFERRED = plate -330 + 5 mm board). The brief said 245 mm; the true length is not measured directly. x/y offset assumed 0 (NOT measured: see tool markers / servo bias).",
+   "check": "mean of the 7 sheet2robot touches is flange Z -74.314 -> cup length 250.686 mm if the sheet is at -325 (0.4 mm from PR[21]'s value; cup squash differs per touch)"
+  },
+  "cup": {
+   "lip_diameter_mm": {
+    "value": 42.0,
+    "tag": "MEASURED",
+    "source": "stated by the owner; config cup42"
+   },
+   "type": {
+    "value": "bellows/flat cup on a stem, Schmalz SEAC ejector",
+    "tag": "MEASURED",
+    "source": "owner"
+   },
+   "plunger_compliance_mm": {
+    "value": 35.0,
+    "tag": "GUESS",
+    "source": "docs/ANTIOCH_LRMATE.md suction model (plunger 35 mm)"
+   }
+  },
+  "tool_markers": {
+   "tag": "INFERRED",
+   "source": "servo_corrections.jsonl markers paired with the readback pose the frame really showed (latency-corrected); single-marker PnP, +-5 mm. Cross-check: static images find_105346 in validation/validation_report.json",
+   "markers": {
+    "48": {
+     "position_flange_mm": {
+      "value": [
+       -41.9,
+       -22.5,
+       50.8
+      ],
+      "tag": "INFERRED",
+      "std_mm": [
+       2.4,
+       1.3,
+       2.2
+      ],
+      "n": 8
+     },
+     "size_mm": 22.5,
+     "normal": "faces away from the flange (down), roughly"
+    },
+    "49": {
+     "position_flange_mm": {
+      "value": [
+       24.6,
+       22.5,
+       58.3
+      ],
+      "tag": "INFERRED",
+      "std_mm": [
+       1.8,
+       1.2,
+       1.0
+      ],
+      "n": 9
+     },
+     "size_mm": 22.5,
+     "normal": "faces away from the flange (down), roughly"
+    }
+   },
+   "midpoint_flange_xy_mm": [
+    -8.7,
+    0.0
+   ],
+   "note": "cup axis assumed on the flange Z axis; the midpoint of 48/49 is NOT on it (see servo bias). Put the measured axis offset into realcam/tool.json axis_offset or fix the bar."
+  },
+  "tool_marker_size_mm": {
+   "value": 22.5,
+   "tag": "MEASURED",
+   "source": "realcam_ref/SHEET.md (22.5 mm pattern on 30 mm plates)"
+  }
+ },
+ "cameras": {
+  "A": {
+   "device": {
+    "index": 1,
+    "res": [
+     1920,
+     1080
+    ],
+    "mjpg": true,
+    "rotate_deg": 0,
+    "model": "Logitech C920-class webcam",
+    "focus": 0.0,
+    "tag": "MEASURED",
+    "source": "realcam/cams.json"
+   },
+   "extrinsics": {
+    "tag": "MEASURED",
+    "source": "realcam/poses.json (solvePnP IPPE + LM on 24 sheet markers, 20261205_104804) composed with realcam/sheet2robot.json and PR[21] Z",
+    "caveat": "solved with ESTIMATED intrinsics: a wrong fx moves the camera along its axis (height); projection onto the sheet plane stays right, points far above the sheet are less certain",
+    "position_world_mm": [
+     44.705,
+     726.379,
+     457.999
+    ],
+    "R_world_from_cam_opencv": [
+     [
+      -0.954363,
+      0.271159,
+      -0.125154
+     ],
+     [
+      0.297716,
+      0.830742,
+      -0.470355
+     ],
+     [
+      -0.02357,
+      -0.48615,
+      -0.873558
+     ]
+    ],
+    "quat_wxyz_world_from_cam_opencv": [
+     0.026554,
+     -0.148705,
+     -0.956382,
+     0.250032
+    ],
+    "R_cam_from_world": [
+     [
+      -0.954363,
+      0.297716,
+      -0.02357
+     ],
+     [
+      0.271159,
+      0.830742,
+      -0.48615
+     ],
+     [
+      -0.125154,
+      -0.470355,
+      -0.873558
+     ]
+    ],
+    "t_cam_from_world_mm": [
+     -162.795,
+     -392.9,
+     747.339
+    ],
+    "T_world_from_cam_opencv_mm": [
+     [
+      -0.954363,
+      0.271159,
+      -0.125154,
+      44.705215
+     ],
+     [
+      0.297716,
+      0.830742,
+      -0.470355,
+      726.379376
+     ],
+     [
+      -0.02357,
+      -0.48615,
+      -0.873558,
+      457.998545
+     ],
+     [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+     ]
+    ],
+    "usd_camera": {
+     "convention": "USD/Isaac camera: looks down its -Z, +Y is image up, +X image right",
+     "position_world_m": [
+      0.044705,
+      0.726379,
+      0.457999
+     ],
+     "quat_wxyz_world_from_cam_usd": [
+      0.148705,
+      0.026554,
+      0.250032,
+      0.956382
+     ],
+     "rotateXYZ_deg": [
+      29.0967,
+      1.3506,
+      162.6745
+     ],
+     "T_world_from_cam_usd_m": [
+      [
+       -0.954363,
+       -0.271159,
+       0.125154,
+       0.044705
+      ],
+      [
+       0.297716,
+       -0.830742,
+       0.470355,
+       0.726379
+      ],
+      [
+       -0.02357,
+       0.48615,
+       0.873558,
+       0.457999
+      ],
+      [
+       0.0,
+       0.0,
+       0.0,
+       1.0
+      ]
+     ]
+    },
+    "look_at_on_sheet_world_mm": [
+     -67.47,
+     304.79,
+     -325.0
+    ],
+    "up_vector_world": [
+     -0.271159,
+     -0.830742,
+     0.48615
+    ],
+    "height_above_sheet_mm": 783.0,
+    "look_down_deg": 60.9,
+    "dist_to_sheet_centre_mm": 865.9,
+    "locate_rms_px": 1.122,
+    "locate_rms_mm_est": 0.694,
+    "n_markers": 24
+   },
+   "intrinsics": {
+    "tag": "ESTIMATE",
+    "source": "realcam/geometry.py c920_estimate (fx = fy = 1400 px at 1920 wide, centred, no distortion). NOT calibrated: run a checkerboard calibration.",
+    "width": 1920,
+    "height": 1080,
+    "fx": 1400.0,
+    "fy": 1400.0,
+    "cx": 960.0,
+    "cy": 540.0,
+    "K": [
+     [
+      1400.0,
+      0.0,
+      960.0
+     ],
+     [
+      0.0,
+      1400.0,
+      540.0
+     ],
+     [
+      0.0,
+      0.0,
+      1.0
+     ]
+    ],
+    "dist_k1k2p1p2k3": [
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "hfov_deg": 68.878,
+    "vfov_deg": 42.185,
+    "dfov_deg": 76.388,
+    "datasheet_dfov_deg": 78.0,
+    "usd": {
+     "focalLength_mm": 15.2797,
+     "horizontalAperture_mm": 20.955,
+     "verticalAperture_mm": 11.7872,
+     "horizontalApertureOffset_mm": 0.0,
+     "verticalApertureOffset_mm": 0.0,
+     "clippingRange_m": [
+      0.01,
+      10.0
+     ],
+     "note": "focalLength = fx * horizontalAperture / width; render at 1920x1080 (or any 16:9 size)"
+    },
+    "mujoco": {
+     "fovy_deg": 42.185
+    },
+    "pybullet": {
+     "fov_deg (vertical)": 42.185,
+     "aspect": 1.777778
+    },
+    "randomise": {
+     "fx_fy_px": [
+      1330,
+      1470
+     ],
+     "cx_px": [
+      940,
+      980
+     ],
+     "cy_px": [
+      520,
+      560
+     ],
+     "k1": [
+      -0.1,
+      0.1
+     ],
+     "note": "see noise_model.json"
+    }
+   }
+  },
+  "B": {
+   "device": {
+    "index": 2,
+    "res": [
+     1920,
+     1080
+    ],
+    "mjpg": true,
+    "rotate_deg": 0,
+    "model": "Logitech C920-class webcam",
+    "focus": 0.0,
+    "tag": "MEASURED",
+    "source": "realcam/cams.json"
+   },
+   "extrinsics": {
+    "tag": "MEASURED",
+    "source": "realcam/poses.json (solvePnP IPPE + LM on 24 sheet markers, 20261205_104804) composed with realcam/sheet2robot.json and PR[21] Z",
+    "caveat": "solved with ESTIMATED intrinsics: a wrong fx moves the camera along its axis (height); projection onto the sheet plane stays right, points far above the sheet are less certain",
+    "position_world_mm": [
+     -421.024,
+     720.148,
+     472.595
+    ],
+    "R_world_from_cam_opencv": [
+     [
+      -0.880468,
+      -0.415244,
+      0.228799
+     ],
+     [
+      -0.474105,
+      0.7699,
+      -0.427175
+     ],
+     [
+      0.001229,
+      -0.484589,
+      -0.874741
+     ]
+    ],
+    "quat_wxyz_world_from_cam_opencv": [
+     0.060604,
+     -0.23684,
+     0.938764,
+     -0.24281
+    ],
+    "R_cam_from_world": [
+     [
+      -0.880468,
+      -0.474105,
+      0.001229
+     ],
+     [
+      -0.415244,
+      0.7699,
+      -0.484589
+     ],
+     [
+      0.228799,
+      -0.427175,
+      -0.874741
+     ]
+    ],
+    "t_cam_from_world_mm": [
+     -29.854,
+     -500.255,
+     817.358
+    ],
+    "T_world_from_cam_opencv_mm": [
+     [
+      -0.880468,
+      -0.415244,
+      0.228799,
+      -421.023699
+     ],
+     [
+      -0.474105,
+      0.7699,
+      -0.427175,
+      720.147529
+     ],
+     [
+      0.001229,
+      -0.484589,
+      -0.874741,
+      472.595117
+     ],
+     [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+     ]
+    ],
+    "usd_camera": {
+     "convention": "USD/Isaac camera: looks down its -Z, +Y is image up, +X image right",
+     "position_world_m": [
+      -0.421024,
+      0.720148,
+      0.472595
+     ],
+     "quat_wxyz_world_from_cam_usd": [
+      0.23684,
+      0.060604,
+      -0.24281,
+      -0.938764
+     ],
+     "rotateXYZ_deg": [
+      28.9856,
+      -0.0704,
+      -151.6989
+     ],
+     "T_world_from_cam_usd_m": [
+      [
+       -0.880468,
+       0.415244,
+       -0.228799,
+       -0.421024
+      ],
+      [
+       -0.474105,
+       -0.7699,
+       0.427175,
+       0.720148
+      ],
+      [
+       0.001229,
+       0.484589,
+       0.874741,
+       0.472595
+      ],
+      [
+       0.0,
+       0.0,
+       0.0,
+       1.0
+      ]
+     ]
+    },
+    "look_at_on_sheet_world_mm": [
+     -212.4,
+     330.65,
+     -325.0
+    ],
+    "up_vector_world": [
+     0.415244,
+     -0.7699,
+     0.484589
+    ],
+    "height_above_sheet_mm": 797.6,
+    "look_down_deg": 61.0,
+    "dist_to_sheet_centre_mm": 876.6,
+    "locate_rms_px": 1.032,
+    "locate_rms_mm_est": 0.646,
+    "n_markers": 24
+   },
+   "intrinsics": {
+    "tag": "ESTIMATE",
+    "source": "realcam/geometry.py c920_estimate (fx = fy = 1400 px at 1920 wide, centred, no distortion). NOT calibrated: run a checkerboard calibration.",
+    "width": 1920,
+    "height": 1080,
+    "fx": 1400.0,
+    "fy": 1400.0,
+    "cx": 960.0,
+    "cy": 540.0,
+    "K": [
+     [
+      1400.0,
+      0.0,
+      960.0
+     ],
+     [
+      0.0,
+      1400.0,
+      540.0
+     ],
+     [
+      0.0,
+      0.0,
+      1.0
+     ]
+    ],
+    "dist_k1k2p1p2k3": [
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "hfov_deg": 68.878,
+    "vfov_deg": 42.185,
+    "dfov_deg": 76.388,
+    "datasheet_dfov_deg": 78.0,
+    "usd": {
+     "focalLength_mm": 15.2797,
+     "horizontalAperture_mm": 20.955,
+     "verticalAperture_mm": 11.7872,
+     "horizontalApertureOffset_mm": 0.0,
+     "verticalApertureOffset_mm": 0.0,
+     "clippingRange_m": [
+      0.01,
+      10.0
+     ],
+     "note": "focalLength = fx * horizontalAperture / width; render at 1920x1080 (or any 16:9 size)"
+    },
+    "mujoco": {
+     "fovy_deg": 42.185
+    },
+    "pybullet": {
+     "fov_deg (vertical)": 42.185,
+     "aspect": 1.777778
+    },
+    "randomise": {
+     "fx_fy_px": [
+      1330,
+      1470
+     ],
+     "cx_px": [
+      940,
+      980
+     ],
+     "cy_px": [
+      520,
+      560
+     ],
+     "k1": [
+      -0.1,
+      0.1
+     ],
+     "note": "see noise_model.json"
+    }
+   }
+  },
+  "wrist": {
+   "device": {
+    "index": 0,
+    "res": [
+     1920,
+     1080
+    ],
+    "mjpg": true,
+    "rotate_deg": 180,
+    "tag": "MEASURED",
+    "source": "realcam/cams.json"
+   },
+   "extrinsics": {
+    "tag": "GUESS",
+    "source": "no wrist calibration exists. Logged wrist_sample pixels (u ~ 957..992, v ~ 514..548 at a 95 mm hover with the cup roughly over the cube) say the optical axis passes close to the point under the cup. Mount offset invented.",
+    "frame": "flange (tool0: Z out of the flange face, X/Y as the FANUC faceplate)",
+    "position_flange_mm": [
+     0.0,
+     60.0,
+     60.0
+    ],
+    "R_flange_from_cam_opencv": [
+     [
+      1.0,
+      -0.0,
+      0.0
+     ],
+     [
+      0.0,
+      0.966315,
+      -0.25736
+     ],
+     [
+      0.0,
+      0.25736,
+      0.966315
+     ]
+    ],
+    "looks_at_flange_mm": [
+     0.0,
+     0.0,
+     285.283
+    ],
+    "image_rotated_180_in_software": true
+   },
+   "intrinsics": {
+    "tag": "ESTIMATE",
+    "width": 1920,
+    "height": 1080,
+    "fx": 1400.0,
+    "fy": 1400.0,
+    "cx": 960.0,
+    "cy": 540.0,
+    "dist_k1k2p1p2k3": [
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ]
+   }
+  }
+ },
+ "touch2": {
+  "program": {
+   "value": "TOUCH2 (40 lines, read back)",
+   "tag": "MEASURED",
+   "source": "runs/TOUCH2.LS (/MD/TOUCH2.LS, 4 Dec 23:12)"
+  },
+  "handshake": "laptop writes R[11] X, R[12] Y, R[13] height above PR[21].Z, R[14] cup (0 off, 1 suck, 2 release), R[15] yaw added to PR[21].R, then R[10]=1; robot answers R[10]=2 done or 9 refused",
+  "envelope_flange_frame": {
+   "value": {
+    "x_mm": [
+     -505,
+     105
+    ],
+    "y_mm": [
+     185,
+     695
+    ],
+    "r13_mm_above_pr21": [
+     0,
+     150
+    ],
+    "r15_deg": [
+     -90,
+     90
+    ],
+    "r14": [
+     0,
+     2
+    ]
+   },
+   "tag": "MEASURED",
+   "source": "TOUCH2.LS lines 4-13"
+  },
+  "envelope_cup_tip_world_mm": {
+   "x": [
+    -505,
+    105
+   ],
+   "y": [
+    185,
+    695
+   ],
+   "z": [
+    -325.0,
+    -175.0
+   ],
+   "tag": "INFERRED",
+   "source": "TOUCH2 box with PR[21].Z = sheet surface"
+  },
+  "orientation": "fixed W -180 P 0, R = 39.125 + R[15]",
+  "move": {
+   "value": {
+    "type": "L (linear)",
+    "speed_mm_s": 100,
+    "termination": "FINE"
+   },
+   "tag": "MEASURED",
+   "source": "TOUCH2.LS line 19"
+  },
+  "suction_io": {
+   "value": {
+    "suck": "RO[3]=ON, RO[2]=OFF, WAIT 0.30 s",
+    "release": "RO[3]=OFF, RO[2]=ON (blow-off), WAIT 0.30 s, RO[2]=OFF",
+    "off": "RO[3]=OFF, RO[2]=OFF"
+   },
+   "tag": "MEASURED",
+   "source": "TOUCH2.LS lines 20-34"
+  }
+ },
+ "motion": {
+  "t1_limit_mm_s": {
+   "value": 250.0,
+   "tag": "MEASURED",
+   "source": "FANUC T1 mode cap; realarm/settings.json"
+  },
+  "programmed_speed_mm_s": {
+   "value": 100,
+   "tag": "MEASURED",
+   "source": "TOUCH2 L ... 100mm/sec FINE"
+  },
+  "pendant_override_pct": {
+   "value": [
+    10,
+    25
+   ],
+   "tag": "MEASURED",
+   "source": "run sheets: 10 % first run, never above 25 %"
+  },
+  "planner_speed_pct": {
+   "value": {
+    "max": 40.0,
+    "contact": 10.0,
+    "default": 20.0
+   },
+   "tag": "MEASURED",
+   "source": "realarm/settings.json (plan-side only; the real speed is TOUCH's 100 mm/s x override)"
+  },
+  "pick": {
+   "value": {
+    "approach_mm": 40.0,
+    "retreat_mm": 60.0,
+    "dwell_s": 0.4,
+    "release_dwell_s": 0.3,
+    "status": "hover above the contact point by approach_mm before descending; rise by retreat_mm afterwards (both cut to the TOUCH height cap)"
+   },
+   "tag": "MEASURED",
+   "source": "realarm/settings.json pick"
+  },
+  "dwell_s": {
+   "value": {
+    "laptop_wait_after_suck": 0.1,
+    "laptop_wait_after_release": 0.1,
+    "touch2_wait_after_RO_change": 0.3
+   },
+   "tag": "MEASURED",
+   "source": "realarm logs 5 Dec ('wait' 0.1 s after cup_v2_merged) and TOUCH2.LS WAIT .30; settings.json still lists 0.4 / 0.3 s (older plans)"
+  },
+  "hover_height_mm_above_sheet": {
+   "value": 95.4,
+   "tag": "MEASURED",
+   "source": "realcam pick plans 5 Dec (R[13] 95.4 for 60 mm cubes)"
+  },
+  "contact_height_mm_above_sheet": {
+   "value": 45.4,
+   "tag": "MEASURED",
+   "source": "R[13] 45.4 (60 mm cube top at 60, so 14.6 mm press into the cup's compliance)"
+  },
+  "move_time_model": {
+   "value": {
+    "t_s = a + d_mm / v": true,
+    "a_s": 1.074,
+    "v_mm_s": 37.7,
+    "resid_std_s": 1.467
+   },
+   "tag": "MEASURED",
+   "source": "realarm logs 5 Dec: 'send' -> 'readback' time vs distance (includes laptop<->controller round trip, FINE settling, and the pendant override of that run, 10-25 % of 100 mm/s)"
+  },
+  "wrist_singularity_refuse_deg": {
+   "value": 8.0,
+   "tag": "MEASURED",
+   "source": "realarm/settings.json wrist"
+  }
+ },
+ "suction": {
+  "io": {
+   "value": {
+    "suction": "RO[3]",
+    "blow_off": "RO[2]"
+   },
+   "tag": "MEASURED",
+   "source": "TOUCH2.LS; settings.json status_5dec"
+  },
+  "ejector": {
+   "value": "Schmalz SEAC",
+   "tag": "MEASURED",
+   "source": "owner"
+  },
+  "vacuum_kpa": {
+   "value": 50.0,
+   "tag": "GUESS",
+   "source": "config/hackathon_cell.json suction"
+  },
+  "effective_diameter_ratio": {
+   "value": 0.8,
+   "tag": "GUESS",
+   "source": "config/hackathon_cell.json"
+  },
+  "lip_friction": {
+   "value": 0.5,
+   "tag": "GUESS",
+   "source": "config/hackathon_cell.json"
+  },
+  "hold_force_N_at_50kPa": {
+   "value": 44.3,
+   "tag": "GUESS",
+   "source": "vacuum x effective area"
+  },
+  "seal_build_time_s": {
+   "value": [
+    0.1,
+    0.4
+   ],
+   "tag": "GUESS",
+   "source": "SEAC-class ejector on a 42 mm cup; TOUCH2 waits 0.30 s anyway"
+  },
+  "release": "blow-off pulse 0.30 s (RO[2]) then off",
+  "behaviour_for_sim": "attach (fixed joint) when vacuum on AND lip within ~3 mm of a flat face AND tilt < ~15 deg; detach on release; the 2 real picks of 5 Dec (60 mm PLA cubes, 02:09 and 02:17 runs) held without drops"
+ },
+ "objects": {
+  "cubes_real_5dec": {
+   "value": {
+    "size_mm": 60.0,
+    "colours": [
+     "green",
+     "orange"
+    ],
+    "find_height_mm": 60.4
+   },
+   "tag": "MEASURED",
+   "source": "find_20261205_105346/find.json (set 'real')"
+  }
+ },
+ "inconsistencies": [
+  "The Dell snapshot's config/hackathon_cell.json is the OLD 4 Dec file (layout front_pr21, TOUCH box X 250..850, no real_z_offset_mm, pr21_mm 495/4). The 5 Dec runs logged PR21 Z -325 and the TOUCH2 box, so the Dell ran with the newer robot_lab file; the snapshot copy is stale. Used robot_lab/config/hackathon_cell.json.",
+  "PR[21] is described as 'cup tip on the sheet centre', but through sheet2robot it is at sheet (210.3, 182.2): the A3 centre is (210, 148.5), so PR[21] is 33.7 mm down the sheet (robot +Y).",
+  "Run sheets say 'the laptop assumes the cup tip is 245 mm from the flange ... UTOOL must be the cup tip', but tool 1 is the flange and the real link adds 250.283 mm (config). The 245 mm text is stale.",
+  "realarm/settings.json pick dwell 0.4 s / release 0.3 s, but today's runs waited 0.1 s on the laptop (plus TOUCH2's own WAIT 0.30 s after each RO change).",
+  "realarm 'send' log records after a servo shift print the PLANNED R[11]/R[12] (e.g. -68.0 / 426.0) while the target and readback are the shifted values: a logging slip, the robot did go to the shifted point.",
+  "/tmp URDF cup_tip is 140 mm from tool0 (old GUESS) and config/cell.json tool.cup_offset_z is 140; hackathon brief 245; measured-by-definition 250.283. The cell URDF here uses 250.283.",
+  "config/cell.json cam_a GUESS sits at X -450 and cam_b at X +100; the measured pole camera A is at X +44.7 and B at X -421 (both at Y ~720, ~0.79 m above the sheet). Old sims had A and B on the wrong sides: use these poses."
+ ],
+ "open_measurements": [
+  "Camera intrinsics (fx, fy, cx, cy, distortion) for A, B and wrist: checkerboard calibration (currently ESTIMATE fx 1400).",
+  "Flange -> cup tip length and x/y offset (4-point TCP on the pendant). 250.283 mm assumes the sheet is at -325.",
+  "Plate top Z and board thickness under the sheet (touch the bare plate with the cup: expect flange Z ~ -79.7).",
+  "Re-touch sheet2robot (max residual 2.2 mm > 2 mm warning; scale 0.996 suggests a 0.4 % print or touch error).",
+  "Tool markers 48/49 position on the bar relative to the cup axis (calipers): the servo's 6-10 mm bias lives here.",
+  "Camera frame latency (buffered MJPG frames): one-move-stale images were used by the servo on 5 Dec.",
+  "Wrist camera mount pose (only a GUESS here).",
+  "Plate extent and cart/pole geometry (only from one photo).",
+  "Vacuum level and seal time with the SEAC (a gauge on the cup line).",
+  "PR[21] sits 33.7 mm off the A3 centre in sheet +y: confirm which point was intended."
+ ],
+ "validation": {
+  "A": {
+   "reproj_rms_px": 1.123,
+   "reproj_max_px": 2.246,
+   "robot_touch_rms_px": 2.52
+  },
+  "B": {
+   "reproj_rms_px": 1.026,
+   "reproj_max_px": 2.337,
+   "robot_touch_rms_px": 2.14
+  },
+  "usd_vs_opencv_max_px": {
+   "A": 0.0017,
+   "B": 0.0014
+  },
+  "source": "validate_cameras.py on locate_20261205_104804 real images (see validation/)"
+ }
+}

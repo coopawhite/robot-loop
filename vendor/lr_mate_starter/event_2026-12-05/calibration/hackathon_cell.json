@@ -1,0 +1,493 @@
+{
+  "_notes": "Hackathon scene for the FANUC simulator (5 Dec 2026). Overrides on top of config/cell.json, applied by lab/hackathon.py: load_cfg(). mm, FANUC WORLD frame. config/cell.json itself is not changed. Cube sizes, colours and masses are the organisers' (Antioch asset hackathon/so101-cube-set 1.0.0, read 4 Dec); everything marked GUESS or ESTIMATE is ours. cube_set picks the set used by default; 'scaled' (lab/hackathon.py load_cfg(cube_set='scaled')) means the set named in scaled_set.",
+  "work_area": {
+    "centre": [
+      -200.0,
+      440.0
+    ],
+    "size": [
+      600.0,
+      500.0
+    ],
+    "status": "LEGACY_PHOTO layout (x -500..100, y 190..690); the default front_pr21 layout turns this area -90 degrees and centres it on PR[21] XY + front_layout.centre_offset_from_pr21_mm. CHOSEN: 600 x 500 mm like the organisers' tabletop; x -500..100, y 190..690. Every point is reachable straight down with a 140 mm or a 245 mm tool (IK scan, lab/hackathon.py reach_report). It overhangs the plate's -X edge by 50 mm, so it needs a board (see docs/HACKATHON_HARDWARE.md)."
+  },
+  "plate_extension": {
+    "x_min": -510.0,
+    "status": "the board under the work area, modelled as the plate reaching 10 mm past the area; a thin board (3 mm hardboard) keeps the surface within the plunger's compliance of plate.top_z"
+  },
+  "limits": {
+    "x": [
+      -505.0,
+      105.0
+    ],
+    "y": [
+      185.0,
+      695.0
+    ],
+    "z": [
+      -330.0,
+      150.0
+    ],
+    "status": "legacy_photo command box = work area + 5 mm (the front_pr21 layout computes its own); NOT the box compiled into TLSRV (x -430..60, y 250..680)"
+  },
+  "spawn": {
+    "margin_mm": 40.0,
+    "min_gap_mm": 30.0,
+    "keep_clear_of_zones_mm": 15.0,
+    "status": "cubes and pad are placed at random inside the work area, clear of each other and of the sort zones; sort zones are kept clear only in the sort task"
+  },
+  "tool": {
+    "cup_lip_diameter": 42.0,
+    "cup_offset_z": 245.0,
+    "status": "cup_offset_z 245 mm is from the lead's brief of 4 Dec (cup on a 245 mm tool); config/cell.json still says 140 (GUESS). Measure it with the 4-point TCP method and set both. cup_lip_diameter is overridden per run (--cup)."
+  },
+  "suction": {
+    "vacuum_kpa": 50.0,
+    "effective_diameter_ratio": 0.8,
+    "peel_lever_ratio": 0.25,
+    "lip_friction": 0.5,
+    "safety_factor": 2.0,
+    "design_accel_m_s2": 5.0,
+    "edge_chamfer_mm": 0.5,
+    "status": "ALL ESTIMATES. vacuum: working level of a small single-stage ejector on a printed face (they reach 60-85 kPa on glass; we assume 50); effective diameter of a small flat/bellows cup under vacuum = 0.8 x lip; peel capacity = hold force x 0.25 x effective diameter; lip friction 0.5; safety factor 2 (suction-cup makers ask for at least 1.5 on horizontal faces); 5 m/s^2 is a brisk AUTO move (the kit's controller model uses 2 m/s^2)."
+  },
+  "cameras": {
+    "top": {
+      "pos": [
+        -200.0,
+        300.0,
+        700.0
+      ],
+      "look_at": [
+        -200.0,
+        440.0,
+        -330.0
+      ],
+      "fovy": 42.0,
+      "status": "virtual overview camera re-aimed at the work area centre (sim only)"
+    }
+  },
+  "sheet": {
+    "centre": [
+      -200.0,
+      440.0
+    ],
+    "size": [
+      600.0,
+      500.0
+    ],
+    "status": "the work area board, drawn white"
+  },
+  "cube_sets": {
+    "original": {
+      "scale": 1.0,
+      "cubes": {
+        "red": {
+          "size": 25.0,
+          "mass": 0.0094
+        },
+        "green": {
+          "size": 40.0,
+          "mass": 0.0384
+        },
+        "blue": {
+          "size": 55.0,
+          "mass": 0.0998
+        }
+      },
+      "pad": {
+        "size": [
+          70.0,
+          70.0,
+          4.0
+        ],
+        "colour": "white",
+        "mass": 0.2,
+        "success_xy_mm": 35.0,
+        "success_gap_mm": 5.0,
+        "status": "organisers' payload example: 70 x 70 x 4 mm box, mass 0.2 kg, not movable. Success rule (cube centre over the pad, resting on it) is OUR GUESS: the organisers report final_xy_error_m and final_height_gap_m but their threshold is unknown."
+      },
+      "zones": {
+        "red_zone": {
+          "centre": [
+            -400.0,
+            615.0
+          ],
+          "half": [
+            50.0,
+            50.0
+          ]
+        },
+        "green_zone": {
+          "centre": [
+            -200.0,
+            615.0
+          ],
+          "half": [
+            50.0,
+            50.0
+          ]
+        },
+        "blue_zone": {
+          "centre": [
+            0.0,
+            615.0
+          ],
+          "half": [
+            50.0,
+            50.0
+          ]
+        }
+      },
+      "status": "the organisers' cubes (Antioch hackathon/so101-cube-set 1.0.0): 25/40/55 mm, 9.4/38.4/99.8 g (about 600 kg/m3). Needs a small cup (see docs/HACKATHON_CUBES.md). Sharp edges (owner's Fusion model, 4 Dec).",
+      "edge_round_mm": 0.0
+    },
+    "large": {
+      "scale": 1.64,
+      "cubes": {
+        "red": {
+          "size": 60.0,
+          "mass": 0.06
+        },
+        "green": {
+          "size": 75.0,
+          "mass": 0.1
+        },
+        "blue": {
+          "size": 90.0,
+          "mass": 0.16
+        }
+      },
+      "edge_round_mm": 2.0,
+      "flat_face_mm": {
+        "red": 56.0,
+        "green": 71.0,
+        "blue": 86.0
+      },
+      "pad": {
+        "size": [
+          115.0,
+          115.0,
+          4.0
+        ],
+        "colour": "white",
+        "mass": 0.2,
+        "success_xy_mm": 57.5,
+        "success_gap_mm": 5.0,
+        "status": "the organisers' 70 mm pad scaled with the blue cube (90/55 = 1.64 -> 115 mm). Success rule is OUR GUESS (cube centre over the pad, resting on it)."
+      },
+      "zones": {
+        "red_zone": {
+          "centre": [
+            -420.0,
+            615.0
+          ],
+          "half": [
+            70.0,
+            70.0
+          ]
+        },
+        "green_zone": {
+          "centre": [
+            -200.0,
+            615.0
+          ],
+          "half": [
+            70.0,
+            70.0
+          ]
+        },
+        "blue_zone": {
+          "centre": [
+            20.0,
+            615.0
+          ],
+          "half": [
+            70.0,
+            70.0
+          ]
+        }
+      },
+      "construction": "3D printed hollow PLA, all edges rounded 2 mm (owner's Fusion model, 'A cube 60' family). Target masses 60 / 100 / 160 g are OUR RECOMMENDATION (estimate: 3 walls, 5-6 top layers, about 10-15 % infill), not the organisers' density.",
+      "status": "LARGE set, owner's choice of 4 Dec: 60 red / 75 green / 90 blue mm, 2 mm rounds, flat tops 56 / 71 / 86 mm, for the existing 42 mm cup."
+    },
+    "x2": {
+      "scale": 2.0,
+      "cubes": {
+        "red": {
+          "size": 50.0,
+          "mass": 0.0474
+        },
+        "green": {
+          "size": 80.0,
+          "mass": 0.1271
+        },
+        "blue": {
+          "size": 110.0,
+          "mass": 0.2453
+        }
+      },
+      "pad": {
+        "size": [
+          140,
+          140,
+          4.0
+        ],
+        "colour": "white",
+        "mass": 0.2,
+        "success_xy_mm": 70.0,
+        "success_gap_mm": 5.0,
+        "status": "organisers' payload example: 70 x 70 x 4 mm box, mass 0.2 kg, not movable. Success rule (cube centre over the pad, resting on it) is OUR GUESS: the organisers report final_xy_error_m and final_height_gap_m but their threshold is unknown."
+      },
+      "zones": {
+        "red_zone": {
+          "centre": [
+            -415,
+            605
+          ],
+          "half": [
+            80,
+            80
+          ]
+        },
+        "green_zone": {
+          "centre": [
+            -200,
+            605
+          ],
+          "half": [
+            80,
+            80
+          ]
+        },
+        "blue_zone": {
+          "centre": [
+            15,
+            605
+          ],
+          "half": [
+            80,
+            80
+          ]
+        }
+      },
+      "construction": "hollow box of 3 mm cast acrylic, butt-jointed with solvent cement, 2 mm vent hole in the BOTTOM panel; masses are that shell (density 1.19 g/cm3), ESTIMATE +-5 %",
+      "status": "owner's option of 4 Dec: the organisers' sizes x2.0, same colours, sized for the existing 42 mm cup; masses NOT scaled by volume",
+      "edge_round_mm": 0.5
+    },
+    "x2.2": {
+      "scale": 2.2,
+      "cubes": {
+        "red": {
+          "size": 55.0,
+          "mass": 0.058
+        },
+        "green": {
+          "size": 88.0,
+          "mass": 0.1548
+        },
+        "blue": {
+          "size": 121.0,
+          "mass": 0.2983
+        }
+      },
+      "pad": {
+        "size": [
+          154,
+          154,
+          4.0
+        ],
+        "colour": "white",
+        "mass": 0.2,
+        "success_xy_mm": 77.0,
+        "success_gap_mm": 5.0,
+        "status": "organisers' payload example: 70 x 70 x 4 mm box, mass 0.2 kg, not movable. Success rule (cube centre over the pad, resting on it) is OUR GUESS: the organisers report final_xy_error_m and final_height_gap_m but their threshold is unknown."
+      },
+      "zones": {
+        "red_zone": {
+          "centre": [
+            -409,
+            599
+          ],
+          "half": [
+            86,
+            86
+          ]
+        },
+        "green_zone": {
+          "centre": [
+            -200,
+            599
+          ],
+          "half": [
+            86,
+            86
+          ]
+        },
+        "blue_zone": {
+          "centre": [
+            9,
+            599
+          ],
+          "half": [
+            86,
+            86
+          ]
+        }
+      },
+      "construction": "hollow box of 3 mm cast acrylic, butt-jointed with solvent cement, 2 mm vent hole in the BOTTOM panel; masses are that shell (density 1.19 g/cm3), ESTIMATE +-5 %",
+      "status": "owner's option of 4 Dec: the organisers' sizes x2.2, same colours, sized for the existing 42 mm cup; masses NOT scaled by volume",
+      "edge_round_mm": 0.5
+    },
+    "x2.4": {
+      "scale": 2.4,
+      "cubes": {
+        "red": {
+          "size": 60.0,
+          "mass": 0.0697
+        },
+        "green": {
+          "size": 96.0,
+          "mass": 0.1853
+        },
+        "blue": {
+          "size": 132.0,
+          "mass": 0.3565
+        }
+      },
+      "pad": {
+        "size": [
+          168,
+          168,
+          4.0
+        ],
+        "colour": "white",
+        "mass": 0.2,
+        "success_xy_mm": 84.0,
+        "success_gap_mm": 5.0,
+        "status": "organisers' payload example: 70 x 70 x 4 mm box, mass 0.2 kg, not movable. Success rule (cube centre over the pad, resting on it) is OUR GUESS: the organisers report final_xy_error_m and final_height_gap_m but their threshold is unknown."
+      },
+      "zones": {
+        "red_zone": {
+          "centre": [
+            -404,
+            594
+          ],
+          "half": [
+            91,
+            91
+          ]
+        },
+        "green_zone": {
+          "centre": [
+            -200,
+            594
+          ],
+          "half": [
+            91,
+            91
+          ]
+        },
+        "blue_zone": {
+          "centre": [
+            4,
+            594
+          ],
+          "half": [
+            91,
+            91
+          ]
+        }
+      },
+      "construction": "hollow box of 3 mm cast acrylic, butt-jointed with solvent cement, 2 mm vent hole in the BOTTOM panel; masses are that shell (density 1.19 g/cm3), ESTIMATE +-5 %",
+      "status": "owner's option of 4 Dec: the organisers' sizes x2.4, same colours, sized for the existing 42 mm cup; masses NOT scaled by volume",
+      "edge_round_mm": 0.5
+    }
+  },
+  "cube_set": "original",
+  "scaled_set": "large",
+  "_candidates_note": "x2 / x2.2 / x2.4 are the earlier candidate sets (organisers' sizes scaled, 3 mm acrylic shells), kept for the comparison in docs/HACKATHON_CUBES.md; the owner chose LARGE.",
+  "height_limit": {
+    "touch_program_mm": 150.0,
+    "status": "R[13] 0..150 mm above PR[21].Z, from TOUCH as read back off the robot on 2 Dec (controller_limits.touch). lab/hackathon.py applies it with --profile touch (or --height-limit 150)."
+  },
+  "controller_limits": {
+    "_notes": "What the real controller's programs refuse, copied here so the laptop can refuse first (lab/precheck.py). Changing these numbers does NOT change the pendant programs; see docs/HACKATHON_HARDWARE.md 'Raising the TOUCH height limit'.",
+    "tlsrv_box": {
+      "x": [
+        -430.0,
+        60.0
+      ],
+      "y": [
+        250.0,
+        680.0
+      ],
+      "z": [
+        -330.0,
+        150.0
+      ],
+      "status": "the constants X_MIN..Z_MAX in karel/src/tlsrv.kl (tests/test_hackathon.py checks they match)"
+    },
+    "touch": {
+      "box": {
+        "x": [
+          -505.0,
+          105.0
+        ],
+        "y": [
+          185.0,
+          695.0
+        ],
+        "z": [
+          -330.0,
+          150.0
+        ]
+      },
+      "r13_min_mm": 0.0,
+      "r13_max_mm": 150.0,
+      "pr21_z_above_plate_mm": 0.0,
+      "speed_mm_s": 100.0,
+      "has_vacuum": true,
+      "has_wrist_angle": true,
+      "listing_2dec": "IF R[11]<250 / >850 -> refuse; IF R[12]<(-450) / >450 -> refuse; IF R[13]<0 / >150 -> refuse; PR[20]=PR[21]; PR[20,1]=R[11]; PR[20,2]=R[12]; PR[20,3]=PR[21,3]+R[13]; L PR[20] 100mm/sec FINE; R[10]=2 (a refusal sets R[10]=9)",
+      "status": "READ BACK from the real robot on 2 Dec (/MD/TOUCH.LS): X = R[11] 250..850 mm, Y = R[12] -450..450 mm (user frame 0 = robot base frame, tool 1 active), Z = PR[21].Z + R[13] with R[13] 0..150 mm; orientation is PR[21]'s (fixed). z here is only the kit's command box; the real height window is R[13]. pr21_z_above_plate_mm (PR[21].Z - plate top) is NOT KNOWN: 0 assumes PR[21] was taught with the cup at the plate; read PR[21] on the pendant. The current TOUCH has NO cup output and NO wrist angle: the R[14] cup (0 off, 1 grip, 2 let go with a 0.3 s puff) and R[15] wrist angle lines for the team's move(x, y, height, cup, angle) were drafted on 3 Dec and are NOT on the robot yet.",
+      "status_5dec": "5 Dec 01:45: real cell = legacy_photo layout (the A3 sheet beside the robot). TOUCH2 on the robot, read back 40/40: R[11] -505..105, R[12] 185..695, R[13] 0..150 above PR[21], R[14] cup (RO[3] suction, RO[2] blow-off), R[15] +-90. PR[21] taught with the cup tip on the sheet surface, so pr21_z_above_plate_mm = 0.",
+      "real_z_offset_mm": 250.283,
+      "real_z_offset_status": "5 Dec 01:55: the robot's tool 1 reports the FLANGE (cup tip touching the sheet reads Z -74.717 in PR[21] and in curpos), the kit plans the CUP TIP with the sheet surface at -325 (plate -330 + 5 mm sheet). Real Z = kit Z + 250.283. Only the real link applies it (realarm/touch.py real=True; realcam plan converts its real-frame heights back)."
+    },
+    "default_profile": "sim",
+    "status": "profiles: sim (command box + reach), tlsrv, touch. lab/hackathon_eval.py --profile touch runs the tasks as if driving TOUCH."
+  },
+  "layout": "legacy_photo",
+  "pr21_mm": {
+    "x": -189.485,
+    "y": 473.568,
+    "z": -325.0,
+    "status": "5 Dec 01:45: PR[21] re-taught on the sheet centre, tool 1, frame 0, W -180 P 0 R 39.125; the robot reads Z -74.717 (flange). In the kit's cup-tip frame that is the sheet surface, -325 (see controller_limits.touch.real_z_offset_mm)."
+  },
+  "front_layout": {
+    "centre_offset_from_pr21_mm": [
+      30.0,
+      0.0
+    ],
+    "home_joints_pendant": [
+      0.0,
+      20.0,
+      -53.7,
+      0.0,
+      -36.3,
+      -22.8
+    ],
+    "status": "DEFAULT layout since 4 Dec evening: the real cell is in front of the robot (TOUCH's box X 250..850, Y +-450 is centred on PR[21]). The legacy layout (work area, zones, sheet, camera, command box) is turned -90 degrees with the robot and centred on PR[21] XY + this offset (chosen for TOUCH-legal reach with margin, lab/hackathon.py). Home pose: the kit's home with J1 = 0. layout 'legacy_photo' keeps the old +Y layout (config/cell.json is unchanged).",
+    "offset_status": "30 mm away from the robot: every cube-centre target in the work area (both cube sets, 19 and 150 mm above the plate) passes TOUCH's box and the IK with at least 96 mm of reach to spare, and the work area's near edge is 25 mm inside TOUCH's X 250 (offsets 0..65 mm all pass; 0 puts the area edge 5 mm outside the box, 55 centres it in X but leaves 73 mm of reach). lab/hackathon.py scan, 4 Dec.",
+    "park_joints_pendant": [
+      -92.8,
+      -10.0,
+      -20.0,
+      0.0,
+      -70.0,
+      0.0
+    ],
+    "park_status": "the kit's park pose (J1 20) turned with the layout (J1 -92.8): parked over the -Y side, out of the top camera's view of the front work area (at J1 20 it sat right over it and hid cubes)"
+  }
+}

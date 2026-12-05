@@ -1,0 +1,5 @@
+{
+ "A": {"index": 1, "res": [1920, 1080], "mjpg": true, "focus": 0.0, "exposure": null, "wb": null, "rotate": 0},
+ "B": {"index": 2, "res": [1920, 1080], "mjpg": true, "focus": 0.0, "exposure": null, "wb": null, "rotate": 0},
+ "wrist": {"index": 0, "res": [1920, 1080], "mjpg": true, "focus": 0.0, "exposure": null, "wb": null, "rotate": 180}
+}

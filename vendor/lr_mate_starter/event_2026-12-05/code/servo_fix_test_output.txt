@@ -1,0 +1,94 @@
+PASS test_cup_two_cameras_within_1mm (2.0 s)
+PASS test_cup_one_camera_known_height_and_learned_offset (0.7 s)
+PASS test_correction_uses_sheet2robot (0.0 s)
+PASS test_wrist_model_learns_and_inverts (0.0 s)
+PASS test_refine_is_capped_damped_and_backed_up (0.0 s)
+PASS test_pretend_run_converges_and_shifts_contact_rows (10.8 s)
+PASS test_runner_caps_and_blind_eyes (12.1 s)
+PASS test_stale_frames_lag_one_move_without_the_fix (5.7 s)
+PASS test_fresh_frames_converge_in_two_moves_or_fewer (14.4 s)
+PASS test_fresh_cams_dead_camera_is_not_seen_and_rotation_is_kept (1.1 s)
+PASS test_plan_keeps_sheet_xy (0.0 s)
+11/11 passed
+PASS test_config_matches_kit_limits (0.0 s)
+PASS test_layout_comes_from_the_kit_loader (0.0 s)
+PASS test_touch_v2_is_the_default_plain_touch_still_selectable (0.1 s)
+PASS test_touch_v2_dry_run_and_real_refusal (3.4 s)
+PASS test_plan_shape_is_lenient_but_strict_on_safety (0.0 s)
+PASS test_expand_pick_place_and_cap (0.0 s)
+PASS test_good_plan_validates (0.1 s)
+PASS test_refusals (0.0 s)
+PASS test_wrist_singularity_flagged (0.0 s)
+PASS test_pretend_touch_link_moves_and_refuses (0.7 s)
+PASS test_dryrun_proof_log_and_sheet (4.1 s)
+PASS test_readback_mismatch_stops_the_run (0.7 s)
+PASS test_real_gates_refuse_agents_pipes_and_unproven_plans (0.2 s)
+PASS test_real_run_full_path_on_pretend_controller (3.6 s)
+PASS test_test_hooks_cannot_reach_a_real_address (0.8 s)
+PASS test_live_precheck_refuses_wrong_pr21 (1.4 s)
+PASS test_learned_policy_plan_is_shadow_on_real (1.7 s)
+PASS test_cli_real_refuses_from_an_agent_or_a_pipe (0.5 s)
+PASS test_cli_default_is_dry_run (2.7 s)
+PASS test_batch_needs_its_own_proof_and_logs_each_attempt (3.2 s)
+PASS test_reset_random_plans_new_starts_inside_touch_box (0.9 s)
+PASS test_touch2_listing_pretend_and_readback_gate (5.2 s)
+PASS test_read_pr21_offline (0.0 s)
+PASS test_auto_checklist_refuses_and_no_jumper_text (1.9 s)
+PASS test_auto_batch_runs_and_soft_stops_park (5.1 s)
+PASS test_auto_offsets_envelope_and_hard_stop (13.5 s)
+PASS test_rehearsal_end_to_end_fast (4.3 s)
+PASS test_rehearsal_takes_an_outside_plan (1.1 s)
+PASS test_challenge_framework_plans_and_clamp (0.1 s)
+PASS test_saturday_scripts_crlf_ascii_and_safe (0.0 s)
+PASS test_docs_present (0.0 s)
+31/31 passed (55 s)
+PASS  test_sheet_layout_matches_SHEET_md  (0.0 s)
+PASS  test_locate_recovers_camera_pose  (0.4 s)
+      synthetic: worst 0.43 mm (sheet), 0.84 mm (robot), yaw 0.3 deg
+PASS  test_find_synthetic_error_under_3mm  (2.3 s)
+PASS  test_find_tolerates_wrong_focal_estimate  (0.8 s)
+PASS  test_find_with_dark_sides_fits_the_top_face  (1.9 s)
+PASS  test_sheet2robot_fit_residuals_and_warning  (0.0 s)
+PASS  test_robot_link_is_read_only  (0.0 s)
+PASS  test_wrist_scale_and_offset  (0.0 s)
+  A: 21 markers, reprojection 0.28 px (~0.19 mm), camera 900 mm above the sheet, looking 66 deg down, 976 mm from the sheet centre  [OK; intrinsics ESTIMATE]
+      worst markers (id: px): [(6, 0.354), (20, 0.336), (13, 0.332)]
+  B: 20 markers, reprojection 0.30 px (~0.21 mm), camera 900 mm above the sheet, looking 66 deg down, 976 mm from the sheet centre  [OK; intrinsics ESTIMATE]
+      worst markers (id: px): [(0, 0.392), (16, 0.367), (1, 0.357)]
+saved /tmp/realcam_test_j_qwd463/cfg/poses.json
+images in /tmp/realcam_test_j_qwd463/runs/locate_20261205_111154
+sheet -> robot: rotation 90.00 deg (sheet y mirrored), offset [401.5, -210.0], plate Z -79.72
+residuals mm [0.0, 0.0, 0.0, 0.0]  rms 0.0  max 0.0  scale 1.0  tilt 0.0 mm/100mm
+  sheet centre -> robot X   550.0  Y     0.0
+  marker 0     -> robot X   452.5  Y  -162.5
+  marker 23    -> robot X   647.5  Y   162.5
+saved /tmp/realcam_test_j_qwd463/cfg/sheet2robot.json
+3 cube(s) in 0.85 s   (per camera: A: 3, B: 3)
+  red     25 mm (original)  sheet ( 300.2,  110.2)  yaw  5.2  ROBOT X   511.7 Y    90.2  top -54.7  height>PR21 25.0  angle -5.2  conf 0.98  cams 2  disagree 0.5 mm
+      ! outside the TOUCH box (X -505..105, Y 185..695, R[13] 0..150)
+  green   40 mm (original)  sheet ( 120.2,   95.1)  yaw 59.7  ROBOT X   496.6 Y   -89.8  top -39.7  height>PR21 40.0  angle 30.3  conf 0.99  cams 2  disagree 0.2 mm
+      ! outside the TOUCH box (X -505..105, Y 185..695, R[13] 0..150)
+  blue    55 mm (original)  sheet ( 230.2,  240.2)  yaw 44.0  ROBOT X   641.7 Y    20.2  top -24.7  height>PR21 55.0  angle -44.0  conf 0.99  cams 2  disagree 0.2 mm
+      ! outside the TOUCH box (X -505..105, Y 185..695, R[13] 0..150)
+saved /tmp/realcam_test_j_qwd463/runs/find_20261205_111155  (find.json + images; send this folder if something looks wrong)
+WARNING: red: outside the TOUCH box
+WARNING: green: outside the TOUCH box
+WARNING: blue: outside the TOUCH box
+wrote /tmp/realcam_test_j_qwd463/air.json  (3 cube(s))
+next:  python -m realarm dryrun ../../../tmp/realcam_test_j_qwd463/air.json   then (you, T1, deadman):  python -m realarm run ../../../tmp/realcam_test_j_qwd463/air.json --real --step
+PASS  test_cli_locate_find_plan_and_realeyes_on_saved_images  (2.3 s)
+      realarm check: ok=False problems=[]
+PASS  test_realarm_accepts_the_air_pick_plan  (0.1 s)
+PASS  test_record_episodes_export_and_review  (0.6 s)
+PASS  test_scripts_crlf_ascii  (0.0 s)
+12/12 passed
+PASS test_choose_spot_keeps_clear_of_cubes_and_inside_the_box (0.0 s)
+wrote /tmp/test_practice_y2bnofc1/x.zip (34 files from 1 session(s))
+PASS test_five_attempts_bundles_csv_and_extras (25.5 s)
+PASS test_gates_refuse_agents_and_real_hosts (0.0 s)
+PASS test_pickable_filters_low_confidence_and_outside (0.0 s)
+PASS test_place_offset_is_classified (11.0 s)
+PASS test_servo_hook_is_passed_when_run_prims_takes_it (26.5 s)
+PASS test_stop_file_and_no_cubes (1.1 s)
+PASS test_three_failures_in_a_row_stop (14.9 s)
+8/8 passed in 79 s

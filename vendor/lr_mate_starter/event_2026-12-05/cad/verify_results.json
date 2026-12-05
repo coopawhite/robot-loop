@@ -1,0 +1,1993 @@
+{
+ "dimensions": {
+  "A_cube_60": {
+   "bbox": [
+    60.0,
+    60.0,
+    60.0
+   ],
+   "expected": [
+    60,
+    60,
+    60
+   ],
+   "max_dev_mm": 0.0,
+   "ok": true
+  },
+  "D1_brick_2x3": {
+   "bbox": [
+    96.0,
+    64.0,
+    45.2
+   ],
+   "expected": [
+    96,
+    64,
+    45.2
+   ],
+   "max_dev_mm": 0.0,
+   "ok": true
+  },
+  "D2_brick_2x4": {
+   "bbox": [
+    128.0,
+    64.0,
+    45.2
+   ],
+   "expected": [
+    128,
+    64,
+    45.2
+   ],
+   "max_dev_mm": 0.0,
+   "ok": true
+  },
+  "D3_round_arch_2x6": {
+   "bbox": [
+    192.0,
+    64.0,
+    83.6
+   ],
+   "expected": [
+    192,
+    64,
+    83.6
+   ],
+   "max_dev_mm": 0.0,
+   "ok": true
+  },
+  "D4_cap_2x2": {
+   "bbox": [
+    64.0,
+    64.0,
+    38.4
+   ],
+   "expected": [
+    64,
+    64,
+    38.4
+   ],
+   "max_dev_mm": 0.0,
+   "ok": true
+  },
+  "D5_baseplate_6x4": {
+   "bbox": [
+    192.0,
+    128.0,
+    16.4
+   ],
+   "expected": [
+    192,
+    128,
+    16.4
+   ],
+   "max_dev_mm": 0.0,
+   "ok": true
+  },
+  "D7_tall_brick_2x4": {
+   "bbox": [
+    128.0,
+    64.0,
+    83.6
+   ],
+   "expected": [
+    128,
+    64,
+    83.6
+   ],
+   "max_dev_mm": 0.0,
+   "ok": true
+  },
+  "E1_robot_legs": {
+   "bbox": [
+    128.0,
+    64.0,
+    45.2
+   ],
+   "expected": [
+    128,
+    64,
+    45.2
+   ],
+   "max_dev_mm": 0.0,
+   "ok": true
+  },
+  "E2_robot_body": {
+   "bbox": [
+    156.0,
+    64.0,
+    45.2
+   ],
+   "expected": [
+    156,
+    64,
+    45.2
+   ],
+   "max_dev_mm": 0.0,
+   "ok": true
+  },
+  "E3_robot_head": {
+   "bbox": [
+    128.0,
+    64.0,
+    38.4
+   ],
+   "expected": [
+    128,
+    64,
+    38.4
+   ],
+   "max_dev_mm": 0.0,
+   "ok": true
+  }
+ },
+ "mesh": {
+  "A_cube_60": {
+   "watertight": true,
+   "winding": true,
+   "bodies": 1,
+   "faces": 2796,
+   "euler": 2,
+   "ok": true
+  },
+  "D1_brick_2x3": {
+   "watertight": true,
+   "winding": true,
+   "bodies": 1,
+   "faces": 14688,
+   "euler": 2,
+   "ok": true
+  },
+  "D2_brick_2x4": {
+   "watertight": true,
+   "winding": true,
+   "bodies": 1,
+   "faces": 15828,
+   "euler": 2,
+   "ok": true
+  },
+  "D3_round_arch_2x6": {
+   "watertight": true,
+   "winding": true,
+   "bodies": 1,
+   "faces": 20212,
+   "euler": 2,
+   "ok": true
+  },
+  "D4_cap_2x2": {
+   "watertight": true,
+   "winding": true,
+   "bodies": 1,
+   "faces": 4972,
+   "euler": 2,
+   "ok": true
+  },
+  "D5_baseplate_6x4": {
+   "watertight": true,
+   "winding": true,
+   "bodies": 1,
+   "faces": 54148,
+   "euler": 2,
+   "ok": true
+  },
+  "D7_tall_brick_2x4": {
+   "watertight": true,
+   "winding": true,
+   "bodies": 1,
+   "faces": 15828,
+   "euler": 2,
+   "ok": true
+  },
+  "E1_robot_legs": {
+   "watertight": true,
+   "winding": true,
+   "bodies": 1,
+   "faces": 13696,
+   "euler": 2,
+   "ok": true
+  },
+  "E2_robot_body": {
+   "watertight": true,
+   "winding": true,
+   "bodies": 1,
+   "faces": 16012,
+   "euler": 2,
+   "ok": true
+  },
+  "E3_robot_head": {
+   "watertight": true,
+   "winding": true,
+   "bodies": 1,
+   "faces": 7660,
+   "euler": 2,
+   "ok": true
+  }
+ },
+ "volume": {
+  "A_cube_60": {
+   "brep_cm3": 215.39,
+   "mesh_cm3": 215.39,
+   "fusion_cm3": null,
+   "diff_pct": null,
+   "ok": true
+  },
+  "D1_brick_2x3": {
+   "brep_cm3": 230.1,
+   "mesh_cm3": 230.12,
+   "fusion_cm3": null,
+   "diff_pct": null,
+   "ok": true
+  },
+  "D2_brick_2x4": {
+   "brep_cm3": 304.63,
+   "mesh_cm3": 304.66,
+   "fusion_cm3": 305.0,
+   "diff_pct": -0.12,
+   "ok": true
+  },
+  "D3_round_arch_2x6": {
+   "brep_cm3": 535.98,
+   "mesh_cm3": 536.62,
+   "fusion_cm3": 536.0,
+   "diff_pct": -0.0,
+   "ok": true
+  },
+  "D4_cap_2x2": {
+   "brep_cm3": 148.85,
+   "mesh_cm3": 148.88,
+   "fusion_cm3": null,
+   "diff_pct": null,
+   "ok": true
+  },
+  "D5_baseplate_6x4": {
+   "brep_cm3": 275.9,
+   "mesh_cm3": 275.73,
+   "fusion_cm3": 276.0,
+   "diff_pct": -0.04,
+   "ok": true
+  },
+  "D7_tall_brick_2x4": {
+   "brep_cm3": 619.07,
+   "mesh_cm3": 619.1,
+   "fusion_cm3": 620.0,
+   "diff_pct": -0.15,
+   "ok": true
+  },
+  "E1_robot_legs": {
+   "brep_cm3": 275.17,
+   "mesh_cm3": 275.18,
+   "fusion_cm3": null,
+   "diff_pct": null,
+   "ok": true
+  },
+  "E2_robot_body": {
+   "brep_cm3": 331.17,
+   "mesh_cm3": 331.21,
+   "fusion_cm3": null,
+   "diff_pct": null,
+   "ok": true
+  },
+  "E3_robot_head": {
+   "brep_cm3": 293.33,
+   "mesh_cm3": 293.37,
+   "fusion_cm3": null,
+   "diff_pct": null,
+   "ok": true
+  }
+ },
+ "fit": {
+  "D2_on_D2_interference_mm3": 0.0028,
+  "min_gap_mm": 0.0,
+  "radial_clearance_design_mm": 0.3,
+  "clearance_normal_to_taper_mm": 0.293,
+  "stud_flank_to_socket_min_mm_sampled": 0.264,
+  "n_flank_samples": 2149,
+  "stud_top_air_mm_sampled": 0.5,
+  "stud_top_air_design_mm": 0.5,
+  "negative_control_16mm_offgrid_interference_mm3": 4376.1,
+  "self_align_capture_mm": 4.75,
+  "ok": true,
+  "stack_demo": {
+   "layout": [
+    [
+     "D5_baseplate_6x4",
+     [
+      0,
+      0,
+      0
+     ]
+    ],
+    [
+     "D2_brick_2x4",
+     [
+      -32,
+      -32,
+      9.6
+     ]
+    ],
+    [
+     "D2_brick_2x4",
+     [
+      32,
+      -32,
+      48.0
+     ]
+    ],
+    [
+     "D4_cap_2x2",
+     [
+      64,
+      -32,
+      86.39999999999999
+     ]
+    ]
+   ],
+   "max_pair_interference_mm3": 0.0015
+  },
+  "robot_figure": {
+   "max_pair_interference_mm3": 0.003
+  }
+ },
+ "compat": {
+  "D1_brick_2x3 on D1_brick_2x3": {
+   "ok_offsets": [
+    -64.0,
+    -32.0,
+    0.0,
+    32.0,
+    64.0
+   ],
+   "interfering_offsets": []
+  },
+  "D2_brick_2x4 on D1_brick_2x3": {
+   "ok_offsets": [
+    -80.0,
+    -48.0,
+    -16.0,
+    16.0,
+    48.0,
+    80.0
+   ],
+   "interfering_offsets": []
+  },
+  "D3_round_arch_2x6 on D1_brick_2x3": {
+   "ok_offsets": [
+    -112.0,
+    -80.0,
+    -48.0,
+    -16.0,
+    16.0,
+    48.0,
+    80.0,
+    112.0
+   ],
+   "interfering_offsets": []
+  },
+  "D4_cap_2x2 on D1_brick_2x3": {
+   "ok_offsets": [
+    -48.0,
+    -16.0,
+    16.0,
+    48.0
+   ],
+   "interfering_offsets": []
+  },
+  "D7_tall_brick_2x4 on D1_brick_2x3": {
+   "ok_offsets": [
+    -80.0,
+    -48.0,
+    -16.0,
+    16.0,
+    48.0,
+    80.0
+   ],
+   "interfering_offsets": []
+  },
+  "E1_robot_legs on D1_brick_2x3": {
+   "ok_offsets": [
+    -80.0,
+    80.0
+   ],
+   "interfering_offsets": [
+    -48.0,
+    -16.0,
+    16.0,
+    48.0
+   ]
+  },
+  "E2_robot_body on D1_brick_2x3": {
+   "ok_offsets": [
+    -80.0,
+    -16.0,
+    16.0,
+    80.0
+   ],
+   "interfering_offsets": [
+    -48.0,
+    48.0
+   ]
+  },
+  "E3_robot_head on D1_brick_2x3": {
+   "ok_offsets": [
+    -80.0,
+    -48.0,
+    -16.0,
+    16.0,
+    48.0,
+    80.0
+   ],
+   "interfering_offsets": []
+  },
+  "D1_brick_2x3 on D2_brick_2x4": {
+   "ok_offsets": [
+    -80.0,
+    -48.0,
+    -16.0,
+    16.0,
+    48.0,
+    80.0
+   ],
+   "interfering_offsets": []
+  },
+  "D2_brick_2x4 on D2_brick_2x4": {
+   "ok_offsets": [
+    -96.0,
+    -64.0,
+    -32.0,
+    0.0,
+    32.0,
+    64.0,
+    96.0
+   ],
+   "interfering_offsets": []
+  },
+  "D3_round_arch_2x6 on D2_brick_2x4": {
+   "ok_offsets": [
+    -128.0,
+    -96.0,
+    -64.0,
+    -32.0,
+    0.0,
+    32.0,
+    64.0,
+    96.0,
+    128.0
+   ],
+   "interfering_offsets": []
+  },
+  "D4_cap_2x2 on D2_brick_2x4": {
+   "ok_offsets": [
+    -64.0,
+    -32.0,
+    0.0,
+    32.0,
+    64.0
+   ],
+   "interfering_offsets": []
+  },
+  "D7_tall_brick_2x4 on D2_brick_2x4": {
+   "ok_offsets": [
+    -96.0,
+    -64.0,
+    -32.0,
+    0.0,
+    32.0,
+    64.0,
+    96.0
+   ],
+   "interfering_offsets": []
+  },
+  "E1_robot_legs on D2_brick_2x4": {
+   "ok_offsets": [
+    -96.0,
+    0.0,
+    96.0
+   ],
+   "interfering_offsets": [
+    -64.0,
+    -32.0,
+    32.0,
+    64.0
+   ]
+  },
+  "E2_robot_body on D2_brick_2x4": {
+   "ok_offsets": [
+    -96.0,
+    -64.0,
+    0.0,
+    64.0,
+    96.0
+   ],
+   "interfering_offsets": [
+    -32.0,
+    32.0
+   ]
+  },
+  "E3_robot_head on D2_brick_2x4": {
+   "ok_offsets": [
+    -96.0,
+    -64.0,
+    -32.0,
+    0.0,
+    32.0,
+    64.0,
+    96.0
+   ],
+   "interfering_offsets": []
+  },
+  "D1_brick_2x3 on D3_round_arch_2x6": {
+   "ok_offsets": [
+    -112.0,
+    -80.0,
+    -48.0,
+    -16.0,
+    16.0,
+    48.0,
+    80.0,
+    112.0
+   ],
+   "interfering_offsets": []
+  },
+  "D2_brick_2x4 on D3_round_arch_2x6": {
+   "ok_offsets": [
+    -128.0,
+    -96.0,
+    -64.0,
+    -32.0,
+    0.0,
+    32.0,
+    64.0,
+    96.0,
+    128.0
+   ],
+   "interfering_offsets": []
+  },
+  "D3_round_arch_2x6 on D3_round_arch_2x6": {
+   "ok_offsets": [
+    -160.0,
+    -128.0,
+    -96.0,
+    -64.0,
+    -32.0,
+    0.0,
+    32.0,
+    64.0,
+    96.0,
+    128.0,
+    160.0
+   ],
+   "interfering_offsets": []
+  },
+  "D4_cap_2x2 on D3_round_arch_2x6": {
+   "ok_offsets": [
+    -96.0,
+    -64.0,
+    -32.0,
+    0.0,
+    32.0,
+    64.0,
+    96.0
+   ],
+   "interfering_offsets": []
+  },
+  "D7_tall_brick_2x4 on D3_round_arch_2x6": {
+   "ok_offsets": [
+    -128.0,
+    -96.0,
+    -64.0,
+    -32.0,
+    0.0,
+    32.0,
+    64.0,
+    96.0,
+    128.0
+   ],
+   "interfering_offsets": []
+  },
+  "E1_robot_legs on D3_round_arch_2x6": {
+   "ok_offsets": [
+    -128.0,
+    0.0,
+    128.0
+   ],
+   "interfering_offsets": [
+    -96.0,
+    -64.0,
+    -32.0,
+    32.0,
+    64.0,
+    96.0
+   ]
+  },
+  "E2_robot_body on D3_round_arch_2x6": {
+   "ok_offsets": [
+    -96.0,
+    -64.0,
+    64.0,
+    96.0
+   ],
+   "interfering_offsets": [
+    -128.0,
+    -32.0,
+    0.0,
+    32.0,
+    128.0
+   ]
+  },
+  "E3_robot_head on D3_round_arch_2x6": {
+   "ok_offsets": [
+    -128.0,
+    -96.0,
+    -64.0,
+    -32.0,
+    0.0,
+    32.0,
+    64.0,
+    96.0,
+    128.0
+   ],
+   "interfering_offsets": []
+  },
+  "D1_brick_2x3 on D5_baseplate_6x4": {
+   "ok_offsets": [
+    [
+     -112.0,
+     -32.0
+    ],
+    [
+     -80.0,
+     -32.0
+    ],
+    [
+     -48.0,
+     -32.0
+    ],
+    [
+     -16.0,
+     -32.0
+    ],
+    [
+     16.0,
+     -32.0
+    ],
+    [
+     48.0,
+     -32.0
+    ],
+    [
+     80.0,
+     -32.0
+    ],
+    [
+     112.0,
+     -32.0
+    ],
+    [
+     -112.0,
+     0.0
+    ],
+    [
+     -80.0,
+     0.0
+    ],
+    [
+     -48.0,
+     0.0
+    ],
+    [
+     -16.0,
+     0.0
+    ],
+    [
+     16.0,
+     0.0
+    ],
+    [
+     48.0,
+     0.0
+    ],
+    [
+     80.0,
+     0.0
+    ],
+    [
+     112.0,
+     0.0
+    ],
+    [
+     -112.0,
+     32.0
+    ],
+    [
+     -80.0,
+     32.0
+    ],
+    [
+     -48.0,
+     32.0
+    ],
+    [
+     -16.0,
+     32.0
+    ],
+    [
+     16.0,
+     32.0
+    ],
+    [
+     48.0,
+     32.0
+    ],
+    [
+     80.0,
+     32.0
+    ],
+    [
+     112.0,
+     32.0
+    ]
+   ],
+   "interfering_offsets": []
+  },
+  "D2_brick_2x4 on D5_baseplate_6x4": {
+   "ok_offsets": [
+    [
+     -128.0,
+     -32.0
+    ],
+    [
+     -96.0,
+     -32.0
+    ],
+    [
+     -64.0,
+     -32.0
+    ],
+    [
+     -32.0,
+     -32.0
+    ],
+    [
+     0.0,
+     -32.0
+    ],
+    [
+     32.0,
+     -32.0
+    ],
+    [
+     64.0,
+     -32.0
+    ],
+    [
+     96.0,
+     -32.0
+    ],
+    [
+     128.0,
+     -32.0
+    ],
+    [
+     -128.0,
+     0.0
+    ],
+    [
+     -96.0,
+     0.0
+    ],
+    [
+     -64.0,
+     0.0
+    ],
+    [
+     -32.0,
+     0.0
+    ],
+    [
+     0.0,
+     0.0
+    ],
+    [
+     32.0,
+     0.0
+    ],
+    [
+     64.0,
+     0.0
+    ],
+    [
+     96.0,
+     0.0
+    ],
+    [
+     128.0,
+     0.0
+    ],
+    [
+     -128.0,
+     32.0
+    ],
+    [
+     -96.0,
+     32.0
+    ],
+    [
+     -64.0,
+     32.0
+    ],
+    [
+     -32.0,
+     32.0
+    ],
+    [
+     0.0,
+     32.0
+    ],
+    [
+     32.0,
+     32.0
+    ],
+    [
+     64.0,
+     32.0
+    ],
+    [
+     96.0,
+     32.0
+    ],
+    [
+     128.0,
+     32.0
+    ]
+   ],
+   "interfering_offsets": []
+  },
+  "D3_round_arch_2x6 on D5_baseplate_6x4": {
+   "ok_offsets": [
+    [
+     -160.0,
+     -32.0
+    ],
+    [
+     -128.0,
+     -32.0
+    ],
+    [
+     -96.0,
+     -32.0
+    ],
+    [
+     -64.0,
+     -32.0
+    ],
+    [
+     -32.0,
+     -32.0
+    ],
+    [
+     0.0,
+     -32.0
+    ],
+    [
+     32.0,
+     -32.0
+    ],
+    [
+     64.0,
+     -32.0
+    ],
+    [
+     96.0,
+     -32.0
+    ],
+    [
+     128.0,
+     -32.0
+    ],
+    [
+     160.0,
+     -32.0
+    ],
+    [
+     -160.0,
+     0.0
+    ],
+    [
+     -128.0,
+     0.0
+    ],
+    [
+     -96.0,
+     0.0
+    ],
+    [
+     -64.0,
+     0.0
+    ],
+    [
+     -32.0,
+     0.0
+    ],
+    [
+     0.0,
+     0.0
+    ],
+    [
+     32.0,
+     0.0
+    ],
+    [
+     64.0,
+     0.0
+    ],
+    [
+     96.0,
+     0.0
+    ],
+    [
+     128.0,
+     0.0
+    ],
+    [
+     160.0,
+     0.0
+    ],
+    [
+     -160.0,
+     32.0
+    ],
+    [
+     -128.0,
+     32.0
+    ],
+    [
+     -96.0,
+     32.0
+    ],
+    [
+     -64.0,
+     32.0
+    ],
+    [
+     -32.0,
+     32.0
+    ],
+    [
+     0.0,
+     32.0
+    ],
+    [
+     32.0,
+     32.0
+    ],
+    [
+     64.0,
+     32.0
+    ],
+    [
+     96.0,
+     32.0
+    ],
+    [
+     128.0,
+     32.0
+    ],
+    [
+     160.0,
+     32.0
+    ]
+   ],
+   "interfering_offsets": []
+  },
+  "D4_cap_2x2 on D5_baseplate_6x4": {
+   "ok_offsets": [
+    [
+     -96.0,
+     -32.0
+    ],
+    [
+     -64.0,
+     -32.0
+    ],
+    [
+     -32.0,
+     -32.0
+    ],
+    [
+     0.0,
+     -32.0
+    ],
+    [
+     32.0,
+     -32.0
+    ],
+    [
+     64.0,
+     -32.0
+    ],
+    [
+     96.0,
+     -32.0
+    ],
+    [
+     -96.0,
+     0.0
+    ],
+    [
+     -64.0,
+     0.0
+    ],
+    [
+     -32.0,
+     0.0
+    ],
+    [
+     0.0,
+     0.0
+    ],
+    [
+     32.0,
+     0.0
+    ],
+    [
+     64.0,
+     0.0
+    ],
+    [
+     96.0,
+     0.0
+    ],
+    [
+     -96.0,
+     32.0
+    ],
+    [
+     -64.0,
+     32.0
+    ],
+    [
+     -32.0,
+     32.0
+    ],
+    [
+     0.0,
+     32.0
+    ],
+    [
+     32.0,
+     32.0
+    ],
+    [
+     64.0,
+     32.0
+    ],
+    [
+     96.0,
+     32.0
+    ]
+   ],
+   "interfering_offsets": []
+  },
+  "D7_tall_brick_2x4 on D5_baseplate_6x4": {
+   "ok_offsets": [
+    [
+     -128.0,
+     -32.0
+    ],
+    [
+     -96.0,
+     -32.0
+    ],
+    [
+     -64.0,
+     -32.0
+    ],
+    [
+     -32.0,
+     -32.0
+    ],
+    [
+     0.0,
+     -32.0
+    ],
+    [
+     32.0,
+     -32.0
+    ],
+    [
+     64.0,
+     -32.0
+    ],
+    [
+     96.0,
+     -32.0
+    ],
+    [
+     128.0,
+     -32.0
+    ],
+    [
+     -128.0,
+     0.0
+    ],
+    [
+     -96.0,
+     0.0
+    ],
+    [
+     -64.0,
+     0.0
+    ],
+    [
+     -32.0,
+     0.0
+    ],
+    [
+     0.0,
+     0.0
+    ],
+    [
+     32.0,
+     0.0
+    ],
+    [
+     64.0,
+     0.0
+    ],
+    [
+     96.0,
+     0.0
+    ],
+    [
+     128.0,
+     0.0
+    ],
+    [
+     -128.0,
+     32.0
+    ],
+    [
+     -96.0,
+     32.0
+    ],
+    [
+     -64.0,
+     32.0
+    ],
+    [
+     -32.0,
+     32.0
+    ],
+    [
+     0.0,
+     32.0
+    ],
+    [
+     32.0,
+     32.0
+    ],
+    [
+     64.0,
+     32.0
+    ],
+    [
+     96.0,
+     32.0
+    ],
+    [
+     128.0,
+     32.0
+    ]
+   ],
+   "interfering_offsets": []
+  },
+  "E1_robot_legs on D5_baseplate_6x4": {
+   "ok_offsets": [
+    [
+     -128.0,
+     -32.0
+    ],
+    [
+     128.0,
+     -32.0
+    ],
+    [
+     -128.0,
+     0.0
+    ],
+    [
+     128.0,
+     0.0
+    ],
+    [
+     -128.0,
+     32.0
+    ],
+    [
+     128.0,
+     32.0
+    ]
+   ],
+   "interfering_offsets": [
+    [
+     -96.0,
+     -32.0
+    ],
+    [
+     -64.0,
+     -32.0
+    ],
+    [
+     -32.0,
+     -32.0
+    ],
+    [
+     0.0,
+     -32.0
+    ],
+    [
+     32.0,
+     -32.0
+    ],
+    [
+     64.0,
+     -32.0
+    ],
+    [
+     96.0,
+     -32.0
+    ],
+    [
+     -96.0,
+     0.0
+    ],
+    [
+     -64.0,
+     0.0
+    ],
+    [
+     -32.0,
+     0.0
+    ],
+    [
+     0.0,
+     0.0
+    ],
+    [
+     32.0,
+     0.0
+    ],
+    [
+     64.0,
+     0.0
+    ],
+    [
+     96.0,
+     0.0
+    ],
+    [
+     -96.0,
+     32.0
+    ],
+    [
+     -64.0,
+     32.0
+    ],
+    [
+     -32.0,
+     32.0
+    ],
+    [
+     0.0,
+     32.0
+    ],
+    [
+     32.0,
+     32.0
+    ],
+    [
+     64.0,
+     32.0
+    ],
+    [
+     96.0,
+     32.0
+    ]
+   ]
+  },
+  "E2_robot_body on D5_baseplate_6x4": {
+   "ok_offsets": [],
+   "interfering_offsets": [
+    [
+     -128.0,
+     -32.0
+    ],
+    [
+     -96.0,
+     -32.0
+    ],
+    [
+     -64.0,
+     -32.0
+    ],
+    [
+     -32.0,
+     -32.0
+    ],
+    [
+     0.0,
+     -32.0
+    ],
+    [
+     32.0,
+     -32.0
+    ],
+    [
+     64.0,
+     -32.0
+    ],
+    [
+     96.0,
+     -32.0
+    ],
+    [
+     128.0,
+     -32.0
+    ],
+    [
+     -128.0,
+     0.0
+    ],
+    [
+     -96.0,
+     0.0
+    ],
+    [
+     -64.0,
+     0.0
+    ],
+    [
+     -32.0,
+     0.0
+    ],
+    [
+     0.0,
+     0.0
+    ],
+    [
+     32.0,
+     0.0
+    ],
+    [
+     64.0,
+     0.0
+    ],
+    [
+     96.0,
+     0.0
+    ],
+    [
+     128.0,
+     0.0
+    ],
+    [
+     -128.0,
+     32.0
+    ],
+    [
+     -96.0,
+     32.0
+    ],
+    [
+     -64.0,
+     32.0
+    ],
+    [
+     -32.0,
+     32.0
+    ],
+    [
+     0.0,
+     32.0
+    ],
+    [
+     32.0,
+     32.0
+    ],
+    [
+     64.0,
+     32.0
+    ],
+    [
+     96.0,
+     32.0
+    ],
+    [
+     128.0,
+     32.0
+    ]
+   ]
+  },
+  "E3_robot_head on D5_baseplate_6x4": {
+   "ok_offsets": [
+    [
+     -128.0,
+     -32.0
+    ],
+    [
+     -96.0,
+     -32.0
+    ],
+    [
+     -64.0,
+     -32.0
+    ],
+    [
+     -32.0,
+     -32.0
+    ],
+    [
+     0.0,
+     -32.0
+    ],
+    [
+     32.0,
+     -32.0
+    ],
+    [
+     64.0,
+     -32.0
+    ],
+    [
+     96.0,
+     -32.0
+    ],
+    [
+     128.0,
+     -32.0
+    ],
+    [
+     -128.0,
+     0.0
+    ],
+    [
+     -96.0,
+     0.0
+    ],
+    [
+     -64.0,
+     0.0
+    ],
+    [
+     -32.0,
+     0.0
+    ],
+    [
+     0.0,
+     0.0
+    ],
+    [
+     32.0,
+     0.0
+    ],
+    [
+     64.0,
+     0.0
+    ],
+    [
+     96.0,
+     0.0
+    ],
+    [
+     128.0,
+     0.0
+    ],
+    [
+     -128.0,
+     32.0
+    ],
+    [
+     -96.0,
+     32.0
+    ],
+    [
+     -64.0,
+     32.0
+    ],
+    [
+     -32.0,
+     32.0
+    ],
+    [
+     0.0,
+     32.0
+    ],
+    [
+     32.0,
+     32.0
+    ],
+    [
+     64.0,
+     32.0
+    ],
+    [
+     96.0,
+     32.0
+    ],
+    [
+     128.0,
+     32.0
+    ]
+   ],
+   "interfering_offsets": []
+  },
+  "D1_brick_2x3 on D7_tall_brick_2x4": {
+   "ok_offsets": [
+    -80.0,
+    -48.0,
+    -16.0,
+    16.0,
+    48.0,
+    80.0
+   ],
+   "interfering_offsets": []
+  },
+  "D2_brick_2x4 on D7_tall_brick_2x4": {
+   "ok_offsets": [
+    -96.0,
+    -64.0,
+    -32.0,
+    0.0,
+    32.0,
+    64.0,
+    96.0
+   ],
+   "interfering_offsets": []
+  },
+  "D3_round_arch_2x6 on D7_tall_brick_2x4": {
+   "ok_offsets": [
+    -128.0,
+    -96.0,
+    -64.0,
+    -32.0,
+    0.0,
+    32.0,
+    64.0,
+    96.0,
+    128.0
+   ],
+   "interfering_offsets": []
+  },
+  "D4_cap_2x2 on D7_tall_brick_2x4": {
+   "ok_offsets": [
+    -64.0,
+    -32.0,
+    0.0,
+    32.0,
+    64.0
+   ],
+   "interfering_offsets": []
+  },
+  "D7_tall_brick_2x4 on D7_tall_brick_2x4": {
+   "ok_offsets": [
+    -96.0,
+    -64.0,
+    -32.0,
+    0.0,
+    32.0,
+    64.0,
+    96.0
+   ],
+   "interfering_offsets": []
+  },
+  "E1_robot_legs on D7_tall_brick_2x4": {
+   "ok_offsets": [
+    -96.0,
+    0.0,
+    96.0
+   ],
+   "interfering_offsets": [
+    -64.0,
+    -32.0,
+    32.0,
+    64.0
+   ]
+  },
+  "E2_robot_body on D7_tall_brick_2x4": {
+   "ok_offsets": [
+    -96.0,
+    -64.0,
+    0.0,
+    64.0,
+    96.0
+   ],
+   "interfering_offsets": [
+    -32.0,
+    32.0
+   ]
+  },
+  "E3_robot_head on D7_tall_brick_2x4": {
+   "ok_offsets": [
+    -96.0,
+    -64.0,
+    -32.0,
+    0.0,
+    32.0,
+    64.0,
+    96.0
+   ],
+   "interfering_offsets": []
+  },
+  "D1_brick_2x3 on E1_robot_legs": {
+   "ok_offsets": [
+    -80.0,
+    -48.0,
+    -16.0,
+    16.0,
+    48.0,
+    80.0
+   ],
+   "interfering_offsets": []
+  },
+  "D2_brick_2x4 on E1_robot_legs": {
+   "ok_offsets": [
+    -96.0,
+    -64.0,
+    -32.0,
+    0.0,
+    32.0,
+    64.0,
+    96.0
+   ],
+   "interfering_offsets": []
+  },
+  "D3_round_arch_2x6 on E1_robot_legs": {
+   "ok_offsets": [
+    -128.0,
+    -96.0,
+    -64.0,
+    -32.0,
+    0.0,
+    32.0,
+    64.0,
+    96.0,
+    128.0
+   ],
+   "interfering_offsets": []
+  },
+  "D4_cap_2x2 on E1_robot_legs": {
+   "ok_offsets": [
+    -64.0,
+    -32.0,
+    0.0,
+    32.0,
+    64.0
+   ],
+   "interfering_offsets": []
+  },
+  "D7_tall_brick_2x4 on E1_robot_legs": {
+   "ok_offsets": [
+    -96.0,
+    -64.0,
+    -32.0,
+    0.0,
+    32.0,
+    64.0,
+    96.0
+   ],
+   "interfering_offsets": []
+  },
+  "E1_robot_legs on E1_robot_legs": {
+   "ok_offsets": [
+    -96.0,
+    0.0,
+    96.0
+   ],
+   "interfering_offsets": [
+    -64.0,
+    -32.0,
+    32.0,
+    64.0
+   ]
+  },
+  "E2_robot_body on E1_robot_legs": {
+   "ok_offsets": [
+    -96.0,
+    -64.0,
+    0.0,
+    64.0,
+    96.0
+   ],
+   "interfering_offsets": [
+    -32.0,
+    32.0
+   ]
+  },
+  "E3_robot_head on E1_robot_legs": {
+   "ok_offsets": [
+    -96.0,
+    -64.0,
+    -32.0,
+    0.0,
+    32.0,
+    64.0,
+    96.0
+   ],
+   "interfering_offsets": []
+  },
+  "D1_brick_2x3 on E2_robot_body": {
+   "ok_offsets": [
+    -80.0,
+    -48.0,
+    -16.0,
+    16.0,
+    48.0,
+    80.0
+   ],
+   "interfering_offsets": []
+  },
+  "D2_brick_2x4 on E2_robot_body": {
+   "ok_offsets": [
+    -96.0,
+    -64.0,
+    -32.0,
+    0.0,
+    32.0,
+    64.0,
+    96.0
+   ],
+   "interfering_offsets": []
+  },
+  "D3_round_arch_2x6 on E2_robot_body": {
+   "ok_offsets": [
+    -128.0,
+    -96.0,
+    -64.0,
+    -32.0,
+    0.0,
+    32.0,
+    64.0,
+    96.0,
+    128.0
+   ],
+   "interfering_offsets": []
+  },
+  "D4_cap_2x2 on E2_robot_body": {
+   "ok_offsets": [
+    -64.0,
+    -32.0,
+    0.0,
+    32.0,
+    64.0
+   ],
+   "interfering_offsets": []
+  },
+  "D7_tall_brick_2x4 on E2_robot_body": {
+   "ok_offsets": [
+    -96.0,
+    -64.0,
+    -32.0,
+    0.0,
+    32.0,
+    64.0,
+    96.0
+   ],
+   "interfering_offsets": []
+  },
+  "E1_robot_legs on E2_robot_body": {
+   "ok_offsets": [
+    -96.0,
+    0.0,
+    96.0
+   ],
+   "interfering_offsets": [
+    -64.0,
+    -32.0,
+    32.0,
+    64.0
+   ]
+  },
+  "E2_robot_body on E2_robot_body": {
+   "ok_offsets": [
+    -96.0,
+    -64.0,
+    0.0,
+    64.0,
+    96.0
+   ],
+   "interfering_offsets": [
+    -32.0,
+    32.0
+   ]
+  },
+  "E3_robot_head on E2_robot_body": {
+   "ok_offsets": [
+    -96.0,
+    -64.0,
+    -32.0,
+    0.0,
+    32.0,
+    64.0,
+    96.0
+   ],
+   "interfering_offsets": []
+  }
+ },
+ "collision": {
+  "A_cube_60": {
+   "pieces": 1,
+   "coverage_pct": 100.0,
+   "excess_pct": 0.28
+  },
+  "D1_brick_2x3": {
+   "pieces": 16,
+   "coverage_pct": 97.28,
+   "excess_pct": 0.14
+  },
+  "D2_brick_2x4": {
+   "pieces": 18,
+   "coverage_pct": 97.27,
+   "excess_pct": 0.12
+  },
+  "D3_round_arch_2x6": {
+   "pieces": 40,
+   "coverage_pct": 99.21,
+   "excess_pct": 0.61
+  },
+  "D4_cap_2x2": {
+   "pieces": 10,
+   "coverage_pct": 97.22,
+   "excess_pct": 0.18
+  },
+  "D5_baseplate_6x4": {
+   "pieces": 25,
+   "coverage_pct": 99.9,
+   "excess_pct": 0.19
+  },
+  "D7_tall_brick_2x4": {
+   "pieces": 18,
+   "coverage_pct": 98.66,
+   "excess_pct": 0.08
+  },
+  "E1_robot_legs": {
+   "pieces": 22,
+   "coverage_pct": 98.37,
+   "excess_pct": 0.13
+  },
+  "E2_robot_body": {
+   "pieces": 20,
+   "coverage_pct": 97.49,
+   "excess_pct": 0.53
+  },
+  "E3_robot_head": {
+   "pieces": 14,
+   "coverage_pct": 97.17,
+   "excess_pct": 0.76
+  },
+  "D2_on_D2_collision_overlap_mm3": 0.0016,
+  "D2_on_D2_collision_16mm_offgrid_overlap_mm3": 1276.0
+ },
+ "files": {
+  "A_cube_60": {
+   "urdf_mass_kg": 0.0525,
+   "urdf_meshes": 1,
+   "missing": [],
+   "usd": {
+    "mass_kg": 0.0525,
+    "collision_prims": 1,
+    "rigid": true
+   }
+  },
+  "D1_brick_2x3": {
+   "urdf_mass_kg": 0.061,
+   "urdf_meshes": 16,
+   "missing": [],
+   "usd": {
+    "mass_kg": 0.061,
+    "collision_prims": 16,
+    "rigid": true
+   }
+  },
+  "D2_brick_2x4": {
+   "urdf_mass_kg": 0.0786,
+   "urdf_meshes": 18,
+   "missing": [],
+   "usd": {
+    "mass_kg": 0.0786,
+    "collision_prims": 18,
+    "rigid": true
+   }
+  },
+  "D3_round_arch_2x6": {
+   "urdf_mass_kg": 0.1357,
+   "urdf_meshes": 39,
+   "missing": [],
+   "usd": {
+    "mass_kg": 0.1357,
+    "collision_prims": 40,
+    "rigid": true
+   }
+  },
+  "D4_cap_2x2": {
+   "urdf_mass_kg": 0.0411,
+   "urdf_meshes": 10,
+   "missing": [],
+   "usd": {
+    "mass_kg": 0.0411,
+    "collision_prims": 10,
+    "rigid": true
+   }
+  },
+  "D5_baseplate_6x4": {
+   "urdf_mass_kg": 0.1041,
+   "urdf_meshes": 25,
+   "missing": [],
+   "usd": {
+    "mass_kg": 0.1041,
+    "collision_prims": 25,
+    "rigid": true
+   }
+  },
+  "D7_tall_brick_2x4": {
+   "urdf_mass_kg": 0.137,
+   "urdf_meshes": 18,
+   "missing": [],
+   "usd": {
+    "mass_kg": 0.137,
+    "collision_prims": 18,
+    "rigid": true
+   }
+  },
+  "E1_robot_legs": {
+   "urdf_mass_kg": 0.0746,
+   "urdf_meshes": 21,
+   "missing": [],
+   "usd": {
+    "mass_kg": 0.0746,
+    "collision_prims": 22,
+    "rigid": true
+   }
+  },
+  "E2_robot_body": {
+   "urdf_mass_kg": 0.0854,
+   "urdf_meshes": 20,
+   "missing": [],
+   "usd": {
+    "mass_kg": 0.0855,
+    "collision_prims": 20,
+    "rigid": true
+   }
+  },
+  "E3_robot_head": {
+   "urdf_mass_kg": 0.0754,
+   "urdf_meshes": 15,
+   "missing": [],
+   "usd": {
+    "mass_kg": 0.0754,
+    "collision_prims": 14,
+    "rigid": true
+   }
+  }
+ },
+ "all_ok": true
+}

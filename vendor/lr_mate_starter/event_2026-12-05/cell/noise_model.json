@@ -1,0 +1,925 @@
+{
+ "_meta": {
+  "generated_by": "analyse_logs.py",
+  "units": "mm, px, s, deg",
+  "sources": "Dell snapshot 5 Dec 2026 (runs/realcam, runs/realarm, realcam/*.json)",
+  "how_to_use": "each block has 'measured' (what the logs show) and 'randomise' (recommended sim range)"
+ },
+ "camera_locate": {
+  "measured": {
+   "reprojection": {
+    "A": {
+     "rms_px": 1.122,
+     "rms_mm_est": 0.694,
+     "worst_marker_px": 1.909
+    },
+    "B": {
+     "rms_px": 1.032,
+     "rms_mm_est": 0.646,
+     "worst_marker_px": 1.689
+    }
+   },
+   "repeatability_1045_vs_1048": {
+    "A": {
+     "n_markers_1045": 9,
+     "n_markers_1048": 24,
+     "rms_px_1045": 0.949,
+     "centre_shift_mm": 9.34,
+     "centre_shift_xyz_mm": [
+      -8.98,
+      -1.63,
+      2.0
+     ],
+     "rotation_change_deg": 0.638
+    },
+    "B": {
+     "n_markers_1045": 13,
+     "n_markers_1048": 24,
+     "rms_px_1045": 1.856,
+     "centre_shift_mm": 2.38,
+     "centre_shift_xyz_mm": [
+      2.14,
+      0.97,
+      0.41
+     ],
+     "rotation_change_deg": 0.156
+    }
+   },
+   "note": "same cameras 3 min apart; the 10:45 solve used only the markers the arm did not hide. Centre shift is mostly along the viewing axis (depth is the weak direction with ESTIMATED fx)."
+  },
+  "randomise": {
+   "extrinsic_position_mm_sigma": 5.0,
+   "extrinsic_rotation_deg_sigma": 0.3,
+   "fx_fy_px": [
+    1330,
+    1470
+   ],
+   "cx_cy_offset_px": 20,
+   "k1": [
+    -0.1,
+    0.1
+   ],
+   "corner_noise_px_sigma": 0.7,
+   "note": "corner noise reproduces ~1.0-1.1 px locate RMS"
+  }
+ },
+ "sheet2robot": {
+  "measured": {
+   "rms_mm": 1.283,
+   "max_mm": 2.208,
+   "residuals_mm": [
+    1.659,
+    0.173,
+    2.208,
+    0.212,
+    1.078,
+    1.545,
+    0.518
+   ],
+   "n_points": 7,
+   "scale_robot_over_sheet": 0.99593,
+   "tilt_mm_per_100mm": 0.276,
+   "z_spread_mm": 1.34
+  },
+  "randomise": {
+   "xy_offset_mm_sigma": 1.3,
+   "yaw_deg_sigma": 0.2,
+   "scale": [
+    0.994,
+    1.002
+   ],
+   "surface_z_mm": [
+    -1.5,
+    1.5
+   ],
+   "tilt_mm_per_100mm": [
+    0.0,
+    0.3
+   ]
+  }
+ },
+ "cube_find": {
+  "measured": {
+   "detections": [
+    {
+     "run": "find_20261205_015417",
+     "kind": "green",
+     "size_mm": 75.0,
+     "n_cams": 2,
+     "disagree_mm": 26.91,
+     "confidence": 0.445,
+     "A_minus_B_sheet_xy_mm": [
+      -26.84,
+      1.81
+     ],
+     "yaw_disagree_deg": 27.0
+    },
+    {
+     "run": "find_20261205_015417",
+     "kind": "blue",
+     "size_mm": 90.0,
+     "n_cams": 1,
+     "disagree_mm": 0.0,
+     "confidence": 0.461
+    },
+    {
+     "run": "find_20261205_015417",
+     "kind": "blue",
+     "size_mm": 55.0,
+     "n_cams": 1,
+     "disagree_mm": 0.0,
+     "confidence": 0.396
+    },
+    {
+     "run": "find_20261205_020822",
+     "kind": "green",
+     "size_mm": 60.0,
+     "n_cams": 2,
+     "disagree_mm": 0.56,
+     "confidence": 0.94,
+     "A_minus_B_sheet_xy_mm": [
+      -0.51,
+      0.24
+     ],
+     "yaw_disagree_deg": 1.0
+    },
+    {
+     "run": "find_20261205_020822",
+     "kind": "orange",
+     "size_mm": 60.0,
+     "n_cams": 2,
+     "disagree_mm": 2.31,
+     "confidence": 0.87,
+     "A_minus_B_sheet_xy_mm": [
+      1.16,
+      -2.0
+     ],
+     "yaw_disagree_deg": 7.0
+    },
+    {
+     "run": "find_20261205_021653",
+     "kind": "green",
+     "size_mm": 60.0,
+     "n_cams": 2,
+     "disagree_mm": 1.13,
+     "confidence": 0.939,
+     "A_minus_B_sheet_xy_mm": [
+      -1.12,
+      0.15
+     ],
+     "yaw_disagree_deg": 1.0
+    },
+    {
+     "run": "find_20261205_021653",
+     "kind": "orange",
+     "size_mm": 60.0,
+     "n_cams": 2,
+     "disagree_mm": 1.39,
+     "confidence": 0.866,
+     "A_minus_B_sheet_xy_mm": [
+      -0.08,
+      -1.39
+     ],
+     "yaw_disagree_deg": 7.0
+    },
+    {
+     "run": "find_20261205_105210",
+     "kind": "green",
+     "size_mm": 60.0,
+     "n_cams": 2,
+     "disagree_mm": 4.11,
+     "confidence": 0.893,
+     "A_minus_B_sheet_xy_mm": [
+      -3.57,
+      -2.04
+     ],
+     "yaw_disagree_deg": 5.0
+    },
+    {
+     "run": "find_20261205_105210",
+     "kind": "orange",
+     "size_mm": 60.0,
+     "n_cams": 1,
+     "disagree_mm": 0.0,
+     "confidence": 0.656
+    },
+    {
+     "run": "find_20261205_105346",
+     "kind": "green",
+     "size_mm": 60.0,
+     "n_cams": 2,
+     "disagree_mm": 35.58,
+     "confidence": 0.478,
+     "A_minus_B_sheet_xy_mm": [
+      -35.26,
+      -4.72
+     ],
+     "yaw_disagree_deg": 4.0
+    },
+    {
+     "run": "find_20261205_105346",
+     "kind": "orange",
+     "size_mm": 60.0,
+     "n_cams": 2,
+     "disagree_mm": 4.88,
+     "confidence": 0.838,
+     "A_minus_B_sheet_xy_mm": [
+      -4.88,
+      -0.13
+     ],
+     "yaw_disagree_deg": 1.0
+    }
+   ],
+   "per_camera_disagreement_mm": {
+    "n": 8,
+    "mean": 9.609,
+    "std": 13.633,
+    "min": 0.56,
+    "max": 35.58
+   },
+   "summary": "Clean scenes (arm away, right cube size): A/B disagree 0.6-4.9 mm (02:08, 02:16, 10:52, orange 10:53). Outliers: 10:53 green 35.6 mm - the cup was hovering right over the green cube (visible in find_20261205_105346 images: occlusion of the top face); 01:54 green 26.9 mm - find assumed a 75 mm cube for a 60 mm one, and the blue compressor tank was found as 'blue' cubes. A reads lower sheet x than B in 6 of 7 pairs (mean -1 mm on clean scenes). Fused = mean of A and B, so a disagreement d gives up to d/2 error."
+  },
+  "randomise": {
+   "per_camera_xy_mm_sigma": 1.5,
+   "per_camera_bias_mm": [
+    0,
+    3
+   ],
+   "outlier_prob_when_arm_over_cube": 0.5,
+   "outlier_xy_mm": [
+    15,
+    40
+   ],
+   "yaw_deg_sigma": 3.0,
+   "miss_prob_single_camera": 0.1,
+   "false_positive_prob": 0.05,
+   "note": "model each camera separately: fused = mean; reject when disagreement > 15 mm like the real code should"
+  }
+ },
+ "servo": {
+  "measured": {
+   "looks": [
+    {
+     "run": "20261205_105225",
+     "step": 1,
+     "it": 0,
+     "part": "green_cube",
+     "how": "both markers",
+     "dt_after_readback_s": 7.969,
+     "err_mm_logged": 12.114,
+     "cup_sheet_meas": [
+      261.35,
+      98.06
+     ],
+     "robot_now_sheet": [
+      251.57,
+      105.21
+     ],
+     "meas_minus_now_mm": [
+      9.78,
+      -7.15
+     ],
+     "sep_48_49_mm": 79.55,
+     "z_48_minus_49_mm": -3.04
+    },
+    {
+     "run": "20261205_105225",
+     "step": 1,
+     "it": 1,
+     "part": "green_cube",
+     "how": "both markers",
+     "dt_after_readback_s": 0.078,
+     "err_mm_logged": 12.19,
+     "cup_sheet_meas": [
+      261.41,
+      98.01
+     ],
+     "robot_now_sheet": [
+      241.78,
+      112.37
+     ],
+     "meas_minus_now_mm": [
+      19.63,
+      -14.36
+     ],
+     "robot_prev_sheet": [
+      251.57,
+      105.21
+     ],
+     "meas_minus_prev_mm": [
+      9.84,
+      -7.2
+     ],
+     "sep_48_49_mm": 79.27,
+     "z_48_minus_49_mm": -3.0
+    },
+    {
+     "run": "20261205_105354",
+     "step": 1,
+     "it": 0,
+     "part": "orange_cube",
+     "how": "both markers",
+     "dt_after_readback_s": 8.468,
+     "err_mm_logged": 7.849,
+     "cup_sheet_meas": [
+      95.04,
+      130.06
+     ],
+     "robot_now_sheet": [
+      88.77,
+      134.78
+     ],
+     "meas_minus_now_mm": [
+      6.27,
+      -4.72
+     ],
+     "sep_48_49_mm": 81.17,
+     "z_48_minus_49_mm": -11.46
+    },
+    {
+     "run": "20261205_105354",
+     "step": 1,
+     "it": 1,
+     "part": "orange_cube",
+     "how": "both markers",
+     "dt_after_readback_s": 0.062,
+     "err_mm_logged": 7.608,
+     "cup_sheet_meas": [
+      95.01,
+      130.43
+     ],
+     "robot_now_sheet": [
+      82.5,
+      139.51
+     ],
+     "meas_minus_now_mm": [
+      12.51,
+      -9.08
+     ],
+     "robot_prev_sheet": [
+      88.77,
+      134.78
+     ],
+     "meas_minus_prev_mm": [
+      6.24,
+      -4.35
+     ],
+     "sep_48_49_mm": 81.1,
+     "z_48_minus_49_mm": -10.08
+    },
+    {
+     "run": "20261205_105354",
+     "step": 1,
+     "it": 2,
+     "part": "orange_cube",
+     "how": "both markers",
+     "dt_after_readback_s": 0.063,
+     "err_mm_logged": 1.033,
+     "cup_sheet_meas": [
+      87.74,
+      134.81
+     ],
+     "robot_now_sheet": [
+      76.26,
+      143.85
+     ],
+     "meas_minus_now_mm": [
+      11.48,
+      -9.04
+     ],
+     "robot_prev_sheet": [
+      82.5,
+      139.51
+     ],
+     "meas_minus_prev_mm": [
+      5.24,
+      -4.7
+     ],
+     "sep_48_49_mm": 80.12,
+     "z_48_minus_49_mm": -7.27
+    },
+    {
+     "run": "20261205_105354",
+     "step": 2,
+     "it": 0,
+     "part": "orange_cube",
+     "how": "both markers",
+     "dt_after_readback_s": 0.032,
+     "err_mm_logged": 8.502,
+     "cup_sheet_meas": [
+      81.34,
+      138.91
+     ],
+     "robot_now_sheet": [
+      88.77,
+      134.78
+     ],
+     "meas_minus_now_mm": [
+      -7.43,
+      4.13
+     ],
+     "robot_prev_sheet": [
+      76.26,
+      143.85
+     ],
+     "meas_minus_prev_mm": [
+      5.08,
+      -4.94
+     ],
+     "sep_48_49_mm": 79.98,
+     "z_48_minus_49_mm": -7.86
+    },
+    {
+     "run": "20261205_105354",
+     "step": 2,
+     "it": 1,
+     "part": "orange_cube",
+     "how": "both markers",
+     "dt_after_readback_s": 0.032,
+     "err_mm_logged": 7.555,
+     "cup_sheet_meas": [
+      94.66,
+      130.04
+     ],
+     "robot_now_sheet": [
+      96.2,
+      130.65
+     ],
+     "meas_minus_now_mm": [
+      -1.54,
+      -0.61
+     ],
+     "robot_prev_sheet": [
+      88.77,
+      134.78
+     ],
+     "meas_minus_prev_mm": [
+      5.89,
+      -4.74
+     ],
+     "sep_48_49_mm": 80.49,
+     "z_48_minus_49_mm": -8.62
+    },
+    {
+     "run": "20261205_105354",
+     "step": 2,
+     "it": 2,
+     "part": "orange_cube",
+     "how": "marker 49 + learned offset",
+     "dt_after_readback_s": 0.031,
+     "err_mm_logged": 16.989,
+     "cup_sheet_meas": [
+      102.26,
+      124.45
+     ],
+     "robot_now_sheet": [
+      90.31,
+      135.39
+     ],
+     "meas_minus_now_mm": [
+      11.95,
+      -10.94
+     ],
+     "robot_prev_sheet": [
+      96.2,
+      130.65
+     ],
+     "meas_minus_prev_mm": [
+      6.06,
+      -6.2
+     ]
+    },
+    {
+     "run": "20261205_105354",
+     "step": 2,
+     "it": 3,
+     "part": "orange_cube",
+     "how": "both markers",
+     "dt_after_readback_s": 0.047,
+     "err_mm_logged": 8.756,
+     "cup_sheet_meas": [
+      95.92,
+      129.72
+     ],
+     "robot_now_sheet": [
+      78.41,
+      144.51
+     ],
+     "meas_minus_now_mm": [
+      17.51,
+      -14.79
+     ],
+     "robot_prev_sheet": [
+      90.31,
+      135.39
+     ],
+     "meas_minus_prev_mm": [
+      5.61,
+      -5.67
+     ],
+     "sep_48_49_mm": 80.18,
+     "z_48_minus_49_mm": -7.88
+    }
+   ],
+   "frame_latency": {
+    "finding": "A look taken 0.06-0.08 s after a FINE readback sees the arm where it was BEFORE that move (meas - previous pose is constant; meas - current pose jumps by the move). Looks taken >1 s after the move see the current pose. So the pole-camera frames are about one move stale (MJPG driver buffer of a few frames; flush/grab several frames or wait ~0.3-0.5 s).",
+    "fresh_looks_meas_minus_now": {
+     "n": 2,
+     "mean_xy": [
+      8.02,
+      -5.94
+     ],
+     "std_xy": [
+      2.48,
+      1.72
+     ]
+    },
+    "quick_looks_meas_minus_now": {
+     "n": 7,
+     "mean_xy": [
+      9.16,
+      -7.81
+     ],
+     "std_xy": [
+      9.95,
+      7.06
+     ]
+    },
+    "quick_looks_meas_minus_prev": {
+     "n": 7,
+     "mean_xy": [
+      6.28,
+      -5.4
+     ],
+     "std_xy": [
+      1.63,
+      1.02
+     ]
+    },
+    "consequence": "run 1 (green): the 2nd look repeated the 1st (12.1 -> 12.2 mm) because the frame was stale, cumulative correction 19.6/14.3 -> 24.3 mm > 20 mm cap -> stopped. Run 2 (orange): it 0 7.8 mm, it 1 7.6 mm (stale), it 2 1.0 mm (shows it 1's pose), so the arm overshot by ~7.6 mm before descending; the place servo then oscillated (8.5, 7.6, 17.0, 8.8 mm)."
+   },
+   "marker_to_cup_bias": {
+    "per_part_stale_corrected": {
+     "green_cube": {
+      "n": 2,
+      "sheet_xy_mean": [
+       9.81,
+       -7.18
+      ],
+      "sheet_xy_std": [
+       0.04,
+       0.04
+      ],
+      "robot_xy_mean": [
+       -9.82,
+       -7.17
+      ],
+      "flange_xy_mean": [
+       -12.14,
+       -0.64
+      ],
+      "magnitude_mm": 12.16
+     },
+     "orange_cube": {
+      "n": 7,
+      "sheet_xy_mean": [
+       5.77,
+       -5.05
+      ],
+      "sheet_xy_std": [
+       0.48,
+       0.65
+      ],
+      "robot_xy_mean": [
+       -5.77,
+       -5.04
+      ],
+      "flange_xy_mean": [
+       -7.66,
+       0.27
+      ],
+      "magnitude_mm": 7.67
+     }
+    },
+    "static_fresh_frames_find_105346": {
+     "49": {
+      "camera": "A",
+      "centre_world_mm_pnp": [
+       -191.05,
+       401.5,
+       -37.33
+      ],
+      "position_flange_mm_pnp": [
+       21.79,
+       20.67,
+       58.02
+      ],
+      "range_mm": 637.6,
+      "position_flange_mm_if_57mm_below_flange": [
+       22.67,
+       20.4,
+       57.0
+      ]
+     },
+     "48": {
+      "camera": "B",
+      "centre_world_mm_pnp": [
+       -270.0,
+       391.85,
+       -33.58
+      ],
+      "position_flange_mm_pnp": [
+       -45.54,
+       -21.67,
+       54.27
+      ],
+      "range_mm": 621.9,
+      "position_flange_mm_if_57mm_below_flange": [
+       -46.01,
+       -19.88,
+       57.0
+      ]
+     },
+     "midpoint_flange_xy_mm_pnp": [
+      -11.88,
+      -0.5
+     ],
+     "midpoint_flange_xy_mm_plane": [
+      -11.67,
+      0.26
+     ],
+     "separation_mm_pnp": 79.62,
+     "note": "if the cup is on the flange axis, the servo's 'cup = midpoint of 48/49' is off by the midpoint xy (fresh frames, arm still). Single-marker PnP depth is uncertain by several mm; the '57 mm below flange' variant intersects the pixel ray with an assumed marker plane instead."
+    },
+    "finding": "With latency removed the camera's 'cup' (midpoint of 48/49) sits a steady 7.7 mm (orange, sheet x ~89) to 12.1 mm (green, sheet x ~251) from the commanded cup. The fresh, static images (arm still, 10:53) give the midpoint 11.9 mm along flange -X: so most of the bias is the bar/marker geometry relative to the cup axis (or a cup x/y TCP offset), and ~4 mm varies with position (single-marker PnP with estimated intrinsics)."
+   },
+   "single_marker_pnp": {
+    "separation_48_49_mm": {
+     "n": 8,
+     "mean": 80.233,
+     "std": 0.673,
+     "min": 79.27,
+     "max": 81.17
+    },
+    "z_48_minus_49_mm": {
+     "n": 8,
+     "mean": -7.401,
+     "std": 3.023,
+     "min": -11.46,
+     "max": -3.0
+    },
+    "note": "each marker seen by ONE camera (49 by A, 48 by B), so no triangulation; the bar is level, so the 3-11 mm z difference is PnP depth error"
+   },
+   "cap_mm": 20.0,
+   "iterations_max": 3
+  },
+  "randomise": {
+   "frame_latency_moves": [
+    0,
+    1
+   ],
+   "frame_latency_s": [
+    0.03,
+    0.25
+   ],
+   "tool_marker_axis_offset_flange_mm": {
+    "x": [
+     -14,
+     -6
+    ],
+    "y": [
+     -3,
+     3
+    ]
+   },
+   "marker_xy_noise_mm_sigma": 0.5,
+   "marker_depth_noise_mm_sigma": 4.0,
+   "position_dependent_bias_mm": [
+    0,
+    5
+   ],
+   "marker_dropout_prob": 0.1
+  }
+ },
+ "derived_tool_markers": {
+  "tag": "INFERRED",
+  "source": "servo_corrections.jsonl markers paired with the readback pose the frame really showed (latency-corrected); single-marker PnP, +-5 mm. Cross-check: static images find_105346 in validation/validation_report.json",
+  "markers": {
+   "48": {
+    "position_flange_mm": {
+     "value": [
+      -41.9,
+      -22.5,
+      50.8
+     ],
+     "tag": "INFERRED",
+     "std_mm": [
+      2.4,
+      1.3,
+      2.2
+     ],
+     "n": 8
+    },
+    "size_mm": 22.5,
+    "normal": "faces away from the flange (down), roughly"
+   },
+   "49": {
+    "position_flange_mm": {
+     "value": [
+      24.6,
+      22.5,
+      58.3
+     ],
+     "tag": "INFERRED",
+     "std_mm": [
+      1.8,
+      1.2,
+      1.0
+     ],
+     "n": 9
+    },
+    "size_mm": 22.5,
+    "normal": "faces away from the flange (down), roughly"
+   }
+  },
+  "midpoint_flange_xy_mm": [
+   -8.7,
+   0.0
+  ],
+  "note": "cup axis assumed on the flange Z axis; the midpoint of 48/49 is NOT on it (see servo bias). Put the measured axis offset into realcam/tool.json axis_offset or fix the bar."
+ },
+ "robot": {
+  "measured": {
+   "readback_err_mm": {
+    "n": 39,
+    "mean": 0.0,
+    "std": 0.0,
+    "min": 0.0,
+    "max": 0.001
+   },
+   "n_moves_timed": 39,
+   "move_distance_mm": {
+    "n": 39,
+    "mean": 73.729,
+    "std": 81.756,
+    "min": 7.562,
+    "max": 361.811
+   },
+   "send_to_readback_s": {
+    "n": 39,
+    "mean": 3.029,
+    "std": 2.629,
+    "min": 0.969,
+    "max": 16.063
+   }
+  },
+  "move_time_model": {
+   "value": {
+    "t_s = a + d_mm / v": true,
+    "a_s": 1.074,
+    "v_mm_s": 37.7,
+    "resid_std_s": 1.467
+   },
+   "tag": "MEASURED",
+   "source": "realarm logs 5 Dec: 'send' -> 'readback' time vs distance (includes laptop<->controller round trip, FINE settling, and the pendant override of that run, 10-25 % of 100 mm/s)"
+  },
+  "randomise": {
+   "position_mm_sigma": 0.02,
+   "speed_scale": [
+    0.7,
+    1.3
+   ],
+   "settle_s": [
+    0.1,
+    0.5
+   ],
+   "command_latency_s": [
+    0.2,
+    1.0
+   ]
+  }
+ },
+ "suction": {
+  "measured": {
+   "picks_5dec": "02:09 and 02:17 runs: 4 picks + 4 places of 60 mm cubes, no drop logged; 10:53 run: 1 pick + place (orange) completed after servo",
+   "dwell": "laptop waits 0.1 s after R[14]; TOUCH2 waits 0.30 s after each RO change"
+  },
+  "randomise": {
+   "vacuum_kpa": [
+    35,
+    70
+   ],
+   "seal_time_s": [
+    0.1,
+    0.4
+   ],
+   "lateral_misalignment_ok_mm": 10,
+   "drop_prob_per_transfer": 0.02
+  }
+ },
+ "recommended_domain_randomisation": {
+  "priority": [
+   "camera frame latency (0-1 move stale)",
+   "tool-marker -> cup axis offset 6-14 mm",
+   "per-camera cube find bias/outliers (up to 36 mm on some colours)",
+   "intrinsics fx 1330-1470 px and k1 +-0.1",
+   "sheet2robot +-1.3 mm, yaw +-0.2 deg"
+  ],
+  "camera_extrinsics": {
+   "extrinsic_position_mm_sigma": 5.0,
+   "extrinsic_rotation_deg_sigma": 0.3,
+   "fx_fy_px": [
+    1330,
+    1470
+   ],
+   "cx_cy_offset_px": 20,
+   "k1": [
+    -0.1,
+    0.1
+   ],
+   "corner_noise_px_sigma": 0.7,
+   "note": "corner noise reproduces ~1.0-1.1 px locate RMS"
+  },
+  "cube_find": {
+   "per_camera_xy_mm_sigma": 1.5,
+   "per_camera_bias_mm": [
+    0,
+    3
+   ],
+   "outlier_prob_when_arm_over_cube": 0.5,
+   "outlier_xy_mm": [
+    15,
+    40
+   ],
+   "yaw_deg_sigma": 3.0,
+   "miss_prob_single_camera": 0.1,
+   "false_positive_prob": 0.05,
+   "note": "model each camera separately: fused = mean; reject when disagreement > 15 mm like the real code should"
+  },
+  "servo": {
+   "frame_latency_moves": [
+    0,
+    1
+   ],
+   "frame_latency_s": [
+    0.03,
+    0.25
+   ],
+   "tool_marker_axis_offset_flange_mm": {
+    "x": [
+     -14,
+     -6
+    ],
+    "y": [
+     -3,
+     3
+    ]
+   },
+   "marker_xy_noise_mm_sigma": 0.5,
+   "marker_depth_noise_mm_sigma": 4.0,
+   "position_dependent_bias_mm": [
+    0,
+    5
+   ],
+   "marker_dropout_prob": 0.1
+  },
+  "robot": {
+   "position_mm_sigma": 0.02,
+   "speed_scale": [
+    0.7,
+    1.3
+   ],
+   "settle_s": [
+    0.1,
+    0.5
+   ],
+   "command_latency_s": [
+    0.2,
+    1.0
+   ]
+  },
+  "suction": {
+   "vacuum_kpa": [
+    35,
+    70
+   ],
+   "seal_time_s": [
+    0.1,
+    0.4
+   ],
+   "lateral_misalignment_ok_mm": 10,
+   "drop_prob_per_transfer": 0.02
+  },
+  "lighting": {
+   "mean_brightness": [
+    100,
+    130
+   ],
+   "colour_temperature_K": [
+    3000,
+    6500
+   ],
+   "note": "index_0..2 mean brightness 106-126; A and B have different white balance (warm vs cool) in the real images, wb/exposure are on auto (cams.json null)"
+  }
+ }
+}
