@@ -9,6 +9,7 @@ One module or folder per outside thing. Each adapter provides a port from `robot
 | `isaac/` | The simulated arm in Isaac Sim on Antioch | `Scene` |
 | `fake/` | The pretend controller plus a pretend table, for laptop tests | `Scene` |
 | `r2.py` | The `robot-loop` bucket in R2 | `TelemetrySink`, and a store for `bundles.py` |
+| `alloy.py` | Alloy Storage, one recording per attempt | `TelemetrySink` |
 | `local.py` | A folder laid out like the bucket, JSON-lines rows, policy files and saved bundles | `TelemetrySink`, and a store for `bundles.py` |
 | `bundles.py` | Attempts and labels read back from raw bundles | `EpisodeReader` |
 | `basin.py` | The Iceberg tables through Basin SQL | `EpisodeReader` |

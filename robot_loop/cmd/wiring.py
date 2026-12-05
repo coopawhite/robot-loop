@@ -34,6 +34,19 @@ def r2():
     return R2()
 
 
+def remote():
+    """R2, and Alloy Storage when ALLOY_API_KEY is set."""
+    from robot_loop.application.publish import Fanout
+
+    load_env()
+    sinks = [r2()]
+    if os.environ.get("ALLOY_API_KEY"):
+        from robot_loop.adapters.alloy import Alloy
+
+        sinks.append(Alloy())
+    return sinks[0] if len(sinks) == 1 else Fanout(sinks)
+
+
 def local(root):
     from robot_loop.adapters.local import Folder
 

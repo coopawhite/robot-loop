@@ -29,7 +29,7 @@ def main():
         sys.exit(f"no attempt with id {a.id}")
     ep = found[0]
     new = relabel(first_label(ep), a.by, datetime.now(UTC).isoformat(), a.outcome, a.cause, a.note)
-    sink = wiring.r2() if a.publish == "r2" else wiring.local(a.root)
+    sink = wiring.remote() if a.publish == "r2" else wiring.local(a.root)
     print(publish_label(sink, ep, new))
 
 
