@@ -71,15 +71,14 @@ def tower_errors(body: MuJoCoBody) -> dict:
 
 
 def _sight(body: MuJoCoBody, seed: int):
-    """The batch's random stream, with the measured camera error and per-look noise on the body."""
+    """The batch's random stream, with the real arm's camera and its look noise on the body."""
     import random
 
-    from robot_loop.adapters.isaac.body import camera_error, look_noise_mm
+    from robot_loop.adapters.isaac.body import real_camera
 
     body.rng = random.Random(seed + 1)
-    body.noise_mm = look_noise_mm()
     rng = random.Random(seed)
-    body.camera_error = camera_error(rng)
+    body.camera_error, body.noise_mm = real_camera(rng)
     return rng
 
 

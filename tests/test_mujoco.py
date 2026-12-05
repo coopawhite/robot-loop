@@ -57,6 +57,21 @@ def test_a_square_returns_and_bad_targets_are_refused(body):
     assert body.move(-505.0, 695.0, 300.0, 0, 0) == "timeout"
 
 
+def test_a_brick_within_the_stud_capture_seats_on_the_brick_below():
+    body = MuJoCoBody(speed=5)
+    body.place("khaki_tall_2x4_1", -240.0, 420.0, SHEET_Z + 1.0, 0.0)
+    body.place("yellow_2x4_1", -80.0, 420.0, SHEET_Z + 1.0, 0.0)
+    body.settle(30)
+    yellow = body.truth_of("yellow_2x4_1")
+    assert body.move(yellow.x, yellow.y, grip_height(yellow), CUP_GRIP, 0.0) == "arrived"
+    under = body.truth_of("khaki_tall_2x4_1")
+    lip = under.top + yellow.top
+    assert body.move(under.x + 3.0, under.y, lip, CUP_OFF, 0.0) == "arrived"
+    seated = body.truth_of("yellow_2x4_1")
+    assert abs(seated.x - under.x) < 1 and abs(seated.y - under.y) < 1
+    assert abs(seated.top - (under.top + yellow.top)) < 2
+
+
 def test_a_tower_seats_on_the_studs():
     report = tower_errors(MuJoCoBody())
     assert all(
@@ -151,8 +166,9 @@ def test_look_adds_the_measured_camera_error_and_noise():
     seen = body.look()[0]
     truth = body.truth_of("yellow_2x4_1")
     probe = random.Random(8)
-    assert seen.x == round(truth.x + 5.32 + probe.gauss(0, body.noise_mm), 2)
-    assert seen.y == round(truth.y + 7.41 + probe.gauss(0, body.noise_mm), 2)
+    sx, sy = body.noise_mm
+    assert seen.x == round(truth.x + 5.32 + probe.gauss(0, sx), 2)
+    assert seen.y == round(truth.y + 7.41 + probe.gauss(0, sy), 2)
 
 
 def test_bricks_stand_apart_and_the_cameras_take_the_batch_nudge():

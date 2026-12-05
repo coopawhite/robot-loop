@@ -20,7 +20,7 @@ from robot_loop.adapters.isaac.touch import (
 )
 from robot_loop.adapters.mujoco.cell import DT, URDF, Cell
 from robot_loop.domain.model import Block
-from robot_loop.domain.moves import CUP_GRIP
+from robot_loop.domain.moves import CUP_GRIP, seats
 from robot_loop.domain.stack import ON_SPOT_MM, kind_of
 
 MOVE_MM_S = 100.0
@@ -93,7 +93,7 @@ class MuJoCoBody:
         self.on_table: tuple[str, ...] = ()
         self._viewer = None
         self.rng = random.Random(0)
-        self.noise_mm = 0.0
+        self.noise_mm = (0.0, 0.0)
         self.camera_error = (0.0, 0.0)
         self.light = 1000.0
         self.camera_shift = (0.0, 0.0, 0.0)
@@ -112,11 +112,12 @@ class MuJoCoBody:
         held = self.held.name if self.held else None
         bricks = {n: self.truth_of(n) for n in self.on_table if n != held}
         ex, ey = self.camera_error
+        sx, sy = self._sigma()
         return [
             replace(
                 b,
-                x=round(b.x + ex + self._noise(), 2),
-                y=round(b.y + ey + self._noise(), 2),
+                x=round(b.x + ex + self._nudge(sx), 2),
+                y=round(b.y + ey + self._nudge(sy), 2),
             )
             for n, b in bricks.items()
             if not any(
@@ -224,10 +225,16 @@ class MuJoCoBody:
         self.camera_turn = tuple(rng.uniform(-1, 1) for _ in range(3))
         self._apply_scene()
 
-    def _noise(self) -> float:
-        if self.noise_mm == 0:
+    def _sigma(self) -> tuple[float, float]:
+        noise = self.noise_mm
+        if isinstance(noise, (int, float)):
+            return float(noise), float(noise)
+        return noise
+
+    def _nudge(self, sigma: float) -> float:
+        if sigma == 0 or self.rng is None:
             return 0.0
-        return self.rng.gauss(0, self.noise_mm)
+        return self.rng.gauss(0, sigma)
 
     def _apply_scene(self) -> None:
         model = self.cell.model
@@ -342,17 +349,41 @@ class MuJoCoBody:
         ]
         return SHEET_Z + max([0.0, *tops])
 
+    def _support(self, name, x, y):
+        """The highest brick under (x, y), as (distance, centre x, centre y, body top above the sheet), or None on the sheet."""
+        held = self.cell.kinds[name]
+        found = []
+        for other in self.on_table:
+            if other == name:
+                continue
+            brick = self.truth_of(other)
+            reach = (held.footprint[0] + self.cell.kinds[other].footprint[0]) / 2
+            dist = math.dist((x, y), (brick.x, brick.y))
+            if dist < reach:
+                found.append((brick.top, dist, brick.x, brick.y))
+        if not found:
+            return None
+        top, dist, sx, sy = max(found)
+        return dist, sx, sy, top
+
     def _release(self):
-        """Lets the brick go 0.5 mm above whatever it would rest on, so gravity decides whether it seats."""
+        """Lets the brick go. Within the stud capture it seats, centred, on the brick below; further across that brick it rests on the studs."""
         name, self.held = self.held.name, None
         centre, yaw, _ = self.pose(name)
-        bottom = max(
-            centre[2], self._floor(name, centre[0], centre[1]) + RELEASE_ABOVE_MM
-        )
+        support = self._support(name, centre[0], centre[1])
+        if support is not None and seats(support[0]):
+            _, sx, sy, top = support
+            bottom = (sx, sy, SHEET_Z + top)
+        else:
+            bottom = (
+                centre[0],
+                centre[1],
+                max(centre[2], self._floor(name, centre[0], centre[1]) + RELEASE_ABOVE_MM),
+            )
         self._collide(name, True)
         self.cell.set_brick(
             name,
-            (centre[0] / 1000.0, centre[1] / 1000.0, bottom / 1000.0),
+            (bottom[0] / 1000.0, bottom[1] / 1000.0, bottom[2] / 1000.0),
             yaw_quat(yaw),
         )
         self.settle(90)
