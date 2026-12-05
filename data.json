@@ -1,12 +1,12 @@
 {
   "health": "ok",
-  "last_attempt": "2026-12-05T08:45:52Z",
-  "last_success": "2026-12-05T08:46:16Z",
+  "last_attempt": "2026-12-05T08:51:21Z",
+  "last_success": "2026-12-05T08:51:44Z",
   "error": null,
   "data": {
     "repo": "coopawhite/robot-loop",
     "main_sha": "b524e42b6fda9e13117f43f872053ab45ecb8efd",
-    "collected_at": "2026-12-05T08:46:16Z",
+    "collected_at": "2026-12-05T08:51:44Z",
     "issues": [
       {
         "number": 286,
@@ -1447,6 +1447,34 @@
     ],
     "pulls": [
       {
+        "number": 282,
+        "title": "docs(site): animated pitch of the robot loop",
+        "kind": "PR",
+        "url": "https://github.com/coopawhite/robot-loop/pull/282",
+        "author": "coopawhite",
+        "assignees": [],
+        "labels": [],
+        "state": "open",
+        "created_at": "2026-12-05T08:04:21Z",
+        "updated_at": "2026-12-05T08:51:00Z",
+        "closed_at": null,
+        "merged_at": null,
+        "summary": "Adds `site/public/loop.html`, a seven-scene animated pitch: one attempt loop behind ports and adapters for the sim and the real arm, every attempt logged to Alloy and Cloudflare R2, a Worker and Workers AI writing Iceberg tables, agents closing the loop, and the results. 🤖 Generated with [Claude Code](https://claude.com/claude-code)",
+        "references": [],
+        "requested_mentions": [],
+        "files": [
+          "site/public/arm-stack.mp4",
+          "site/public/loop.html"
+        ],
+        "files_complete": true,
+        "mergeability": "mergeable",
+        "mergeable_state": "clean",
+        "draft": true,
+        "head": "docs/site-loop-pitch",
+        "base": "main",
+        "head_sha": "7430b330937832167075f3248b961b32be8a8956"
+      },
+      {
         "number": 287,
         "title": "data: policy v19 from the real v16 landings",
         "kind": "PR",
@@ -1633,34 +1661,6 @@
         "head": "explore/imagegen-sim2real",
         "base": "main",
         "head_sha": "f99c94c535f6089ebec761467506c5343f2795cc"
-      },
-      {
-        "number": 282,
-        "title": "docs(site): animated pitch of the robot loop",
-        "kind": "PR",
-        "url": "https://github.com/coopawhite/robot-loop/pull/282",
-        "author": "coopawhite",
-        "assignees": [],
-        "labels": [],
-        "state": "open",
-        "created_at": "2026-12-05T08:04:21Z",
-        "updated_at": "2026-12-05T08:20:48Z",
-        "closed_at": null,
-        "merged_at": null,
-        "summary": "Adds `site/public/loop.html`, a seven-scene animated pitch: one attempt loop behind ports and adapters for the sim and the real arm, every attempt logged to Alloy and Cloudflare R2, a Worker and Workers AI writing Iceberg tables, agents closing the loop, and the results. 🤖 Generated with [Claude Code](https://claude.com/claude-code)",
-        "references": [],
-        "requested_mentions": [],
-        "files": [
-          "site/public/arm-stack.mp4",
-          "site/public/loop.html"
-        ],
-        "files_complete": true,
-        "mergeability": "mergeable",
-        "mergeable_state": "clean",
-        "draft": true,
-        "head": "docs/site-loop-pitch",
-        "base": "main",
-        "head_sha": "fd14a676c22a44b6442dc741bb62df30c84901bc"
       },
       {
         "number": 283,
