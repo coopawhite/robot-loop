@@ -5,6 +5,7 @@ Pick corrections are a least-squares fit per kind over where the block was seen;
 
 import math
 from collections import defaultdict
+from dataclasses import replace
 from statistics import fmean
 
 from robot_loop.domain.judge import SEATED_MM
@@ -87,14 +88,14 @@ def train_picks(episodes, old: Policy, weight) -> tuple[dict[str, Correction], d
     return corrections, slopes
 
 
-def landing_error(ep: Episode) -> tuple[float, float] | None:
+def landing_error(ep: Episode, height: float | None = None) -> tuple[float, float] | None:
     """How far from its target the cameras saw the brick a stack step placed, or None when the step didn't place it.
 
-    A seen brick counts only when its top is no more than 5 mm below seated, so the brick underneath never does."""
+    A seen brick counts only when its top is no more than 5 mm below seated, so the brick underneath never does. `height` is the body height; a brick picked off the plate uses its own top."""
     if ep.task != "stack" or not ep.stack_id or ep.outcome not in LANDED_OUTCOMES:
         return None
     t = ep.target
-    seated = t.surface + ep.block.top  # a stack step picks a brick standing on the plate
+    seated = t.surface + (ep.block.top if height is None else height)
     near = [
         (b["x"] - t.x, b["y"] - t.y)
         for b in ep.seen
@@ -103,6 +104,16 @@ def landing_error(ep: Episode) -> tuple[float, float] | None:
         and b["top"] >= seated - SEATED_MM
     ]
     return min(near, key=lambda e: math.hypot(*e)) if near else None
+
+
+def place_after_miss(ep: Episode, height: float) -> Correction | None:
+    """The place correction for another try: the one just used, less where a not_seated brick landed."""
+    if ep.outcome != "not_seated":
+        return None
+    error = landing_error(ep, height)
+    if error is None:
+        return None
+    return replace(ep.place, dx=ep.place.dx - error[0], dy=ep.place.dy - error[1])
 
 
 def train_places(episodes, old: Policy, weight) -> dict[str, Correction]:

@@ -9,13 +9,14 @@ from robot_loop.adapters import block_file
 from robot_loop.application.attempt import attempt, planned
 from robot_loop.domain import cell, log, stack
 from robot_loop.domain.judge import judge, suggest_cause
-from robot_loop.domain.learn import train
+from robot_loop.domain.learn import place_after_miss, train
 from robot_loop.domain.model import Block, Correction, Episode, Target
 from robot_loop.domain.moves import (
     CUP_LET_GO,
     CUP_OFF,
     carry_height,
     grip_height,
+    parallel,
     parked,
     place_height,
     plan,
@@ -63,6 +64,61 @@ def test_next_step_takes_the_next_kind_onto_the_tower(placed, kind, surface):
 )
 def test_next_step_is_none_when_a_block_is_missing_or_the_tower_is_not_as_placed(seen, placed):
     assert stack.next_step(seen, placed, stack.ORDER, SPOT, KINDS) is None
+
+
+def test_a_proud_brick_on_the_spot_is_picked_up_to_be_placed_again():
+    proud = brick(YELLOW, -196.0, 440.0, 192.0 + 6.8)
+    step = stack.reseat(LOOSE + [proud], (KHAKI, KHAKI), stack.ORDER, SPOT, KINDS)
+    assert (step.block, step.level, step.target.surface) == (proud, 2, pytest.approx(153.6))
+    seated = brick(YELLOW, -200.0, 440.0, 192.0)
+    assert stack.reseat(LOOSE + [seated], (KHAKI, KHAKI), stack.ORDER, SPOT, KINDS) is None
+    assert stack.reseat(LOOSE + [proud, replace(proud, x=-204.0)], (KHAKI, KHAKI), stack.ORDER, SPOT, KINDS) is None
+
+
+def test_the_retry_place_cancels_where_the_unseated_brick_landed():
+    ep = replace(stacked("not_seated", (4.0, -2.0)), place=Correction(1.0, 0.5))
+    got = place_after_miss(ep, 38.4)
+    assert (got.dx, got.dy, got.press) == pytest.approx((-3.0, 2.5, 0.0))
+    assert place_after_miss(replace(ep, outcome="placed"), 38.4) is None
+
+
+def test_a_not_seated_brick_is_placed_again_with_the_landing_taken_off():
+    from robot_loop.application.stack_run import stack_run
+
+    phase = {"now": "loose"}
+
+    class Table:
+        def look(self):
+            if phase["now"] == "loose":
+                return [brick(KHAKI, -400.0, 280.0, 76.8)]
+            if phase["now"] == "proud":
+                return [brick(KHAKI, SPOT.x + 4.0, SPOT.y, 76.8 + 6.8)]
+            return [brick(KHAKI, SPOT.x, SPOT.y, 76.8)]
+
+        def move(self, *to):
+            if to[3] == CUP_LET_GO:
+                phase["now"] = "seated" if phase["now"] == "proud" else "proud"
+            return "arrived"
+
+        def snapshot(self):
+            return ""
+
+        def state(self):
+            return {}
+
+        def images(self):
+            return {}
+
+        def camera_setups(self):
+            return ()
+
+    tower = stack.Tower((KHAKI,), SPOT, (), KINDS)
+    steps, placed, why = stack_run(
+        Table(), Policy(0), tower, "stack", (), "fake", lambda _t: None, random.Random(0), say=lambda _s: None,
+    )
+    assert why == "" and placed == (KHAKI,)
+    assert [ep.outcome for ep in steps] == ["not_seated", "placed"]
+    assert (steps[1].place.dx, steps[1].place.dy) == pytest.approx((-4.0, 0.0))
 
 
 def test_next_unstack_takes_the_top_block_on_the_spot_to_a_clear_free_spot():
@@ -215,6 +271,14 @@ def test_plan_turns_the_wrist_by_half_a_turn_to_stay_within_90_degrees(seen, cor
     block = Block("khaki", KHAKI, 0, 280, seen, 76.8)
     moves = plan(block, Target(-200, 440, seen), 76.8, Correction(angle=correction), Correction(angle=correction), 50, 120)
     assert [m[4] for m in moves] == pytest.approx([angle] * len(moves))
+
+
+@pytest.mark.parametrize(
+    ("yaw", "to", "heading"),
+    [(10.0, 20.0, 20.0), (10.0, 190.0, 10.0), (0.0, 170.0, -10.0), (0.0, 100.0, -80.0)],
+)
+def test_a_seated_brick_turns_parallel_to_the_one_below(yaw, to, heading):
+    assert parallel(yaw, to) == pytest.approx(heading)
 
 
 @pytest.mark.parametrize(("offset", "home"), [(0.0, True), (4.75, True), (4.76, False), (6.8, False)])

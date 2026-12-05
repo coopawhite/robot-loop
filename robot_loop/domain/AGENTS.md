@@ -4,7 +4,7 @@ The rules of the pick-and-place loop as plain data and pure functions. Nothing h
 
 - `model.py` holds the data: block kinds, blocks, targets, corrections, attempts (`Episode`), labels and reviews, as frozen dataclasses.
 - `moves.py` plans the seven moves of one attempt, and `judge.py` decides its outcome from what the cameras see afterwards.
-- `stack.py` picks the next block for a stack or unstack run, finds the tower's surface under it, and counts the stack rate.
+- `stack.py` picks the next block for a stack or unstack run, picks a proud brick back up to place again, finds the tower's surface under it, and counts the stack rate.
 - `policy.py` holds the pick correction per block kind, with an optional slope over where the block is seen, and the place correction per kind and level. `learn.py` trains the next one per kind. `foundation.py` fits one camera correction for every kind and one place correction for every level, and a kind or level with too few attempts of its own uses it. `labels.py` holds the append-only label rules.
 - `bandit.py` turns one stack step into a bandit episode: what the network policy sees, how its action becomes bounded corrections, and the reward. Its tests are in `tests/test_bandit.py`.
 - `cell.py` checks the cell before a stack or unstack run's first move, and returns each problem as a plain sentence.

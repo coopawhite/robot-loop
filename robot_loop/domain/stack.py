@@ -62,6 +62,20 @@ def next_step(
     return Step(block, replace(spot, surface=surface(placed, kinds)), len(placed))
 
 
+def reseat(
+    seen: list[Block], placed: tuple[str, ...], order: tuple[str, ...], spot: Target, kinds: dict[str, BlockKind]
+) -> Step | None:
+    """The next brick, when it is on the spot and proud of the studs, so the run can place it again."""
+    if len(placed) >= len(order):
+        return None
+    kind = order[len(placed)]
+    seated_top = surface(placed, kinds) + body_height(kind, kinds)
+    proud = [b for b in on_spot(seen, spot) if b.kind == kind and b.top - seated_top > SEATED_MM]
+    if len(proud) != 1:
+        return None
+    return Step(proud[0], replace(spot, surface=surface(placed, kinds)), len(placed))
+
+
 def next_unstack(seen: list[Block], placed: tuple[str, ...], spot: Target, free: tuple[Target, ...]) -> Step | None:
     """The top block of the stack and a free spot for it, or None when no block is stacked or none can move."""
     tops = [b for b in on_spot(seen, spot) if placed and b.kind == placed[-1]]

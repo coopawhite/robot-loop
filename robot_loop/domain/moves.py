@@ -3,6 +3,7 @@
 Heights are millimetres of the cup lip above PR[21], the cup tip touching the sheet.
 """
 
+import math
 import random
 
 from robot_loop.domain.model import Block, Correction, Target
@@ -42,6 +43,14 @@ def carry_height(block: Block, others: list[Block], surface: float, height: floa
 def wrist(angle: float) -> float:
     """The same 2x4 heading within -90 to 90 degrees, turning it by 180 where needed."""
     return (angle + 90.0) % 180.0 - 90.0
+
+
+def parallel(yaw: float, to: float) -> float:
+    """The heading parallel to `to` closest to `yaw`. A half turn leaves a 2x4 the same way up."""
+    turn = (to - yaw + 180.0) % 360.0 - 180.0
+    if abs(turn) <= 90.0:
+        return yaw + turn
+    return yaw + turn - math.copysign(180.0, turn)
 
 
 def plan(

@@ -3,10 +3,12 @@
 import random
 import uuid
 from collections.abc import Callable
+from dataclasses import replace
 
 from robot_loop.application.attempt import attempt, grip_press_of, planned
 from robot_loop.domain import stack
 from robot_loop.domain.bundle import Telemetry, with_images
+from robot_loop.domain.learn import place_after_miss
 from robot_loop.domain.model import Episode
 from robot_loop.domain.policy import Policy
 from robot_loop.ports import Body
@@ -34,7 +36,7 @@ def stack_run(
 
     `check(step, correction, moves)` answers why the planned step must not move, or ''; `label(ep)` gives the episode
     as published; `cancelled()` raises to end the run before a step; `truth()` gives the true scene recorded with each step."""
-    stack_id, steps, failures = uuid.uuid4().hex, [], 0
+    stack_id, steps, failures, again = uuid.uuid4().hex, [], 0, None
     while not stack.done(task, placed, tower.order):
         cancelled()
         seen = body.look()
@@ -42,14 +44,22 @@ def stack_run(
             step = stack.next_step(seen, placed, tower.order, tower.spot, tower.kinds)
         else:
             step = stack.next_unstack(seen, placed, tower.spot, tower.free)
+        recovering = False
+        if step is None and task == "stack" and again is not None:
+            step = stack.reseat(seen, placed, tower.order, tower.spot, tower.kinds)
+            recovering = step is not None
         if step is None:
             return steps, placed, "the tower or the next block isn't where the step needs it"
         height, others = stack.body_height(step.block.kind, tower.kinds), tuple(b for b in seen if b != step.block)
-        stop = check(step, *planned(policy, step.block, step.target, explore_mm, rng, height, step.level, others, task, tower.park, grip_press_of(body)))
+        used = policy
+        if recovering:
+            used = replace(policy, corrections={**policy.corrections, f"{step.block.kind}@{step.level}": again})
+        again = None
+        stop = check(step, *planned(used, step.block, step.target, explore_mm, rng, height, step.level, others, task, tower.park, grip_press_of(body)))
         if stop:
             return steps, placed, stop
         ep = label(attempt(
-            body, policy, step.block, step.target, source, explore_mm, rng, truth=truth(), batch_id=batch_id,
+            body, used, step.block, step.target, source, explore_mm, rng, truth=truth(), batch_id=batch_id,
             height=height, others=others, level=step.level, task=task, stack_id=stack_id, park=tower.park,
         ))
         publish(with_images(ep, body.images(), body.camera_setups()))
@@ -58,6 +68,7 @@ def stack_run(
         if ep.reward:
             placed, failures = stack.after(task, placed, step.block.kind), 0
         else:
+            again = place_after_miss(ep, height)
             failures += 1
             if failures >= max_failures:
                 return steps, placed, f"{failures} steps in a row failed"

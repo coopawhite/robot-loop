@@ -120,7 +120,7 @@ class FastStack:
             x, y = base[0] + rng.gauss(0, TOWER_JITTER_MM), base[1] + rng.gauss(0, TOWER_JITTER_MM)
             yaw = base[2] + rng.gauss(0, TOWER_JITTER_DEG)
             body.place(name, x, y, SHEET_Z + stack.surface(self.order[:i], kinds) + 0.2, yaw)
-            under = (x, y)
+            under = (x, y, yaw)
         body.on_table = tuple(sorted([mover, *tower]))
         body.settle(30)
 
@@ -147,9 +147,11 @@ class FastStack:
             )
             let_go = SHEET_Z + target.surface + drop_height(target) + GRIP_PRESS_MM  # the held brick's bottom, as SimBody carries it
             z = max(let_go, body._floor(mover, x, y) + 0.5)
-            if under is not None and seats(math.dist((x, y), under)):
-                x, y, z = under[0], under[1], SHEET_Z + target.surface
-            body.place(mover, x, y, z, true_yaw + spin)
+            landed_yaw = true_yaw + spin
+            if under is not None and seats(math.dist((x, y), under[:2])):
+                x, y, z = under[0], under[1], SHEET_Z + target.surface + 0.2
+                landed_yaw = under[2]
+            body.place(mover, x, y, z, landed_yaw)
             body.settle(SETTLE_STEPS)
         after = body.look()
         outcome = judge(seen, target, after, height)

@@ -26,7 +26,7 @@ from robot_loop.adapters.isaac.touch import (
 )
 from robot_loop.domain import camera
 from robot_loop.domain.model import Block, BlockKind, Target
-from robot_loop.domain.moves import CUP_GRIP, seats
+from robot_loop.domain.moves import CUP_GRIP, parallel, seats
 from robot_loop.domain.stack import ON_SPOT_MM, kind_of
 
 NOISE_MODEL = Path("vendor/lr_mate_starter/event_2026-12-05/cell/noise_model.json")
@@ -494,7 +494,7 @@ class SimBody:
         return SHEET_Z + max([0.0, *tops])
 
     def _support(self, name, x, y):
-        """The highest brick under (x, y), as (distance, centre x, centre y, body top above the sheet), or None on the sheet."""
+        """The highest brick under (x, y), as (distance, centre x, centre y, body top above the sheet, yaw), or None on the sheet."""
         held = self.sim.kinds[name]
         found = []
         for other in self.on_table:
@@ -504,25 +504,28 @@ class SimBody:
             reach = (held.footprint[0] + self.sim.kinds[other].footprint[0]) / 2
             dist = math.dist((x, y), (b.x, b.y))
             if dist < reach:
-                found.append((b.top, dist, b.x, b.y))
+                found.append((b.top, dist, b.x, b.y, self.pose(other)[1]))
         if not found:
             return None
-        top, dist, sx, sy = max(found)
-        return dist, sx, sy, top
+        top, dist, sx, sy, yaw = max(found)
+        return dist, sx, sy, top, yaw
 
     def _release(self):
-        """Lets the brick go. Within the stud capture it seats, centred, on the brick below; further across that brick it rests on the studs."""
+        """Lets the brick go. Within the stud capture it seats on the brick below, centred and parallel to it; further across that brick it rests on the studs."""
         name, self.held = self.held.name, None
         positions, orientations = self.sim.blocks[name].get_world_poses()
         x, y, z = self.sim.world_mm(positions.numpy()[0])
         support = self._support(name, x, y)
         if support is not None and seats(support[0]):
-            _, sx, sy, top = support
-            bottom = (sx, sy, SHEET_Z + top)
+            _, sx, sy, top, yaw = support
+            held_yaw, _tilt = quat_yaw_tilt(orientations.numpy()[0])
+            bottom = (sx, sy, SHEET_Z + top + 0.2)  # the parts' contact offset, so the studs are not spawned inside each other
+            orientation = yaw_quat(parallel(held_yaw, yaw))
         else:
             bottom = (x, y, max(z, self._floor(name, x, y) + 0.5))
+            orientation = orientations.numpy()[0].tolist()
         self.sim.blocks[name].set_world_poses(
-            positions=[self.sim.stage_point(bottom).tolist()], orientations=[orientations.numpy()[0].tolist()]
+            positions=[self.sim.stage_point(bottom).tolist()], orientations=[orientation]
         )
         self._kinematic(name, False)
         self.sim.blocks[name].set_velocities(linear_velocities=[[0, 0, 0]], angular_velocities=[[0, 0, 0]])
