@@ -21,3 +21,7 @@ services:
         target: /workspace/project/cell_model
       - source: calibration/cameras
         target: /workspace/project/calibration/cameras
+      - source: vendor/lr_mate_starter/event_2026-12-05/cad
+        target: /workspace/project/vendor/lr_mate_starter/event_2026-12-05/cad
+      - source: vendor/lr_mate_starter/event_2026-12-05/cell
+        target: /workspace/project/vendor/lr_mate_starter/event_2026-12-05/cell
