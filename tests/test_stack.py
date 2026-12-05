@@ -4,6 +4,7 @@ from robot_loop.adapters import block_file
 from robot_loop.application.attempt import attempt
 from robot_loop.domain import log, stack
 from robot_loop.domain.judge import judge
+from robot_loop.domain.learn import train
 from robot_loop.domain.model import Block, Correction, Episode, Target
 from robot_loop.domain.moves import carry_height, grip_height, place_height, plan
 from robot_loop.domain.policy import Policy, from_json, to_json
@@ -122,3 +123,24 @@ def test_stack_rate_counts_runs_whose_top_level_was_placed():
 
     eps = [ep("a", 2, "placed"), ep("a", 3, "placed"), ep("b", 0, "placed"), ep("b", 1, "dropped")]
     assert stack.stack_rate(eps, 4) == 0.5
+
+
+def stacked(outcome, landed):
+    target = Target(-200, 440, surface=153.6)
+    seen = [{"colour": "off_white", "kind": WHITE, "x": target.x + landed[0], "y": target.y + landed[1],
+             "angle": 0.0, "top": 192.0}]
+    return Episode("i", "robot", 0, "t", brick(WHITE, 0, 280, 38.4), target, Correction(), outcome,
+                   level=2, seen=seen)
+
+
+def test_place_training_cancels_where_blocks_landed_per_kind_and_level():
+    eps = [stacked("placed", (3.0 + i, -2.0)) for i in (-1, 0, 1)]
+    learned = train(eps, Policy(0)).place(WHITE, 2)
+    assert (learned.dx, learned.dy) == (pytest.approx(-3.0), pytest.approx(2.0))
+    assert train(eps, Policy(0)).place(WHITE, 3) == Correction()
+
+
+@pytest.mark.parametrize(("outcomes", "press"), [(["placed"] * 4, 0.0), (["not_seated", "placed", "placed"], 1.0)])
+def test_place_training_presses_harder_when_blocks_sit_high(outcomes, press):
+    eps = [stacked(o, (0.0, 0.0)) for o in outcomes]
+    assert train(eps, Policy(0)).place(WHITE, 2).press == press

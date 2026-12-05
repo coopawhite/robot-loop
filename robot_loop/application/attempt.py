@@ -30,6 +30,23 @@ def moves_for(
     )
 
 
+def planned(
+    policy: Policy,
+    block: Block,
+    target: Target,
+    explore_mm: float,
+    rng: random.Random,
+    height: float | None = None,
+    level: int = 0,
+    others: tuple[Block, ...] = (),
+) -> tuple[Correction, list[tuple]]:
+    """The pick correction and moves `attempt` will use, found by replaying its random draw on a copy of the generator."""
+    probe = random.Random()
+    probe.setstate(rng.getstate())
+    c = explore(policy.correction(block), explore_mm, probe)
+    return c, moves_for(policy, block, target, c, block.top if height is None else height, level, list(others))
+
+
 def attempt(
     body: Body,
     policy: Policy,

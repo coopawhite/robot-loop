@@ -6,24 +6,13 @@
 import random
 from dataclasses import replace
 
-from robot_loop.application.attempt import attempt, moves_for
+from robot_loop.application.attempt import attempt, planned
 from robot_loop.application.publish import publish_or_keep
+from robot_loop.application.stack_run import run_cycles, stack_run
 from robot_loop.domain.bundle import with_images
 from robot_loop.domain.model import CAUSES, OUTCOMES, Block, Correction, Episode, Target
-from robot_loop.domain.moves import explore
-from robot_loop.domain.policy import Policy
 
 CUPS = {0: "off", 1: "grip", 2: "let go"}
-
-
-def planned(
-    policy: Policy, block: Block, target: Target, explore_mm: float, rng: random.Random, others: tuple[Block, ...] = ()
-):
-    """The correction and moves `attempt` will use, found by replaying its random draw on a copy of the generator."""
-    probe = random.Random()
-    probe.setstate(rng.getstate())
-    c = explore(policy.correction(block), explore_mm, probe)
-    return c, moves_for(policy, block, target, c, block.top, 0, list(others))
 
 
 def outside_limits(moves: list[tuple], limits) -> list[int]:
@@ -143,7 +132,7 @@ def run(
             break
         block, others = chosen
         target = targets[i % len(targets)]
-        c, moves = planned(policy, block, target, explore_mm, rng, others)
+        c, moves = planned(policy, block, target, explore_mm, rng, others=others)
         say(describe_plan(block, target, c, moves))
         bad = outside_limits(moves, body.limits)
         if bad:
@@ -154,15 +143,9 @@ def run(
             break
         if answer != "yes":
             continue
-        ep = attempt(body, policy, block, target, source, explore_mm, rng, batch_id=batch_id, others=others)
-        ep = replace(ep, cause=cause_for(ep.moves))
-        say(f"  Judged: {ep.outcome}" + (f" ({ep.cause})" if ep.cause else ""))
-        labelled = None
-        while labelled is None:
-            reply = ask("  Press Enter to accept, or type an outcome [cause] [note]: ")
-            labelled = parse_verdict(reply, ep)
-            if labelled is None:
-                say(f"  Outcome must be one of: {', '.join(OUTCOMES)}")
+        labelled = operator_label(ask, say)(
+            attempt(body, policy, block, target, source, explore_mm, rng, batch_id=batch_id, others=others)
+        )
         t = with_images(labelled, body.images())
         keep(t.episode)
         say(f"  Published {publish_or_keep(t, remote, local, say)}")
@@ -214,7 +197,7 @@ def run_auto(
             continue
         block, others = blocks[0], tuple(blocks[1:])
         target = next_target(block, targets, rng)
-        _, moves = planned(policy, block, target, explore_mm, rng, others)
+        _, moves = planned(policy, block, target, explore_mm, rng, others=others)
         if outside_limits(moves, body.limits):
             failures += 1
             say(f"  Skipped: a move to X {target.x:.0f} Y {target.y:.0f} would leave the limit box.")
@@ -231,3 +214,77 @@ def run_auto(
                 break
             failures = 0
     return done
+
+
+def outside_box(limits, say):
+    """A stack-run check that stops the run before any move leaves the limit box."""
+
+    def check(step, correction, moves) -> str:
+        bad = outside_limits(moves, limits)
+        return f"step {bad[0]} of the {step.block.kind} at level {step.level} is outside the limit box" if bad else ""
+
+    return check
+
+
+def operator_label(ask, say):
+    """A stack-run label that shows the judged outcome and lets the operator accept or change it."""
+
+    def label(ep: Episode) -> Episode:
+        ep = replace(ep, cause=cause_for(ep.moves))
+        say(f"  Judged: {ep.outcome}" + (f" ({ep.cause})" if ep.cause else ""))
+        while True:
+            labelled = parse_verdict(ask("  Press Enter to accept, or type an outcome [cause] [note]: "), ep)
+            if labelled is not None:
+                return labelled
+            say(f"  Outcome must be one of: {', '.join(OUTCOMES)}")
+
+    return label
+
+
+def run_stack(
+    body, policy, tower, task, placed, source, rng, keep, remote, local, ask=input, say=print, batch_id=""
+) -> list[Episode]:
+    """One attended stack or unstack run: the operator approves each step's moves and confirms each outcome."""
+    in_box = outside_box(body.limits, say)
+
+    def check(step, correction, moves) -> str:
+        say(f"\n{task.capitalize()} level {step.level}")
+        say(describe_plan(step.block, step.target, correction, moves))
+        if not wait_until_ready(body, ask):
+            return "stopped by the operator"
+        if why := in_box(step, correction, moves):
+            return why
+        return "" if ask("  Type yes to move, or anything else to stop: ").strip().lower() == "yes" else "stopped by the operator"
+
+    def publish(t):
+        keep(t.episode)
+        say(f"  Published {publish_or_keep(t, remote, local, say)}")
+
+    steps, placed, why = stack_run(
+        body, policy, tower, task, placed, source, publish, rng, batch_id=batch_id, say=say,
+        check=check, label=operator_label(ask, say),
+    )
+    say(f"\n{task.capitalize()} run {'finished' if not why else 'stopped: ' + why}, tower {list(placed)}.")
+    return steps
+
+
+def run_stack_auto(
+    body, policy, tower, cycles, explore_mm, source, rng, keep, remote, local, ask=input, say=print, batch_id="",
+    stopped=lambda: False,
+) -> list[Episode]:
+    """Unattended cycles of a stack run and an unstack run, pausing for the operator to scatter the blocks when a run stops."""
+    if ask("Stand the blocks on the free spots with the arm clear, then press Enter to start, or q: ").strip().lower() == "q":
+        return []
+
+    def publish(t):
+        keep(t.episode)
+        say(f"  published {publish_or_keep(t, remote, local, say)}")
+
+    def reset(why: str) -> bool:
+        problem = body.ready()
+        return pause_for_reset(f"{why}{'; ' + problem if problem else ''}. Stand the blocks on the free spots", ask, say)
+
+    return run_cycles(
+        body, policy, tower, cycles, source, publish, rng, reset, explore_mm, batch_id, say,
+        check=outside_box(body.limits, say), label=lambda ep: replace(ep, cause=cause_for(ep.moves)), stopped=stopped,
+    )

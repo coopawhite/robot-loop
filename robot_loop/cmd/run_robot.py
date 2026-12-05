@@ -1,6 +1,7 @@
 """Runs a policy version on the arm and publishes every attempt.
 
 uv run --env-file .env python -m robot_loop.cmd.run_robot --policy policies/v0.json --suite test --cameras 0,1 [--auto]
+    [--task place|stack|unstack]
 The default address is the pretend controller; the operator passes the real controller's address.
 """
 
@@ -9,11 +10,12 @@ import random
 from datetime import UTC, datetime
 from pathlib import Path
 
-from robot_loop.adapters import local
+from robot_loop.adapters import block_file, local
 from robot_loop.adapters.robot import calibration
 from robot_loop.adapters.robot.body import Camera, RobotBody
-from robot_loop.application.robot_run import run, run_auto
+from robot_loop.application.robot_run import run, run_auto, run_stack, run_stack_auto
 from robot_loop.cmd import wiring
+from robot_loop.domain import stack
 
 SUITES = {"test": (10, 0.0), "learn": (20, 10.0)}  # attempts and exploration in mm
 LOOPBACK = ("127.", "localhost")
@@ -35,7 +37,10 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--policy", required=True, type=Path)
     ap.add_argument("--suite", required=True, choices=SUITES)
-    ap.add_argument("--n", type=int)
+    ap.add_argument("--task", choices=["place", "stack", "unstack"], default="place",
+                    help="place moves one block per attempt; stack builds the tower; unstack takes a full tower down."
+                    " With --auto, stack and unstack both run cycles of a stack run then an unstack run")
+    ap.add_argument("--n", type=int, help="attempts, or stack runs with --task stack or unstack and --auto")
     ap.add_argument("--address", default="127.0.0.1:8080")
     ap.add_argument("--calibration", type=Path)
     ap.add_argument("--cameras", default="0", help="up to three webcam numbers or image files, separated by commas")
@@ -50,26 +55,34 @@ def main():
     cal = calibration.load(cal_path)
     default_n, explore_mm = SUITES[a.suite]
     body = RobotBody(a.address, cal, [Camera(s) for s in a.cameras.split(",") if s][:3], a.out / "images")
-    args = (
-        body,
-        local.load_policy(a.policy),
-        cal.targets,
-        a.n or default_n,
-        explore_mm,
-        source_for(a.address),
-        random.Random(a.seed),
-        lambda ep: local.append_rows(a.out / f"{datetime.now(UTC):%Y-%m-%d}.jsonl", [ep]),
-        remote_sink(),
-        local.Folder(a.out / "telemetry"),
-    )
+    policy, source, rng = local.load_policy(a.policy), source_for(a.address), random.Random(a.seed)
+    keep = lambda ep: local.append_rows(a.out / f"{datetime.now(UTC):%Y-%m-%d}.jsonl", [ep])
+    sinks = (remote_sink(), local.Folder(a.out / "telemetry"))
     batch_id = f"robot-{datetime.now(UTC):%Y%m%d-%H%M%S}"
+    stop = a.out / "STOP"
+
+    if a.task == "place":
+        args = (body, policy, cal.targets, a.n or default_n, explore_mm, source, rng, keep, *sinks)
+        if a.auto:
+            print(f"Create {stop} to stop after the current attempt.")
+            done = run_auto(*args, batch_id=batch_id, stopped=stop.exists)
+        else:
+            done = run(*args, batch_id=batch_id)
+        print(f"\n{sum(ep.reward for ep in done)} of {len(done)} attempts placed.")
+        return
+
+    if cal.stack is None:
+        ap.error(f"{cal_path} has no stack spot")
+    tower = stack.Tower(stack.ORDER, cal.stack, cal.targets, block_file.load())
     if a.auto:
-        stop = a.out / "STOP"
-        print(f"Create {stop} to stop after the current attempt.")
-        done = run_auto(*args, batch_id=batch_id, stopped=stop.exists)
+        print(f"Create {stop} to stop after the current stack run.")
+        done = run_stack_auto(body, policy, tower, a.n or 1, explore_mm, source, rng, keep, *sinks,
+                              batch_id=batch_id, stopped=stop.exists)
     else:
-        done = run(*args, batch_id=batch_id)
-    print(f"\n{sum(ep.reward for ep in done)} of {len(done)} attempts placed.")
+        placed = stack.ORDER if a.task == "unstack" else ()
+        done = run_stack(body, policy, tower, a.task, placed, source, rng, keep, *sinks, batch_id=batch_id)
+    print(f"\n{sum(ep.reward for ep in done)} of {len(done)} steps placed; "
+          f"{stack.stack_rate(done, len(tower.order)):.0%} of stack runs built the tower.")
 
 
 if __name__ == "__main__":

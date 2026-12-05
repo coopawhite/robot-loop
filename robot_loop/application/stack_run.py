@@ -4,7 +4,7 @@ import random
 import uuid
 from collections.abc import Callable
 
-from robot_loop.application.attempt import attempt
+from robot_loop.application.attempt import attempt, planned
 from robot_loop.domain import stack
 from robot_loop.domain.bundle import Telemetry, with_images
 from robot_loop.domain.model import Episode
@@ -25,8 +25,12 @@ def stack_run(
     batch_id: str = "",
     say=print,
     max_failures: int = 3,
+    check=lambda step, correction, moves: "",
+    label=lambda ep: ep,
 ) -> tuple[list[Episode], tuple[str, ...], str]:
-    """Runs one stack or unstack run from `placed`: its steps, the tower's kinds after it, and why it stopped early or ''."""
+    """Runs one stack or unstack run from `placed`: its steps, the tower's kinds after it, and why it stopped early or ''.
+
+    `check(step, correction, moves)` answers why the planned step must not move, or ''; `label(ep)` gives the episode as published."""
     stack_id, steps, failures = uuid.uuid4().hex, [], 0
     while not stack.done(task, placed, tower.order):
         seen = body.look()
@@ -36,11 +40,14 @@ def stack_run(
             step = stack.next_unstack(seen, placed, tower.spot, tower.free)
         if step is None:
             return steps, placed, "the tower or the next block isn't where the step needs it"
-        ep = attempt(
+        height, others = stack.body_height(step.block.kind, tower.kinds), tuple(b for b in seen if b != step.block)
+        stop = check(step, *planned(policy, step.block, step.target, explore_mm, rng, height, step.level, others))
+        if stop:
+            return steps, placed, stop
+        ep = label(attempt(
             body, policy, step.block, step.target, source, explore_mm, rng, batch_id=batch_id,
-            height=stack.body_height(step.block.kind, tower.kinds), others=tuple(b for b in seen if b != step.block),
-            level=step.level, task=task, stack_id=stack_id,
-        )
+            height=height, others=others, level=step.level, task=task, stack_id=stack_id,
+        ))
         publish(with_images(ep, body.images()))
         steps.append(ep)
         say(f"  {task} level {step.level} {step.block.kind}: {ep.outcome}")
@@ -65,18 +72,23 @@ def run_cycles(
     explore_mm: float = 0.0,
     batch_id: str = "",
     say=print,
+    check=lambda step, correction, moves: "",
+    label=lambda ep: ep,
+    stopped=lambda: False,
 ) -> list[Episode]:
     """Builds and takes down the tower `cycles` times from scattered blocks; `reset(reason)` scatters them again, or answers False to stop."""
     episodes = []
     for _ in range(cycles):
+        if stopped():
+            break
         placed = ()
         for task in ("stack", "unstack"):
-            steps, placed, stopped = stack_run(
-                body, policy, tower, task, placed, source, publish, rng, explore_mm, batch_id, say
+            steps, placed, why = stack_run(
+                body, policy, tower, task, placed, source, publish, rng, explore_mm, batch_id, say, check=check, label=label
             )
             episodes += steps
-            if stopped:
-                if not reset(stopped):
+            if why:
+                if not reset(why):
                     return episodes
                 break
     return episodes

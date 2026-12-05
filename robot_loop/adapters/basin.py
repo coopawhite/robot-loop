@@ -41,7 +41,7 @@ def episodes_sql(since, sources, episode_id) -> str:
 
 def episode_from_row(row: dict) -> Episode:
     """One `robot.episodes` row as an Episode; the table keeps a move count, not the moves."""
-    truth = row.get("truth")
+    truth, seen = row.get("truth"), row.get("seen")
     return Episode(
         id=row["episode_id"],
         source=row["source"],
@@ -51,10 +51,18 @@ def episode_from_row(row: dict) -> Episode:
             row["block_colour"], row["block_kind"], float(row["block_x"]),
             float(row["block_y"]), float(row["block_angle"]), float(row["block_top"]),
         ),
-        target=Target(float(row["target_x"]), float(row["target_y"]), float(row["target_angle"])),
+        target=Target(
+            float(row["target_x"]), float(row["target_y"]), float(row["target_angle"]),
+            float(row.get("target_surface") or 0.0),
+        ),
         correction=Correction(
             float(row["correction_dx"]), float(row["correction_dy"]), float(row["correction_angle"])
         ),
+        place=Correction(*(float(row.get(f"place_{k}") or 0.0) for k in ("dx", "dy", "angle", "press"))),
+        task=row.get("task") or "stack",
+        level=int(row.get("level") or 0),
+        stack_id=row.get("stack_id") or "",
+        seen=json.loads(seen) if isinstance(seen, str) else (seen or []),
         outcome=row["outcome"],
         cause=row.get("cause") or "",
         labelled_by=row["labelled_by"],

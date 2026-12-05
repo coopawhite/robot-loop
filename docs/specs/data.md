@@ -21,6 +21,8 @@ Every attempt, real or simulated, is published as a telemetry bundle to R2 and l
 - **Unattended (`--auto`).** Alastair resets the table with one block in view and starts the run once. Each attempt places the block on a random free target, and the next attempt picks it up from there, so the table resets itself. The run pauses for him to reset the table when no block is in view, when the robot needs attention, or after three attempts in a row cannot move. Creating a `STOP` file in the output folder ends the run after the current attempt. The judge labels every attempt, and anyone can add a label later with `robot_loop/cmd/relabel.py`.
 - **Attended (default).** He types yes before each attempt moves the arm, then presses Enter to accept the judged outcome or types a different one and a note.
 
+`--task` picks what each run does. `place` (the default) moves one block per attempt. `stack` builds the tower from blocks standing on the free spots, one step per block, and `unstack` takes a full tower down to the free spots. Attended, he approves each step and confirms its outcome, and the run stops when he answers anything but yes or a step would leave the limit box. Unattended, `--task stack` or `--task unstack` runs `--n` cycles of a stack run followed by an unstack run, and pauses for him to stand the blocks on the free spots whenever a run stops early. The stack spot and the free spots are `stack` and `targets` in the calibration file.
+
 In both modes:
 
 1. Alastair runs `robot_loop/cmd/run_robot.py --policy policies/vN.json --suite test` or `--suite learn --n 20`, adding `--auto` for an unattended run.

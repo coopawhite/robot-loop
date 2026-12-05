@@ -32,6 +32,18 @@ describe("rows", () => {
     expect(row).not.toHaveProperty("outcome");
   });
 
+  it("an episode row holds a stack step's task, level, surface, place correction and the blocks seen after it", () => {
+    const step: Episode = {
+      ...ep, task: "stack", level: 3, stack_id: "s1", target: { x: -200, y: 440, angle: 0, surface: 153.6 },
+      place: { dx: 1, dy: -1, angle: 0, press: 2 }, seen: [{ kind: "off_white_2x4", x: -201, y: 441, top: 192 }],
+    };
+    const row = episodeRow(step, m);
+    expect([row.task, row.level, row.stack_id, row.target_surface]).toEqual(["stack", 3, "s1", 153.6]);
+    expect([row.place_dx, row.place_dy, row.place_angle, row.place_press]).toEqual([1, -1, 0, 2]);
+    expect(row.seen).toEqual(step.seen);
+    expect(episodeRow(ep, m).level).toBeNull();
+  });
+
   it("frames carry each move's timestamps and chain the state to the previous action", () => {
     const f = frameRows(ep);
     expect(f[0].timestamp).toBe(1);

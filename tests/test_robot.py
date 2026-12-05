@@ -543,3 +543,68 @@ def test_the_fake_arm_builds_and_takes_down_the_tower_with_version_0(controller)
     )
     assert len(published) == 16 and stack.stack_rate(eps, 4) == 1.0
     assert all(CAL.limits.allows(*m["to"][:3], m["to"][4]) for ep in eps for m in ep.moves)
+
+
+class FakeArm:
+    """The fake body with the limit box and readiness check that runs on an arm need."""
+
+    def __init__(self, controller, limits=CAL.limits):
+        from robot_loop.adapters.fake.body import FakeBody
+        from robot_loop.adapters.fake.world import World
+
+        self.body, self.limits = FakeBody(World(blocks=[], rng=random.Random(2)), controller), limits
+
+    def __getattr__(self, name):
+        return getattr(self.body, name)
+
+    def ready(self):
+        return ""
+
+
+def tower():
+    from robot_loop.domain import stack
+
+    return stack.Tower(stack.ORDER, CAL.stack, CAL.targets, block_file.load())
+
+
+def test_an_attended_stack_run_asks_before_each_step_and_builds_the_tower(controller, tmp_path):
+    arm = FakeArm(controller)
+    arm.scatter(CAL.targets, random.Random(2))
+    asked = []
+
+    def ask(prompt):
+        asked.append(prompt)
+        return "yes" if "yes" in prompt else ""
+
+    done = robot_run.run_stack(
+        arm, Policy(version=0), tower(), "stack", (), "fake", random.Random(1), lambda ep: None, None,
+        Folder(tmp_path), ask=ask, say=lambda s: None,
+    )
+    assert [(ep.level, ep.outcome, ep.labelled_by) for ep in done] == [(lvl, "placed", "judge") for lvl in range(4)]
+    assert sum("yes" in p for p in asked) == 4
+    assert len(list(tmp_path.rglob("manifest.json"))) == 4
+
+
+def test_a_stack_step_outside_the_box_stops_the_run_before_the_arm_moves(controller, tmp_path):
+    from robot_loop.adapters.robot.calibration import Limits
+
+    low = Limits(CAL.limits.x, CAL.limits.y, (0, 100), CAL.limits.angle)
+    arm = FakeArm(controller, low)
+    arm.scatter(CAL.targets, random.Random(2))
+    said = []
+    done = robot_run.run_stack(
+        arm, Policy(version=0), tower(), "stack", (), "fake", random.Random(1), lambda ep: None, None,
+        Folder(tmp_path), ask=scripted([""]), say=said.append,
+    )
+    assert done == [] and any("outside the limit box" in line for line in said)
+
+
+def test_unattended_stack_cycles_publish_every_step(controller, tmp_path):
+    arm = FakeArm(controller)
+    arm.scatter(CAL.targets, random.Random(2))
+    done = robot_run.run_stack_auto(
+        arm, Policy(version=0), tower(), 1, 0.0, "fake", random.Random(1), lambda ep: None, None,
+        Folder(tmp_path), ask=scripted([""]), say=lambda s: None,
+    )
+    assert [ep.task for ep in done] == ["stack"] * 4 + ["unstack"] * 4
+    assert all(ep.reward for ep in done)

@@ -19,6 +19,15 @@ A policy is a JSON file in `policies/`, named `v<version>.json`. It maps what th
 - A pick correction moves the cup over the block. A place correction moves the target, and its `press` is how many millimetres below the seated height the cup lets go.
 - `dx` and `dy` are millimetres in robot WORLD; `angle` is degrees about the vertical.
 - `trained_on` lists the run files the learner read, so any version can be rebuilt.
+
+## Training
+
+`robot_loop/domain/learn.py` trains the next version from the episodes, weighting robot attempts 1 and sim and fake attempts 0.2.
+
+- A pick correction for a kind is the weighted mean pick correction of the attempts that placed their block.
+- A place correction for `kind@level` comes from the stack steps whose block the cameras saw within 15 mm of the target. Its `dx` and `dy` are the weighted mean of the place correction used, less where the block landed relative to the target. Its `angle` is the weighted mean of the angle used.
+- When more than a fifth of those steps were `not_seated`, the `press` grows by 1 mm, up to 6 mm. Otherwise it stays as it was.
+- A key needs at least three episodes to be trained. A key with fewer keeps the old correction.
 - `v0.json` has no corrections: it trusts the cameras exactly and is the baseline every later version is compared against.
 
 A later policy may be a small network saved beside its JSON as `v<version>.pt`. The loader returns the same `correction(block)` either way.
