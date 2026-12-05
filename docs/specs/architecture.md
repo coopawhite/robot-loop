@@ -8,7 +8,7 @@ robot_loop/
   application/   one attempt, a batch, a run on the arm, publishing a bundle
   ports.py       Body, Scene, TelemetrySink, EpisodeReader
   adapters/      robot/, isaac/, fake/, r2.py, local.py, bundles.py, basin.py, antioch.py
-  cmd/           run_robot, run_fake, train, report, query, relabel, sync_sim, upload_bundles, replay_raw
+  cmd/           run_robot, run_fake, train, report, query, relabel, sync_sim, upload_bundles, replay_raw, backfill_alloy
 sim/             Antioch scenarios, which are entry points like cmd/
 pipeline/        the Cloudflare Worker and table schemas, in TypeScript
 policies/        v0.json, v1.json, ...

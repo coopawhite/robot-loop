@@ -31,6 +31,12 @@ uv run python -m robot_loop.cmd.query "SELECT source, count(DISTINCT episode_id)
 
 The distinct episodes per source should match the episode manifests under R2 `raw/<source>/`, leaving out the `labels/` manifests. The script reads `R2_ACCOUNT_ID` and `WRANGLER_BASIN_SQL_AUTH_TOKEN` through fnox, and runs Wrangler as whoever is signed in. Deploying needs Workers Scripts: Edit and Queues: Edit, and the rest needs Pipelines: Edit, Workers R2 Data Catalog: Edit and Workers R2 Storage: Edit, on the robot-loop account.
 
+`sync_sim` sends sim bundles to Alloy as well as R2 when `ALLOY_API_KEY` is set. To push the attempts already in R2 to Alloy, someone whose key decrypts `ALLOY_API_KEY` in `fnox.toml` runs:
+
+```bash
+uv run python -m robot_loop.cmd.backfill_alloy --source sim
+```
+
 ## Rules
 
 - Use `pnpm` only. Run `pnpm test` and `pnpm check` before every change.
