@@ -1,9 +1,14 @@
-"""The policy file: a pick correction per block kind, which may change with where the block is seen, and a place correction per kind and level."""
+"""The policy file: a pick correction per block kind, which may change with where the block is seen, and a place correction per kind and level.
+
+A slope keyed `*` is the camera correction shared across kinds. It applies to kinds listed in `shared`, and to a kind with no correction of its own, which then uses the correction keyed `*`.
+"""
 
 import json
 from dataclasses import dataclass, field, replace
 
 from robot_loop.domain.model import Block, Correction
+
+SHARED = "*"  # the camera correction every block kind shares
 
 
 @dataclass(frozen=True)
@@ -24,10 +29,14 @@ class Policy:
     seat_mm: float = 0.0  # how far below the let-go height the empty cup pushes a placed block; 0 sends no push
     trained_on: tuple[str, ...] = ()
     slopes: dict[str, Slope] = field(default_factory=dict)
+    shared: tuple[str, ...] = ()  # kinds whose correction is the residual on the shared slope
 
     def correction(self, block: Block) -> Correction:
-        c = self.corrections.get(block.kind, self.default)
+        own = block.kind in self.corrections
+        c = self.corrections[block.kind] if own else self.corrections.get(SHARED, self.default)
         s = self.slopes.get(block.kind)
+        if s is None and (block.kind in self.shared or not own):
+            s = self.slopes.get(SHARED)
         if s is None:
             return c
         x, y = block.x - s.at[0], block.y - s.at[1]
@@ -61,6 +70,7 @@ def to_json(policy: Policy) -> str:
                     kind: c(k) for kind, k in sorted(policy.corrections.items())
                 },
                 "slopes": {kind: s(k) for kind, k in sorted(policy.slopes.items())},
+                "shared": list(policy.shared),
             },
             indent=2,
         )
@@ -77,6 +87,7 @@ def from_json(text: str) -> Policy:
         hover_mm=d["hover_mm"],
         seat_mm=d.get("seat_mm", 0.0),
         trained_on=tuple(d["trained_on"]),
+        shared=tuple(d.get("shared", ())),
         slopes={
             kind: Slope(tuple(k["at"]), tuple(k["dx"]), tuple(k["dy"]))
             for kind, k in d.get("slopes", {}).items()

@@ -35,7 +35,7 @@ On the full arm, run `3fa694ee` evaluated the network policy `v4` and version 0 
 Two caveats apply.
 
 - The JSON policies `v2` and `v3` were fitted to the seed-7 camera error, which points in a random direction. The same run drew its error along the servo's marker-to-cup bias instead, so they missed every pick, and that run does not measure them fairly.
-- `v4` trained before the sim's cell moved to the arm's WORLD (#84), and its upper steps end `not_seated` because training seated the lower bricks at a fixed spot. #116 trains on the policy's own base, and the retrain on it is `bfdb47fa`, which landed as `v8`. TODO: `v8`'s stack rate on the full arm.
+- `v4` trained before the sim's cell moved to the arm's WORLD (#84), and its upper steps end `not_seated` because training seated the lower bricks at a fixed spot. #116 trains on the policy's own base, and the retrain on it is `bfdb47fa`, which landed as `v8`. On the full arm, run `7ff44c2762fd43699e4ea0757347b612` (seed 7, 30 cycles) gave `v8` a stack rate of 0 of 30, with level 0 at 28/30, level 1 at 5/28, level 2 at 1/5 and level 3 at 0/1. It places level 0 as well as `v4`, which placed 27/30 and built 3 of 30 towers in the same run, but does worse higher up. Version 0 placed 9/49 at level 0 and built none.
 
 ## Versions
 
@@ -69,7 +69,8 @@ The first attended stack on the real arm is #83, with policy `v0`. Calibration m
 The real arm runs `v0`, or a version trained only on real attempts, because the sim's camera errors of 5 to 12 mm are much larger than the real arm's 1 to 2 mm, so a sim-trained correction would push the cup away from the brick (#54).
 
 - TODO: steps placed and stack rate of the first attended stack after the grip fix.
-- TODO: the stack rate of `v0` over a full attended run, as the real-arm baseline.
+- Real `v0` so far, from #83 (03:20 to 03:57 UTC): 7 steps in 5 stack runs, 0 towers, with placed per level L0 1/5, L1 1/1 and L2 0/1.
+- TODO: the policy file behind the 04:13 UTC run, which built a tower in 1 stack run with 4 of 4 steps placed. #83 asks Alastair to confirm it, because main's `policies/v7.json` was trained on sim attempts only.
 - TODO: the first version trained on real attempts, and its stack rate against `v0`.
 
 ## What we fixed along the way
