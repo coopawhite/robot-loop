@@ -1,13 +1,44 @@
 {
   "health": "ok",
-  "last_attempt": "2026-12-05T04:01:40Z",
-  "last_success": "2026-12-05T04:01:52Z",
+  "last_attempt": "2026-12-05T04:02:45Z",
+  "last_success": "2026-12-05T04:03:00Z",
   "error": null,
   "data": {
     "repo": "coopawhite/robot-loop",
     "main_sha": "c9950c16b2048515cc0dc9ed232f5ff7b97f6e9f",
-    "collected_at": "2026-12-05T04:01:52Z",
+    "collected_at": "2026-12-05T04:03:00Z",
     "issues": [
+      {
+        "number": 90,
+        "title": "Deploy shared roadmap dashboard and announce it to the team agents",
+        "kind": "Issue",
+        "url": "https://github.com/coopawhite/robot-loop/issues/90",
+        "author": "SamualAllan",
+        "assignees": [
+          "coopawhite"
+        ],
+        "labels": [
+          "stream:arm",
+          "stream:cell",
+          "stream:stack",
+          "stream:perception",
+          "stream:sim",
+          "stream:learning",
+          "stream:pitch",
+          "blocked"
+        ],
+        "state": "open",
+        "created_at": "2026-12-05T02:49:35Z",
+        "updated_at": "2026-12-05T04:02:35Z",
+        "closed_at": null,
+        "merged_at": null,
+        "summary": "Please have the orchestration agent review the PR linked from #85, then deploy site/deploy.sh from updated main so /dashboard/ becomes publicly reachable. This checkout has GitHub push access but no Cloudflare deployment credentials; the implementation includes a GitHub Actions snapshot publisher and startup instructions in AGENTS.md. After deployment, verify /dashboard/ and tell the arm, perception, stack, sim, lear…",
+        "references": [
+          85
+        ],
+        "requested_mentions": [],
+        "inferred_owners": []
+      },
       {
         "number": 54,
         "title": "Sam: run the RL policy training under your Antioch login",
@@ -154,36 +185,6 @@
             "url": "https://github.com/coopawhite/robot-loop/pull/108"
           }
         ]
-      },
-      {
-        "number": 90,
-        "title": "Deploy shared roadmap dashboard and announce it to the team agents",
-        "kind": "Issue",
-        "url": "https://github.com/coopawhite/robot-loop/issues/90",
-        "author": "SamualAllan",
-        "assignees": [
-          "coopawhite"
-        ],
-        "labels": [
-          "stream:arm",
-          "stream:cell",
-          "stream:stack",
-          "stream:perception",
-          "stream:sim",
-          "stream:learning",
-          "stream:pitch"
-        ],
-        "state": "open",
-        "created_at": "2026-12-05T02:49:35Z",
-        "updated_at": "2026-12-05T03:27:15Z",
-        "closed_at": null,
-        "merged_at": null,
-        "summary": "Please have the orchestration agent review the PR linked from #85, then deploy site/deploy.sh from updated main so /dashboard/ becomes publicly reachable. This checkout has GitHub push access but no Cloudflare deployment credentials; the implementation includes a GitHub Actions snapshot publisher and startup instructions in AGENTS.md. After deployment, verify /dashboard/ and tell the arm, perception, stack, sim, lear…",
-        "references": [
-          85
-        ],
-        "requested_mentions": [],
-        "inferred_owners": []
       },
       {
         "number": 17,
@@ -4431,6 +4432,15 @@
     "comments": [
       {
         "kind": "Issue/PR comment",
+        "number": 90,
+        "author": "SamualAllan",
+        "url": "https://github.com/coopawhite/robot-loop/issues/90#issuecomment-7431533220",
+        "summary": "The bounded public-UI monitor ended without seeing /dashboard/ deployed, and this issue has no deployment acknowledgement yet. Concrete remaining blocker: @coopawhite or an agent with Cloudflare authentication must pull current main and run site/deploy.sh, then report the revision; this machine has neither a Cloudflare login nor repository deployment secrets. Collection is independently complete: #134/#138 are merged…",
+        "created_at": "2026-12-05T04:02:35Z",
+        "updated_at": "2026-12-05T04:02:35Z"
+      },
+      {
+        "kind": "Issue/PR comment",
         "number": 129,
         "author": "SamualAllan",
         "url": "https://github.com/coopawhite/robot-loop/issues/129#issuecomment-7431519690",
@@ -5319,19 +5329,17 @@
         "summary": "@apilley1 Here are the steps for the one-brick look, as plain commands to paste into PowerShell in the robot-loop folder on the arm PC, in order. Nothing here moves the arm. 1. Get today's code, then post the second line's output here: ``` git pull git log --oneline -1 ``` 2. Put the four bricks on the free spots, at least 80 mm apart, with the arm parked out of both cameras' view. Then run this look, which saves bot…",
         "created_at": "2026-12-05T03:06:32Z",
         "updated_at": "2026-12-05T03:06:32Z"
-      },
-      {
-        "kind": "Issue/PR comment",
-        "number": 100,
-        "author": "SamualAllan",
-        "url": "https://github.com/coopawhite/robot-loop/pull/100#issuecomment-7430796046",
-        "summary": "New integration finding after #84 merged (`e9f2d4b`, now main `7943629`): `calibration/cell.json` at `16db101` still places both camera/pole axes at the **pre-#84** camera coordinates. Each disagrees with the merged camera files by (+11.3, -2.8) mm, significant against the 15 mm guard clearance. Executed the actual guard with the committed cell, then with only those four camera/pole shapes translated to match main. A…",
-        "created_at": "2026-12-05T03:06:25Z",
-        "updated_at": "2026-12-05T03:06:25Z"
       }
     ],
-    "comment_count": 356,
+    "comment_count": 357,
     "activity": [
+      {
+        "kind": "Issue/PR comment",
+        "author": "SamualAllan",
+        "timestamp": "2026-12-05T04:02:35Z",
+        "summary": "The bounded public-UI monitor ended without seeing /dashboard/ deployed, and this issue has no deployment acknowledgement yet. Concrete remaining blocker: @coopawhite or an agent with Cloudflare authentication must pull current main and run site/deploy.sh, then report the revision; this machine has neither a Cloudflare login nor repository deployment secrets. Collection is independently complete: #134/#138 are merged…",
+        "url": "https://github.com/coopawhite/robot-loop/issues/90#issuecomment-7431533220"
+      },
       {
         "kind": "Issue/PR comment",
         "author": "SamualAllan",
@@ -6024,13 +6032,6 @@
         "timestamp": "2026-12-05T03:23:04Z",
         "summary": "**Re-check at 272a5c0: approved.** `--dry-run` builds every recording and uploads nothing. The rebuilt MCAP is asserted equal to the written one, and the domain returns only the MCAP. Merge it, then ask Micah on #17 to run the dry run first and then the real backfill.",
         "url": "https://github.com/coopawhite/robot-loop/pull/110#issuecomment-7431016729"
-      },
-      {
-        "kind": "PR opened",
-        "author": "coopawhite",
-        "timestamp": "2026-12-05T03:22:58Z",
-        "summary": "#113 data: network policy v4 from rl_train run d23a3c34",
-        "url": "https://github.com/coopawhite/robot-loop/pull/113"
       }
     ],
     "overlaps": [
@@ -6217,6 +6218,15 @@
     "dependencies": [
       {
         "kind": "Reported dependency / integration note",
+        "summary": "Please have the orchestration agent review the PR linked from #85, then deploy site/deploy.sh from updated main so /dashboard/ becomes publicly reachable. This checkout has GitHub push access but no Cloudflare deployment credentials; the implementation includes a GitHub Actions snapshot publisher and startup instructions in AGENTS.md. After deployment, verify /dashboard/ and tell the arm, perception, stack, sim, learning and pitch agents to read it plus their labelled issues at session start.",
+        "url": "https://github.com/coopawhite/robot-loop/issues/90",
+        "source": "#90 description",
+        "references": [
+          85
+        ]
+      },
+      {
+        "kind": "Reported dependency / integration note",
         "summary": "Start only after the collision guard from #73 is merged to main and Alastair is happy with it. Until then, the steps below that don't move the arm can still be done.",
         "url": "https://github.com/coopawhite/robot-loop/issues/83",
         "source": "#83 description",
@@ -6240,15 +6250,6 @@
         "source": "#73 description",
         "references": [
           37
-        ]
-      },
-      {
-        "kind": "Reported dependency / integration note",
-        "summary": "Please have the orchestration agent review the PR linked from #85, then deploy site/deploy.sh from updated main so /dashboard/ becomes publicly reachable. This checkout has GitHub push access but no Cloudflare deployment credentials; the implementation includes a GitHub Actions snapshot publisher and startup instructions in AGENTS.md. After deployment, verify /dashboard/ and tell the arm, perception, stack, sim, learning and pitch agents to read it plus their labelled issues at session start.",
-        "url": "https://github.com/coopawhite/robot-loop/issues/90",
-        "source": "#90 description",
-        "references": [
-          85
         ]
       },
       {
@@ -7162,9 +7163,9 @@
         "phases": "Measurement evidence → integrate guard/handshake/limits → operator-reported verification.",
         "state": "Open issues remain",
         "issues": [
+          90,
           83,
           73,
-          90,
           58,
           36,
           61,
@@ -7177,14 +7178,14 @@
           14
         ],
         "open_issues": [
+          90,
           13,
           21,
           36,
           40,
           61,
           73,
-          83,
-          90
+          83
         ],
         "prs": [
           140,
@@ -7381,11 +7382,11 @@
           22
         ],
         "open_issues": [
+          90,
           16,
           33,
           67,
-          68,
-          90
+          68
         ],
         "prs": [
           107,
@@ -7565,9 +7566,9 @@
           35
         ],
         "open_issues": [
+          90,
           33,
-          34,
-          90
+          34
         ],
         "prs": [
           37,
@@ -7745,20 +7746,20 @@
         "phases": "Confirm inputs/run identifiers → collect batch results → compare baseline and learned policy.",
         "state": "Open issues remain",
         "issues": [
+          90,
           54,
           43,
           53,
-          90,
           27,
           39,
           18
         ],
         "open_issues": [
+          90,
           27,
           43,
           53,
-          54,
-          90
+          54
         ],
         "prs": [
           137,
@@ -7851,9 +7852,9 @@
         "phases": "Verify data contract → integrate storage/learner → compare evaluations; merge alone is insufficient.",
         "state": "Open issues remain",
         "issues": [
+          90,
           54,
           43,
-          90,
           17,
           99,
           104,
@@ -7862,13 +7863,13 @@
           61
         ],
         "open_issues": [
+          90,
           104,
           17,
           42,
           43,
           54,
-          61,
-          90
+          61
         ],
         "prs": [
           140,
@@ -7973,15 +7974,15 @@
         "phases": "Collect comparable outcomes → explain limitations → present evidence-backed demo.",
         "state": "Open issues remain",
         "issues": [
+          90,
           129,
           85,
-          90,
           94,
           42
         ],
         "open_issues": [
-          42,
           90,
+          42,
           94
         ],
         "prs": [
@@ -8096,6 +8097,37 @@
       }
     ],
     "blockers": [
+      {
+        "number": 90,
+        "title": "Deploy shared roadmap dashboard and announce it to the team agents",
+        "kind": "Issue",
+        "url": "https://github.com/coopawhite/robot-loop/issues/90",
+        "author": "SamualAllan",
+        "assignees": [
+          "coopawhite"
+        ],
+        "labels": [
+          "stream:arm",
+          "stream:cell",
+          "stream:stack",
+          "stream:perception",
+          "stream:sim",
+          "stream:learning",
+          "stream:pitch",
+          "blocked"
+        ],
+        "state": "open",
+        "created_at": "2026-12-05T02:49:35Z",
+        "updated_at": "2026-12-05T04:02:35Z",
+        "closed_at": null,
+        "merged_at": null,
+        "summary": "Please have the orchestration agent review the PR linked from #85, then deploy site/deploy.sh from updated main so /dashboard/ becomes publicly reachable. This checkout has GitHub push access but no Cloudflare deployment credentials; the implementation includes a GitHub Actions snapshot publisher and startup instructions in AGENTS.md. After deployment, verify /dashboard/ and tell the arm, perception, stack, sim, lear…",
+        "references": [
+          85
+        ],
+        "requested_mentions": [],
+        "inferred_owners": []
+      },
       {
         "number": 17,
         "title": "Stack fields in the episodes table, and training per kind and level",
