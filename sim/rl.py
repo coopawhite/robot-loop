@@ -145,7 +145,7 @@ def rl_stack_eval(
     cycles: int = antioch.param(10, ge=1, le=200, description="Stack runs per policy, each followed by an unstack run"),
     seed: int = 1,
     policy: str = antioch.param(
-        "policies/v1.json", description="The network policy file to compare with version 0, or 'untrained'"
+        "policies/v1.json", description="The network policy file to compare with version 0, 'untrained', or 'none' for version 0 alone"
     ),
     tables: str = antioch.param("", description="Comma-separated table policy files to compare as well, such as policies/v3.json"),
     speed: float = antioch.param(5.0, ge=0.5, le=10.0, description="Move speed as a multiple of 100 mm/s"),
@@ -171,16 +171,17 @@ def rl_stack_eval(
     body = build(out / "shots", speed=speed, seed=seed)
     cal = calibration.load("calibration/robot.json")
     tower = stack.Tower(stack.ORDER, cal.stack, cal.targets, block_file.load())
-    net = (
-        net_policy.NetPolicy(version=-1, net=net_policy.Gaussian())
-        if policy == "untrained"
-        else net_policy.load(policy)
-    )
+    if policy == "none":
+        nets = []
+    elif policy == "untrained":
+        nets = [net_policy.NetPolicy(version=-1, net=net_policy.Gaussian())]
+    else:
+        nets = [net_policy.load(policy)]
     versions = {"version_0": Policy(version=0)}
     for path in filter(None, (t.strip() for t in tables.split(","))):
         table = local.load_policy(path)
         versions[f"json_v{table.version}"] = table
-    versions[f"net_v{net.version}"] = net
+    versions |= {f"net_v{net.version}": net for net in nets}
     episodes = {name: [] for name in versions}
     for cycle in range(cycles):
         for name, p in versions.items():
@@ -217,7 +218,8 @@ def rl_stack_eval(
             "reseat_presses": sum(max(m.get("reseat", 0) for m in ep.moves) for ep in pressed),
         }
     run.add_results(results)
-    zero, trained = results["version_0"], results[f"net_v{net.version}"]
+    zero = results["version_0"]
+    trained = results[f"net_v{nets[0].version}"] if nets else zero
     run.check("every version runs every cycle", all(r["stack_runs"] == cycles for r in results.values()))
     run.check(
         "the network policy stacks at least as often as version 0",
