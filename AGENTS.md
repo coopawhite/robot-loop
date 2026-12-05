@@ -109,6 +109,8 @@ uv run python -m robot_loop.cmd.sync_sim RUN_ID
 
 `lrmate_cell_check` must pass before a batch is worth running. `lrmate_batch` saves its bundles in the run's `bundles.tar.gz`, and `sync_sim` takes the `RUN_ID` of that run, uploads the bundles to R2, and to Alloy when `ALLOY_API_KEY` is set, and keeps the episode rows in `runs/sim/`. `sim/AGENTS.md` lists the scenarios, and `docs/specs/sim.md` lists their checks.
 
+`sync_sim` also accepts `rl_stack_eval` archives, preserving every policy's rows in `runs/sim/<policy>/`. Use `uv run python -m robot_loop.cmd.sync_sim RUN_ID --require-alloy` to require synchronous R2 and Alloy uploads and a nonzero exit on either failure. It needs the publishing keys locally; MCP sign-in alone does not supply them. An uploaded recording is not proof of Alloy ingestion: check its exact `batch_id` or `episode_id` in Alloy after syncing. `docs/alloy-outcomes.md` is the report-analysis and delivery workflow.
+
 The network policy trains and is evaluated in the sim too. `rl_train` saves `v1.pt` and `v1.json` as the run's artifacts, and `rl_stack_eval` compares version 0 with that policy on the full arm. `sim/AGENTS.md` gives their parameters and how to fetch the files.
 
 ```bash

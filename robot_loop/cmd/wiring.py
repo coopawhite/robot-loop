@@ -70,17 +70,21 @@ def r2():
     return R2()
 
 
-def remote(later=None):
+def remote(later=None, *, require_alloy=False):
     """R2, and Alloy Storage when ALLOY_API_KEY is set, uploading through later when it is given."""
     from robot_loop.application.publish import Fanout
 
     load_env()
+    if require_alloy and not os.environ.get("ALLOY_API_KEY"):
+        raise ValueError("ALLOY_API_KEY is required; MCP sign-in does not configure SDK uploads")
+    if require_alloy and later is not None:
+        raise ValueError("required Alloy delivery must run synchronously")
     sinks = [r2()]
     if os.environ.get("ALLOY_API_KEY"):
         from robot_loop.adapters.alloy import Alloy
 
-        sinks.append(Alloy(later))
-    return sinks[0] if len(sinks) == 1 else Fanout(sinks)
+        sinks.append(Alloy(later, required=require_alloy))
+    return sinks[0] if len(sinks) == 1 else Fanout(sinks, require_all=require_alloy)
 
 
 def local(root):

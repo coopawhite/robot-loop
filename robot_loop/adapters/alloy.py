@@ -32,9 +32,10 @@ def alloy_bundle(files: dict[str, bytes], manifest_key: str) -> dict[str, bytes]
 class Alloy:
     """Buffers one bundle and uploads it when its manifest arrives."""
 
-    def __init__(self, upload=None):
+    def __init__(self, upload=None, *, required=False):
         self._files: dict[str, bytes] = {}
         self._upload = upload or upload_recording
+        self._required = required
 
     def put(self, key: str, body: bytes, content_type: str) -> None:
         group = "/".join(key.split("/")[:4]) + "/"
@@ -49,6 +50,8 @@ class Alloy:
             del self._files[name]
         if bundle is not None:
             self._upload(bundle, key.split("/")[3])
+        elif self._required and "/labels/" not in key:
+            raise ValueError(f"Alloy needs episode.json and episode.mcap for {key}")
 
 
 def upload_recording(files: dict[str, bytes], name: str) -> None:
@@ -73,19 +76,17 @@ def upload_recording(files: dict[str, bytes], name: str) -> None:
             )
         except storage.AlloyStorageConflictError:
             stored = _stored(storage, path, base_url)
-            recording = next(f for f in files if f != METADATA)
-            if recording in stored:
-                return
-            if METADATA not in stored:
+            if not stored.intersection(files):
                 raise
-            # alloy-sdk uploads metadata.json first, so a failed upload leaves it without the recording.
-            storage.upload_file(
-                str(root / recording),
-                path=path,
-                base_url=base_url,
-                overwrite=False,
-                timeout=TIMEOUT,
-            )
+            for file in sorted(files, key=lambda file: (file != METADATA, file)):
+                if file not in stored:
+                    storage.upload_file(
+                        str(root / file),
+                        path=path,
+                        base_url=base_url,
+                        overwrite=False,
+                        timeout=TIMEOUT,
+                    )
 
 
 def _stored(storage, path: str, base_url: str) -> set[str]:

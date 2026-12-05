@@ -10,7 +10,7 @@ import numpy as np
 import pytest
 
 from robot_loop.adapters import block_file
-from robot_loop.adapters.antioch import extract, keep_rows
+from robot_loop.adapters.antioch import bundle_roots, extract, keep_rows, upload_bundles
 from robot_loop.adapters.isaac import touch
 from robot_loop.adapters.isaac.kinematics import ik, load_arm, tool_down
 from robot_loop.adapters.isaac.touch import (
@@ -176,6 +176,35 @@ def test_sync_uploads_each_bundle_with_its_manifest_last(tmp_path):
     assert sink.keys[-1] == "raw/sim/2026-12-04/a/manifest.json"
     assert len(sink.keys) == 3
     assert [p.name for p in keep_rows(folder, tmp_path / "runs")] == ["run1.jsonl"]
+
+
+def test_sync_preserves_all_policy_rows_and_bucket_keys(tmp_path):
+    archive = tmp_path / "bundles.tar.gz"
+    with tarfile.open(archive, "w:gz") as tar:
+        for policy in ("version_0", "net_v4"):
+            for name, body in [
+                (f"telemetry/raw/sim/2026-12-05/{policy}/episode.mcap", b"mcap"),
+                (f"telemetry/raw/sim/2026-12-05/{policy}/manifest.json", b"{}"),
+                ("runs/sim/run1.jsonl", policy.encode() + b"\n"),
+            ]:
+                info = tarfile.TarInfo(f"{policy}/{name}")
+                info.size = len(body)
+                tar.addfile(info, io.BytesIO(body))
+    folder = extract(archive, tmp_path / "unpacked")
+    sink = Sink()
+    assert upload_bundles(folder, sink) == (2, 0)
+    assert all(key.startswith("raw/sim/") for key in sink.keys)
+    assert all(key.endswith("/manifest.json") for key in sink.keys[1::2])
+    kept = keep_rows(folder, tmp_path / "runs")
+    assert {p.relative_to(tmp_path / "runs").as_posix(): p.read_text() for p in kept} == {
+        "net_v4/run1.jsonl": "net_v4\n", "version_0/run1.jsonl": "version_0\n",
+    }
+
+
+def test_sync_rejects_an_archive_without_bundles(tmp_path):
+    (tmp_path / "telemetry").mkdir()
+    with pytest.raises(ValueError, match="no telemetry bundles"):
+        bundle_roots(tmp_path)
 
 
 @pytest.mark.parametrize("name, key", [("cam_a", "A"), ("cam_b", "B")])

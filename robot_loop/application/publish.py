@@ -26,11 +26,12 @@ def publish_label(sink: TelemetrySink, ep: Episode, label: Label) -> str:
 
 
 class Fanout:
-    """Delivers each whole bundle to the first sink, which must succeed, and then to the rest, whose failures are logged."""
+    """Delivers whole bundles in sink order; secondary failures are logged unless require_all is set."""
 
-    def __init__(self, sinks):
+    def __init__(self, sinks, *, require_all=False):
         self.sinks = tuple(sinks)
         self.primary = self.sinks[0]
+        self.require_all = require_all
         self._pending = []
 
     def put(self, key, body, content_type):
@@ -44,7 +45,7 @@ class Fanout:
                 for item in bundle:
                     sink.put(*item)
             except Exception as e:
-                if sink is self.primary:
+                if sink is self.primary or self.require_all:
                     raise
                 log.warning("%s failed for %s: %r", type(sink).__name__, key, e)
 

@@ -39,10 +39,14 @@ GROUP BY e.batch_id, e.policy_version ORDER BY e.batch_id;
 
 ## Why: Alloy
 
-Alloy imports every bundle under `raw/` in the `robot-loop` bucket. Ask it through its MCP tools when they are connected in this session: name the failure mode, the episode ids from the query above and the policy versions involved, and ask for the root cause and the evidence. Use its Scenarios to watch for a failure mode you have confirmed, and its release comparison to check one policy version against another.
+First verify that the requested episode IDs reached Alloy; R2 presence or MCP sign-in alone does not prove delivery or ingestion. `docs/alloy-outcomes.md` gives the delivery checks and evidence table. `sync_sim RUN_ID --require-alloy` supports batch and multi-policy RL archives and fails when either store rejects a bundle.
+
+Ask Alloy through its MCP tools when connected: name the failure mode, exact episode IDs, policy versions, report IDs and missing evidence, and ask for the root cause and the evidence. Read report bodies and preserve measured-versus-predicted distinctions and coverage limits. Use its Scenarios to watch for a confirmed failure mode, and its release comparison to check one policy version against another.
 
 If Alloy's tools are not connected, say so and continue from the tables, the reviews and the pictures under each row's `raw_prefix`.
 
 ## The answer
 
 State the failure mode, how often it happens and since when, the evidence from Alloy or the pictures with episode ids, and one change that would address it, naming the file it touches.
+
+Keep complete towers / started towers separate from placed steps / attempted steps at each level. Level rates are conditional on reaching the level and include retries; do not multiply them into a tower rate. Compare matched camera models and seeds, and retain unavailable recordings and unverified hypotheses in the answer.
