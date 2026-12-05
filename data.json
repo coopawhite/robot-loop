@@ -1,12 +1,12 @@
 {
   "health": "ok",
-  "last_attempt": "2026-12-05T04:35:57Z",
-  "last_success": "2026-12-05T04:36:14Z",
+  "last_attempt": "2026-12-05T04:36:27Z",
+  "last_success": "2026-12-05T04:36:42Z",
   "error": null,
   "data": {
     "repo": "coopawhite/robot-loop",
     "main_sha": "e097a4e0cec7e6e2e8743252b0d105f4aa6f6da8",
-    "collected_at": "2026-12-05T04:36:14Z",
+    "collected_at": "2026-12-05T04:36:42Z",
     "issues": [
       {
         "number": 43,
@@ -158,7 +158,13 @@
           47
         ],
         "requested_mentions": [],
-        "inferred_owners": []
+        "inferred_owners": [
+          {
+            "login": "micahvdk",
+            "basis": "Author of referencing open PR #169",
+            "url": "https://github.com/coopawhite/robot-loop/pull/169"
+          }
+        ]
       },
       {
         "number": 83,
@@ -232,7 +238,7 @@
         ],
         "state": "open",
         "created_at": "2026-12-05T01:54:22Z",
-        "updated_at": "2026-12-05T04:26:30Z",
+        "updated_at": "2026-12-05T04:36:26Z",
         "closed_at": null,
         "merged_at": null,
         "summary": "@SamualAllan The RL policy for stacking is trained in Antioch, and Cooper's login is busy with the sim loop. Please run the training under your own login. ## Setup, once 1. Pull main. If you already have a local `antioch.yaml`, delete it first: the repo now commits one shared `antioch.yaml`, so every run lands in the team project. 2. Run `uv sync`, then `uv run antioch auth login` and `uv run antioch auth switch --or…",
@@ -951,6 +957,47 @@
       }
     ],
     "pulls": [
+      {
+        "number": 169,
+        "title": "feat(perception): the pretend loop sees bricks through the real vision",
+        "kind": "PR",
+        "url": "https://github.com/coopawhite/robot-loop/pull/169",
+        "author": "micahvdk",
+        "assignees": [],
+        "labels": [
+          "stream:perception"
+        ],
+        "state": "open",
+        "created_at": "2026-12-05T04:36:13Z",
+        "updated_at": "2026-12-05T04:36:15Z",
+        "closed_at": null,
+        "merged_at": null,
+        "summary": "## Why The fake world and the Isaac sim never see anything. `look()` reads each brick's true pose and adds a made-up bias, so the loop never meets the errors the real vision makes. ## What - `fake/camera.py` (moved from `tests/scene.py`): `make_eyes` draws both cameras' pictures of the marker sheet and bricks and runs the real `make_vision` on them. The pictures can come from cameras that have moved, with sensor nois…",
+        "references": [
+          68
+        ],
+        "requested_mentions": [],
+        "files": [
+          "AGENTS.md",
+          "robot_loop/adapters/AGENTS.md",
+          "robot_loop/adapters/fake/camera.py",
+          "robot_loop/adapters/fake/world.py",
+          "robot_loop/cmd/AGENTS.md",
+          "robot_loop/cmd/look_eval.py",
+          "robot_loop/cmd/run_fake.py",
+          "robot_loop/domain/AGENTS.md",
+          "robot_loop/domain/perception.py",
+          "tests/test_domain.py",
+          "tests/test_vision.py"
+        ],
+        "files_complete": true,
+        "mergeability": "conflicting",
+        "mergeable_state": "dirty",
+        "draft": true,
+        "head": "feat/sim-sees-bricks",
+        "base": "main",
+        "head_sha": "c98948978240f5b68e0aff8c0a43f9a4bc1b1d62"
+      },
       {
         "number": 131,
         "title": "perf(sim): in-memory thumbnails, no default viewport, physics flags for lrmate_batch",
@@ -5244,6 +5291,15 @@
     "comments": [
       {
         "kind": "Issue/PR comment",
+        "number": 54,
+        "author": "SamualAllan",
+        "url": "https://github.com/coopawhite/robot-loop/issues/54#issuecomment-7431966457",
+        "summary": "Look-camera training completed but FAILED the improvement check: `a02f5989bc2e46d1af6309cc81c380e6`, main `8a6ced3`, seed=4, camera=look, episodes=3000, test=300, 35m11s. It completed training and saved all artifacts; this is a negative policy result, not a runtime crash. - v0 placed **271/300 (90.33%)**, levels 0/1/2/3: 80/80, 61/71, 66/76, 64/73. - RL placed **179/300 (59.67%)**, levels: 79/80, 37/71, 30/76, 33/73.…",
+        "created_at": "2026-12-05T04:36:26Z",
+        "updated_at": "2026-12-05T04:36:26Z"
+      },
+      {
+        "kind": "Issue/PR comment",
         "number": 43,
         "author": "SamualAllan",
         "url": "https://github.com/coopawhite/robot-loop/issues/43#issuecomment-7431956957",
@@ -6132,19 +6188,24 @@
         "summary": "**Review: approved.** - Standing each training tower on the policy's own level-0 landing, using `learner.net.mean`, matches what the arm sees, so it is the right fix for not_seated on the upper levels. - `landing` reuses `bandit.corrections` and `carried`, so it can't drift from the episode's own pick. - The new test fixes the landing distance to the camera error when no correction is applied. One limitation: the bri…",
         "created_at": "2026-12-05T03:30:01Z",
         "updated_at": "2026-12-05T03:30:01Z"
-      },
-      {
-        "kind": "Issue/PR comment",
-        "number": 112,
-        "author": "Hommus",
-        "url": "https://github.com/coopawhite/robot-loop/pull/112#issuecomment-7431101927",
-        "summary": "Fixed in eaaa462: `SimBody.camera_setups()` now returns `tuple(self.sim.setups.values())`. `tests/test_sim.py::test_a_sim_attempt_publishes_both_cameras_calibration_and_frames` calls the real method on a stub `SimCell` and checks that both cameras' calibration and `/tf` reach the published `episode.mcap`. It fails on the old `self.setups`. The branch is rebased on #110 and the competing `alloy_backfill` is gone. The …",
-        "created_at": "2026-12-05T03:29:38Z",
-        "updated_at": "2026-12-05T03:29:38Z"
       }
     ],
-    "comment_count": 411,
+    "comment_count": 412,
     "activity": [
+      {
+        "kind": "Issue/PR comment",
+        "author": "SamualAllan",
+        "timestamp": "2026-12-05T04:36:26Z",
+        "summary": "Look-camera training completed but FAILED the improvement check: `a02f5989bc2e46d1af6309cc81c380e6`, main `8a6ced3`, seed=4, camera=look, episodes=3000, test=300, 35m11s. It completed training and saved all artifacts; this is a negative policy result, not a runtime crash. - v0 placed **271/300 (90.33%)**, levels 0/1/2/3: 80/80, 61/71, 66/76, 64/73. - RL placed **179/300 (59.67%)**, levels: 79/80, 37/71, 30/76, 33/73.…",
+        "url": "https://github.com/coopawhite/robot-loop/issues/54#issuecomment-7431966457"
+      },
+      {
+        "kind": "PR opened",
+        "author": "micahvdk",
+        "timestamp": "2026-12-05T04:36:13Z",
+        "summary": "#169 feat(perception): the pretend loop sees bricks through the real vision",
+        "url": "https://github.com/coopawhite/robot-loop/pull/169"
+      },
       {
         "kind": "Issue/PR comment",
         "author": "SamualAllan",
@@ -6830,23 +6891,84 @@
         "timestamp": "2026-12-05T03:51:55Z",
         "summary": "**v6 is on main** (#133). It builds on v5 and was trained from the five seed-7 exploration batches, 769 attempts. Press now counts only bricks that landed within 3 mm of the target, and is capped at 2 mm (#120). @micahvdk, after v5's eval, please run v6's with `--set policy=policies/v6.json`. **Seed-7 evals so far,** each 30 stack runs with no exploration on the camera error (5.32, 7.41) mm: | Version | Run | L0 | L1…",
         "url": "https://github.com/coopawhite/robot-loop/issues/43#issuecomment-7431398458"
-      },
-      {
-        "kind": "Issue/PR comment",
-        "author": "Hommus",
-        "timestamp": "2026-12-05T03:51:45Z",
-        "summary": "Thanks, Sam. I rebased this onto main at `02b1545`, which includes #132, and pushed `359783b`. - **v3:** Micah's no-exploration eval `e9e2529d` (L0 30/30, L1 22/32, L2 9/22, L3 1/9, 1 of 30 towers) is now v3's headline row in the Versions table. The exploration run `c5ed80f1` stays below it. #132 had already filled the JSON-policy table. I regenerated `models.json` and removed the hard-coded v3 sentence. - **Separate…",
-        "url": "https://github.com/coopawhite/robot-loop/pull/130#issuecomment-7431396531"
-      },
-      {
-        "kind": "Issue/PR comment",
-        "author": "SamualAllan",
-        "timestamp": "2026-12-05T03:51:19Z",
-        "summary": "Orchestration review with an independent reviewer: approved, no actionable findings. Write-token pull_request_target jobs check out only explicit main; there is no PR-head execution or event-text shell interpolation. Snapshot-branch pushes cannot recurse, and serialized full-snapshot collection safely coalesces bursts of events. Documentation matches the actual coverage. Final checks: 418 tests passed, ruff passed an…",
-        "url": "https://github.com/coopawhite/robot-loop/pull/134#issuecomment-7431390996"
       }
     ],
     "overlaps": [
+      {
+        "left": 169,
+        "right": 167,
+        "files": [
+          "AGENTS.md",
+          "robot_loop/adapters/AGENTS.md",
+          "robot_loop/cmd/AGENTS.md",
+          "robot_loop/domain/AGENTS.md"
+        ]
+      },
+      {
+        "left": 169,
+        "right": 142,
+        "files": [
+          "AGENTS.md",
+          "robot_loop/cmd/AGENTS.md",
+          "robot_loop/domain/AGENTS.md",
+          "tests/test_domain.py"
+        ]
+      },
+      {
+        "left": 169,
+        "right": 148,
+        "files": [
+          "AGENTS.md",
+          "robot_loop/adapters/AGENTS.md",
+          "robot_loop/cmd/AGENTS.md"
+        ]
+      },
+      {
+        "left": 169,
+        "right": 100,
+        "files": [
+          "AGENTS.md",
+          "robot_loop/adapters/AGENTS.md",
+          "robot_loop/cmd/AGENTS.md",
+          "robot_loop/domain/AGENTS.md",
+          "tests/test_domain.py"
+        ]
+      },
+      {
+        "left": 169,
+        "right": 107,
+        "files": [
+          "robot_loop/domain/AGENTS.md",
+          "tests/test_domain.py"
+        ]
+      },
+      {
+        "left": 169,
+        "right": 80,
+        "files": [
+          "AGENTS.md",
+          "robot_loop/cmd/AGENTS.md",
+          "robot_loop/domain/AGENTS.md"
+        ]
+      },
+      {
+        "left": 169,
+        "right": 48,
+        "files": [
+          "robot_loop/cmd/run_fake.py"
+        ]
+      },
+      {
+        "left": 169,
+        "right": 50,
+        "files": [
+          "robot_loop/adapters/AGENTS.md",
+          "robot_loop/adapters/fake/world.py",
+          "robot_loop/cmd/run_fake.py",
+          "robot_loop/domain/AGENTS.md",
+          "tests/test_domain.py"
+        ]
+      },
       {
         "left": 131,
         "right": 167,
@@ -8409,6 +8531,7 @@
           68
         ],
         "prs": [
+          169,
           163,
           107,
           117,
@@ -8427,6 +8550,7 @@
           45
         ],
         "open_prs": [
+          169,
           107,
           37,
           48,
