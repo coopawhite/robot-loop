@@ -1,40 +1,47 @@
 ---
 name: arm-loop-test
-description: Use when Alastair wants the real FANUC arm to run unattended, a loop test, a learning run, or a batch of attempts that resets itself.
+description: Use when Alastair wants the real FANUC arm to run unattended, stack and unstack cycles, a loop test, a learning run, or a batch of attempts that resets itself.
 ---
 
 # Run an unattended loop on the real arm
 
-In a loop run, the arm picks a block, places it on a free target, then picks it up again from there, attempt after attempt, without waiting for a yes. Run one only after an attended run of the same policy went well (`arm-manual-test`).
+In an unattended stack loop, the arm builds the tower and takes it down again, cycle after cycle, without waiting for a yes. Run one only after an attended stack run of the same policy built the tower (`arm-manual-test`).
 
 **You never start an unattended run.** Prepare everything, then give Alastair the exact command to paste into his own terminal. He starts it and stays with the e-stop in reach.
+
+Every command here is one line, runs from `~/robot-loop` in PowerShell, and works the same in a Unix shell.
 
 ## Before the run
 
 1. Run the `arm-update` skill.
-2. Ask Alastair to confirm the same checks as in `arm-manual-test`, and that exactly one block is on the table, in view, with the arm clear of it. Run `uv run python -m robot_loop.cmd.look --cameras 0,1` and check it sees that one block.
-3. Pick the policy file the learning owner named. Choose the suite: `learn` is 20 attempts that try small random corrections, which is what training needs; `test` is 10 attempts with none, which measures a version. Pass `--n` for a different number.
+2. Ask Alastair to confirm the same checks as in `arm-manual-test`, and check that `calibration/robot.json` has a `park` pose.
+3. Ask him to stand each of the four bricks upright on its own free spot, with the stack spot empty and the arm clear. Run `uv run python -m robot_loop.cmd.look --cameras 1,2` and check that it sees two `khaki_tall_2x4` and two `yellow_2x4`.
+4. Pick the policy file the learning owner named. Choose the suite:
+   - `learn` explores small random corrections, which is what training needs. Stack steps above the bottom level never explore.
+   - `test` explores nothing, which measures a version.
+
+   `--n` is the number of cycles, and each cycle is one stack run and one unstack run.
+5. Make sure no stop file is left over by running `uv run python -c "import pathlib; pathlib.Path('runs/robot/STOP').unlink(missing_ok=True)"`.
+6. Write down the start time in UTC with `uv run python -c "import datetime; print(datetime.datetime.now(datetime.UTC).isoformat(timespec='minutes'))"`.
 
 ## The run
 
-Give Alastair this command, with the policy and suite filled in:
+Give Alastair this command, with the policy, suite and cycles filled in:
 
-```bash
-cd ~/robot-loop
-uv run --env-file .env python -m robot_loop.cmd.run_robot --policy policies/vN.json --suite learn --auto \
-  --address 192.168.1.10 --calibration calibration/robot.json --cameras 0,1
-```
+`uv run --env-file .env python -m robot_loop.cmd.run_robot --policy policies/vN.json --suite learn --n 5 --task stack --auto --address 192.168.1.10 --calibration calibration/robot.json --cameras 1,2`
 
-It asks once for Enter to start, then prints one line per attempt with its outcome. It pauses and asks for a reset when no block is in view, when the controller needs attention, or after three attempts in a row cannot move. He fixes the table and presses Enter, or types `q`.
+It asks once for Enter to start, then prints one line per step with its level, brick and outcome. Before each step it checks that the controller is ready. It moves the empty cup to the park pose after every step, before the cameras look.
+
+It pauses and asks for a reset in three cases: when the controller needs attention, when the tower or the next brick isn't where the step needs it, and after three steps in a row fail. For a reset, he takes any part tower down by hand, stands the four bricks on the free spots again, and presses Enter. The next cycle then starts from an empty stack spot. Typing `q` ends the run.
 
 ## While it runs
 
-- To stop it after the current attempt, create the stop file: `touch ~/robot-loop/runs/robot/STOP`. You may do this yourself whenever Alastair asks or something looks wrong, because it never moves the arm. Delete the file before the next run.
-- Every few minutes, count the attempts so far with `wc -l runs/robot/*.jsonl` and tell him the running total of placed attempts.
+- To stop it at the end of the current cycle, create the stop file with `uv run python -c "open('runs/robot/STOP', 'w').close()"`. You may do this yourself whenever Alastair asks or something looks wrong, because it never moves the arm. The run finishes the stack run and the unstack run it is in, then ends. To stop at once, Alastair presses the e-stop.
+- Every few minutes, run `uv run python -m robot_loop.cmd.report --from local --root runs/robot/telemetry --since START`, with the start time in place of START, and tell him the stack runs so far and the steps placed.
 
 ## After the run
 
-1. Delete `runs/robot/STOP` if it exists.
+1. Delete the stop file with `uv run python -c "import pathlib; pathlib.Path('runs/robot/STOP').unlink(missing_ok=True)"`.
 2. If any upload failed, run `uv run --env-file .env python -m robot_loop.cmd.upload_bundles runs/robot/telemetry` once the internet is back.
-3. About two minutes later, run `uv run --env-file .env python -m robot_loop.cmd.report --since START_TIME` and read him the robot rows.
-4. Write a message for the team chat: the policy file, the suite, attempts, placed, the main failure causes, and that the batch is in the tables so the learning owner can train the next version.
+3. Run `uv run --env-file .env python -m robot_loop.cmd.report --from r2 --since START` and read him the `robot` rows: the stack rate per policy version and the steps placed at each level.
+4. Comment on the stack issue with these: the policy file, the suite, the cycles, the stack rate, the main failure causes, and that the steps are in R2. The learning owner then trains the next version with `uv run --env-file .env python -m robot_loop.cmd.train --from r2 --since START`. Training reads R2, because the tables only carry the stack columns once #17's stream rebuild has run.
