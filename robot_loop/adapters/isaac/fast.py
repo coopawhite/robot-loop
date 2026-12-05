@@ -43,12 +43,14 @@ def no_bias(rng: random.Random) -> tuple[float, float]:
 
 
 def camera(name: str, path=NOISE_MODEL):
-    """The camera error to draw per episode and the look noise in mm: the servo's marker bias, or the look pipeline's offset alone."""
+    """The camera error to draw per episode and the look noise in x and y, in mm: the servo's marker bias, or the look pipeline's offset alone."""
     model = json.loads(path.read_text())
     if name == "servo":
-        return measured_bias, model["cube_find"]["randomise"]["per_camera_xy_mm_sigma"]
+        sigma = model["cube_find"]["randomise"]["per_camera_xy_mm_sigma"]
+        return measured_bias, (sigma, sigma)
     if name == "look":
-        return no_bias, model["sheet2robot"]["randomise"]["xy_offset_mm_sigma"]
+        sigma = model["sheet2robot"]["randomise"]["xy_offset_mm_sigma"]
+        return no_bias, (sigma, sigma)
     raise ValueError(f"camera must be servo or look, not {name!r}")
 
 
@@ -92,7 +94,7 @@ class FastStack:
         x, y, yaw = loose_pose(rng, self.spot, self.free)
         noise = self.body.noise_mm
         seen = Block(
-            kind.colour, stack.kind_of(name), x + bias[0] + rng.gauss(0, noise), y + bias[1] + rng.gauss(0, noise),
+            kind.colour, stack.kind_of(name), x + bias[0] + rng.gauss(0, noise[0]), y + bias[1] + rng.gauss(0, noise[1]),
             seen_angle(kind, yaw), kind.height,
         )
         pick, place = bandit.corrections(act(bandit.observe(seen, level)), seen.angle, self.spot.angle)
@@ -124,8 +126,8 @@ class FastStack:
         _, true_yaw, _ = body.pose(mover)
         seen = replace(
             true,
-            x=round(true.x + bias[0] + rng.gauss(0, body.noise_mm), 2),
-            y=round(true.y + bias[1] + rng.gauss(0, body.noise_mm), 2),
+            x=round(true.x + bias[0] + rng.gauss(0, body.noise_mm[0]), 2),
+            y=round(true.y + bias[1] + rng.gauss(0, body.noise_mm[1]), 2),
         )
         height = kinds[mover].height
         obs = bandit.observe(seen, level)

@@ -379,3 +379,11 @@ def test_train_without_a_base_builds_on_the_newest_policy(tmp_path, monkeypatch)
 )
 def test_the_judge_suggests_a_cause_for_every_failed_step(outcome, move_cause, cause):
     assert suggest_cause(outcome, move_cause) == cause
+
+
+@pytest.mark.parametrize(("source", "batch_id", "named"), [("sim", "sim-real-r1", "sim/real"), ("sim", "sim-r1", "sim"), ("robot", "robot-1", "robot")])
+def test_trained_on_names_the_sims_camera_model(source, batch_id, named):
+    from robot_loop.cmd.train import origin
+
+    ep = Episode("i", source, 0, "t", brick(YELLOW, 0, 280, 38.4), SPOT, Correction(), "placed", batch_id=batch_id)
+    assert origin(ep) == named

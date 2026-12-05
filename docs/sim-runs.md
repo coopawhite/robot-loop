@@ -1,6 +1,6 @@
 # Sim runs
 
-One row per `lrmate_batch` stack run on Antioch, in the order the runs started. Every run so far uses seed 7, which draws a hidden camera error of (5.32, 7.41) mm, so their numbers compare directly. An exploration run adds a random offset of up to 10 mm to each pick, or 5 mm where it says so; an eval run adds nothing. Calibration is `sheet_to_world` x and y in `calibration/robot.json`. Levels count the stack steps placed out of those tried.
+One row per `lrmate_batch` stack run on Antioch, in the order the runs started. Every run so far uses seed 7, which draws a hidden camera error of (5.32, 7.41) mm, so their numbers compare directly. An exploration run adds a random offset of up to 10 mm to each pick, or 5 mm where it says so; an eval run adds nothing. Calibration is `sheet_to_world` x and y in `calibration/robot.json`. Levels count the stack steps placed out of those tried. A run with `camera=real` says so in its Policy cell; it hides the real arm's camera error, drawn from `real_arm` in `cell/noise_model.json`, in place of seed 7's.
 
 | Run | Started (UTC) | Commit | Policy | Seed | Explore | Calibration x, y | Placed by level | Stack rate |
 |---|---|---|---|---|---|---|---|---|
