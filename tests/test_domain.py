@@ -12,6 +12,7 @@ from robot_loop.domain import camera, log
 from robot_loop.domain.judge import judge
 from robot_loop.domain.learn import train
 from robot_loop.domain.model import Block, Correction, Episode, Target
+from robot_loop.domain.moves import CUP_LET_GO, plan
 from robot_loop.domain.policy import Policy, Slope, from_json, to_json
 
 CUBE = Block("red", "cube", -200.0, 300.0, 0.0, 60.0)
@@ -308,3 +309,10 @@ def test_lift_puts_a_point_seen_on_the_plate_back_at_its_height(height):
     s = (eye[2] - plate_z) / (eye[2] - plate_z - height)
     seen = (eye[0] + (top[0] - eye[0]) * s, eye[1] + (top[1] - eye[1]) * s)
     assert math.dist(camera.lift(seen, eye, plate_z, height), top) < 1e-9
+
+
+@pytest.mark.parametrize(("surface", "let_go"), [(0.0, 36.4), (153.6, 190.0 + 6.8 + 1.0)])
+def test_the_cup_lets_a_brick_go_1_mm_above_the_studs_it_lands_on(surface, let_go):
+    brick = Block("yellow", "yellow_2x4", 0, 280, 0.0, 38.4)
+    moves = plan(brick, Target(-200, 440, surface=surface), 38.4, Correction(), Correction(press=2.0), 50, 240)
+    assert next(m[2] for m in moves if m[3] == CUP_LET_GO) == pytest.approx(let_go)

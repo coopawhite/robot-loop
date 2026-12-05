@@ -13,14 +13,14 @@ the client in robot_client.py reads both. It serves the registers, the position
 register PR[21], the tool position, the task list, the active alarm, reset, and
 four status variables. Other addresses on the real controller answer 404 here.
 
-Its limit box and taught point suit the simulator's layout. The numbers on the
-real robot are different and are set by Alastair on the pendant.
+Its limit box matches TOUCH2 on the real robot, which Alastair sets on the
+pendant.
 """
 import argparse, math, re, threading, time, urllib.parse
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
-# The limit box the robot program checks (mm). Alastair sets the real numbers on the pendant.
-LIMITS = {"x": (-505, 105), "y": (185, 695), "h": (0, 300), "angle": (-90, 90)}
+# The limit box TOUCH2 checks on the real robot (mm), lines 4-13.
+LIMITS = {"x": (-510, 160), "y": (150, 745), "h": (0, 500), "angle": (-90, 90)}
 PR21 = {"x": -189.485, "y": 473.568, "z": -325.0, "w": 180.0, "p": 0.0, "r": 0.0}   # taught point: cup tip on the sheet
 TOOL_BELOW_FLANGE = 245.0     # cup lip below the flange face, mm
 MOVE_SPEED = 100.0            # mm/s, as in the motion line of TOUCH

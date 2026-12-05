@@ -19,7 +19,7 @@ def main():
     a = ap.parse_args()
     folder = Path(a.out) / a.run_id
     unpacked = extract(download(a.run_id, folder), folder / "unpacked")
-    sent = upload(unpacked / "telemetry", wiring.r2())
+    sent = upload(unpacked / "telemetry", wiring.remote())
     kept = keep_rows(unpacked, Path(a.runs))
     print(f"uploaded {sent} bundles from run {a.run_id}; rows in {', '.join(map(str, kept))}")
 

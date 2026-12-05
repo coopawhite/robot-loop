@@ -187,14 +187,14 @@ Surprises: anything the code didn't expect</pre></div>
 <div class="wrap two">
 <div>
 <h2>Alastair's Claude works from the repo</h2>
-<p>Three skills in the repo let Alastair's Claude pull the code, prepare hand tests and prepare loop runs. Claude never starts the arm: it prepares the command, and Alastair runs it in his own terminal.</p>
+<p>Three skills in the repo let Alastair's Claude pull the code, prepare hand tests and prepare loop runs. Claude starts a hand test only when Alastair asks it to, in T1 with him at the pendant holding the deadman and the e-stop in reach. Alastair starts every loop run in his own terminal.</p>
 <p>The first time, ask Claude to clone <code>https://github.com/coopawhite/robot-loop</code> into <code>~/robot-loop</code> and to work in that folder. From then on Claude loads <code>arm-update</code>, <code>arm-manual-test</code> and <code>arm-loop-test</code> from <code>.claude/skills/</code> by itself, along with the Antioch and Alloy MCP servers from <code>.mcp.json</code>.</p>
 <p>Everyone else gets the same skills and servers by working in their own clone. Sign in to Alloy once with <code>/mcp</code> in Claude Code or <code>codex mcp login alloy</code> in Codex.</p>
 </div>
 <div>
 <h2>Four rules everyone keeps</h2>
 <div class="rules">
-<div class="rule stop"><h3>Only Alastair moves the arm</h3><p>No person or agent but Alastair starts anything that talks to the controller at 192.168.1.10.</p></div>
+<div class="rule stop"><h3>Only Alastair moves the arm</h3><p>No person or agent but Alastair, or his own Claude at the arm laptop when he asks it to in T1 with him at the pendant, starts anything that talks to the controller at 192.168.1.10.</p></div>
 <div class="rule stop"><h3>Ask Cooper before Antioch</h3><p>The simulator runs under his login, one session at a time, and the organisers watch it.</p></div>
 <div class="rule"><h3>Keys stay in .env</h3><p>Never commit or print <code>.env</code>, and never put R2 keys in Antioch's shared secrets.</p></div>
 <div class="rule"><h3>Data is never edited</h3><p>Attempts, labels and reviews are append-only. A correction is a new label from <code>robot_loop.cmd.relabel</code>.</p></div>
@@ -207,6 +207,7 @@ Surprises: anything the code didn't expect</pre></div>
 <div class="wrap">
 <h2>Everything else</h2>
 <div class="next">
+<a href="progress.html">Progress</a>
 <a href="measure.html">Measure the cell</a>
 <a href="onboarding.html">Onboarding guide</a>
 <a href="plan.html">The plan</a>

@@ -1,0 +1,14 @@
+{
+  "updated": "2026-12-05T12:55:00+11:00",
+  "stage": 3,
+  "stages": ["Stack contract", "Fake arm stacks", "One attended stack on the real arm", "Versions that beat its stack rate"],
+  "streams": [
+    {"id": "arm", "name": "Arm", "owner": "Alastair", "next": "Arm checks before the first stack (#36), then the first attended stack"},
+    {"id": "cell", "name": "Cell", "owner": "Cooper", "next": "Done"},
+    {"id": "stack", "name": "Stack task", "owner": "Cooper", "next": "Seat each brick home and tighten the judge (#34)"},
+    {"id": "perception", "name": "Perception", "owner": "Cooper and Alastair", "next": "Review #47, then check it on the real pictures"},
+    {"id": "sim", "name": "Sim", "owner": "Paul", "next": "Stack batches to v1 (#43)"},
+    {"id": "learning", "name": "Learning and data", "owner": "Micah", "next": "Stack fields in robot.episodes (#17); waits on real stack runs"},
+    {"id": "pitch", "name": "Pitch", "owner": "Cooper and Paul", "next": "Stack-rate chart once version 0 has real runs (#42)"}
+  ]
+}

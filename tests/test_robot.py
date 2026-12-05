@@ -193,7 +193,7 @@ def scene_png(tmp_path):
 def test_a_move_outside_the_box_is_refused_before_any_request(tmp_path):
     body = RobotBody("127.0.0.1:9", CAL, [], tmp_path)  # nothing listens on port 9
     assert body.move(999, 300, 50, 0, 0) == "rejected"
-    assert body.move(-175, 300, 400, 0, 0) == "rejected"
+    assert body.move(-175, 300, 600, 0, 0) == "rejected"
 
 
 def test_the_body_moves_the_pretend_arm_and_saves_pictures(
