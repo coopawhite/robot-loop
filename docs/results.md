@@ -79,8 +79,10 @@ The real arm runs `v0`, or a version trained only on real attempts, because the 
 
 - TODO: steps placed and stack rate of the first attended stack after the grip fix.
 - Real `v0` so far, from #83 (03:20 to 03:57 UTC): 7 steps in 5 stack runs, 0 towers, with placed per level L0 1/5, L1 1/1 and L2 0/1.
-- The real arm also ran versions trained on sim attempts: `v7` built 1 tower in 2 real stack runs, and `v10` placed 3 of 4 at level 0 (#83). These are not `v0` results. TODO: which file the 04:13 UTC run loaded, which #83 asks Alastair to confirm.
+- The real arm also ran versions trained on sim attempts, so some real results are not `v0` results. `v10` placed 3 of 4 at level 0, and one tower of 4 of 4 steps stood from 04:13 to 04:17 UTC (#83). TODO: which file built that tower, which #83 asks Alastair to confirm.
 - `v12` is the first version trained only on real attempts: 34 of them, with `trained_on` `r2:robot=34` (#198). Its pick correction for `khaki_tall_2x4` is (-3.29, -6.54) mm. A real attempt has no true pose, so a pick label is the correction of a placed attempt, and 8 of the 10 placed khaki picks ran `v7`, `v9` or `v10` with sim corrections of about (-4, -8.5) mm. So `v12` mostly plays those corrections back rather than measuring the real offset. Runs that alternate `v0` and `v12` give labels that measure it, and `v13` trains from them.
+- `v12` placed 7 of 7 real stack steps across levels 0 to 2 (#83).
+- Placement misses on the real arm grow with the wrist turn: 3.7 mm rms for turns up to 15° and 12.1 mm rms near 90°. The place corrections were learned in WORLD coordinates, while a brick held off the cup's centre turns with the wrist, and the fix, which holds the correction in the brick's frame, is #207 (#83).
 
 ## What we fixed along the way
 
