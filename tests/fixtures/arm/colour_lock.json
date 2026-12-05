@@ -1,0 +1,14 @@
+{
+ "cam_a": {
+  "wb_k": 4218.0,
+  "exposure": -7.0,
+  "from": "auto settled",
+  "t": "2026-12-05 12:50:20"
+ },
+ "cam_b": {
+  "wb_k": 3992.0,
+  "exposure": -7.0,
+  "from": "auto settled",
+  "t": "2026-12-05 12:50:28"
+ }
+}

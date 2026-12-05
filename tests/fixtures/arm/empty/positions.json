@@ -1,6 +1,6 @@
 {
  "shot": "empty",
- "taken": "2026-12-05 12:47 (Sydney)",
+ "taken": "2026-12-05 12:50 (Sydney)",
  "cameras": {
   "cam_a": 1,
   "cam_b": 2
@@ -12,8 +12,18 @@
   ],
   "focus": 0,
   "autofocus": "off",
-  "backend": "DSHOW",
-  "settle": "1 s wait, 15 frames discarded, arm stopped"
+  "auto_white_balance": "off",
+  "auto_exposure": "off",
+  "white_balance_k": {
+   "cam_a": 4218,
+   "cam_b": 3992
+  },
+  "exposure": {
+   "cam_a": -7,
+   "cam_b": -7
+  },
+  "colour_lock": "tests/fixtures/arm/colour_lock.json: values each camera settled on with auto for 2 s at 12:50, then locked; every later shot uses the same values",
+  "backend": "DSHOW"
  },
  "arm": "parked at cup (120, 440) robot WORLD, 300 mm above the sheet, off the sheet's +X side (top left of cam_a)",
  "sheet": "clear: all 24 markers visible in both cameras",
@@ -21,7 +31,7 @@
  "bricks": [],
  "camera_log": [
   {
-   "t": "2026-12-05 12:47:52",
+   "t": "2026-12-05 12:50:24",
    "shot": "empty",
    "label": "cam_a",
    "device": 1,
@@ -34,11 +44,19 @@
    "autofocus_off": true,
    "focus_set": true,
    "focus_read": 0.0,
-   "sharpness": 87.8,
-   "file": "cam_a.jpg"
+   "sharpness": 88.2,
+   "file": "cam_a.jpg",
+   "lock_made": true,
+   "wb_k_asked": 4218.0,
+   "exposure_asked": -7.0,
+   "auto_wb_read": 0.0,
+   "wb_k_read": 4218.0,
+   "auto_exposure_read": -1.0,
+   "exposure_read": -7.0,
+   "colour_settings_took": true
   },
   {
-   "t": "2026-12-05 12:47:58",
+   "t": "2026-12-05 12:50:32",
    "shot": "empty",
    "label": "cam_b",
    "device": 2,
@@ -51,8 +69,16 @@
    "autofocus_off": true,
    "focus_set": true,
    "focus_read": 0.0,
-   "sharpness": 40.2,
-   "file": "cam_b.jpg"
+   "sharpness": 41.1,
+   "file": "cam_b.jpg",
+   "lock_made": true,
+   "wb_k_asked": 3992.0,
+   "exposure_asked": -7.0,
+   "auto_wb_read": 0.0,
+   "wb_k_read": 3992.0,
+   "auto_exposure_read": -1.0,
+   "exposure_read": -7.0,
+   "colour_settings_took": true
   }
  ]
 }

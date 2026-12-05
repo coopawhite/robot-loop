@@ -13,12 +13,14 @@
   "focus": 0,
   "autofocus": "off",
   "backend": "DSHOW",
-  "settle": "1 s wait, 15 frames discarded, after the arm had stopped"
+  "settle": "1 s wait, 15 frames discarded, after the arm had stopped",
+  "auto_white_balance": "ON (taken before the colour lock)",
+  "auto_exposure": "ON (taken before the colour lock)"
  },
  "arm": "parked at cup (120, 440) robot WORLD, 300 mm above the sheet, off the sheet's +X side: visible at the top left of cam_a, not over the sheet",
  "bricks_on_sheet": "two yellow_2x4 and two khaki_tall_2x4, each lying flat at a different angle (see the pictures)",
  "positions": null,
- "positions_note": "NOT MEASURED YET. The bricks were on the sheet when this was meant to be the 'empty' shot, so it is kept as 'scatter'. True positions will be added here if the cup is touched to each brick before they are moved.",
+ "positions_note": "NOT MEASURED, and can no longer be: the bricks were moved off the sheet for the 'empty' shot before the touch request arrived. A new scatter shot with touched positions and locked colour will follow.",
  "camera_log": [
   {
    "t": "2026-12-05 12:44:44",

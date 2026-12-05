@@ -8,6 +8,10 @@ Same arguments and file names as the snap.py in issue #21, with three changes (5
            autofocus on.  A warning is printed when a camera does not take the setting.
   MJPG     asked for by default, like the kit, so 1920x1080 comes at a usable frame rate (--no-mjpg to skip).
   log      each camera's result is also appended to ~/arm_pictures/snap_log.jsonl (for the section 3 answer).
+  colour   auto white balance and auto exposure are turned OFF (issue #21, Cooper 5 Dec 12:47) at fixed values kept
+           in ~/arm_pictures/colour_lock.json: the first shot after the file is made lets each camera settle on auto
+           for 2 s, reads the white balance and exposure it chose, locks them and saves them; every later shot uses
+           the saved values.  --relock makes the file again.  The values used are in snap_log.jsonl.
 Exit 0 = all saved, 2 = saved with a warning, 1 = a named camera (or every camera) failed.
 OpenCV only; nothing here talks to the robot.
 """
@@ -21,7 +25,7 @@ import cv2
 
 
 def parse(argv):
-    pos, opts = [], {"focus": "0", "mjpg": True, "out": None, "fake": False}
+    pos, opts = [], {"focus": "0", "mjpg": True, "out": None, "fake": False, "relock": False}
     it = iter(argv)
     for a in it:
         if a == "--focus":
@@ -32,6 +36,8 @@ def parse(argv):
             opts["mjpg"] = False
         elif a == "--out":
             opts["out"] = next(it)
+        elif a == "--relock":
+            opts["relock"] = True
         elif a == "--fake":                # tests: a made-up camera, no device is opened
             opts["fake"] = True
         else:
@@ -73,6 +79,35 @@ class FakeCap:
         pass
 
 
+WB_DEFAULT, EXP_DEFAULT = 4600.0, -6.0     # used only when a camera reports nothing while on auto
+
+
+def lock_colour(cap, label, lock, fake=False):
+    """Auto white balance and auto exposure off, at this camera's saved values (or the values auto settles on, saved).
+    Returns (record for the log, True if every setting took)."""
+    rec = {}
+    mine = lock.get(label)
+    if mine is None:
+        cap.set(cv2.CAP_PROP_AUTO_WB, 1)
+        cap.set(cv2.CAP_PROP_AUTO_EXPOSURE, 0.75)
+        if not fake:
+            t = time.time()
+            while time.time() - t < 2.0:          # let auto settle on the current light
+                cap.read()
+        wb, ex = cap.get(cv2.CAP_PROP_WB_TEMPERATURE), cap.get(cv2.CAP_PROP_EXPOSURE)
+        mine = {"wb_k": wb if wb and wb > 0 else WB_DEFAULT, "exposure": ex if ex not in (None, -1.0, 0.0) else EXP_DEFAULT,
+                "from": "auto settled" if wb and wb > 0 else "default (camera reported nothing on auto)",
+                "t": time.strftime("%Y-%m-%d %H:%M:%S")}
+        lock[label] = mine
+        rec["lock_made"] = True
+    ok = [bool(cap.set(cv2.CAP_PROP_AUTO_WB, 0)), bool(cap.set(cv2.CAP_PROP_WB_TEMPERATURE, mine["wb_k"])),
+          bool(cap.set(cv2.CAP_PROP_AUTO_EXPOSURE, 0.25)), bool(cap.set(cv2.CAP_PROP_EXPOSURE, mine["exposure"]))]
+    rec.update({"wb_k_asked": mine["wb_k"], "exposure_asked": mine["exposure"], "auto_wb_read": cap.get(cv2.CAP_PROP_AUTO_WB),
+                "wb_k_read": cap.get(cv2.CAP_PROP_WB_TEMPERATURE), "auto_exposure_read": cap.get(cv2.CAP_PROP_AUTO_EXPOSURE),
+                "exposure_read": cap.get(cv2.CAP_PROP_EXPOSURE), "colour_settings_took": all(ok)})
+    return rec, all(ok)
+
+
 def sharpness(frame) -> float:
     g = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)
     return float(cv2.Laplacian(g, cv2.CV_64F).var())
@@ -82,6 +117,8 @@ def main(argv=None):
     shot, cameras, focus, opts = parse(sys.argv[1:] if argv is None else argv)
     out = Path(opts["out"]) if opts["out"] else Path.home() / "arm_pictures"
     out.mkdir(parents=True, exist_ok=True)
+    lock_path = out / "colour_lock.json"
+    lock = {} if opts["relock"] or not lock_path.exists() else json.loads(lock_path.read_text())
     bad, saved, warned = 0, 0, 0
     for label, device in cameras:
         if opts["fake"]:
@@ -106,6 +143,8 @@ def main(argv=None):
             af_off = bool(cap.set(cv2.CAP_PROP_AUTOFOCUS, 0))
             focus_set = bool(cap.set(cv2.CAP_PROP_FOCUS, focus))
             focus_read = cap.get(cv2.CAP_PROP_FOCUS)
+        colour, colour_ok = lock_colour(cap, label, lock, opts["fake"])
+        lock_path.write_text(json.dumps(lock, indent=1))
         time.sleep(0 if opts["fake"] else 1.0)
         ok, frame = False, None
         for _ in range(15):  # the driver queues old frames
@@ -125,12 +164,18 @@ def main(argv=None):
             warned += 1
             print(f"  WARNING {label}: focus not locked at {focus:g} (autofocus off {af_off}, focus set {focus_set},"
                   f" reads back {focus_read})")
+        if not colour_ok:
+            warned += 1
+            print(f"  WARNING {label}: the camera did not take every white balance / exposure setting: {colour}")
+        if colour.get("lock_made"):
+            print(f"  {label}: white balance {colour['wb_k_read']:g} K (asked {colour['wb_k_asked']:g}), exposure "
+                  f"{colour['exposure_read']:g} (asked {colour['exposure_asked']:g}) locked and saved")
         if (w, h) != (1920, 1080):
             warned += 1
             print(f"  WARNING {label}: picture is {w}x{h}, not 1920x1080")
         rec = {"t": time.strftime("%Y-%m-%d %H:%M:%S"), "shot": shot, "label": label, "device": int(device),
                "backend": api, "size": [w, h], "focus_asked": focus, "autofocus_off": af_off,
-               "focus_set": focus_set, "focus_read": focus_read, "sharpness": round(sharp, 1), "file": path.name}
+               "focus_set": focus_set, "focus_read": focus_read, "sharpness": round(sharp, 1), "file": path.name, **colour}
         with open(out / "snap_log.jsonl", "a", encoding="utf-8") as f:
             f.write(json.dumps(rec) + "\n")
         saved += 1
