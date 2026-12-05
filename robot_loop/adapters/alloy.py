@@ -51,10 +51,26 @@ def _upload(files: dict[str, bytes], episode_id: str) -> None:
         root = Path(folder)
         for name, body in files.items():
             (root / name).write_bytes(body)
-        # alloy-sdk 0.1.5 has no default data host.
-        storage.upload_folder(
-            str(root),
-            path=f"robot-loop/{episode_id}",
-            base_url=os.environ.get("ALLOY_DATA_URL") or "https://data.usealloy.ai",
-            overwrite=False,
+        # alloy-sdk 0.1.5 has no default data host, and it cannot overwrite.
+        path = f"robot-loop/{episode_id}"
+        base_url = os.environ.get("ALLOY_DATA_URL") or "https://data.usealloy.ai"
+        try:
+            storage.upload_folder(
+                str(root), path=path, base_url=base_url, overwrite=False
+            )
+        except storage.AlloyStorageConflictError:
+            if not _stored(storage, path, base_url):
+                raise
+
+
+def _stored(storage, path: str, base_url: str) -> bool:
+    """Whether this path already holds the recording and the episode row."""
+    found, token = set(), None
+    while True:
+        page = storage.list_files(
+            path=path, base_url=base_url, recursive=True, continuation_token=token
         )
+        found.update(Path(item.key).name for item in page)
+        token = page.next_token
+        if not token:
+            return {"episode.mcap", "metadata.json"} <= found

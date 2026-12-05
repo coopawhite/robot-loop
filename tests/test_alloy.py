@@ -77,6 +77,52 @@ def test_upload_uses_the_data_host(monkeypatch, configured, host):
     assert seen["overwrite"] is False
 
 
+class _Page(list):
+    def __init__(self, names, token=None):
+        super().__init__(
+            types.SimpleNamespace(key=f"uploads/sdk-uploads/robot-loop/abc/{name}")
+            for name in names
+        )
+        self.next_token = token
+
+
+@pytest.mark.parametrize(
+    "names,complete",
+    [(("episode.mcap", "metadata.json"), True), (("metadata.json",), False)],
+)
+def test_a_repeated_upload_stays_only_when_the_recording_is_complete(
+    monkeypatch, names, complete
+):
+    listed = {}
+
+    def upload_folder(_folder, **_kwargs):
+        raise storage.AlloyStorageConflictError("exists")
+
+    def list_files(**kwargs):
+        listed.update(kwargs)
+        return _Page(names)
+
+    storage = types.ModuleType("alloy.storage")
+    storage.AlloyStorageConflictError = type(
+        "AlloyStorageConflictError", (Exception,), {}
+    )
+    storage.upload_folder = upload_folder
+    storage.list_files = list_files
+    package = types.ModuleType("alloy")
+    package.storage = storage
+    monkeypatch.setitem(sys.modules, "alloy", package)
+    monkeypatch.setitem(sys.modules, "alloy.storage", storage)
+    monkeypatch.delenv("ALLOY_DATA_URL", raising=False)
+
+    if complete:
+        _upload({"metadata.json": b"{}", "episode.mcap": b"mcap"}, "abc")
+    else:
+        with pytest.raises(storage.AlloyStorageConflictError):
+            _upload({"metadata.json": b"{}", "episode.mcap": b"mcap"}, "abc")
+    assert listed["path"] == "robot-loop/abc"
+    assert listed["base_url"] == "https://data.usealloy.ai"
+
+
 def test_an_unfinished_attempt_is_dropped_when_the_next_one_starts():
     sink = Alloy(lambda files, episode_id: None)
     sink.put("raw/fake/2026-12-05/old/episode.json", b"old", "application/json")
