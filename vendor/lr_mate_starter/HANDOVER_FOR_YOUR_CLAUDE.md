@@ -79,7 +79,8 @@ GET /KAREL/ComSet?sValue=123&sIndx=10&sRealFlag=-1&sFc=2
 ```
 
 - `sIndx` is the register number, `sValue` the value.
-- `sRealFlag` is -1 for a whole number and 1 for a decimal.
+- `sRealFlag` is -1 for a whole number and 1 for a decimal. Send a whole number as plain digits (`100`, not `100.0`): the real controller ignores a value with a decimal point and `sRealFlag=-1`, answers as usual, and the register keeps its old value (seen 5 December).
+- `/MD/NUMREG.VA` shows a stored decimal with single-precision error, such as `106.400002` for 106.4 and `-189.485001` for -189.485.
 - `sFc=2` means "set a numeric register".
 - Reset alarms: `GET /KCLDO/reset`.
 
@@ -102,9 +103,10 @@ To make one move:
 
 1. Check R[10] is not already 1.
 2. Write R[11], R[12], R[13], R[14], R[15].
-3. Write R[10] = 1 last.
-4. Poll R[10] about ten times a second until it reads 2 or 9.
-5. If nothing comes back within the timeout, write R[10] = 0 so the request cannot fire later, and report a timeout.
+3. Read `/MD/NUMREG.VA` once and check R[11] to R[15] each hold what was sent, to within 0.02. If any does not, write nothing more and report the move as refused: the arm goes wherever the registers say, not where the code meant.
+4. Write R[10] = 1 last.
+5. Poll R[10] about ten times a second until it reads 2 or 9.
+6. If nothing comes back within the timeout, write R[10] = 0 so the request cannot fire later, and report a timeout.
 
 Rules that matter:
 
@@ -174,6 +176,8 @@ Step mode off. Override at 10 %. No old test windows open on the laptop. R[10] i
 
 - It serves `/MD/NUMREG.VA`, `/MD/POSREG.VA` (PR[21] only), `/KAREL/ComSet`, `/KCL/show curpos`, `/KCL/show tasks`, `/MD/ERRACT.LS`, `/KCLDO/reset`, and four status variables (override, step mode, active frame and tool). Other addresses from the table above answer 404.
 - Its page layouts are simplified copies of the real ones.
+- Like the real controller, it ignores a ComSet whose value has a decimal point while `sRealFlag` is -1, with no error, and keeps decimals to single precision.
+- `/sim/drop?sIndx=13` (not on the real robot) makes it ignore every later write to R[13], so tests can check the read-back; `/sim/drop` with no index stops dropping.
 - In the pretend controller, `/KCLDO/reset` also restarts the paused program. On the real robot Alastair restarts it from the pendant.
 - **Its limit box and taught point match the simulator, not the real robot.** The example coordinates below would be refused by the TOUCH listing above. Alastair sets the real numbers.
 - Try the out-of-reach case with `bot.move_to(-470, 760, 250)`: it returns "timeout" and `bot.touch_running()` goes False until a reset.

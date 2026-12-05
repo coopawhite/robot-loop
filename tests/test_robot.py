@@ -212,6 +212,57 @@ def test_the_body_moves_the_pretend_arm_and_saves_pictures(
     }
 
 
+def com_set(address: str, index: int, text: str, real_flag: int) -> int:
+    query = f"sValue={text}&sIndx={index}&sRealFlag={real_flag}&sFc=2"
+    url = f"http://{address}/KAREL/ComSet?{query}"
+    with urllib.request.urlopen(url, timeout=2) as r:
+        return r.status
+
+
+@pytest.mark.parametrize(
+    ("text", "real_flag", "held"),
+    [
+        ("100.0", -1, 106.4),
+        ("100", -1, 100.0),
+        ("100.0", 1, 100.0),
+        ("100.5", 1, 100.5),
+    ],
+)
+def test_the_fake_ignores_a_decimal_sent_with_the_integer_flag(
+    controller, tmp_path, text, real_flag, held
+):
+    assert com_set(controller, 13, "106.4", 1) == 200
+    assert com_set(controller, 13, text, real_flag) == 200
+    regs = RobotBody(controller, CAL, [], tmp_path).bot.read_regs()
+    assert regs[13] == pytest.approx(held, abs=1e-4)
+
+
+TARGET = (-175.25, 300.0, 100.0, 1, 12.5)
+STALE = {11: -150.0, 12: 320.0, 13: 106.4, 14: 2, 15: 0.0}
+
+
+@pytest.mark.parametrize("dropped", sorted(STALE))
+def test_a_target_register_that_did_not_take_requests_no_move(
+    controller, tmp_path, dropped
+):
+    body = RobotBody(controller, CAL, [], tmp_path)
+    for index, value in STALE.items():
+        body.bot.set_reg(index, value)
+    urllib.request.urlopen(f"http://{controller}/sim/drop?sIndx={dropped}", timeout=2)
+    assert body.move(*TARGET) == "rejected"
+    assert round(body.bot.read_regs()[10]) == 0
+
+
+@pytest.mark.parametrize(
+    "target", [(-175, 300, 100, 0, 0), (-189.485, 473.568, 106.4, 1, 39.125)]
+)
+def test_whole_and_fractional_targets_land_and_arrive(controller, tmp_path, target):
+    body = RobotBody(controller, CAL, [], tmp_path)
+    assert body.move(*target) == "arrived"
+    regs = body.bot.read_regs()
+    assert [regs[i] for i in range(11, 16)] == pytest.approx(target, abs=0.02)
+
+
 def test_an_unreachable_target_times_out_and_the_body_reports_what_to_fix(
     controller, tmp_path
 ):
