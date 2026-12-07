@@ -1,12 +1,12 @@
 {
   "health": "ok",
-  "last_attempt": "2026-12-07T00:25:24Z",
-  "last_success": "2026-12-07T00:25:55Z",
+  "last_attempt": "2026-12-07T08:45:15Z",
+  "last_success": "2026-12-07T08:45:47Z",
   "error": null,
   "data": {
     "repo": "coopawhite/robot-loop",
     "main_sha": "65284bc2a2b089e83733321005807c7097aee659",
-    "collected_at": "2026-12-07T00:25:55Z",
+    "collected_at": "2026-12-07T08:45:47Z",
     "issues": [
       {
         "number": 286,
