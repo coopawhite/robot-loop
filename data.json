@@ -1,12 +1,12 @@
 {
   "health": "ok",
-  "last_attempt": "2026-12-19T09:43:08Z",
-  "last_success": "2026-12-19T09:43:22Z",
+  "last_attempt": "2026-12-19T15:12:45Z",
+  "last_success": "2026-12-19T15:12:57Z",
   "error": null,
   "data": {
     "repo": "coopawhite/robot-loop",
     "main_sha": "65284bc2a2b089e83733321005807c7097aee659",
-    "collected_at": "2026-12-19T09:43:22Z",
+    "collected_at": "2026-12-19T15:12:57Z",
     "issues": [
       {
         "number": 286,
@@ -3207,39 +3207,7 @@
         "head_sha": "ca99e7f0dc4d882970c681be667d419472c90e16"
       }
     ],
-    "recent": [
-      {
-        "number": 288,
-        "title": "data: policy v20, pick corrections from image-model sim frames and real attempts",
-        "kind": "PR",
-        "url": "https://github.com/coopawhite/robot-loop/pull/288",
-        "author": "Hommus",
-        "assignees": [],
-        "labels": [
-          "stream:learning"
-        ],
-        "state": "merged",
-        "created_at": "2026-12-05T09:51:19Z",
-        "updated_at": "2026-12-05T10:37:27Z",
-        "closed_at": "2026-12-05T10:37:24Z",
-        "merged_at": "2026-12-05T10:37:24Z",
-        "summary": "## Why This is the AI-frame route from #278 run end to end. Sim attempts are relabelled by `look` on photoreal frames from an image model, and the pick corrections are trained on them plus the real attempts, the same way v18 was trained from the b0 composites. ## What - One file, `policies/v20.json`: pick corrections only. Places, slopes aside, come from v0. - Trained with `train --from local --base policies/v0.json …",
-        "references": [
-          278,
-          279,
-          287
-        ],
-        "requested_mentions": [],
-        "files": [],
-        "files_complete": true,
-        "mergeability": "unknown",
-        "mergeable_state": "unknown",
-        "draft": false,
-        "head": "data/policy-v20",
-        "base": "main",
-        "head_sha": "8359881ec770ac592788e07ca0ba62eaf8b3f622"
-      }
-    ],
+    "recent": [],
     "comments": [],
     "comment_count": 0,
     "activity": [
